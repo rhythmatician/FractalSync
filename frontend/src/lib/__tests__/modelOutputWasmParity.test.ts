@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 type ModelIoWasm = {
   decodeLegacyVisualJson(values: Float64Array, audioReactive: boolean, rms: number, onset: number): string;
   decodeOrbitControlJson(values: Float64Array, kBands: number): string;
+  decodeTetherControlsJson(values: Float64Array): string;
   legacyOrbitDriveInputsJson(rms: number, onset: number): string;
   legacyVisualExportRangesJson(): string;
   orbitControlSchemaJson(kBands: number): string;
@@ -21,6 +22,16 @@ beforeAll(async () => {
 });
 
 describe('compiled Rust model_io WASM authority', () => {
+  it('decodes tether output through the compiled binding', () => {
+    const values = new Float64Array(17);
+    values.set([0.25, -0.5, 0.75, 0.2], 13);
+    const decoded = JSON.parse(modelIo.decodeTetherControlsJson(values));
+    expect(decoded.aim).toEqual([0.25, -0.5]);
+    expect(decoded.grip).toBe(0.75);
+    expect(decoded.reel).toBe(0.2);
+    expect(() => modelIo.decodeTetherControlsJson(values.slice(0, 16))).toThrow();
+  });
+
   it('exports and decodes the legacy orbit contract', () => {
     const schema = JSON.parse(modelIo.orbitControlSchemaJson(2));
     expect(schema.map((field: { name: string }) => field.name)).toEqual([
