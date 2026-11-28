@@ -4,6 +4,22 @@ Status: development-time Lean research for the candidate architecture in
 [issue #283](https://github.com/rhythmatician/FractalSync/issues/283). These
 results do not select a generator or change the current FractalSync roadmap.
 
+This increment adds **250 explicit proved theorem/lemma declarations across
+28 modules**. Counts include helper lemmas, not independent research results.
+The [formal inventory](../../formal/README.md) records the exact module counts.
+
+## What the seven research directions now have
+
+| Issue direction | Checked result | Remaining boundary |
+| --- | --- | --- |
+| Hereditary clearance | Generator-level ball certificates imply all-descendant enclosure, swept-envelope exclusion and continuous-time finite-address clearance | Primitive bounds and actual generator/camera motion evidence must be supplied |
+| Clearance-preserving deformation | Minimal rigid ball opening, smooth opening costs, local control feasibility, coherent ambient inverse and explicit localized yielding | Topology changes, global actuator limits and discrete control execution need separate work |
+| Contractivity and truncation | Constructed address limits, fixed-set identity, Hausdorff tail, finite-alphabet cardinality, common solid offsets and projected convergence | Actual meshing/thickening rules and near-plane domain must meet the contract |
+| Scale invariance | Perspective and relative-flow covariance, full similarity-frame observation continuity and the required regularizer scaling | Neighboring assets, clipping and finite-precision root transitions are not implemented |
+| Motion across recursion | Actual finite-word first/second derivatives, depth-independent motion bounds and derived between-sample clearance | No derivative of an infinite recursive limit is inferred |
+| Bounded-work LOD | Executable frontier scheduler, exact semantic preservation, acceptance-conditioned fidelity and explicit abstract cost | Capacity may prevent tolerance acceptance; GPU frame time requires measurements |
+| Structural maps and gestures | Exact binary connectedness locus, derived uniform-address metric, metric boundary barrier and precise 3D quarter-turn obstruction/heading-plane construction | Solid passage topology, a specific Romanesco design and perceptual validity remain open |
+
 ## Uniform recursion and finite geometry
 
 Let `T i` be a family of maps on a complete metric space, all Lipschitz with
@@ -54,12 +70,14 @@ additional approximation evidence.
 If `T` is uniformly `s`-contractive and a comparison family `U` preserves a
 region `S`, it suffices to bound `dist(T_i(x), U_i(x)) ≤ δ` for `x ∈ S`.
 `RecursiveParameterStability.lean` derives the depth-independent bound
-`δ/(1-s)` for matching finite addresses and their actual limits. The region
-restriction matters: changing a rotation need not have bounded displacement
-on the whole unbounded ambient space.
+`δ/(1-s)` for matching finite addresses. The limiting comparison assumes that
+both address limits exist; closeness and invariance of `U` alone do not
+construct its limit. The region restriction matters: changing a rotation
+need not have bounded displacement on the whole unbounded ambient space.
 
-For generators whose parameter displacement is bounded by `L dist(p,q)` on
-that invariant region, the actual matching-address map is Lipschitz with
+For a uniformly contractive parameter family whose generator displacement is
+bounded by `L dist(p,q)` on that invariant region, the constructed actual
+matching-address map is Lipschitz with
 constant `L/(1-s)`. The whole family has the corresponding Hausdorff bound.
 Thus a time-Lipschitz morphology control supplies a geometric motion bound.
 The denominator also exposes deterioration near the noncontractive limit
@@ -171,6 +189,27 @@ Thus `s(1+L_u)<1−L_u` is a sufficient condition to retain uniform contraction
 after flexible deformation. This separates global topological safety from
 the stronger ordinary-norm contraction budget.
 
+`LocalizedDeformation.lean` supplies an explicit spatial construction. For
+gain `κ>0`, core radius `r_core` and shift `w`, define
+
+\[
+\chi(x)=\max\!\left(0,\min\!\left(1,
+1-\kappa(d(x,c)-r_{\mathrm{core}})\right)\right),
+\qquad \phi(x)=x+\chi(x)w.
+\]
+
+The cutoff is `κ`-Lipschitz and lies in `[0,1]`. The core ball translates
+rigidly, points outside radius `r_core+1/κ` stay fixed, and no point moves
+more than `‖w‖`. If `κ‖w‖<1`, Lean constructs the full ambient homeomorphism
+with all these properties. The translation must therefore be shorter than
+the transition width. The cutoff has corners at its transition boundaries;
+it is Lipschitz, not asserted to be spatially differentiable there.
+
+The fixed-camera limitation is also proved explicitly: if `χ(q)=0`, then
+`q∈φ(W)` exactly when `q∈W`. This construction cannot rescue a fixed camera
+that already lies inside the solid. Anticipatory yielding and carving through
+a sealed wall require different mathematical contracts.
+
 ## Actual motion through recursive generations
 
 `RecursiveMotionBounds.lean` transports a seed curve through literal finite
@@ -199,6 +238,16 @@ A separate static-seed theorem discharges both seed derivative conditions
 from the nonnegative generator bounds. These are actual finite-recursion
 derivatives, not just a formal scalar recurrence. Differentiating an infinite
 address limit requires a further convergence argument and is not claimed.
+
+`RecursiveMotionClearance.lean` connects these derivatives to sampled safety.
+The mean-value estimate derives displacement `≤V|t−t_sample|` from actual
+velocity bounds. Sampled generator-center inequalities derive the enclosure
+for every finite recursive word. Adding `(V+V_camera)Δt` to the sampled
+ball-separation requirement then certifies every time within `Δt` of that
+sample. The final theorem assumes neither an all-word enclosure nor an
+all-word velocity bound; it derives both from the generator assumptions.
+Using uniform premises for every seed point extends the certificate to a
+bounded seed primitive. Its thickness still belongs in the seed bounds.
 
 ## Moving-clearance control and feasibility
 
@@ -362,8 +411,9 @@ recursion. The positive-first-sign and negative-first-sign pieces intersect
 \]
 
 The coefficient sequence must be shared. Separate power series vanishing at
-the two parameters do not establish overlap. This checks first-level overlap;
-it does not substitute that statement for connectedness or traversability.
+the two parameters do not establish overlap. This first theorem checks
+overlap; the additional topology results below prove when it also
+characterizes connectedness. Traversability remains separate.
 
 For `0≤r<1`, the axial coordinate difference between any point in the positive
 piece and any point in the negative piece is at least
@@ -384,8 +434,39 @@ the compact sign-address space. Consequently the attractor and both
 first-level pieces are compact. Since the pieces are nonempty and cover the
 attractor, connectedness requires overlap. Combined with the axial gap, this
 proves that the unthickened attractor is topologically disconnected for
-`0≤r<1/2`, rather than merely difficult for a path planner. Full sufficiency
-of overlap is the next extension; it is not assumed in this checkpoint.
+`0≤r<1/2`, rather than merely difficult for a path planner.
+
+`RecursiveConnectedIFS.lean`, `RecursiveConnectedLimit.lean`, and
+`BinaryRecursiveIFS.lean` establish full sufficiency. For the actual affine
+maps `T_±(w,z)=(±1+ζw,±1+rz)`, the proof constructs the invariant cylinder
+
+\[
+K=\overline B_{\mathbb C}\!\left(0,\frac1{1-|\zeta|}\right)
+\times\overline B_{\mathbb R}\!\left(0,\frac1{1-|r|}\right).
+\]
+
+It is compact and connected. Its iterates
+`K_0=K`, `K_{n+1}=T_+(K_n)∪T_-(K_n)` decrease, remain compact, and, when
+the invariant first-level pieces overlap, remain connected. Every point in
+`K_n` has an actual match in the attractor within `s^n diam(K)`, where
+`s=max(|ζ|,|r|)<1`. This identifies their intersection with the attractor.
+The nested-compact-set argument then proves
+
+\[
+\text{attractor connected}
+\quad\Longleftrightarrow\quad
+\text{first-level pieces overlap}
+\quad\Longleftrightarrow\quad
+\exists P:\ P(r)=P(\zeta)=0.
+\]
+
+The series `P` has the shared typed ternary coefficients and constant term
+one described above. `BinaryScaleTwist.lean` specializes the complete result
+to `ζ=r exp(iθ)`, proves the actual generator gain `|r|`, and specializes the
+disconnected regime to every twist. The contraction calculation uses the
+standard maximum product metric; the resulting connectedness is topological.
+None of these statements establishes path connectedness or navigability of
+thickened solid geometry.
 
 ## Derived address-displacement metric
 
@@ -396,6 +477,13 @@ coefficient
 c_n(r,\theta)=r^{n+1}
   (\cos((n+1)\theta),\sin((n+1)\theta),1).
 \]
+
+`BinaryMetricCoordinates.lean` identifies these coefficients and their full
+finite signed sums with the actual complex/axial powers at `ζ=r exp(iθ)`.
+It also proves `|ζ|=|r|` and explicitly identifies Euclidean coordinate energy
+with `|z|²+w²`. The structural and metric calculations therefore use the same
+family and normalization, without equating the product max-norm to Euclidean
+length.
 
 Generation zero is parameter-constant and contributes no derivative. Radial
 and angular derivatives are orthogonal at each positive generation; their
@@ -430,6 +518,36 @@ strictly positive on nonzero parameter velocities for `0<r<1`; at `r=0` it
 equals `2 dr²` and is insensitive to angular velocity. The origin result does
 not establish a removable smooth-coordinate singularity.
 
+### Actual path-length barrier at the contraction boundary
+
+`RecursiveAddressLength.lean` proves a sum-of-squares residual establishing
+
+\[
+\sqrt{G_r(\dot r,\dot\theta)}
+\ge\frac{|\dot r|}{1-r},\qquad0\le r<1.
+\]
+
+For an actual differentiable parameter path `q(t)=(r(t),θ(t))`, with the
+metric speed and logarithmic radial derivative interval-integrable, the
+chain rule for `−log(1−r(t))` and the fundamental theorem of calculus give
+
+\[
+L_G(q|_{[a,b]})\ge
+\left|\log\frac{1-r(a)}{1-r(b)}\right|.
+\]
+
+In particular, a length budget `L` gives the positive boundary gap
+
+\[
+1-r(b)\ge(1-r(a))e^{-L}.
+\]
+
+If a sequence of path endpoints has radius tending to one, the actual
+integrated lengths from a fixed interior start tend to infinity. The endpoint
+times may even approach a finite time. This is a verified obstruction for
+the stated differentiable paths and derived metric, not a construction of a
+complete metric space or a claim about perceived distance.
+
 ## Bounded-work frontier scheduling
 
 `RecursiveLOD.lean` defines an executable mathematical scheduler with two
@@ -449,9 +567,10 @@ N_{\mathrm{children}}\le bQ,\qquad
 \]
 
 It also checks the exact accounting identity
-`final_size + expansions = initial_size + generated_children`. If each child
-family covers its parent's semantic geometry, the output covers exactly the
-same geometry, including every budget-stop branch.
+`final_size + expansions = initial_size + generated_children`. If the union
+of each node's child semantic regions equals the parent's region, the output
+represents exactly the same semantic geometry, including every budget-stop
+branch. A one-sided child cover alone would not establish this equality.
 
 This distinction is essential: semantic coverage is preserved by retaining
 coarse representatives; a requested error tolerance need not be met when a
@@ -479,7 +598,7 @@ capacity test and other inspection work, including rejected expansions.
 It may itself depend on `K` and `b`. Assigning correct implementation costs
 and translating them into wall-clock measurements remains separate work.
 
-## Checked scope at the sixth checkpoint
+## Checked modules
 
 | Module | Exact checked content |
 | --- | --- |
@@ -490,14 +609,21 @@ and translating them into wall-clock measurements remains separate work.
 | `ClearanceDeformation` | Minimal rigid opening for the ball certificate; exact budget feasibility; generator conjugation and shape preservation |
 | `SmoothClearanceOpening` | Actual smooth derivatives; explicit overhead, speed and acceleration; geometric opening clearance and budget |
 | `RecursiveMotionBounds` | Actual finite affine-word derivatives; uniform depth-independent motion budgets; static-seed specialization |
+| `RecursiveMotionClearance` | Actual generator derivatives and sampled child bounds imply all-time clearance for every finite word |
 | `MovingClearanceBarrier` | Actual joint clearance derivative; exponential margin bound; interval invariance |
 | `ClearanceControl` | Least-norm correction and least-change velocity; exact local feasibility; actual-trajectory clearance preservation |
 | `GlobalDeformation` | Constructed global inverse/homeomorphism; distortion and clearance; preserved free-space routes; finite conjugacy and contraction budget |
+| `LocalizedDeformation` | Explicit ball cutoff; rigid core, fixed exterior and displacement budget; actual localized homeomorphism and fixed-camera membership obstruction |
 | `BinaryRecursiveGeometry` | Convergent addresses and ternary series; exact simultaneous-root overlap; actual affine recursion; positive and robust axial separation |
 | `BinaryRecursiveTopology` | Continuous address map; compact actual sets; necessity of overlap for connectedness; disconnectedness below one half |
+| `BinaryRecursiveIFS` | Actual affine generators and invariant cylinder; full connectedness iff overlap iff common ternary roots |
+| `BinaryMetricCoordinates` | Complex powers and Cartesian coefficient/finite-address correspondence; explicit Euclidean energy and radial contraction norm |
+| `BinaryScaleTwist` | Coupled scale/twist contraction, connectedness locus and disconnected regime |
 | `RecursiveAddressMetric` | Actual coefficient/address derivatives; convergent Gram energies; exact finite-ensemble metric limit; positivity and origin behavior |
 | `RecursiveUniformAddressMetric` | Concrete uniform sign ensemble; moment cancellation; actual arithmetic derivative-energy averages and their metric limit |
+| `RecursiveAddressLength` | Actual integral length bound, exponential radial gap and divergent length at the unit-radius boundary |
 | `RecursiveConnectedLimit` | Standard compactness lemmas for nested connected approximants |
+| `RecursiveConnectedIFS` | Constructed two-map stages; shrinking geometric matches; invariant intersection and overlap sufficiency |
 | `RecursiveFlightProjection` | Projection error and actual derivative; near-plane counterexample; moving rebases; flow/metric covariance; fixed-epsilon defect; world-error adapter |
 | `RecursiveCameraFrames` | Full invertible similarity frames; corresponding camera axes; exact observation continuity and derivative preservation across frame selections |
 | `RecursiveRendering` | Actual projected-set Hausdorff bound from the recursive tail and convergence under uniform camera bounds |
@@ -505,10 +631,25 @@ and translating them into wall-clock measurements remains separate work.
 | `RecursiveLOD` | Literal scheduler; coverage preservation; exact accounting; bounded capacity, inspections, expansions and child production |
 | `RecursiveLODCertificates` | Whole-frontier fidelity under actual acceptance; operation-cost bound; insufficient-capacity obstruction |
 
-Full binary connectedness, the metric's path-length boundary behavior, and
-bridges from generator motion to sampled clearance are being developed
-separately. These checkpoints do not certify a particular solid generator's
-passage connectivity, rendered appearance, or frame time.
+## Remaining research
+
+The proofs do not select a Romanesco construction, classify the free-space
+passages of a thickened/meshed generator, or supply a topology-changing
+carving rule. The binary connectedness criterion is exact but is not itself
+an efficient numerical decision procedure for the whole parameter plane.
+The derived metric still needs a visual/perceptual comparison before adoption.
+
+Production geometry and controls must establish the stated radius, derivative,
+near-plane, cost and approximation premises with their actual representations.
+Infinite-address differentiability, discrete control execution, renderer
+correspondence and IEEE error budgets remain separate. Integrated-graphics
+frame pacing, audio synchronization and choreography require experiments.
+
+The contraction, compactness, calculus, half-space projection and ambient
+homeomorphism arguments use standard mathematics. The contribution here is
+their explicit, connected formalization for the candidate architecture and
+the resulting precise feasibility/obstruction statements. No originality or
+priority claim is made.
 
 ## Verification boundary
 
@@ -518,3 +659,10 @@ The package pins Lean 4.24.0 and Mathlib
 and native-evaluation axioms. Statements concern mathematical metric spaces
 and exact real numbers. Floating-point and renderer correspondence remain
 separate evidence obligations.
+
+The final full-package `lake build --wfail` completed successfully (2,959
+jobs). `lake env lean Audit.lean` passed for 4,863 project declarations, with
+transitive axioms exactly `propext`, `Classical.choice`, and `Quot.sound`.
+The audit's declaration count includes definitions and generated helpers;
+the 250 new theorem/lemma count does not. Dependency pins and the audit
+allowlist were unchanged.

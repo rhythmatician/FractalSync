@@ -1,5 +1,11 @@
 # Lean research contracts
 
+Issue #283: the [recursive architecture and flight note](../docs/research/283-recursive-architecture.md)
+maps 250 new explicit proved declarations across 28 modules to the seven
+prospective 3D research directions. These include the complete binary
+connectedness criterion, actual uniform-address metric derivation, recursive
+motion/clearance, coherent localized deformation and bounded LOD contracts.
+
 Issue #247: [GestureExecution.lean](FractalSync/GestureExecution.lean) checks
 the actual derivative of a time-varying continuous linear map applied to a
 time-varying vector, and its specialization to a parameterized curve with an
@@ -8,7 +14,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**2,097 explicit proved theorem/lemma declarations** across 191 result modules
+**2,151 explicit proved theorem/lemma declarations** across 198 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -105,14 +111,21 @@ by the separate transitive audit.
 | `ClearanceDeformation` | 7 | Constructed minimal rigid opening, exact budget feasibility, conjugated generators and distortion-free descendant motion |
 | `SmoothClearanceOpening` | 13 | Smooth conservative opening with explicit overhead, actual first/second derivatives, velocity/acceleration bounds, subtree clearance and shift budget |
 | `RecursiveMotionBounds` | 10 | Actual affine recursion derivatives and uniform depth-independent position/velocity/acceleration bounds, including a static-seed corollary |
+| `RecursiveMotionClearance` | 4 | Actual generator derivatives and sampled child enclosures imply continuous-time clearance for every finite affine address |
 | `MovingClearanceBarrier` | 4 | Actual joint camera/morphology chain rule, exponential margin bound and continuous-time clearance invariance |
 | `ClearanceControl` | 6 | Constructed minimum-norm rate correction, least change from proposed velocity, exact speed-budget feasibility and actual-trajectory clearance preservation |
 | `GlobalDeformation` | 17 | Constructed ambient homeomorphism and contraction inverse, two-sided distortion, clearance transfer, preserved free-space routes, conjugated recursion and inverse-iteration error |
+| `LocalizedDeformation` | 10 | Explicit ball-plateau cutoff, constructed localized rigid-shift homeomorphism, transition-width/displacement budget and fixed-camera membership obstruction |
 | `BinaryRecursiveGeometry` | 17 | Convergent signed/ternary address series, exact simultaneous-root overlap criterion, affine recursion, axial gap and robust separation below scale one half |
 | `BinaryRecursiveTopology` | 8 | Continuous address map, compact attractor and first pieces, connectedness requiring overlap and actual disconnectedness below scale one half |
+| `BinaryRecursiveIFS` | 12 | Actual affine generators and invariant compact connected cylinder; full attractor connectedness iff first-level overlap iff shared ternary-series roots |
+| `BinaryMetricCoordinates` | 6 | Exact complex-power/Cartesian coordinate and finite-address correspondence, radial contraction norm and explicit Euclidean coordinate energy |
+| `BinaryScaleTwist` | 3 | Coupled zeta=r exp(i theta) specialization: actual contraction, exact connectedness locus and twist-independent disconnectedness below one half |
 | `RecursiveAddressMetric` | 22 | Actual generation/address derivatives, convergent Euclidean Gram energies, finite sign-ensemble energy and exact metric limit with explicit moment hypotheses |
 | `RecursiveUniformAddressMetric` | 12 | Literal equiprobable Boolean address ensemble, proved moment cancellation and normalization, actual derivative arithmetic averages converging to the metric |
+| `RecursiveAddressLength` | 10 | Actual metric path integrals, logarithmic radial length barrier, finite-budget boundary gap and divergent length as radius approaches one |
 | `RecursiveConnectedLimit` | 2 | General nested compact connected-limit lemmas for the binary topology extension |
+| `RecursiveConnectedIFS` | 9 | Constructed two-map approximants, geometric approach to the invariant set, compact connected stages and overlap sufficiency |
 | `RecursiveLOD` | 6 | Executable fuel/capacity-limited frontier scheduler, semantic coverage preservation and derived inspection/expansion/child-production bounds |
 | `RecursiveLODCertificates` | 3 | Whole-frontier Hausdorff fidelity conditional on acceptance, explicit operation-cost bound and a capacity-obstruction counterexample |
 | `GestureExecution` | 2 | Actual moving-map product rule and parameterized target derivative with independent phase (#247; preexisting inventory omission corrected) |
