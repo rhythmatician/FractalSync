@@ -33,6 +33,109 @@ fn model_io_json<T: Serialize>(value: &T) -> Result<String, JsValue> {
     serde_json::to_string(value).map_err(|error| JsValue::from_str(&error.to_string()))
 }
 
+#[wasm_bindgen]
+pub struct GesturePhysics(runtime_core::two_source_gesture::GestureTracker);
+
+#[wasm_bindgen]
+pub struct GestureCycles(
+    runtime_core::two_source_gesture::PassageCycles,
+    runtime_core::timebase::AnalysisTimebase,
+);
+
+#[wasm_bindgen]
+impl GestureCycles {
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> GestureCycles {
+        GestureCycles(Default::default(), runtime_core::timebase::AnalysisTimebase::new())
+    }
+
+    pub fn bind(&mut self, role: usize, id: Option<u32>) -> Result<(), JsValue> {
+        self.0.bind(role, id.map(u64::from)).map_err(|error| JsValue::from_str(&error))
+    }
+
+    pub fn advance(&mut self, seconds: f64) -> Result<String, JsValue> {
+        let frame = self.0.advance(seconds).map_err(|error| JsValue::from_str(&error))?;
+        model_io_json(&frame)
+    }
+
+    pub fn ingest(&mut self, samples: &[f32], rate: usize, start: u32) -> Result<(), JsValue> {
+        for tick in self.1.ingest(samples, rate, u64::from(start))
+            .map_err(|error| JsValue::from_str(&error.to_string()))? {
+            self.0.observe_tick(&tick).map_err(|error| JsValue::from_str(&error))?;
+        }
+        Ok(())
+    }
+
+    #[wasm_bindgen(js_name = frameAt)]
+    pub fn frame_at(&self, seconds: f64) -> Result<String, JsValue> {
+        model_io_json(&self.0.frame_at(seconds))
+    }
+}
+
+#[wasm_bindgen]
+impl GesturePhysics {
+    #[wasm_bindgen(constructor)]
+    pub fn new(x: f64, y: f64) -> Result<GesturePhysics, JsValue> {
+        runtime_core::two_source_gesture::GestureTracker::new([x, y], [0.0; 2])
+            .map(GesturePhysics)
+            .map_err(|error| JsValue::from_str(&error))
+    }
+
+    #[wasm_bindgen(getter, js_name = stepSeconds)]
+    pub fn step_seconds(&self) -> f64 {
+        runtime_core::two_source_gesture::TRACKING_STEP_SECONDS
+    }
+
+    pub fn step(&mut self, x: f64, y: f64) -> Result<String, JsValue> {
+        let sample = self.0.step([x, y], self.step_seconds())
+            .map_err(|error| JsValue::from_str(&error))?;
+        model_io_json(&sample)
+    }
+
+    pub fn navigate(&mut self, x: f64, y: f64) -> Result<String, JsValue> {
+        let sample = self.0.navigate([x, y], self.step_seconds())
+            .map_err(|error| JsValue::from_str(&error))?;
+        model_io_json(&sample)
+    }
+}
+
+#[wasm_bindgen(js_name = "juliaEffectHeadings")]
+pub fn julia_effect_headings(x: f64, y: f64) -> Vec<f64> {
+    runtime_core::model_io::fixed_point_effect_headings(RustComplex::new(x, y))
+        .map_or_else(Vec::new, |headings| headings.to_vec())
+}
+
+#[wasm_bindgen(js_name = "juliaEffectContours")]
+pub fn julia_effect_contours(positions: &[f64]) -> Vec<f32> {
+    positions.chunks_exact(3).flat_map(|p| {
+        runtime_core::model_io::fixed_point_inverse_contours(RustComplex::new(p[0], p[1]))
+            .map_or([0.0; 4], |[scale, cosine, sine]| [scale, cosine, sine, 1.0])
+    }).collect()
+}
+
+#[wasm_bindgen(js_name = "playerLocationVersion")]
+pub fn player_location_version() -> String {
+    runtime_core::model_io::PLAYER_LOCATION_VERSION.into()
+}
+
+/// Sample the same marked spiral for both bands on a fixed diagnostic patch.
+#[wasm_bindgen(js_name = "juliaSpiralTextureJson")]
+pub fn julia_spiral_texture_json() -> Result<String, JsValue> {
+    use runtime_core::julia_spiral_overlay::{sample, CENTER, HALF};
+    const SIZE: usize = 41;
+    let mut samples = Vec::with_capacity(SIZE * SIZE);
+    for y in 0..SIZE {
+        for x in 0..SIZE {
+            let offset = |index| HALF * (2.0 * index as f64 / (SIZE - 1) as f64 - 1.0);
+            let point = RustComplex::new(CENTER[0] + offset(x), CENTER[1] + offset(y));
+            samples.push(sample(point).map(|bands| bands.map(|b| [b.rate.re, b.rate.im, b.residual])));
+        }
+    }
+    model_io_json(&serde_json::json!({
+        "center": CENTER, "half": HALF, "size": SIZE, "samples": samples,
+    }))
+}
+
 /// Experimental local target; this does not apply physical tracking.
 #[wasm_bindgen(js_name = "twoSourceGestureTarget")]
 pub fn two_source_gesture_target(
@@ -932,6 +1035,13 @@ impl OrbitController {
     pub fn step_with_controls(&mut self, dt: f64, motion: &MotionControls) -> Complex {
         let c = self.inner.step_with_controls(dt, &motion.clone().into());
         c.into()
+    }
+
+    #[wasm_bindgen(js_name = "playerLocationObservation")]
+    pub fn player_location_observation(&self) -> Vec<f64> {
+        runtime_core::model_io::player_location_observation(
+            self.inner.c, self.inner.planar_velocity, &self.inner.manifold_config,
+        ).to_vec()
     }
 }
 
