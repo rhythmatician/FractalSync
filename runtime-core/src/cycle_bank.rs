@@ -338,6 +338,10 @@ impl CycleMode {
     }
 }
 
+/// Phase of an ordered pair at a fixed ratio, using CycleBank's coefficient order.
+pub(crate) fn pair_phase(first: f64, second: f64, m: u32, n: u32) -> f64 {
+    wrap_phase(f64::from(m) * first - f64::from(n) * second)
+}
 /// Diagnostic rational relationship between two *observed* modes.
 ///
 /// Serialized with **camelCase** keys to match the wasm/PyO3 wire shape.
@@ -498,6 +502,7 @@ pub struct CycleBank {
     relation_phase_history: HashMap<RelationKey, VecDeque<f64>>,
     relation_snapshots: VecDeque<Vec<CycleRelation>>,
     last_epoch: Option<u64>,
+    binding_generation: u64,
     last_sample_index: Option<u64>,
     next_id: u64,
 }
@@ -520,6 +525,7 @@ impl CycleBank {
             relation_phase_history: HashMap::new(),
             relation_snapshots: VecDeque::new(),
             last_epoch: None,
+            binding_generation: 0,
             last_sample_index: None,
             next_id: 1,
         })
@@ -537,6 +543,9 @@ impl CycleBank {
         self.modes.len()
     }
 
+    pub(crate) fn binding_generation(&self) -> Option<u64> {
+        self.last_epoch.map(|_| self.binding_generation)
+    }
     pub fn modes(&self) -> Vec<CycleMode> {
         let mut out: Vec<CycleMode> = self
             .modes
@@ -666,6 +675,7 @@ impl CycleBank {
         self.last_epoch = None;
         self.last_sample_index = None;
         self.next_id = 1;
+        self.binding_generation = self.binding_generation.wrapping_add(1);
     }
 
     fn collect_ridge_candidates(&self, dt_seconds: f64) -> Vec<RidgeCandidate> {
@@ -971,9 +981,7 @@ impl CycleBank {
                             n,
                         };
                         seen_keys.insert(key);
-                        let generalized = wrap_phase(
-                            m as f64 * a.phase - n as f64 * b.phase,
-                        );
+                        let generalized = pair_phase(a.phase, b.phase, m, n);
                         let history = self
                             .relation_phase_history
                             .entry(key)

@@ -20,6 +20,7 @@ export interface VisualParameters {
   colorSat: number;    // treated as saturation mix [0,1]
   colorBright: number; // treated as light intensity mix [0,1]
   zoom: number;
+  viewRotation?: number;
   speed: number;
 }
 
@@ -40,6 +41,7 @@ export class JuliaRenderer {
   private uResolutionLocation: WebGLUniformLocation | null = null;
   private uTimeLocation: WebGLUniformLocation | null = null;
 
+  private uViewRotationLocation: WebGLUniformLocation | null = null;
   private uZoomLocation: WebGLUniformLocation | null = null;
   private uHueLocation: WebGLUniformLocation | null = null;
   private uSatLocation: WebGLUniformLocation | null = null;
@@ -142,7 +144,7 @@ export class JuliaRenderer {
   // View defaults: your old code effectively showed ~2.7 span (square) at zoom=1
   private readonly BASE_SPAN = 2.7;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, private readonly fixedSize?: number) {
     this.canvas = canvas;
     const gl = canvas.getContext('webgl', {
       alpha: false,
@@ -211,6 +213,7 @@ export class JuliaRenderer {
     this.uTimeLocation = gl.getUniformLocation(this.program, 'u_time');
 
     this.uZoomLocation = gl.getUniformLocation(this.program, 'u_zoom');
+    this.uViewRotationLocation = gl.getUniformLocation(this.program, 'u_viewRotation');
     this.uHueLocation = gl.getUniformLocation(this.program, 'u_hue');
     this.uSatLocation = gl.getUniformLocation(this.program, 'u_sat');
 
@@ -292,8 +295,8 @@ export class JuliaRenderer {
 
     // Use DPR for sharper output (your old code effectively ignored DPR).
     const dpr = Math.min(window.devicePixelRatio || 1, 2); // clamp for perf
-    const displayWidth = Math.floor(canvas.clientWidth * dpr);
-    const displayHeight = Math.floor(canvas.clientHeight * dpr);
+    const displayWidth = this.fixedSize ?? Math.floor(canvas.clientWidth * dpr);
+    const displayHeight = this.fixedSize ?? Math.floor(canvas.clientHeight * dpr);
 
     if (canvas.width !== displayWidth || canvas.height !== displayHeight) {
       canvas.width = displayWidth;
@@ -342,6 +345,7 @@ export class JuliaRenderer {
     this.currentParams.colorSat += (this.targetParams.colorSat - this.currentParams.colorSat) * smoothing;
     this.currentParams.colorBright += (this.targetParams.colorBright - this.currentParams.colorBright) * smoothing;
 
+    this.currentParams.viewRotation = this.targetParams.viewRotation ?? 0;
     this.currentParams.zoom += (this.targetParams.zoom - this.currentParams.zoom) * smoothing;
     this.currentParams.speed += (this.targetParams.speed - this.currentParams.speed) * smoothing;
   }
@@ -370,6 +374,7 @@ export class JuliaRenderer {
     gl.uniform1f(this.uTimeLocation!, time);
 
     gl.uniform1f(this.uZoomLocation!, Math.max(params.zoom, 1e-6));
+    gl.uniform1f(this.uViewRotationLocation, params.viewRotation ?? 0);
     gl.uniform1f(this.uHueLocation!, this.wrap01(params.colorHue));
     gl.uniform1f(this.uSatLocation!, Math.max(0, Math.min(1, params.colorSat)));
 
