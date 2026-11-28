@@ -1,5 +1,9 @@
 # Mathematical research progress
 
+Issue #283: [Recursive architecture and flight](283-recursive-architecture.md)
+develops proof contracts for the prospective 3D exploration. This work leaves
+the current Julia renderer, Player, and runtime contracts unchanged.
+
 Issue #247: [Gesture execution and development](247-gesture-execution-development.md)
 derives target motion and phase-gauge dependence, distinguishes traversal clocks,
 and proposes matched tracking and perceptual comparisons. Lean checks the local

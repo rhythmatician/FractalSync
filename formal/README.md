@@ -8,7 +8,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**1,899 explicit proved theorem/lemma declarations** across 169 result modules
+**1,902 explicit proved theorem/lemma declarations** across 170 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -94,6 +94,7 @@ by the separate transitive audit.
 
 | Module | Theorem/lemma declarations | Main scope |
 | --- | ---: | --- |
+| `RecursiveContraction` | 3 | Uniform address-prefix contraction, geometric increments, actual complete-space branch limits and all-depth truncation bounds for the prospective #283 architecture |
 | `Ruler` | 9 | Scalar ruler calculus and conditional field chain rule |
 | `RulerDifferential` | 20 | Actual field Hessians, scale derivatives, summit and reference origin |
 | `ScaleMetric` | 31 | Rank-one metric, inverse, determinant, eigen-directions, rotations |

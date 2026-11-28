@@ -68,6 +68,7 @@ import FractalSync.Ruler
 import FractalSync.RulerDifferential
 import FractalSync.ScaleMetric
 import FractalSync.SensitivityBounds
+import FractalSync.RecursiveContraction
 import FractalSync.ShoreMinimizers
 import FractalSync.TrajectoryError
 import FractalSync.TrajectoryRefinement
