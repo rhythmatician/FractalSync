@@ -29,6 +29,11 @@ pointwise result. If the generators and displacement bound are uniform over
 morphological parameters, the same constants work throughout that parameter
 region. This gives a geometric depth certificate before a renderer exists.
 
+`RecursiveFiniteGeometry.lean` identifies each prefix with an actual finite
+word of generators. When the alphabet has `b` elements, `F_N` is finite and
+has at most `b^N` distinct points. Coincident addresses may reduce this count.
+Finite depth alone does not imply a finite point set for an infinite alphabet.
+
 The set results now go further: the address-generated limit set is independent
 of the seed, satisfies the actual fixed-set identity `F = ⋃ᵢ Tᵢ(F)`, lies in
 the seed ball of radius `B/(1-s)`, and obeys
@@ -128,6 +133,21 @@ positive depth is assumed. A geometric recursion bound therefore needs a
 uniform near plane to become a screen-space bound. Visibility and occlusion
 remain separate from this point-correspondence estimate.
 
+`RecursiveRendering.lean` transfers the two-sided matches between the actual
+recursive sets through the actual camera projection. If both sets remain
+within a common transverse bound `M` and beyond a common near plane `d`,
+their projected Hausdorff distance is bounded by
+
+\[
+d_H(\pi_f F,\pi_f F_N)
+\le\left(\frac{|f|}{d}+\frac{|f|M}{d^2}\right)
+\frac{B s^N}{1-s}.
+\]
+
+The coordinate maps have operator norm at most one. Uniform camera bounds
+over the approximations give actual convergence of this projected Hausdorff
+distance to zero. This does not assert image, shading or occlusion convergence.
+
 The actual projected derivative is checked as
 
 \[
@@ -152,6 +172,27 @@ defect
 With nonzero velocity and regularizer, equality holds exactly when `s²=1`.
 For a positive world scale, this means `s=1`. The regularizer is therefore
 part of the rebasing contract, not an irrelevant numerical constant.
+
+## Three-dimensional heading and phase
+
+`RecursiveFlightGesture.lean` proves that no real linear map `J` on an
+odd-dimensional space satisfies `J² = -I`. Taking determinants would require
+a real square to equal `-1`. Thus the existing surface quarter-turn cannot
+act on all three flight directions in the same way.
+
+A selected unit heading `n` supplies an actual two-dimensional perpendicular
+plane. On that plane, `J(v) = n × v` has square `-I`, preserves Euclidean
+squared length, and remains perpendicular to `n`; it annihilates the axial
+direction. The full Rodrigues map
+
+\[
+v\mapsto a v+b(n\times v)+(1-a)(n\cdot v)n,
+\qquad a^2+b^2=1,
+\]
+
+preserves both Euclidean squared speed and the axial component. This supplies
+a precise selected-plane extension of phase control. It does not choose a
+global heading/frame transport law or rule out musical phase in 3D.
 
 ## Bounded-work frontier scheduling
 
@@ -183,20 +224,44 @@ list traversal, draw overdraw, driver scheduling, or GPU wall-clock time.
 An implementation must assign costs to those operations and retain coarse
 fallback assets; a count of accepted mesh instances alone is insufficient.
 
-## Checked scope at the third checkpoint
+`RecursiveLODCertificates.lean` makes both boundaries explicit. If **every**
+output node passes a two-sided geometric approximation test with error `e`,
+the union of rendered node geometry has Hausdorff error at most `e` relative
+to the original semantic geometry. There is no assumed automatic acceptance:
+an over-capacity root split remains rejected no matter how much inspection
+fuel is supplied.
+
+For explicit operation costs `c_inspect`, `c_child`, and `c_output`, the actual
+scheduler's accounting gives
+
+\[
+C\le(c_{\mathrm{inspect}}+b c_{\mathrm{child}})Q+c_{\mathrm{output}}K.
+\]
+
+The inspection unit must cover predicate evaluation, child lookup, the
+capacity test and other inspection work, including rejected expansions.
+It may itself depend on `K` and `b`. Assigning correct implementation costs
+and translating them into wall-clock measurements remains separate work.
+
+## Checked scope at the fourth checkpoint
 
 | Module | Exact checked content |
 | --- | --- |
 | `RecursiveContraction` | Address convergence; two-sided and Hausdorff truncation; seed independence; root-ball enclosure; fixed-set identity; common-offset solid approximation |
+| `RecursiveFiniteGeometry` | Finite-word representation; finiteness under a finite alphabet; cardinality at most `b^N` |
 | `RecursiveParameterStability` | Invariant-prefix membership; finite and limiting parameter perturbations; parameter-Lipschitz address maps; whole-family Hausdorff stability |
 | `RecursiveClearance` | Recursive enclosure and clearance; actual swept-envelope containment/disjointness; movement inflation; between-sample temporal clearance |
 | `ClearanceDeformation` | Minimal rigid opening for the ball certificate; exact budget feasibility; generator conjugation and shape preservation |
 | `RecursiveFlightProjection` | Projection error and actual derivative; near-plane counterexample; moving rebases; flow/metric covariance; fixed-epsilon defect; world-error adapter |
+| `RecursiveRendering` | Actual projected-set Hausdorff bound from the recursive tail and convergence under uniform camera bounds |
+| `RecursiveFlightGesture` | Odd-dimensional obstruction; actual heading plane and quarter-turn; full Rodrigues speed and axial-component preservation |
 | `RecursiveLOD` | Literal scheduler; coverage preservation; exact accounting; bounded capacity, inspections, expansions and child production |
+| `RecursiveLODCertificates` | Whole-frontier fidelity under actual acceptance; operation-cost bound; insufficient-capacity obstruction |
 
-Smooth opening, recursion-level derivative budgets and 3D gesture geometry are
-being developed separately. These checkpoints do not certify a particular
-generator's passage connectivity, rendered appearance, or frame time.
+Smooth opening, recursion-level derivative budgets, moving-clearance control,
+and the binary generator's structural and metric specialization are being
+developed separately. These checkpoints do not certify a particular generator's
+passage connectivity, rendered appearance, or frame time.
 
 ## Verification boundary
 
