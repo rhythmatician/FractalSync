@@ -215,8 +215,12 @@ impl FeatureExtractor {
     /// needs to be processed please downmix to mono before calling this
     /// function.
     pub fn extract_features(&self, audio: &[f32]) -> Vec<Vec<f64>> {
-        log::debug!("[DEBUG] extract_features: audio.len()={}", audio.len());
         let frames = self.stft_magnitude(audio);
+        self.features_from_spectra(audio, frames)
+    }
+
+    fn features_from_spectra(&self, audio: &[f32], frames: Vec<Vec<f64>>) -> Vec<Vec<f64>> {
+        log::debug!("[DEBUG] extract_features: audio.len()={}", audio.len());
         log::debug!("[DEBUG] stft_magnitude returned {} frames", frames.len());
         let mut spectral_centroid: Vec<f64> = Vec::new();
         let mut spectral_flux: Vec<f64> = Vec::new();
@@ -396,7 +400,48 @@ impl FeatureExtractor {
         window_frames: usize,
     ) -> Vec<Vec<f64>> {
         log::debug!("[DEBUG] extract_windowed_features: audio.len()={}, window_frames={}", audio.len(), window_frames);
-        let features = self.extract_features(audio);
+        self.feature_windows(self.extract_features(audio), window_frames)
+    }
+
+    /// Pitch-class magnitudes for the reprise lesson, one vector per FFT frame.
+    pub fn extract_reprise_chroma(&self, audio: &[f32]) -> Vec<[f64; 12]> {
+        let hz_per_bin = self.sr as f64 / self.n_fft as f64;
+        self.stft_magnitude(audio)
+            .iter()
+            .map(|spectrum| reprise_chroma(spectrum, hz_per_bin))
+            .collect()
+    }
+
+    /// Reuse the same transform for the newest causal band envelope and the
+    /// existing model feature window. Band edges are in Hz, low-inclusive.
+    pub(crate) fn extract_windows_and_spectrum_cues(
+        &self,
+        audio: &[f32],
+        window_frames: usize,
+    ) -> (Vec<Vec<f64>>, [f64; 6], [f64; 12]) {
+        let frames = self.stft_magnitude(audio);
+        let mut band_power = [0.0; 6];
+        if let Some(latest) = frames.last() {
+            let edges = [60.0, 180.0, 360.0, 720.0, 1440.0, 2880.0, 5760.0];
+            for (bin, &magnitude) in latest.iter().enumerate() {
+                let hz = bin as f64 * self.sr as f64 / self.n_fft as f64;
+                if let Some(band) = edges.windows(2).position(|edge| hz >= edge[0] && hz < edge[1]) {
+                    band_power[band] += magnitude * magnitude;
+                }
+            }
+        }
+        let chroma = frames.last().map_or([0.0; 12], |spectrum| {
+            reprise_chroma(spectrum, self.sr as f64 / self.n_fft as f64)
+        });
+        let features = self.features_from_spectra(audio, frames);
+        (
+            self.feature_windows(features, window_frames),
+            band_power.map(|power| power.sqrt() / self.n_fft as f64),
+            chroma,
+        )
+    }
+
+    fn feature_windows(&self, features: Vec<Vec<f64>>, window_frames: usize) -> Vec<Vec<f64>> {
         log::debug!("[DEBUG] extract_features returned: n_features={}, n_frames={}", features.len(), if features.is_empty() { 0 } else { features[0].len() });
         let n_features = features.len();
         let n_frames = if features.is_empty() { 0 } else { features[0].len() };
@@ -532,5 +577,39 @@ impl FeatureExtractor {
                 0.0
             };
         }
+    }
+}
+
+/// The offline and live reprise paths use the same spectrum-to-chroma transform.
+fn reprise_chroma(spectrum: &[f64], hz_per_bin: f64) -> [f64; 12] {
+    let mut chroma = [0.0; 12];
+    for (bin, &magnitude) in spectrum.iter().enumerate() {
+        let hz = bin as f64 * hz_per_bin;
+        if (110.0..=1800.0).contains(&hz) {
+            let midi = (69.0 + 12.0 * (hz / 440.0).log2()).round() as i32;
+            chroma[midi.rem_euclid(12) as usize] += magnitude;
+        }
+    }
+    let norm = chroma.iter().map(|value| value * value).sum::<f64>().sqrt();
+    if norm > 0.0 {
+        chroma.iter_mut().for_each(|value| *value /= norm);
+    }
+    chroma
+}
+
+#[cfg(test)]
+mod reprise_chroma_tests {
+    use super::reprise_chroma;
+
+    #[test]
+    fn chroma_combines_octaves_and_normalizes() {
+        let mut spectrum = [0.0; 100];
+        spectrum[44] = 2.0;
+        spectrum[88] = 1.0;
+        spectrum[66] = 4.0;
+        let chroma = reprise_chroma(&spectrum, 10.0);
+        assert_eq!(chroma[9], 0.6);
+        assert_eq!(chroma[4], 0.8);
+        assert_eq!(reprise_chroma(&[0.0; 100], 10.0), [0.0; 12]);
     }
 }

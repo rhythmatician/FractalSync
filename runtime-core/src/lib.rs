@@ -27,17 +27,29 @@ pub mod geometry;
 pub mod controller;
 pub mod features;
 pub mod timebase;
+pub mod julia_spiral_overlay;
 pub mod cycle_bank;
+pub mod two_source_gesture;
 pub mod visual_metrics;
 pub mod distance_field;
 pub mod minimap;
 pub mod geometry_provider;
+pub mod intrinsic_bounds;
+pub mod map_navigation;
+pub mod shore_distance;
+#[cfg(feature = "experimental-operational-field")]
+pub mod operational_field;
+#[cfg(feature = "experimental-operational-field")]
+pub mod operational_engine;
 pub mod manifold;
 pub mod proxies;
 pub mod controls;
+pub mod crossing_feasibility;
+pub mod curriculum_feasibility;
 pub mod debug;
 pub mod hyperbolic;
 pub mod model_io;
+pub mod map_certificates;
 
 // Conditional bindings.  Only compile the Python or WASM API if the
 // corresponding feature flag has been enabled.
@@ -45,8 +57,13 @@ pub mod model_io;
 #[cfg(feature = "python")]
 pub mod pybindings;
 
+#[cfg(all(feature = "python", feature = "experimental-operational-field"))]
+mod operational_python;
+
 #[cfg(feature = "wasm")]
 pub mod wasm_bindings;
 
 #[cfg(test)]
 mod features_test;
+pub mod patchbay_tutorial;
+pub mod map_budget;

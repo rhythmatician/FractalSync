@@ -1,9 +1,10 @@
+import { getPlayerLocationVersion } from './orbitSynthesizer';
 /**
  * ONNX.js model inference wrapper.
  */
 
 import * as ort from 'onnxruntime-web';
-import { OrbitSynthesizer, type Complex, type JuliaViewStateHandle, initOrbitSynth, loadMipPyramid, getControllerVersion, getFeatureVersion, getAnalysisPipelineVersion, getControlsVersion, createJuliaViewState, createJuliaViewControls, decodeOrbitControl, decodeControlsV2, legacyAudioFeatureAverages, decodeLegacyVisual, orbitVisualParameters, modelOutputKind, legacyOrbitDriveInputs, controlsV2VisualParameters } from './orbitSynthesizer';
+import { OrbitSynthesizer, type Complex, type JuliaViewStateHandle, initOrbitSynth, getControllerVersion, getFeatureVersion, getAnalysisPipelineVersion, getControlsVersion, createJuliaViewState, createJuliaViewControls, decodeOrbitControl, decodeControlsV2, legacyAudioFeatureAverages, decodeLegacyVisual, orbitVisualParameters, modelOutputKind, legacyOrbitDriveInputs, controlsV2VisualParameters } from './orbitSynthesizer';
 import type { AnalysisTick } from './analysisTimebase';
 
 export interface VisualParameters {
@@ -36,6 +37,7 @@ export interface ModelMetadata {
   /** Feature-extraction contract stamp. Missing = pre-contract legacy. */
   feature_version?: string;
   analysis_pipeline_version?: string;
+  player_location_version?: string;
 }
 
 export interface PerformanceMetrics {
@@ -293,23 +295,6 @@ export class ModelInference {
             console.log(`[ModelInference] Analysis pipeline contract OK: ${runtimePipelineVersion}`);
           }
 
-          // Load the minimaps so the Player's contour-biased stepper can
-          // follow the Shore (best-effort; falls back to plain motion).
-          const pyramidLoaded = await loadMipPyramid();
-
-          // Shore-bias refinement (ADR 0001, opt-in flag, default OFF):
-          // route motion through the minimap's contour_biased_step so c
-          // hugs the Shore's contours between transients and can cross
-          // them on hits (h). Requires the pyramid; silently no-ops
-          // without one. d_star 0.5 = target shore proximity, max_step
-          // 0.05 caps per-frame travel.
-          if (pyramidLoaded) {
-            this.orbitSynthesizer.setShoreBias(true, 0.5, 0.05);
-            console.log('[ModelInference] Shore bias enabled (pyramid loaded)');
-          } else {
-            console.warn('[ModelInference] Shore bias unavailable (no pyramid)');
-          }
-
           console.log('[ModelInference] Loaded orbit-based control model');
         } else {
           console.log('[ModelInference] Loaded legacy visual parameter model');
@@ -323,6 +308,14 @@ export class ModelInference {
       } catch (error) {
         console.warn('Failed to load metadata:', error);
       }
+    }
+    const hasLocationInput = this.session.inputNames?.includes('player_location') ?? false;
+    const locationVersion = this.metadata?.player_location_version;
+    if ((hasLocationInput || locationVersion) &&
+        (!hasLocationInput || !this.isControlsV2 || !this.orbitSynthesizer ||
+         locationVersion !== getPlayerLocationVersion())) {
+      this.session = null;
+      throw new Error('Player location model requires matching ControlsV2 observation metadata and runtime');
     }
   }
 
@@ -379,7 +372,12 @@ export class ModelInference {
 
     // Run inference
     const inferStartTime = performance.now();
-    const feeds = { audio_features: inputTensor };
+    const feeds: Record<string, ort.Tensor> = { audio_features: inputTensor };
+    if (this.session.inputNames?.includes('player_location')) {
+      if (!this.orbitSynthesizer) throw new Error('Player location state unavailable');
+      const location = this.orbitSynthesizer.playerLocationObservation();
+      feeds.player_location = new ort.Tensor('float32', location, [1, location.length]);
+    }
     const results = await this.session.run(feeds);
     const inferTime = performance.now() - inferStartTime;
 
@@ -416,7 +414,7 @@ export class ModelInference {
       const jvs: JuliaViewStateHandle | null = this.juliaViewState;
       if (jvs) {
         const viewControls = createJuliaViewControls(view);
-        jvs.apply_controls(viewControls);
+        jvs.applyControls(viewControls);
         const color = jvs.color;
         const zoom = jvs.zoom;
         visualParams = JSON.parse(controlsV2VisualParameters(c, decoded, [color.anchor_hue, color.chroma, color.lightness, zoom])) as VisualParameters;

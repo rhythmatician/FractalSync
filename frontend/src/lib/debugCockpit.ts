@@ -17,7 +17,6 @@ import {
   OrbitSynthesizer,
   initOrbitSynth,
   getWasmModule,
-  loadMipPyramid,
 } from './orbitSynthesizer';
 import type { CrossingVariantSpec } from './shoreCrossingVariants';
 import { expandActions } from './shoreCrossingVariants';
@@ -31,10 +30,28 @@ export const DEFAULT_TERRAIN_GRID = 129;
 /** Terrain patch half-extent in c-space units around the rider. */
 export const DEFAULT_TERRAIN_HALF = 0.5;
 
-/** Wire shape of the Rust DebugSnapshot (camelCase, debug-snapshot/2). */
+export interface EnergyLedger {
+  version: string; geometryContractVersion: string; controlsVersion: string;
+  dt: number; startPosition: [number, number]; endPosition: [number, number];
+  startVelocity: [number, number]; endVelocity: [number, number];
+  startEnergy: number; endEnergy: number; controlPower: number; frictionPower: number;
+  controlWork: number; frictionWork: number; impulseWork: number; residual: number;
+  valid: boolean;
+  rasterGeneration?: number | null;
+  startGeometry: { validity: string; provider_version: string; requested_scale: number; resolved_scale: number };
+  endGeometry: { validity: string; provider_version: string; requested_scale: number; resolved_scale: number };
+}
+
+/** Wire shape of the Rust DebugSnapshot. Older recordings omit ledger fields. */
 export interface DebugSnapshot {
   version: string;
   timeSeconds: number;
+  energyLedger?: EnergyLedger | null;
+  accumulatedEnergyLedger?: {
+    firstStep: EnergyLedger; startTimeSeconds: number; provenanceConsistent: boolean;
+    steps: number; duration: number; controlWork: number; frictionWork: number;
+    impulseWork: number; residual: number; valid: boolean;
+  } | null;
   action: {
     raw: { direction: [number, number]; throttle: number; brake: number; grip: number; impulse: number };
     effective: { direction: [number, number]; throttle: number; brake: number; grip: number; impulse: number };
@@ -42,12 +59,6 @@ export interface DebugSnapshot {
     frictionBeta: number;
     frictionPower: number;
   } | null;
-  map: {
-    pyramidLoaded: boolean;
-    shoreProximity: number | null;
-    minimapWindow: number[] | null;
-    extent: [number, number, number, number] | null;
-  };
   physics: {
     c: [number, number];
     velocity: [number, number];
@@ -76,6 +87,9 @@ export interface DebugSnapshot {
     lastDeltaTotal: number | null;
     /** Rust-owned regularized crest potential kappa*log2(d_ref/epsilon). */
     crestPotential: number;
+    geometry?: {
+      shoreDistanceEstimate?: { value: number; epsilon: number; anisotropy: number };
+    };
   };
 }
 
@@ -313,22 +327,4 @@ export async function replayVariantAsTrajectory(
 ): Promise<CockpitTrajectory> {
   await initOrbitSynth();
   return new CockpitRecorder().recordVariant(spec);
-}
-
-/**
- * Load the canonical mip pyramid into the wasm runtime (best-effort) and
- * report whether it is available for the minimap panel. Delegates to the
- * shared loader — no separate artifact path here.
- */
-export async function ensureMinimapPyramid(): Promise<boolean> {
-  await initOrbitSynth();
-  return loadMipPyramid();
-}
-
-/**
- * The canonical pyramid extent from the last snapshot's map section, or
- * null when no pyramid is loaded.
- */
-export function pyramidExtent(snap: DebugSnapshot): [number, number, number, number] | null {
-  return snap.map.extent;
 }

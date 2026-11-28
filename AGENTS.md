@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Short, opinionated contract for any AI agent working in this repo. Read this,
-then read `GLOSSARY.md` and the ADRs you need.
+then read `CONTEXT.md` and the ADRs you need.
 
 ## Token safety
 
@@ -61,11 +61,18 @@ stop and add a Rust implementation and binding instead.  Rust should carry as mu
   `shared/golden_vectors.json` and updating all mirrors in the same commit.
   Bump `CONTROLLER_VERSION` or `FEATURE_VERSION` alongside.
 - **Issue tracker, triage, and domain context:** see `docs/agents/`.
+- **Mathematical proofs:** extend the shared, pinned Lean package in `formal/`.
+  Read `formal/README.md` for its exact scope and authoring setup. Import every
+  proof module in `formal/FractalSync.lean`, then run `lake build --wfail` and
+  `lake env lean Audit.lean` from `formal/`. No `sorry`, extra axioms, or native
+  evaluation axioms. Distinguish checked statements from conventional proofs
+  and provider assumptions. Lean is a development tool, not runtime authority
+  or a training preflight gate.
 
 ## What we don't do here
 
 - We don't restate architecture, workflows, or debugging tips in this file —
-  the ADRs and `GLOSSARY.md` own that. Keep this file short.
+  the ADRs and `CONTEXT.md` own that. Keep this file short.
 - We don't maintain a parallel `.github/copilot-instructions.md`. That file
   is retired; the AGENTS.md convention replaces it.
 

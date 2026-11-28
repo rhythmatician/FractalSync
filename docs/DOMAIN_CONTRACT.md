@@ -15,27 +15,7 @@ Tool tribute band.
 
 ## Glossary
 
-One concept, one name. These terms are fixed; use them identically in code, docs, and
-discussion.
-
-| Term | Meaning |
-|---|---|
-| **The Map** | The Mandelbrot set — the atlas of every possible Julia set |
-| **c** | The current position on The Map; selects which Julia set fills the screen |
-| **Inside** | c within The Map → the Julia set is connected |
-| **Outside** | c beyond The Map's edge → the Julia set is disconnected dust |
-| **The Shore** | The infinitely detailed edge of The Map; the richest visual structure |
-| **Section** | A stretch of song with consistent character |
-| **Transition** | The moment one Section hands off to another; listeners sense it 1–2 s early |
-| **Energy** | Loudness of the music |
-| **Brightness** | High-frequency wash (cymbals, high guitar) vs low-frequency dominance (floor toms, low Drop D) |
-| **Momentum** | c's built-up velocity; the product of sustained acceleration; slow to build, slow to stop |
-| **Acceleration** | Driven by Energy; directionless — a magnitude, not a heading |
-| **Jitter** | Fast, small, note-level displacement layered on top of Momentum; expresses individual notes without disturbing inertia |
-| **Player** | The model; has super-human reaction time and a control surface unconstrained by human hardware |
-| **Controls** | The inputs a human could plausibly operate in real time (throttle, steering, taps) |
-| **Physics** | The world's default behavior: friction, attractors, Momentum carry |
-| **Hands off** | Silence; the Player stops pressing, Physics runs its defaults |
+The domain vocabulary is defined in [GLOSSARY.md](../GLOSSARY.md).
 
 ## The world (facts)
 

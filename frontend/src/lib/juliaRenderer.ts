@@ -20,6 +20,7 @@ export interface VisualParameters {
   colorSat: number;    // treated as saturation mix [0,1]
   colorBright: number; // treated as light intensity mix [0,1]
   zoom: number;
+  viewRotation?: number;
   speed: number;
 }
 
@@ -40,6 +41,7 @@ export class JuliaRenderer {
   private uResolutionLocation: WebGLUniformLocation | null = null;
   private uTimeLocation: WebGLUniformLocation | null = null;
 
+  private uViewRotationLocation: WebGLUniformLocation | null = null;
   private uZoomLocation: WebGLUniformLocation | null = null;
   private uHueLocation: WebGLUniformLocation | null = null;
   private uSatLocation: WebGLUniformLocation | null = null;
@@ -142,7 +144,7 @@ export class JuliaRenderer {
   // View defaults: your old code effectively showed ~2.7 span (square) at zoom=1
   private readonly BASE_SPAN = 2.7;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, private readonly fixedSize?: number) {
     this.canvas = canvas;
     const gl = canvas.getContext('webgl', {
       alpha: false,
@@ -211,6 +213,7 @@ export class JuliaRenderer {
     this.uTimeLocation = gl.getUniformLocation(this.program, 'u_time');
 
     this.uZoomLocation = gl.getUniformLocation(this.program, 'u_zoom');
+    this.uViewRotationLocation = gl.getUniformLocation(this.program, 'u_viewRotation');
     this.uHueLocation = gl.getUniformLocation(this.program, 'u_hue');
     this.uSatLocation = gl.getUniformLocation(this.program, 'u_sat');
 
@@ -292,8 +295,8 @@ export class JuliaRenderer {
 
     // Use DPR for sharper output (your old code effectively ignored DPR).
     const dpr = Math.min(window.devicePixelRatio || 1, 2); // clamp for perf
-    const displayWidth = Math.floor(canvas.clientWidth * dpr);
-    const displayHeight = Math.floor(canvas.clientHeight * dpr);
+    const displayWidth = this.fixedSize ?? Math.floor(canvas.clientWidth * dpr);
+    const displayHeight = this.fixedSize ?? Math.floor(canvas.clientHeight * dpr);
 
     if (canvas.width !== displayWidth || canvas.height !== displayHeight) {
       canvas.width = displayWidth;
@@ -342,11 +345,21 @@ export class JuliaRenderer {
     this.currentParams.colorSat += (this.targetParams.colorSat - this.currentParams.colorSat) * smoothing;
     this.currentParams.colorBright += (this.targetParams.colorBright - this.currentParams.colorBright) * smoothing;
 
+    this.currentParams.viewRotation = this.targetParams.viewRotation ?? 0;
     this.currentParams.zoom += (this.targetParams.zoom - this.currentParams.zoom) * smoothing;
     this.currentParams.speed += (this.targetParams.speed - this.currentParams.speed) * smoothing;
   }
 
   render(): void {
+    this.draw(this.currentParams, this.time);
+  }
+
+  /** Render a fixed state without advancing or changing the animation state. */
+  renderFrozen(params: VisualParameters): void {
+    this.draw(params, 0);
+  }
+
+  private draw(params: VisualParameters, time: number): void {
     this.resize();
     const gl = this.gl;
 
@@ -356,13 +369,14 @@ export class JuliaRenderer {
     gl.useProgram(this.program);
 
     // Core uniforms
-    gl.uniform2f(this.uJuliaSeedLocation!, this.currentParams.juliaSeed.real, this.currentParams.juliaSeed.imag);
+    gl.uniform2f(this.uJuliaSeedLocation!, params.juliaSeed.real, params.juliaSeed.imag);
     gl.uniform2f(this.uResolutionLocation!, this.canvas.width, this.canvas.height);
-    gl.uniform1f(this.uTimeLocation!, this.time);
+    gl.uniform1f(this.uTimeLocation!, time);
 
-    gl.uniform1f(this.uZoomLocation!, Math.max(this.currentParams.zoom, 1e-6));
-    gl.uniform1f(this.uHueLocation!, this.wrap01(this.currentParams.colorHue));
-    gl.uniform1f(this.uSatLocation!, Math.max(0, Math.min(1, this.currentParams.colorSat)));
+    gl.uniform1f(this.uZoomLocation!, Math.max(params.zoom, 1e-6));
+    gl.uniform1f(this.uViewRotationLocation, params.viewRotation ?? 0);
+    gl.uniform1f(this.uHueLocation!, this.wrap01(params.colorHue));
+    gl.uniform1f(this.uSatLocation!, Math.max(0, Math.min(1, params.colorSat)));
 
     // Ported parameters (defaults from mandelbrot.py)
     gl.uniform1i(this.uMaxIterLocation!, this.MAX_ITER_DEFAULT);
@@ -376,7 +390,7 @@ export class JuliaRenderer {
     gl.uniform1f(this.uShininessLocation!, this.SHININESS);
     
     // Dual light setup (Frax-style)
-    const bright = Math.max(0, Math.min(1, this.currentParams.colorBright));
+    const bright = Math.max(0, Math.min(1, params.colorBright));
     
     // Light 1: Point source (sharp directional)
     const az1 = (2 * Math.PI) * (this.LIGHT1_AZ_DEG / 360.0);
@@ -420,11 +434,11 @@ export class JuliaRenderer {
     gl.uniform1f(this.uPreferGradientNormalsLocation!, this.preferGradientNormals ? 1.0 : 0.0);
 
     // Debug: log first frame
-    if (this.time === 0) {
+    if (time === 0 && params === this.currentParams) {
       console.log('First render:', {
-        seed: [this.currentParams.juliaSeed.real, this.currentParams.juliaSeed.imag],
+        seed: [params.juliaSeed.real, params.juliaSeed.imag],
         resolution: [this.canvas.width, this.canvas.height],
-        zoom: this.currentParams.zoom,
+        zoom: params.zoom,
         maxIter: this.MAX_ITER_DEFAULT,
         gradientNormals: this.useGradientNormals,
         fdIter: this.fdIter,

@@ -63,15 +63,13 @@ interface WasmMotionControls {
 }
 
 interface WasmOrbitController {
+  playerLocationObservation?(): Float64Array;
   readonly theta: number;
   apply_controls(s: number, alpha: number): void;
   set_momentum(on: boolean): void;
   set_drag(drag: number): void;
-  set_thrust(thrust: number): void;
-  set_energy(energy: number): void;
-  set_shore_bias(on: boolean): void;
-  set_d_star(d_star: number): void;
-  set_max_step(max_step: number): void;
+  thrust: number;
+  energy: number;
   set_manifold_physics?(on: boolean): void;
   set_manifold_config?(c: unknown): void;
   set_manifold_drag?(d: number): void;
@@ -81,6 +79,37 @@ interface WasmOrbitController {
 }
 
 interface WasmModule {
+  GestureCycles: new () => {
+    ingest(samples: Float32Array, rate: number, start: number): void;
+    frameAt(seconds: number): string;
+    bind(role: number, id?: number): void;
+    advance(seconds: number): string;
+    free(): void;
+  };
+  GesturePhysics: new (x: number, y: number) => {
+    readonly stepSeconds: number;
+    step(x: number, y: number): string;
+    navigate(x: number, y: number): string;
+    free(): void;
+  };
+  juliaEffectHeadings(x: number, y: number): Float64Array;
+  juliaEffectContours(positions: Float64Array): Float32Array;
+  playerLocationVersion(): string;
+  juliaSpiralTextureJson(): string;
+  twoSourceGestureTarget(anchorX: number, anchorY: number, phaseA: number, phaseB: number, gainA: number, gainB: number, excursion: number, rotating: boolean): Float64Array;
+  knownGesturePhases(seconds: number, misaligned: boolean): Float64Array;
+  knownGestureScheduleJson(): string;
+  mapReplayNavigation?(
+    selectedRoute: number,
+    targetX: number,
+    targetY: number,
+    radius: number,
+    rankingFrame: number,
+    positions: Float64Array,
+    validSteps: Uint8Array,
+    routeLengths: Uint32Array,
+    firstVelocities: Float64Array,
+  ): unknown;
   decodeOrbitControlJson(values: Float64Array, kBands: number): string;
   decodeControlsV2Json(values: Float64Array): string;
   decodeLegacyVisualJson(values: Float64Array, audioReactive: boolean, rms: number, onset: number): string;
@@ -221,8 +250,6 @@ interface WasmPlayerState {
   readonly c_re: number;
   readonly c_im: number;
   readonly speed: number;
-  set_level(v: number): void;
-  set_d_star(v: number): void;
   set_max_step(v: number): void;
   apply_controls(s: number, alpha: number, omega_scale: number): void;
   set_lobe(lobe: number, sub_lobe: number): void;
@@ -329,7 +356,7 @@ export interface JuliaViewStateHandle {
   readonly color: { anchor_hue: number; chroma: number; lightness: number; harmony: string; accent_weight: number };
   readonly harmony_cooldown: number;
   readonly harmony_armed: boolean;
-  apply_controls(controls: JuliaViewControlsHandle): void;
+  applyControls(controls: JuliaViewControlsHandle): void;
 }
 
 export interface JuliaViewControlsHandle {
@@ -349,6 +376,10 @@ type JuliaWasmExtension = {
 
 export function getWasmModule(): WasmModule & Partial<JuliaWasmExtension> {
   return requireWasm() as WasmModule & Partial<JuliaWasmExtension>;
+}
+
+export function getPlayerLocationVersion(): string {
+  return getWasmModule().playerLocationVersion();
 }
 
 export function createJuliaViewState(): JuliaViewStateHandle {
@@ -412,62 +443,6 @@ export function createAnalysisTimebase(): import('./analysisTimebase').WasmAnaly
   return new m.AnalysisTimebase();
 }
 
-/**
- * Load the mip pyramid (minimaps) into the wasm runtime so the Player's
- * contour-biased stepper can follow the Shore. Fetches the baked artifacts
- * from the backend API and calls the wasm `set_mip_pyramid` binding.
- *
- * Best-effort: if the artifacts are unavailable, the Player falls back to
- * plain clamped motion (still audio-driven, no closed loop).
- */
-export async function loadMipPyramid(): Promise<boolean> {
-  const m = requireWasm();
-  if (typeof (m as any).set_mip_pyramid !== 'function') {
-    console.warn('[orbitSynthesizer] wasm build has no set_mip_pyramid; minimap disabled');
-    return false;
-  }
-  try {
-    const metaResp = await fetch('/api/minimap/meta', { credentials: 'same-origin' });
-    if (!metaResp.ok) {
-      console.warn('[orbitSynthesizer] mip pyramid metadata unavailable:', metaResp.status);
-      return false;
-    }
-    const meta = await metaResp.json();
-
-    const [fResp, sResp] = await Promise.all([
-      fetch('/api/minimap/field/F', { credentials: 'same-origin' }),
-      fetch('/api/minimap/field/S', { credentials: 'same-origin' }),
-    ]);
-    if (!fResp.ok || !sResp.ok) {
-      console.warn('[orbitSynthesizer] mip pyramid field unavailable');
-      return false;
-    }
-
-    const [fBuf, sBuf] = await Promise.all([fResp.arrayBuffer(), sResp.arrayBuffer()]);
-    const fFlat = new Float32Array(fBuf);
-    const sFlat = new Float32Array(sBuf);
-
-    const widths = new Uint32Array(meta.F.mip_widths);
-    const heights = new Uint32Array(meta.F.mip_heights);
-
-    (m as any).set_mip_pyramid(
-      fFlat,
-      sFlat,
-      widths,
-      heights,
-      meta.re_min,
-      meta.re_max,
-      meta.im_min,
-      meta.im_max
-    );
-    console.log('[orbitSynthesizer] mip pyramid loaded:', widths.length, 'levels');
-    return true;
-  } catch (err) {
-    console.warn('[orbitSynthesizer] failed to load mip pyramid:', err);
-    return false;
-  }
-}
-
 function requireWasm(): WasmModule {
   if (!wasm) {
     throw new Error(
@@ -499,6 +474,11 @@ export function createInitialState(_config: OrbitConfig): OrbitState {
  * wandering and actually exercises the minimap (issue #88).
  */
 export class OrbitSynthesizer {
+  playerLocationObservation(): Float32Array {
+    const observation = this.state.playerLocationObservation?.();
+    if (!observation) throw new Error('Wasm has no Player location observation binding');
+    return Float32Array.from(observation);
+  }
   private kBands: number;
   private state: WasmOrbitController;
 
@@ -594,55 +574,14 @@ export class OrbitSynthesizer {
     }
   }
 
-  /** Refinement 2: shore bias via minimap contour stepping. Default OFF. */
-  setShoreBias(on: boolean, dStar = 0.5, maxStep = 0.05): void {
-    // wasm-bindgen exposes Rust setters as JS property setters; try the
-    // method form first (mock/test doubles), fall back to properties.
-    const s = this.state as unknown as {
-      shore_bias: boolean;
-      d_star: number;
-      max_step: number;
-      set_shore_bias?: (on: boolean) => void;
-      set_d_star?: (d: number) => void;
-      set_max_step?: (m: number) => void;
-    };
-    if (typeof s.set_shore_bias === 'function' && typeof s.set_d_star === 'function' && typeof s.set_max_step === 'function') {
-      s.set_shore_bias(on);
-      s.set_d_star(dStar);
-      s.set_max_step(maxStep);
-    } else {
-      s.shore_bias = on;
-      s.d_star = dStar;
-      s.max_step = maxStep;
-    }
-  }
-
   /** Audio thrust: sustained loudness builds inertia (tangential acceleration). */
   setThrust(thrust: number): void {
-    const s = this.state as unknown as {
-      thrust: number;
-      set_thrust?: (v: number) => void;
-    };
-    const clamped = Math.max(0, Math.min(0.2, thrust));
-    if (typeof s.set_thrust === 'function') {
-      s.set_thrust(clamped);
-    } else {
-      s.thrust = clamped;
-    }
+    this.state.thrust = thrust;
   }
 
   /** Audio energy in [0,1]: loud audio pulls c toward the Shore (energy servo). */
   setEnergy(energy: number): void {
-    const s = this.state as unknown as {
-      energy: number;
-      set_energy?: (v: number) => void;
-    };
-    const clamped = Math.max(0, Math.min(1, energy));
-    if (typeof s.set_energy === 'function') {
-      s.set_energy(clamped);
-    } else {
-      s.energy = clamped;
-    }
+    this.state.energy = energy;
   }
 
   /**

@@ -1,7 +1,12 @@
 use ndarray::Array2;
 use once_cell::sync::Lazy;
 use std::path::Path;
-use std::sync::{Mutex, OnceLock, RwLock};
+use std::sync::{Mutex, OnceLock, RwLock, RwLockReadGuard};
+
+mod raster_navigation;
+pub use raster_navigation::{
+    RasterNavigationRegion, RasterRouteError, RasterRouteWitness, RasterTargetBall, RasterWaypoint,
+};
 
 static GLOBAL_TEST_MUTEX: OnceLock<Mutex<()>> = OnceLock::new();
 /// Global mutex to serialize tests that mutate or depend on the distance field.
@@ -21,7 +26,71 @@ struct DistanceField {
     ymax: f64,
 }
 
-static DIST_FIELD: Lazy<RwLock<Option<DistanceField>>> = Lazy::new(|| RwLock::new(None));
+#[derive(Default)]
+struct DistanceFieldSlot {
+    field: Option<DistanceField>,
+    generation: u64,
+}
+
+static DIST_FIELD: Lazy<RwLock<DistanceFieldSlot>> =
+    Lazy::new(|| RwLock::new(DistanceFieldSlot::default()));
+
+fn read_or_load_default() -> Result<RwLockReadGuard<'static, DistanceFieldSlot>, String> {
+    let read = || DIST_FIELD.read().map_err(|e| format!("lock error: {}", e));
+    // Use the existing guard when loaded. A second read can block behind a waiting writer.
+    let guard = read()?;
+    if guard.field.is_some() {
+        return Ok(guard);
+    }
+    drop(guard);
+    load_builtin_distance_field("mandelbrot_default")
+        .map_err(|e| format!("could not auto-load builtin: {}", e))?;
+    read()
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct RasterStamp {
+    generation: u64,
+    loaded: bool,
+}
+
+/// A process-local stamp read under the same lock used to replace the raster.
+pub(crate) fn raster_stamp() -> Option<RasterStamp> {
+    let slot = DIST_FIELD.read().ok()?;
+    Some(RasterStamp {
+        generation: slot.generation,
+        loaded: slot.field.is_some(),
+    })
+}
+
+/// Return the generation that covered a sequence of raster reads.
+pub(crate) fn raster_generation_since(start: Option<RasterStamp>) -> Option<u64> {
+    let start = start?;
+    let end = raster_stamp()?;
+    // Allow a single lazy installation from an empty slot. In that case
+    // there was no older field available to any of the reads.
+    (end.loaded
+        && (start.generation == end.generation
+            || (!start.loaded && start.generation.checked_add(1) == Some(end.generation))))
+    .then_some(end.generation)
+}
+
+#[cfg(test)]
+#[test]
+fn raster_stamp_allows_initial_load_but_detects_replacement_during_reads() {
+    let _guard = global_test_mutex().lock().unwrap_or_else(|e| e.into_inner());
+    clear_distance_field();
+    let empty = raster_stamp();
+    load_builtin_distance_field("mandelbrot_default").unwrap();
+    let initially_loaded = raster_stamp();
+    let generation = raster_generation_since(empty).unwrap();
+    assert_eq!(raster_generation_since(initially_loaded), Some(generation));
+
+    clear_distance_field();
+    load_builtin_distance_field("mandelbrot_default").unwrap();
+    assert_eq!(raster_generation_since(initially_loaded), None);
+    assert_eq!(raster_generation_since(empty), None);
+}
 
 /// Clear the in-memory distance field (test helper)
 ///
@@ -29,7 +98,10 @@ static DIST_FIELD: Lazy<RwLock<Option<DistanceField>>> = Lazy::new(|| RwLock::ne
 /// avoid calling this in production code.
 pub fn clear_distance_field() {
     if let Ok(mut g) = DIST_FIELD.write() {
-        *g = None;
+        if g.field.is_some() {
+            g.generation = g.generation.saturating_add(1);
+            g.field = None;
+        }
     }
 }
 
@@ -44,7 +116,11 @@ pub fn set_distance_field_from_vec(data: Vec<f32>, rows: usize, cols: usize, xmi
     let arr = Array2::from_shape_vec((rows, cols), data).map_err(|e| format!("reshape: {}", e))?;
     let df = DistanceField { data: arr, xmin, xmax, ymin, ymax };
     let mut guard = DIST_FIELD.write().map_err(|e| format!("lock error: {}", e))?;
-    *guard = Some(df);
+    guard.generation = guard
+        .generation
+        .checked_add(1)
+        .ok_or("raster generation exhausted")?;
+    guard.field = Some(df);
     Ok(())
 }
 
@@ -106,7 +182,7 @@ pub fn load_builtin_distance_field(name: &str) -> Result<(usize, usize, f64, f64
 /// the per-pixel spacings in world coordinates.
 pub fn distance_field_metadata() -> Option<(usize, usize, f64, f64, f64, f64, f64, f64)> {
     let guard = DIST_FIELD.read().ok()?;
-    let df = guard.as_ref()?;
+    let df = guard.field.as_ref()?;
     let (rows, cols) = (df.data.nrows(), df.data.ncols());
     let dx = if cols > 1 {
         (df.xmax - df.xmin) / (cols as f64 - 1.0)
@@ -156,19 +232,16 @@ pub fn sample_signed_distance_field(
 ) -> Result<Vec<f32>, String> {
     // If no distance field is loaded, try loading the canonical builtin
     // so callers (like tests) can sample without an explicit prior set.
-    let guard = DIST_FIELD.read().map_err(|e| format!("lock error: {}", e))?;
-    if guard.is_none() {
-        drop(guard);
-        // Best-effort: try to load the canonical built-in. If that fails still
-        // return the original 'not loaded' error to the caller.
-        match load_builtin_distance_field("mandelbrot_default") {
-            Ok(_) => {}
-            Err(e) => return Err(format!("could not auto-load builtin: {}", e)),
-        }
-    }
-    let guard = DIST_FIELD.read().map_err(|e| format!("lock error: {}", e))?;
-    let df = guard.as_ref().ok_or_else(|| "distance field not loaded".to_string())?;
+    let guard = read_or_load_default()?;
+    let df = guard.field.as_ref().ok_or_else(|| "distance field not loaded".to_string())?;
 
+    Ok(sample_signed_in_field(df, points))
+}
+
+fn sample_signed_in_field(
+    df: &DistanceField,
+    points: &[num_complex::Complex64],
+) -> Vec<f32> {
     let (h, w) = (df.data.nrows() as f64, df.data.ncols() as f64);
     let dx = (df.xmax - df.xmin) as f64;
     let dy = (df.ymax - df.ymin) as f64;
@@ -209,19 +282,13 @@ pub fn sample_signed_distance_field(
     for point in points {
         let xr = point.re;
         let yr = point.im;
-        // normalized [0,1]
-        let mut u = (xr - df.xmin) / dx;
-        let mut v = (yr - df.ymin) / dy;
         // compute outside distance in real coordinates before clamping
         let extra_x = if xr < df.xmin { df.xmin - xr } else if xr > df.xmax { xr - df.xmax } else { 0.0 };
         let extra_y = if yr < df.ymin { df.ymin - yr } else if yr > df.ymax { yr - df.ymax } else { 0.0 };
         let outside_dist = (extra_x * extra_x + extra_y * extra_y).sqrt();
 
-        u = u.clamp(0.0, 1.0);
-        v = v.clamp(0.0, 1.0);
-        // pixel coordinates
-        let fx = u * (w - 1.0);
-        let fy = v * (h - 1.0);
+        let fx = raster_pixel(xr, df.xmin, dx, w);
+        let fy = raster_pixel(yr, df.ymin, dy, h);
         let x0 = fx.floor() as isize;
         let y0 = fy.floor() as isize;
 
@@ -255,7 +322,11 @@ pub fn sample_signed_distance_field(
             out.push(s);
         }
     }
-    Ok(out)
+    out
+}
+
+fn raster_pixel(position: f64, minimum: f64, span: f64, count: f64) -> f64 {
+    ((position - minimum) / span).clamp(0.0, 1.0) * (count - 1.0)
 }
 
 /// Sample the in-memory distance field at the given complex-valued coordinates,
@@ -352,14 +423,8 @@ pub fn mandelbrot_distance_estimate_with_params(
 
     // helper: perimeter min distance using signed SDF
     let perimeter_min = |xr: f64, yr: f64| -> Result<f64, String> {
-        // read builtin metadata (best-effort)
-        let guard = DIST_FIELD.read().map_err(|e| format!("lock error: {}", e))?;
-        if guard.is_none() {
-            drop(guard);
-            load_builtin_distance_field("mandelbrot_default")?;
-        }
-        let guard = DIST_FIELD.read().map_err(|e| format!("lock error: {}", e))?;
-        let df = guard.as_ref().ok_or_else(|| "distance field not loaded".to_string())?;
+        let guard = read_or_load_default()?;
+        let df = guard.field.as_ref().ok_or_else(|| "distance field not loaded".to_string())?;
         let xmin = df.xmin;
         let xmax = df.xmax;
         let ymin = df.ymin;
@@ -374,9 +439,9 @@ pub fn mandelbrot_distance_estimate_with_params(
         perimeter_cs.extend(ys_lr.iter().map(|&y| num_complex::Complex64::new(xmin, y)));
         perimeter_cs.extend(ys_lr.iter().map(|&y| num_complex::Complex64::new(xmax, y)));
 
-        let sdf_vals = sample_distance_field(&perimeter_cs)?;
-        if sdf_vals.len() != perimeter_cs.len() { return Err("sdf length mismatch".to_string()) }
-        let mut best = std::f64::INFINITY;
+        let sdf_vals = sample_signed_in_field(df, &perimeter_cs);
+        drop(guard);
+        let mut best = f64::INFINITY;
         for (p, &sdf) in perimeter_cs.iter().zip(sdf_vals.iter()) {
             let xb = p.re;
             let yb = p.im;

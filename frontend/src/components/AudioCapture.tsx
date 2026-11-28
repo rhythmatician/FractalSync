@@ -132,6 +132,8 @@ export function AudioCapture({ onTick, enabled, audioFile }: AudioCaptureProps) 
   const stopCapture = () => {
     // Declare the discontinuity so the next start is a new stream epoch.
     if (tapRef.current) {
+      tapRef.current.node.port.onmessage = null;
+      tapRef.current.node.port.close();
       try {
         tapRef.current.timebase.reset();
         tapRef.current.timebase.dispose();

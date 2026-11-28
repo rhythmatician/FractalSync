@@ -38,7 +38,86 @@ fn controls(drive: f64) -> MotionControls {
 
 #[test]
 fn snapshot_version_is_pinned() {
-    assert_eq!(DEBUG_SNAPSHOT_VERSION, "debug-snapshot/3");
+    assert_eq!(DEBUG_SNAPSHOT_VERSION, "debug-snapshot/6");
+}
+
+#[test]
+fn accumulated_ledger_rejects_a_replaced_raster_with_equal_local_energy() {
+    use runtime_core::distance_field::{load_builtin_distance_field, set_distance_field_from_vec};
+
+    let _g = lock();
+    let (rows, cols, xmin, xmax, ymin, ymax) =
+        load_builtin_distance_field("mandelbrot_default").unwrap();
+    let mut field = include_bytes!("../data/mandelbrot_distance_1024.bin")
+        .chunks_exact(4)
+        .map(|bytes| f32::from_le_bytes(bytes.try_into().unwrap()))
+        .collect::<Vec<_>>();
+    let mut ctrl = OrbitController::default();
+    ctrl.step_with_controls(0.0, &controls(0.0));
+    let before = ctrl.last_energy_ledger.clone().unwrap();
+    assert!(before.valid);
+    field[0] += 0.125;
+    set_distance_field_from_vec(field, rows, cols, xmin, xmax, ymin, ymax).unwrap();
+    ctrl.step_with_controls(0.0, &controls(0.0));
+    let after = ctrl.last_energy_ledger.as_ref().unwrap();
+    let run = ctrl.accumulated_energy_ledger.as_ref().unwrap();
+    let result = (
+        after.start_position,
+        after.start_energy,
+        after.valid,
+        run.valid,
+        run.provenance_consistent,
+        before.raster_generation.zip(after.raster_generation),
+    );
+    load_builtin_distance_field("mandelbrot_default").unwrap();
+    assert_eq!(result.0, before.end_position);
+    assert_eq!(result.1, before.end_energy);
+    assert!(result.2);
+    assert!(!result.3 && !result.4);
+    let (before_generation, after_generation) = result.5.unwrap();
+    assert_ne!(before_generation, after_generation);
+}
+
+#[test]
+fn replay_snapshot_accumulates_signed_step_ledger_and_marks_failure() {
+    let _g = lock();
+    let mut ctrl = OrbitController::default();
+    ctrl.step_with_controls(0.001, &controls(1.0));
+    let first = ctrl.debug_snapshot().unwrap();
+    let first_ledger = first.energy_ledger.unwrap();
+    ctrl.step_with_controls(0.001, &controls(1.0));
+    let second = ctrl.debug_snapshot().unwrap();
+    let second_ledger = second.energy_ledger.as_ref().unwrap();
+    let accumulated = second.accumulated_energy_ledger.as_ref().unwrap();
+    assert_eq!(accumulated.steps, 2);
+    assert_eq!(accumulated.first_step, first_ledger);
+    assert!(accumulated.provenance_consistent);
+    assert_eq!(accumulated.start_time_seconds, 0.0);
+    assert!((accumulated.residual - first_ledger.residual - second_ledger.residual).abs() < 1e-14);
+    assert!((accumulated.control_work - first_ledger.control_work - second_ledger.control_work).abs() < 1e-14);
+    let wire = serde_json::to_value(&second).unwrap();
+    assert_eq!(wire["energyLedger"]["version"], "work-energy-ledger/1");
+    assert!(wire["energyLedger"]["startGeometry"]["provider_version"].is_string());
+    ctrl.c = Complex64::new(2.1, 0.0);
+    ctrl.step_with_controls(0.001, &controls(1.0));
+    assert!(ctrl.last_energy_ledger.is_none());
+    assert!(!ctrl.accumulated_energy_ledger.unwrap().valid);
+}
+
+#[test]
+fn accumulated_ledger_marks_configuration_changes_even_if_they_are_reverted() {
+    let _g = lock();
+    let mut ctrl = OrbitController::default();
+    ctrl.step_with_controls(0.001, &controls(1.0));
+    let initial = ctrl.manifold_config.kappa;
+    ctrl.manifold_config.kappa = initial + 0.1;
+    ctrl.step_with_controls(0.001, &controls(1.0));
+    ctrl.manifold_config.kappa = initial;
+    ctrl.step_with_controls(0.001, &controls(1.0));
+    let accumulated = ctrl.debug_snapshot().unwrap().accumulated_energy_ledger.unwrap();
+    assert_eq!(accumulated.first_step.kappa, initial);
+    assert!(!accumulated.provenance_consistent);
+    assert!(!accumulated.valid);
 }
 
 #[test]
@@ -213,64 +292,6 @@ fn snapshot_reports_last_step_energy_delta() {
 }
 
 #[test]
-fn snapshot_map_is_unavailable_without_pyramid() {
-    let _g = lock();
-    runtime_core::minimap::clear_pyramid();
-    let snap = snapshot_from_state(Complex64::new(0.0, 0.0), (0.0, 0.0), None, None, &ManifoldConfig::default(), None)
-        .expect("snapshot");
-    assert!(!snap.map.pyramid_loaded);
-    assert!(snap.map.shore_proximity.is_none());
-    assert!(snap.map.minimap_window.is_none());
-    assert!(snap.map.extent.is_none());
-}
-
-#[test]
-fn snapshot_map_reuses_canonical_pyramid() {
-    let _g = lock();
-    // Synthetic 2-level pyramid over the canonical bake extent.
-    let re_min = -2.0;
-    let re_max = 1.0;
-    let im_min = -1.5;
-    let im_max = 1.5;
-    let w0 = 8usize;
-    let mut l0 = Vec::with_capacity(w0 * w0);
-    for _r in 0..w0 {
-        for _c in 0..w0 {
-            l0.push(0.5f32);
-        }
-    }
-    let mut levels = vec![l0];
-    let mut widths = vec![w0];
-    let mut heights = vec![w0];
-    for size in [4usize, 1, 1, 1, 1, 1] {
-        levels.push(vec![0.75f32; size * size]);
-        widths.push(size);
-        heights.push(size);
-    }
-    let pyr = runtime_core::minimap::MipPyramid::from_levels(
-        levels, widths, heights, re_min, re_max, im_min, im_max,
-    )
-    .expect("synthetic pyramid");
-    runtime_core::minimap::set_pyramid(pyr).expect("install pyramid");
-
-    let snap = snapshot_from_state(Complex64::new(0.0, 0.0), (0.0, 0.0), None, None, &ManifoldConfig::default(), None)
-        .expect("snapshot");
-
-    assert!(snap.map.pyramid_loaded);
-    assert_eq!(
-        snap.map.extent,
-        Some([re_min, re_max, im_min, im_max]),
-        "extent comes from the canonical pyramid"
-    );
-    let window = snap.map.minimap_window.expect("9x9 window present");
-    assert_eq!(window.len(), 81, "window is the canonical 9x9 grid");
-    let s = snap.map.shore_proximity.expect("S at c present");
-    assert!((0.0..=1.0).contains(&s));
-
-    runtime_core::minimap::clear_pyramid();
-}
-
-#[test]
 fn snapshot_friction_power_is_nonpositive_for_effective_action() {
     let _g = lock();
     let mut ctrl = OrbitController::default();
@@ -309,10 +330,12 @@ fn standalone_snapshot_matches_controller_snapshot() {
     )
     .expect("standalone snapshot");
 
-    // The step clock is controller-owned (the pure builder has no clock);
+    // The step clock and ledger are controller-owned (the pure builder has no history);
     // every state-derived field must match exactly.
     let mut from_ctrl_no_clock = from_ctrl.clone();
     from_ctrl_no_clock.time_seconds = 0.0;
+    from_ctrl_no_clock.energy_ledger = None;
+    from_ctrl_no_clock.accumulated_energy_ledger = None;
     assert_eq!(from_ctrl_no_clock, from_state);
     assert!(from_ctrl.time_seconds > 0.0);
 }
@@ -602,55 +625,41 @@ fn debug_snapshot_serializes_camel_case() {
     let json = serde_json::to_string(&snap).expect("serialize");
     assert!(json.contains("\"timeSeconds\""), "wire format is camelCase: {json}");
     assert!(json.contains("\"signedDistance\""), "wire format is camelCase: {json}");
-    assert!(json.contains("\"pyramidLoaded\""), "wire format is camelCase: {json}");
 }
 
 #[test]
-fn shore_proximity_batch_matches_single_samples() {
+fn replay_snapshot_records_shore_estimate_with_its_source() {
     let _g = lock();
-    // Synthetic pyramid over the canonical bake extent.
-    let w0 = 8usize;
-    let mut levels = vec![vec![0.5f32; w0 * w0]];
-    let mut widths = vec![w0];
-    let mut heights = vec![w0];
-    for size in [4usize, 1, 1, 1, 1, 1] {
-        levels.push(vec![0.75f32; size * size]);
-        widths.push(size);
-        heights.push(size);
-    }
-    let pyr = runtime_core::minimap::MipPyramid::from_levels(
-        levels,
-        widths,
-        heights,
-        -2.0,
-        1.0,
-        -1.5,
-        1.5,
-    )
-    .expect("synthetic pyramid");
-    runtime_core::minimap::set_pyramid(pyr).expect("install pyramid");
-
-    // Batch of points spanning the extent; batch values must equal the
-    // canonical single-point sampler (same field, same level).
-    let pts = [
-        (-2.0, -1.5),
+    let config = ManifoldConfig {
+        epsilon: 0.002,
+        lambda_sq: 2.25,
+        ..ManifoldConfig::default()
+    };
+    let snap = snapshot_from_state(
+        Complex64::new(0.3, 0.0),
         (0.0, 0.0),
-        (0.9, 1.4),
-        (-1.0, 0.5),
-    ];
-    let (re, im): (Vec<f64>, Vec<f64>) = pts.iter().copied().unzip();
-    let batch = runtime_core::minimap::shore_proximity_batch(&re, &im, 0)
-        .expect("batch sample");
-    assert_eq!(batch.len(), pts.len());
-    for ((r, i), &b) in pts.iter().zip(batch.iter()) {
-        let single = runtime_core::minimap::with_pyramid(|p| {
-            p.and_then(|pyr| pyr.shore_proximity_at(Complex64::new(*r, *i), 0))
-        });
-        assert_eq!(Some(b), single, "batch must match single at ({r},{i})");
-    }
-
-    // Length mismatch is an error.
-    assert!(runtime_core::minimap::shore_proximity_batch(&re[..2].to_vec(), &im, 0).is_err());
-
-    runtime_core::minimap::clear_pyramid();
+        None,
+        None,
+        &config,
+        None,
+    )
+    .expect("snapshot");
+    let estimate = snap.diagnostics.geometry.shore_distance_estimate.unwrap();
+    let wire = serde_json::to_value(&snap).unwrap();
+    let geometry = &wire["diagnostics"]["geometry"];
+    assert_eq!(geometry["providerName"], "raster-bridge");
+    assert_eq!(geometry["validity"], snap.diagnostics.geometry.validity);
+    assert_eq!(geometry["d"], snap.diagnostics.geometry.d);
+    assert_eq!(geometry["shoreDistanceEstimate"]["epsilon"], config.epsilon);
+    assert_eq!(
+        geometry["shoreDistanceEstimate"]["anisotropy"],
+        1.5 / std::f64::consts::LN_2
+    );
+    assert_eq!(geometry["shoreDistanceEstimate"]["value"], estimate.value);
+    assert_eq!(
+        runtime_core::shore_distance::RadialProfile::new(estimate.epsilon, estimate.anisotropy)
+            .unwrap()
+            .evaluate(snap.diagnostics.geometry.d.abs()),
+        Ok(estimate.value)
+    );
 }
