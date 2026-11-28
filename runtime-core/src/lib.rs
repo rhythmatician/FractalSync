@@ -44,6 +44,7 @@ pub mod operational_engine;
 pub mod manifold;
 pub mod proxies;
 pub mod controls;
+pub mod cockpit_rope;
 pub mod crossing_feasibility;
 pub mod curriculum_feasibility;
 pub mod debug;

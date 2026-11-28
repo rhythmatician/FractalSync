@@ -101,6 +101,21 @@ pub fn controls_v2_schema() -> Vec<OutputField> {
         .collect()
 }
 
+pub fn tether_schema() -> Vec<OutputField> {
+    let mut fields = controls_v2_schema();
+    for (name, activation, min) in [
+        ("tetherAimX", Activation::Tanh, -1.0),
+        ("tetherAimY", Activation::Tanh, -1.0),
+        ("tetherGrip", Activation::Sigmoid, 0.0),
+        ("tetherReel", Activation::Sigmoid, 0.0),
+    ] {
+        let mut output = field(name, activation, min, 1.0);
+        output.group = "tether".into();
+        fields.push(output);
+    }
+    fields
+}
+
 pub fn legacy_visual_schema() -> Vec<OutputField> {
     [
         "julia_real",
@@ -178,6 +193,27 @@ pub fn decode_controls_v2(values: &[f64]) -> Result<crate::controls::ControlsV2,
         return Err("controls/2 outputs must be finite".to_string());
     }
     crate::controls::ControlsV2::from_model_output(values)
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct TetherControls {
+    pub controls: crate::controls::ControlsV2,
+    pub aim: [f64; 2],
+    pub grip: f64,
+    pub reel: f64,
+}
+
+pub fn decode_tether_controls(values: &[f64]) -> Result<TetherControls, String> {
+    let n = controls_v2_schema().len();
+    if values.len() != n + 4 || !values.iter().all(|value| value.is_finite()) {
+        return Err("tether policy requires 17 finite outputs".to_string());
+    }
+    Ok(TetherControls {
+        controls: decode_controls_v2(&values[..n])?,
+        aim: [values[n], values[n + 1]],
+        grip: values[n + 2],
+        reel: values[n + 3],
+    })
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -360,6 +396,7 @@ pub fn model_output_kind(
 ) -> ModelOutputKind {
     if controls_version == Some(crate::controls::CONTROLS_VERSION)
         || model_type == Some("controls_v2")
+        || model_type == Some("controls_v2_tether")
     {
         ModelOutputKind::ControlsV2
     } else if model_type == Some("orbit_control") {

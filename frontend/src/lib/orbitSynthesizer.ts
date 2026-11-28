@@ -79,6 +79,14 @@ interface WasmOrbitController {
 }
 
 interface WasmModule {
+  CockpitRope?: new () => {
+    positions?(): Float64Array;
+    step_analog?(x: number, y: number, rho: number, aimX: number, aimY: number, grip: number, reel: number, dt: number): Float64Array;
+    reset?(): void;
+    rider_space_points?(x: number, y: number, z: number): Float64Array;
+    free(): void;
+    step(x: number, y: number, rho: number, aimX: number, aimY: number, held: boolean, reel: boolean, dt: number): Float64Array;
+  };
   GestureCycles: new () => {
     ingest(samples: Float32Array, rate: number, start: number): void;
     frameAt(seconds: number): string;
@@ -112,6 +120,7 @@ interface WasmModule {
   ): unknown;
   decodeOrbitControlJson(values: Float64Array, kBands: number): string;
   decodeControlsV2Json(values: Float64Array): string;
+  decodeTetherControlsJson(values: Float64Array): string;
   decodeLegacyVisualJson(values: Float64Array, audioReactive: boolean, rms: number, onset: number): string;
   audioFeatureAveragesJson(values: Float64Array, featuresPerFrame: number): string;
   orbitVisualParametersJson(cRe: number, cIm: number, controlsJson: string, rms: number, onset: number): string;
@@ -215,6 +224,10 @@ export function decodeOrbitControl(values: number[], kBands: number): ControlSig
 
 export function decodeControlsV2(values: number[]): DecodedControlsV2 {
   return JSON.parse(getWasmModule().decodeControlsV2Json(new Float64Array(values))) as DecodedControlsV2;
+}
+
+export function decodeTetherControls(values: number[]): { controls: DecodedControlsV2; aim: [number, number]; grip: number; reel: number } {
+  return JSON.parse(getWasmModule().decodeTetherControlsJson(new Float64Array(values))) as { controls: DecodedControlsV2; aim: [number, number]; grip: number; reel: number };
 }
 
 export function audioFeatureAverages(values: ArrayLike<number>, featuresPerFrame: number): AudioFeatureAverages {
@@ -360,6 +373,7 @@ export interface JuliaViewStateHandle {
 }
 
 export interface JuliaViewControlsHandle {
+  free?(): void;
   readonly zoom_delta: number;
   readonly rotation_delta: number;
   readonly hue_delta: number;

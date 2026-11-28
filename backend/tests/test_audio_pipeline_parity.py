@@ -223,6 +223,7 @@ class TestNativeRateDecodeParity:
         rate into the timebase — never pre-resample with librosa."""
         ds = AudioDataset.__new__(AudioDataset)
         ds.window_frames = 10
+        ds.full_songs = False
         ds.cache_dir = None
 
         # Decode the fixture independently to learn its native rate.
@@ -255,6 +256,7 @@ class TestNativeRateDecodeParity:
         # Training semantics: the real dataset path.
         ds = AudioDataset.__new__(AudioDataset)
         ds.window_frames = 10
+        ds.full_songs = False
         ds.cache_dir = None
         training_windows = ds._load_features(wav_44100)
 

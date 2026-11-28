@@ -53,6 +53,23 @@ fn controls_v2_schema_owns_head_activations() {
 }
 
 #[test]
+fn tether_decoder_owns_output_order_and_rejects_invalid_values() {
+    assert_eq!(
+        runtime_core::model_io::model_output_kind(Some("controls_v2_tether"), None),
+        runtime_core::model_io::ModelOutputKind::ControlsV2
+    );
+    let mut output = [0.0; 17];
+    output[13..].copy_from_slice(&[0.25, -0.5, 0.75, 0.2]);
+    let decoded = runtime_core::model_io::decode_tether_controls(&output).unwrap();
+    assert_eq!(decoded.aim, [0.25, -0.5]);
+    assert_eq!(decoded.grip, 0.75);
+    assert_eq!(decoded.reel, 0.2);
+    assert!(runtime_core::model_io::decode_tether_controls(&output[..16]).is_err());
+    output[16] = f64::NAN;
+    assert!(runtime_core::model_io::decode_tether_controls(&output).is_err());
+}
+
+#[test]
 fn audio_averages_use_canonical_rms_and_onset_slots() {
     let averages = audio_feature_averages(
         &[9.0, 8.0, 0.2, 7.0, 0.4, 6.0, 5.0, 4.0, 0.6, 3.0, 0.8, 2.0],

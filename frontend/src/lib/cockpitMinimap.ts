@@ -22,6 +22,8 @@ export interface MinimapPaintInput {
   trail: Array<[number, number]>;
   /** Current rider position in c-space. */
   currentC: [number, number];
+  /** Tether endpoint, when the Player is using a tether. */
+  yoYoC?: [number, number];
   /** Half-extent of the 3D terrain patch in c-space (viewport footprint). */
   footprintHalf: number;
   /** Rider heading in radians (0 = +X/east). Default 0. */
@@ -186,6 +188,14 @@ function paintOverlays(
       else ctx.lineTo(px, py);
     });
     ctx.stroke();
+  }
+
+  if (input.yoYoC) {
+    const [x, y] = toPx(...input.yoYoC);
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   // Current c: rider dot.

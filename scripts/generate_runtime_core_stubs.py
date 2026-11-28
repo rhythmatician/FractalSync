@@ -73,6 +73,8 @@ FUNCTION_TYPES: dict[str, dict[str, str]] = {
     "player_location_observation": {
         "c_re": "float", "c_im": "float", "vx": "float", "vy": "float", RET: "list[float]",
     },
+    "tether_schema_json": {RET: "str"},
+    "tether_rho": {"c": "complex", "epsilon": "float", RET: "float"},
     "controls_v2_schema_json": {RET: "str"},
     "legacy_visual_schema_json": {RET: "str"},
     "legacy_visual_export_ranges_json": {RET: "str"},
@@ -478,6 +480,17 @@ CLASS_METHOD_TYPES: dict[str, dict[str, dict[str, str]]] = {
         "time_to_next": {"reference_phase": "float", RET: "Optional[float]"},
         "to_dict": {RET: "dict"},
     },
+    "CockpitRope": {
+        "__init__": {RET: "None"},
+        "step_analog": {
+            "x": "float", "y": "float", "rho": "float", "aim_x": "float",
+            "aim_y": "float", "grip": "float", "reel_rate": "float", "dt": "float",
+            RET: "tuple[float, float]",
+        },
+        "state": {RET: "tuple[float, float, float, float, float, float, float]"},
+        "fork": {RET: "CockpitRope"},
+        "reset": {RET: "None"},
+    },
     "PatchbayAttackClock": {
         "__init__": {"nominal_frequency": "float", RET: "None"},
         "observe": {"time": "float", "amplitude": "float", RET: "tuple[float, float] | None"},
@@ -595,6 +608,7 @@ CLASS_ORDER = [
     "RuntimeVisualMetrics",
     "ManifoldConfig",
     "EnergyInfo",
+    "CockpitRope",
     "MotionControls",
     "JuliaViewControls",
     "ControlsV2",
@@ -605,9 +619,13 @@ CLASS_ORDER = [
 # Functions to document, in stable order.
 FUNCTION_ORDER = [
     "orbit_control_schema_json",
+    "tether_schema_json",
+    "tether_rho",
     "player_location_schema",
     "patchbay_tutorial_gain_window",
     "patchbay_attack_band_evidence",
+    "camera_turn_sensitivity",
+    "reprise_spectral_similarity",
     "patchbay_relationship_rank_input",
     "patchbay_tutorial_command_json",
     "patchbay_tutorial_step_json",
