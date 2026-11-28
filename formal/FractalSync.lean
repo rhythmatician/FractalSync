@@ -72,6 +72,7 @@ import FractalSync.RecursiveContraction
 import FractalSync.RecursiveFiniteGeometry
 import FractalSync.RecursiveParameterStability
 import FractalSync.RecursiveFlightProjection
+import FractalSync.RecursiveCameraFrames
 import FractalSync.RecursiveRendering
 import FractalSync.RecursiveFlightGesture
 import FractalSync.RecursiveClearance
@@ -80,7 +81,12 @@ import FractalSync.SmoothClearanceOpening
 import FractalSync.RecursiveMotionBounds
 import FractalSync.MovingClearanceBarrier
 import FractalSync.ClearanceControl
+import FractalSync.GlobalDeformation
 import FractalSync.BinaryRecursiveGeometry
+import FractalSync.BinaryRecursiveTopology
+import FractalSync.RecursiveAddressMetric
+import FractalSync.RecursiveUniformAddressMetric
+import FractalSync.RecursiveConnectedLimit
 import FractalSync.RecursiveLOD
 import FractalSync.RecursiveLODCertificates
 import FractalSync.ShoreMinimizers

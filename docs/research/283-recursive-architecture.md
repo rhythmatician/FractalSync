@@ -137,6 +137,40 @@ the displacement budget. Smaller smoothing width reduces excess displacement
 but increases the worst-case acceleration bound. Moving opening axes require
 their own derivative terms.
 
+### Globally coherent flexible deformation
+
+`GlobalDeformation.lean` constructs the ambient map `φ(x)=x+u(x)` for a
+displacement field with Lipschitz constant `L_u<1`. On a complete normed
+additive space this is an actual homeomorphism, with inverse obtained from
+the contraction `x↦y−u(x)`. The inverse iteration has an explicit geometric
+error bound. Pairwise distances satisfy
+
+\[
+(1-L_u)d(x,y)\le d(\phi x,\phi y)\le(1+L_u)d(x,y).
+\]
+
+Applying the same field to every subtree preserves nonintersection. Original
+clearance `R` transfers to clearance `(1−L_u)R` between the transformed solid
+and transformed camera. If `u(q)=0`, this is a certificate relative to the
+unchanged camera location `q`.
+
+The transformed free space is exactly the image of the original complement;
+existence of a route between corresponding free-space points is equivalent
+before and after deformation. A coherent deformation of this kind can widen
+an existing route but cannot create a topologically new connection. Tearing,
+carving or another topology-changing rule would require separate treatment.
+
+Conjugating every generator by `φ` transforms each finite recursive word
+exactly. In the ordinary ambient norm, its Lipschitz bound becomes
+
+\[
+s\frac{1+L_u}{1-L_u}.
+\]
+
+Thus `s(1+L_u)<1−L_u` is a sufficient condition to retain uniform contraction
+after flexible deformation. This separates global topological safety from
+the stronger ordinary-norm contraction budget.
+
 ## Actual motion through recursive generations
 
 `RecursiveMotionBounds.lean` transports a seed curve through literal finite
@@ -261,6 +295,18 @@ the projected derivative. The transverse `v/d` proxy has the same covariance
 when the transverse projection annihilates the viewing ray. Camera rotation
 is outside this identity.
 
+`RecursiveCameraFrames.lean` handles complete similarity frame changes,
+including rotation: `x↦sQx+b`, where `Q` is a linear isometry and `s≠0`.
+The camera location undergoes the same map, and its coordinate maps follow
+`Q⁻¹`. The map is invertible, distances scale by `|s|`, and actual projected
+points are unchanged. Positive scale preserves the physical depth sign.
+
+Because this is an exact pointwise identity, even a discontinuous selection
+of root frames preserves continuity and actual derivatives of an underlying
+continuous/differentiable observation. The theorem retains the complete
+point/camera correspondence. It does not license discarding neighboring
+geometry or imply continuity of finite assets, clipping or quantized draws.
+
 For the candidate squared flight speed `‖v‖²/(D²+ε²)`, exact scale covariance
 requires scaling `ε` with the world. Keeping `ε` fixed introduces the proved
 defect
@@ -333,6 +379,57 @@ uses actual axial coordinates and is independent of a choice between the
 default product norm and the Euclidean norm on `ℂ×ℝ`. At or above one half,
 this lower bound does not by itself establish intersection.
 
+`BinaryRecursiveTopology.lean` proves the actual address map continuous on
+the compact sign-address space. Consequently the attractor and both
+first-level pieces are compact. Since the pieces are nonempty and cover the
+attractor, connectedness requires overlap. Combined with the axial gap, this
+proves that the unthickened attractor is topologically disconnected for
+`0≤r<1/2`, rather than merely difficult for a path planner. Full sufficiency
+of overlap is the next extension; it is not assumed in this checkpoint.
+
+## Derived address-displacement metric
+
+`RecursiveAddressMetric.lean` differentiates the actual Cartesian generation
+coefficient
+
+\[
+c_n(r,\theta)=r^{n+1}
+  (\cos((n+1)\theta),\sin((n+1)\theta),1).
+\]
+
+Generation zero is parameter-constant and contributes no derivative. Radial
+and angular derivatives are orthogonal at each positive generation; their
+squared Euclidean lengths are respectively
+`2(n+1)²(r²)^n` and `r²(n+1)²(r²)^n`. Summing their actual tangent energies
+uses the proved convergent generating series
+
+\[
+\sum_{n\ge0}(n+1)^2q^n=\frac{1+q}{(1-q)^3},\qquad |q|<1.
+\]
+
+`RecursiveUniformAddressMetric.lean` then constructs the literal sample space
+of all `2^N` Boolean sign words with equal weight `2^{-N}`. A coordinate-flip
+involution proves cancellation of every off-diagonal sign moment; weights
+sum to one and diagonal moments are derived from the actual signs. No
+external probability-moment certificate remains in the final theorem.
+
+For actual differentiable paths `r(t)` and `θ(t)` with `|r(t)|<1`, the arithmetic
+mean of squared Euclidean norms of the **actual finite-address derivatives**
+converges to
+
+\[
+G_r(\dot r,\dot\theta)
+=\frac{1+r^2}{(1-r^2)^3}(2\dot r^2+r^2\dot\theta^2).
+\]
+
+This is a limit of finite derivative-energy averages. It does not exchange
+differentiation with an infinite random series, measure distance between
+unlabelled attractors, or validate perception. Euclidean energies are explicit
+dot products, not the default max-norm on a Cartesian product. The form is
+strictly positive on nonzero parameter velocities for `0<r<1`; at `r=0` it
+equals `2 dr²` and is insensitive to angular velocity. The origin result does
+not establish a removable smooth-coordinate singularity.
+
 ## Bounded-work frontier scheduling
 
 `RecursiveLOD.lean` defines an executable mathematical scheduler with two
@@ -382,7 +479,7 @@ capacity test and other inspection work, including rejected expansions.
 It may itself depend on `K` and `b`. Assigning correct implementation costs
 and translating them into wall-clock measurements remains separate work.
 
-## Checked scope at the fifth checkpoint
+## Checked scope at the sixth checkpoint
 
 | Module | Exact checked content |
 | --- | --- |
@@ -395,16 +492,23 @@ and translating them into wall-clock measurements remains separate work.
 | `RecursiveMotionBounds` | Actual finite affine-word derivatives; uniform depth-independent motion budgets; static-seed specialization |
 | `MovingClearanceBarrier` | Actual joint clearance derivative; exponential margin bound; interval invariance |
 | `ClearanceControl` | Least-norm correction and least-change velocity; exact local feasibility; actual-trajectory clearance preservation |
+| `GlobalDeformation` | Constructed global inverse/homeomorphism; distortion and clearance; preserved free-space routes; finite conjugacy and contraction budget |
 | `BinaryRecursiveGeometry` | Convergent addresses and ternary series; exact simultaneous-root overlap; actual affine recursion; positive and robust axial separation |
+| `BinaryRecursiveTopology` | Continuous address map; compact actual sets; necessity of overlap for connectedness; disconnectedness below one half |
+| `RecursiveAddressMetric` | Actual coefficient/address derivatives; convergent Gram energies; exact finite-ensemble metric limit; positivity and origin behavior |
+| `RecursiveUniformAddressMetric` | Concrete uniform sign ensemble; moment cancellation; actual arithmetic derivative-energy averages and their metric limit |
+| `RecursiveConnectedLimit` | Standard compactness lemmas for nested connected approximants |
 | `RecursiveFlightProjection` | Projection error and actual derivative; near-plane counterexample; moving rebases; flow/metric covariance; fixed-epsilon defect; world-error adapter |
+| `RecursiveCameraFrames` | Full invertible similarity frames; corresponding camera axes; exact observation continuity and derivative preservation across frame selections |
 | `RecursiveRendering` | Actual projected-set Hausdorff bound from the recursive tail and convergence under uniform camera bounds |
 | `RecursiveFlightGesture` | Odd-dimensional obstruction; actual heading plane and quarter-turn; full Rodrigues speed and axial-component preservation |
 | `RecursiveLOD` | Literal scheduler; coverage preservation; exact accounting; bounded capacity, inspections, expansions and child production |
 | `RecursiveLODCertificates` | Whole-frontier fidelity under actual acceptance; operation-cost bound; insufficient-capacity obstruction |
 
-The binary address metric, global deformations and complete similarity-frame
-transitions are being developed separately. These checkpoints do not certify a
-particular generator's passage connectivity, rendered appearance, or frame time.
+Full binary connectedness, the metric's path-length boundary behavior, and
+bridges from generator motion to sampled clearance are being developed
+separately. These checkpoints do not certify a particular solid generator's
+passage connectivity, rendered appearance, or frame time.
 
 ## Verification boundary
 

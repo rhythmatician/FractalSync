@@ -8,7 +8,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**2,029 explicit proved theorem/lemma declarations** across 185 result modules
+**2,097 explicit proved theorem/lemma declarations** across 191 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -98,6 +98,7 @@ by the separate transitive audit.
 | `RecursiveFiniteGeometry` | 4 | Finite-word/address identification, actual finite approximations for finite alphabets and cardinality at most branching^depth |
 | `RecursiveParameterStability` | 5 | Local generator perturbations, parameter-Lipschitz address limits and Hausdorff stability of whole morphology families |
 | `RecursiveFlightProjection` | 15 | Perspective error, actual optical derivatives, changing-scale rebasing, flow and metric covariance, fixed-epsilon defect and world-error adapter |
+| `RecursiveCameraFrames` | 7 | Invertible full similarity frames, distance covariance, corresponding camera-axis transformation and exact observation continuity/derivatives across arbitrary root-frame changes |
 | `RecursiveRendering` | 3 | Two-sided world matches transferred through actual pinhole projection, recursive projected Hausdorff error and its convergence under uniform camera bounds |
 | `RecursiveFlightGesture` | 10 | Odd-dimensional quarter-turn obstruction, actual heading tangent plane and cross-product quarter turn, Rodrigues rotation preserving Euclidean speed and axial motion |
 | `RecursiveClearance` | 11 | Root-ball hereditary enclosure, swept-envelope exclusion, deformation inflation and continuous-time clearance from buffered endpoint samples |
@@ -106,7 +107,12 @@ by the separate transitive audit.
 | `RecursiveMotionBounds` | 10 | Actual affine recursion derivatives and uniform depth-independent position/velocity/acceleration bounds, including a static-seed corollary |
 | `MovingClearanceBarrier` | 4 | Actual joint camera/morphology chain rule, exponential margin bound and continuous-time clearance invariance |
 | `ClearanceControl` | 6 | Constructed minimum-norm rate correction, least change from proposed velocity, exact speed-budget feasibility and actual-trajectory clearance preservation |
+| `GlobalDeformation` | 17 | Constructed ambient homeomorphism and contraction inverse, two-sided distortion, clearance transfer, preserved free-space routes, conjugated recursion and inverse-iteration error |
 | `BinaryRecursiveGeometry` | 17 | Convergent signed/ternary address series, exact simultaneous-root overlap criterion, affine recursion, axial gap and robust separation below scale one half |
+| `BinaryRecursiveTopology` | 8 | Continuous address map, compact attractor and first pieces, connectedness requiring overlap and actual disconnectedness below scale one half |
+| `RecursiveAddressMetric` | 22 | Actual generation/address derivatives, convergent Euclidean Gram energies, finite sign-ensemble energy and exact metric limit with explicit moment hypotheses |
+| `RecursiveUniformAddressMetric` | 12 | Literal equiprobable Boolean address ensemble, proved moment cancellation and normalization, actual derivative arithmetic averages converging to the metric |
+| `RecursiveConnectedLimit` | 2 | General nested compact connected-limit lemmas for the binary topology extension |
 | `RecursiveLOD` | 6 | Executable fuel/capacity-limited frontier scheduler, semantic coverage preservation and derived inspection/expansion/child-production bounds |
 | `RecursiveLODCertificates` | 3 | Whole-frontier Hausdorff fidelity conditional on acceptance, explicit operation-cost bound and a capacity-obstruction counterexample |
 | `GestureExecution` | 2 | Actual moving-map product rule and parameterized target derivative with independent phase (#247; preexisting inventory omission corrected) |
