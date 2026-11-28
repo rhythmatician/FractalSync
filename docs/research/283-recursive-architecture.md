@@ -113,6 +113,107 @@ clearance from other moved subtrees, preserve a connected junction to an
 unmoved parent, or establish that a desired opening fits a global control
 budget. Those constraints require their own certificates.
 
+### Smooth opening with an explicit cost
+
+For gap `g = r+R+m-d`, replace the nonsmooth positive part by
+
+\[
+a_\epsilon(g)=\frac{g+\sqrt{g^2+\epsilon^2}}2,\qquad\epsilon>0.
+\]
+
+`SmoothClearanceOpening.lean` proves
+
+\[
+\max(0,g)\le a_\epsilon(g)\le\max(0,g)+\epsilon/2,
+\qquad 0\le a_\epsilon'(g)\le1,
+\qquad 0\le a_\epsilon''(g)\le\frac1{2\epsilon}.
+\]
+
+It composes the actual derivatives with a time-varying gap and proves the
+clearance of the translated subtree enclosure. For a fixed unit opening
+axis, the translation speed is at most `|g'|`, and its acceleration is at most
+`|g''|+(g')²/(2ε)`. Reserving `ε/2` beyond the minimal rigid shift suffices for
+the displacement budget. Smaller smoothing width reduces excess displacement
+but increases the worst-case acceleration bound. Moving opening axes require
+their own derivative terms.
+
+## Actual motion through recursive generations
+
+`RecursiveMotionBounds.lean` transports a seed curve through literal finite
+compositions of affine generators `T_i(t,x)=A_i(t)x+b_i(t)`. Each generator
+carries its actual first and second derivatives. The proof identifies the
+carried jets with the actual derivatives of the composed geometry, including
+the two mixed terms `A_i' x'` in acceleration.
+
+Suppose throughout the interval the operator/translation bounds are
+
+\[
+\|A_i\|\le s<1,\quad\|A_i'\|\le L,\quad\|A_i''\|\le M,
+\quad\|b_i\|\le B,\quad\|b_i'\|\le D,\quad\|b_i''\|\le F.
+\]
+
+Choose a position radius `R_tree` with `s R_tree+B≤R_tree`. Then every finite
+word, at every depth, preserves the budgets
+
+\[
+V=\frac{L R_{\mathrm{tree}}+D}{1-s},\qquad
+A=\frac{M R_{\mathrm{tree}}+2LV+F}{1-s},
+\]
+
+provided the seed's position/velocity/acceleration lie in those budgets.
+A separate static-seed theorem discharges both seed derivative conditions
+from the nonnegative generator bounds. These are actual finite-recursion
+derivatives, not just a formal scalar recurrence. Differentiating an infinite
+address limit requires a further convergence argument and is not claimed.
+
+## Moving-clearance control and feasibility
+
+`MovingClearanceBarrier.lean` applies the actual Fréchet derivative of the
+joint clearance field `D(x,p)` to differentiable camera and morphology paths:
+
+\[
+\dot D=D'_{(x,p)}(\dot x,0)+D'_{(x,p)}(0,\dot p).
+\]
+
+If the scalar clearance path is continuous on `[a,b]`, differentiable in
+its interior, and satisfies `D'≥−k(D−R)`, then
+
+\[
+D(t)-R\ge e^{-k(t-a)}(D(a)-R).
+\]
+
+An initially nonnegative clearance margin therefore remains nonnegative.
+The proof uses the integrating factor and actual derivatives. The hypothesis
+does not hold automatically at nondifferentiable signed-distance locations.
+
+At a fixed configuration, represent the morphology differential by a vector
+`g` in a chosen real inner product. `ClearanceControl.lean` constructs
+
+\[
+u_* = \frac{\max(0,b_{\mathrm{rate}})}{\|g\|^2}g,
+\qquad
+\|u_*\|=\frac{\max(0,b_{\mathrm{rate}})}{\|g\|}
+\quad(g\ne0),
+\]
+
+and proves it has minimum norm among all corrections satisfying
+`g·u≥b_rate`. Applied to a proposed velocity `w`, the same construction with
+`b_rate = target−g·w` makes the smallest possible velocity change.
+For any nonnegative correction budget `B_control`, feasibility is exactly
+
+\[
+\exists u:\ \|u\|\le B_{\mathrm{control}},\quad g\cdot u\ge b_{\mathrm{rate}}
+\quad\Longleftrightarrow\quad
+b_{\mathrm{rate}}\le B_{\mathrm{control}}\|g\|.
+\]
+
+This includes the zero-gradient obstruction: positive required rate cannot
+be obtained when `g=0`. A final theorem inserts the constructed command into
+the actual joint clearance derivative and proves interval clearance for a
+trajectory obeying that command. It assumes such a differentiable trajectory
+and a nonzero gradient where the formula is used; it does not prove global
+actuator feasibility, ODE existence or discrete-integrator safety.
+
 ## Projection and rebasing
 
 The pinhole model is `π_f(u,z)=(f/z)u`, with transverse coordinates `u` in a
@@ -194,6 +295,44 @@ preserves both Euclidean squared speed and the axial component. This supplies
 a precise selected-plane extension of phase control. It does not choose a
 global heading/frame transport law or rule out musical phase in 3D.
 
+## Binary spiral/axial structural regimes
+
+`BinaryRecursiveGeometry.lean` specializes to the candidate address family
+
+\[
+X(a)=\left(\sum_{n\ge0}\epsilon_n\zeta^n,
+              \sum_{n\ge0}\epsilon_n r^n\right),\qquad\epsilon_n\in\{-1,1\}.
+\]
+
+Both signed series and arbitrary typed ternary series are proved convergent
+for `|r|<1` and `|ζ|<1`. The head/tail identity gives the actual binary affine
+recursion. The positive-first-sign and negative-first-sign pieces intersect
+**if and only if** there is one common sequence `c_n∈{−1,0,1}`, `c_0=1`, with
+
+\[
+\sum_{n\ge0}c_n r^n=0,
+\qquad
+\sum_{n\ge0}c_n\zeta^n=0.
+\]
+
+The coefficient sequence must be shared. Separate power series vanishing at
+the two parameters do not establish overlap. This checks first-level overlap;
+it does not substitute that statement for connectedness or traversability.
+
+For `0≤r<1`, the axial coordinate difference between any point in the positive
+piece and any point in the negative piece is at least
+
+\[
+g_{\mathrm{axis}}(r)=\frac{2(1-2r)}{1-r}.
+\]
+
+This bound is positive exactly when `r<1/2`, so the first-level pieces are
+disjoint there regardless of twist. Axial displacement/thickening allowances
+`δ_+` and `δ_-` reduce the certified gap by at most `δ_++δ_-`. The gap theorem
+uses actual axial coordinates and is independent of a choice between the
+default product norm and the Euclidean norm on `ℂ×ℝ`. At or above one half,
+this lower bound does not by itself establish intersection.
+
 ## Bounded-work frontier scheduling
 
 `RecursiveLOD.lean` defines an executable mathematical scheduler with two
@@ -243,7 +382,7 @@ capacity test and other inspection work, including rejected expansions.
 It may itself depend on `K` and `b`. Assigning correct implementation costs
 and translating them into wall-clock measurements remains separate work.
 
-## Checked scope at the fourth checkpoint
+## Checked scope at the fifth checkpoint
 
 | Module | Exact checked content |
 | --- | --- |
@@ -252,16 +391,20 @@ and translating them into wall-clock measurements remains separate work.
 | `RecursiveParameterStability` | Invariant-prefix membership; finite and limiting parameter perturbations; parameter-Lipschitz address maps; whole-family Hausdorff stability |
 | `RecursiveClearance` | Recursive enclosure and clearance; actual swept-envelope containment/disjointness; movement inflation; between-sample temporal clearance |
 | `ClearanceDeformation` | Minimal rigid opening for the ball certificate; exact budget feasibility; generator conjugation and shape preservation |
+| `SmoothClearanceOpening` | Actual smooth derivatives; explicit overhead, speed and acceleration; geometric opening clearance and budget |
+| `RecursiveMotionBounds` | Actual finite affine-word derivatives; uniform depth-independent motion budgets; static-seed specialization |
+| `MovingClearanceBarrier` | Actual joint clearance derivative; exponential margin bound; interval invariance |
+| `ClearanceControl` | Least-norm correction and least-change velocity; exact local feasibility; actual-trajectory clearance preservation |
+| `BinaryRecursiveGeometry` | Convergent addresses and ternary series; exact simultaneous-root overlap; actual affine recursion; positive and robust axial separation |
 | `RecursiveFlightProjection` | Projection error and actual derivative; near-plane counterexample; moving rebases; flow/metric covariance; fixed-epsilon defect; world-error adapter |
 | `RecursiveRendering` | Actual projected-set Hausdorff bound from the recursive tail and convergence under uniform camera bounds |
 | `RecursiveFlightGesture` | Odd-dimensional obstruction; actual heading plane and quarter-turn; full Rodrigues speed and axial-component preservation |
 | `RecursiveLOD` | Literal scheduler; coverage preservation; exact accounting; bounded capacity, inspections, expansions and child production |
 | `RecursiveLODCertificates` | Whole-frontier fidelity under actual acceptance; operation-cost bound; insufficient-capacity obstruction |
 
-Smooth opening, recursion-level derivative budgets, moving-clearance control,
-and the binary generator's structural and metric specialization are being
-developed separately. These checkpoints do not certify a particular generator's
-passage connectivity, rendered appearance, or frame time.
+The binary address metric, global deformations and complete similarity-frame
+transitions are being developed separately. These checkpoints do not certify a
+particular generator's passage connectivity, rendered appearance, or frame time.
 
 ## Verification boundary
 

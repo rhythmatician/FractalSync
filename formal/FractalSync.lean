@@ -76,6 +76,11 @@ import FractalSync.RecursiveRendering
 import FractalSync.RecursiveFlightGesture
 import FractalSync.RecursiveClearance
 import FractalSync.ClearanceDeformation
+import FractalSync.SmoothClearanceOpening
+import FractalSync.RecursiveMotionBounds
+import FractalSync.MovingClearanceBarrier
+import FractalSync.ClearanceControl
+import FractalSync.BinaryRecursiveGeometry
 import FractalSync.RecursiveLOD
 import FractalSync.RecursiveLODCertificates
 import FractalSync.ShoreMinimizers

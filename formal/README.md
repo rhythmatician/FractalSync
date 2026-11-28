@@ -8,7 +8,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**1,979 explicit proved theorem/lemma declarations** across 180 result modules
+**2,029 explicit proved theorem/lemma declarations** across 185 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -102,6 +102,11 @@ by the separate transitive audit.
 | `RecursiveFlightGesture` | 10 | Odd-dimensional quarter-turn obstruction, actual heading tangent plane and cross-product quarter turn, Rodrigues rotation preserving Euclidean speed and axial motion |
 | `RecursiveClearance` | 11 | Root-ball hereditary enclosure, swept-envelope exclusion, deformation inflation and continuous-time clearance from buffered endpoint samples |
 | `ClearanceDeformation` | 7 | Constructed minimal rigid opening, exact budget feasibility, conjugated generators and distortion-free descendant motion |
+| `SmoothClearanceOpening` | 13 | Smooth conservative opening with explicit overhead, actual first/second derivatives, velocity/acceleration bounds, subtree clearance and shift budget |
+| `RecursiveMotionBounds` | 10 | Actual affine recursion derivatives and uniform depth-independent position/velocity/acceleration bounds, including a static-seed corollary |
+| `MovingClearanceBarrier` | 4 | Actual joint camera/morphology chain rule, exponential margin bound and continuous-time clearance invariance |
+| `ClearanceControl` | 6 | Constructed minimum-norm rate correction, least change from proposed velocity, exact speed-budget feasibility and actual-trajectory clearance preservation |
+| `BinaryRecursiveGeometry` | 17 | Convergent signed/ternary address series, exact simultaneous-root overlap criterion, affine recursion, axial gap and robust separation below scale one half |
 | `RecursiveLOD` | 6 | Executable fuel/capacity-limited frontier scheduler, semantic coverage preservation and derived inspection/expansion/child-production bounds |
 | `RecursiveLODCertificates` | 3 | Whole-frontier Hausdorff fidelity conditional on acceptance, explicit operation-cost bound and a capacity-obstruction counterexample |
 | `GestureExecution` | 2 | Actual moving-map product rule and parameterized target derivative with independent phase (#247; preexisting inventory omission corrected) |
