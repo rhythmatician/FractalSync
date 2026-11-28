@@ -195,6 +195,27 @@ pub fn decode_controls_v2(values: &[f64]) -> Result<crate::controls::ControlsV2,
     crate::controls::ControlsV2::from_model_output(values)
 }
 
+#[derive(Clone, Debug, Serialize)]
+pub struct TetherControls {
+    pub controls: crate::controls::ControlsV2,
+    pub aim: [f64; 2],
+    pub grip: f64,
+    pub reel: f64,
+}
+
+pub fn decode_tether_controls(values: &[f64]) -> Result<TetherControls, String> {
+    let n = controls_v2_schema().len();
+    if values.len() != n + 4 || !values.iter().all(|value| value.is_finite()) {
+        return Err("tether policy requires 17 finite outputs".to_string());
+    }
+    Ok(TetherControls {
+        controls: decode_controls_v2(&values[..n])?,
+        aim: [values[n], values[n + 1]],
+        grip: values[n + 2],
+        reel: values[n + 3],
+    })
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AudioFeatureAverages {
@@ -375,6 +396,7 @@ pub fn model_output_kind(
 ) -> ModelOutputKind {
     if controls_version == Some(crate::controls::CONTROLS_VERSION)
         || model_type == Some("controls_v2")
+        || model_type == Some("controls_v2_tether")
     {
         ModelOutputKind::ControlsV2
     } else if model_type == Some("orbit_control") {
@@ -388,7 +410,7 @@ pub const PLAYER_LOCATION_VERSION: &str = "player-location/1";
 pub const PLAYER_LOCATION_DIM: usize = 9;
 
 /// Complex coefficient for deep inverse-return log-scale and turn.
-fn marked_repelling_multiplier(c: num_complex::Complex64) -> Option<num_complex::Complex64> {
+pub(crate) fn marked_repelling_multiplier(c: num_complex::Complex64) -> Option<num_complex::Complex64> {
     let discriminant = 1.0 - 4.0 * c;
     if discriminant.im == 0.0 && discriminant.re <= 0.0 {
         return None;
@@ -404,6 +426,42 @@ pub fn fixed_point_inverse_response(c: num_complex::Complex64) -> Option<num_com
     let multiplier = marked_repelling_multiplier(c)?;
     let rate = -2.0 / (multiplier * (1.0 - multiplier));
     (rate.re.is_finite() && rate.im.is_finite() && rate.norm() > 0.0).then_some(rate)
+}
+
+/// Inverse-return response of the fixed point whose multiplier is
+/// 1 + sqrt(1 - 4c), on the principal square-root chart.
+pub fn other_fixed_point_inverse_response(c: num_complex::Complex64) -> Option<num_complex::Complex64> {
+    let discriminant = 1.0 - 4.0 * c;
+    if discriminant.im == 0.0 && discriminant.re <= 0.0 {
+        return None;
+    }
+    let root = discriminant.sqrt();
+    let multiplier = 1.0 + root;
+    if multiplier.norm() <= 1.0 {
+        return None;
+    }
+    let rate = 2.0 / (multiplier * root);
+    (rate.re.is_finite() && rate.im.is_finite() && rate.norm() > 0.0).then_some(rate)
+}
+
+#[cfg(test)]
+mod other_fixed_point_tests {
+    use super::*;
+    use num_complex::Complex64;
+
+    #[test]
+    fn other_response_matches_complex_differential_in_cardioid() {
+        let c = Complex64::new(-0.12, 0.12);
+        let h = 1e-6;
+        let inverse_log = |point: Complex64| -(1.0 + (1.0 - 4.0 * point).sqrt()).ln();
+        let rate = other_fixed_point_inverse_response(c).unwrap();
+        for direction in [Complex64::new(1.0, 0.0), Complex64::new(0.0, 1.0)] {
+            let estimate = (inverse_log(c + h * direction) - inverse_log(c - h * direction)) / (2.0 * h);
+            assert!((estimate - rate * direction).norm() < 1e-8);
+        }
+        assert!(fixed_point_inverse_response(c).is_none());
+        assert!(other_fixed_point_inverse_response(Complex64::new(0.3, 0.0)).is_none());
+    }
 }
 
 /// Log contraction and unit rotation for one inverse return.
@@ -434,24 +492,36 @@ pub fn player_location_observation(
     let Some(rate) = fixed_point_inverse_response(c) else {
         return row;
     };
-    let Ok(jet) = crate::manifold::geometry_jet(c, config) else {
+    let Some([first_axis, second_axis]) = location_frame(c, config) else {
         return row;
     };
-    if jet.validity != crate::geometry_provider::GeometryValidity::Regular {
-        return row;
-    }
-    let Ok(g) = crate::manifold::induced_metric_from_jet(&jet, config) else {
-        return row;
-    };
-    let l00 = g[0][0].sqrt();
-    let l10 = g[1][0] / l00;
-    let l11 = (g[1][1] - l10 * l10).sqrt();
-    let first = rate / l00;
-    let second = rate * num_complex::Complex64::new(-l10 / l00, 1.0) / l11;
+    let first = rate * first_axis;
+    let second = rate * second_axis;
     let rates = [first.re, second.re, first.im, second.im];
     if rates.iter().all(|v| v.is_finite()) {
         row[4..8].copy_from_slice(&rates);
         row[8] = 1.0;
     }
     row
+}
+
+pub(crate) fn location_frame(
+    c: num_complex::Complex64, config: &crate::manifold::ManifoldConfig,
+) -> Option<[num_complex::Complex64; 2]> {
+    let Ok(jet) = crate::manifold::geometry_jet(c, config) else {
+        return None;
+    };
+    if jet.validity != crate::geometry_provider::GeometryValidity::Regular {
+        return None;
+    }
+    let Ok(g) = crate::manifold::induced_metric_from_jet(&jet, config) else {
+        return None;
+    };
+    let l00 = g[0][0].sqrt();
+    let l10 = g[1][0] / l00;
+    let l11 = (g[1][1] - l10 * l10).sqrt();
+    (l00.is_finite() && l00 > 0.0 && l11.is_finite() && l11 > 0.0 && l10.is_finite()).then(|| [
+        num_complex::Complex64::new(l00.recip(), 0.0),
+        num_complex::Complex64::new(-l10 / l00, 1.0) / l11,
+    ])
 }

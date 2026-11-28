@@ -41,9 +41,7 @@ import { JuliaSensitivityBookmark } from './JuliaSensitivityBookmark';
 import { MapReplayNavigation } from './MapReplayNavigation';
 import {
   MINIMAP_SIZE,
-  minimapView,
-  paintMinimapImage,
-  type MinimapView,
+  paintMinimap,
   type MinimapPaintInput,
 } from '../lib/cockpitMinimap';
 import {
@@ -654,36 +652,6 @@ export function DebugCockpit(): JSX.Element {
     }
   }, [runs, selected, manualRun, cockpitMode, frameIdx, frame, riderReady, terrainPatch, mappedTether]);
 
-  const updateMinimap = useRef<((input: MinimapPaintInput) => void) | null>(null);
-  useEffect(() => {
-    const canvas = minimapRef.current;
-    if (!ready || !canvas) return;
-    const worker = new Worker(new URL('../lib/cockpitMinimap.worker.ts', import.meta.url), { type: 'module' });
-    type Background = { view: MinimapView; pixels: Uint8ClampedArray };
-    let latest: MinimapPaintInput | undefined;
-    let background: Background | undefined;
-    let pending = false;
-    updateMinimap.current = input => {
-      latest = input;
-      if (background) paintMinimapImage(canvas, input, background.view, background.pixels);
-      const view = minimapView(canvas.width, input);
-      const old = background?.view;
-      if (pending || (old && old.half === view.half && old.center[0] === view.center[0] && old.center[1] === view.center[1])) return;
-      pending = true;
-      worker.postMessage(view);
-    };
-    worker.onmessage = ({ data }: MessageEvent<Background>) => {
-      pending = false;
-      background = data;
-      if (latest) updateMinimap.current?.(latest);
-    };
-    return () => {
-      updateMinimap.current = null;
-      worker.terminate();
-    };
-  }, [ready]);
-
-  // Overlay the latest positions on the most recent completed map.
   useEffect(() => {
     const canvas = minimapRef.current;
     const trajectory = cockpitMode === 'MANUAL' ? manualRun : runs?.[selected];
@@ -708,7 +676,7 @@ export function DebugCockpit(): JSX.Element {
           : 0,
       fovDeg: 55,
     };
-    updateMinimap.current?.(input);
+    paintMinimap(canvas, input);
   }, [runs, selected, manualRun, cockpitMode, frameIdx, frame, terrainPatch, tetherProbe?.real, tetherProbe?.imag]);
 
   // Julia panel: the ACTUAL audience-facing view (issue #111). The existing

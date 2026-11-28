@@ -5,7 +5,7 @@ import { getPlayerLocationVersion } from './orbitSynthesizer';
 
 import * as ort from 'onnxruntime-web';
 import { currentSnapshot } from "./debugCockpit";
-import { getWasmModule, OrbitSynthesizer, type JuliaViewStateHandle, initOrbitSynth, getControllerVersion, getFeatureVersion, getAnalysisPipelineVersion, getControlsVersion, createJuliaViewState, createJuliaViewControls, decodeOrbitControl, decodeControlsV2, legacyAudioFeatureAverages, decodeLegacyVisual, orbitVisualParameters, modelOutputKind, legacyOrbitDriveInputs, controlsV2VisualParameters } from './orbitSynthesizer';
+import { getWasmModule, OrbitSynthesizer, type JuliaViewStateHandle, initOrbitSynth, getControllerVersion, getFeatureVersion, getAnalysisPipelineVersion, getControlsVersion, createJuliaViewState, createJuliaViewControls, decodeOrbitControl, decodeControlsV2, decodeTetherControls, legacyAudioFeatureAverages, decodeLegacyVisual, orbitVisualParameters, modelOutputKind, legacyOrbitDriveInputs, controlsV2VisualParameters } from './orbitSynthesizer';
 import type { AnalysisTick } from './analysisTimebase';
 
 import type { VisualParameters } from './juliaRenderer';
@@ -163,7 +163,7 @@ export class ModelInference {
         this.metadata = await response.json() as ModelMetadata;
 
         // Check model contract: controls/2 takes precedence (Rust-authoritative, issue #107)
-        const outputKind = modelOutputKind(this.metadata.model_type === 'controls_v2_tether' ? 'controls_v2' : this.metadata.model_type, this.metadata.controls_version);
+        const outputKind = modelOutputKind(this.metadata.model_type, this.metadata.controls_version);
         this.isControlsV2 = outputKind === 'controls_v2';
         this.isOrbitModel = outputKind === 'orbit_control';
 
@@ -398,7 +398,8 @@ export class ModelInference {
       // Controls v2 path: 13-channel unified action surface (issue #107)
       // MotionControls -> manifold physics; JuliaViewControls -> persistent view state (Rust authority)
       // params layout: directionX,Y,throttle,brake,grip,impulse, zoomDelta,rotationDelta,hueDelta,chromaDelta,lightnessDelta,accentDelta,harmonyShift
-      const decoded = decodeControlsV2(this.tether ? params.slice(0, 13) : params);
+      const tetherControls = this.tether ? decodeTetherControls(params) : undefined;
+      const decoded = tetherControls?.controls ?? decodeControlsV2(params);
       const motion = decoded.motion;
       const view = {
         zoom_delta: decoded.view.zoomDelta,
@@ -414,9 +415,9 @@ export class ModelInference {
       let c = this.orbitSynthesizer.stepWithControls(dt, motion);
       if (this.tether) {
         const analog = this.tether.step_analog;
-        if (!analog || params.length !== 17) throw new Error('Invalid tether policy output');
+        if (!analog || !tetherControls) throw new Error('Invalid tether policy output');
         const { physics } = currentSnapshot(this.orbitSynthesizer);
-        const [real, imag] = analog.call(this.tether, ...physics.c, physics.rho, params[13], params[14], params[15], params[16], dt);
+        const [real, imag] = analog.call(this.tether, ...physics.c, physics.rho, ...tetherControls.aim, tetherControls.grip, tetherControls.reel, dt);
         c = { real, imag };
       }
       // Apply view deltas via Rust authority (ADR 0001): no JS duplicate of clamps/rates/harmony logic.

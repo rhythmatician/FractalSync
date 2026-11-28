@@ -120,6 +120,7 @@ interface WasmModule {
   ): unknown;
   decodeOrbitControlJson(values: Float64Array, kBands: number): string;
   decodeControlsV2Json(values: Float64Array): string;
+  decodeTetherControlsJson(values: Float64Array): string;
   decodeLegacyVisualJson(values: Float64Array, audioReactive: boolean, rms: number, onset: number): string;
   audioFeatureAveragesJson(values: Float64Array, featuresPerFrame: number): string;
   orbitVisualParametersJson(cRe: number, cIm: number, controlsJson: string, rms: number, onset: number): string;
@@ -223,6 +224,10 @@ export function decodeOrbitControl(values: number[], kBands: number): ControlSig
 
 export function decodeControlsV2(values: number[]): DecodedControlsV2 {
   return JSON.parse(getWasmModule().decodeControlsV2Json(new Float64Array(values))) as DecodedControlsV2;
+}
+
+export function decodeTetherControls(values: number[]): { controls: DecodedControlsV2; aim: [number, number]; grip: number; reel: number } {
+  return JSON.parse(getWasmModule().decodeTetherControlsJson(new Float64Array(values))) as { controls: DecodedControlsV2; aim: [number, number]; grip: number; reel: number };
 }
 
 export function audioFeatureAverages(values: ArrayLike<number>, featuresPerFrame: number): AudioFeatureAverages {

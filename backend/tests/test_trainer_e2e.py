@@ -89,6 +89,8 @@ def test_execute_training_workflow(monkeypatch, tmp_path, capsys):
     backend_dir = Path(__file__).resolve().parent.parent
 
     args = Namespace(
+        full_songs=False,
+        controls_version="orbit_control",
         data_dir=str(backend_dir / "data" / "testing"),
         epochs=1,
         batch_size=1,

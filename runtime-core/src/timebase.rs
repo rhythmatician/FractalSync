@@ -71,6 +71,10 @@ pub enum ResetReason {
 pub struct AnalysisTick {
     /// Flattened frame-major feature window from the Rust extractor.
     pub features: Vec<f64>,
+    /// Six causal band envelopes from the newest FFT frame.
+    pub band_envelopes: [f64; 6],
+    /// Normalized pitch-class magnitudes of the newest causal FFT frame.
+    pub reprise_chroma: [f64; 12],
     /// Canonical 48 kHz sample index of this tick's hop boundary.
     pub sample_index: u64,
     /// Derived convenience: sample_index / CANONICAL_SAMPLE_RATE.
@@ -446,7 +450,7 @@ impl AnalysisTimebase {
 
         // Stateful resample to canonical rate.
         let canonical = self.resampler.as_mut().unwrap().process(samples);
-        self.append_history(&canonical);
+        self.history.extend_from_slice(&canonical);
         self.canonical_pos += canonical.len() as u64;
 
         // Emit every hop boundary fully covered by canonical samples so far.
@@ -455,6 +459,7 @@ impl AnalysisTimebase {
             self.next_hop_sample += CANONICAL_HOP_LENGTH as u64;
             ticks.push(self.emit_tick(self.next_hop_sample));
         }
+        self.trim_history();
         Ok(ticks)
     }
 
@@ -492,19 +497,19 @@ impl AnalysisTimebase {
         if let Some(r) = self.resampler.as_mut() {
             let canonical = r.flush();
             if !canonical.is_empty() {
-                self.append_history(&canonical);
+                self.history.extend_from_slice(&canonical);
                 self.canonical_pos += canonical.len() as u64;
                 while self.next_hop_sample + CANONICAL_HOP_LENGTH as u64 <= self.canonical_pos {
                     self.next_hop_sample += CANONICAL_HOP_LENGTH as u64;
                     ticks.push(self.emit_tick(self.next_hop_sample));
                 }
+                self.trim_history();
             }
         }
         ticks
     }
 
-    fn append_history(&mut self, samples: &[f32]) {
-        self.history.extend_from_slice(samples);
+    fn trim_history(&mut self) {
         if self.history.len() > self.history_cap {
             let excess = self.history.len() - self.history_cap;
             self.history.drain(0..excess);
@@ -525,10 +530,13 @@ impl AnalysisTimebase {
         let end = self.history.len() - overshoot;
         let start = end.saturating_sub(window_len);
         let slice = &self.history[start..end];
-        let windows = self.extractor.extract_windowed_features(slice, WINDOW_FRAMES);
+        let (windows, band_envelopes, reprise_chroma) =
+            self.extractor.extract_windows_and_spectrum_cues(slice, WINDOW_FRAMES);
         let features = windows.into_iter().last().unwrap_or_default();
         AnalysisTick {
             features,
+            band_envelopes,
+            reprise_chroma,
             sample_index: hop_sample,
             time_seconds: hop_sample as f64 / CANONICAL_SAMPLE_RATE as f64,
             dt_seconds: CANONICAL_HOP_LENGTH as f64 / CANONICAL_SAMPLE_RATE as f64,

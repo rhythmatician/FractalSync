@@ -1574,6 +1574,11 @@ impl FeatureExtractor {
         Ok(features)
     }
 
+    /// Causal chroma vectors for reprise training.
+    fn extract_reprise_chroma(&self, audio: Vec<f32>) -> Vec<[f64; 12]> {
+        self.inner.extract_reprise_chroma(&audio)
+    }
+
     /// Compute normalization statistics from a collection of feature windows.
     fn compute_normalization_stats(&mut self, all_features: Vec<Vec<f64>>) {
         self.inner.compute_normalization_stats(&all_features);
@@ -1943,6 +1948,14 @@ fn tick_from_pydict(
         .extract()?;
     Ok(crate::timebase::AnalysisTick {
         features,
+        band_envelopes: dict.get_item("bandEnvelopes")?
+            .map(|bands| bands.extract())
+            .transpose()?
+            .unwrap_or_default(),
+        reprise_chroma: dict.get_item("repriseChroma")?
+            .map(|chroma| chroma.extract())
+            .transpose()?
+            .unwrap_or_default(),
         sample_index,
         time_seconds,
         dt_seconds,
@@ -2050,6 +2063,11 @@ impl CycleBank {
             .collect()
     }
 
+    fn patchbay_relationship_candidates_json(&self) -> PyResult<String> {
+        serde_json::to_string(&crate::patchbay_tutorial::relationship_candidates(&self.inner))
+            .map_err(|error| pyo3::exceptions::PyValueError::new_err(error.to_string()))
+    }
+
     /// Number of currently confirmed modes.
     fn num_modes(&self) -> usize {
         self.inner.num_modes()
@@ -2098,6 +2116,8 @@ fn tick_to_pydict(py: Python, t: crate::timebase::AnalysisTick) -> PyResult<PyOb
     use pyo3::types::PyDict;
     let dict = PyDict::new_bound(py);
     dict.set_item("features", t.features)?;
+    dict.set_item("bandEnvelopes", t.band_envelopes)?;
+    dict.set_item("repriseChroma", t.reprise_chroma)?;
     dict.set_item("sampleIndex", t.sample_index)?;
     dict.set_item("timeSeconds", t.time_seconds)?;
     dict.set_item("dtSeconds", t.dt_seconds)?;
@@ -2288,9 +2308,9 @@ fn tether_rho(c: &Bound<'_, PyComplex>, epsilon: f64) -> PyResult<f64> {
     crate::manifold::regularized_distance(num_complex::Complex64::new(c.real(), c.imag()), epsilon).map_err(pyo3::exceptions::PyValueError::new_err)
 }
 
-#[pyclass]
 #[derive(Default)]
-struct CockpitRope(crate::cockpit_rope::CockpitRope);
+#[pyclass]
+pub struct CockpitRope(crate::cockpit_rope::CockpitRope);
 
 #[pymethods]
 impl CockpitRope {
@@ -2377,6 +2397,15 @@ fn runtime_core(_py: Python, m: &PyModule) -> PyResult<()> {
 
     m.add_function(wrap_pyfunction!(orbit_control_schema_json, m)?)?;
     m.add_function(wrap_pyfunction!(player_location_schema, m)?)?;
+    m.add_function(wrap_pyfunction!(patchbay_tutorial_gain_window, m)?)?;
+    m.add_class::<PatchbayAttackClock>()?;
+    m.add_function(wrap_pyfunction!(patchbay_attack_band_evidence, m)?)?;
+    m.add_function(wrap_pyfunction!(camera_turn_sensitivity, m)?)?;
+    m.add_function(wrap_pyfunction!(reprise_spectral_similarity, m)?)?;
+    m.add_function(wrap_pyfunction!(patchbay_relationship_rank_input, m)?)?;
+    m.add_function(wrap_pyfunction!(patchbay_tutorial_command_json, m)?)?;
+    m.add_function(wrap_pyfunction!(patchbay_tutorial_step_json, m)?)?;
+    m.add_function(wrap_pyfunction!(patchbay_tutorial_rotating_step_json, m)?)?;
     m.add_function(wrap_pyfunction!(player_location_observation, m)?)?;
     m.add_function(wrap_pyfunction!(controls_v2_schema_json, m)?)?;
     m.add_function(wrap_pyfunction!(audio_feature_averages_json, m)?)?;
@@ -2450,8 +2479,85 @@ fn player_location_schema() -> (&'static str, usize) {
 }
 
 #[pyfunction]
+fn patchbay_tutorial_command_json(
+    x: f64, y: f64, phases: [f64; 2], gains: [f64; 2], max_speed: f64,
+) -> PyResult<String> {
+    serde_json::to_string(&crate::patchbay_tutorial::location_command(
+        num_complex::Complex64::new(x, y), phases, gains, max_speed,
+    ))
+    .map_err(|error| pyo3::exceptions::PyValueError::new_err(error.to_string()))
+}
+
+#[pyfunction]
+fn patchbay_tutorial_step_json(
+    x: f64, y: f64, phases: [f64; 2], gains: [f64; 2], max_speed: f64, dt: f64,
+) -> PyResult<String> {
+    serde_json::to_string(&crate::patchbay_tutorial::reference_step(
+        num_complex::Complex64::new(x, y), phases, gains, max_speed, dt,
+    ))
+    .map_err(|error| pyo3::exceptions::PyValueError::new_err(error.to_string()))
+}
+
+#[pyfunction]
+fn patchbay_tutorial_rotating_step_json(
+    x: f64, y: f64, phase_vectors: [[f64; 2]; 2], gains: [f64; 2], max_speed: f64, dt: f64,
+) -> PyResult<String> {
+    serde_json::to_string(&crate::patchbay_tutorial::rotating_reference_step(
+        num_complex::Complex64::new(x, y), phase_vectors, gains, max_speed, dt,
+    ))
+    .map_err(|error| pyo3::exceptions::PyValueError::new_err(error.to_string()))
+}
+
+#[pyfunction]
 fn player_location_observation(c_re: f64, c_im: f64, vx: f64, vy: f64) -> Vec<f64> {
     crate::model_io::player_location_observation(
         num_complex::Complex64::new(c_re, c_im), (vx, vy), &Default::default(),
     ).to_vec()
+}
+
+#[pyclass]
+struct PatchbayAttackClock(crate::patchbay_tutorial::AttackClock);
+
+#[pyfunction]
+fn patchbay_attack_band_evidence(window: Vec<[f64; 6]>, tempos: [f64; 2]) -> Option<[[f32; 3]; 6]> {
+    crate::patchbay_tutorial::attack_band_evidence(&window, tempos)
+}
+
+#[pyfunction]
+fn camera_turn_sensitivity(rgba: Vec<u8>, side: usize) -> Option<f64> {
+    crate::patchbay_tutorial::camera_turn_sensitivity(&rgba, side)
+}
+
+#[pyfunction]
+fn reprise_spectral_similarity(reference: Vec<[f64; 13]>, current: Vec<[f64; 13]>) -> Option<[f32; 2]> {
+    crate::patchbay_tutorial::reprise_spectral_similarity(&reference, &current)
+}
+
+#[pyfunction]
+fn patchbay_relationship_rank_input(
+    confidence: [f64; 2], residual: f64, variance: f64, coefficients: [u32; 2],
+    evidence: [[f32; 3]; 6], scores: [f32; 37],
+) -> Option<([usize; 2], [f32; 10])> {
+    crate::patchbay_tutorial::relationship_rank_input(
+        confidence, residual, variance, coefficients, evidence, scores,
+    )
+}
+
+#[pymethods]
+impl PatchbayAttackClock {
+    #[new]
+    fn new(nominal_frequency: f64) -> PyResult<Self> {
+        crate::patchbay_tutorial::AttackClock::new(nominal_frequency)
+            .map(Self)
+            .ok_or_else(|| pyo3::exceptions::PyValueError::new_err("invalid nominal frequency"))
+    }
+
+    fn observe(&mut self, time: f64, amplitude: f64) -> Option<(f64, f64)> {
+        self.0.observe(time, amplitude)
+    }
+}
+
+#[pyfunction]
+fn patchbay_tutorial_gain_window(samples: Vec<[f64; 2]>) -> Option<Vec<f32>> {
+    crate::patchbay_tutorial::gain_window(&samples)
 }

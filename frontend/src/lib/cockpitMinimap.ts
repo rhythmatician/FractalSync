@@ -2,12 +2,16 @@
  * Cockpit minimap panel renderer (issue #111 Phase A).
  *
  * Renders a Mandelbrot deep zoom centered on the player, with the zoom
- * level matching the in-game horizontal zoom. Self-contained TypeScript
- * escape-time renderer — no wasm, no Python backend dependency.
+ * level following the cockpit terrain scale. The background uses WebGL2
+ * when available, with a CPU fallback.
  *
  * The panel shows: the Mandelbrot set (Shore = boundary), the recent
  * trajectory trail, the current c, and the 3D viewport footprint.
  */
+
+import { createMinimapBackground } from './minimapBackground';
+
+let drawBackground: ReturnType<typeof createMinimapBackground> | undefined;
 
 /** Panel canvas size in pixels (square). 256 for crisp high-res navigation. */
 export const MINIMAP_SIZE = 256;
@@ -18,13 +22,14 @@ export interface MinimapPaintInput {
   trail: Array<[number, number]>;
   /** Current rider position in c-space. */
   currentC: [number, number];
+  /** Tether endpoint, when the Player is using a tether. */
+  yoYoC?: [number, number];
   /** Half-extent of the 3D terrain patch in c-space (viewport footprint). */
   footprintHalf: number;
   /** Rider heading in radians (0 = +X/east). Default 0. */
   heading?: number;
   /** Camera vertical FOV in degrees. Default 55 (the cockpit camera). */
   fovDeg?: number;
-  yoYoC?: [number, number];
 }
 
 /**
@@ -69,31 +74,38 @@ export function fovTriangleC(
 
 /**
  * Paint one minimap frame. Renders a Mandelbrot deep zoom centered on the
- * player, with the zoom level matching the in-game horizontal zoom ratio
- * (the terrain patch half-extent). Self-contained TypeScript escape-time
- * renderer — no wasm, no Python backend dependency.
+ * player, using the current target terrain extent.
  */
 export function paintMinimap(
   canvas: HTMLCanvasElement,
   input: MinimapPaintInput
 ): boolean {
-  const view = minimapView(canvas.width, input);
-  return paintMinimapImage(canvas, input, view, renderMinimapPixels(view));
-}
+  const size = canvas.width;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return false;
 
-export function minimapView(size: number, input: MinimapPaintInput) {
-  return { size, center: input.currentC, half: Math.max(input.footprintHalf, 1e-6) * 4 };
-}
-
-export type MinimapView = ReturnType<typeof minimapView>;
-
-export function renderMinimapPixels({ size, center: [cx, cy], half }: MinimapView) {
+  // Zoom window: centered on the player, spanning 4x the terrain patch
+  // half-extent so the minimap zooms with the in-game horizontal zoom.
+  const [cx, cy] = input.currentC;
+  const half = Math.max(input.footprintHalf, 1e-6) * 4;
   const reMin = cx - half;
   const reMax = cx + half;
   const imMin = cy - half;
   const imMax = cy + half;
 
-  const pixels = new Uint8ClampedArray(size * size * 4);
+  if (drawBackground === undefined) drawBackground = createMinimapBackground();
+  if (!drawBackground?.(ctx, size, input.currentC, half)) {
+    paintCpuBackground(ctx, size, reMin, reMax, imMin, imMax);
+  }
+
+  return paintOverlays(ctx, size, input, reMin, reMax, imMin, imMax);
+}
+
+function paintCpuBackground(
+  ctx: CanvasRenderingContext2D, size: number,
+  reMin: number, reMax: number, imMin: number, imMax: number,
+) {
+  const image = ctx.createImageData(size, size);
   const maxIter = 192;
   const bailout = 4.0;
   for (let row = 0; row < size; row++) {
@@ -112,41 +124,32 @@ export function renderMinimapPixels({ size, center: [cx, cy], half }: MinimapVie
         zy2 = zy * zy;
         iter++;
       }
+      const i = image.data;
       const idx = (row * size + col) * 4;
       if (iter >= maxIter) {
         // Inside the set: cosmic obsidian / indigo.
-        pixels[idx] = 8;
-        pixels[idx + 1] = 14;
-        pixels[idx + 2] = 36;
+        i[idx] = 8;
+        i[idx + 1] = 14;
+        i[idx + 2] = 36;
       } else {
         // Outside: proximity ramp — brighter near the Shore boundary.
         const proximity = 1.0 - iter / maxIter;
         const v = proximity * proximity;
-        pixels[idx] = Math.round(25 + 230 * v);
-        pixels[idx + 1] = Math.round(35 + 200 * v + 20 * (1 - v));
-        pixels[idx + 2] = Math.round(80 + 70 * (1 - v) + 105 * v * v);
+        i[idx] = Math.round(25 + 230 * v);
+        i[idx + 1] = Math.round(35 + 200 * v + 20 * (1 - v));
+        i[idx + 2] = Math.round(80 + 70 * (1 - v) + 105 * v * v);
       }
-      pixels[idx + 3] = 255;
+      i[idx + 3] = 255;
     }
   }
-  return pixels;
+  ctx.putImageData(image, 0, 0);
 }
 
-export function paintMinimapImage(
-  canvas: HTMLCanvasElement,
-  input: MinimapPaintInput,
-  { size, center: [cx, cy], half }: MinimapView,
-  pixels: Uint8ClampedArray,
-): boolean {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return false;
-  const image = ctx.createImageData(size, size);
-  image.data.set(pixels);
-  ctx.putImageData(image, 0, 0);
-  const reMin = cx - half;
-  const reMax = cx + half;
-  const imMin = cy - half;
-  const imMax = cy + half;
+function paintOverlays(
+  ctx: CanvasRenderingContext2D, size: number, input: MinimapPaintInput,
+  reMin: number, reMax: number, imMin: number, imMax: number,
+) {
+  const [cx, cy] = input.currentC;
 
   // World -> pixel transform (row 0 = im_max).
   const toPx = (x: number, y: number): [number, number] => [
@@ -156,7 +159,7 @@ export function paintMinimapImage(
 
   // Viewport footprint: the camera FOV ground triangle.
   const triangle = fovTriangleC(
-    input.currentC,
+    [cx, cy],
     input.footprintHalf,
     input.heading ?? 0,
     input.fovDeg ?? 55
@@ -187,23 +190,20 @@ export function paintMinimapImage(
     ctx.stroke();
   }
 
+  if (input.yoYoC) {
+    const [x, y] = toPx(...input.yoYoC);
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   // Current c: rider dot.
-  const [px, py] = toPx(...input.currentC);
+  const [px, py] = toPx(cx, cy);
   ctx.fillStyle = '#ff5555';
   ctx.beginPath();
   ctx.arc(px, py, 3, 0, Math.PI * 2);
   ctx.fill();
 
-  if (input.yoYoC) {
-    const [x, y] = toPx(...input.yoYoC);
-    ctx.beginPath();
-    ctx.arc(x, y, 5, 0, Math.PI * 2);
-    ctx.strokeStyle = '#161421';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.strokeStyle = '#ffcb76';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-  }
   return true;
 }

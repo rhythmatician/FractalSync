@@ -107,6 +107,401 @@ impl GestureCycles {
     }
 }
 
+#[wasm_bindgen(js_name = "patchbayTutorialCommandJson")]
+pub fn patchbay_tutorial_command_json(
+    x: f64, y: f64, scale_phase: f64, turn_phase: f64,
+    scale_gain: f64, turn_gain: f64, max_speed: f64,
+) -> Result<String, JsValue> {
+    model_io_json(&runtime_core::patchbay_tutorial::location_command(
+        RustComplex::new(x, y), [scale_phase, turn_phase], [scale_gain, turn_gain], max_speed,
+    ))
+}
+
+#[wasm_bindgen(js_name = "patchbayTutorialStepJson")]
+pub fn patchbay_tutorial_step_json(
+    x: f64, y: f64, phases: &[f64], gains: &[f64], max_speed: f64, dt: f64,
+) -> Result<String, JsValue> {
+    let phases = phases.try_into().map_err(|_| JsValue::from_str("Expected two source phases"))?;
+    let gains = gains.try_into().map_err(|_| JsValue::from_str("Expected two gains"))?;
+    model_io_json(&runtime_core::patchbay_tutorial::reference_step(
+        RustComplex::new(x, y), phases, gains, max_speed, dt,
+    ))
+}
+
+#[wasm_bindgen(js_name = "patchbayTutorialGainWindow")]
+pub fn patchbay_tutorial_gain_window(samples: &[f64]) -> Result<Vec<f32>, JsValue> {
+    let (pairs, remainder) = samples.as_chunks::<2>();
+    if !remainder.is_empty() {
+        return Err(JsValue::from_str("Expected two phase samples per tick"));
+    }
+    runtime_core::patchbay_tutorial::gain_window(pairs)
+        .ok_or_else(|| JsValue::from_str("Invalid patch-bay gain window"))
+}
+#[wasm_bindgen(js_name = "patchbayInterferenceSpan")]
+pub fn patchbay_interference_span(phases: &[f64], gains: &[f64]) -> Option<f64> {
+    let (pairs, tail) = phases.as_chunks::<2>();
+    if !tail.is_empty() {
+        return None;
+    }
+    runtime_core::patchbay_tutorial::interference_span(pairs, gains.try_into().ok()?)
+}
+
+#[wasm_bindgen(js_name = "patchbayPairSupport")]
+pub fn patchbay_pair_support(present: &[u8]) -> Result<f32, JsValue> {
+    runtime_core::patchbay_tutorial::pair_support(present)
+        .ok_or_else(|| JsValue::from_str("Invalid pair support window"))
+}
+
+#[wasm_bindgen(js_name = "patchbayTutorialPhysicsStepJson")]
+pub fn patchbay_tutorial_physics_step_json(
+    position: &[f64], velocity: &[f64], phases: &[f64], gains: &[f64],
+    max_speed: f64, dt: f64,
+) -> Result<String, JsValue> {
+    let pair = |values: &[f64]| -> Result<[f64; 2], JsValue> {
+        values.try_into().map_err(|_| JsValue::from_str("Expected a pair"))
+    };
+    let [x, y] = pair(position)?;
+    let step = runtime_core::patchbay_tutorial::physics_step(
+        RustComplex::new(x, y), pair(velocity)?, pair(phases)?, pair(gains)?, max_speed, dt,
+    ).map_err(|error| JsValue::from_str(&error))?;
+    model_io_json(&step)
+}
+#[wasm_bindgen(js_name = "patchbayTutorialRotatingPhysicsStepJson")]
+pub fn patchbay_tutorial_rotating_physics_step_json(
+    position: &[f64], velocity: &[f64], vectors: &[f64], gains: &[f64],
+    max_speed: f64, dt: f64,
+) -> Result<String, JsValue> {
+    let pair = |values: &[f64]| -> Result<[f64; 2], JsValue> {
+        values.try_into().map_err(|_| JsValue::from_str("Expected a pair"))
+    };
+    let [x, y] = pair(position)?;
+    let [ax, ay, bx, by] = <[f64; 4]>::try_from(vectors)
+        .map_err(|_| JsValue::from_str("Expected two phase vectors"))?;
+    let step = runtime_core::patchbay_tutorial::rotating_physics_step(
+        RustComplex::new(x, y), pair(velocity)?, [[ax, ay], [bx, by]], pair(gains)?, max_speed, dt,
+    ).map_err(|error| JsValue::from_str(&error))?;
+    model_io_json(&step)
+}
+
+#[wasm_bindgen(js_name = "patchbayTutorialRotatingTransitionExcursion")]
+pub fn patchbay_tutorial_rotating_transition_excursion(
+    position: &[f64],
+    velocity: &[f64],
+    vectors: &[f64],
+    ceiling: f64,
+    dt: f64,
+) -> Result<Option<f64>, JsValue> {
+    let pair = |values: &[f64]| -> Result<[f64; 2], JsValue> {
+        values.try_into().map_err(|_| JsValue::from_str("Expected a pair"))
+    };
+    let [x, y] = pair(position)?;
+    let [ax, ay, bx, by] = <[f64; 4]>::try_from(vectors)
+        .map_err(|_| JsValue::from_str("Expected two phase vectors"))?;
+    runtime_core::patchbay_tutorial::rotating_transition_excursion(
+        RustComplex::new(x, y), pair(velocity)?, [[ax, ay], [bx, by]], ceiling, dt,
+    ).map_err(|error| JsValue::from_str(&error))
+}
+
+#[wasm_bindgen(js_name = "patchbayTutorialGestureHeadroomJson")]
+pub fn patchbay_tutorial_gesture_headroom_json(
+    position: &[f64], velocity: &[f64], rates: &[f64], excursion: f64, dt: f64,
+) -> Result<String, JsValue> {
+    let [x, y] = position.try_into().map_err(|_| JsValue::from_str("Expected a position pair"))?;
+    let velocity = velocity.try_into().map_err(|_| JsValue::from_str("Expected a velocity pair"))?;
+    let chunks = rates.chunks_exact(2);
+    if rates.len() > 256 || !chunks.remainder().is_empty() {
+        return Err(JsValue::from_str("Expected up to 128 scale and turn pairs"));
+    }
+    let requested: Vec<_> = chunks.map(|pair| [pair[0], pair[1]]).collect();
+    let outcome = runtime_core::patchbay_tutorial::gesture_headroom(
+        RustComplex::new(x, y), velocity, &requested, excursion, 0.15, dt,
+    ).map_err(|error| JsValue::from_str(&error))?;
+    model_io_json(&outcome)
+}
+
+#[wasm_bindgen(js_name = "patchbayShapeHeadroomChoiceJson")]
+pub fn patchbay_shape_headroom_choice_json(
+    position: &[f64],
+    velocity: &[f64],
+    rates: &[f64],
+    ticks: usize,
+    excursion: f64,
+    dt: f64,
+) -> Result<String, JsValue> {
+    let [x, y] = position.try_into().map_err(|_| JsValue::from_str("Expected a position pair"))?;
+    let velocity = velocity.try_into().map_err(|_| JsValue::from_str("Expected a velocity pair"))?;
+    if ticks == 0 || ticks > 128 || rates.is_empty() || rates.len() % (2 * ticks) != 0 {
+        return Err(JsValue::from_str("Expected equal shape forecasts with up to 128 ticks"));
+    }
+    let pairs: Vec<_> = rates.chunks_exact(2).map(|pair| [pair[0], pair[1]]).collect();
+    let forecasts: Vec<_> = pairs.chunks_exact(ticks).collect();
+    let result = runtime_core::patchbay_tutorial::shape_headroom_choice(
+        RustComplex::new(x, y), velocity, &forecasts, excursion, dt,
+    ).map_err(|error| JsValue::from_str(&error))?;
+    model_io_json(&result)
+}
+
+#[wasm_bindgen(js_name = "patchbayGainBalanceChoiceJson")]
+pub fn patchbay_gain_balance_choice_json(
+    position: &[f64], velocity: &[f64], rates: &[f64], excursion: f64, dt: f64,
+) -> Result<String, JsValue> {
+    let [x, y] = position.try_into().map_err(|_| JsValue::from_str("Expected a position pair"))?;
+    let velocity = velocity.try_into().map_err(|_| JsValue::from_str("Expected a velocity pair"))?;
+    if rates.is_empty() || rates.len() > 128 * 4 || rates.len() % 4 != 0 {
+        return Err(JsValue::from_str("Expected up to 128 pairs of solo forecast vectors"));
+    }
+    let rates: Vec<_> = rates.chunks_exact(4).map(|row| [[row[0], row[1]], [row[2], row[3]]]).collect();
+    let result = runtime_core::patchbay_tutorial::gain_balance_choice(
+        RustComplex::new(x, y), velocity, &rates, excursion, dt,
+    ).map_err(|error| JsValue::from_str(&error))?;
+    model_io_json(&result)
+}
+
+#[wasm_bindgen(js_name = "patchbayShapeTrajectoryFeatures")]
+pub fn patchbay_shape_trajectory_features(
+    position: &[f64],
+    velocity: &[f64],
+    rates: &[f64],
+    excursion: f64,
+    dt: f64,
+) -> Result<Vec<f64>, JsValue> {
+    let [x, y] = position.try_into().map_err(|_| JsValue::from_str("Expected a position pair"))?;
+    let velocity = velocity.try_into().map_err(|_| JsValue::from_str("Expected a velocity pair"))?;
+    if rates.is_empty() || rates.len() > 128 * 6 || rates.len() % 6 != 0 {
+        return Err(JsValue::from_str("Expected up to 128 triples of forecast pairs"));
+    }
+    let rates: Vec<_> = rates.chunks_exact(6).map(|row| {
+        [[row[0], row[1]], [row[2], row[3]], [row[4], row[5]]]
+    }).collect();
+    runtime_core::patchbay_tutorial::shape_trajectory_features(
+        RustComplex::new(x, y), velocity, &rates, excursion, dt,
+    ).map(|features| features.to_vec()).map_err(|error| JsValue::from_str(&error))
+}
+
+#[wasm_bindgen(js_name = "patchbayDirectionalGestureLimits")]
+pub fn patchbay_directional_gesture_limits(
+    position: &[f64], velocity: &[f64], magnitude: f64, excursion: f64, ticks: usize, dt: f64,
+) -> Result<usize, JsValue> {
+    let [x, y] = position.try_into().map_err(|_| JsValue::from_str("Expected a position pair"))?;
+    let velocity = velocity.try_into().map_err(|_| JsValue::from_str("Expected a velocity pair"))?;
+    runtime_core::patchbay_tutorial::directional_gesture_limits(
+        RustComplex::new(x, y), velocity, magnitude, excursion, ticks, dt,
+    ).map_err(|error| JsValue::from_str(&error))
+}
+
+#[wasm_bindgen(js_name = "patchbayArticulationRankObservations")]
+pub fn patchbay_articulation_rank_observations(
+    position: &[f64], velocity: &[f64], rates: &[f64], onset: &[f64],
+    excursion: f64, dt: f64,
+) -> Result<Vec<f32>, JsValue> {
+    let [x, y] = position.try_into().map_err(|_| JsValue::from_str("Expected a position pair"))?;
+    let velocity = velocity.try_into().map_err(|_| JsValue::from_str("Expected a velocity pair"))?;
+    if onset.len() > 16 || rates.len() != onset.len() * 10 {
+        return Err(JsValue::from_str("Expected five scale and turn pairs per onset"));
+    }
+    let history: Vec<_> = rates.chunks_exact(10).map(|tick| {
+        std::array::from_fn(|candidate| [tick[2 * candidate], tick[2 * candidate + 1]])
+    }).collect();
+    let result = runtime_core::patchbay_tutorial::articulation_rank_observations(
+        RustComplex::new(x, y), velocity, &history, onset, excursion, dt,
+    ).map_err(|error| JsValue::from_str(&error))?;
+    Ok(result.concat())
+}
+
+#[wasm_bindgen(js_name = "patchbayTutorialWaypointStepJson")]
+pub fn patchbay_tutorial_waypoint_step_json(
+    position: &[f64], velocity: &[f64], waypoint: &[f64], max_speed: f64, dt: f64,
+) -> Result<String, JsValue> {
+    let pair = |values: &[f64]| -> Result<[f64; 2], JsValue> {
+        values.try_into().map_err(|_| JsValue::from_str("Expected a pair"))
+    };
+    let [x, y] = pair(position)?;
+    let [tx, ty] = pair(waypoint)?;
+    let step = runtime_core::patchbay_tutorial::waypoint_physics_step(
+        RustComplex::new(x, y), pair(velocity)?, RustComplex::new(tx, ty), max_speed, dt,
+    ).map_err(|error| JsValue::from_str(&error))?;
+    model_io_json(&step.map(|physics| {
+        let [x, y] = physics.end;
+        let [vx, vy] = physics.velocity;
+        let arrived = (x - tx).hypot(y - ty) < 1e-7 && vx.hypot(vy) < 1e-6;
+        serde_json::json!({"end": physics.end, "velocity": physics.velocity,
+            "command": physics.command, "throttle": physics.throttle, "arrived": arrived})
+    }))
+}
+
+#[wasm_bindgen(js_name = "patchbayWaypointReachable")]
+pub fn patchbay_waypoint_reachable(position: &[f64], velocity: &[f64], waypoint: &[f64]) -> bool {
+    let ([x, y], [vx, vy], [re, im]) = (position, velocity, waypoint) else {
+        return false;
+    };
+    runtime_core::patchbay_tutorial::audio_waypoint_reachable(
+        RustComplex::new(*x, *y), [*vx, *vy], RustComplex::new(*re, *im),
+    )
+}
+
+#[wasm_bindgen(js_name = "patchbayJointAnchorScore")]
+pub fn patchbay_joint_anchor_score(scale: f32, turn: f32) -> f32 {
+    runtime_core::patchbay_tutorial::joint_anchor_score(scale, turn)
+}
+
+#[wasm_bindgen(js_name = "patchbayMeasureAnchorHeadroom")]
+pub fn patchbay_measure_anchor_headroom(re: f64, im: f64, effect: usize) -> f64 {
+    runtime_core::patchbay_tutorial::anchor_headroom(RustComplex::new(re, im), effect)
+}
+
+#[wasm_bindgen(js_name = "patchbayLocalAnchorCandidates")]
+pub fn patchbay_local_anchor_candidates(re: f64, im: f64, spacing: Option<f64>) -> Vec<f64> {
+    runtime_core::patchbay_tutorial::multiscale_anchor_candidates(RustComplex::new(re, im), spacing)
+        .into_iter()
+        .flat_map(|candidate| [candidate.re, candidate.im])
+        .collect()
+}
+
+#[wasm_bindgen(js_name = "patchbayAnchorObservation")]
+pub fn patchbay_anchor_observation(x: f64, y: f64) -> Vec<f32> {
+    runtime_core::model_io::player_location_observation(
+        RustComplex::new(x, y), (0.0, 0.0), &Default::default(),
+    ).map(|value| value as f32).to_vec()
+}
+
+#[wasm_bindgen(js_name = "patchbayPresentationError")]
+pub fn patchbay_presentation_error(current: &[f64], target: &[f64], fine_turn: Option<bool>) -> Result<Vec<f32>, JsValue> {
+    let triple = |values: &[f64]| -> Result<[f64; 3], JsValue> {
+        values.try_into().map_err(|_| JsValue::from_str("Expected zoom, rotation and hue"))
+    };
+    let error = runtime_core::patchbay_tutorial::presentation_error_with_fine_turn(triple(current)?, triple(target)?, fine_turn.unwrap_or(false))
+        .ok_or_else(|| JsValue::from_str("Invalid patch-bay presentation state"))?;
+    Ok(error.map(|value| value as f32).to_vec())
+}
+
+#[wasm_bindgen]
+pub struct PatchbayGestureTransition(runtime_core::patchbay_tutorial::GestureTransition);
+
+#[wasm_bindgen]
+impl PatchbayGestureTransition {
+    #[wasm_bindgen(constructor)]
+    pub fn new(mix: f64, first_offset: f64, second_offset: f64, duration: f64) -> Result<Self, JsValue> {
+        use runtime_core::patchbay_tutorial::{GestureInterpretation, GestureTransition};
+        GestureTransition::new(GestureInterpretation {
+            rotating_mix: mix, offsets: [first_offset, second_offset],
+        }, duration).map(Self).ok_or_else(|| JsValue::from_str("Invalid patch-bay transition"))
+    }
+
+    pub fn retarget(&mut self, mix: f64, first_offset: f64, second_offset: f64) -> bool {
+        self.0.retarget(runtime_core::patchbay_tutorial::GestureInterpretation {
+            rotating_mix: mix, offsets: [first_offset, second_offset],
+        })
+    }
+
+    pub fn advance(&mut self, dt: f64) -> Result<Vec<f64>, JsValue> {
+        self.0.advance(dt).map(|view| vec![view.rotating_mix, view.offsets[0], view.offsets[1]])
+            .ok_or_else(|| JsValue::from_str("Invalid patch-bay transition timestep"))
+    }
+}
+
+#[wasm_bindgen]
+pub struct PatchbaySourceShapeTransition(runtime_core::patchbay_tutorial::SourceShapeTransition);
+
+#[wasm_bindgen]
+impl PatchbaySourceShapeTransition {
+    #[wasm_bindgen(constructor)]
+    pub fn new(shape: &[f64], duration: f64) -> Result<Self, JsValue> {
+        let shape = Self::pair_shapes(shape)?;
+        runtime_core::patchbay_tutorial::SourceShapeTransition::new(shape, duration)
+            .map(Self)
+            .ok_or_else(|| JsValue::from_str("Invalid source shape transition"))
+    }
+
+    pub fn retarget(&mut self, shape: &[f64]) -> Result<bool, JsValue> {
+        Ok(self.0.retarget(Self::pair_shapes(shape)?))
+    }
+
+    pub fn advance(&mut self, dt: f64) -> Result<Vec<f64>, JsValue> {
+        self.0.advance(dt).map(|shape| shape.concat())
+            .ok_or_else(|| JsValue::from_str("Invalid source shape transition timestep"))
+    }
+
+    fn pair_shapes(shape: &[f64]) -> Result<[[f64; 2]; 2], JsValue> {
+        let [a, x, b, y] = shape.try_into()
+            .map_err(|_| JsValue::from_str("Expected two aspect and orientation pairs"))?;
+        Ok([[a, x], [b, y]])
+    }
+}
+
+#[wasm_bindgen(js_name = "patchbayTutorialBlendedPhysicsStepJson")]
+pub fn patchbay_tutorial_blended_physics_step_json(
+    position: &[f64], velocity: &[f64], distinct: &[f64], vectors: &[f64],
+    gains: &[f64], mix: f64, max_speed: f64, dt: f64,
+) -> Result<String, JsValue> {
+    let pair = |values: &[f64]| -> Result<[f64; 2], JsValue> {
+        values.try_into().map_err(|_| JsValue::from_str("Expected a pair"))
+    };
+    let [x, y] = pair(position)?;
+    let [ax, ay, bx, by] = <[f64; 4]>::try_from(vectors)
+        .map_err(|_| JsValue::from_str("Expected two phase vectors"))?;
+    let step = runtime_core::patchbay_tutorial::blended_physics_step(
+        RustComplex::new(x, y), pair(velocity)?, pair(distinct)?, [[ax, ay], [bx, by]],
+        pair(gains)?, mix, max_speed, dt,
+    ).map_err(|error| JsValue::from_str(&error))?;
+    model_io_json(&step)
+}
+
+#[wasm_bindgen]
+pub struct PatchbayAttackClock(runtime_core::patchbay_tutorial::AttackClock);
+
+#[wasm_bindgen(js_name = "patchbayAttackBandEvidence")]
+pub fn patchbay_attack_band_evidence(window: &[f64], first: f64, second: f64) -> Vec<f32> {
+    let (rows, remainder) = window.as_chunks::<6>();
+    if !remainder.is_empty() {
+        return Vec::new();
+    }
+    runtime_core::patchbay_tutorial::attack_band_evidence(rows, [first, second])
+        .map_or_else(Vec::new, |evidence| evidence.into_iter().flatten().collect())
+}
+
+#[wasm_bindgen(js_name = "patchbayRelationshipRankInput")]
+pub fn patchbay_relationship_rank_input(
+    confidence: &[f64], residual: f64, variance: f64, coefficients: &[u32],
+    evidence: &[f32], scores: &[f32],
+) -> Vec<f32> {
+    let (rows, remainder) = evidence.as_chunks::<3>();
+    if !remainder.is_empty() {
+        return Vec::new();
+    }
+    match (confidence.try_into(), coefficients.try_into(), rows.try_into(), scores.try_into()) {
+        (Ok(confidence), Ok(coefficients), Ok(evidence), Ok(scores)) => {
+            runtime_core::patchbay_tutorial::relationship_rank_input(
+                confidence, residual, variance, coefficients, evidence, scores,
+            ).map_or_else(Vec::new, |(pair, input)| {
+                pair.map(|index| index as f32).into_iter().chain(input).collect()
+            })
+        }
+        _ => Vec::new(),
+    }
+}
+
+#[wasm_bindgen(js_name = "patchbayRelationshipDepthProbes")]
+pub fn patchbay_relationship_depth_probes(deviation: &[f64], floor: f64) -> Vec<f32> {
+    deviation.try_into().ok()
+        .and_then(|window| runtime_core::patchbay_tutorial::relationship_depth_probes(window, floor))
+        .map_or_else(Vec::new, |probes| probes.to_vec())
+}
+
+#[wasm_bindgen]
+impl PatchbayAttackClock {
+    #[wasm_bindgen(constructor)]
+    pub fn new(nominal_frequency: f64) -> Result<Self, JsValue> {
+        runtime_core::patchbay_tutorial::AttackClock::new(nominal_frequency)
+            .map(Self)
+            .ok_or_else(|| JsValue::from_str("invalid nominal frequency"))
+    }
+
+    pub fn observe(&mut self, time: f64, amplitude: f64) -> Option<Box<[f64]>> {
+        let (phase, frequency) = self.0.observe(time, amplitude)?;
+        Some(Box::new([phase, frequency]))
+    }
+}
+
 #[wasm_bindgen]
 impl GesturePhysics {
     #[wasm_bindgen(constructor)]
@@ -131,6 +526,98 @@ impl GesturePhysics {
         let sample = self.0.navigate([x, y], self.step_seconds())
             .map_err(|error| JsValue::from_str(&error))?;
         model_io_json(&sample)
+    }
+}
+
+#[wasm_bindgen]
+pub struct PatchbayRepriseMemory(runtime_core::patchbay_tutorial::RepriseMemory);
+
+#[wasm_bindgen(js_name = "patchbayRepriseZoom")]
+pub fn patchbay_reprise_zoom(zoom: f64, delta: f64) -> f64 {
+    use runtime_core::controls::{JULIA_ZOOM_MAX, JULIA_ZOOM_MIN};
+    (zoom * delta.exp()).clamp(JULIA_ZOOM_MIN, JULIA_ZOOM_MAX)
+}
+
+#[wasm_bindgen(js_name = "patchbayCameraTurnVerificationAngle")]
+pub fn patchbay_camera_turn_verification_angle(angle: f64) -> f64 {
+    runtime_core::patchbay_tutorial::camera_turn_verification_angle(angle)
+}
+
+#[wasm_bindgen(js_name = "patchbayCameraRgbChange")]
+pub fn patchbay_camera_rgb_change(reference: &[u8], candidate: &[u8]) -> Option<f64> {
+    runtime_core::patchbay_tutorial::camera_rgb_change(reference, candidate)
+}
+
+#[wasm_bindgen(js_name = "patchbayCameraAlignmentTurn")]
+pub fn patchbay_camera_alignment_turn(errors: &[f32]) -> Option<f64> {
+    runtime_core::patchbay_tutorial::camera_alignment_turn(errors)
+}
+
+#[wasm_bindgen(js_name = "patchbayCameraTurnAngles")]
+pub fn patchbay_camera_turn_angles() -> Vec<f32> {
+    runtime_core::patchbay_tutorial::CAMERA_TURN_ANGLES.to_vec()
+}
+
+#[wasm_bindgen(js_name = "patchbayCameraTurnAngle")]
+pub fn patchbay_camera_turn_angle(changes: &[f32], requested: f64) -> Option<f64> {
+    runtime_core::patchbay_tutorial::camera_turn_angle(changes, requested)
+}
+
+#[wasm_bindgen(js_name = "patchbayCameraTurnSensitivity")]
+pub fn patchbay_camera_turn_sensitivity(rgba: &[u8], side: usize) -> Option<f64> {
+    runtime_core::patchbay_tutorial::camera_turn_sensitivity(rgba, side)
+}
+
+#[wasm_bindgen(js_name = "patchbayRepriseHue")]
+pub fn patchbay_reprise_hue(hue: f64, delta: f64) -> f64 {
+    (hue + delta).rem_euclid(1.0)
+}
+
+#[wasm_bindgen]
+impl PatchbayRepriseMemory {
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> Self {
+        Self(Default::default())
+    }
+
+    #[wasm_bindgen(js_name = "recallReady")]
+    pub fn recall_ready(&mut self, time: f64, matched: bool, pair_present: bool, spectral: Option<bool>) -> bool {
+        if spectral.unwrap_or(false) {
+            self.0.recall_ready_spectral(time, matched, pair_present)
+        } else {
+            self.0.recall_ready(time, matched, pair_present)
+        }
+    }
+
+    #[wasm_bindgen(js_name = "hasReference")]
+    pub fn has_reference(&self) -> bool {
+        self.0.has_reference()
+    }
+
+    #[wasm_bindgen(js_name = "matchedLogLevel")]
+    pub fn matched_log_level(&self) -> Option<f64> {
+        self.0.matched_log_level()
+    }
+
+    #[wasm_bindgen(js_name = "matchedLogCentroid")]
+    pub fn matched_log_centroid(&self) -> Option<f64> {
+        self.0.matched_log_centroid()
+    }
+
+    #[wasm_bindgen(js_name = "matchedOnsetLag")]
+    pub fn matched_onset_lag(&self) -> Option<i32> {
+        self.0.matched_onset_lag()
+    }
+
+    #[wasm_bindgen(js_name = "observeSpectral")]
+    pub fn observe_spectral(&mut self, features: &[f64], chroma: &[f64], remember: bool) -> Vec<f32> {
+        self.0.observe_spectral(features, chroma, remember)
+            .map_or_else(Vec::new, |row| row.to_vec())
+    }
+
+    pub fn observe(&mut self, features: &[f64], remember: bool) -> Vec<f32> {
+        self.0.observe(features, remember)
+            .map_or_else(Vec::new, |row| row.map(|value| value as f32).to_vec())
     }
 }
 
@@ -269,6 +756,13 @@ pub fn decode_orbit_control_json(values: Vec<f64>, k_bands: usize) -> Result<Str
 #[wasm_bindgen(js_name = "decodeControlsV2Json")]
 pub fn decode_controls_v2_json(values: Vec<f64>) -> Result<String, JsValue> {
     let decoded = runtime_core::model_io::decode_controls_v2(&values)
+        .map_err(|error| JsValue::from_str(&error))?;
+    model_io_json(&decoded)
+}
+
+#[wasm_bindgen(js_name = "decodeTetherControlsJson")]
+pub fn decode_tether_controls_json(values: Vec<f64>) -> Result<String, JsValue> {
+    let decoded = runtime_core::model_io::decode_tether_controls(&values)
         .map_err(|error| JsValue::from_str(&error))?;
     model_io_json(&decoded)
 }
@@ -502,6 +996,8 @@ const TS_TYPES: &'static str = r#"
 /** Canonical analysis tick — the seam CycleBank will consume (issue #91). */
 export interface AnalysisTick {
     features: number[];
+  bandEnvelopes?: number[];
+  repriseChroma?: number[];
     sampleIndex: number;
     timeSeconds: number;
     dtSeconds: number;
@@ -534,6 +1030,8 @@ export interface TimebaseDiagnostics {
 #[serde(rename_all = "camelCase")]
 struct AnalysisTickJs {
     features: Vec<f64>,
+    band_envelopes: [f64; 6],
+    reprise_chroma: [f64; 12],
     sample_index: u64,
     time_seconds: f64,
     dt_seconds: f64,
@@ -574,6 +1072,8 @@ impl AnalysisTimebase {
             .into_iter()
             .map(|t| AnalysisTickJs {
                 features: t.features,
+                band_envelopes: t.band_envelopes,
+                reprise_chroma: t.reprise_chroma,
                 sample_index: t.sample_index,
                 time_seconds: t.time_seconds,
                 dt_seconds: t.dt_seconds,
@@ -593,6 +1093,8 @@ impl AnalysisTimebase {
             .into_iter()
             .map(|t| AnalysisTickJs {
                 features: t.features,
+                band_envelopes: t.band_envelopes,
+                reprise_chroma: t.reprise_chroma,
                 sample_index: t.sample_index,
                 time_seconds: t.time_seconds,
                 dt_seconds: t.dt_seconds,
@@ -1132,6 +1634,10 @@ export interface CycleEvidenceChannelInput {
 #[serde(rename_all = "camelCase")]
 struct AnalysisTickJsIn {
     features: Vec<f64>,
+    #[serde(default)]
+    band_envelopes: [f64; 6],
+    #[serde(default)]
+    reprise_chroma: [f64; 12],
     sample_index: u64,
     time_seconds: f64,
     dt_seconds: f64,
@@ -1153,6 +1659,12 @@ struct CycleEvidenceChannelJsIn {
 #[wasm_bindgen]
 pub struct CycleBank {
     inner: RustCycleBank,
+    patchbay_binding: Option<runtime_core::patchbay_tutorial::FixedSourceBinding>,
+    patchbay_candidates: runtime_core::patchbay_tutorial::RoleCandidates,
+    patchbay_articulation: Option<runtime_core::patchbay_tutorial::RelationshipArticulation>,
+    patchbay_attack_bands: Option<[(usize, runtime_core::patchbay_tutorial::AttackClock); 2]>,
+    patchbay_rms: Option<f64>,
+    patchbay_feedback: runtime_core::patchbay_tutorial::ExcursionFeedback,
 }
 
 #[wasm_bindgen]
@@ -1163,7 +1675,7 @@ impl CycleBank {
     pub fn new() -> Result<CycleBank, JsValue> {
         let inner = RustCycleBank::try_new(RustCycleBankConfig::default())
             .map_err(|e| JsValue::from_str(&e.to_string()))?;
-        Ok(CycleBank { inner })
+        Ok(CycleBank { inner, patchbay_binding: None, patchbay_candidates: Default::default(), patchbay_articulation: None, patchbay_attack_bands: None, patchbay_rms: None, patchbay_feedback: Default::default() })
     }
 
     /// The Rust-owned contract version (`CYCLE_BANK_VERSION`).
@@ -1181,6 +1693,8 @@ impl CycleBank {
             .map_err(|e| JsValue::from_str(&format!("invalid AnalysisTick: {e}")))?;
         let tick = RustAnalysisTick {
             features: js_in.features,
+            band_envelopes: js_in.band_envelopes,
+            reprise_chroma: js_in.reprise_chroma,
             sample_index: js_in.sample_index,
             time_seconds: js_in.time_seconds,
             dt_seconds: js_in.dt_seconds,
@@ -1192,6 +1706,19 @@ impl CycleBank {
         self.inner
             .observe(&obs)
             .map_err(|e| JsValue::from_str(&e.to_string()))?;
+        self.patchbay_rms = obs.channels.iter()
+            .find(|channel| channel.name == runtime_core::features::BaseFeature::RmsEnergy.name())
+            .map(|channel| channel.value);
+        let phases = if let Some(bands) = self.patchbay_attack_bands.as_mut() {
+            bands.each_mut().map(|(band, clock)| {
+                clock.observe(tick.time_seconds, tick.band_envelopes[*band]).map(|(phase, _)| phase)
+            })
+        } else {
+            self.patchbay_signal_phases().unwrap_or([None; 2])
+        };
+        if let Some(articulation) = self.patchbay_articulation.as_mut() {
+            articulation.update(phases);
+        }
         self.modes_js()
     }
 
@@ -1229,6 +1756,310 @@ impl CycleBank {
         self.modes_js().unwrap_or(JsValue::NULL)
     }
 
+    /// Bind two explicitly chosen confirmed modes in destination order.
+    #[wasm_bindgen(js_name = "bindPatchbaySources")]
+    pub fn bind_patchbay_sources(&mut self, first: u64, second: u64) -> bool {
+        if let Some(binding) = runtime_core::patchbay_tutorial::FixedSourceBinding::bind(
+            &self.inner, [first, second],
+        ) {
+            self.patchbay_binding = Some(binding);
+            true
+        } else {
+            false
+        }
+    }
+
+    #[wasm_bindgen(js_name = "canRebindPatchbaySources")]
+    pub fn can_rebind_patchbay_sources(&self, time: f64) -> bool {
+        self.patchbay_binding.as_ref().is_some_and(|binding| binding.can_rebind(&self.inner, time))
+    }
+
+    #[wasm_bindgen(js_name = "rebindPatchbaySources")]
+    pub fn rebind_patchbay_sources(&mut self, first: u64, second: Option<u64>, time: f64) -> bool {
+        if !self.can_rebind_patchbay_sources(time) {
+            return false;
+        }
+        use runtime_core::patchbay_tutorial::FixedSourceBinding;
+        let binding = match second {
+            Some(second) => FixedSourceBinding::bind(&self.inner, [first, second]),
+            None => FixedSourceBinding::bind_solo(&self.inner, first),
+        };
+        let Some(mut binding) = binding else {
+            return false;
+        };
+        binding.fade_in(time);
+        self.patchbay_binding = Some(binding);
+        true
+    }
+
+    #[wasm_bindgen(js_name = "bindPatchbaySolo")]
+    pub fn bind_patchbay_solo(&mut self, id: u64) -> bool {
+        if self.patchbay_binding.is_some() {
+            return false;
+        }
+        self.patchbay_binding = runtime_core::patchbay_tutorial::FixedSourceBinding::bind_solo(&self.inner, id);
+        self.patchbay_binding.is_some()
+    }
+
+    #[wasm_bindgen(js_name = "addPatchbaySecond")]
+    pub fn add_patchbay_second(&mut self, id: u64, time: f64) -> bool {
+        self.patchbay_binding.as_mut().is_some_and(|binding| {
+            binding.update_continuity(&self.inner, time);
+            binding.add_second(&self.inner, id)
+        })
+    }
+
+    #[wasm_bindgen(js_name = "patchbaySourcePhasesJson")]
+    pub fn patchbay_source_phases_json(&self) -> Result<String, JsValue> {
+        model_io_json(&self.patchbay_signal_phases())
+    }
+
+    #[wasm_bindgen(js_name = "patchbayPairPresent")]
+    pub fn patchbay_pair_present(&self) -> bool {
+        self.patchbay_signal_phases()
+            .is_some_and(|phases| phases.iter().all(Option::is_some))
+    }
+
+    #[wasm_bindgen(js_name = "patchbayDisplayPhaseRatesJson")]
+    pub fn patchbay_display_phase_rates_json(&self) -> Result<String, JsValue> {
+        let rates = self.patchbay_binding.as_ref().and_then(|binding| binding.display_phase_rates(&self.inner));
+        let rates = rates.map(|pair| {
+            if self.patchbay_rms.is_some_and(|rms| rms <= 1e-8) { [None, None] } else { pair }
+        });
+        model_io_json(&rates)
+    }
+
+    #[wasm_bindgen(js_name = "patchbaySourceSamples")]
+    pub fn patchbay_source_samples(&self) -> Vec<f64> {
+        self.patchbay_signal_phases()
+            .map_or_else(Vec::new, |pair| pair.map(|phase| phase.map_or(0.0, |p| 0.00075 * p.cos())).to_vec())
+    }
+
+    #[wasm_bindgen(js_name = "patchbaySourceVectors")]
+    pub fn patchbay_source_vectors(
+        &mut self, first_offset: f64, second_offset: f64,
+        first_eccentricity: Option<f64>, second_eccentricity: Option<f64>,
+        shape: Option<Vec<f64>>,
+    ) -> Result<Vec<f64>, JsValue> {
+        let flattening = self.patchbay_relationship_flattening();
+        let Some(phases) = self.patchbay_display_phases() else {
+            return Ok(Vec::new());
+        };
+        Ok(self.render_patchbay_vectors(
+            phases, [first_offset, second_offset], [first_eccentricity, second_eccentricity],
+            shape.as_deref(), flattening, &self.patchbay_replacement_gains(),
+        )?.to_vec())
+    }
+
+    #[wasm_bindgen(js_name = "patchbayRotatingForecastJson")]
+    pub fn patchbay_rotating_forecast_json(
+        &mut self, offsets: &[f64], eccentricities: &[f64], shape: Option<Vec<f64>>,
+        gains: &[f64], dt: f64, ticks: usize,
+    ) -> Result<String, JsValue> {
+        model_io_json(&self.patchbay_rotating_forecast(offsets, eccentricities, shape.as_deref(), gains, dt, ticks, None)?)
+    }
+
+    #[wasm_bindgen(js_name = "patchbayShapeTransitionForecastJson")]
+    pub fn patchbay_shape_transition_forecast_json(
+        &mut self, offsets: &[f64], eccentricities: &[f64],
+        current: Option<Vec<f64>>, target: &[f64], gains: &[f64], dt: f64, ticks: usize,
+    ) -> Result<String, JsValue> {
+        use runtime_core::patchbay_tutorial::SourceShapeTransition;
+        let current = current.as_deref().unwrap_or(&[1.0, 0.0, 1.0, 0.0]);
+        let mut transition = SourceShapeTransition::new(PatchbaySourceShapeTransition::pair_shapes(current)?, 0.25)
+            .ok_or_else(|| JsValue::from_str("Invalid current source shape"))?;
+        if !transition.retarget(PatchbaySourceShapeTransition::pair_shapes(target)?) {
+            return Err(JsValue::from_str("Invalid target source shape"));
+        }
+        model_io_json(&self.patchbay_rotating_forecast(
+            offsets, eccentricities, None, gains, dt, ticks, Some(transition),
+        )?)
+    }
+
+    #[wasm_bindgen(js_name = "patchbayChooseSourceShape")]
+    pub fn patchbay_choose_source_shape(
+        &mut self,
+        position: &[f64],
+        velocity: &[f64],
+        offsets: &[f64],
+        eccentricities: &[f64],
+        shape: Option<Vec<f64>>,
+        gains: &[f64],
+        excursion: f64,
+        dt: f64,
+        ticks_since_retarget: usize,
+    ) -> Result<Option<Vec<f64>>, JsValue> {
+        use runtime_core::patchbay_tutorial::{shape_headroom_choice, shape_retarget_due, SHAPE_HEADROOM_TARGETS};
+        let [x, y] = position.try_into().map_err(|_| JsValue::from_str("Expected a position pair"))?;
+        let velocity = velocity.try_into().map_err(|_| JsValue::from_str("Expected a velocity pair"))?;
+        let current = self.patchbay_rotating_forecast(offsets, eccentricities, shape.as_deref(), gains, dt, 30, None)?;
+        if current.is_empty() {
+            return Ok(None);
+        }
+        let mut forecasts = vec![current];
+        for target in &SHAPE_HEADROOM_TARGETS {
+            forecasts.push(self.patchbay_rotating_forecast(offsets, eccentricities, Some(target), gains, dt, 30, None)?);
+        }
+        let forecasts: Vec<_> = forecasts.iter().map(Vec::as_slice).collect();
+        let (index, counts) = shape_headroom_choice(RustComplex::new(x, y), velocity, &forecasts, excursion, dt)
+            .map_err(|error| JsValue::from_str(&error))?;
+        if !shape_retarget_due(counts[0], counts[index], ticks_since_retarget) {
+            return Ok(None);
+        }
+        Ok(index.checked_sub(1).map(|index| SHAPE_HEADROOM_TARGETS[index].to_vec()))
+    }
+
+    fn patchbay_rotating_forecast(
+        &mut self, offsets: &[f64], eccentricities: &[f64], shape: Option<&[f64]>,
+        gains: &[f64], dt: f64, ticks: usize,
+        mut transition: Option<runtime_core::patchbay_tutorial::SourceShapeTransition>,
+    ) -> Result<Vec<[f64; 2]>, JsValue> {
+        let pair = |values: &[f64]| -> Result<[f64; 2], JsValue> {
+            values.try_into().map_err(|_| JsValue::from_str("Expected a pair"))
+        };
+        if !dt.is_finite() || dt <= 0.0 || ticks > 128 {
+            return Err(JsValue::from_str("Invalid forecast horizon"));
+        }
+        let offsets = pair(offsets)?;
+        let eccentricities = pair(eccentricities)?.map(Some);
+        let gains = pair(gains)?;
+        let Some(rates) = self.patchbay_binding.as_ref()
+            .and_then(|binding| binding.display_phase_rates(&self.inner))
+            .filter(|_| !self.patchbay_rms.is_some_and(|rms| rms <= 1e-8))
+        else {
+            return Ok(Vec::new());
+        };
+        let flattening = self.patchbay_relationship_flattening();
+        let replacement = self.patchbay_replacement_gains();
+        let mut forecast = Vec::with_capacity(ticks);
+        for tick in 0..ticks {
+            let elapsed = (tick + usize::from(transition.is_some())) as f64 * dt;
+            let phases = rates.map(|sample| sample.map(|(phase, hz)| {
+                phase + std::f64::consts::TAU * hz * elapsed
+            }));
+            let next_shape = if let Some(transition) = &mut transition {
+                let [[a, x], [b, y]] = transition.advance(dt)
+                    .ok_or_else(|| JsValue::from_str("Invalid source shape forecast timestep"))?;
+                Some([a, x, b, y])
+            } else {
+                None
+            };
+            let [ax, ay, bx, by] = self.render_patchbay_vectors(
+                phases, offsets, eccentricities, next_shape.as_ref().map(|values| values.as_slice()).or(shape),
+                flattening, &replacement,
+            )?;
+            let command = runtime_core::patchbay_tutorial::rotating_command(
+                None, [[ax, ay], [bx, by]], gains, 0.15,
+            ).ok_or_else(|| JsValue::from_str("Invalid forecast command"))?;
+            forecast.push(command.requested);
+        }
+        Ok(forecast)
+    }
+
+    fn render_patchbay_vectors(
+        &self, phases: [Option<f64>; 2], offsets: [f64; 2], eccentricities: [Option<f64>; 2],
+        shape: Option<&[f64]>, flattening: f64, gains: &[f64],
+    ) -> Result<[f64; 4], JsValue> {
+        let [first, second] = phases;
+        let [first_offset, second_offset] = offsets;
+        let [first_eccentricity, second_eccentricity] = eccentricities;
+        let vector = |phase, offset, eccentricity: Option<f64>| {
+            runtime_core::patchbay_tutorial::kepler_display_vector(phase, offset, eccentricity.unwrap_or(0.0))
+                .ok_or_else(|| JsValue::from_str("Invalid patch-bay Kepler articulation"))
+        };
+        let shape = shape.unwrap_or(&[1.0, 0.0, 1.0, 0.0]);
+        let [a_aspect, a_orientation, b_aspect, b_orientation] = <[f64; 4]>::try_from(shape)
+            .map_err(|_| JsValue::from_str("Expected an aspect and orientation per source"))?;
+        let apply_shape = |input, aspect, orientation| {
+            runtime_core::patchbay_tutorial::shape_display_vector(input, aspect, orientation)
+                .ok_or_else(|| JsValue::from_str("Invalid patch-bay source shape"))
+        };
+        let [ax, ay] = apply_shape(vector(first, first_offset, first_eccentricity)?, a_aspect, a_orientation)?;
+        let [bx, by] = apply_shape(vector(second, second_offset, second_eccentricity)?, b_aspect, b_orientation)?;
+        let (a, b) = (gains[0], gains[1]);
+        Ok([a * ax, a * ay * flattening, b * bx, b * by * flattening])
+    }
+
+    #[wasm_bindgen(js_name = "patchbayShiftedSamples")]
+    pub fn patchbay_shifted_samples(&self, first_offset: f64, second_offset: f64) -> Vec<f64> {
+        self.patchbay_display_phases()
+            .map_or_else(Vec::new, |pair| pair.into_iter().zip([first_offset, second_offset])
+                .zip(self.patchbay_replacement_gains())
+                .map(|((phase, offset), gain)| gain * runtime_core::patchbay_tutorial::display_phase_vector(phase, offset)[0])
+                .collect())
+    }
+
+    #[wasm_bindgen(js_name = "patchbayReplacementGains")]
+    pub fn patchbay_replacement_gains(&self) -> Vec<f64> {
+        self.patchbay_binding.as_ref().map_or([1.0; 2], |binding| binding.replacement_gains()).to_vec()
+    }
+    #[wasm_bindgen(js_name = "configurePatchbayRelationship")]
+    pub fn configure_patchbay_relationship(&mut self, m: u32, n: u32, depth: f64) -> bool {
+        let Some(articulation) = runtime_core::patchbay_tutorial::RelationshipArticulation::new([m, n], depth) else {
+            return false;
+        };
+        self.patchbay_articulation = Some(articulation);
+        true
+    }
+
+    #[wasm_bindgen(js_name = "patchbayRelationshipFlattening")]
+    pub fn patchbay_relationship_flattening(&self) -> f64 {
+        self.patchbay_articulation.as_ref().map_or(1.0, |articulation| articulation.flattening())
+    }
+    #[wasm_bindgen(js_name = "patchbayRelationshipDeviation")]
+    pub fn patchbay_relationship_deviation(&self) -> f64 {
+        self.patchbay_articulation.as_ref().map_or(0.0, |articulation| articulation.effective_deviation())
+    }
+    #[wasm_bindgen(js_name = "retargetPatchbayRelationshipDepth")]
+    pub fn retarget_patchbay_relationship_depth(&mut self, depth: f64) -> bool {
+        self.patchbay_articulation.as_mut().is_some_and(|articulation| articulation.retarget_depth(depth))
+    }
+    #[wasm_bindgen(js_name = "configurePatchbayAttackBands")]
+    pub fn configure_patchbay_attack_bands(&mut self, a: usize, hz_a: f64, b: usize, hz_b: f64) -> bool {
+        use runtime_core::patchbay_tutorial::AttackClock;
+        if a == b || a >= 6 || b >= 6 || self.patchbay_articulation.is_none() {
+            return false;
+        }
+        let (Some(first), Some(second)) = (AttackClock::new(hz_a), AttackClock::new(hz_b)) else {
+            return false;
+        };
+        self.patchbay_attack_bands = Some([(a, first), (b, second)]);
+        true
+    }
+
+    #[wasm_bindgen(js_name = "patchbayExcursion")]
+    pub fn patchbay_excursion(&self, base: f64, depth: f64, adaptive: Option<bool>) -> Result<f64, JsValue> {
+        runtime_core::patchbay_tutorial::envelope_excursion(base, depth, self.patchbay_rms.unwrap_or(0.0))
+            .map(|value| if adaptive.unwrap_or(false) { value * self.patchbay_feedback.fraction() } else { value })
+            .ok_or_else(|| JsValue::from_str("Invalid patch-bay RMS excursion"))
+    }
+    #[wasm_bindgen(js_name = "patchbayObserveThrottle")]
+    pub fn patchbay_observe_throttle(&mut self, throttle: f64, limited: bool, dt: f64, geometry_blocked: Option<bool>, geometry_clipped: Option<bool>) {
+        if !geometry_blocked.unwrap_or(false) && !geometry_clipped.unwrap_or(false) {
+            self.patchbay_feedback.observe(throttle, limited, dt);
+        }
+    }
+
+    #[wasm_bindgen(js_name = "patchbayRoleCandidatesJson")]
+    pub fn patchbay_role_candidates_json(&mut self, time: f64) -> Result<String, JsValue> {
+        model_io_json(&self.patchbay_candidates.observe(&self.inner, time))
+    }
+    #[wasm_bindgen(js_name = "patchbayRelationshipCandidatesJson")]
+    pub fn patchbay_relationship_candidates_json(&self) -> Result<String, JsValue> {
+        model_io_json(&runtime_core::patchbay_tutorial::relationship_candidates(&self.inner))
+    }
+
+    #[wasm_bindgen(js_name = "patchbayContinuityProposalsJson")]
+    pub fn patchbay_continuity_proposals_json(&mut self, time: f64) -> Result<String, JsValue> {
+        model_io_json(&self.patchbay_binding.as_mut()
+            .map(|binding| binding.update_continuity(&self.inner, time)))
+    }
+
+    #[wasm_bindgen(js_name = "acceptPatchbayReplacement")]
+    pub fn accept_patchbay_replacement(&mut self, slot: usize, id: u64) -> bool {
+        self.patchbay_binding.as_mut().is_some_and(|binding| binding.accept_replacement(slot, id))
+    }
+
     /// Rational relations among the currently observed modes (latest batch).
     #[wasm_bindgen]
     pub fn latest_relations(&self) -> JsValue {
@@ -1246,6 +2077,29 @@ impl CycleBank {
     #[wasm_bindgen]
     pub fn reset(&mut self) {
         self.inner.reset();
+        self.patchbay_binding = None;
+        self.patchbay_articulation = None;
+        self.patchbay_attack_bands = None;
+        self.patchbay_rms = None;
+        self.patchbay_feedback = Default::default();
+    }
+
+    fn patchbay_display_phases(&self) -> Option<[Option<f64>; 2]> {
+        let phases = self.patchbay_binding.as_ref()?.display_phases(&self.inner)?;
+        Some(if self.patchbay_rms.is_some_and(|rms| rms <= 1e-8) {
+            [None, None]
+        } else {
+            phases
+        })
+    }
+
+    fn patchbay_signal_phases(&self) -> Option<[Option<f64>; 2]> {
+        self.patchbay_binding.as_ref().and_then(|binding| binding.phases(&self.inner))
+            .map(|phases| if self.patchbay_rms.is_some_and(|rms| rms <= 1e-8) {
+                [None, None]
+            } else {
+                phases
+            })
     }
 
     fn modes_js(&self) -> Result<JsValue, JsValue> {
