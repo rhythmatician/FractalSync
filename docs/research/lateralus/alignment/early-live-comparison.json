@@ -1,0 +1,60 @@
+{
+  "source_durations_seconds": [
+    851.9140765630625,
+    868.5947437897515
+  ],
+  "segments": [
+    43,
+    44
+  ],
+  "linear": {
+    "5": {
+      "matched": 17,
+      "from_2002": 42,
+      "from_2007": 43,
+      "median_error_seconds": 2.759738506176376
+    },
+    "10": {
+      "matched": 31,
+      "from_2002": 42,
+      "from_2007": 43,
+      "median_error_seconds": 4.8114165727355385
+    },
+    "20": {
+      "matched": 36,
+      "from_2002": 42,
+      "from_2007": 43,
+      "median_error_seconds": 5.482143500418175
+    },
+    "label_agreement": 0.11502347417840375,
+    "label_samples": 426
+  },
+  "chroma_dtw": {
+    "5": {
+      "matched": 21,
+      "from_2002": 42,
+      "from_2007": 43,
+      "median_error_seconds": 1.0896435857434597
+    },
+    "10": {
+      "matched": 28,
+      "from_2002": 42,
+      "from_2007": 43,
+      "median_error_seconds": 1.8437537501498298
+    },
+    "20": {
+      "matched": 30,
+      "from_2002": 42,
+      "from_2007": 43,
+      "median_error_seconds": 3.0276611064442633
+    },
+    "label_agreement": 0.37089201877934275,
+    "label_samples": 426
+  },
+  "dtw_label_shift_control": {
+    "median": 0.2934272300469484,
+    "min": 0.107981220657277,
+    "max": 0.4131455399061033,
+    "count": 25
+  }
+}
