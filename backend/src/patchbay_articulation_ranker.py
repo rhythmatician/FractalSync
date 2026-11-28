@@ -41,7 +41,9 @@ def targets(windows: list[Window]) -> tuple[NDArray[np.float64], NDArray[np.int6
         [mode["weightedRise"] * mode["meanChange"] for mode in window["modes"]]
         for window in windows
     ])
-    limits = np.asarray([[mode["limits"] for mode in window["modes"]] for window in windows])
+    limits = np.asarray(
+        [[mode["limits"] for mode in window["modes"]] for window in windows], dtype=np.int64
+    )
     return attack_change, limits
 
 
