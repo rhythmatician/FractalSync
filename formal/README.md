@@ -8,7 +8,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**1,922 explicit proved theorem/lemma declarations** across 173 result modules
+**1,957 explicit proved theorem/lemma declarations** across 175 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -94,10 +94,12 @@ by the separate transitive audit.
 
 | Module | Theorem/lemma declarations | Main scope |
 | --- | ---: | --- |
-| `RecursiveContraction` | 3 | Uniform address-prefix contraction, geometric increments, actual complete-space branch limits and all-depth truncation bounds for the prospective #283 architecture |
-| `RecursiveParameterStability` | 3 | Finite and infinite address perturbation bounds from generator differences on an invariant comparison region |
-| `RecursiveFlightProjection` | 6 | Scale and camera-coordinate invariance; vector perspective perturbation bounds and necessity of a near-plane assumption |
+| `RecursiveContraction` | 14 | Actual recursive limit set, fixed-set identity, two-sided Hausdorff truncation, seed independence, ball enclosure and common solid-thickening bounds |
+| `RecursiveParameterStability` | 5 | Local generator perturbations, parameter-Lipschitz address limits and Hausdorff stability of whole morphology families |
+| `RecursiveFlightProjection` | 15 | Perspective error, actual optical derivatives, changing-scale rebasing, flow and metric covariance, fixed-epsilon defect and world-error adapter |
 | `RecursiveClearance` | 11 | Root-ball hereditary enclosure, swept-envelope exclusion, deformation inflation and continuous-time clearance from buffered endpoint samples |
+| `ClearanceDeformation` | 7 | Constructed minimal rigid opening, exact budget feasibility, conjugated generators and distortion-free descendant motion |
+| `RecursiveLOD` | 6 | Executable fuel/capacity-limited frontier scheduler, semantic coverage preservation and derived inspection/expansion/child-production bounds |
 | `Ruler` | 9 | Scalar ruler calculus and conditional field chain rule |
 | `RulerDifferential` | 20 | Actual field Hessians, scale derivatives, summit and reference origin |
 | `ScaleMetric` | 31 | Rank-one metric, inverse, determinant, eigen-directions, rotations |

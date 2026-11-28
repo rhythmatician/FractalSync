@@ -72,6 +72,8 @@ import FractalSync.RecursiveContraction
 import FractalSync.RecursiveParameterStability
 import FractalSync.RecursiveFlightProjection
 import FractalSync.RecursiveClearance
+import FractalSync.ClearanceDeformation
+import FractalSync.RecursiveLOD
 import FractalSync.ShoreMinimizers
 import FractalSync.TrajectoryError
 import FractalSync.TrajectoryRefinement
