@@ -1,7 +1,14 @@
 # Lean research contracts
 
+Issue #247: [GestureExecution.lean](FractalSync/GestureExecution.lean) checks
+the actual derivative of a time-varying continuous linear map applied to a
+time-varying vector, and its specialization to a parameterized curve with an
+independent phase. See the [research note](../docs/research/247-gesture-execution-development.md)
+for the hypotheses, conventional gauge and moving-anchor arguments, and the
+unverified Physics, rendering, and perceptual questions.
+
 This is a development-time mathematical proof package. It currently contains
-**1,813 explicit proved theorem/lemma declarations** across 155 result modules
+**1,899 explicit proved theorem/lemma declarations** across 169 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -109,6 +116,10 @@ by the separate transitive audit.
 | `MechanicalBounds` | 1 | Explicit arithmetic norm/Lipschitz budgets for the actual inverse-force and connection expression |
 | `RulerJetBounds` | 10 | Scalar regularizer gains, actual differential/Hessian chain rule and bilinear variation budgets |
 | `OperationalRulerBounds` | 23 | Literal Euclidean ruler/gradient/Hessian norm and variation bounds, including its actual third derivative |
+| `OperationalRouteBounds` | 3 | Segment length intervals, ambient arrival-ball bounds, and vertex pruning under a regional ruler premise |
+| `OperationalWindowExit` | 2 | First displacement-radius hit and a target bound that also covers paths leaving the certified window |
+| `ConcreteFourSubstepRungeKutta` | 8 | Composed phase and signed-work bounds for four rounded substeps per held-control interval |
+| `ConformalTransportError` | 2 | Cartesian conformal connection split and transport-angle variation under a path enclosure |
 | `OperationalHalo` | 11 | Physical query margins, all 36 addresses, finite zero extension and actual metric-jet/acceleration germ independence |
 | `OperationalMechanicalBounds` | 7 | Explicit actual acceleration norm/Lipschitz constants on a phase ball from finite stored coefficient evidence |
 | `QuantitativeDynamics` | 5 | Actual Picard solution at an explicit horizon, fixed certificate constants, reference tube and mesh criterion |
@@ -242,9 +253,19 @@ by the separate transitive audit.
 | `IntrinsicTargetBounds` | 18 | Target-set infima, consistent lower bounds, tolerance adjustment, and search radius |
 | `ShoreCrossingWorkBound` | 8 | Force and path-length work caps, crest energy deficits, and impulse-adjusted travel |
 | `StableRadialProfile` | 10 | Exact positive-sum radial formula, zero cases, and scaled second argument |
-| **Result-module subtotal** | **1,758** | Includes supporting lemmas |
+| `TwoEndedDisplacement` | 8 | Stronger displacement bound, compatible ruler enclosures, and fixed-goal consistency |
+| **Result-module subtotal** | **1,766** | Includes supporting lemmas |
 | `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
-| **Total** | **1,813** | Explicit theorem and lemma declarations |
+| `KeplerKinematics` | 11 | Focus-relative ellipse identities, classical mean-anomaly derivative and period integral |
+| `KeplerAreaDensity` | 7 | Radial pullback-density averaging, bounds, and the signed fan-area rate |
+| `KeplerAreaClock` | 14 | Normalized integral clock, exact inverse existence and uniqueness, stability, and distortion |
+| `KeplerEllipseClock` | 9 | Elliptical fan specialization, flat reduction, and phase and anomaly bounds |
+| `AdaptiveStepComposition` | 4 | Per-step error, elapsed-time and mesh envelopes, and metric-space local error composition |
+| `SampledAction` | 2 | Kinetic-action obstruction for accepted intervals with exact or residual-aware length coverage |
+| `ApparentRotation` | 3 | Local angle derivative and velocity-error sensitivity |
+| `ApparentScaling` | 7 | Log-radius and aperture-ratio derivatives and common-scale cancellation |
+| `JuliaEyeDynamics` | 6 | Quadratic branch derivative, logarithmic multiplier derivative and opposite preimage identity |
+| **Total** | **1,899** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -1493,7 +1514,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The current audit covers 3,996 declarations, including the 1,813 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 1,899 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify

@@ -21,7 +21,6 @@ import * as THREE from 'three';
 import {
   CockpitRecorder,
   CANONICAL_DT,
-  DEFAULT_TERRAIN_HALF,
   planTerrainLod,
   riderSurfaceHeight,
   sampleTerrainPatch,
@@ -34,9 +33,12 @@ import {
 } from '../lib/manualDriving';
 import { baselineVariants, explorationVariants } from '../lib/shoreCrossingVariants';
 import { initOrbitSynth } from '../lib/orbitSynthesizer';
+import { drawSpiralTexturePreview, setSpiralTexture, spiralTextureAnchor, type SpiralBand, type SpiralLayer } from '../lib/juliaSpiralTexture';
+import { setJuliaContours } from '../lib/juliaDirectionOverlay';
 import { JuliaRenderer } from '../lib/juliaRenderer';
 import juliaFragment from '../../../shared/shaders/julia.frag?raw';
 import { JuliaSensitivityBookmark } from './JuliaSensitivityBookmark';
+import { MapReplayNavigation } from './MapReplayNavigation';
 import {
   MINIMAP_SIZE,
   minimapView,
@@ -242,6 +244,14 @@ export function DebugCockpit(): JSX.Element {
   cockpitModeRef.current = cockpitMode;
   const [playerView, setPlayerView] = useState(false);
   const [overlays, setOverlays] = useState<TerrainOverlays>(DEFAULT_OVERLAYS);
+  const [spiralLayer, setSpiralLayer] = useState<SpiralLayer>('off');
+  const [scaleContours, setScaleContours] = useState(false);
+  const [turnContours, setTurnContours] = useState(false);
+  const [spiralBand, setSpiralBand] = useState<SpiralBand>('broad');
+  const [manualStart, setManualStart] = useState<{ c: [number, number]; velocity?: [number, number] }>();
+  const spiralInspectRef = useRef(false);
+  const spiralPreviewRef = useRef<HTMLCanvasElement>(null);
+  const [spiralReading, setSpiralReading] = useState('');
   const [runs, setRuns] = useState<CockpitTrajectory[] | null>(null);
   const [manualRun, setManualRun] = useState<CockpitTrajectory | null>(null);
 
@@ -382,7 +392,7 @@ export function DebugCockpit(): JSX.Element {
 
       // In MANUAL mode, advance the authoritative driver on canonical ticks
       const driver = manualDriverRef.current;
-      if (cockpitModeRef.current === 'MANUAL' && driver) {
+      if (cockpitModeRef.current === 'MANUAL' && driver && !spiralInspectRef.current) {
         const tether = tetherRef.current;
         const steps = driver.update(dt, keysRef.current, tether.active ? tether : undefined);
         if (steps > 0) {
@@ -486,8 +496,8 @@ export function DebugCockpit(): JSX.Element {
     if (cockpitMode === 'MANUAL') {
       // Use selected variant start or [0, 0] as seed
       const currentSelectedRun = runs?.[selected];
-      const startC = currentSelectedRun?.spec.initialC ?? [0, 0];
-      const startV = currentSelectedRun?.spec.initialV ?? [0, 0];
+      const startC = manualStart?.c ?? currentSelectedRun?.spec.initialC ?? [0, 0];
+      const startV: [number, number] = manualStart ? (manualStart.velocity ?? [0, 0]) : (currentSelectedRun?.spec.initialV ?? [0, 0]);
       const driver = new ManualDriver(startC, startV);
       manualDriverRef.current = driver;
       setManualRun({ ...driver.trajectory });
@@ -496,7 +506,7 @@ export function DebugCockpit(): JSX.Element {
     } else {
       manualDriverRef.current = null;
     }
-  }, [cockpitMode, runs, selected]);
+  }, [cockpitMode, runs, selected, manualStart]);
 
   // Rebuild terrain when the selected frame's patch center moves far from
   // the current mesh center (terrain follows the rider), and when the LOD
@@ -558,6 +568,10 @@ export function DebugCockpit(): JSX.Element {
       applyOverlays(refs.terrain, refs.terrainPatch, overlays);
       refs.terrainOverlays = overlays;
     }
+    if (refs.terrain && refs.terrainPatch) {
+      setSpiralTexture(refs.terrain, refs.terrainPatch, spiralLayer, spiralBand);
+      setJuliaContours(refs.terrain, refs.terrainPatch, scaleContours, turnContours);
+    }
 
     const [cx, cy] = frame.physics.c;
     const lod = planTerrainLod(frame.physics.rho, Math.hypot(...frame.physics.velocity));
@@ -569,7 +583,16 @@ export function DebugCockpit(): JSX.Element {
       // Bound the preview mesh to at most 74k triangles.
       terrainWorker.current.postMessage([cx, cy, lod.half, Math.min(lod.grid, 193)]);
     }
-  }, [frame, overlays, terrainPatch]);
+  }, [frame, overlays, terrainPatch, spiralLayer, spiralBand, scaleContours, turnContours]);
+  useEffect(() => {
+    if (!ready || playerView || spiralLayer === 'off' || !spiralPreviewRef.current) return;
+    const center = drawSpiralTexturePreview(spiralPreviewRef.current, spiralLayer, spiralBand);
+    setSpiralReading(!center ? 'Center sample unavailable' : {
+      scale: `${center[0].toFixed(2)} log radius / unit c`,
+      rotation: `${center[1].toFixed(2)} radians / unit c`,
+      residual: `${(100 * center[2]).toFixed(1)}% unexplained`,
+    }[spiralLayer]);
+  }, [ready, playerView, spiralLayer, spiralBand]);
 
   // Per-frame updates: rider, trail, camera.
   useEffect(() => {
@@ -670,12 +693,13 @@ export function DebugCockpit(): JSX.Element {
     const trail = trajectory.snapshots
       .slice(from, frameIdx + 1)
       .map((s) => [s.physics.c[0], s.physics.c[1]] as [number, number]);
+    const planarSpeed = Math.hypot(...frame.physics.velocity);
     const input: MinimapPaintInput = {
       yoYoC: tetherProbe && [tetherProbe.real, tetherProbe.imag],
       trail,
       currentC: [frame.physics.c[0], frame.physics.c[1]],
-      // Zoom-with-scale: the window tracks the current LOD patch extent.
-      footprintHalf: sceneRefs.current.lodHalf ?? DEFAULT_TERRAIN_HALF,
+      // Use the current target extent even between terrain mesh rebuilds.
+      footprintHalf: planTerrainLod(frame.physics.rho, planarSpeed).half,
       // FOV triangle: heading from the authoritative planar velocity (the
       // same rule placeRider uses), FOV from the cockpit camera.
       heading:
@@ -762,6 +786,7 @@ export function DebugCockpit(): JSX.Element {
       {/* LEFT: OBSERVATION-slot + variant list (Phase A: STATE/DIAG panels) */}
       <div style={{ width: 330, padding: 12, overflowY: 'auto', borderRight: '1px solid #1c1c30' }}>
         <h1 style={{ fontSize: 15, margin: '0 0 2px' }}>Mandelbrot-manifold Debug Cockpit</h1>
+        <a href="/gestureExperiment.html" style={{ color: '#9ed0ff' }}>Open two-source gesture experiment</a>
         <p style={{ fontSize: 10, color: '#667', margin: '0 0 10px' }}>
           issue #111 Phase A — read-only DebugSnapshot · Rust-authoritative physics
         </p>
@@ -769,6 +794,19 @@ export function DebugCockpit(): JSX.Element {
         {!ready && !error && <p style={{ fontSize: 12 }}>initializing wasm…</p>}
 
         <div hidden={playerView}><JuliaSensitivityBookmark /></div>
+
+        {!playerView && cockpitMode === 'REPLAY' && runs && (
+          <MapReplayNavigation
+            routes={runs}
+            selected={selected}
+            frameIndex={frameIdx}
+            inspectArrival={(runIndex, arrivalFrame) => {
+              setSelected(runIndex);
+              setFrameIdx(arrivalFrame);
+              setPlaying(false);
+            }}
+          />
+        )}
 
         {runs && (
           <div style={{ marginBottom: 12 }}>
@@ -837,6 +875,7 @@ export function DebugCockpit(): JSX.Element {
           <Panel title="DIAGNOSTICS">
             <Row label="step clock (s)" value={frame?.timeSeconds} kind="STATE" digits={4} />
             <Row label="fd step" value={diag.derivativeStep} kind="DIAG" digits={9} />
+            <Row label="Intrinsic Shore distance (raster estimate)" value={diag.geometry?.shoreDistanceEstimate?.value} kind="DIAG" />
             <Row label="last dE" value={diag.lastDeltaTotal} kind="DIAG" />
             <Row label="crest U (ceiling)" value={diag.crestPotential} kind="STATE" />
             <Row label="integrator" value={diag.valid ? 'ok' : `FAIL: ${diag.lastError ?? ''}`} kind="DIAG" />
@@ -863,6 +902,53 @@ export function DebugCockpit(): JSX.Element {
                 {label}
               </label>
             ))}
+            <label style={{ display: 'block', fontSize: 11 }}>
+              <input type="checkbox" checked={scaleContours} onChange={event => setScaleContours(event.target.checked)} />
+              Julia constant scale · cyan
+            </label>
+            <label style={{ display: 'block', fontSize: 11 }}>
+              <input type="checkbox" checked={turnContours} onChange={event => setTurnContours(event.target.checked)} />
+              Julia constant turn · magenta
+            </label>
+            {(scaleContours || turnContours) && <p style={{ fontSize: 11 }}>
+              Deep fixed-point response per inverse return. Close views show finer scale and turn levels.
+            </p>}
+            {([
+              ['scale', 'Spiral scaling differential'],
+              ['rotation', 'Spiral rotation differential'],
+              ['residual', 'Spiral residual differential'],
+            ] as const).map(([layer, label]) => (
+              <label key={layer} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, lineHeight: 1.7, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={spiralLayer === layer}
+                  onChange={event => setSpiralLayer(event.target.checked ? layer : 'off')}
+                />
+                {label}
+              </label>
+            ))}
+            <label style={{ display: 'block' }}>Landmark band
+              <select value={spiralBand} onChange={event => setSpiralBand(event.target.value as SpiralBand)}>
+                <option value="broad">Broad · depths 128–1024</option>
+                <option value="inner">Inner · depths 768–1024</option>
+              </select>
+            </label>
+            {spiralLayer !== 'off' && <>
+              <button disabled={!ready} onClick={() => {
+                spiralInspectRef.current = true;
+                setManualStart({ c: spiralTextureAnchor() });
+                setCockpitMode('MANUAL');
+              }}>Inspect spiral patch</button>
+              <canvas ref={spiralPreviewRef} aria-label="Spiral patch top view, north up"
+                style={{ display: 'block', width: 116, height: 116, imageRendering: 'pixelated', background: '#181828', marginTop: 6 }} />
+              <div>Patch center · {spiralReading}</div>
+              <p style={{ fontSize: 11 }}>
+                {spiralLayer === 'residual'
+                  ? 'Violet intensity shows the share of squared motion left after fitting turn and scale (0–100%).'
+                  : 'For positive real motion in c, orange is positive and blue is negative. Color strength uses the same range in both bands.'}
+                {' '}Finite marked branch samples near −0.7269 + 0.1889i, in Cartesian units.
+              </p>
+            </>}
           </Panel>
         )}
 
@@ -909,7 +995,7 @@ export function DebugCockpit(): JSX.Element {
         <div style={{ position: 'absolute', top: 10, right: 12, display: 'flex', gap: 8 }}>
           <div style={{ display: 'flex', borderRadius: 6, overflow: 'hidden', border: '1px solid #2c2c48' }}>
             <button
-              onClick={() => setCockpitMode('REPLAY')}
+              onClick={() => { spiralInspectRef.current = false; setCockpitMode('REPLAY'); }}
               style={{
                 background: cockpitMode === 'REPLAY' ? '#3d3d6b' : '#141424',
                 color: '#dde',
@@ -923,7 +1009,7 @@ export function DebugCockpit(): JSX.Element {
               REPLAY
             </button>
             <button
-              onClick={() => setCockpitMode('MANUAL')}
+              onClick={() => { spiralInspectRef.current = false; setManualStart(undefined); setCockpitMode('MANUAL'); }}
               style={{
                 background: cockpitMode === 'MANUAL' ? '#2e6b3e' : '#141424',
                 color: '#dde',

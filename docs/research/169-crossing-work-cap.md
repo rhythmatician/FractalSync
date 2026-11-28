@@ -52,4 +52,140 @@ If the approach is required to follow the straight normal segment without revers
 
 [ShoreCrossingWorkBound.lean](../../formal/FractalSync/ShoreCrossingWorkBound.lean) checks the sustained power and work inequalities, impulse jump cap, full crest deficit with minimum arrival kinetic energy, combined duration bound, and scalar rest envelope. The physical application of the rest envelope uses `hasDerivAt_canonicalEnergy` and the pointwise force pairing. The signed energy identity and exact Shore/wall potential difference come from the existing mechanics package. The crossing-specific geometry and integrated kinetic action remain separate bounds. [Potential forces and work–energy](159-potential-controls.md), [absolutely continuous crossing bounds](160-absolute-continuous-paths.md).
 
-#169 remains open for navigation, curriculum, and replay integration. Hard deadline exclusions need certified endpoint and arrival-set semantics, provider-to-ideal metric correspondence, the caps required by the selected bound, event accounting when impulses are present, and sample-time and rounding evidence. The remaining implementation and replay checks belong at the shared #174 geometry seam and the #166 ledger seam. [Navigation bounds](https://github.com/rhythmatician/FractalSync/issues/174), [work-energy ledger](https://github.com/rhythmatician/FractalSync/issues/166).
+The [Rust feasibility check and replay trial](169-navigation-feasibility.md)
+evaluate necessary conditions on the canonical sample clock. Hard curriculum
+exclusions still need certified target and metric correspondence, an applicable
+cap, and event accounting when impulses are present. The navigation and
+training consumers remain open. [Navigation bounds](https://github.com/rhythmatician/FractalSync/issues/174),
+[work-energy ledger](https://github.com/rhythmatician/FractalSync/issues/166).
+
+
+## A sampled-action condition
+
+For a finite accepted history with durations $h_i$, associate a length
+$ℓ_i$ and the speed $v_i$ used in the sampled kinetic action. If a
+certified arrival bound $B$ satisfies $B\le\sum_i ℓ_i$ and each interval
+satisfies $ℓ_i\le h_i v_i$, then the sampled action obeys
+$\sum_i h_i v_i^2/2\ge B^2/(2\sum_i h_i)$ for positive total duration.
+The Lean theorem uses weighted finite Cauchy–Schwarz, so unequal durations
+are allowed. To use it with the runtime ledger, a provider and update
+certificate must establish the per-interval length coverage for the actual
+sampled speeds. Endpoint speeds alone may miss motion between the samples.
+
+If an interval certificate instead gives $ℓ_i\le h_i v_i+e_i$, where
+$e_i$ bounds the length missed by the sampled speed, subtract the
+total allowance before applying the action bound. For
+$T=\sum_i h_i>0$ and nonnegative sampled speeds, the resulting floor is
+
+$$
+\sum_i h_i v_i^2/2\ge\frac{\max(0,B-\sum_i e_i)^2}{2T}.
+$$
+
+For example, let $w(t)$ be the actual intrinsic speed on
+$[t_i,t_i+h_i]$. If $w(t)-v_i\le b_i+L_i(t-t_i)$ almost everywhere,
+integrating gives $e_i=h_i b_i+L_i h_i^2/2$. Here $b_i$ can bound the
+discrepancy between the true starting speed and the sampled speed, and
+$L_i$ can bound the subsequent growth of intrinsic speed. An impulse or
+any other event that changes the speed estimate's premises needs its
+own interval boundary. A bound across an uninterrupted interval needs
+evidence for the metric provider along the path and for the velocity
+used to evaluate the intrinsic speed. The intervals must cover the same
+history and metric as $B$. The Lean theorem
+`sampledAction_lower_bound_of_excess` takes the resulting length
+allowances as hypotheses. Rust now checks that the panels cover the
+arrival prefix on the canonical sample clock, accumulates each speed
+gap and growth allowance upward, and rounds the resulting action
+floor downward. The unequal-panel test uses a speed jump at a panel
+boundary and refuses a gap, an incomplete prefix, and an estimated
+target length. Production use still needs independent bounds for
+the initial speed gap and speed growth on each RK interval.
+
+[Sampled-action proof](../../formal/FractalSync/SampledAction.lean)
+
+## Travel in a certified reference tube
+
+For a frozen prepared field, `nominal_reference_tube_action` accepts
+one independently established position box and absolute ambient
+velocity cap per committed RK substep. It requires the represented
+substep durations, ends covered by their boxes, complete spline
+support, and boxes clear of reference cuts. The boxes and caps
+must also contain the continuous reference motion between the ends.
+
+The Bernstein cell bounds enclose the signed field and its gradient
+through each box. With speed component caps (V_x,V_y), bound the
+field rate by (|D_x|V_x+|D_y|V_y) using the gradient bounds. The
+same outward metric expression as for chord enclosure then bounds
+the reference's intrinsic speed. Multiply by the substep duration
+and subtract a lower enclosure of the duration times the speed
+implied by the recorded compiled left kinetic energy. The positive
+part, summed upward, bounds the length missed by those samples.
+This compares the supplied continuous path in the exact nominal
+spline metric with the compiled sampled-action weights.
+With a certified arrival length for the same path and interval,
+`sampled_action_lower` subtracts the missed-length allowance
+outward and applies the weighted action inequality using the
+upward sum of the represented substep durations.
+
+The constant-field fixture switches off forces and friction. Its
+reference travels on a horizontal straight line at ambient speed
+one quarter, so its intrinsic length and position tube follow
+analytically. The fixture checks the length bound and refuses
+incomplete panels, negative caps, and a box touching a reference cut.
+Two more analytic fixtures use the quintic B-spline's
+linear reproduction with dyadic coefficients to obtain the affine
+field \(D(x,y)=x\). With drag and forces disabled, its diagonal
+metric is independent of \(y\), and the \(x\) derivative of
+\(G_{yy}\) vanishes at \(x=0\). The transverse geodesic stays at
+\(x=0\) and moves along \(y\) at ambient speed \(1/4\). Its tube
+contains off-axis positions where the metric varies.
+
+In the conformal profile (`lambda_sq = 0`), the second geodesic
+holds (y) fixed and follows `x(t) = sinh(t/2)/2`. The metric
+changes along the path, and the reference intrinsic speed is
+exactly \(1/2\). The four substeps cover \(1/64\) second. For
+`u = t/2 ≤ 1/128`, the series gives `cosh(u) ≤ 1 + u²`.
+Use the resulting dyadic velocity cap and its time integral to
+bound the position and velocity throughout the step independently
+of the RK endpoints. The length upper bound is within \(5\times10^{-7}\)
+of the exact reference length, and the sampled-action floor is within
+\(3\times10^{-7}\) of the recorded action.
+## Constructing a tube from nominal acceleration bounds
+
+The nominal prepared-field constructor derives acceleration caps for
+each ambient component over a position box and a componentwise velocity
+range. It uses the held control recorded in the committed trace and
+the frozen profile for the reference equation. It requires complete
+spline support, a box inside the mechanical disk and clear of reference
+cuts, and a supported force model.
+
+With an initial position interval \(X\), velocity interval \(V\),
+an absolute acceleration bound \(A\), and substep duration \(h\),
+the terminal velocity lies in \(V+[-hA,hA]\) and the terminal position
+lies in \(X+hV+[-h^2A/2,h^2A/2]\). The full substep tube includes the
+range of \(tV\) for \(0\le t\le h\). All endpoints round outward.
+Strict containment in the proposed acceleration domain rules out
+a first exit. Terminal reference intervals become the initial
+intervals for the next substep. The compiled positions are included in
+the output boxes for comparison and never replace the propagated
+reference intervals.
+
+The driven quadratic spline fixture has nonzero held control and damping.
+It starts with declared position and velocity uncertainty, constructs
+all four panels, and applies the compiled-action allowance. A smaller
+domain is refused. These bounds certify the uninterrupted nominal
+reference under the stated initial uncertainty. Curriculum exclusion
+still needs a certified arrival set and a task-level action comparison.
+
+## Compiled kinetic samples on accepted RK panels
+
+Each accepted RK substep records the kinetic energy evaluated from its first
+stage's compiled geometry sample and velocity. The evaluator uses the same
+metric and quadratic form as the mechanical energy calculation. It reuses
+the stage's geometry query. The trace's sampled action is an outward
+enclosure of the sum of represented duration times represented kinetic
+energy. It is unavailable if any sample or duration is unusable.
+
+The reference-tube calculation uses these compiled samples directly.
+It subtracts a lower enclosure of the speed implied by each compiled
+kinetic sample when bounding missed length. The resulting allowance
+and sampled action therefore refer to the same represented values.

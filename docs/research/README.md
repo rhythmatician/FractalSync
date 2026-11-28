@@ -1,5 +1,10 @@
 # Mathematical research progress
 
+Issue #247: [Gesture execution and development](247-gesture-execution-development.md)
+derives target motion and phase-gauge dependence, distinguishes traversal clocks,
+and proposes matched tracking and perceptual comparisons. Lean checks the local
+product and phase-chain rules; the experiments have not yet been performed.
+
 This directory records proof-oriented work on foundational issues
 [#157](https://github.com/rhythmatician/FractalSync/issues/157) and
 [#159](https://github.com/rhythmatician/FractalSync/issues/159), and research issues
@@ -98,14 +103,23 @@ GeometryProvider, Julia renderer, Controls, or floating-point implementation.
 | #169 | [Shore-crossing work cap](169-crossing-work-cap.md) | Lean checks path-length and speed-time work caps and the corresponding necessary energy conditions for a crossing. |
 | #174 | [Intrinsic target bounds](174-intrinsic-target-bounds.md) | Lean checks exact target-set infima, consistent lower bounds, and tolerance and search-radius rules for navigation. |
 
+## Musical gesture geometry
+
+The [Kepler gesture study](kepler-musical-gestures.md) derives a normalized
+swept-area clock for an ellipse in a normal chart. Lean checks its unique
+inverse, flat reduction, and distortion and residual bounds under an
+enclosure of the pullback area density on the radial fan. The note also
+separates the prescribed gesture from the potential and forcing needed to
+realize it in Physics.
+
 ## Reproducible experiments
 
 | Area | Evidence |
 | --- | --- |
-| Visual sensitivity | [Frozen stencils and cockpit inspection](151-frozen-julia-sensitivity.md), [analytic calibration and second panel](171-julia-sensitivity-calibration.md), [geometry mask and pixel confounds](140-julia-morphology-provenance.md) |
-| Physics and Map | [Sampled baseline metric](120-sampled-metric-validation.md), [signed work ledger](166-work-energy-ledger.md), [held-RK integral and refusal](166-held-rk-work.md), [Shore shortcut benchmark](172-shore-shortcut-benchmark.md), [retained field against exact Shore](181-retained-period-two-fidelity.md), [two-component Controls trial](185-contour-controls-trial.md), [recurrence and trap controls](185-finite-recurrence-controls.md) |
+| Visual sensitivity | [Frozen stencils and cockpit inspection](151-frozen-julia-sensitivity.md), [analytic calibration and second panel](171-julia-sensitivity-calibration.md), [matched pixel and color refinement](171-julia-observable-refinement.md), [geometry mask and pixel confounds](140-julia-morphology-provenance.md) |
+| Physics and Map | [Sampled baseline metric](120-sampled-metric-validation.md), [signed work ledger](166-work-energy-ledger.md), [held-RK integral and refusal](166-held-rk-work.md), [Shore shortcut benchmark](172-shore-shortcut-benchmark.md), [retained field against exact Shore](181-retained-period-two-fidelity.md), [two-component Controls trial](185-contour-controls-trial.md), [recurrence and trap controls](185-finite-recurrence-controls.md), [waypoint guidance ablation](185-waypoint-guidance-ablation.md) |
 | Training inputs and resets | [Causal density](101-onset-density-ablation.md), [SongFormer boundaries](102-boundary-target-evidence.md), [affect heads and provenance](103-offline-affect-screen.md), [temporal policy audit](104-temporal-policy-audit.md), [scale-stratified resets](110-reset-distribution.md), [sparse gates](152-sparse-event-gate-ablation.md) |
-| Musical and expressive studies | [Teacher timeline alignment](188-teacher-timeline-alignment.md), [stimuli and randomized protocol](189-expressive-dynamics-protocol.md), [sample-aligned Julia playback](189-frozen-julia-playback.md) |
+| Musical and expressive studies | [Teacher timeline alignment](188-teacher-timeline-alignment.md), [stimuli and randomized protocol](189-expressive-dynamics-protocol.md), [sample-aligned Julia playback](189-frozen-julia-playback.md), [cross-performance Lateralus pilot](276-lateralus-pilot.md) |
 
 ## Originality verdict
 
@@ -129,12 +143,10 @@ claimed by the current proof files.
 
 ## Relationship to the existing Lean issues
 
-The pinned package has **1,813 explicit theorem and lemma declarations** in
-155 result modules and fourteen analysis-support modules. The current
-`lake build --wfail` and transitive axiom audit pass. The audit covers 3,996
-declarations and reports only `propext`, `Classical.choice`, and `Quot.sound`.
-See the [formal inventory](../../formal/README.md) for statement-level scope
-and [verification record](verification.md) for earlier checkpoints.
+The pinned package passes `lake build --wfail` and the transitive axiom audit.
+See the [formal inventory](../../formal/README.md) for current counts and the
+scope of each statement, and the [verification record](verification.md) for
+earlier checkpoints.
 
 The optional Lean LSP server is registered in the repository
 [Codex configuration](../../.codex/config.toml). A fresh configured session

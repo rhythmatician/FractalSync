@@ -23,7 +23,7 @@ use serde::{Deserialize, Serialize};
 
 /// Version of the DebugSnapshot contract. Bump on any field/grouping change,
 /// in the same commit as binding + UI updates.
-pub const DEBUG_SNAPSHOT_VERSION: &str = "debug-snapshot/5";
+pub const DEBUG_SNAPSHOT_VERSION: &str = "debug-snapshot/6";
 
 /// Canonical analysis-tick cadence (issue #91): HOP_LENGTH / SAMPLE_RATE.
 /// Derived from the timebase authority — not restated (ADR 0001).
@@ -118,24 +118,6 @@ pub struct PhysicsSnapshot {
 }
 
 // ---------------------------------------------------------------------------
-// Map section (canonical minimap, issue #88)
-// ---------------------------------------------------------------------------
-
-/// Map section: read-only view of the canonical mip pyramid. No new map math.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct MapSnapshot {
-    /// Whether a mip pyramid is currently loaded.
-    pub pyramid_loaded: bool,
-    /// Shore proximity S(c) in [0,1] at the current c (sensitivity, NOT distance).
-    pub shore_proximity: Option<f32>,
-    /// The Player's canonical 9x9 minimap window at c (row-major, row 0 = north).
-    pub minimap_window: Option<Vec<f32>>,
-    /// Pyramid extent [re_min, re_max, im_min, im_max].
-    pub extent: Option<[f64; 4]>,
-}
-
-// ---------------------------------------------------------------------------
 // Diagnostics section
 // ---------------------------------------------------------------------------
 
@@ -161,6 +143,9 @@ pub struct GeometrySnapshot {
     pub singularity: String,
     /// Signed distance D(c).
     pub d: f64,
+    /// Derived from this raster sample and the active metric parameters.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shore_distance_estimate: Option<crate::shore_distance::ShoreDistanceEstimate>,
     /// Gradient norm |grad D| (eikonal: ~1 where smooth).
     pub grad_d_norm: f64,
     /// Hessian Frobenius norm |H_D|.
@@ -212,8 +197,6 @@ pub struct DebugSnapshot {
     pub accumulated_energy_ledger: Option<AccumulatedEnergyLedger>,
     /// Action section (None before the first step).
     pub action: Option<ActionSnapshot>,
-    /// Map section (canonical minimap state).
-    pub map: MapSnapshot,
     /// Physics section (authoritative world truth).
     pub physics: PhysicsSnapshot,
     /// Diagnostics section.
@@ -378,22 +361,6 @@ pub fn snapshot_from_state(
         }
     });
 
-    // ---- Map section: canonical pyramid only ----
-    let map = crate::minimap::with_pyramid(|pyr| match pyr {
-        None => MapSnapshot {
-            pyramid_loaded: false,
-            shore_proximity: None,
-            minimap_window: None,
-            extent: None,
-        },
-        Some(p) => MapSnapshot {
-            pyramid_loaded: true,
-            shore_proximity: p.shore_proximity_at(c, 0),
-            minimap_window: p.minimap(c, 0, 4),
-            extent: Some([p.re_min, p.re_max, p.im_min, p.im_max]),
-        },
-    });
-
     // ---- Diagnostics section (ADR 0004: scale-aware geometry provider) ----
     let jet = crate::geometry_provider::query_geometry(c, config.epsilon)
         .unwrap_or_else(|_| crate::geometry_provider::GeometryJet {
@@ -424,6 +391,10 @@ pub fn snapshot_from_state(
             validity: jet.validity.as_str().to_string(),
             singularity: jet.singularity.as_str().to_string(),
             d: jet.d,
+            shore_distance_estimate: crate::shore_distance::ShoreDistanceEstimate::from_jet(
+                &jet, config,
+            )
+            .ok(),
             grad_d_norm: jet.grad_norm(),
             hessian_norm: jet.hessian_norm(),
             hessian_eigenvalues: jet.hessian_eigenvalues(),
@@ -436,7 +407,6 @@ pub fn snapshot_from_state(
         energy_ledger: None,
         accumulated_energy_ledger: None,
         action,
-        map,
         physics,
         diagnostics,
     })

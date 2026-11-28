@@ -21,9 +21,11 @@ See `docs/DOMAIN_CONTRACT.md` for the full domain contract (obligations, world f
 
 ### Versions
 - `FEATURE_VERSION` (`runtime-core/src/features.rs`): current `features/2`. History: `features/1` causal baseline (fixed transforms, frame-major), `features/2` flux-mean fix. Bumped with `shared/golden_vectors.json` regeneration in the same commit; browser and trainer refuse mismatched `feature_version` in ONNX metadata.
-- `CONTROLLER_VERSION` (`runtime-core/src/controller.rs`): current `orbit-controller/1`. Bumped with goldens/mirrors in the same commit when `OrbitController::step` semantics change; same refusal/stale-golden guards as above.
+- `CONTROLLER_VERSION` (`runtime-core/src/controller.rs`): current `orbit-controller/6`. The experimental two-source gesture is separate from `OrbitController::step`. Same refusal/stale-golden guards as above.
 
 ### Training ↔ browser contract
+Training with `--controls-version controls/2` exports a versioned `player_location` input alongside `audio_features`. Rust packs the pre-action position and Cartesian velocity, the signed log-scale and angle response on two axes of the local metric-orthonormal frame, and a directional validity flag. The rates describe the deep inverse-return response of the marked repelling fixed-point branch. They are zero with validity off when the branch or geometry is unavailable. Training advances the Rust integrator between observations within each clip. ONNX inference reads its own current state before applying the returned controls.
+
 Training exports ONNX (`opset 18`) + `*_metadata.json` with `input_shape`, `output_dim`, `parameter_names`, `parameter_ranges`, `feature_mean`/`feature_std`, `model_type: orbit_control`, `k_bands`, `feature_version`, `controller_version`. The browser (`frontend/src/lib/modelInference.ts`) loads them and refuses mismatched versions.
 
 ## Repository layout

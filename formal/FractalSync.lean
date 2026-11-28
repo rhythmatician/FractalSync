@@ -40,6 +40,7 @@ import FractalSync.IntrinsicVariation
 import FractalSync.MetricComparison
 import FractalSync.MetricImpulse
 import FractalSync.MovingFrames
+import FractalSync.GestureExecution
 import FractalSync.MovingMetricMechanics
 import FractalSync.NonlinearCoordinates
 import FractalSync.NormalRadius
@@ -152,7 +153,21 @@ import FractalSync.ConformalRulerContracts
 import FractalSync.ExteriorNavigation
 import FractalSync.OrbitTrapSelection
 import FractalSync.IntrinsicTargetBounds
+import FractalSync.TwoEndedDisplacement
 import FractalSync.ShoreCrossingWorkBound
 import FractalSync.StableRadialProfile
+import FractalSync.OperationalRouteBounds
+import FractalSync.ConformalTransportError
+import FractalSync.ConcreteFourSubstepRungeKutta
+import FractalSync.OperationalWindowExit
 
+import FractalSync.KeplerAreaClock
+import FractalSync.KeplerAreaDensity
+import FractalSync.KeplerKinematics
+import FractalSync.KeplerEllipseClock
+import FractalSync.AdaptiveStepComposition
+import FractalSync.SampledAction
+import FractalSync.ApparentRotation
+import FractalSync.ApparentScaling
+import FractalSync.JuliaEyeDynamics
 /-! Development-time mathematical research for FractalSync. -/

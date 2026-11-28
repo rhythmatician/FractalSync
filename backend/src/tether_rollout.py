@@ -26,11 +26,11 @@ def tether_rollout(
                 plus, minus = action.copy(), action.copy()
                 plus[channel] += 1e-3
                 minus[channel] -= 1e-3
-                p = complex(*rope.fork().step_analog(c.real, c.imag, rho, *plus, dt))
-                m = complex(*rope.fork().step_analog(c.real, c.imag, rho, *minus, dt))
+                p = complex(*rope.fork().step_analog(c.real, c.imag, rho, plus[0], plus[1], plus[2], plus[3], dt))
+                m = complex(*rope.fork().step_analog(c.real, c.imag, rho, minus[0], minus[1], minus[2], minus[3], dt))
                 local.append((p - m) / 2e-3)
             derivatives.append(local)
-        seeds.append(complex(*rope.step_analog(c.real, c.imag, rho, *action, dt)))
+        seeds.append(complex(*rope.step_analog(c.real, c.imag, rho, action[0], action[1], action[2], action[3], dt)))
     exact = rider.new_tensor(seeds)
     if derivatives:
         # Hold the incoming tether state fixed for this local Jacobian.

@@ -68,6 +68,163 @@ fn model_io_json<T: Serialize>(value: &T) -> Result<String, JsValue> {
     serde_json::to_string(value).map_err(|error| JsValue::from_str(&error.to_string()))
 }
 
+#[wasm_bindgen]
+pub struct GesturePhysics(runtime_core::two_source_gesture::GestureTracker);
+
+#[wasm_bindgen]
+pub struct GestureCycles(
+    runtime_core::two_source_gesture::PassageCycles,
+    runtime_core::timebase::AnalysisTimebase,
+);
+
+#[wasm_bindgen]
+impl GestureCycles {
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> GestureCycles {
+        GestureCycles(Default::default(), runtime_core::timebase::AnalysisTimebase::new())
+    }
+
+    pub fn bind(&mut self, role: usize, id: Option<u32>) -> Result<(), JsValue> {
+        self.0.bind(role, id.map(u64::from)).map_err(|error| JsValue::from_str(&error))
+    }
+
+    pub fn advance(&mut self, seconds: f64) -> Result<String, JsValue> {
+        let frame = self.0.advance(seconds).map_err(|error| JsValue::from_str(&error))?;
+        model_io_json(&frame)
+    }
+
+    pub fn ingest(&mut self, samples: &[f32], rate: usize, start: u32) -> Result<(), JsValue> {
+        for tick in self.1.ingest(samples, rate, u64::from(start))
+            .map_err(|error| JsValue::from_str(&error.to_string()))? {
+            self.0.observe_tick(&tick).map_err(|error| JsValue::from_str(&error))?;
+        }
+        Ok(())
+    }
+
+    #[wasm_bindgen(js_name = frameAt)]
+    pub fn frame_at(&self, seconds: f64) -> Result<String, JsValue> {
+        model_io_json(&self.0.frame_at(seconds))
+    }
+}
+
+#[wasm_bindgen]
+impl GesturePhysics {
+    #[wasm_bindgen(constructor)]
+    pub fn new(x: f64, y: f64) -> Result<GesturePhysics, JsValue> {
+        runtime_core::two_source_gesture::GestureTracker::new([x, y], [0.0; 2])
+            .map(GesturePhysics)
+            .map_err(|error| JsValue::from_str(&error))
+    }
+
+    #[wasm_bindgen(getter, js_name = stepSeconds)]
+    pub fn step_seconds(&self) -> f64 {
+        runtime_core::two_source_gesture::TRACKING_STEP_SECONDS
+    }
+
+    pub fn step(&mut self, x: f64, y: f64) -> Result<String, JsValue> {
+        let sample = self.0.step([x, y], self.step_seconds())
+            .map_err(|error| JsValue::from_str(&error))?;
+        model_io_json(&sample)
+    }
+
+    pub fn navigate(&mut self, x: f64, y: f64) -> Result<String, JsValue> {
+        let sample = self.0.navigate([x, y], self.step_seconds())
+            .map_err(|error| JsValue::from_str(&error))?;
+        model_io_json(&sample)
+    }
+}
+
+#[wasm_bindgen(js_name = "juliaEffectHeadings")]
+pub fn julia_effect_headings(x: f64, y: f64) -> Vec<f64> {
+    runtime_core::model_io::fixed_point_effect_headings(RustComplex::new(x, y))
+        .map_or_else(Vec::new, |headings| headings.to_vec())
+}
+
+#[wasm_bindgen(js_name = "juliaEffectContours")]
+pub fn julia_effect_contours(positions: &[f64]) -> Vec<f32> {
+    positions.chunks_exact(3).flat_map(|p| {
+        runtime_core::model_io::fixed_point_inverse_contours(RustComplex::new(p[0], p[1]))
+            .map_or([0.0; 4], |[scale, cosine, sine]| [scale, cosine, sine, 1.0])
+    }).collect()
+}
+
+#[wasm_bindgen(js_name = "playerLocationVersion")]
+pub fn player_location_version() -> String {
+    runtime_core::model_io::PLAYER_LOCATION_VERSION.into()
+}
+
+/// Sample the same marked spiral for both bands on a fixed diagnostic patch.
+#[wasm_bindgen(js_name = "juliaSpiralTextureJson")]
+pub fn julia_spiral_texture_json() -> Result<String, JsValue> {
+    use runtime_core::julia_spiral_overlay::{sample, CENTER, HALF};
+    const SIZE: usize = 41;
+    let mut samples = Vec::with_capacity(SIZE * SIZE);
+    for y in 0..SIZE {
+        for x in 0..SIZE {
+            let offset = |index| HALF * (2.0 * index as f64 / (SIZE - 1) as f64 - 1.0);
+            let point = RustComplex::new(CENTER[0] + offset(x), CENTER[1] + offset(y));
+            samples.push(sample(point).map(|bands| bands.map(|b| [b.rate.re, b.rate.im, b.residual])));
+        }
+    }
+    model_io_json(&serde_json::json!({
+        "center": CENTER, "half": HALF, "size": SIZE, "samples": samples,
+    }))
+}
+
+/// Experimental local target; this does not apply physical tracking.
+#[wasm_bindgen(js_name = "twoSourceGestureTarget")]
+pub fn two_source_gesture_target(
+    anchor_x: f64,
+    anchor_y: f64,
+    phase_a: f64,
+    phase_b: f64,
+    gain_a: f64,
+    gain_b: f64,
+    excursion: f64,
+    rotating: bool,
+) -> Result<Vec<f64>, JsValue> {
+    use runtime_core::two_source_gesture::{Geometry, Gesture, Source};
+    let anchor = RustComplex::new(anchor_x, anchor_y);
+    let metric = runtime_core::manifold::induced_metric(
+        anchor,
+        &runtime_core::manifold::ManifoldConfig::default(),
+    )
+    .map_err(|error| JsValue::from_str(&error))?;
+    let gesture = Gesture {
+        geometry: if rotating { Geometry::Rotating } else { Geometry::Distinct },
+        excursion,
+    };
+    gesture
+        .local_target(
+            [anchor_x, anchor_y],
+            metric,
+            Source { phase: phase_a, gain: gain_a },
+            Source { phase: phase_b, gain: gain_b },
+        )
+        .map(|target| target.to_vec())
+        .map_err(JsValue::from_str)
+}
+
+#[wasm_bindgen(js_name = "knownGesturePhases")]
+pub fn known_gesture_phases(seconds: f64, misaligned: bool) -> Result<Vec<f64>, JsValue> {
+    let phases = if misaligned {
+        runtime_core::two_source_gesture::known_phase_misaligned(seconds)
+    } else {
+        runtime_core::two_source_gesture::known_phase(seconds)
+    };
+    phases
+        .map(|(a, b)| vec![a, b])
+        .map_err(JsValue::from_str)
+}
+
+#[wasm_bindgen(js_name = "knownGestureScheduleJson")]
+pub fn known_gesture_schedule_json() -> Result<String, JsValue> {
+    model_io_json(&serde_json::json!({
+        "a_hz": runtime_core::two_source_gesture::KNOWN_A_HZ,
+        "b_segments": runtime_core::two_source_gesture::KNOWN_B_SEGMENTS,
+    }))
+}
+
 #[wasm_bindgen(js_name = "orbitControlSchemaJson")]
 pub fn orbit_control_schema_json(k_bands: usize) -> Result<String, JsValue> {
     model_io_json(&runtime_core::model_io::orbit_control_schema(k_bands))
@@ -682,29 +839,10 @@ impl PlayerState {
         self.inner.velocity.norm()
     }
 
-    /// Set the mip level used for the contour step.
-    #[wasm_bindgen(setter)]
-    pub fn set_level(&mut self, level: usize) {
-        self.inner.level = level;
-    }
-
-    /// Set the target shore-proximity distance the servo pulls toward.
-    #[wasm_bindgen(setter)]
-    pub fn set_d_star(&mut self, d_star: f64) {
-        self.inner.d_star = d_star;
-    }
-
     /// Set the maximum world-space step per frame.
     #[wasm_bindgen(setter)]
     pub fn set_max_step(&mut self, max_step: f64) {
         self.inner.max_step = max_step;
-    }
-
-    /// Set the audio energy in [0, 1] (loudness). Raises the servo's
-    /// target shore-proximity: loud audio pulls c toward the Shore.
-    #[wasm_bindgen(setter)]
-    pub fn set_energy(&mut self, energy: f64) {
-        self.inner.energy = energy.clamp(0.0, 1.0);
     }
 
     /// Apply model-predicted control signals.
@@ -783,100 +921,6 @@ pub fn step(
 }
 
 
-/// --- Minimap / mip pyramid bindings (issue #88) ---
-
-use num_complex::Complex64 as Rc64;
-
-/// Set the mip pyramid from host-provided flat planes (row-major, per level).
-#[wasm_bindgen]
-pub fn set_mip_pyramid(
-    f_flat: Vec<f32>,
-    s_flat: Vec<f32>,
-    widths: Vec<u32>,
-    heights: Vec<u32>,
-    re_min: f64,
-    re_max: f64,
-    im_min: f64,
-    im_max: f64,
-) -> Result<(), JsValue> {
-    if f_flat.len() != s_flat.len() || widths.len() != heights.len() {
-        return Err(JsValue::from_str("mip pyramid buffer mismatch"));
-    }
-    let total: usize = widths
-        .iter()
-        .zip(heights.iter())
-        .map(|(&w, &h)| w as usize * h as usize)
-        .sum();
-    if f_flat.len() != total {
-        return Err(JsValue::from_str(
-            "mip pyramid plane sizes do not match data length",
-        ));
-    }
-    let split = |flat: &[f32]| -> Vec<Vec<f32>> {
-        let mut out = Vec::with_capacity(widths.len());
-        let mut pos = 0usize;
-        for i in 0..widths.len() {
-            let n = widths[i] as usize * heights[i] as usize;
-            out.push(flat[pos..pos + n].to_vec());
-            pos += n;
-        }
-        out
-    };
-    let mut pyr = runtime_core::minimap::MipPyramid::from_levels(
-        split(&s_flat),
-        widths.iter().map(|&w| w as usize).collect(),
-        heights.iter().map(|&h| h as usize).collect(),
-        re_min,
-        re_max,
-        im_min,
-        im_max,
-    )
-    .map_err(|e| JsValue::from_str(&e))?;
-    pyr.set_escape_field(split(&f_flat));
-    runtime_core::minimap::set_pyramid(pyr).map_err(|e| JsValue::from_str(&e))
-}
-
-/// The Player's full observation at c: 4x81 greys + 8 slope values = 332.
-#[wasm_bindgen]
-pub fn player_observation(real: f64, imag: f64) -> Result<Vec<f32>, JsValue> {
-    runtime_core::minimap::with_pyramid(|pyr| {
-        let pyr = pyr.ok_or_else(|| JsValue::from_str("mip pyramid not loaded"))?;
-        pyr.player_observation(Rc64::new(real, imag))
-            .ok_or_else(|| JsValue::from_str("c outside map extent"))
-    })
-}
-
-/// Slope of the shore-proximity field at c on a mip level. Returns [gx, gy].
-#[wasm_bindgen]
-pub fn minimap_slope(real: f64, imag: f64, level: usize) -> Result<Vec<f64>, JsValue> {
-    runtime_core::minimap::with_pyramid(|pyr| {
-        let pyr = pyr.ok_or_else(|| JsValue::from_str("mip pyramid not loaded"))?;
-        let (gx, gy) = pyr
-            .slope(Rc64::new(real, imag), level)
-            .ok_or_else(|| JsValue::from_str("c outside map extent"))?;
-        Ok(vec![gx, gy])
-    })
-}
-
-/// Contour-biased integrator step for Physics. Returns [new_real, new_imag].
-#[wasm_bindgen]
-pub fn contour_biased_step(
-    real: f64,
-    imag: f64,
-    u_real: f64,
-    u_imag: f64,
-    h: f64,
-    d_star: f64,
-    max_step: f64,
-    level: usize,
-    energy: f64,
-) -> Result<Vec<f64>, JsValue> {
-    let (nr, ni) = runtime_core::minimap::contour_biased_step(
-        real, imag, u_real, u_imag, h, d_star, max_step, level, energy,
-    )?;
-    Ok(vec![nr, ni])
-}
-
 /// --- May-proven OrbitController bindings (restored baseline) ---
 
 #[wasm_bindgen]
@@ -920,32 +964,14 @@ impl OrbitController {
     /// Audio thrust for momentum: sustained energy builds inertia.
     #[wasm_bindgen(setter)]
     pub fn set_thrust(&mut self, thrust: f64) {
-        self.inner.thrust = thrust;
+        self.inner.set_thrust(thrust);
     }
 
     /// Audio energy in [0, 1]: raises the servo's target shore-proximity
     /// (loud audio pulls c toward the Shore).
     #[wasm_bindgen(setter)]
     pub fn set_energy(&mut self, energy: f64) {
-        self.inner.energy = energy.clamp(0.0, 1.0);
-    }
-
-    /// Refinement 2 toggle: shore bias via minimap contour stepping.
-    #[wasm_bindgen(setter)]
-    pub fn set_shore_bias(&mut self, on: bool) {
-        self.inner.shore_bias = on;
-    }
-
-    /// Target shore proximity for the shore-bias servo.
-    #[wasm_bindgen(setter)]
-    pub fn set_d_star(&mut self, d_star: f64) {
-        self.inner.d_star = d_star;
-    }
-
-    /// Max world-space step per frame for shore bias.
-    #[wasm_bindgen(setter)]
-    pub fn set_max_step(&mut self, max_step: f64) {
-        self.inner.max_step = max_step;
+        self.inner.set_energy(energy);
     }
 
     /// Advance one frame; returns the new c. `h` is the transient signal
@@ -1044,6 +1070,13 @@ impl OrbitController {
     pub fn step_with_controls(&mut self, dt: f64, motion: &MotionControls) -> Complex {
         let c = self.inner.step_with_controls(dt, &motion.clone().into());
         c.into()
+    }
+
+    #[wasm_bindgen(js_name = "playerLocationObservation")]
+    pub fn player_location_observation(&self) -> Vec<f64> {
+        runtime_core::model_io::player_location_observation(
+            self.inner.c, self.inner.planar_velocity, &self.inner.manifold_config,
+        ).to_vec()
     }
 }
 
@@ -1944,6 +1977,56 @@ pub fn debug_snapshot_meta() -> JsValue {
     .unwrap_or(JsValue::NULL)
 }
 
+/// Compare default-profile cockpit replays against a selected ambient target.
+/// Position pairs and validity flags share one ordered list of recorded frames.
+#[wasm_bindgen(js_name = "mapReplayNavigation")]
+#[allow(clippy::too_many_arguments)]
+pub fn map_replay_navigation(
+    selected_route: u32,
+    goal_x: f64,
+    goal_y: f64,
+    radius: f64,
+    ranking_frame: u32,
+    positions_xy: &[f64],
+    valid_steps: &[u8],
+    route_lengths: &[u32],
+    first_velocities: &[f64],
+) -> Result<JsValue, JsValue> {
+    use runtime_core::map_navigation::{evaluate_map_navigation, MapRoute};
+
+    let error = || JsValue::from_str("Map replay frames and route lengths do not match");
+    if positions_xy.len() != valid_steps.len().saturating_mul(2)
+        || first_velocities.len() != route_lengths.len().saturating_mul(2)
+    {
+        return Err(error());
+    }
+    let positions: Vec<_> = positions_xy.chunks_exact(2).map(|p| [p[0], p[1]]).collect();
+    let mut routes = Vec::with_capacity(route_lengths.len());
+    let mut offset = 0_usize;
+    for (&length, velocity) in route_lengths.iter().zip(first_velocities.chunks_exact(2)) {
+        let next = offset.checked_add(length as usize).ok_or_else(error)?;
+        routes.push(MapRoute {
+            positions: positions.get(offset..next).ok_or_else(error)?,
+            valid_steps: valid_steps.get(offset..next).ok_or_else(error)?,
+            first_velocity: [velocity[0], velocity[1]],
+        });
+        offset = next;
+    }
+    if offset != positions.len() {
+        return Err(error());
+    }
+    let report = evaluate_map_navigation(
+        selected_route as usize,
+        [goal_x, goal_y],
+        radius,
+        ranking_frame as usize,
+        &RustManifoldConfig::default(),
+        &routes,
+    )
+    .map_err(|e| JsValue::from_str(&e))?;
+    serde_wasm_bindgen::to_value(&report).map_err(|e| JsValue::from_str(&e.to_string()))
+}
+
 /// Build a read-only DebugSnapshot from explicit authoritative state.
 ///
 /// `motion_raw` is the last raw (pre-clamp) MotionControls, or null before
@@ -2019,7 +2102,7 @@ pub fn debug_terrain_patch(
 /// Deep-zoom unsigned distance field for the minimap (issue #111 feedback:
 /// the minimap is a Mandelbrot deep zoom whose zoom level follows the
 /// player). Resolution-unlimited escape-iteration estimator — resolves
-/// structure where the baked mip pyramid runs out of texels. Returns one
+/// structure at small scales. Returns one
 /// unsigned distance per input point (0 inside the set).
 #[wasm_bindgen(js_name = "deepZoomField")]
 pub fn deep_zoom_field(re: Vec<f64>, im: Vec<f64>) -> Result<Vec<f32>, JsValue> {
@@ -2035,17 +2118,4 @@ impl OrbitController {
         let snap = self.inner.debug_snapshot().map_err(|e| JsValue::from_str(&e))?;
         serde_wasm_bindgen::to_value(&snap).map_err(|e| JsValue::from_str(&e.to_string()))
     }
-}
-
-/// Batch shore-proximity (S field) sampling over the canonical mip pyramid
-/// (issue #111 minimap panel). Same field/level/rounding as the single-point
-/// sampler; one lock for the whole batch. Returns a flat Float32Array.
-#[wasm_bindgen(js_name = "minimapShoreProximityBatch")]
-pub fn minimap_shore_proximity_batch(
-    re: Vec<f64>,
-    im: Vec<f64>,
-    level: usize,
-) -> Result<Vec<f32>, JsValue> {
-    runtime_core::minimap::shore_proximity_batch(&re, &im, level)
-        .map_err(|e| JsValue::from_str(&e))
 }

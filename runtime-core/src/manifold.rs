@@ -26,7 +26,6 @@
 //! differential jet { D, grad D, H_D } per query; Physics derives rho,
 //! sigma, G, Gamma analytically via chain rule. This replaces the legacy
 //! fixed-raster 1024² field plus nested finite differences of sampled sigma.
-//! The 2048² F/S mip pyramid remains separate Player/cartography evidence.
 
 use num_complex::Complex64;
 
@@ -69,10 +68,7 @@ impl Default for ManifoldConfig {
 
 /// Signed geometric distance to the Mandelbrot boundary (canonical authority).
 /// D(c) < 0 inside M, D(c) > 0 outside M, D(c) == 0 on The Shore.
-/// Distinct from unsigned geometric distance d(c)=|D(c)| and from the
-/// Shore-proximity sensitivity S(c)=|\u2207F|/(|\u2207F|+G0) carried by the minimap
-/// (mip pyramid) \u2014 see `crate::minimap`. S is a sensitivity/proximity proxy,
-/// not geometric distance; d and D are geometric.
+/// Distinct from unsigned geometric distance d(c)=|D(c)|.
 ///
 /// This now delegates to the scale-aware GeometryProvider jet (ADR 0004).
 /// The provider samples the signed field through a coherent local representation
@@ -344,10 +340,14 @@ pub fn kinetic_energy(
     c: Complex64,
     config: &ManifoldConfig,
 ) -> Result<f64, String> {
-    let g = induced_metric(c, config)?;
+    Ok(kinetic_energy_from_metric(v, induced_metric(c, config)?))
+}
+
+/// Kinetic energy at a velocity using the metric already sampled at its position.
+pub fn kinetic_energy_from_metric(v: (f64, f64), g: [[f64; 2]; 2]) -> f64 {
     let gv0 = g[0][0] * v.0 + g[0][1] * v.1;
     let gv1 = g[1][0] * v.0 + g[1][1] * v.1;
-    Ok(0.5 * (v.0 * gv0 + v.1 * gv1))
+    0.5 * (v.0 * gv0 + v.1 * gv1)
 }
 
 /// Native potential U = kappa * sigma(c)
@@ -1097,9 +1097,6 @@ mod tests {
         let d_signed = signed_distance(c).unwrap();
         let d_abs = unsigned_distance(c).unwrap();
         assert!((d_abs - d_signed.abs()).abs() < 1e-12);
-        // S is carried by the minimap mip pyramid (S=G/(G+G0)), not by this module.
-        // The absence of an S alias here is intentional — callers must not label S
-        // as geometric distance.
     }
 
     #[test]
