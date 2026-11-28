@@ -23,6 +23,30 @@ fn constants_match_runtime_authority() {
 }
 
 #[test]
+fn last_fft_frame_exposes_the_dominant_causal_band() {
+    let input: Vec<f32> = (0..4096)
+        .map(|i| (std::f64::consts::TAU * 573.0 * i as f64 / 48_000.0).sin() as f32)
+        .collect();
+    let ticks = AnalysisTimebase::new().ingest(&input, 48_000, 0).unwrap();
+    let bands = ticks.last().unwrap().band_envelopes;
+    assert!(bands[2] > 0.1);
+    assert!(bands.iter().enumerate().all(|(i, &value)| i == 2 || value < bands[2] / 100.0));
+}
+
+#[test]
+fn live_tick_chroma_matches_offline_extractor_at_the_same_boundary() {
+    let input: Vec<f32> = (0..8192)
+        .map(|i| (std::f64::consts::TAU * 440.0 * i as f64 / 48_000.0).sin() as f32)
+        .collect();
+    let ticks = AnalysisTimebase::new().ingest(&input, 48_000, 0).unwrap();
+    let offline = runtime_core::features::FeatureExtractor::default()
+        .extract_reprise_chroma(&input);
+    let live = ticks.last().unwrap().reprise_chroma;
+    assert_eq!(&live, offline.last().unwrap());
+    assert!(live[9] > 0.6);
+}
+
+#[test]
 fn passthrough_resampler_is_identity() {
     let mut r = StreamingResampler::new(48_000, 48_000);
     let block = ramp(500);
@@ -300,6 +324,8 @@ fn synthetic_tick(newest_frame: [f64; BASE_FEATURES_PER_FRAME]) -> AnalysisTick 
     features[base..base + BASE_FEATURES_PER_FRAME].copy_from_slice(&newest_frame);
     AnalysisTick {
         features,
+        band_envelopes: [0.0; 6],
+        reprise_chroma: [0.0; 12],
         sample_index: 1024,
         time_seconds: 1024.0 / 48_000.0,
         dt_seconds: 1024.0 / 48_000.0,
@@ -385,7 +411,7 @@ fn tick_features_are_chunk_invariant() {
     // extractor's window alignment relative to a small-block stream — a
     // divergence component tests could not see because they never fed the
     // same stream through two cadences and compared features.
-    let total = 48_000usize;
+    let total = 3 * 48_000usize;
     let source: Vec<f32> = (0..total)
         .map(|i| {
             let t = i as f32 / 48_000.0;
@@ -400,7 +426,7 @@ fn tick_features_are_chunk_invariant() {
         for &c in chunks {
             let end = (pos + c).min(total);
             for t in tb.ingest(&source[pos..end], 48_000, pos as u64).unwrap() {
-                feats.push(t.features);
+                feats.push(t.features.into_iter().chain(t.band_envelopes).collect());
             }
             pos = end;
             if pos >= total {
@@ -409,14 +435,15 @@ fn tick_features_are_chunk_invariant() {
         }
         if pos < total {
             for t in tb.ingest(&source[pos..], 48_000, pos as u64).unwrap() {
-                feats.push(t.features);
+                feats.push(t.features.into_iter().chain(t.band_envelopes).collect());
             }
         }
         feats
     };
 
-    let steady = collect(&[4096; 12]);
+    let steady = collect(&[4096; 36]);
     let bursty = collect(&[1, 8192, 13, 2048, 999, 128, 16384, 4096]);
+    assert_eq!(steady, collect(&[total]), "large block changed tick observations");
     assert_eq!(steady.len(), bursty.len(), "cadence changed tick count");
     for (i, (a, b)) in steady.iter().zip(bursty.iter()).enumerate() {
         let max_err = a
