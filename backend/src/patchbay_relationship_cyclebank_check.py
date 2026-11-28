@@ -145,8 +145,8 @@ def run(output: Path, evidence: str, carriers: tuple[float, float], levels: tupl
     else:
         times = np.arange(round(42 / dt)) * dt
         rng = np.random.default_rng(78)
-        channels = 0.75 * np.cos(source_phases(times)) + rng.normal(0, 0.01, (len(times), 2))
-        for i, (time, channel) in enumerate(zip(times, channels, strict=True)):
+        synthetic_channels = 0.75 * np.cos(source_phases(times)) + rng.normal(0, 0.01, (len(times), 2))
+        for i, (time, channel) in enumerate(zip(times, synthetic_channels, strict=True)):
             modes = bank.observe(i * hop, dt, 0, [("layer_a", float(channel[0])), ("layer_b", float(channel[1]))])
             record(float(time), modes)
 
