@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-import onnxruntime as ort
+import onnxruntime as ort  # type: ignore[import-untyped]
 import torch
 from torch import nn
 
@@ -53,7 +53,7 @@ def run(source: Path, output: Path, relative_loss: bool = False) -> dict[str, ob
             )
 
         def forward(self, observation: torch.Tensor) -> torch.Tensor:
-            score = self.predict((observation - self.offset) / self.scale)
+            score = self.predict((observation - self.get_buffer("offset")) / self.get_buffer("scale"))
             return score * observation[:, 8:9]
 
     model = Headroom()

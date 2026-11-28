@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-import onnxruntime as ort
+import onnxruntime as ort  # type: ignore[import-untyped]
 import torch
 from torch import nn
 
@@ -45,7 +45,7 @@ def examples(seed: int, count: int) -> tuple[torch.Tensor, torch.Tensor]:
 def replay_probes(path: Path, previous_depth: float) -> torch.Tensor:
     trace = np.asarray(json.loads(path.read_text(encoding="utf8"))["relationshipTrace"])
     windows = [(30.0, 38.0), (33.0, 35.5), (30.0, 33.0)]
-    probes = []
+    probes: list[np.ndarray] = []
     for start, end in windows:
         series = trace[(trace[:, 0] >= start) & (trace[:, 0] < end), 1]
         sampled = series[np.linspace(0, len(series) - 1, 16, dtype=int)]
@@ -80,10 +80,10 @@ def run(output: Path, replay: Path, previous_depth: float) -> dict[str, object]:
     scores = session.run(["scores"], {"relationship_probes": probes.numpy()})[0]
     with torch.no_grad():
         np.testing.assert_allclose(scores, model(probes).numpy(), rtol=1e-5, atol=1e-4)
-    labels = expected.numpy()
+    expected_labels = expected.numpy()
     predicted = scores[:len(held)].argmax(axis=1)
-    accuracy = float(np.mean(predicted == labels))
-    abstains = float(np.mean(predicted[labels == ABSTAIN] == ABSTAIN))
+    accuracy = float(np.mean(predicted == expected_labels))
+    abstains = float(np.mean(predicted[expected_labels == ABSTAIN] == ABSTAIN))
     selections = scores[len(held):].argmax(axis=1).reshape(3, len(DEPTHS))
     result = {"held_examples": len(held), "accuracy": accuracy, "weak_evidence_abstention": abstains,
               "live_trace": {name: [None if index == ABSTAIN else float(DEPTHS[index]) for index in row]

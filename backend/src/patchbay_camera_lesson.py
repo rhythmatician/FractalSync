@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from typing import TypedDict
 
 import numpy as np
-import onnxruntime as ort
+import onnxruntime as ort  # type: ignore[import-untyped]
 from PIL import Image
 import torch
 from torch import nn

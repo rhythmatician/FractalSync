@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-import onnxruntime as ort
+import onnxruntime as ort  # type: ignore[import-untyped]
 import runtime_core
 
 
@@ -15,7 +15,7 @@ def run(model_path: Path, output: Path, *, mixed: bool = False, seed: int = 789)
     bank = runtime_core.CycleBank({"f_min_hz": 0.5, "f_max_hz": 5.0, "scales_per_octave": 12})
     rng = np.random.default_rng(seed)
     ids: tuple[int, int] | None = None
-    observations = []
+    observations: list[tuple[float, list[float]] | None] = []
     dropout_availability: list[tuple[bool, bool]] = []
     for tick in range(3400):
         time = tick * dt
@@ -69,10 +69,10 @@ def run(model_path: Path, output: Path, *, mixed: bool = False, seed: int = 789)
     if len(block) != 96 or any(row is None for row in block):
         raise RuntimeError("Frozen role unavailable in held-out replay block")
     valid = [row for row in block if row is not None]
-    time = np.asarray([row[0] for row in valid])
+    sample_times = np.asarray([row[0] for row in valid])
     estimated = np.asarray([row[1] for row in valid])
     # The known frequencies are evaluation labels here, not execution inputs.
-    phase_error = estimated - 2 * np.pi * time[:, None] * frequencies
+    phase_error = estimated - 2 * np.pi * sample_times[:, None] * frequencies
     coherence = np.abs(np.exp(1j * phase_error).mean(axis=0))
     if min(coherence) < 0.95:
         raise RuntimeError(f"Recovered phases drifted on held-out ticks: {coherence}")
@@ -87,7 +87,7 @@ def run(model_path: Path, output: Path, *, mixed: bool = False, seed: int = 789)
     for source in signals[32:]:
         phases = (0.00075 * source).tolist()
         step = json.loads(runtime_core.patchbay_tutorial_step_json(
-            *position, phases, gains, 0.15, dt,
+            position[0], position[1], phases, gains, 0.15, dt,
         ))
         if step is None or step["measured"] is None or step["command"]["limited"]:
             raise RuntimeError("CycleBank replay left the available kinematic reference")

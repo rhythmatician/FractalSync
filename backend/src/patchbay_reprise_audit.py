@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 
 import numpy as np
-import soundfile as sf
-from scipy.signal import stft
+import soundfile as sf  # type: ignore[import-untyped]
+from scipy.signal import stft  # type: ignore[import-untyped]
 
 
 def audit(audio: Path, replay_log: Path, event_key: str, duration: float = 4.0) -> list[dict]:
@@ -26,7 +26,7 @@ def audit(audio: Path, replay_log: Path, event_key: str, duration: float = 4.0) 
     pitch = np.rint(69 + 12 * np.log2(hz[band] / 440)).astype(int) % 12
     chroma = np.stack([magnitude[pitch == note].sum(axis=0) for note in range(12)], axis=1)
     chroma /= np.maximum(np.linalg.norm(chroma, axis=1, keepdims=True), 1e-10)
-    flux = np.maximum(np.diff(np.log1p(10000 * magnitude), axis=1, prepend=0), 0).mean(axis=0)
+    flux = np.maximum(np.diff(np.arcsinh(10000 * magnitude), axis=1, prepend=0), 0).mean(axis=0)
     count = max(2, round(duration * rate / hop))
 
     def window(data: np.ndarray, end: float) -> np.ndarray:

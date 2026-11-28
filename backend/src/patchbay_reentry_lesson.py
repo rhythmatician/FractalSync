@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import TypedDict
 
 import numpy as np
-import onnxruntime as ort
+import onnxruntime as ort  # type: ignore[import-untyped]
 import torch
 from torch import nn
 
@@ -22,7 +22,8 @@ class Recording(TypedDict):
 
 def examples(recording: Recording) -> tuple[np.ndarray, np.ndarray]:
     present = np.asarray([tick["present"] for tick in recording["physics_inputs"]], dtype=np.float32)
-    windows, outcomes = [], []
+    windows: list[np.ndarray] = []
+    outcomes: list[float] = []
     for end in range(8, len(present) - 16, 4):
         recent = present[end - 8:end]
         if not recent[-1].any():
@@ -56,7 +57,7 @@ def run(input_path: Path, output: Path, held: set[str]) -> dict[str, object]:
         dynamic_axes={"recent_presence": {0: "roles"}, "survival": {0: "roles"}},
     )
     session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
-    report = {}
+    report: dict[str, object] = {}
     for recording in recordings:
         name = recording["recording"]
         if name not in held:

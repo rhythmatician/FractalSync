@@ -4,8 +4,8 @@ import argparse
 from pathlib import Path
 
 import numpy as np
-from scipy.signal import resample_poly
-import soundfile as sf
+from scipy.signal import resample_poly  # type: ignore[import-untyped]
+import soundfile as sf  # type: ignore[import-untyped]
 
 
 def write_fixture(source: Path, output: Path) -> None:

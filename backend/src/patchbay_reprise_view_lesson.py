@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-import onnxruntime as ort
+import onnxruntime as ort  # type: ignore[import-untyped]
 import torch
 from torch import nn
 
@@ -63,7 +63,7 @@ def run(output: Path, *, palette: bool = False) -> dict[str, float | int]:
     path = output / "reprise-view.onnx"
     input_names = ["log_level_ratio"]
     output_names = ["log_zoom_delta"]
-    prototype = (held[:1],)
+    prototype: tuple[torch.Tensor, ...] = (held[:1],)
     exported: nn.Module = model
     # A hundredth of a hue turn produced a readable RGB change in the
     # frozen-render sweep, so the hue lesson uses a narrower deadband.

@@ -7,12 +7,17 @@ from pathlib import Path
 from typing import TypedDict
 
 import numpy as np
-import onnxruntime as ort
+import onnxruntime as ort  # type: ignore[import-untyped]
 import runtime_core as rc
 import torch
 from torch import nn
 
-from patchbay_relationship_cyclebank_check import audio
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING or __package__:
+    from .patchbay_relationship_cyclebank_check import audio
+else:
+    from patchbay_relationship_cyclebank_check import audio
 
 
 class Nomination(TypedDict):

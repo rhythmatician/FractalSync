@@ -32,7 +32,7 @@ interface RelationshipCandidate {
   phaseVariance: number;
 }
 
-interface BoundCycleBank {
+interface BoundMusicalSources {
   observe_tick(tick: AnalysisTick): unknown;
   free(): void;
   reset(): void;
@@ -98,7 +98,7 @@ interface PatchbayRuntime {
   patchbayRelationshipRankInput(confidence: Float64Array, residual: number, variance: number,
     coefficients: Uint32Array, evidence: Float32Array, scores: Float32Array): Float32Array;
   patchbayRelationshipDepthProbes(window: Float64Array, floor: number): Float32Array;
-  CycleBank: new () => BoundCycleBank;
+  CycleBank: new () => BoundMusicalSources;
   PatchbayGestureTransition: new (mix: number, a: number, b: number, duration: number) => GestureTransition;
   patchbayPairSupport(present: Uint8Array): number;
   patchbayTutorialBlendedPhysicsStepJson(position: Float64Array, velocity: Float64Array,
@@ -150,7 +150,7 @@ export interface AnchorPlanner {
 
 /** Fixed source lesson on the live audio clock. */
 export class PatchbayPlayer {
-  private readonly bank: BoundCycleBank;
+  private readonly bank: BoundMusicalSources;
   private queue: Promise<void> = Promise.resolve();
   private position = new Float64Array([-0.7569, 0.1439]);
   private velocity = new Float64Array(2);

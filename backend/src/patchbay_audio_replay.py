@@ -7,9 +7,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-import onnxruntime as ort
+import onnxruntime as ort  # type: ignore[import-untyped]
 import runtime_core
-import soundfile as sf
+import soundfile as sf  # type: ignore[import-untyped]
 
 
 @dataclass
@@ -204,7 +204,7 @@ def replay(
             })
             # Missing roles issue zero immediately, including between policy updates.
             step = json.loads(runtime_core.patchbay_tutorial_step_json(
-                *position, command_phases, gains, 0.15,
+                position[0], position[1], command_phases, gains, 0.15,
                 float(tick["dtSeconds"]),
             ))
             if step is None:

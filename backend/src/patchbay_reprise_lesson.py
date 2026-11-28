@@ -4,9 +4,9 @@ import json
 from pathlib import Path
 
 import numpy as np
-import onnxruntime as ort
-from scipy.signal import resample_poly
-import soundfile as sf
+import onnxruntime as ort  # type: ignore[import-untyped]
+from scipy.signal import resample_poly  # type: ignore[import-untyped]
+import soundfile as sf  # type: ignore[import-untyped]
 import torch
 from torch import nn
 
@@ -66,7 +66,7 @@ def examples(path: Path, seed: int, stretch_percent: int = 100, *, hard_negative
                         and abs(reference[other:other + WINDOW, 2].mean() - original[:, 2].mean()) < 0.08]
         if not alternatives:
             continue
-        selected = [int(rng.choice(alternatives))]
+        selected: list[int] = [int(rng.choice(alternatives))]
         if hard_negatives:
             # Include the most similar shifted window in the training recording.
             # Shortlisting uses only the unaugmented reference features.
@@ -76,7 +76,7 @@ def examples(path: Path, seed: int, stretch_percent: int = 100, *, hard_negative
             if closest not in selected:
                 selected.append(int(closest))
         for version in versions:
-            for label, trial in [(1, start), *((0, other) for other in selected)]:
+            for label, trial in [(1, int(start))] + [(0, other) for other in selected]:
                 jitter = int(rng.integers(-1, 2))
                 center = (trial + (WINDOW - 1) / 2) * stretch_percent / 100
                 aligned = round(center - (WINDOW - 1) / 2) + jitter
@@ -113,7 +113,7 @@ def run(training: list[Path], held: list[Path], output: Path, augment_tempo: boo
                       dynamic_axes={input_name: {0: "batch"}, "reprise": {0: "batch"}},
                       opset_version=18, dynamo=False)
     session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
-    result = {}
+    result: dict[str, object] = {}
     for i, track in enumerate(held):
         evidence, truth = examples(track, 773 + i, spectral=spectral)
         score = session.run(["reprise"], {input_name: evidence})[0]

@@ -4,17 +4,22 @@ import json
 from pathlib import Path
 
 import numpy as np
-import onnxruntime as ort
+import onnxruntime as ort  # type: ignore[import-untyped]
 import runtime_core
 import torch
 from torch import nn
 
-from patchbay_lesson import FixedBindingInference
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING or __package__:
+    from .patchbay_lesson import FixedBindingInference
+else:
+    from patchbay_lesson import FixedBindingInference
 
 
 def load_windows(path: Path) -> tuple[torch.Tensor, torch.Tensor]:
-    inputs = []
-    targets = []
+    inputs: list[np.ndarray] = []
+    targets: list[np.ndarray] = []
     for recording in json.loads(path.read_text(encoding="utf8")):
         stream = recording["physics_inputs"]
         for start in range(0, len(stream) - 31, 4):
@@ -64,15 +69,15 @@ def run(train_file: Path, held_file: Path, baseline: Path, output: Path) -> dict
     current = predict(path)
     with torch.no_grad():
         np.testing.assert_allclose(current, policy(held).numpy(), atol=1e-6)
-    expected = expected.numpy().astype(bool)
+    expected_mask = expected.numpy().astype(bool)
 
     def metrics(gains: np.ndarray) -> dict[str, float]:
         enabled = gains >= 0.5
-        positive = expected.all(axis=1)
+        positive = expected_mask.all(axis=1)
         return {
-            "exact_pair_accuracy": float((enabled == expected).all(axis=1).mean()),
+            "exact_pair_accuracy": float((enabled == expected_mask).all(axis=1).mean()),
             "both_active_recall": float(enabled[positive].all(axis=1).mean()),
-            "missing_role_mute": float((~enabled[~expected]).mean()),
+            "missing_role_mute": float((~enabled[~expected_mask]).mean()),
         }
 
     result = {"train_windows": len(train), "held_windows": len(held),

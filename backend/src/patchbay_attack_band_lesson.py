@@ -5,12 +5,17 @@ import json
 from pathlib import Path
 
 import numpy as np
-import onnxruntime as ort
+import onnxruntime as ort  # type: ignore[import-untyped]
 import runtime_core
 import torch
 from torch import nn
 
-from patchbay_relationship_cyclebank_check import audio
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING or __package__:
+    from .patchbay_relationship_cyclebank_check import audio
+else:
+    from patchbay_relationship_cyclebank_check import audio
 
 
 UNBOUND = 36

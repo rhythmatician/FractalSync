@@ -6,7 +6,7 @@ from itertools import product
 from pathlib import Path
 
 import numpy as np
-import onnxruntime as ort
+import onnxruntime as ort  # type: ignore[import-untyped]
 import runtime_core
 import torch
 from torch import nn
@@ -50,7 +50,7 @@ def route_examples(seed: int, count: int) -> tuple[torch.Tensor, torch.Tensor]:
     )
 
 
-def train_routing(output: Path, gains: list[float]) -> dict[str, object]:
+def train_routing(output: Path, gains: list[float]) -> dict[str, float]:
     """Fit geometry selection while preserving the separately trained source gains."""
     x, target = route_examples(84, 512)
     held, expected = route_examples(193, 200)
@@ -93,11 +93,11 @@ def train_routing(output: Path, gains: list[float]) -> dict[str, object]:
             ]
             if rotating:
                 wire = runtime_core.patchbay_tutorial_rotating_step_json(
-                    *position, vectors, gains, 0.15, 0.005,
+                    position[0], position[1], vectors, gains, 0.15, 0.005,
                 )
             else:
                 wire = runtime_core.patchbay_tutorial_step_json(
-                    *position, [vector[0] for vector in vectors], gains, 0.15, 0.005,
+                    position[0], position[1], [vector[0] for vector in vectors], gains, 0.15, 0.005,
                 )
             step = json.loads(wire)
             if step is None or step["measured"] is None or step["command"]["limited"]:
@@ -183,7 +183,7 @@ def run(output: Path) -> dict[str, object]:
             phase = 2 * np.pi * tick / 48
             phases = [float(effect_amplitude * np.cos(order * phase)) for order in (3, 4)]
             step = json.loads(runtime_core.patchbay_tutorial_step_json(
-                *position, phases, window, max_speed, dt,
+                position[0], position[1], phases, window, max_speed, dt,
             ))
             if step is None or step["measured"] is None:
                 raise RuntimeError(f"Reference left resolved geometry at tick {tick}")
@@ -201,7 +201,7 @@ def run(output: Path) -> dict[str, object]:
         replay.append({"active": [scale, turn], "gains": window, "samples": passage})
     if max_step_error > 0.00001:
         raise RuntimeError(f"Measured motion differs from the reference rate by {max_step_error:.6g}")
-    report = {
+    report: dict[str, object] = {
         "held_out_before_training": before,
         "held_out_per_binding": diagnostics,
         "max_held_out_gain_error": error,

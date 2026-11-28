@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-import onnxruntime as ort
+import onnxruntime as ort  # type: ignore[import-untyped]
 import torch
 from torch import nn
 
@@ -52,7 +52,7 @@ def run(output: Path) -> dict[str, object]:
     q_aspect, q_angle = float(np.quantile(aspect_error, 0.95)), float(np.quantile(angle_error, 0.95))
     if max(q_aspect, q_angle) > 0.035:
         raise RuntimeError(f"Source-shape lesson failed: {q_aspect}, {q_angle}")
-    result = {"held_out": len(held), "p95_aspect_error": q_aspect, "p95_orientation_error_radians": q_angle}
+    result: dict[str, object] = {"held_out": len(held), "p95_aspect_error": q_aspect, "p95_orientation_error_radians": q_angle}
     (output / "report.json").write_text(json.dumps(result, indent=2), encoding="utf8")
     return result
 

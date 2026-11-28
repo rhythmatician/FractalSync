@@ -27,6 +27,15 @@ def audio(
     return signal.astype(np.float32)
 
 
+from typing import TypedDict
+
+
+class CapturedRoles(TypedDict):
+    time: float
+    phases: list[float | None]
+    frequencies: list[float | None]
+
+
 def run(output: Path, evidence: str, carriers: tuple[float, float], levels: tuple[float, float]) -> dict[str, object]:
     bank = runtime_core.CycleBank({"f_min_hz": 0.5, "f_max_hz": 5.0})
     rate = runtime_core.SAMPLE_RATE
@@ -34,7 +43,7 @@ def run(output: Path, evidence: str, carriers: tuple[float, float], levels: tupl
     dt = hop / rate
     bindings = None
     selected_bands: list[int] = []
-    capture = []
+    capture: list[CapturedRoles] = []
     candidate_history = []
 
     def record(time: float, modes: list[runtime_core.CycleMode]) -> None:
@@ -165,7 +174,7 @@ def run(output: Path, evidence: str, carriers: tuple[float, float], levels: tupl
     for name, start, end in (("locked", 30, 33), ("drift", 33, 35), ("restored", 35, 38)):
         rows = [row for row in capture if start <= row["time"] < end]
         valid = [row for row in rows if all(phase is not None for phase in row["phases"])]
-        guarded = [row for row in valid if all(abs(f - target) <= 0.08 for f, target
+        guarded = [row for row in valid if all(f is not None and abs(f - target) <= 0.08 for f, target
                    in zip(row["frequencies"], (1.5, 2.0), strict=True))]
         coherence = None
         rmse = None
@@ -208,7 +217,7 @@ def run(output: Path, evidence: str, carriers: tuple[float, float], levels: tupl
                            "phase_forecast_rmse_rad": forecast_rmse,
                            "offline_lag_fit": lag_diagnostic}
 
-    result = {"evidence": evidence, "bindings": bindings, "intervals": intervals,
+    result: dict[str, object] = {"evidence": evidence, "bindings": bindings, "intervals": intervals,
               "selected_band_lower_edges_hz": selected_bands,
               "phase_forecast_horizon_seconds": forecast_horizon}
     output.write_text(json.dumps({**result, "capture": capture, "candidate_history": candidate_history}, indent=2), encoding="utf8")

@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import TypedDict
 
 import numpy as np
-import onnxruntime as ort
+import onnxruntime as ort  # type: ignore[import-untyped]
 import torch
 from torch import nn
 
@@ -67,7 +67,7 @@ def cases(recording: Recording) -> Iterator[tuple[np.ndarray, np.ndarray, np.nda
 def audit_bind_timing(input_path: Path, model_path: Path) -> dict[str, object]:
     recordings: list[Recording] = json.loads(input_path.read_text(encoding="utf8"))
     session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
-    report = {}
+    report: dict[str, object] = {}
     for recording in recordings:
         candidates = []
         for time, features, _, histories in timed_cases(recording):
@@ -117,7 +117,7 @@ def run(input_path: Path, output: Path, held_names: set[str]) -> dict[str, objec
                       dynamic_axes={"candidates": {0: "candidate"}, "survival": {0: "candidate"}},
                       opset_version=18, dynamo=False)
     session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
-    report = {}
+    report: dict[str, object] = {}
     for recording in recordings:
         name = recording["recording"]
         if name not in held_names:
@@ -135,7 +135,7 @@ def run(input_path: Path, output: Path, held_names: set[str]) -> dict[str, objec
         baseline, learned = np.mean(results, axis=0)
         report[name] = {"decisions": len(results), "confidence_pair_survival": float(baseline),
                         "learned_pair_survival": float(learned)}
-    result = {"train_candidates": len(x), "held_out": report}
+    result: dict[str, object] = {"train_candidates": len(x), "held_out": report}
     (output / "report.json").write_text(json.dumps(result, indent=2), encoding="utf8")
     return result
 
@@ -198,7 +198,7 @@ def train_pairs(input_path: Path, output: Path, held_names: set[str], baseline_p
         ))}
     if set(held) != held_names:
         raise ValueError("Missing held-out recordings")
-    result = {"training_pairs": len(x), "held_out": held}
+    result: dict[str, object] = {"training_pairs": len(x), "held_out": held}
     (output / "report.json").write_text(json.dumps(result, indent=2), encoding="utf8")
     return result
 
