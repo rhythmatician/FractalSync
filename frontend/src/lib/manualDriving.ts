@@ -183,6 +183,7 @@ export class ManualDriver {
     if (v) this.initialV = [...v];
 
     this.synth = new OrbitSynthesizer(6);
+    this.synth.useManualFlightBowl();
     this.synth.seed(
       { re: this.initialC[0], im: this.initialC[1] },
       { re: this.initialV[0], im: this.initialV[1] }

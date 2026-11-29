@@ -7,7 +7,7 @@ self.onmessage = async ({ data }: MessageEvent<Parameters<typeof sampleTerrainPa
   try {
     await ready;
     const patch: TerrainPatch = sampleTerrainPatch(...data);
-    self.postMessage({ patch });
+    self.postMessage({ patch, usesBowl: data[4] ?? false });
   } catch (error) {
     self.postMessage({ error: String(error) });
   }
