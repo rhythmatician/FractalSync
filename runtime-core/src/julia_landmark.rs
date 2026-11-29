@@ -17,14 +17,25 @@ pub enum Mode {
     Held,
     Predictor,
     Corrected,
+    Synchronous,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct View {
     pixels_per_unit: f64,
+    localization_error: f64,
 }
 impl View {
     pub fn new(height: u32, zoom: f64, span: f64) -> Option<Self> {
+        Self::with_localization_error(height, zoom, span, 0.0)
+    }
+    /// Include external localization and output rounding error in world-coordinate units.
+    pub fn with_localization_error(
+        height: u32,
+        zoom: f64,
+        span: f64,
+        localization_error: f64,
+    ) -> Option<Self> {
         let scale = f64::from(height) * zoom / span;
         if height == 0
             || !zoom.is_finite()
@@ -32,21 +43,31 @@ impl View {
             || !span.is_finite()
             || span <= 0.0
             || !scale.is_finite()
+            || !localization_error.is_finite()
+            || localization_error < 0.0
         {
             return None;
         }
         Some(Self {
             pixels_per_unit: scale,
+            localization_error,
         })
     }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Confidence {
+    NumericalEstimate,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Frame {
     pub parameter: Complex64,
     pub anchor: Complex64,
-    /// Conservative operational estimate, including floating-point allowance.
+    /// Operational estimate, including floating-point and caller allowances.
     pub error_pixels: f64,
+    pub confidence: Confidence,
+    pub residual: f64,
     /// Parameter displacement since the last corrected root, not elapsed time.
     pub stale_distance: f64,
 }
@@ -72,6 +93,8 @@ impl Tracker {
                 parameter: C0,
                 anchor: p,
                 error_pixels: 0.0,
+                confidence: Confidence::NumericalEstimate,
+                residual: (p * p + p + C0 + 1.0).norm(),
                 stale_distance: 0.0,
             },
             reference_c: C0,
@@ -98,12 +121,23 @@ impl Tracker {
                 self.reference_p - delta / (2.0 * self.reference_p + 1.0),
                 27.0 / 8.0 * distance * distance + ROUNDING_ALLOWANCE,
             ),
+            Mode::Synchronous => {
+                let p = -(Complex64::new(1.0, 0.0) + (Complex64::new(-3.0, 0.0) - 4.0 * c).sqrt())
+                    / 2.0;
+                {
+                    let root = correct(c, p)?;
+                    (root, root_error(c, root))
+                }
+            }
             Mode::Corrected => {
                 let predicted = self.reference_p - delta / (2.0 * self.reference_p + 1.0);
-                (correct(c, predicted)?, ROUNDING_ALLOWANCE)
+                {
+                    let root = correct(c, predicted)?;
+                    (root, root_error(c, root))
+                }
             }
         };
-        let error_pixels = error * view.pixels_per_unit;
+        let error_pixels = (error + view.localization_error) * view.pixels_per_unit;
         if !anchor.re.is_finite() || !anchor.im.is_finite() || !error_pixels.is_finite() {
             return Err(TrackingError::InvalidNumber);
         }
@@ -111,13 +145,15 @@ impl Tracker {
             parameter: c,
             anchor,
             error_pixels,
-            stale_distance: if mode == Mode::Corrected {
+            confidence: Confidence::NumericalEstimate,
+            residual: (anchor * anchor + anchor + c + 1.0).norm(),
+            stale_distance: if matches!(mode, Mode::Corrected | Mode::Synchronous) {
                 0.0
             } else {
                 distance
             },
         };
-        if mode == Mode::Corrected {
+        if matches!(mode, Mode::Corrected | Mode::Synchronous) {
             self.reference_c = c;
             self.reference_p = anchor;
         }
@@ -147,3 +183,7 @@ fn correct(c: Complex64, mut p: Complex64) -> Result<Complex64, TrackingError> {
     Ok(p)
 }
 
+// Residual divided by a lower bound on distance to the other root estimates root error.
+fn root_error(c: Complex64, p: Complex64) -> f64 {
+    (p * p + p + c + 1.0).norm() / 0.66 + ROUNDING_ALLOWANCE
+}

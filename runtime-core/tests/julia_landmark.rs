@@ -70,3 +70,67 @@ fn invalid_inputs_and_collision_do_not_publish_a_partial_frame() {
     assert!(View::new(1080, f64::INFINITY, 2.7).is_none());
     assert!(View::new(1080, 1.0, 0.0).is_none());
 }
+
+#[test]
+fn synchronous_reference_and_external_localization_consume_pixel_budget() {
+    use runtime_core::julia_landmark::Confidence;
+    let view = View::with_localization_error(1080, 13500.0, 2.7, 1e-8).unwrap();
+    let mut tracker = Tracker::new().unwrap();
+    let c = Complex64::new(-0.7447, 0.1132);
+    let frame = tracker.update(c, Mode::Synchronous, view).unwrap();
+    assert_eq!(frame.confidence, Confidence::NumericalEstimate);
+    assert!(frame.error_pixels >= 0.054);
+    assert!(frame.error_pixels < 1.0);
+    assert!(frame.residual < 1e-14);
+    assert!(View::with_localization_error(1080, 13500.0, 2.7, -1.0).is_none());
+    assert!(View::with_localization_error(1080, 13500.0, 2.7, f64::NAN).is_none());
+}
+
+#[test]
+fn cardinal_samples_near_certificate_boundary_match_high_precision_reference() {
+    // Fixtures independently evaluated with 45-decimal fixed-point integer Newton arithmetic.
+    let cases = [
+        (
+            (-0.74451, 0.113),
+            (-0.7319949187687236, 0.24353981673333552),
+        ),
+        ((-0.74549, 0.113), (-0.7330021079624981, 0.2424870765937179)),
+        ((-0.745, 0.11349), (-0.7330236988680288, 0.2435160040616175)),
+        (
+            (-0.745, 0.11251),
+            (-0.7319709533912512, 0.24250881059715335),
+        ),
+    ];
+    let view = View::new(1080, 13500.0, 2.7).unwrap();
+    for ((cr, ci), (pr, pi)) in cases {
+        let mut tracker = Tracker::new().unwrap();
+        let c = Complex64::new(cr, ci);
+        let expected = Complex64::new(pr, pi);
+        for mode in [
+            Mode::Held,
+            Mode::Predictor,
+            Mode::Synchronous,
+            Mode::Corrected,
+        ] {
+            let frame = tracker.update(c, mode, view).unwrap();
+            let pixel_error = (frame.anchor - expected).norm() * 5_400_000.0;
+            assert!(pixel_error <= frame.error_pixels);
+            if matches!(mode, Mode::Synchronous | Mode::Corrected) {
+                assert!(pixel_error < 1.0);
+            }
+        }
+    }
+}
+
+#[test]
+fn budget_accounts_for_stale_parameter_even_if_refresh_is_fast() {
+    let view = View::new(1080, 13500.0, 2.7).unwrap();
+    let mut tracker = Tracker::new().unwrap();
+    let c = Complex64::new(-0.744999, 0.113);
+    let first = tracker.update(c, Mode::Held, view).unwrap();
+    let repeated = tracker.update(c, Mode::Held, view).unwrap();
+    assert_eq!(first, repeated);
+    assert!(first.error_pixels > 1.0);
+    let predicted = tracker.update(c, Mode::Predictor, view).unwrap();
+    assert!(predicted.error_pixels < 1.0);
+}
