@@ -6,6 +6,7 @@ uniform vec2  u_resolution;
 uniform float u_time;
 
 uniform float u_zoom;
+uniform vec2 u_viewCenter;
 uniform float u_viewRotation;
 uniform float u_hue;   // [0,1) palette phase shift
 uniform float u_sat;   // [0,1] saturation mix (0 -> gray, 1 -> full palette)
@@ -361,7 +362,7 @@ vec3 shadePixel(vec2 fragCoord) {
   float sn = sin(u_presentation.x);
   float co = cos(u_viewRotation);
   float si = sin(u_viewRotation);
-  vec2 z0 = mat2(cs, sn, -sn, cs) * mat2(co, -si, si, co) * uv * span;
+  vec2 z0 = u_viewCenter + mat2(cs, sn, -sn, cs) * mat2(co, -si, si, co) * uv * span;
 
   // Frame diagonal in complex-plane units (used to normalize dem like python)
   float spanX = span * (u_resolution.x / minRes);

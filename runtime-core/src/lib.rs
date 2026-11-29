@@ -42,6 +42,7 @@ pub mod operational_field;
 #[cfg(feature = "experimental-operational-field")]
 pub mod operational_engine;
 pub mod manifold;
+pub mod direct_steering;
 pub mod proxies;
 pub mod controls;
 pub mod cockpit_rope;

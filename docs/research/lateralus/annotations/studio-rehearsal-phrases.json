@@ -1,0 +1,316 @@
+[
+  {
+    "track": "studio",
+    "section": "verse_1",
+    "syllables": 1,
+    "start_seconds": 98.85,
+    "end_seconds": 99.15,
+    "basis": "hand-picked vocal envelope attack candidate plus estimated eighth duration",
+    "status": "candidate",
+    "opening_subphrase": 1
+  },
+  {
+    "track": "studio",
+    "section": "verse_1",
+    "syllables": 1,
+    "start_seconds": 99.4,
+    "end_seconds": 99.7,
+    "basis": "hand-picked vocal envelope attack candidate plus estimated eighth duration",
+    "status": "candidate",
+    "opening_subphrase": 2
+  },
+  {
+    "track": "studio",
+    "section": "verse_1",
+    "syllables": 2,
+    "start_seconds": 100.15,
+    "end_seconds": 100.75,
+    "basis": "hand-picked vocal envelope attack candidate plus estimated eighth duration",
+    "status": "candidate",
+    "opening_subphrase": 3
+  },
+  {
+    "track": "studio",
+    "section": "verse_1",
+    "syllables": 3,
+    "start_seconds": 101.0,
+    "end_seconds": 101.9,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "verse_1",
+    "syllables": 5,
+    "start_seconds": 102.51,
+    "end_seconds": 104.01,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "verse_1",
+    "syllables": 8,
+    "start_seconds": 104.49,
+    "end_seconds": 106.89,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "verse_1",
+    "syllables": 5,
+    "start_seconds": 107.47,
+    "end_seconds": 108.97,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "verse_1",
+    "syllables": 3,
+    "start_seconds": 109.51,
+    "end_seconds": 110.41,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "verse_2",
+    "syllables": 1,
+    "start_seconds": 178.68,
+    "end_seconds": 178.98,
+    "basis": "hand-picked vocal envelope attack candidate plus estimated eighth duration",
+    "status": "candidate",
+    "opening_subphrase": 1
+  },
+  {
+    "track": "studio",
+    "section": "verse_2",
+    "syllables": 1,
+    "start_seconds": 179.22,
+    "end_seconds": 179.52,
+    "basis": "hand-picked vocal envelope attack candidate plus estimated eighth duration",
+    "status": "candidate",
+    "opening_subphrase": 2
+  },
+  {
+    "track": "studio",
+    "section": "verse_2",
+    "syllables": 2,
+    "start_seconds": 179.84,
+    "end_seconds": 180.37,
+    "basis": "hand-picked vocal envelope attack candidate plus estimated eighth duration",
+    "status": "candidate",
+    "opening_subphrase": 3
+  },
+  {
+    "track": "studio",
+    "section": "verse_2",
+    "syllables": 3,
+    "start_seconds": 180.37,
+    "end_seconds": 181.27,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "verse_2",
+    "syllables": 5,
+    "start_seconds": 182.39,
+    "end_seconds": 183.89,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "verse_2",
+    "syllables": 8,
+    "start_seconds": 184.08,
+    "end_seconds": 186.48,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "verse_2",
+    "syllables": 5,
+    "start_seconds": 187.26,
+    "end_seconds": 188.76,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "verse_2",
+    "syllables": 3,
+    "start_seconds": 189.2,
+    "end_seconds": 190.1,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "verse_2_continued",
+    "syllables": 2,
+    "start_seconds": 192.14,
+    "end_seconds": 192.796,
+    "basis": "local percussion grid nearest prior vocal cue; vocal phase unverified",
+    "status": "candidate",
+    "opening_subphrase": null,
+    "review_flag": ""
+  },
+  {
+    "track": "studio",
+    "section": "verse_2_continued",
+    "syllables": 1,
+    "start_seconds": 193.124,
+    "end_seconds": 193.452,
+    "basis": "local percussion grid nearest prior vocal cue; vocal phase unverified",
+    "status": "candidate",
+    "opening_subphrase": null,
+    "review_flag": ""
+  },
+  {
+    "track": "studio",
+    "section": "verse_2_continued",
+    "syllables": 1,
+    "start_seconds": 193.78,
+    "end_seconds": 194.108,
+    "basis": "local percussion grid nearest prior vocal cue; vocal phase unverified",
+    "status": "candidate",
+    "opening_subphrase": null,
+    "review_flag": ""
+  },
+  {
+    "track": "studio",
+    "section": "verse_2_continued",
+    "syllables": 2,
+    "start_seconds": 194.436,
+    "end_seconds": 195.092,
+    "basis": "local percussion grid nearest prior vocal cue; vocal phase unverified",
+    "status": "candidate",
+    "opening_subphrase": null,
+    "review_flag": ""
+  },
+  {
+    "track": "studio",
+    "section": "verse_2_continued",
+    "syllables": 3,
+    "start_seconds": 195.55,
+    "end_seconds": 196.45,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "verse_2_continued",
+    "syllables": 5,
+    "start_seconds": 196.81,
+    "end_seconds": 198.31,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "verse_2_continued",
+    "syllables": 8,
+    "start_seconds": 199.23,
+    "end_seconds": 201.63,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "pre_chorus_1",
+    "syllables": 13,
+    "start_seconds": 124.04,
+    "end_seconds": 127.94,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "pre_chorus_1",
+    "syllables": 8,
+    "start_seconds": 128.81,
+    "end_seconds": 131.21,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "pre_chorus_1",
+    "syllables": 5,
+    "start_seconds": 132.45,
+    "end_seconds": 133.95,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "pre_chorus_1",
+    "syllables": 3,
+    "start_seconds": 134.81,
+    "end_seconds": 135.71,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "pre_chorus_2",
+    "syllables": 13,
+    "start_seconds": 203.55,
+    "end_seconds": 207.45,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "pre_chorus_2",
+    "syllables": 8,
+    "start_seconds": 208.08,
+    "end_seconds": 210.48,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "pre_chorus_2",
+    "syllables": 5,
+    "start_seconds": 212.07,
+    "end_seconds": 213.57,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  },
+  {
+    "track": "studio",
+    "section": "pre_chorus_2",
+    "syllables": 3,
+    "start_seconds": 214.24,
+    "end_seconds": 215.14,
+    "basis": "transferred lyric cue plus assumed eighth grid",
+    "status": "candidate",
+    "opening_subphrase": null
+  }
+]

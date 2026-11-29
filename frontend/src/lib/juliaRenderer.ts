@@ -15,6 +15,7 @@
 import type { Complex } from './orbitSynthesizer';
 
 export interface VisualParameters {
+  viewCenter?: { real: number; imag: number };
   juliaSeed: Complex;
   colorHue: number;    // treated as palette phase shift in [0,1)
   colorSat: number;    // treated as saturation mix [0,1]
@@ -47,6 +48,7 @@ export class JuliaRenderer {
 
   private uViewRotationLocation: WebGLUniformLocation | null = null;
   private uZoomLocation: WebGLUniformLocation | null = null;
+  private uViewCenterLocation: WebGLUniformLocation | null = null;
   private uPresentationLocation: WebGLUniformLocation | null = null;
   private uHueLocation: WebGLUniformLocation | null = null;
   private uSatLocation: WebGLUniformLocation | null = null;
@@ -220,6 +222,7 @@ export class JuliaRenderer {
     this.uTimeLocation = gl.getUniformLocation(this.program, 'u_time');
 
     this.uZoomLocation = gl.getUniformLocation(this.program, 'u_zoom');
+    this.uViewCenterLocation = gl.getUniformLocation(this.program, 'u_viewCenter');
     this.uPresentationLocation = gl.getUniformLocation(this.program, 'u_presentation');
     this.uViewRotationLocation = gl.getUniformLocation(this.program, 'u_viewRotation');
     this.uHueLocation = gl.getUniformLocation(this.program, 'u_hue');
@@ -365,6 +368,14 @@ export class JuliaRenderer {
     this.currentParams.harmony = this.targetParams.harmony;
     this.currentParams.viewRotation = this.targetParams.viewRotation ?? 0;
     this.currentParams.zoom += (this.targetParams.zoom - this.currentParams.zoom) * smoothing;
+    const center = this.currentParams.viewCenter;
+    const targetCenter = this.targetParams.viewCenter;
+    const real = center?.real ?? 0;
+    const imag = center?.imag ?? 0;
+    this.currentParams.viewCenter = {
+      real: real + ((targetCenter?.real ?? 0) - real) * smoothing,
+      imag: imag + ((targetCenter?.imag ?? 0) - imag) * smoothing,
+    };
     this.currentParams.speed += (this.targetParams.speed - this.currentParams.speed) * smoothing;
   }
 
@@ -392,6 +403,7 @@ export class JuliaRenderer {
     gl.uniform1f(this.uTimeLocation!, time);
 
     gl.uniform1f(this.uZoomLocation!, Math.max(params.zoom, 1e-6));
+    gl.uniform2f(this.uViewCenterLocation, params.viewCenter?.real ?? 0, params.viewCenter?.imag ?? 0);
     const harmonyOffset = params.harmony === 'opponent' ? 0.5 : params.harmony === 'analogous' ? 1 / 12 : 0;
     gl.uniform3f(this.uPresentationLocation, params.rotation ?? 0, params.accent ?? 0, harmonyOffset);
     gl.uniform1f(this.uViewRotationLocation, params.viewRotation ?? 0);
