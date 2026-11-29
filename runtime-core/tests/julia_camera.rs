@@ -89,3 +89,23 @@ fn landmark_pixel_accounts_for_rotation_and_non_square_viewport() {
     assert!((pixel[0] - (960.0 - anchor.im * 800.0)).abs() < 1e-9);
     assert!((pixel[1] - (540.0 + anchor.re * 800.0)).abs() < 1e-9);
 }
+
+#[test]
+fn retarget_uses_the_landmark_at_the_command_tick() {
+    let target = [-0.73, 0.24];
+    let ticks = vec![
+        ReplayTick {
+            parameter: [-0.745, 0.113],
+            commands: vec![Command::Lock],
+        },
+        ReplayTick {
+            parameter: [-0.7448, 0.113],
+            commands: vec![Command::Retarget {
+                center: target,
+                ticks: 1,
+            }],
+        },
+    ];
+    let result = replay(&ticks, 1080).unwrap();
+    assert!((result[1].center - Complex64::new(target[0], target[1])).norm() < 1e-14);
+}

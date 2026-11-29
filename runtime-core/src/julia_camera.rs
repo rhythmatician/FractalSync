@@ -32,6 +32,11 @@ pub fn replay(ticks: &[ReplayTick], height: u32) -> Result<Vec<Snapshot>, Tracki
                 Command::Unlock => camera.unlock(),
                 Command::View { zoom, rotation } => camera.set_view(*zoom, *rotation)?,
                 Command::Retarget { center, ticks } => {
+                    if let Some(tracker) = &mut camera.tracker {
+                        let view = View::new(height, camera.zoom, SPAN)
+                            .ok_or(TrackingError::InvalidNumber)?;
+                        tracker.update(c, Mode::Synchronous, view)?;
+                    }
                     camera.retarget(Complex64::new(center[0], center[1]), *ticks)?
                 }
             }

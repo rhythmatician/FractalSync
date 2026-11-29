@@ -524,7 +524,7 @@ export function DebugCockpit(): JSX.Element {
   const [handX, handY, ballX, ballY] = manualDriverRef.current?.tetherPositions ?? INITIAL_TETHER_POSITIONS;
   const run = cockpitMode === 'MANUAL' ? manualRun : runs?.[selected];
   const frame = run?.snapshots[Math.min(frameIdx, (run?.snapshots.length ?? 1) - 1)];
-  const cameraLocked = cameraEvents.filter(event => event.tick <= frameIdx)
+  const cameraLocked = cameraEvents.filter(event => event.tick <= frameIdx).sort((a, b) => a.tick - b.tick)
     .reduce((locked, event) => event.command.type === 'lock' ? true : event.command.type === 'unlock' ? false : locked, false);
   const cameraCommand = (command: CameraCommand) => setCameraEvents(events => [...events, { tick: frameIdx, command }]);
   useEffect(() => { setCameraEvents([]); }, [cockpitMode, selected, manualStart]);
