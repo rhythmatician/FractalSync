@@ -69,3 +69,6 @@ pub mod wasm_bindings;
 mod features_test;
 pub mod patchbay_tutorial;
 pub mod map_budget;
+
+pub mod julia_landmark;
+
