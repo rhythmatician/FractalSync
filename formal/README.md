@@ -1,5 +1,10 @@
 # Lean research contracts
 
+Issue #283, post-#284: the [observable-complexity note](../docs/research/283-observable-complexity.md)
+adds 37 checked declarations across four modules: generator-derived visibility,
+sufficient adaptive-refinement budgets, actual LOD transition derivatives and
+render-budget-independent authoritative traces.
+
 Issue #283: the [recursive architecture and flight note](../docs/research/283-recursive-architecture.md)
 maps 250 new explicit proved declarations across 28 modules to the seven
 prospective 3D research directions. These include the complete binary
@@ -14,7 +19,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**2,151 explicit proved theorem/lemma declarations** across 198 result modules
+**2,188 explicit proved theorem/lemma declarations** across 202 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -100,6 +105,10 @@ by the separate transitive audit.
 
 | Module | Theorem/lemma declarations | Main scope |
 | --- | ---: | --- |
+| `AdaptiveLODCompleteness` | 3 | Positive decreasing work potential gives actual scheduler acceptance and whole-frontier Hausdorff fidelity under sufficient fuel/capacity |
+| `RecursiveVisibility` | 10 | Generator-derived subtree frustum exclusion, shrinking infinite-subtree enclosures and ball-derived near-plane/projected-error certificates |
+| `RenderBudgetIndependence` | 12 | Exact authoritative state/output trace, causal prefixes, batching and integer sample-clock invariance under arbitrary presentation interleavings |
+| `TemporalLOD` | 12 | Actual matched-blend position/velocity/acceleration, quantitative transition error, inherited positive depth and projected motion |
 | `RecursiveContraction` | 14 | Actual recursive limit set, fixed-set identity, two-sided Hausdorff truncation, seed independence, ball enclosure and common solid-thickening bounds |
 | `RecursiveFiniteGeometry` | 4 | Finite-word/address identification, actual finite approximations for finite alphabets and cardinality at most branching^depth |
 | `RecursiveParameterStability` | 5 | Local generator perturbations, parameter-Lipschitz address limits and Hausdorff stability of whole morphology families |
@@ -1549,7 +1558,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 1,899 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 2,188 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify
