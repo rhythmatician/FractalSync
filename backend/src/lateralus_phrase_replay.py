@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from lateralus_score_replay import HELD, STEP, TRAIN, follow, observations, read_json, reference_times
+from .lateralus_score_replay import HELD, STEP, TRAIN, follow, observations, read_json, reference_times
 
 
 def causal_features(grid, bank, chroma):

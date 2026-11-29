@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from lateralus_cue_pilot import HELD, TRAIN, features
+from .lateralus_cue_pilot import HELD, TRAIN, features
 
 STEP = 0.5
 SECTIONS = ("verse_1", "pre_chorus_1", "verse_2", "pre_chorus_2")
@@ -22,7 +22,7 @@ def observations(track: str, source: str, cache: Path) -> tuple[np.ndarray, np.n
     if not path.exists():
         ticks, rows = features(Path(source))
         ends = np.arange(STEP, ticks[-1], STEP)
-        edges = np.searchsorted(ticks, np.r_[0., ends], side="right")
+        edges = np.searchsorted(ticks, np.concatenate(([0.], ends)), side="right")
         chroma = np.stack([rows[a:b, :12].mean(axis=0) for a, b in zip(edges[:-1], edges[1:])])
         chroma /= np.maximum(np.linalg.norm(chroma, axis=1, keepdims=True), 1e-9)
         np.savez_compressed(path, ends=ends, chroma=chroma)

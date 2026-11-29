@@ -7,10 +7,10 @@ from pathlib import Path
 import numpy as np
 import onnx
 from onnx import numpy_helper
-import onnxruntime as ort
+import onnxruntime as ort  # type: ignore[import-untyped]
 import runtime_core as rc
-import soundfile as sf
-from scipy.signal import resample_poly
+import soundfile as sf  # type: ignore[import-untyped]
+from scipy.signal import resample_poly  # type: ignore[import-untyped]
 import torch
 from torch import nn
 
@@ -121,11 +121,12 @@ def run(inputs: Path, checkpoint: Path, annotations: Path, output: Path) -> None
     owners = np.asarray([kind for _, kind, _ in references])
     training_labels = np.concatenate([entry[2] for entry in training.values()])
     majority = int(np.bincount(training_labels[training_labels > 0]).argmax())
+    score_report: dict[str, dict[str, int | float]] = {}
     report = {"training": TRAIN, "holdout": HELD, "training_pairs": len(x),
               "templates": len(references), "classes": kinds,
               "holdout_phrase_samples": len(evaluation),
               "training_majority_period": majority,
-              "training_majority_accuracy": float(np.mean(target == majority)), "scores": {}}
+              "training_majority_accuracy": float(np.mean(target == majority)), "scores": score_report}
     for name, model in [("tutorial_ranker", baseline),
                         ("fine_tuned_ranker", ort.InferenceSession(str(path), sessions,
                                                                   providers=["CPUExecutionProvider"]))]:
@@ -135,7 +136,7 @@ def run(inputs: Path, checkpoint: Path, annotations: Path, output: Path) -> None
         phrase_scores = [correct[(stamps[evaluation]>=row["start_seconds"])
                                  & (stamps[evaluation]<row["end_seconds"])].tolist()
                          for row in track_spans]
-        report["scores"][name] = {"target_accuracy": float(correct.mean()),
+        score_report[name] = {"target_accuracy": float(correct.mean()),
                                   "phrase_mean_accuracy": float(np.mean([np.mean(p) for p in phrase_scores if p])),
                                   "phrases_scored": sum(bool(p) for p in phrase_scores)}
     (output/"report.json").write_text(json.dumps(report, indent=2)+"\n", encoding="utf-8")
