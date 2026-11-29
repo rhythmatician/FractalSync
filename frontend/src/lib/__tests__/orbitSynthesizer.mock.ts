@@ -79,6 +79,8 @@ class MockOrbitController {
   get c(): { real: number; imag: number } {
     return { real: this.c_re, imag: this.c_im };
   }
+  useManualFlightBowl(): void {}
+
   setC(re: number, im: number): void {
     this.c_re = re;
     this.c_im = im;

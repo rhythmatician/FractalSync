@@ -506,6 +506,11 @@ export class OrbitSynthesizer {
     );
   }
 
+  useManualFlightBowl(): void {
+    const controller = this.state as WasmOrbitController & { useManualFlightBowl: () => void };
+    controller.useManualFlightBowl();
+  }
+
   /** Current c (real part). */
   get cRe(): number {
     // OrbitController computes c on step; cache from last step.

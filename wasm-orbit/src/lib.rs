@@ -1507,6 +1507,11 @@ impl OrbitController {
         self.inner.manifold_error.clone()
     }
 
+    #[wasm_bindgen(js_name = "useManualFlightBowl")]
+    pub fn use_manual_flight_bowl(&mut self) {
+        self.inner.manifold_config = RustManifoldConfig::manual_flight_bowl();
+    }
+
     /// Set the manifold configuration (used only when manifold_physics is on).
     pub fn set_manifold_config(&mut self, config: &ManifoldConfig) {
         self.inner.manifold_config = config.into();
@@ -2146,6 +2151,12 @@ impl From<&ManifoldConfig> for RustManifoldConfig {
 
 #[wasm_bindgen]
 impl ManifoldConfig {
+    #[wasm_bindgen(js_name = "manualFlightBowl")]
+    pub fn manual_flight_bowl() -> ManifoldConfig {
+        let config = RustManifoldConfig::manual_flight_bowl();
+        ManifoldConfig::new(config.d_ref, config.epsilon, config.lambda_sq, config.kappa, config.mu)
+    }
+
     /// Use the same defaults as OrbitController, without a second browser authority.
     pub fn defaults() -> ManifoldConfig {
         let config = RustManifoldConfig::default();
