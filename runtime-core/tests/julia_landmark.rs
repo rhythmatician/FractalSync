@@ -134,3 +134,19 @@ fn budget_accounts_for_stale_parameter_even_if_refresh_is_fast() {
     let predicted = tracker.update(c, Mode::Predictor, view).unwrap();
     assert!(predicted.error_pixels < 1.0);
 }
+
+#[test]
+fn pixel_error_budget_never_underflows_to_zero() {
+    assert!(View::new(1, f64::MIN_POSITIVE, f64::MAX).is_none());
+    let view = View::new(1, f64::MIN_POSITIVE, 1.0).unwrap();
+    let mut tracker = Tracker::new().unwrap();
+    let frame = tracker
+        .update(Complex64::new(-0.745, 0.113), Mode::Corrected, view)
+        .unwrap();
+    assert!(frame.error_pixels > 0.0);
+}
+
+#[test]
+fn initial_frame_does_not_claim_a_zero_pixel_error_without_a_view() {
+    assert!(Tracker::new().unwrap().frame().error_pixels.is_infinite());
+}

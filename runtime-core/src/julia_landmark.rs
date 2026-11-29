@@ -43,6 +43,7 @@ impl View {
             || !span.is_finite()
             || span <= 0.0
             || !scale.is_finite()
+            || scale <= 0.0
             || !localization_error.is_finite()
             || localization_error < 0.0
         {
@@ -65,6 +66,7 @@ pub struct Frame {
     pub parameter: Complex64,
     pub anchor: Complex64,
     /// Operational estimate, including floating-point and caller allowances.
+    /// Infinite until the first update supplies a view.
     pub error_pixels: f64,
     pub confidence: Confidence,
     pub residual: f64,
@@ -92,7 +94,7 @@ impl Tracker {
             frame: Frame {
                 parameter: C0,
                 anchor: p,
-                error_pixels: 0.0,
+                error_pixels: f64::INFINITY,
                 confidence: Confidence::NumericalEstimate,
                 residual: (p * p + p + C0 + 1.0).norm(),
                 stale_distance: 0.0,
@@ -137,7 +139,8 @@ impl Tracker {
                 }
             }
         };
-        let error_pixels = (error + view.localization_error) * view.pixels_per_unit;
+        let error_pixels =
+            ((error + view.localization_error) * view.pixels_per_unit).max(f64::from_bits(1));
         if !anchor.re.is_finite() || !anchor.im.is_finite() || !error_pixels.is_finite() {
             return Err(TrackingError::InvalidNumber);
         }
