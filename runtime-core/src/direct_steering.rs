@@ -232,6 +232,9 @@ mod tests {
 
     #[test]
     fn rounded_course_keeps_velocity_through_waypoint() {
+        let _raster_guard = crate::distance_field::global_test_mutex()
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
         let config = ManifoldConfig::default();
         let points = [
             Complex64::new(-0.1, 0.0),
@@ -251,6 +254,9 @@ mod tests {
 
     #[test]
     fn changing_destinations_preserves_position_and_velocity() {
+        let _raster_guard = crate::distance_field::global_test_mutex()
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
         let config = ManifoldConfig::default();
         let start = SteeringState {
             position: Complex64::new(-0.1, 0.0),
