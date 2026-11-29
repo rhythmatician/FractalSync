@@ -1,9 +1,7 @@
 //! Estimate short Map Surface paths using the same metric as steering.
-#[path = "../src/map_navigation/search.rs"]
-mod search;
-
 use num_complex::Complex64;
 use runtime_core::manifold::{induced_metric, ManifoldConfig};
+use runtime_core::map_navigation::search;
 use serde_json::json;
 
 fn length(a: Complex64, b: Complex64, samples: u32, config: &ManifoldConfig) -> Option<f64> {
