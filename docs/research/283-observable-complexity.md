@@ -7,8 +7,8 @@ resolved in the current view, while preserving authoritative choreography.
 This is development-time exact mathematics; the integrated-graphics performance
 targets are still unmeasured engineering goals.
 
-The initial checkpoint adds **37 explicit proved theorem/lemma declarations in
-four modules**. Counts include helper lemmas. The exact inventory lives in
+This increment adds **68 explicit proved theorem/lemma declarations in
+eight modules**, published in verified checkpoints. Counts include helper lemmas. The exact inventory lives in
 [formal/README.md](../../formal/README.md).
 
 ## What has been checked
@@ -16,9 +16,13 @@ four modules**. Counts include helper lemmas. The exact inventory lives in
 | Module | Result | Important premise or boundary |
 | --- | --- | --- |
 | `RecursiveVisibility` | A single conservative half-space test excludes every point of an infinite recursive subtree; ball certificates imply the perspective domain | The ball must enclose the actual geometry, including primitive thickness. Frustum exclusion does not prove occlusion. |
+| `RecursiveVisibilityMotion` | A cached plane decision remains valid while a quantified geometry/camera/rotation budget fits its margin | The radius, plane norm and motion bounds must hold throughout any claimed reuse interval. |
 | `AdaptiveLODCompleteness` | Sufficient integer work/fuel/capacity budgets make the existing scheduler emit only accepted nodes; this implies whole-frontier Hausdorff fidelity | A positive work potential must decrease at each unsuccessful acceptance test. Callback cost and GPU time are separate. |
+| `ObservableTraversal` | At most `2L-R` inspections for a returned frontier of size `L` from `R` roots, when each expanded node has at least two children | Unary chains violate any output-cardinality-only work bound. The frontier includes retained/culling certificates, not only drawn geometry. |
 | `TemporalLOD` | Actual first/second derivatives of matched geometric interpolation, plus position, velocity, acceleration and projected-error bounds | Coarse/fine points must correspond to the same reference point. This does not establish continuity of rasterized colors or visibility. |
+| `TemporalLODHysteresis` | Noise-adjusted switch dwell time and finite-window count; actual reversals cannot accumulate in finite time | The true error signal must have the supplied Lipschitz bound and the hysteresis gap must exceed twice the noise. |
 | `RenderBudgetIndependence` | Arbitrary presentation interleavings preserve the entire canonical-tick state/output history and exact sample clock | The deterministic tick transition contains all authority, including policy memory and seeds. The renderer can read authority but returns only presentation state. |
+| `RenderBudgetFeedback` | Compositional observation/policy/Physics error accumulates along actual trajectories; a concrete persistent bias produces unbounded drift | Small render-dependent observation error alone does not imply long-run choreography equivalence. |
 
 ## Conservative visibility from the recursive generator
 
@@ -47,7 +51,8 @@ view volume. Strict separation matters because the view half-spaces are closed.
 The result applies to arbitrary bounded linear plane functionals; normalized
 frustum planes are a specialization.
 
-For contractive camera coordinate maps `H` and `Z`, a common ball enclosing both
+For contractive camera coordinate maps `H` and `Z` acting on camera-relative
+positions, a common ball enclosing both
 reference and approximation supplies
 
 \[
@@ -66,6 +71,25 @@ assumed separately for every generated point. Approaching the near plane makes
 the bound deteriorate; bounded branching and contraction do not remove this
 camera-domain condition. These are geometric projected-set statements, not a
 bound on pixel color, shading, visibility changes or antialiasing error.
+
+### Reusing a visibility decision over time
+
+`RecursiveVisibilityMotion` includes changing camera position and orientation.
+Let `Vc` and `Vq` bound subtree-center and camera speeds, `W` bound the view-plane
+normal's rate in operator norm, and `U` bound its offset rate. Suppose the plane
+norm is at most `K`, the subtree stays within a radius `r`, and its sampled
+camera-relative center has norm at most `R`. The cached plane test stays valid
+for times within `Delta t` of the sample if its separation margin exceeds
+
+\[
+\bigl[K(V_c+V_q)+WR+U\bigr]\Delta t.
+\]
+
+The `WR` term charges camera rotation at the relevant distance. Omitting it
+would make a cached cull unsafe during a fast camera turn. The final theorem
+combines this margin with generator-level ball invariance to exclude every
+recursive descendant at a queried time. To reuse it over an interval, all
+enclosure and norm premises must hold uniformly on that interval.
 
 ## When bounded refinement actually meets the tolerance
 
@@ -99,6 +123,33 @@ has already passed an acceptance test. This is a sufficient bound. A useful
 renderer still needs a cheap way to estimate its potential or a more economical
 resource certificate.
 
+### What can actually be bounded by the active frontier
+
+`ObservableTraversal` uses the exact scheduler accounting identity. With `R`
+initial roots, `L` final frontier references, `E` expansions, `G` generated child
+references and `I` inspections, it proves
+
+\[
+E+R\le L,\qquad I+R\le2L,\qquad G+2R\le2L,
+\]
+
+provided every expanded node has at least two children. A single root gives
+`I <= 2L-1`, independent of the world's implicit depth. For supplied operation
+costs `c_inspect`, `c_child` and `c_output`, the charged cost is at most
+`(2 c_inspect + 2 c_child + c_output)L`.
+
+This counts logical inspections and generated references. The literal scheduler
+uses list length and append operations, so constant-cost inspection is not an
+unconditional implementation claim. A production queue/stack needs its own
+representation/cost evidence. Likewise, culled/retained nodes still count as
+frontier references; this is not a bound solely by the number of drawn objects.
+
+The unary-chain counterexample is exact: with `children(n)=[n+1]`, capacity one
+and no accepted node, the final frontier always has one entry but `fuel` nodes
+are inspected and expanded. Every proposed output-only bound can be exceeded.
+A useful hierarchy must either retain branching in this accounting, compress
+unary paths, or charge their depth separately.
+
 ## LOD transitions have a calculable motion cost
 
 For corresponding coarse and fine points `x(t)` and `y(t)`, use
@@ -131,6 +182,25 @@ applies throughout the transition. The actual optical derivative is also
 checked. Mesh connectivity, silhouette changes, shadows, material filtering
 and occlusion need separate treatment.
 
+### Hysteresis with noise and finite-time switch counts
+
+The checked two-state rule refines at error `high` and coarsens at error `low`.
+Between the thresholds it keeps the previous state. If the true error signal
+is `L`-Lipschitz and each measured value has error at most `eta`, successive
+opposite switches must satisfy
+
+\[
+\mathrm{high}-\mathrm{low}-2\eta\le L\,\Delta t.
+\]
+
+For `L>0` and a positive noise-adjusted gap `g=high-low-2eta`, the dwell time is
+at least `g/L`. A window of duration `T` contains at most `1+LT/g` switch events
+in the real-valued upper-bound sense; `n+1` switches have `n` intervals. The
+formal trace theorem composes the actual state updates and proves that an
+infinite sequence of reversals cannot accumulate in finite time. The proof
+also handles `L=0` without dividing by zero. It supplies no empirical bound
+on a renderer's measured error signal.
+
 ## Rendering cannot alter authority in the checked execution model
 
 The formal execution has two event types: canonical input ticks and
@@ -156,6 +226,32 @@ This specification rules out render-derived observations feeding the policy
 unless separately proved presentation-independent. It does not show that the
 Rust/browser implementation follows the specification, that no canonical ticks
 are dropped in practice, or that a resource-constrained machine meets deadlines.
+
+### Why approximate observation independence needs a stability contract
+
+`RenderBudgetFeedback` models an alternative in which render-dependent
+measurements enter the policy. If state-to-next-state sensitivity is `A`,
+action-to-next-state sensitivity `B`, policy sensitivity `P`, observation
+state-sensitivity `O`, and same-state render-induced observation error `epsilon`,
+the actual composed update has
+
+\[
+K=A+BPO,\qquad\delta=BP\epsilon.
+\]
+
+For the actual recursively defined trajectories under two budget sequences,
+
+\[
+d_n\le K^n d_0+\delta\sum_{j=0}^{n-1}K^j.
+\]
+
+No contractivity is silently assumed. At `K=1`, the error can grow as
+`d0+n delta`; with a common initial state and `0<=K<1`, the uniform bound is
+`delta/(1-K)`. The explicit additive-bias system attains `n|bias|` exactly and
+exceeds every finite tolerance for any nonzero persistent bias. These are
+conditional sensitivity theorems, not measured constants for a learned VJ.
+They explain why making observations merely similar across quality tiers is
+weaker than constructing authority independent of those tiers.
 
 ## Relation to established rendering work
 

@@ -1,8 +1,12 @@
 import FractalSync.AbsolutelyContinuousPaths
 import FractalSync.AdaptiveLODCompleteness
+import FractalSync.ObservableTraversal
 import FractalSync.RecursiveVisibility
+import FractalSync.RecursiveVisibilityMotion
+import FractalSync.RenderBudgetFeedback
 import FractalSync.RenderBudgetIndependence
 import FractalSync.TemporalLOD
+import FractalSync.TemporalLODHysteresis
 import FractalSync.ACComponentPaths
 import FractalSync.ACSubpaths
 import FractalSync.AccumulatedDynamics
