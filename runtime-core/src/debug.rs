@@ -249,7 +249,7 @@ pub fn snapshot_from_state(
     last_delta_total: Option<f64>,
 ) -> Result<DebugSnapshot, String> {
     // ---- Physics: every value from the canonical manifold functions ----
-    let signed_distance = crate::manifold::signed_distance(c)?;
+    let signed_distance = crate::manifold::configured_distance(c, config)?;
     let realm: i8 = if signed_distance < 0.0 {
         -1
     } else if signed_distance > 0.0 {
@@ -257,7 +257,7 @@ pub fn snapshot_from_state(
     } else {
         0
     };
-    let rho = crate::manifold::regularized_distance(c, config.epsilon)?;
+    let rho = crate::manifold::configured_rho(c, config)?;
     let sigma = crate::manifold::mandelbrot_scale(c, config)?;
     let (gx, gy) = crate::manifold::scale_gradient(c, config)?;
     let sigma_dot = crate::manifold::sigma_dot(c, v, config)?;
@@ -278,7 +278,7 @@ pub fn snapshot_from_state(
     // the kernel gains a term, this reconstruction gains it too.
     let (q_drive, beta_used) = match last_action {
         Some(a) => {
-            let q = a.raw.clamped().drive_covector(c, config)?;
+            let q = a.raw.clamped().motion_drive_covector(c, v, config)?;
             (q, a.friction_beta)
         }
         None => ((0.0, 0.0), manifold_drag.unwrap_or(0.0)),
@@ -322,7 +322,7 @@ pub fn snapshot_from_state(
         signed_distance,
         realm,
         rho,
-        upper_half: UpperHalfGeometry::new(rho, [gx, gy], sigma_dot, config),
+        upper_half: UpperHalfGeometry::new(c, v, rho, [gx, gy], sigma_dot, config)?,
         sigma,
         sigma_dot,
         scale_gradient: [gx, gy],
@@ -427,20 +427,41 @@ pub struct UpperHalfGeometry {
     pub z_dot: f64,
 }
 
+// Raise the display surface using the same energy that turns the rider.
+const BOWL_DISPLAY_GAIN: f64 = 6.0;
+
+fn bowl_display_factor(c: Complex64, config: &crate::manifold::ManifoldConfig) -> Result<f64, String> {
+    Ok(1.0 + BOWL_DISPLAY_GAIN * crate::manifold::wall_potential(c, config)?)
+}
+
 impl UpperHalfGeometry {
     fn new(
+        c: Complex64,
+        v: (f64, f64),
         rho: f64,
         gradient: [f64; 2],
         sigma_dot: f64,
         config: &crate::manifold::ManifoldConfig,
-    ) -> Self {
+    ) -> Result<Self, String> {
         let lambda = config.lambda_sq.sqrt();
-        Self {
+        let mut geometry = Self {
             a: lambda / std::f64::consts::LN_2,
             z: lambda / std::f64::consts::LN_2 * rho,
             gradient: [-lambda * rho * gradient[0], -lambda * rho * gradient[1]],
             z_dot: -lambda * rho * sigma_dot,
+        };
+        if config.uses_exterior_bowl() {
+            let factor = bowl_display_factor(c, config)?;
+            let (force_x, force_y) = crate::manifold::wall_force(c, config)?;
+            geometry.z /= factor;
+            let gradient = [
+                (geometry.gradient[0] + geometry.z * BOWL_DISPLAY_GAIN * force_x) / factor,
+                (geometry.gradient[1] + geometry.z * BOWL_DISPLAY_GAIN * force_y) / factor,
+            ];
+            geometry.gradient = gradient;
+            geometry.z_dot = gradient[0] * v.0 + gradient[1] * v.1;
         }
+        Ok(geometry)
     }
 }
 
@@ -505,14 +526,19 @@ pub fn terrain_patch(
         for col in 0..n {
             let re = cx - half + 2.0 * half * (col as f64) / ((n - 1) as f64);
             let c = Complex64::new(re, im);
-            let d = crate::manifold::signed_distance(c)?;
+            let d = crate::manifold::configured_distance(c, config)?;
             let sigma = crate::manifold::mandelbrot_scale(c, config)?;
             positions.push(re);
             positions.push(im);
-            positions.push(lambda * sigma);
+            let factor = if config.uses_exterior_bowl() {
+                bowl_display_factor(c, config)?
+            } else {
+                1.0
+            };
+            positions.push(lambda * (sigma + factor.log2()));
             upper_z.push(
                 lambda / std::f64::consts::LN_2
-                    * crate::manifold::regularized_distance(c, config.epsilon)?,
+                    * crate::manifold::configured_rho(c, config)? / factor,
             );
             let r: i8 = if d < 0.0 {
                 -1
@@ -543,6 +569,95 @@ mod tests {
     #[test]
     fn canonical_dt_matches_hop_cadence() {
         assert!((CANONICAL_DT - 1024.0 / 48000.0).abs() < 1e-15);
+    }
+
+    #[test]
+    fn manual_flight_can_climb_from_the_south_bowl() {
+        let _lock = crate::distance_field::global_test_mutex()
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        crate::distance_field::load_builtin_distance_field("default").unwrap();
+        let config = crate::manifold::ManifoldConfig::manual_flight_bowl();
+        let controls = crate::controls::MotionControls {
+            direction: [0.0, 1.0], throttle: 1.0, brake: 0.0, grip: 1.0, impulse: 0.0,
+        };
+        for x in [-0.65, -0.45, -0.25, -0.05, 0.1] {
+            let mut c = Complex64::new(x, -2.15);
+            let mut v = (0.0, 0.0);
+            let mut closest = f64::INFINITY;
+            for _ in 0..(20.0 / CANONICAL_DT) as usize {
+                (c, v, _) = crate::controls::integrate_motion_controls(c, v, &controls, CANONICAL_DT, &config)
+                    .unwrap();
+                closest = closest.min(crate::manifold::configured_distance(c, &config).unwrap().abs());
+                if closest < 0.015 { break; }
+            }
+            assert!(closest < 0.015, "approach at x={x}, closest D={closest}, stopped at {c}");
+        }
+    }
+
+    #[test]
+    fn manual_flight_can_reenter_from_west_of_the_raster() {
+        let _lock = crate::distance_field::global_test_mutex()
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        crate::distance_field::load_builtin_distance_field("default").unwrap();
+        let config = crate::manifold::ManifoldConfig::manual_flight_bowl();
+        let controls = crate::controls::MotionControls {
+            direction: [1.0, 0.0],
+            throttle: 1.0,
+            brake: 0.0,
+            grip: 1.0,
+            impulse: 0.0,
+        };
+        for y in [0.0, 0.028752, -0.028752] {
+            let mut c = Complex64::new(-2.132, y);
+            let mut v = (0.0, 0.0);
+            let mut reached_shore = false;
+            for _ in 0..(25.0 / CANONICAL_DT) as usize {
+                (c, v, _) = crate::controls::integrate_motion_controls(c, v, &controls, CANONICAL_DT, &config)
+                    .unwrap();
+                if c.re > -1.7 && crate::manifold::configured_distance(c, &config).unwrap().abs() < 0.01 {
+                    reached_shore = true;
+                    break;
+                }
+            }
+            assert!(reached_shore, "west approach at y={y} did not reach Shore, ended at {c}");
+        }
+    }
+
+    #[test]
+    fn manual_launch_crosses_the_lip_and_turns_on_the_rendered_slope() {
+        let _lock = crate::distance_field::global_test_mutex()
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        crate::distance_field::load_builtin_distance_field("default").unwrap();
+        let config = crate::manifold::ManifoldConfig::manual_flight_bowl();
+        let mut c = Complex64::new(-1.85, 0.0);
+        let mut v = (-0.65, 0.0);
+        let controls = crate::controls::MotionControls {
+            direction: [-1.0, 0.0],
+            throttle: 0.0,
+            brake: 0.0,
+            grip: 1.0,
+            impulse: 0.0,
+        };
+        let lip = snapshot_from_state(Complex64::new(-2.0, 0.0), v, None, None, &config, None)
+            .unwrap();
+        assert_eq!(lip.physics.upper_half.gradient, [0.0, 0.0]);
+        for _ in 0..600 {
+            (c, v, _) = crate::controls::integrate_motion_controls(c, v, &controls, CANONICAL_DT, &config)
+                .unwrap();
+            if v.0 > 0.0 {
+                break;
+            }
+        }
+        assert!(c.norm() > 2.5 && v.0 > 0.0, "c={c}, v={v:?}");
+        let rider = snapshot_from_state(c, v, None, None, &config, None).unwrap().physics.upper_half;
+        let terrain = terrain_patch(c.re, c.im, 0.05, 3, &config).unwrap();
+        assert!((rider.z - terrain.upper_z[4]).abs() < 1e-12);
+        assert!(rider.z < lip.physics.upper_half.z);
+        assert!(terrain.upper_z[3] < rider.z && rider.z < terrain.upper_z[5]);
+        assert!(rider.gradient[0] > 0.0);
     }
 
     #[test]

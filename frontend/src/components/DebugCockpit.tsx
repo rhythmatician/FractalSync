@@ -276,6 +276,7 @@ export function DebugCockpit(): JSX.Element {
     trail?: THREE.Line;
     terrainCenter?: [number, number];
     terrainPatch?: ReturnType<typeof sampleTerrainPatch>;
+    terrainUsesBowl?: boolean;
     /** Latest authoritative metric speed, consumed by the rAF loop. */
     lastMetricSpeed?: number;
     /** Latest effective throttle (0..1), consumed by the rAF loop to drive PushOff blending. */
@@ -522,16 +523,20 @@ export function DebugCockpit(): JSX.Element {
     : cockpitMode === 'MANUAL' ? manualDriverRef.current?.probe : undefined;
   const terrainWorker = useRef<Worker | null>(null);
   const terrainPending = useRef(false);
-  const [terrainPatch, setTerrainPatch] = useState<ReturnType<typeof sampleTerrainPatch>>();
+  const [terrainSample, setTerrainSample] = useState<{
+    patch: ReturnType<typeof sampleTerrainPatch>; usesBowl: boolean;
+  }>();
+  const usesBowl = cockpitMode === 'MANUAL';
+  const terrainPatch = terrainSample?.usesBowl === usesBowl ? terrainSample.patch : undefined;
   useEffect(() => {
     if (!ready) return;
     const worker = new Worker(new URL('../lib/cockpitTerrain.worker.ts', import.meta.url), { type: 'module' });
     terrainWorker.current = worker;
     worker.onmessage = ({ data }: MessageEvent<
-      { patch: ReturnType<typeof sampleTerrainPatch> } | { error: string }
+      { patch: ReturnType<typeof sampleTerrainPatch>; usesBowl: boolean } | { error: string }
     >) => {
       terrainPending.current = false;
-      if ('patch' in data) setTerrainPatch(data.patch);
+      if ('patch' in data) setTerrainSample(data);
       else {
         terrainWorker.current = null;
         console.warn('[debugCockpit] terrain sampling failed:', data.error);
@@ -557,6 +562,7 @@ export function DebugCockpit(): JSX.Element {
       refs.scene.add(mesh);
       refs.terrain = mesh;
       refs.terrainPatch = terrainPatch;
+      refs.terrainUsesBowl = usesBowl;
       refs.terrainCenter = terrainPatch.center;
       refs.lodHalf = terrainPatch.half;
       refs.terrainOverlays = undefined;
@@ -576,12 +582,12 @@ export function DebugCockpit(): JSX.Element {
     const center = refs.terrainCenter;
     const lodChanged = refs.lodHalf === undefined || Math.abs(refs.lodHalf - lod.half) > lod.half * 0.35;
     const moved = !center || Math.hypot(cx - center[0], cy - center[1]) > lod.half * 0.6;
-    if ((moved || lodChanged) && terrainWorker.current && !terrainPending.current) {
+    if ((moved || lodChanged || refs.terrainUsesBowl !== usesBowl) && terrainWorker.current && !terrainPending.current) {
       terrainPending.current = true;
       // Bound the preview mesh to at most 74k triangles.
-      terrainWorker.current.postMessage([cx, cy, lod.half, Math.min(lod.grid, 193)]);
+      terrainWorker.current.postMessage([cx, cy, lod.half, Math.min(lod.grid, 193), usesBowl]);
     }
-  }, [frame, overlays, terrainPatch, spiralLayer, spiralBand, scaleContours, turnContours]);
+  }, [frame, overlays, terrainPatch, terrainSample, usesBowl, spiralLayer, spiralBand, scaleContours, turnContours]);
   useEffect(() => {
     if (!ready || playerView || spiralLayer === 'off' || !spiralPreviewRef.current) return;
     const center = drawSpiralTexturePreview(spiralPreviewRef.current, spiralLayer, spiralBand);
@@ -635,9 +641,10 @@ export function DebugCockpit(): JSX.Element {
     // into the Poincaré ball centered at the camera in H^3 with orientation
     // applied.
     const smoothedHeading = getSmoothedCamHeading();
-    const hyperbolicFrame = computeHyperbolicCameraFrame(frame, smoothedHeading);
+    const hyperbolicFrame = computeHyperbolicCameraFrame(frame, smoothedHeading, usesBowl);
     if (refs.terrain && refs.terrainPatch) {
-      transformMeshToHyperbolic(refs.terrain, refs.terrainPatch, frame, smoothedHeading, hyperbolicFrame);
+      refs.terrain.visible = refs.terrainUsesBowl === usesBowl;
+      transformMeshToHyperbolic(refs.terrain, refs.terrainPatch, frame, smoothedHeading, hyperbolicFrame, usesBowl);
     }
     transformTrailToHyperbolic(refs.trail, windowTraj.snapshots, frame, smoothedHeading, hyperbolicFrame);
     transformRiderToHyperbolic(refs.rider, frame, smoothedHeading, hyperbolicFrame);
@@ -955,6 +962,7 @@ export function DebugCockpit(): JSX.Element {
             <span style={{ color: physics.realm < 0 ? '#6af' : physics.realm > 0 ? '#7f7' : '#ff4' }}>
               {realmName(physics.realm)}
             </span>
+            {usesBowl && <span> · |c| = {Math.hypot(...physics.c).toFixed(3)}</span>}
             <span style={{ color: '#889' }}> · step {frameIdx} · t={((frame?.timeSeconds ?? 0)).toFixed(3)}s</span>
           </div>
         )}
@@ -990,6 +998,18 @@ export function DebugCockpit(): JSX.Element {
             >
               MANUAL (WASD)
             </button>
+          <button
+            disabled={!ready}
+            onClick={() => {
+              spiralInspectRef.current = false;
+              setManualStart({ c: [-1.85, 0], velocity: [-0.65, 0] });
+              setCockpitMode('MANUAL');
+            }}
+            style={{ background: '#243b48', color: '#dde', border: 'none', padding: '6px 12px', cursor: 'pointer', fontSize: 11 }}
+            title="Start a fresh run near the exterior with outward momentum"
+          >
+            Launch at |c| = 1.85
+          </button>
           </div>
 
           <button
