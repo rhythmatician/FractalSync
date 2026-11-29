@@ -748,7 +748,8 @@ export function DebugCockpit(): JSX.Element {
     if (!renderer || !frame || !run) return;
     const current = renderer.getCurrentParameters();
     if (cameraEvents.length === 0) {
-      renderer.updateParameters({ ...current, juliaSeed: tetherProbe ?? { real: frame.physics.c[0], imag: frame.physics.c[1] } });
+      renderer.updateParameters({ ...current, juliaSeed: tetherProbe ?? { real: frame.physics.c[0], imag: frame.physics.c[1] },
+        viewCenter: { real: 0, imag: 0 }, zoom: 1, viewRotation: 0 });
       setCameraStatus('fixed camera');
       return;
     }
