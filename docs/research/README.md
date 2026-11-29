@@ -1,5 +1,11 @@
 # Mathematical research progress
 
+PR #287 follow-up: [Julia landmark tracking during deep zoom](julia-poi-tracking.md)
+proves local periodic/preimage continuation, rate/zoom error budgets, and an
+explicit finite certificate for the Lateralus period-two anchor. The note
+separates exact point lock, local dynamical deformation, and the still-unclassified
+hand-picked visual eyes.
+
 Issue #247: [Gesture execution and development](247-gesture-execution-development.md)
 derives target motion and phase-gauge dependence, distinguishes traversal clocks,
 and proposes matched tracking and perceptual comparisons. Lean checks the local
@@ -25,6 +31,7 @@ reproduction commands and quantitative results for those experiments.
 
 | Issue | Research note | Main progress | Practical consequence |
 | --- | --- | --- | --- |
+| PR #287 | [Julia landmark tracking](julia-poi-tracking.md) | Analytic periodic/preimage continuation and actual sensitivities; finite pixel-error budgets; rational period-two anchor certificate with gain 3/2; collision, branch-swap, and local-map invariants | A stale camera has a certified rate/zoom budget; a first-order predictor improves step scaling. Exact synchronous recentering has zero positional slip. Rendered-eye identity, appearance stability, and floating-point correctness remain separate. |
 | #157/#159 | [Metric foundations](157-scale-metric.md) | Checked rank-one positive metric, two-sided inverse, arbitrary-dimensional determinant, conditional anisotropy, plane rotations, and exact impulse-energy bound | One shared metric supports the downstream proofs. Exact algebra does not certify floating-point thresholds or provider derivatives. |
 | #159 | [Differential mechanics](159-differential-mechanics.md) | Actual field Hessians and scale identities; local compact connection with Koszul uniqueness; continuous work-energy and dissipation; normalized Map differential and quadratic residual | The local geometric coefficients now connect to actual calculus. Smoothness, derivative bounds, and the equation of motion remain explicit hypotheses. |
 | #159 | [Explicit potentials and controls](159-potential-controls.md), [discrete steps](159-discrete-mechanics.md) | Actual Shore and secant-wall forces, full crest budget, momentum derivative, intrinsic drive/drag and candidate control contracts; frozen-metric step energy and sharp explicit-drag condition | Continuous energy and fixed-configuration algebra have checked assumptions. The separate changing-metric extension now handles the exact-real ordered step; executable provider and floating-point correspondence remain open. |

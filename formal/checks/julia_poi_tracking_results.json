@@ -1,0 +1,405 @@
+{
+  "status": "Numerical diagnostic only. Exact-real proofs, image correspondence, and GPU behavior are separate.",
+  "mpmath_version": "1.3.0",
+  "working_decimal_digits": 80,
+  "displayed_significant_digits": 40,
+  "sources": [
+    "runtime-core/examples/rehearse_lateralus_full.rs",
+    "shared/shaders/julia.frag",
+    "formal/FractalSync/JuliaRootCertificate.lean",
+    "formal/FractalSync/JuliaTracking.lean"
+  ],
+  "anchor": {
+    "parameter": {
+      "real": "-0.745",
+      "imag": "0.113"
+    },
+    "period_two_point": {
+      "real": "-0.7324979197513622382690654251874351494808",
+      "imag": "0.243012926999184294813304920572406333956"
+    },
+    "partner_point": {
+      "real": "-0.2675020802486377617309345748125648505192",
+      "imag": "-0.243012926999184294813304920572406333956"
+    },
+    "polynomial_residual": "2.635549485807630806087143512817504751927e-82",
+    "point_derivative": {
+      "real": "1.027746254187549402945057405766169297703",
+      "imag": "1.074227355279812974772194686925207267512"
+    },
+    "point_derivative_norm": "1.486683145067569681201563599795148479132",
+    "denominator_norm": "0.6726382843027052987579942608294162354094",
+    "return_multiplier": {
+      "real": "1.02",
+      "imag": "0.452"
+    },
+    "return_multiplier_norm": "1.115663031564638696305956176580484986399"
+  },
+  "authored_points": [
+    {
+      "name": "picked parent",
+      "position": {
+        "real": "-0.73254",
+        "imag": "0.24301"
+      },
+      "distance_to_period_two_point": "0.00004218192325677802134031904624051362916857",
+      "period_two_polynomial_residual": "0.00002837431438625433994294249501929487799216",
+      "second_iterate_return_residual": "0.00001908798420449333262896413527934464270455",
+      "fixed_point_residual": "0.6727205438218560282724654870486156760788"
+    },
+    {
+      "name": "small eye",
+      "position": {
+        "real": "-0.7373",
+        "imag": "0.23969"
+      },
+      "distance_to_period_two_point": "0.005839676237281040390516885727233931042022",
+      "period_two_polynomial_residual": "0.003933498590302684982010935689907675743923",
+      "second_iterate_return_residual": "0.002666248788790050978512222459430215764562",
+      "fixed_point_residual": "0.6778313828211850454982734342108098129944"
+    },
+    {
+      "name": "nested eye",
+      "position": {
+        "real": "-0.73695348",
+        "imag": "0.23992303"
+      },
+      "distance_to_period_two_point": "0.005422128788106116455329873791821059214032",
+      "period_two_polynomial_residual": "0.003651842000588449591049654225017606827211",
+      "second_iterate_return_residual": "0.002473899054335272034952894108907843132999",
+      "fixed_point_residual": "0.6774386881843829815007275007510291324216"
+    }
+  ],
+  "finite_differences": [
+    {
+      "name": "real",
+      "unit_direction": {
+        "real": "1.0",
+        "imag": "0.0"
+      },
+      "samples": [
+        {
+          "parameter_step_norm": "0.0005",
+          "stale_point_error": "0.0007433039045275358334619980117466227066863",
+          "first_order_predictor_error": "0.0000008213934701302846888343847364618424011094",
+          "central_derivative_error": "0.000003631268771819522394849321574814005331479",
+          "secant_gain": "1.486607809055071666923996023493245413373",
+          "predictor_error_over_step_squared": "3.285573880521138755337538945847369604438"
+        },
+        {
+          "parameter_step_norm": "0.00005",
+          "stale_point_error": "0.00007433379276793142178477561542551855392751",
+          "first_order_predictor_error": "0.000000008214686669216027795613662724238789961662",
+          "central_derivative_error": "0.00000003631299384645132551583097092876689397762",
+          "secant_gain": "1.48667585535862843569551230851037107855",
+          "predictor_error_over_step_squared": "3.285874667686411118245465089695515984665"
+        },
+        {
+          "parameter_step_norm": "0.000005",
+          "stale_point_error": "0.000007433412092682630983289508931461163026981",
+          "first_order_predictor_error": "0.00000000008214759199578039465004586913494779368193",
+          "central_derivative_error": "0.0000000003631299690776882194831982426130970689042",
+          "secant_gain": "1.486682418536526196657901786292232605396",
+          "predictor_error_over_step_squared": "3.285903679831215786001834765397911747277"
+        },
+        {
+          "parameter_step_norm": "0.0000005",
+          "stale_point_error": "0.0000007433415362194323737777282716898943594363",
+          "first_order_predictor_error": "8.214766425938377885627368446914338285164e-13",
+          "central_derivative_error": "0.000000000003631299693838200040623195512643049633441",
+          "secant_gain": "1.486683072438864747555456543379788718873",
+          "predictor_error_over_step_squared": "3.285906570375351154250947378765735314066"
+        },
+        {
+          "parameter_step_norm": "0.00000005",
+          "stale_point_error": "0.00000007433415689024715914457637916347705586344",
+          "first_order_predictor_error": "8.214767148307641765902990679910028933138e-15",
+          "central_derivative_error": "3.631299693868813219116043520487630835498e-14",
+          "secant_gain": "1.486683137804943182891527583269541117269",
+          "predictor_error_over_step_squared": "3.285906859323056706361196271964011573255"
+        }
+      ],
+      "successive_stale_error_ratios": [
+        "9.999542292266928932731711154203819909911",
+        "9.999955853531218713930533832675549209617",
+        "9.999995601602314081723897175142462668359",
+        "9.999999560322729348718314872636362285627"
+      ],
+      "successive_predictor_error_ratios": [
+        "99.99084605483494756768958860710775193261",
+        "99.99911707257328498446774219298677227725",
+        "99.99991203206562753668143474904480794888",
+        "99.99999120645478029046862481313430547808"
+      ],
+      "successive_central_derivative_error_ratios": [
+        "99.99915697323829584595558624702796742062",
+        "99.99999156963688728883472157270643678316",
+        "99.9999999156963593231967390769616316841",
+        "99.99999999915696359227699810530833166443"
+      ]
+    },
+    {
+      "name": "imaginary",
+      "unit_direction": {
+        "real": "0.0",
+        "imag": "1.0"
+      },
+      "samples": [
+        {
+          "parameter_step_norm": "0.0005",
+          "stale_point_error": "0.0007425227032803128181874155028723573254196",
+          "first_order_predictor_error": "0.0000008196678329992077520529101879740388831038",
+          "central_derivative_error": "0.000003631330616624568369594401518947572036403",
+          "secant_gain": "1.485045406560625636374831005744714650839",
+          "predictor_error_over_step_squared": "3.278671331996831008211640751896155532415"
+        },
+        {
+          "parameter_step_norm": "0.00005",
+          "stale_point_error": "0.00007432595232501369221932183475804328391636",
+          "first_order_predictor_error": "0.000000008212953853417751092831992160588272716366",
+          "central_derivative_error": "0.00000003631300003093182919287160762187265437276",
+          "secant_gain": "1.486519046500273844386436695160865678327",
+          "predictor_error_over_step_squared": "3.285181541367100437132796864235309086546"
+        },
+        {
+          "parameter_step_norm": "0.000005",
+          "stale_point_error": "0.000007433333659774158277228389895411812018022",
+          "first_order_predictor_error": "0.0000000000821458584606306696833400748262833597499",
+          "central_derivative_error": "0.0000000003631299696961362698508931019436965369128",
+          "secant_gain": "1.486666731954831655445677979082362403604",
+          "predictor_error_over_step_squared": "3.285834338425226787333602993051334389996"
+        },
+        {
+          "parameter_step_norm": "0.0000005",
+          "stale_point_error": "0.0000007433407518618634623022434665489439103555",
+          "first_order_predictor_error": "8.214749089867380499118329051226983036587e-13",
+          "central_derivative_error": "0.00000000000363129969390004484565996499848406619313",
+          "secant_gain": "1.486681503723726924604486933097887820711",
+          "predictor_error_over_step_squared": "3.285899635946952199647331620490793214635"
+        },
+        {
+          "parameter_step_norm": "0.00000005",
+          "stale_point_error": "0.00000007433414904664298535646570340345535487413",
+          "first_order_predictor_error": "8.214765414693346877173377362889317757748e-15",
+          "central_derivative_error": "3.631299693869431667166411215346040909051e-14",
+          "secant_gain": "1.486682980932859707129314068069107097483",
+          "predictor_error_over_step_squared": "3.285906165877338750869350945155727103099"
+        }
+      ],
+      "successive_stale_error_ratios": [
+        "9.990086639366528045762313954080549157546",
+        "9.999006600125075657628798246148276048753",
+        "9.999900639317444456301359515992564954123",
+        "9.999990063724736691276684109689253313895"
+      ],
+      "successive_predictor_error_ratios": [
+        "99.80183106204961018671208921309704824927",
+        "99.98013298934482465227503194674134993711",
+        "99.99801279622143436393071618392202775928",
+        "99.99980127459346339164192303264774604697"
+      ],
+      "successive_central_derivative_error_ratios": [
+        "100.0008430460540129802191034297538663763",
+        "100.00000843036504194204754179514731724",
+        "100.0000000843036408697263491493716126802",
+        "100.00000000084303640774229420351430166"
+      ]
+    },
+    {
+      "name": "northeast",
+      "unit_direction": {
+        "real": "0.7071067811865475244008443621048490392848",
+        "imag": "0.7071067811865475244008443621048490392848"
+      },
+      "samples": [
+        {
+          "parameter_step_norm": "0.0005",
+          "stale_point_error": "0.0007427359605359259753434087781040392003748",
+          "first_order_predictor_error": "0.0000008201387282692405433983903538379818662884",
+          "central_derivative_error": "0.000003631302435512896335401663297151878954815",
+          "secant_gain": "1.48547192107185195068681755620807840075",
+          "predictor_error_over_step_squared": "3.280554913076962173593561415351927465154"
+        },
+        {
+          "parameter_step_norm": "0.00005",
+          "stale_point_error": "0.00007432809780957302142654730411224788245657",
+          "first_order_predictor_error": "0.00000000821342800866090102978806049125371195495",
+          "central_derivative_error": "0.00000003631299721287740443740147636872810545738",
+          "secant_gain": "1.486561956191460428530946082244957649131",
+          "predictor_error_over_step_squared": "3.28537120346436041191522419650148478198"
+        },
+        {
+          "parameter_step_norm": "0.000005",
+          "stale_point_error": "0.000007433355127592482818032599545128517011825",
+          "first_order_predictor_error": "0.00000000008214633294354581556937576490298409034949",
+          "central_derivative_error": "0.0000000003631299694143308841172588402054995367112",
+          "secant_gain": "1.486671025518496563606519909025703402365",
+          "predictor_error_over_step_squared": "3.28585331774183262277503059611936361398"
+        },
+        {
+          "parameter_step_norm": "0.0000005",
+          "stale_point_error": "0.0000007433409665530255352340121200201652257207",
+          "first_order_predictor_error": "8.214753835024372119851407197573642442607e-13",
+          "central_derivative_error": "0.000000000003631299693871864307143343479709685089259",
+          "secant_gain": "1.486681933106051070468024240040330451441",
+          "predictor_error_over_step_squared": "3.285901534009748847940562879029456977043"
+        },
+        {
+          "parameter_step_norm": "0.00000005",
+          "stale_point_error": "0.0000000743341511935675855231700715468451368207",
+          "first_order_predictor_error": "8.214765889212324609101329794672808257448e-15",
+          "central_derivative_error": "3.631299693869149861781250674349031689924e-14",
+          "secant_gain": "1.486683023871351710463401430936902736414",
+          "predictor_error_over_step_squared": "3.285906355684929843640531917869123302979"
+        }
+      ],
+      "successive_stale_error_ratios": [
+        "9.992667408747623783950876889366019733783",
+        "9.999266351969171554431245454184787946015",
+        "9.999926631330403550556167422061003486599",
+        "9.999992663094397892422475046978532787945"
+      ],
+      "successive_predictor_error_ratios": [
+        "99.85340194184695010322206325310552179721",
+        "99.98532757762286422708072872802200105948",
+        "99.99853263199103268947631343654501322604",
+        "99.9998532619417880322637384942656215678"
+      ],
+      "successive_central_derivative_error_ratios": [
+        "100.0000747452803187817366727410177649288",
+        "100.00000074751284357903804678558245055",
+        "100.0000000074751344398076342759641237169",
+        "100.0000000000747513449984780462712280343"
+      ]
+    },
+    {
+      "name": "northwest",
+      "unit_direction": {
+        "real": "-0.4472135954999579392818347337462552470881",
+        "imag": "0.8944271909999158785636694674925104941762"
+      },
+      "samples": [
+        {
+          "parameter_step_norm": "0.0005",
+          "stale_point_error": "0.0007426248425272619093536526122517096888367",
+          "first_order_predictor_error": "0.0000008198933507187266891453790291433751371723",
+          "central_derivative_error": "0.000003631316053756360778954748276699615033896",
+          "secant_gain": "1.485249685054523818707305224503419377673",
+          "predictor_error_over_step_squared": "3.279573402874906756581516116573500548689"
+        },
+        {
+          "parameter_step_norm": "0.00005",
+          "stale_point_error": "0.0000743269803851367139402112206881804432514",
+          "first_order_predictor_error": "0.000000008213181054509119186667062124593045393287",
+          "central_derivative_error": "0.00000003631299857468619227954659930574124430614",
+          "secant_gain": "1.486539607702734278804224413763608865028",
+          "predictor_error_over_step_squared": "3.285272421803647674666824849837218157315"
+        },
+        {
+          "parameter_step_norm": "0.000005",
+          "stale_point_error": "0.000007433343947078646287311545562036796886144",
+          "first_order_predictor_error": "0.00000000008214608583103588728114266528191136154668",
+          "central_derivative_error": "0.0000000003631299695505117473426721805675841400112",
+          "secant_gain": "1.486668789415729257462309112407359377229",
+          "predictor_error_over_step_squared": "3.285843433241435491245706611276454461867"
+        },
+        {
+          "parameter_step_norm": "0.0000005",
+          "stale_point_error": "0.0000007433408547416151772531609492737457030559",
+          "first_order_predictor_error": "8.214751363740844676171655768623890053349e-13",
+          "central_derivative_error": "0.000000000003631299693885482393450326010584408459905",
+          "secant_gain": "1.486681709483230354506321898547491406112",
+          "predictor_error_over_step_squared": "3.28590054549633787046866230744955602134"
+        },
+        {
+          "parameter_step_norm": "0.00000005",
+          "stale_point_error": "0.00000007433415007544720969869769859511453295425",
+          "first_order_predictor_error": "8.214765642082387513089761706023992237727e-15",
+          "central_derivative_error": "3.631299693869286042644318943777460785569e-14",
+          "secant_gain": "1.486683001508944193973953971902290659085",
+          "predictor_error_over_step_squared": "3.285906256832955005235904682409596895091"
+        }
+      ],
+      "successive_stale_error_ratios": [
+        "9.991322648643019486852183593634443878708",
+        "9.999131065951510639217377969466309232523",
+        "9.999913094595711491927149948935134368997",
+        "9.999991309339566483941285546195540387178"
+      ],
+      "successive_predictor_error_ratios": [
+        "99.82652826928696222859659439513934102588",
+        "99.98262207407659340845835518121825145795",
+        "99.99826189946677913309203631852983390514",
+        "99.99982618686685725759639245350169110741"
+      ],
+      "successive_central_derivative_error_ratios": [
+        "100.0004460190118488710980192937163430463",
+        "100.0000044602075106885015899884198588871",
+        "100.0000000446020768460283693116448942147",
+        "100.0000000004460207686341979518327704493"
+      ]
+    }
+  ],
+  "finite_region": {
+    "status": "Numerical premise checks and finite samples; not a whole-disk proof.",
+    "parameter_radius": "0.0005",
+    "rational_point_center": {
+      "real": "-0.7324979197513622",
+      "imag": "0.2430129269991843"
+    },
+    "point_radius": "0.001",
+    "proposed_uniform_gain": "1.5",
+    "center_polynomial_residual": "2.59765831832693227481485381438325579321e-17",
+    "center_error_against_analytic_root": "3.861894838501217887338167790662400519432e-17",
+    "contraction_factor": "0.002973366290135139563160055206892208499928",
+    "self_map_budget_margin": "0.00017163828430267927675935173082612213426",
+    "uniform_denominator_lower_estimate": "0.6706382843027052533425350001488702827981",
+    "uniform_gain_upper_estimate": "1.491116781440158756148271655197340876271",
+    "sampled_parameter_count": 257,
+    "sampled_secant_pair_count": 32896,
+    "maximum_sampled_point_distance_to_center": "0.0007441640607000767913380520346321772302229",
+    "maximum_sampled_derivative_norm": "1.489976738421113519922966117038093312861",
+    "maximum_sampled_secant_gain": "1.489975953584846544645925794111311104628"
+  },
+  "stale_camera_assumptions": [
+    "1080 pixels along the minimum viewport dimension; complex-plane span 2.7/zoom.",
+    "At most 1/60 second of staleness, uniform landmark gain K=1.5, one-pixel tolerance.",
+    "The camera is centered exactly on the previous tracked point; localization and rounding error are zero in this example.",
+    "The parameter and its continued root remain in the stated finite region throughout the stale interval.",
+    "This is a sufficient sample-and-hold translation-error budget, not an intrinsic limit on an exactly tracking camera or a morphology guarantee."
+  ],
+  "stale_camera_table": [
+    {
+      "zoom": "100.0",
+      "pixels_per_complex_unit": "40000.0",
+      "parameter_speed_limit_per_second": "0.001",
+      "parameter_step_limit": "0.00001666666666666666666666666666666666666667",
+      "point_error_budget": "0.000025",
+      "resulting_pixel_error_bound": "1.0"
+    },
+    {
+      "zoom": "1000.0",
+      "pixels_per_complex_unit": "400000.0",
+      "parameter_speed_limit_per_second": "0.0001",
+      "parameter_step_limit": "0.000001666666666666666666666666666666666666667",
+      "point_error_budget": "0.0000025",
+      "resulting_pixel_error_bound": "1.0"
+    },
+    {
+      "zoom": "13500.0",
+      "pixels_per_complex_unit": "5400000.0",
+      "parameter_speed_limit_per_second": "0.000007407407407407407407407407407407407407407",
+      "parameter_step_limit": "0.0000001234567901234567901234567901234567901235",
+      "point_error_budget": "0.0000001851851851851851851851851851851851851852",
+      "resulting_pixel_error_bound": "1.0"
+    },
+    {
+      "zoom": "1000000.0",
+      "pixels_per_complex_unit": "400000000.0",
+      "parameter_speed_limit_per_second": "0.0000001",
+      "parameter_step_limit": "0.000000001666666666666666666666666666666666666667",
+      "point_error_budget": "0.0000000025",
+      "resulting_pixel_error_bound": "1.0"
+    }
+  ]
+}

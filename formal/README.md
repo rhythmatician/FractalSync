@@ -1,5 +1,11 @@
 # Lean research contracts
 
+PR #287 follow-up: [Julia landmark tracking](../docs/research/julia-poi-tracking.md)
+connects local analytic continuation, finite camera-error budgets, and an
+explicit rational certificate for the Lateralus period-two anchor. It also
+checks collision and branch-label obstructions, and distinguishes point lock
+from invariance of the local dynamics or rendered appearance.
+
 Issue #247: [GestureExecution.lean](FractalSync/GestureExecution.lean) checks
 the actual derivative of a time-varying continuous linear map applied to a
 time-varying vector, and its specialization to a parameterized curve with an
@@ -8,7 +14,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**1,899 explicit proved theorem/lemma declarations** across 169 result modules
+**1,998 explicit proved theorem/lemma declarations** across 176 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -254,8 +260,6 @@ by the separate transitive audit.
 | `ShoreCrossingWorkBound` | 8 | Force and path-length work caps, crest energy deficits, and impulse-adjusted travel |
 | `StableRadialProfile` | 10 | Exact positive-sum radial formula, zero cases, and scaled second argument |
 | `TwoEndedDisplacement` | 8 | Stronger displacement bound, compatible ruler enclosures, and fixed-goal consistency |
-| **Result-module subtotal** | **1,766** | Includes supporting lemmas |
-| `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
 | `KeplerKinematics` | 11 | Focus-relative ellipse identities, classical mean-anomaly derivative and period integral |
 | `KeplerAreaDensity` | 7 | Radial pullback-density averaging, bounds, and the signed fan-area rate |
 | `KeplerAreaClock` | 14 | Normalized integral clock, exact inverse existence and uniqueness, stability, and distortion |
@@ -265,7 +269,16 @@ by the separate transitive audit.
 | `ApparentRotation` | 3 | Local angle derivative and velocity-error sensitivity |
 | `ApparentScaling` | 7 | Log-radius and aperture-ratio derivatives and common-scale cancellation |
 | `JuliaEyeDynamics` | 6 | Quadratic branch derivative, logarithmic multiplier derivative and opposite preimage identity |
-| **Total** | **1,899** | Explicit theorem and lemma declarations |
+| `GestureExecution` | 2 | Actual derivative of a moving linear map and a parameterized curve with independent phase |
+| `JuliaPeriodicContinuation` | 19 | Actual orbit sensitivities, analytic periodic/preimage branch existence, derivatives, temporal speed and local finite Lipschitz control |
+| `JuliaRootCertificate` | 11 | Finite quadratic-root existence and uniqueness from a residual budget, root displacement and exact predictor remainder |
+| `JuliaTracking` | 13 | Pixel-error conversion, exact recentering, finite stale-center bounds, uncertain prediction and rate/zoom budgets |
+| `JuliaTrackingObstructions` | 24 | Square-root collision law, unbounded conditioning near the collision and an explicit repelling branch-swap loop |
+| `JuliaLocalShape` | 9 | Camera-similarity invariance of actual multipliers and centered fixed/period-two return-map identities |
+| `JuliaRehearsalCertificate` | 21 | Exact rational Lateralus anchor isolation, repelling period two, finite gain 3/2 and concrete stale/predictor pixel budgets |
+| **Result-module subtotal** | **1,943** | Includes supporting lemmas |
+| `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
+| **Total** | **1,998** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -283,6 +296,46 @@ the pinned bounded-continuous-function Arzelà–Ascoli and compact sequential
 extraction APIs. It upgrades the existing bounded-speed endpoint family to
 uniform subsequence convergence. It is project support, not an upstream
 backport or a new compactness assumption.
+
+### Julia landmarks, parameter motion, and deep zoom
+
+The [tracking research note](../docs/research/julia-poi-tracking.md) gives the
+derivations, numerical checks, and interpretation of the six modules above.
+Their 97 explicit theorem/lemma declarations include private proof helpers.
+The inventory also now records the two pre-existing `GestureExecution`
+declarations that were missing from its previous total.
+
+`JuliaPeriodicContinuation.exists_periodic_branch` proves local analytic
+existence and root uniqueness for the actual equation `f_c^[n](p) = p` when
+the return multiplier `A_n` differs from one. The derivative is
+`B_n / (1 - A_n)`, where both orbit sensitivities are proved to be actual
+derivatives. Period dividing `n` is asserted; minimal period and Julia-set
+membership are separate. The analogous preimage theorem requires a nonzero
+spatial derivative and tracks an analytic moving target.
+
+`JuliaRootCertificate` supplies explicit finite radii using a contraction,
+including a nonzero residual at an approximate center. At the exact rational
+Lateralus seed `-0.745 + 0.113i`, `JuliaRehearsalCertificate` isolates a genuine
+repelling period-two root, proves a `10^-16` location bound at the base point,
+and gives a uniform finite gain of `3/2` throughout a parameter disk of radius
+`0.0005`. Its first-order root predictor has error at most
+`(27/8) * norm(delta_c)^2` for two roots in the certified chart.
+
+`JuliaTracking` proves a stale-center pixel bound `alpha * (e + K * V * h)`
+from actual derivative or finite-displacement evidence. The exact synchronous
+center has zero positional error without a speed assumption. The predictor
+theorems retain position and Jacobian uncertainty. At 1080 pixels and base
+span 2.7, the rehearsal adapters prove a one-pixel budget `V <= 1/(10*zoom)`
+for a center stale by `1/60` second with zero localization error. This is a
+sufficient budget for that update model, not an intrinsic speed restriction
+or a consequence of the refresh rate alone.
+
+The obstruction module proves a square-root fixed-point collision at `c=1/4`
+and an explicit continuous, uniformly repelling branch swap around a closed
+parameter loop. The local-shape module proves multiplier invariance under
+camera similarities and exact centered return-map identities. Neither those
+identities nor the root certificates identify a hand-picked rendered eye,
+certify its apparent shape, or verify floating-point camera code.
 
 ### #157/#159: ruler and local metric foundations
 
@@ -1514,7 +1567,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 1,899 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 1,998 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify
@@ -1539,6 +1592,7 @@ python formal/checks/check_exterior_ruler_jets.py
 python formal/checks/check_trap_steering_budget.py
 python formal/checks/check_navigation_fields.py --images tmp/navigation-185
 python formal/checks/check_exterior_navigation.py
+python formal/checks/check_julia_poi_tracking.py --output formal/checks/julia_poi_tracking_results.json
 ```
 
 Activate the repository's environment or replace `python` with its explicit
