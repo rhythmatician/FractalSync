@@ -48,7 +48,7 @@ try {
   await page.getByRole('button', { name: 'Track landmark' }).click();
   await page.getByText(/Shader coordinate error:/).waitFor({ timeout: 30000 });
   const status = await page.getByText(/Shader coordinate error:/).textContent();
-  assert.ok(status.includes('Tracker: numerical estimate'));
+  assert.ok(status.includes('Tracker confidence: numerical estimate'));
   await page.getByRole('button', { name: 'Unlock', exact: true }).click();
   await page.getByText('fixed camera', { exact: true }).waitFor();
   console.log(JSON.stringify(result));

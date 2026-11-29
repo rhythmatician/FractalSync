@@ -12,7 +12,7 @@
  * - Distance estimate + Blinn-Phong + optional stripe/step shading match the python logic closely.
  */
 
-import type { Complex } from './orbitSynthesizer';
+import { getWasmModule, initOrbitSynth, type Complex } from './orbitSynthesizer';
 
 export interface VisualParameters {
   viewCenter?: { real: number; imag: number };
@@ -149,7 +149,6 @@ export class JuliaRenderer {
   private readonly LIGHT_BALANCE = 0.5;  // 0=only Light1, 1=only Light2, 0.5=equal
 
   // View defaults: your old code effectively showed ~2.7 span (square) at zoom=1
-  private readonly BASE_SPAN = 2.7;
 
   constructor(canvas: HTMLCanvasElement, private readonly fixedSize?: number) {
     this.canvas = canvas;
@@ -185,6 +184,7 @@ export class JuliaRenderer {
    * Initialize WebGL program and uniforms. Must be awaited before calling `start()`.
    */
   async init(fragmentSource?: string): Promise<void> {
+    await initOrbitSynth();
     const gl = this.gl;
 
     const vertexShaderSource = `
@@ -202,7 +202,7 @@ export class JuliaRenderer {
       }
       fragmentSource = await resp.text();
     }
-    const fragmentShaderSource = fragmentSource.split('__BASE_SPAN__').join(this.BASE_SPAN.toFixed(6));
+    const fragmentShaderSource = fragmentSource.split('__BASE_SPAN__').join(getWasmModule().juliaCameraSpan().toFixed(6));
 
     const vertexShader = this.compileShader(gl.VERTEX_SHADER, vertexShaderSource);
     const fragmentShader = this.compileShader(gl.FRAGMENT_SHADER, fragmentShaderSource);

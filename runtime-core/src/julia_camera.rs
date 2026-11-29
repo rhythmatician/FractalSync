@@ -3,7 +3,7 @@ use crate::julia_landmark::{Confidence, Mode, Tracker, TrackingError, View};
 use num_complex::Complex64;
 use serde::Deserialize;
 
-const SPAN: f64 = 2.7;
+pub const SPAN: f64 = 2.7;
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]

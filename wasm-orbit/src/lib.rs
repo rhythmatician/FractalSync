@@ -45,6 +45,9 @@ use js_sys::Array;
 use serde::Serialize;
 use num_complex::Complex64 as RustComplex;
 
+#[wasm_bindgen(js_name = "juliaCameraSpan")]
+pub fn julia_camera_span() -> f64 { runtime_core::julia_camera::SPAN }
+
 #[wasm_bindgen(js_name = "juliaLandmarkReference")]
 pub fn julia_landmark_reference() -> Result<Vec<f64>, JsValue> {
     let tracker = runtime_core::julia_landmark::Tracker::new()
@@ -61,13 +64,13 @@ pub fn julia_camera_replay(ticks_json: &str, width: u32, height: u32) -> Result<
     let frames = runtime_core::julia_camera::replay(&ticks, width.min(height))
         .map_err(|e| JsValue::from_str(&format!("{e:?}")))?;
     let s = frames.last().ok_or_else(|| JsValue::from_str("No camera ticks"))?;
-    let (anchor, error) = match (s.anchor, s.tracking) {
-        (Some(anchor), Some((error, _))) => (anchor, error),
-        _ => (RustComplex::new(f64::NAN, f64::NAN), f64::NAN),
+    let (anchor, error, confidence) = match (s.anchor, s.tracking) {
+        (Some(anchor), Some((error, runtime_core::julia_landmark::Confidence::NumericalEstimate))) => (anchor, error, 1.0),
+        _ => (RustComplex::new(f64::NAN, f64::NAN), f64::NAN, 0.0),
     };
     let pixel = runtime_core::julia_camera::landmark_pixel(s, width, height);
     Ok(vec![s.parameter.re, s.parameter.im, s.center.re, s.center.im, s.zoom, s.rotation,
-        anchor.re, anchor.im, error, pixel[0], pixel[1]])
+        anchor.re, anchor.im, error, pixel[0], pixel[1], confidence])
 }
 use runtime_core::controller::{
     OrbitState as RustOrbitState,

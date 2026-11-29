@@ -767,7 +767,7 @@ export function DebugCockpit(): JSX.Element {
       if (Number.isNaN(s[8])) setCameraStatus('fixed camera');
       else {
         const error = renderer.measureCameraError(params, [s[6], s[7]], [s[9], s[10]]);
-        setCameraStatus(`Tracker: numerical estimate ${s[8].toPrecision(3)} px. Shader coordinate error: ${error === null ? 'unavailable or >127 px' : `${error.toFixed(3)} px (±0.003 px)`}. Does not measure iteration or feature shape.`);
+        setCameraStatus(`Tracker confidence: ${s[11] === 1 ? 'numerical estimate' : 'unknown'}; error budget ${s[8].toPrecision(3)} px. Shader coordinate error: ${error === null ? 'unavailable or >127 px' : `${error.toFixed(3)} px (±0.003 px)`}. Does not measure iteration or feature shape.`);
       }
     } catch (error) { setCameraStatus(`Camera unavailable: ${String(error)}`); }
   }, [frame, frameIdx, run, cameraEvents, juliaReady, tetherProbe?.real, tetherProbe?.imag]);
