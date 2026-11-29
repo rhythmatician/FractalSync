@@ -12,7 +12,7 @@ local musical clock before applying this choreography to a new performance.
 | Choruses and solos | Use low-band RMS for scaling and high-band energy for turning. Solos traverse the Shore near seahorse geometry and layer the four-bar gesture over a slower drift. |
 | Polymetric bridge | Bring the intro orbit back around to negative real c. Traverse the real axis with a scored 5-against-6 pulse. Emphasize the kick entrance with bass-driven scaling near the period-16 center. |
 | Swing on the spiral | Dive into a tracked spiral, then release into the drum-fill transition on “human.” |
-| With my feet upon the ground | Align the descending scale sawtooth to the bass slides. Low-band attacks add short camera zoom pulses and a smaller brightness lift. Cycle the existing palette into “Following our will and wind.” |
+| With my feet upon the ground | The section starts with the guitar at about 7:19, the full band enters at 7:23, and the first vocal comes at 7:29. Align the descending scale sawtooth to the bass slides. The intended low-band zoom punches and smaller brightness lift cover the instrumental lead-in and vocal passage. The current bake starts those accents at the first vocal. Cycle the existing palette into “Following our will and wind.” |
 | Ride the spiral and Spiral out | Follow the moving Julia boundary, enter the hurricane from its outer side, and visit a smaller eye on its rim. Pull back clockwise starting at 8:16.68. Recenter gradually on the larger spiral once it comes into view. |
 | Pinch harmonics and held chords | Resume seed motion, accent the kicks with zoom, and pull back through the fade. End with the two dust clusters centered on a vertical axis. |
 
@@ -20,6 +20,49 @@ The final spiral uses `c = -0.745 + 0.113i`. Its center in the Julia image is
 near `z = -0.73254 + 0.24301i`. The final dust uses `c = -10` so the
 picture has exact reflection symmetry in both axes before presentation shading.
 The camera frames both clusters at 0.32×.
+
+## Author and review a rehearsal
+
+- Anchor a change to the sound that makes it read. Mark the start of the next
+  lyric, the chorus crash, or the drum fill. A score position can tell the
+  Player when to listen for that sound. Keep the musical cue separate from
+  departure and arrival times. Use the rest to travel and allow a little
+  overlap when the motion needs it. Keep the phrase's intended shape legible;
+  use longer gaps for wider excursions.
+- Write down what the audience should see before tuning the camera. For the
+  last spiral, choose the reveal first and work backward to a small eye on
+  its arm. Keep enough structure in the viewport as the camera follows that
+  feature. Let the larger spiral come into view on the pullback. For the
+  ending, judge whether both clusters look upright, centered, and balanced.
+  The angle and zoom are ways to achieve that composition.
+- Give each passage a visual idea and let audio articulate it. The bass
+  slides carry a regular scale gesture in “With my feet upon the ground.”
+  “Following our will and wind” loosens into a more reactive sweep. Use brief
+  zoom punches for accents and give color its own slower pace where the
+  geometry is already busy.
+- Review a short clip with sound around each disputed cue. Include the
+  outgoing phrase or shot, the transition, and the arrival. Use stills to
+  check framing, especially at deep zoom, and playback to judge timing and
+  whether a reveal lands. Save the approved cut before testing a large change.
+
+## Mark once, transfer across performances
+
+Use one listening pass on a reference performance for each song or distinct
+arrangement. In the current rehearsal's annotation mode, hold Space through
+a phrase and release in the rest, then download the marks. A general cue pass
+could use a tap for point events such as a crash and a hold for spans such
+as lyrics. Preserve the event order and arrangement identity with the marks.
+Review only the timing that looks or sounds off after the pass.
+
+On another performance of the same arrangement, start by transferring the
+reference cues using section alignment, the local beat grid, and vocal or
+transient evidence where available. Check low-confidence cues and cues that
+trigger prominent changes in short audio-synced clips. Treat an extended
+bridge or a reordered section as an arrangement difference and review that
+passage before aligning it. Keep the source marks, transferred estimates, and
+listener corrections identifiable. This is an offline annotation workflow.
+Live score following still needs to be tested on held-out performances using
+only inputs available at playback.
 
 ## Rebuild and watch
 
