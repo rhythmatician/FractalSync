@@ -79,6 +79,8 @@ interface WasmOrbitController {
 }
 
 interface WasmModule {
+  juliaCameraReplay(ticksJson: string, width: number, height: number): Float64Array;
+  juliaLandmarkReference(): Float64Array;
   CockpitRope?: new () => {
     positions?(): Float64Array;
     step_analog?(x: number, y: number, rho: number, aimX: number, aimY: number, grip: number, reel: number, dt: number): Float64Array;
