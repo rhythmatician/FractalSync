@@ -36,7 +36,8 @@ const FIRST_PRE_CHORUS_RELEASE: f64 = 137.0;
 const SECOND_PRE_CHORUS_RELEASE: f64 = 217.0;
 // First sharp low-band attack at the entrance, on the rehearsal's 60 Hz clock.
 const BRIDGE_KICK_ENTRANCE: f64 = 20_327. / 60.;
-const BRIDGE_KICK_SEED: f64 = -1.4262478877046854;
+const BRIDGE_KICK_SEED: f64 = -1.425922026;
+const BRIDGE_KICK_ARRIVAL: f64 = 338.;
 const FINALE_VOCAL_START: f64 = 449.97;
 const FINALE_TURN_START: f64 = 483.21;
 const FINALE_TURN_ZOOM: f64 = 4.2;
@@ -64,6 +65,11 @@ fn smooth(x: f64) -> f64 {
 }
 
 // The multiplier disk parametrizes the connected main cardioid.
+fn smooth_jerk(x: f64) -> f64 {
+    let x = x.clamp(0., 1.);
+    x.powi(4) * (35. + x * (-84. + x * (70. - 20. * x)))
+}
+
 fn cardioid_seed(multiplier: C) -> C {
     multiplier / 2. - multiplier * multiplier / 4.
 }
@@ -74,6 +80,67 @@ fn round_frame(t: f64) -> usize {
 
 fn coordinates(row: &Value) -> C {
     C::new(row[0].as_f64().unwrap(), row[1].as_f64().unwrap())
+}
+
+// Follow the attracting cycle from the superattracting centre along a short ray.
+fn attracting_cycle(seed: C, period: u64, mut z: C) -> Option<C> {
+    for _ in 0..30 {
+        let mut next = z;
+        let mut multiplier = C::new(1., 0.);
+        for _ in 0..period {
+            multiplier *= 2. * next;
+            next = next * next + seed;
+        }
+        let error = next - z;
+        if error.norm() < 1e-13 {
+            if multiplier.norm() >= 0.995 {
+                return None;
+            }
+            let mut next = z;
+            for _ in 1..period {
+                next = next * next + seed;
+                if (next - z).norm() < 1e-9 {
+                    return None;
+                }
+            }
+            return Some(z);
+        }
+        z -= error / (multiplier - 1.);
+        if !z.re.is_finite() || !z.im.is_finite() {
+            return None;
+        }
+    }
+    None
+}
+
+fn lobe_extent(target: C, period: u64, direction: C, step: f64) -> f64 {
+    let mut z = C::new(0., 0.);
+    let mut inside = 0.;
+    for i in 1..=96 {
+        let distance = i as f64 * step;
+        if let Some(next) = attracting_cycle(target + direction * distance, period, z) {
+            (inside, z) = (distance, next);
+            continue;
+        }
+        let mut outside = distance;
+        for _ in 0..15 {
+            let mid = (inside + outside) * 0.5;
+            if let Some(next) = attracting_cycle(target + direction * mid, period, z) {
+                (inside, z) = (mid, next);
+            } else {
+                outside = mid;
+            }
+        }
+        break;
+    }
+    0.97 * inside
+}
+
+// Stay on the exterior after the tightly cropped chorus entrance.
+fn chorus_two_seed(age: f64, low: f64) -> C {
+    let angle = 2.82 + 0.105 * (age * 0.22).sin() + 0.012 * (age * 1.55).sin();
+    let radius = 1.034 + 0.012 * (low / 1.5).clamp(0., 1.);
+    cardioid_seed(C::from_polar(radius, angle))
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -109,6 +176,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         (8, C::new(-0.35910239011245, 0.61735345339883)),
         (13, C::new(-0.40710408308510, 0.58485284286810)),
     ];
+    let lobe_radius = |target: C| match target.re {
+        x if x == 0. => 0.20,
+        x if x == -1. => 0.105,
+        x if x > -0.15 => 0.003,
+        x if x < -0.49 => 0.0008,
+        x if x > -0.39 => 0.0004,
+        _ => 0.00008,
+    };
+    let turn_extents = verse_targets.map(|(period, target)| {
+        let [_, _, rx, ry] = fixed_point_effect_headings(target)
+            .unwrap_or([cyan.re, cyan.im, magenta.re, magenta.im]);
+        lobe_extent(target, period, C::new(rx, ry), lobe_radius(target) / 8.)
+    });
     let verse = phrases
         .iter()
         .filter_map(|row| {
@@ -173,8 +253,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             continue;
         }
         let departure = match (next_onset * 100.).round() as u32 {
-            10886 => 108.58,
-            18861 => 188.32,
+            10866 => 108.40,
+            18840 => 188.10,
             12979 => 129.56,
             13355 => 133.25,
             13575 => 135.43,
@@ -215,23 +295,40 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         };
         verse_transfers.push((i + 1, departure - padding, next_onset + padding, route));
     }
-    let levels = std::fs::read_to_string(band_path)?
+    let band_data = std::fs::read_to_string(band_path)?;
+    let (levels, articulation): (Vec<_>, Vec<_>) = band_data
         .lines()
-        .map(|line| -> Result<[f64; 3], Box<dyn std::error::Error>> {
+        .map(|line| {
             let values = line
                 .split_whitespace()
                 .map(str::parse)
                 .collect::<Result<Vec<f64>, _>>()?;
-            Ok(values.try_into().map_err(|_| "expected three bands")?)
+            match values.as_slice() {
+                &[low, mid, high, hat, guitar] => Ok(([low, mid, high], (hat, guitar))),
+                &[low, mid, high, hat] => Ok(([low, mid, high], (hat, mid))),
+                &[low, mid, high] => Ok(([low, mid, high], (high, mid))),
+                _ => Err("expected three RMS bands and an optional hi-hat band".into()),
+            }
         })
-        .collect::<Result<Vec<_>, _>>()?;
+        .collect::<Result<Vec<_>, Box<dyn std::error::Error>>>()?
+        .into_iter()
+        .unzip();
     let mut slow = Vec::with_capacity(levels.len());
     let mut color = [0.; 3];
     let mut chorus_low = Vec::with_capacity(levels.len());
     let mut body = 0.0;
     let mut kick_zoom = 0.0_f64;
     let mut low_band_attack = Vec::with_capacity(levels.len());
-    for row in &levels {
+    let mut bridge_rms = Vec::with_capacity(levels.len());
+    let mut bridge_attack = 0.;
+    let mut bridge_rms_smoothed = 0.;
+    let mut hat_body = 0.0;
+    let mut hat_pulse = 0.0_f64;
+    let mut hi_hat_attack = Vec::with_capacity(levels.len());
+    let mut guitar_body = 0.;
+    let mut guitar_follow = 0.;
+    let mut guitar_motion = Vec::with_capacity(levels.len());
+    for (row, (hat, guitar)) in levels.iter().zip(articulation) {
         for i in 0..3 {
             color[i] += (row[i] - color[i]) * 0.018;
         }
@@ -242,6 +339,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let attack = ((row[0] - body - 0.09) / 0.62).clamp(0., 1.);
         kick_zoom = attack.max(kick_zoom * 0.84);
         low_band_attack.push(kick_zoom);
+        bridge_attack += (kick_zoom - bridge_attack) * 0.46;
+        bridge_rms_smoothed += (bridge_attack - bridge_rms_smoothed) * 0.46;
+        bridge_rms.push(bridge_rms_smoothed);
+        // Lift the short cymbal attack above the bed, then let the highlight decay.
+        hat_body += (hat - hat_body) * 0.09;
+        let attack = ((hat - hat_body - 0.035) / 0.24).clamp(0., 1.);
+        hat_pulse = attack.max(hat_pulse * 0.77);
+        hi_hat_attack.push(hat_pulse);
+        guitar_body += (guitar - guitar_body) * 0.065;
+        let guitar_accent = ((guitar - guitar_body) * 1.8).clamp(0., 1.);
+        let guitar_level = (0.62 * guitar + 0.52 * guitar_accent).clamp(0., 1.);
+        guitar_follow += (guitar_level - guitar_follow) * 0.44;
+        guitar_motion.push(guitar_follow);
     }
     let crash = (round_frame(73.0)..round_frame(75.0))
         .find(|&i| {
@@ -250,7 +360,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .ok_or("first chorus crash not detected")?;
     let crash_time = crash as f64 / 60.;
     // Keep the crash as the cue, but lead into it with the guitar's mid-band swell.
-    let swell_start = crash_time - 1.35;
+    // The studio guitar stem starts its sustained rise near 73.15 s.
+    let swell_start = crash_time - 0.62;
     let swell_frame = round_frame(swell_start);
     let swell_progress: Vec<_> = levels[swell_frame..crash]
         .iter()
@@ -275,8 +386,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     cues[17].1 = "Human - held vocal";
     cues[18].1 = "Human - drum fill";
     let turn_to = |time: f64| {
-        let age = (time - FINALE_TURN_START).max(0.);
-        0.28 * age.powi(2) / (age + 0.5)
+        let age = (time - (FINALE_TURN_START - 2.)).max(0.);
+        let vocal_turn =
+            smooth((time - FINALE_VOCAL_START) / (FINALE_TURN_START - FINALE_VOCAL_START));
+        1.5 * vocal_turn + 0.28 * age.powi(2) / (age + 0.5)
     };
     let spiral_start = cues[21].0;
     let pullback_start = spiral_start - 3.;
@@ -286,7 +399,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if t <= pullback_start {
             return turn_to(t);
         }
-        let approach_age = pullback_start - FINALE_TURN_START;
+        let approach_age = pullback_start - (FINALE_TURN_START - 2.);
         let approach_spin = 0.28 * (1. - (0.5 / (approach_age + 0.5)).powi(2));
         let age = t - pullback_start;
         let slowdown_seconds = 3.;
@@ -366,8 +479,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         };
         match section {
             0 => {
-                v.seed = C::from_polar(1.88 + 0.07 * (low / 1.5), 0.12 + age * 0.028);
-                v.bright = 0.43 + 0.20 * low;
+                let real_axis_arrival = swell_start + 0.24;
+                let brake = real_axis_arrival - 1.20;
+                let u = ((age - brake) / 1.20).clamp(0., 1.);
+                let orbital_time = if age < brake {
+                    age
+                } else {
+                    brake + 1.20 * (u + u.powi(4) * (15. - 39. * u + 34. * u * u - 10. * u.powi(3)))
+                };
+                let angle = 1.06 + (std::f64::consts::PI - 1.06) * orbital_time / real_axis_arrival;
+                let approach = smooth_jerk((age - (swell_start - 0.28)) / 0.52);
+                let radius = 1.88 + 0.19 * (low / 1.5);
+                v.seed = if age >= real_axis_arrival {
+                    C::new(-1.7, 0.)
+                } else {
+                    let clearance = 0.06
+                        * smooth_jerk((age - swell_start + 2.2) / 1.0)
+                        * (1. - smooth_jerk((age - swell_start + 0.12) / 0.36));
+                    C::from_polar(radius + (1.7 - radius) * approach, angle) + C::new(0., clearance)
+                };
+                let opening = 1. - smooth(age / 30.);
+                v.zoom = 0.72 + 0.10 * (1. - opening);
+                v.bright = 0.55 + 0.16 * opening;
                 v.hue = 0.54 + 0.09 * muted_mid;
             }
             1 | 4 | 8 => {
@@ -382,6 +515,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 if let Some([sx, sy, _, _]) = fixed_point_effect_headings(v.seed) {
                     v.seed += C::new(sx, sy) * (0.034 * (low - 0.55));
                 }
+                if section == 4 {
+                    v.seed += outward / outward.norm() * 0.0095;
+                } else if section == 8 {
+                    let lean = smooth((age - 0.47) / 0.33);
+                    v.seed += (chorus_two_seed(age, chorus_low[index]) - v.seed) * lean;
+                }
                 v.hue = 0.02 + 0.13 * mid;
                 v.bright = 0.65 + 0.18 * high;
                 v.rotation = 0.18 * age;
@@ -390,25 +529,49 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
             2 | 3 | 6 | 7 => {
+                let motion = match section {
+                    3 => (1.75 * hi_hat_attack[index]).min(1.),
+                    7 => (0.90 * low / 1.5 + 0.25 * low_band_attack[index]).min(1.),
+                    _ => 0.,
+                } * 0.8
+                    * smooth((cues[section + 1].0 - t) / 0.16);
                 let index = verse.partition_point(|row| row.0 <= t);
                 if index > 0 {
                     let (time, target, _) = verse[index - 1];
                     let in_lobe = |target: C| {
-                        let radius = match target.re {
-                            x if x == 0. => 0.20,
-                            x if x == -1. => 0.105,
-                            x if x > -0.15 => 0.003,
-                            x if x < -0.49 => 0.0008,
-                            x if x > -0.39 => 0.0004,
-                            _ => 0.00008,
-                        };
+                        let radius = lobe_radius(target);
                         let [sx, sy, rx, ry] = fixed_point_effect_headings(target)
                             .unwrap_or([cyan.re, cyan.im, magenta.re, magenta.im]);
+                        if section == 6 {
+                            if let Some(&(period, _)) =
+                                verse_targets.iter().find(|&&(_, seed)| seed == target)
+                            {
+                                let scale = (low / 0.92).clamp(0., 1.);
+                                let turn =
+                                    (0.38 * high + 1.12 * hi_hat_attack[index]).clamp(0., 1.);
+                                let response = C::new(sx, sy) * scale + C::new(rx, ry) * turn;
+                                let length = response.norm();
+                                if length > 1e-9 {
+                                    let direction = response / length;
+                                    let extent =
+                                        lobe_extent(target, period, direction, radius / 8.);
+                                    return target + direction * (extent * (1.28 * length).min(1.));
+                                }
+                            }
+                            return target;
+                        }
                         let wander = C::from_polar(0.38, t * 2.0 + 0.38 * (t * 0.80).sin());
                         let response = wander
                             + C::new(sx, sy) * (0.48 * low / 1.5)
                             + C::new(rx, ry) * (0.14 * high / 1.5);
-                        target + response * radius
+                        let extent = verse_targets
+                            .iter()
+                            .position(|&(_, seed)| seed == target)
+                            .map_or(radius, |i| turn_extents[i]);
+                        let excursion = motion;
+                        target
+                            + response * radius * (1. - excursion)
+                            + C::new(rx, ry) * (extent * excursion)
                     };
                     let from = if index > 1 {
                         verse[index - 2].1
@@ -472,28 +635,49 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         let release_age = t - release;
                         let rabbit_root = C::from_polar(1., std::f64::consts::TAU / 3.);
                         let root_seed = cardioid_seed(rabbit_root);
-                        if release_age < 1.8 {
+                        if release_age < 1.8 && section != 7 {
                             v.seed += (root_seed - v.seed) * smooth(release_age / 1.8);
                         } else {
                             let cruise = smooth((release_age - 1.8) / 10.);
                             let angle = rabbit_root.arg()
                                 + 0.68 * cruise
                                 + 0.16 * cruise * (release_age * 0.85).sin();
-                            let multiplier = C::from_polar(1. - 0.21 * cruise, angle);
+                            // Give the low-band response room inside the cardioid
+                            // while transferring out of the last lyric bulb.
+                            let early_room = if section == 7 {
+                                0.06 * (1. - cruise)
+                            } else {
+                                0.
+                            };
+                            let multiplier = C::from_polar(1. - 0.21 * cruise - early_room, angle);
                             // The other fixed point has multiplier 2 - multiplier.
                             // Keep its argument fixed while increasing its inverse scale.
                             let repelling = C::new(2., 0.) - multiplier;
                             let bass = if section == 7 { chorus_low[index] } else { low };
-                            let pulse = 0.65 * (1. - multiplier.norm()) * bass / 1.5;
-                            v.seed =
-                                cardioid_seed(multiplier + repelling / repelling.norm() * pulse);
+                            let pulse = 0.50 * (1. - multiplier.norm()) * bass / 1.5;
+                            let phrase_seed = cardioid_seed(
+                                multiplier
+                                    + repelling / repelling.norm()
+                                        * C::new(pulse, 0.82 * (1. - multiplier.norm()) * motion),
+                            );
+                            let handoff = if section == 7 {
+                                smooth(release_age / 0.64)
+                            } else {
+                                1.
+                            };
+                            v.seed += (phrase_seed - v.seed) * handoff;
                         }
-                        v.hue = 0.76 + 0.05 * muted_mid;
-                        v.sat = 0.52;
-                        v.bright = 0.39 + 0.09 * low;
                     }
-                    v.hue = 0.58 + 0.15 * muted_mid;
-                    v.bright = 0.55 + 0.09 * color[0] + 0.18 * eighth;
+                    let phase = release.map_or(0., |start| {
+                        0.27 * smooth_jerk((t - start) / (cues[section + 1].0 - start))
+                    });
+                    v.hue = 0.58 + 0.15 * muted_mid + phase;
+                    let pulse = if matches!(section, 3 | 7) {
+                        0.
+                    } else {
+                        0.18 * eighth
+                    };
+                    v.bright = 0.55 + 0.09 * color[0] + pulse;
                 }
                 if section == 2 || section == 6 {
                     let period_eight = verse_targets
@@ -558,12 +742,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     0.005 * low
                 };
                 let kick_age = t - BRIDGE_KICK_ENTRANCE;
-                let alignment = smooth((kick_age + 0.5) / 0.5) * (1. - smooth(kick_age / 0.6));
+                let alignment = smooth_jerk((t - BRIDGE_KICK_ARRIVAL + 1.35) / 1.35)
+                    * (1. - smooth_jerk((kick_age - 0.34) / 0.75));
                 let bridge_seed = anchor.re + 0.004 * pulse(6.) + kick;
-                v.seed = C::new(
-                    bridge_seed + (BRIDGE_KICK_SEED - bridge_seed) * alignment,
-                    0.,
-                );
+                let armed = smooth_jerk((kick_age + 0.22) / 0.17);
+                let excess = bridge_rms[index] - 0.12;
+                let thump = (0.365 * excess.max(0.) * smooth(excess / 0.035)).min(0.074) * armed;
+                let thump_seed = BRIDGE_KICK_SEED + thump;
+                v.seed = C::new(bridge_seed + (thump_seed - bridge_seed) * alignment, 0.);
                 v.zoom = 1.35 + 0.10 * hats;
                 v.bright = 0.44 + 0.15 * hats + 0.14 * low;
                 v.hue = 0.09 + 0.05 * muted_mid;
@@ -606,10 +792,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 v.seed = a + (b - a) * (position - i as f64) - drift * (position / 720.);
                 v.seed += drift * (age / 49.71).clamp(0., 1.);
                 // Shift the existing palette around its cycle without changing its colors.
-                let palette_phase =
-                    ((t - FINALE_VOCAL_START) / (spiral_start - FINALE_VOCAL_START)).clamp(0., 1.);
+                let palette_phase = (age / (spiral_start - cues[section].0)).clamp(0., 1.);
                 v.hue = 0.52 + palette_phase;
-                let turn_lead = smooth((t - FINALE_TURN_START + 2.0) / 2.0);
+                let turn_lead = smooth((t - FINALE_TURN_START) / 2.8);
                 let wind_age = (t - FINALE_TURN_START).max(0.);
                 let wind = smooth(wind_age / 1.25);
                 let route = smooth(wind_age / (cues[21].0 - FINALE_TURN_START));
@@ -627,16 +812,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 v.seed += (spiral - v.seed) * settle + C::new(0., 0.42 * detour);
                 let (center, zoom, rotation) = spiral_camera(t, v.seed);
                 v.center = center;
-                v.zoom += (zoom - v.zoom) * turn_lead;
+                let vocal_push = smooth((t - FINALE_VOCAL_START) / 1.9);
+                v.zoom += (2.8 - v.zoom) * vocal_push;
+                let vocal_progress = ((t - FINALE_VOCAL_START)
+                    / (FINALE_TURN_START - FINALE_VOCAL_START))
+                    .clamp(0., 1.);
+                let vocal_creep = 2.2_f64.powf(smooth(vocal_progress));
+                v.zoom *= vocal_creep;
+                // Begin the wind dive at the vocal zoom and taper the offset into the existing shot.
+                let wind_offset = (2.8 * 2.2 - FINALE_TURN_ZOOM) * (1. - smooth(wind_age / 6.));
+                v.zoom += (zoom + wind_offset - v.zoom) * turn_lead;
                 v.rotation = rotation;
-                v.bright += 0.15 * smooth((t - 443.) / 0.18);
-                if t < 443. {
-                    v.sat = 0.45;
-                }
-                v.bright += 0.10 * low;
+                v.bright += 0.15 + 0.10 * low;
 
-                let pulse_gain = smooth((t - FINALE_VOCAL_START) / 0.45)
-                    * (1. - smooth(t - (FINALE_TURN_START - 1.)));
+                let pulse_gain = smooth(age / 0.45) * (1. - smooth(t - (FINALE_TURN_START - 1.)));
                 let pulse = low_band_attack[index] * pulse_gain;
                 v.zoom *= 1. + 0.32 * pulse;
                 v.bright += 0.08 * pulse;
@@ -682,6 +871,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         v
     };
+    let opening_chorus_bar = 9. * 0.705881 / 2.;
     let mut frames = Vec::new();
     let mut previous_rotation = 0.0;
     let mut previous_zoom = 0.0;
@@ -695,7 +885,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if section == 0 && t >= swell_start {
             let planned = view(1, crash_time, levels);
             let swell = smooth(swell_progress[i - swell_frame] / swell_total);
-            v.seed += (planned.seed - v.seed) * swell;
+            let seed_swell =
+                smooth_jerk((t - swell_start - 0.27) / (crash_time - swell_start - 0.27));
+            v.seed += (planned.seed - v.seed) * seed_swell;
             v.hue += (planned.hue - v.hue) * swell;
             v.zoom += (planned.zoom - v.zoom) * swell;
             v.bright += (planned.bright - v.bright) * swell;
@@ -718,7 +910,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 } else {
                     mix
                 };
-                if !matches!(section, 3 | 7 | 21) {
+                if !matches!(section, 3 | 7 | 15 | 21) {
                     v.seed = a.seed + (v.seed - a.seed) * seed_mix;
                 }
                 if section != 21 {
@@ -739,9 +931,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 v.sat = a.sat + (v.sat - a.sat) * mix;
             }
         }
-        if v.zoom >= 2.5 && previous_zoom >= 2.5 {
+        let vocal_push_in = (FINALE_VOCAL_START..FINALE_VOCAL_START + 1.9).contains(&t);
+        if vocal_push_in || (v.zoom >= 2.5 && previous_zoom >= 2.5) {
             let delta = (v.rotation - previous_rotation).clamp(-0.032, 0.032);
-            rendered_rotation += delta * smooth((v.zoom - 2.5) / 0.25);
+            let turn_gain = if vocal_push_in {
+                1.
+            } else {
+                smooth((v.zoom - 2.5) / 0.25)
+            };
+            rendered_rotation += delta * turn_gain;
         }
         previous_rotation = v.rotation;
         previous_zoom = v.zoom;
@@ -758,6 +956,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         } else {
             rendered_rotation
         };
+        if section == 7 {
+            let fade = smooth((t - cues[7].0) / 0.45) * smooth((cues[8].0 - t) / 0.45);
+            v.zoom *= 1. + 0.21 * guitar_motion[i] * fade;
+        }
+        if matches!(section, 4 | 8) {
+            let age = t - cues[section].0;
+            // Leave room for Chorus 2's real-axis sweep before pushing outward.
+            let start = if section == 8 { 0.39 } else { 0.04 };
+            let gain = if section == 8 { 0.12 } else { 0.17 };
+            let window = smooth((age - start) / 0.18)
+                * (1. - smooth((age - (opening_chorus_bar - 0.55)) / 0.55));
+            let cymbal = (0.63 * hi_hat_attack[i] + 0.61 * levels[2] - 0.16).clamp(0., 1.);
+            let multiplier = C::from_polar(1., 2.81 + 0.14 * (age * 0.22).sin());
+            let outward = (multiplier - multiplier * multiplier) / 2.;
+            v.seed += outward / outward.norm() * (gain * cymbal * window);
+        }
+        // Keep the kick zoom active through the entire chorus push-in.
+        for entrance in [cues[4].0, cues[8].0] {
+            let lead = smooth((t - entrance + 1.9) / 0.36);
+            let release = 1. - smooth((t - entrance - opening_chorus_bar) / 0.35);
+            v.zoom *= 1. + 0.24 * low_band_attack[i] * lead * release;
+        }
         frames.push([
             v.seed.re,
             v.seed.im,
@@ -770,6 +990,70 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             f64::from(v.palette),
             rotation,
         ]);
+    }
+    // Stage the camera push independently of the seed and camera roll. Each
+    // chorus reaches its framing on the downbeat after its opening 9/8 bar.
+    for (section, target_zoom) in [(1, 1.72), (4, 2.45), (8, 20.)] {
+        let start = cues[section].0;
+        let end = cues[section + 1].0;
+        let first = (start * 60.).ceil() as usize;
+        let last = ((end * 60.).ceil() as usize).min(frames.len());
+        for (offset, frame) in frames[first.min(last)..last].iter_mut().enumerate() {
+            let time = (first + offset) as f64 / 60.;
+            let push = smooth((time - start) / opening_chorus_bar) * smooth((end - time) / 0.85);
+            frame[4] *= (target_zoom / 1.35_f64).powf(push);
+            if section == 8 {
+                let follow = smooth((time - start - 0.55) / 1.5) * smooth((end - time) / 0.95);
+                let seed = C::new(frame[0], frame[1]);
+                // The left fixed point sits inside a denser wreath of dust.
+                let framing = 0.5 * (1. - (C::new(1., 0.) - 4. * seed).sqrt());
+                frame[2] += (framing.re - frame[2]) * follow;
+                frame[3] += (framing.im - frame[3]) * follow;
+            }
+        }
+    }
+    // Follow the chorus landmark into the solo, then settle on the solo's
+    // wider framing. One log-zoom move replaces the separate pullback and push-in.
+    let solo = cues[9].0;
+    let handoff_start = solo - 0.95;
+    let handoff_end = solo + 2.15;
+    for (i, frame) in frames.iter_mut().enumerate() {
+        let t = i as f64 / 60.;
+        if !(handoff_start..handoff_end).contains(&t) {
+            continue;
+        }
+        let pullback = smooth_jerk((t - handoff_start) / 2.40);
+        frame[4] = 20. * (3.4_f64 / 20.).powf(pullback);
+        let seed = C::new(frame[0], frame[1]);
+        let eye = 0.5 * (1. - (C::new(1., 0.) - 4. * seed).sqrt());
+        let recenter = smooth_jerk((t - solo + 0.10) / 1.85);
+        frame[2] = (1. - recenter) * eye.re;
+        // Arc up past the edge while the seed crosses into the solo region.
+        let lift =
+            smooth_jerk((t - solo + 0.30) / 0.68) * (1. - smooth_jerk((t - solo - 0.48) / 0.78));
+        frame[3] = (1. - recenter) * eye.im + 0.20 * lift;
+        let roll = smooth_jerk((t - solo - 1.3) / 0.85);
+        frame[9] *= roll;
+    }
+    // Soften the nested-eye zoom in log space, where equal changes read as equal magnification ratios.
+    // Read from the original camera track so the symmetric kernel does not shift the cue.
+    let zoom_track: Vec<_> = frames.iter().map(|frame| frame[4].ln()).collect();
+    let weights = [1., 8., 28., 56., 70., 56., 28., 8., 1.];
+    let first = round_frame(FINALE_VOCAL_START);
+    let last = round_frame(spiral_start + 4.).min(frames.len().saturating_sub(44));
+    for i in first..last {
+        let time = i as f64 / 60.;
+        let wind_mix = smooth((time - FINALE_VOCAL_START) / 1.5)
+            * (1. - smooth(time - (FINALE_SPIRAL_PREVIEW - 0.5)));
+        let spiral_mix = smooth(time - (FINALE_SPIRAL_PREVIEW - 0.5))
+            * (1. - smooth(time - (spiral_start + 3.)));
+        let filtered: f64 = weights
+            .iter()
+            .enumerate()
+            .map(|(tap, weight)| weight * zoom_track[i + tap * 11 - 44])
+            .sum::<f64>()
+            / 256.;
+        frames[i][4] *= ((filtered - zoom_track[i]) * (0.65 * wind_mix + spiral_mix)).exp();
     }
     let mut menu = cues.to_vec();
     menu.extend([
