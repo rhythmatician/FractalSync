@@ -66,6 +66,30 @@ only inputs available at playback.
 
 ## Rebuild and watch
 
+For the latest reviewed rehearsal, serve the checked-in
+`choreography-snapshot.json` directly. It includes the later chorus, bridge,
+palette, and post-chorus revisions; rebuilding from the Rust example below
+produces an earlier score and does not reproduce those revisions.
+
+```powershell
+$audio = 'C:/path/to/TOOL - Lateralus (Audio).mp3'
+npm --prefix frontend ci
+node scripts/lateralus/serve.mjs docs/research/lateralus/choreography-snapshot.json $audio
+```
+
+The score follows the studio master. The post-chorus before the quiet bridge
+accelerates outside the main cardioid toward its cusp, then moves to the
+real-axis bridge position over two 60 Hz frames. The held “human” passage
+widens the existing palette into blue and phases it toward orange; this
+presentation adjustment is applied by the rehearsal page.
+
+The live snapshot and ordinary MP4 export use the browser renderer's deep-zoom
+limits. The separately rendered 10-million× spiral and its matched export
+handoffs are not included in this snapshot.
+
+To rebuild the earlier authored score instead, run the following from the
+repository root.
+
 Run from the repository root with the studio master supplied locally. The
 Python environment needs NumPy, SciPy, and SoundFile. Install the frontend
 dependencies with `npm --prefix frontend ci`.

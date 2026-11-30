@@ -113,7 +113,7 @@ function drawEcho(frame,active){
   const rgba=keyed.data;
   for(let i=0;i<rgba.length;i+=4){
     const luma=(.2126*rgba[i]+.7152*rgba[i+1]+.0722*rgba[i+2])/255;
-    rgba[i+3]=255*ease((luma-.47)/.30);
+    rgba[i+3]=255*ease((luma-.41)/.30);
   }
   tap.ctx.putImageData(keyed,0,0);
   tap.bucket=bucket;
@@ -124,8 +124,8 @@ function drawEcho(frame,active){
   for(const ghost of recent){
     const skipped=bucket-ghost.bucket;
     const age=Math.min(4,skipped);
-    const scale=1.115**age;
-    echo.globalAlpha=.65**age*.65*ease((11-skipped)/7);
+    const scale=1.14**age;
+    echo.globalAlpha=.72**age*.78*ease((11-skipped)/7);
     echo.drawImage(ghost.image,(1-scale)*width/2,(1-scale)*height/2,width*scale,height*scale);
   }
   echo.globalAlpha=1;
@@ -154,6 +154,19 @@ for(const [time,label] of score.cues){
     const [start,label]=score.cues[index];
     const timing=verseTiming[label];
 if(timing){setVersePalette(t,timing);canvas.style.filter='url(#verse-palette)';}
+// Stretch the existing palette progressively into the held vocal: the shader
+// uses sqrt(ncycle), so nine times ncycle makes its color cycle three times longer.
+const smoothHuman=value=>{const x=Math.max(0,Math.min(1,value));return x*x*x*x*(35+x*(-84+x*(70-20*x)));};
+const humanPalette=smoothHuman((t-395.5)/3.5)*(1-smoothHuman((t-400.95)/1.05));
+renderer.NCYCLE_DEFAULT=32*(1+8*humanPalette);
+// The old metallic treatment desaturated the source frames; restore the
+// original palette while the stretched cycle is in effect.
+params.colorSat+=(.78-params.colorSat)*humanPalette;
+// Arrive in the cooler part of the same palette, then turn toward its warm
+// orange range while the wider bands remain aligned through the held vocal.
+const humanPhaseIn=smoothHuman((t-397.5)/1.5);
+const humanPhaseOut=1-smoothHuman((t-400.95)/1.05);
+params.colorHue+=(.50*humanPhaseIn-.40*smoothHuman((t-398.9)/1.65))*humanPhaseOut;
 const end=score.cues[index+1]?.[0]??Infinity;
     const strength=backgroundToggle.checked&&isChorus(label)
       ?ease((t-start)/1.5)*ease((end-t)/0.65):0;
