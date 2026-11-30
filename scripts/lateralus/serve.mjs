@@ -1,23 +1,40 @@
 import {createReadStream} from 'node:fs';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve} from 'node:path';
-import {fileURLToPath} from 'node:url';
-const [scorePath, audioPath, portArg = '3191'] = process.argv.slice(2);
-if (!scorePath || !audioPath) throw Error('Expected a rehearsal JSON path and a studio audio path');
-const port = Number(portArg);
-const root = fileURLToPath(new URL('../../frontend', import.meta.url));
-const {createServer} = await import('../../frontend/node_modules/vite/dist/node/index.js');
-const audio = resolve(audioPath);
+import {pathToFileURL} from 'node:url';
+const work=resolve('scripts/lateralus');
+const root=resolve('frontend');
+const {createServer}=await import(pathToFileURL(resolve('frontend/node_modules/vite/dist/node/index.js')));
+const audio=resolve(process.argv[3]);
+const shaderPath=resolve(root,'../shared/shaders/julia.frag');
+const backgroundShader=resolve(work,'chorus-background.glsl');
+if (!process.argv[2] || !process.argv[3]) throw Error('Expected a rehearsal JSON path and a studio audio path');
 const size=(await stat(audio)).size;
-const server=await createServer({root,configFile:false,appType:'custom',server:{host:'127.0.0.1',port,strictPort:true}});
+const server=await createServer({root,configFile:false,appType:'custom',server:{host:'127.0.0.1',port:3191,strictPort:true}});
 const files={
-  '/rehearsal':['text/html; charset=utf-8',fileURLToPath(new URL('./rehearsal.html', import.meta.url))],
-  '/__rehearsal.json':['application/json',resolve(scorePath)],
-  '/api/shader/julia.frag':['text/plain',resolve(root,'../shared/shaders/julia.frag')],
+  '/rehearsal':['text/html; charset=utf-8',resolve(work,'rehearsal.html')],
+  '/__rehearsal.json':['application/json',resolve(process.argv[2])],
 };
 server.middlewares.use(async(req,res,next)=>{
   try {
     const url=req.url?.split('?')[0];
+if(url==='/api/shader/julia.frag'){
+const [shader,background]=await Promise.all([readFile(shaderPath,'utf8'),readFile(backgroundShader,'utf8')]);
+const main='vec3 shadePixel(vec2 fragCoord) {';
+const shading='return clamp(base, 0.0, 1.0);';
+if(![main,shading].every(marker=>shader.includes(marker)))throw Error('Julia shader no longer matches the rehearsal extension');
+const source=shader.replace(main,`${background}\n${main}`)
+  .replace(shading,`if (u_rehearsalBackground > 0.0) {
+    float exterior = smoothstep(0.0025, 0.035, dem / diag);
+    if (exterior > 0.0) {
+      vec3 texture = rehearsalBackground(z0, u_juliaSeed);
+      base = mix(base, texture, exterior * u_rehearsalBackground * 0.76);
+    }
+  }
+  ${shading}`);
+res.setHeader('Content-Type','text/plain');
+return res.end(source);
+}
     if(Object.hasOwn(files,url)){
       const [type,path]=files[url];
       res.setHeader('Content-Type',type);
@@ -37,4 +54,4 @@ server.middlewares.use(async(req,res,next)=>{
   } catch(error){next(error);}
 });
 await server.listen();
-console.log(`http://127.0.0.1:${port}/rehearsal`);
+console.log('http://127.0.0.1:3191/rehearsal');
