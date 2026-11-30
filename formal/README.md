@@ -1,5 +1,10 @@
 # Lean research contracts
 
+Issue #310: [Critical-centered Julia zoom](../docs/research/julia-critical-zoom.md)
+adds 27 checked declarations for actual finite return expansions, whole-window
+remainder bounds, the critical point at zero and continuous nondegenerate scale
+branches. Return selection and visual usefulness remain research questions.
+
 Issue #247: [GestureExecution.lean](FractalSync/GestureExecution.lean) checks
 the actual derivative of a time-varying continuous linear map applied to a
 time-varying vector, and its specialization to a parameterized curve with an
@@ -8,7 +13,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**1,899 explicit proved theorem/lemma declarations** across 169 result modules
+**1,928 explicit proved theorem/lemma declarations** across 173 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -254,8 +259,6 @@ by the separate transitive audit.
 | `ShoreCrossingWorkBound` | 8 | Force and path-length work caps, crest energy deficits, and impulse-adjusted travel |
 | `StableRadialProfile` | 10 | Exact positive-sum radial formula, zero cases, and scaled second argument |
 | `TwoEndedDisplacement` | 8 | Stronger displacement bound, compatible ruler enclosures, and fixed-goal consistency |
-| **Result-module subtotal** | **1,766** | Includes supporting lemmas |
-| `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
 | `KeplerKinematics` | 11 | Focus-relative ellipse identities, classical mean-anomaly derivative and period integral |
 | `KeplerAreaDensity` | 7 | Radial pullback-density averaging, bounds, and the signed fan-area rate |
 | `KeplerAreaClock` | 14 | Normalized integral clock, exact inverse existence and uniqueness, stability, and distortion |
@@ -265,7 +268,13 @@ by the separate transitive audit.
 | `ApparentRotation` | 3 | Local angle derivative and velocity-error sensitivity |
 | `ApparentScaling` | 7 | Log-radius and aperture-ratio derivatives and common-scale cancellation |
 | `JuliaEyeDynamics` | 6 | Quadratic branch derivative, logarithmic multiplier derivative and opposite preimage identity |
-| **Total** | **1,899** | Explicit theorem and lemma declarations |
+| `GestureExecution` | 2 | Actual moving-linear-map product rule and phase-parameterized curve derivative |
+| `JuliaCriticalReturn` | 9 | Actual iterate expansion and critical recurrence, exact normalization, coefficient product/nonvanishing criterion and residual symmetry |
+| `JuliaCriticalZoom` | 6 | Whole-disk residual majorant, actual-iterate and normalized relative error bounds, and an explicit tolerance contract |
+| `JuliaCriticalScale` | 12 | Unique base-map critical point, actual coefficient continuity and locally positive continuous reciprocal-norm scale |
+| **Result-module subtotal** | **1,873** | Includes supporting lemmas |
+| `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
+| **Total** | **1,928** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -1497,6 +1506,44 @@ PSD/holonomy criterion, epoch-pooling interval, perturbation estimates, or
 perceptual fit. Common-reference positivity itself needs no unit-modulus
 assumption; the gauge and magnitude theorems state their unit hypotheses.
 
+## Critical-centered Julia zoom (#310)
+
+The [research note](../docs/research/julia-critical-zoom.md) explains the
+ordinary Julia rendering that resolves the reference question in #180, the
+disconnected-only initial product scope, and the exact distinction between a
+return-map approximation and Julia-set self-similarity. These algebraic and
+continuity theorems apply to arbitrary complex parameters under their stated
+nonzero-coefficient and window hypotheses; they do not formalize connectivity.
+
+`JuliaCriticalReturn` reuses the existing `quadratic` definition. Its
+`iterate_eq` theorem identifies the actual `(n + 1)`-st iterate with the
+critical-orbit constant, quadratic term and explicit quartic residual.
+`normalized_iterate_eq` derives the precise rescaling `w = b_n z` when `b_n != 0`.
+The coefficient-product formula makes the normalization's degeneracy explicit.
+The zero-based Lean index 38 is the numerical 39-step return.
+
+`JuliaCriticalZoom.norm_quarticRemainder_le` bounds the whole residual on a
+closed disk by an explicit nonnegative scalar recurrence. `normalized_error_le`
+bounds the actual normalized return's error by `eta * ‖w‖²` throughout that
+window. `normalized_error_le_of_bound` supplies a caller's tolerance once
+`eta <= epsilon` is established. This bounds error relative to the quadratic
+term; it is not a geometric bound on Julia-set distance or a fidelity guarantee
+for rendered pixels.
+
+`JuliaCriticalScale` proves the unique critical point of the base quadratic is
+zero, and proves continuity of the actual finite-orbit values, coefficients and
+effective parameter. `candidateScale_eventually_regular` gives a locally
+positive continuous `k / ‖b_n(c)‖` for a fixed return index, positive `k` and
+nonzero coefficient. Lean's totalized division at zero is not interpreted as a
+usable scale. No theorem selects the return index, proves continuity across
+selector switches, establishes a polynomial-like restriction or conjugacy, or
+identifies the visually best window.
+
+The isolated [numerical check](checks/check_julia_critical_zoom.py) uses optional
+mpmath (checked with 1.3.0). It independently encloses a sub-4% whole-window
+bound and an escaping critical orbit for the exact-decimal fixture. These
+interval computations are not Lean-certified numerical instantiations.
+
 ## Trust boundary and audit
 
 `Audit.lean` imports the umbrella module and traverses the checked environment's
@@ -1514,7 +1561,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 1,899 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 1,928 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify
@@ -1539,6 +1586,7 @@ python formal/checks/check_exterior_ruler_jets.py
 python formal/checks/check_trap_steering_budget.py
 python formal/checks/check_navigation_fields.py --images tmp/navigation-185
 python formal/checks/check_exterior_navigation.py
+python formal/checks/check_julia_critical_zoom.py
 ```
 
 Activate the repository's environment or replace `python` with its explicit

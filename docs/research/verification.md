@@ -1,5 +1,44 @@
 # Verification record: Lean geometry and mathematical research
 
+## 2026-11-30: Critical-centered Julia return maps
+
+The [#310 research increment](julia-critical-zoom.md) starts from main commit
+`6798be8b35dbbf9a0a9148c72a6c455b0ed48a31` and adds 27 proved declarations:
+9 in `JuliaCriticalReturn`, 6 in `JuliaCriticalZoom`, and 12 in
+`JuliaCriticalScale`. All three modules are imported by `FractalSync.lean`.
+
+The existing pinned environment was installed in the supplied Linux workspace:
+Elan 4.4.0, Lean 4.24.0, Lake 5.0.0-src+797c613, and Mathlib
+`f897ebcf72cd16f89ab4577d0c826cd14afaafc7`. All nine dependency checkouts match
+the committed manifest. Cache throttling was resolved using the already
+documented serial curl retry configuration. No toolchain, dependency pin,
+manifest, audit implementation or allowlist was changed.
+
+From `formal/`, `lake build --wfail` passed with 2,930 Lake jobs.
+`lake env lean Audit.lean` passed for **4,296 project declarations**, with
+transitive axioms exactly `[propext, Classical.choice, Quot.sound]`.
+The reconciled inventory is **1,928 explicit theorem/lemma declarations** in
+173 result modules and fourteen analysis-support modules. It also includes the
+two already-present `GestureExecution` theorems omitted from the previous table;
+only the 27 critical-zoom declarations are new proofs in this increment.
+
+The isolated `python formal/checks/check_julia_critical_zoom.py` check passed
+80/100-digit point agreement, the committed fixture comparison, an 80-digit
+interval full-disk residual bound below 4% for return 39, and a 512-digit
+interval critical escape at step 3085. These numerical instances trust Python
+and mpmath, separately from the Lean proof of the general bound. The binary64
+640-by-480 illustration matches all pixels of the saved-field recoloring;
+788 independently iterated sample points match the saved source field exactly.
+An 80-by-60 smoke render and `git diff --check` passed.
+
+The formal results cover actual finite-iterate coefficients, exact rescaling,
+whole-window conditional error bounds and a locally continuous nondegenerate
+scale branch. They do not establish a Julia-set conjugacy, infinite
+self-similarity, return selection, perceptual quality, or runtime floating-point
+correspondence. No runtime/training gate or behavior was changed.
+
+## Earlier verification record (2026-11-25)
+
 Verified 2026-11-25 (America/Chicago) in the supplied Linux environment. The
 final increment starts from PR #164 at
 `6e3fea1725246787fc4e56dac3724c8ff2235f07`, with actual `main` at

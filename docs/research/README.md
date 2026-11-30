@@ -1,5 +1,12 @@
 # Mathematical research progress
 
+Issue #310: [Critical-centered Julia zoom](julia-critical-zoom.md) records the
+ordinary Julia rendering that resolves the motivating reference question in
+#180. Lean checks exact return expansions, whole-window remainder bounds and
+continuity of a selected nondegenerate scale branch. Independent interval checks
+enclose the fixture's escape and a sub-4% return-map residual bound; return
+selection, moving-camera behavior and Julia-set conjugacy remain unproved.
+
 Issue #247: [Gesture execution and development](247-gesture-execution-development.md)
 derives target motion and phase-gauge dependence, distinguishes traversal clocks,
 and proposes matched tracking and perceptual comparisons. Lean checks the local
