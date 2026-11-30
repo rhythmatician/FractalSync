@@ -1,5 +1,11 @@
 # Adaptive critical zoom: selection, motion and rendering
 
+The subsequent [composable-block and parameter-reuse investigation](julia-block-reuse.md)
+adds actual polynomial truncation proofs, adaptive perturbation benchmarks and
+whole-parameter-disk preparation reuse. It also reproduces a fixed-binary128
+fallback failure. The measurements below remain the earlier experiment;
+matching its binary64 image does not establish exact-real image fidelity.
+
 Research issue: [#310](https://github.com/rhythmatician/FractalSync/issues/310).
 Draft proof/research PR: [#314](https://github.com/rhythmatician/FractalSync/pull/314).
 Date: 2026-11-30. This extends the
@@ -423,7 +429,9 @@ captured audio-driven parameter paths rather than only these short probes.
 For rendering, a native/GPU prototype should measure total frame cost,
 including coefficient updates and error guards. It must preserve the required
 production shading observables or explicitly define a different appearance
-contract. Verified rounding budgets, precision-aware fallback, parameter
-neighborhood reuse, and recovery of the actual failed scene remain open.
+contract. The [next increment](julia-block-reuse.md) measures preparation reuse
+on certified parameter neighborhoods, with its actual-trajectory hit rate and
+integration still open. Verified rounding budgets, precision-aware fallback
+and recovery of the actual failed scene remain open.
 Any shared selection/validity policy belongs in `runtime-core` under ADR 0001.
 Issue #310 remains open for these concrete gaps.

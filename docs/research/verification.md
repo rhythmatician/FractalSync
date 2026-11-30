@@ -1,5 +1,71 @@
 # Verification record: Lean geometry and mathematical research
 
+## 2026-11-30: Composable blocks, parameter reuse and precision failure
+
+The [block/reuse investigation](julia-block-reuse.md) extends draft PR #314
+from `272df8383f41c031bdf41cc66acd95c83ff4787c` with 33 proved declarations:
+19 in `JuliaPolynomialBlock` and 14 in `JuliaPerturbationBlocks`. Both are
+imported by `FractalSync.lean`; the preceding 61 #310 declarations are retained.
+
+After the final initial-enclosure generalization, `lake build --wfail`
+passed with **2,935 Lake jobs**. `lake env lean Audit.lean` passed for
+**4,443 project declarations**, with transitive axioms exactly
+`[propext, Classical.choice, Quot.sound]`. The reconciled source inventory is
+**1,995 explicit theorem/lemma declarations**, across 177 result modules and
+fourteen support modules. Toolchain, Mathlib pin, manifest, audit implementation
+and axiom allowlist are unchanged.
+
+The exact-real proofs cover actual monic-truncated Julia iterates, coefficient
+norm bounds, sharp spatial residual factors, whole-bidisk finite-defect bounds
+with a supplied initial enclosure, split-remainder step identities, parameter
+offsets, composition at the correct reference times, full uncertainty-ball
+contracts and variable-length endpoint schedules. They also prove the actual
+parameter derivative for a fixed initial point and a finite nonlinear bound
+on the first-order predictor's residual. The rectangular bivariate truncation
+implementation and finite recursively split numerical construction are not
+verified implementations of the checked one-step API. No IEEE arithmetic
+certificate follows from these statements.
+
+The isolated `formal/tools/julia_parameter_reuse.py` report uses outward
+100-digit interval coefficient/tail arithmetic. Three synthetic 33-frame
+parameter paths and 41 spatial points per frame give **4,059 endpoint checks**,
+zero observed bound violations and successful out-of-disk rejection. Independent
+100/160-digit direct returns agree within `1.15e-98`. Reports distinguish
+whole-disk truncation, coefficient representation error, exact evaluation of
+represented polynomials and empirical binary64 evaluation. Final preparation
+timings were collected after the large Lean build had finished. They measure
+Python preparation only, including one-time setup in the amortized totals.
+
+The isolated `formal/tools/julia_perturbation_blocks.py` compiles its native
+C++17 probe and compares five methods on six cases at 160 by 120 samples,
+with cap 10,000, bailout 16 and three timing repetitions. Native total times
+include each frame's reference/block preparation, guards, rebasing, speculation
+and restart fallback; process launch, serialization and independent validation
+are excluded. Final timing runs followed the parameter probe's timing window.
+
+Independent 80/100-digit checks cover **150 distinct pixels**, with
+**192 accepted guard method/pixel pairs** and **108 fallback method/pixel
+pairs**. No accepted bracket violation was observed; maximum accepted
+smooth-count error is `4.02334e-7`. These selected point checks do not certify
+every accepted pixel, and the arithmetic budgets remain engineering allowances.
+
+The worst sampled binary128 fallback is independently reproduced at pixel 5853
+of the width-`1e-6` control. Native/Python binary64 inputs agree exactly in
+hexadecimal; the native fallback rerun reproduces its saved value. Independent
+scalar real/imaginary 160/200-digit recurrences agree within `1.70e-130` and
+give a fallback smooth-count error of **0.02218758389730824557**, exceeding the
+requested `1e-3` tolerance. The original escape integer is 4635 in both.
+This failure is retained in the report and prevents a whole-image fidelity
+claim for the guarded-plus-fallback prototype.
+
+The new Python scripts pass syntax compilation; native compilation uses
+`-Wall -Wextra -Wpedantic -ffp-contract=off` without fast-math. Source-hash,
+report-count, fallback-count and new-document link checks pass. The comparison
+figure was inspected, and `git diff --check` passes. No runtime/training code
+or gates changed. The original failed Lateralus scene, production shading
+channels, GPU performance, verified floating-point arithmetic, adaptive
+precision fallback and actual parameter-cache residence remain open.
+
 ## 2026-11-30: Adaptive critical windows and return-block rendering
 
 The [#310 follow-up](julia-critical-zoom-followup.md) extends draft PR #314 from

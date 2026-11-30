@@ -175,4 +175,6 @@ import FractalSync.JuliaCriticalZoom
 import FractalSync.JuliaCriticalScale
 import FractalSync.JuliaCriticalWindow
 import FractalSync.JuliaOrbitCertificate
+import FractalSync.JuliaPolynomialBlock
+import FractalSync.JuliaPerturbationBlocks
 /-! Development-time mathematical research for FractalSync. -/

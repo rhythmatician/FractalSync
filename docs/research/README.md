@@ -11,6 +11,15 @@ interval and high-precision checks remain separate from Lean; visual optimality,
 production shading/IEEE correspondence, GPU performance and Julia-set conjugacy
 are not established.
 
+The [composable-block and parameter-reuse increment](julia-block-reuse.md)
+adds actual polynomial truncation bounds, domain-aware perturbation-block
+composition and controlled parameter prediction. Bivariate parameter correction
+amortizes measured preparation over nearby frames. Native adaptive skipping
+reduces iteration counts but remains slower on the original crop; a reproduced
+binary128 fallback error establishes the need for precision escalation. The
+accepted-guard spot checks and preparation gains are not whole-image or
+real-time rendering guarantees.
+
 Issue #247: [Gesture execution and development](247-gesture-execution-development.md)
 derives target motion and phase-gauge dependence, distinguishes traversal clocks,
 and proposes matched tracking and perceptual comparisons. Lean checks the local
