@@ -1,5 +1,56 @@
 # Verification record: Lean geometry and mathematical research
 
+## 2026-11-30: Adaptive critical windows and return-block rendering
+
+The [#310 follow-up](julia-critical-zoom-followup.md) extends draft PR #314 from
+`33650404779077ec9b010d47517bb7644ffc0bd6` with 34 proved declarations:
+22 in `JuliaCriticalWindow` and 12 in `JuliaOrbitCertificate`. Both modules
+are imported by `FractalSync.lean`. The first increment's 27 proofs are retained.
+
+With the unchanged pinned environment, `lake build --wfail` passed with
+**2,932 Lake jobs**. `lake env lean Audit.lean` passed for **4,344 project
+declarations**, with transitive axioms exactly
+`[propext, Classical.choice, Quot.sound]`. The reconciled inventory is
+**1,962 explicit theorem/lemma declarations**, across 175 result modules and
+fourteen analysis-support modules. No toolchain, manifest, dependency pin,
+audit implementation or axiom allowlist was changed.
+
+The new exact-real results establish a positive maximal admissible radius,
+strict monotonicity/unique tolerance crossing for nondegenerate returns of at
+least two iterates, and continuity of the defined maximum and framed cap on
+each fixed branch. They also establish exact scaled/block identities,
+positive-iterate half-turn symmetry, actual-defect orbit error propagation,
+first-bailout guards and smooth escape-count enclosures. Complete local error
+bounds remain explicit hypotheses; no CPU or GPU IEEE implementation is
+certified by these statements.
+
+The isolated `python formal/tools/julia_zoom_selection.py` experiment records
+the selector policy, exact-binary64 parameter interpretation, outward critical
+escape/window checks, four fixture-framing comparisons, 33/41/17-frame motion
+traces and a 53-frame fixed-parameter handoff. The local trace establishes
+escape at all 33 samples; the switching stress establishes it at all 41 and
+reduces 10 index switches to 1 with hysteresis. Only 5 of 17 wider-path samples
+establish escape; the rest remain unresolved. The handoff checks all 53 sampled
+windows, with zero camera-width changes at its two index switches. None of
+these checks encloses an entire continuously moving parameter segment.
+
+The isolated `python formal/tools/julia_return_acceleration.py` experiment
+compiles its C++17 probe and compares sixteen methods on five cases, using
+160-by-120 samples and three timing repetitions. It records 100-digit interval
+coefficient/tail construction, intermediate bailout guards, conditional error
+transport, fallback, image/escape discrepancies and coefficient setup costs.
+Independent 80/100-digit spot checks cover 100 deliberately selected samples;
+97 pass the degree-16 guard, with no observed bracket violations. The accepted
+samples' maximum smooth-count error is `5.7426e-7`, while ordinary binary64's
+error reaches 0.3064 in the checked set. C++ rounding budgets and fallback are
+not formally certified, and timings are CPU measurements excluding separately
+reported coefficient construction. No faithful real-time GPU speedup or
+production shading parity is claimed.
+
+Python syntax compilation, C++ `-Wall -Wextra -Wpedantic`, figure inspection
+and `git diff --check` passed. These scripts and artifacts remain research-only;
+runtime/training behavior and gates are unchanged.
+
 ## 2026-11-30: Critical-centered Julia return maps
 
 The [#310 research increment](julia-critical-zoom.md) starts from main commit

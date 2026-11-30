@@ -1,0 +1,5648 @@
+{
+  "schema_version": 1,
+  "issue": 310,
+  "policy": {
+    "max_return": 128,
+    "escape_cap": 4096,
+    "error_tolerance": 0.05,
+    "entry_error_fraction": 0.9,
+    "normalized_long_side": 3.0,
+    "min_coefficient": 2.0,
+    "max_effective_parameter": 2.0,
+    "min_normalized_radius": 0.5,
+    "retain_effective_parameter_factor": 1.1,
+    "retain_minimum_factor": 0.9,
+    "challenger_width_factor": 1.2,
+    "max_log_width_step": 0.08,
+    "fallback_width": 3.2,
+    "occupancy_delay": 256,
+    "occupancy_target": 0.5,
+    "occupancy_grid_size": 25,
+    "render_cap": 10000
+  },
+  "parameter_semantics": "Every parameter is the exact dyadic value of the listed binary64 real/imaginary values; interval construction uses integer ratios.",
+  "method": "Local minima of the critical orbit; useful coefficient/effective-parameter gates; largest admissible radius under normalized framing target; choose widest accepted physical viewport, tie lower N. No N=1 candidate.",
+  "policy_status": "Exploratory policy thresholds, not a theorem of visual optimality or an independently tuned validation set.",
+  "interval_scope": "Critical escape and selected windows are checked at each sampled parameter. No continuous parameter segment or runtime IEEE error certificate is claimed.",
+  "rendering": {
+    "arithmetic": "binary64 direct quadratic recurrence",
+    "preview_pixels": [
+      96,
+      72
+    ],
+    "comparison_pixels": [
+      160,
+      120
+    ],
+    "supersampling": 1,
+    "iterations": 10000,
+    "radius": 16,
+    "palette_offset": 1000,
+    "camera_rotation": "Held at zero in actual images; canonical branch angle is recorded separately. This avoids conflating zoom with rotation. GIF palette quantization is illustrative only; metrics use original RGB arrays."
+  },
+  "occupancy_definition": "Fraction of sampled pixels with smooth escape value >=256 at cap 10000. It is a delay proxy, not set membership. A fixed 25-point log-width grid from 3.2 to 1e-4 targets fraction 0.5; occupancy is not assumed monotone.",
+  "hysteresis": "Enter policy gates at |ab|<=2; retain <=2.2 and 90% minimum coefficient/framing gates. A challenger needs 20% greater current admissible width. Entry error limit is 0.9 times tolerance; hold limit is 0.999 times tolerance. Log width slew<=.08/frame except hard recertification clamps or fallback/reset. Current-c escape and residual certificates are rechecked every frame. Before a smaller-window switch, shrink into both current-c admissible disks.",
+  "path_construction": {
+    "local": "33 equally spaced real offsets from \u22121e\u221212 to +1e\u221212 around the fixture",
+    "switch_boundary_real": -1.465568074845705,
+    "switch_stress": "41 frames x=boundary+0.0002sin(10\u03c0t\u2212\u03c0/2), y=.002, t\u2208[0,1]; chosen explicitly to cross an eligibility threshold repeatedly",
+    "escape_gate": "17 equally spaced real offsets from \u22121e\u22126 to +1e\u22126 around the fixture; unresolved frames deliberately exercise fallback"
+  },
+  "fixture_comparison": {
+    "escape": {
+      "status": "escaped",
+      "step": 3085,
+      "precision_digits": 512
+    },
+    "candidates": [
+      {
+        "n": 39,
+        "width": 0.010296415908721395,
+        "hold_width": 0.010296415908721395,
+        "abs_a": 0.0026797509946128134,
+        "abs_b": 291.36352169485536,
+        "effective_real": -0.7699617081278523,
+        "effective_imag": 0.12953382129141114,
+        "rotation": 0.19266979097922127,
+        "eta": 0.04003503402660644,
+        "normalized_radius": 1.875,
+        "effective_escape_step": 24
+      }
+    ],
+    "methods": {
+      "full view": {
+        "return": null,
+        "width": 3.2,
+        "orientation": 0,
+        "status": "baseline",
+        "eta_estimate": null,
+        "hard_clamp": false,
+        "image_metrics": {
+          "delay_occupancy": 0.031041666666666665,
+          "unresolved_fraction": 0.0,
+          "log_escape_standard_deviation": 1.432011698275263,
+          "mean_neighbor_log_escape_difference": 0.20302732927318057
+        }
+      },
+      "return + whole-residual bound": {
+        "return": 39,
+        "width": 0.010296415908721395,
+        "orientation": -0.19266979097922127,
+        "status": "selected",
+        "eta_estimate": 0.04003503402660644,
+        "hard_clamp": false,
+        "image_metrics": {
+          "delay_occupancy": 0.5961458333333334,
+          "unresolved_fraction": 0.0,
+          "log_escape_standard_deviation": 0.8918822631627722,
+          "mean_neighbor_log_escape_difference": 0.2176684871086419
+        }
+      },
+      "closest return only": {
+        "return": 78,
+        "width": 0.006583870753008381,
+        "orientation": 3.124448095147941,
+        "status": "naive",
+        "eta_estimate": 1.0657350993902868,
+        "hard_clamp": false,
+        "image_metrics": {
+          "delay_occupancy": 0.9069791666666667,
+          "unresolved_fraction": 0.0,
+          "log_escape_standard_deviation": 0.8043823450444441,
+          "mean_neighbor_log_escape_difference": 0.18724199509069145
+        }
+      },
+      "sampled delay occupancy": {
+        "return": null,
+        "width": 0.01161075354765856,
+        "orientation": 0,
+        "status": "baseline",
+        "eta_estimate": null,
+        "hard_clamp": false,
+        "image_metrics": {
+          "delay_occupancy": 0.5134375,
+          "unresolved_fraction": 0.00010416666666666667,
+          "log_escape_standard_deviation": 0.8756987567373039,
+          "mean_neighbor_log_escape_difference": 0.21827988969029533
+        }
+      }
+    },
+    "occupancy_search_resolution": [
+      64,
+      48
+    ],
+    "occupancy_search_metrics": {
+      "delay_occupancy": 0.51953125,
+      "unresolved_fraction": 0.0,
+      "log_escape_standard_deviation": 0.8769050471223623,
+      "mean_neighbor_log_escape_difference": 0.312544473410583
+    }
+  },
+  "motion_traces": [
+    {
+      "name": "local-parameter-motion",
+      "frame_count": 33,
+      "interval_established_escape_frames": 33,
+      "raw_summary": {
+        "return_index_changes": 0,
+        "selected_frames": 33,
+        "hard_clamps": 0,
+        "maximum_absolute_log_width_step": 1.2254863790342312e-11,
+        "maximum_canonical_orientation_step_radians": 4.186385405002824e-10,
+        "maximum_halfturn_equivalent_orientation_step_radians": 4.186385405002824e-10,
+        "mean_adjacent_rgb_absolute_difference": 1.030617042824074,
+        "maximum_adjacent_rgb_absolute_difference": 1.2033179012345678
+      },
+      "hysteretic_summary": {
+        "return_index_changes": 0,
+        "selected_frames": 33,
+        "hard_clamps": 0,
+        "maximum_absolute_log_width_step": 1.2255085834947234e-11,
+        "maximum_canonical_orientation_step_radians": 4.186385405002824e-10,
+        "maximum_halfturn_equivalent_orientation_step_radians": 4.186385405002824e-10,
+        "mean_adjacent_rgb_absolute_difference": 1.030617042824074,
+        "maximum_adjacent_rgb_absolute_difference": 1.2033179012345678
+      },
+      "fixed_summary": {
+        "return_index_changes": 0,
+        "selected_frames": 0,
+        "hard_clamps": 0,
+        "maximum_absolute_log_width_step": 0.0,
+        "maximum_canonical_orientation_step_radians": 0,
+        "maximum_halfturn_equivalent_orientation_step_radians": 0,
+        "mean_adjacent_rgb_absolute_difference": 1.0139130015432098,
+        "maximum_adjacent_rgb_absolute_difference": 1.1432291666666667
+      },
+      "frames": [
+        {
+          "frame": 0,
+          "parameter": [
+            -0.743643887038151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2191,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.01029641590678114,
+            "orientation": -0.19266979766681724,
+            "status": "selected",
+            "eta_estimate": 0.0400350341128127,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.01029641590678114,
+            "orientation": -0.19266979766681724,
+            "status": "selected_or_reset",
+            "eta_estimate": 0.0400350341128127,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8902669885315613,
+              "mean_neighbor_log_escape_difference": 0.25931222551030353
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8902669885315613,
+              "mean_neighbor_log_escape_difference": 0.25931222551030353
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8899940378903433,
+              "mean_neighbor_log_escape_difference": 0.2572871922510447
+            }
+          }
+        },
+        {
+          "frame": 1,
+          "parameter": [
+            -0.7436438870380885,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2109,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415906899777,
+            "orientation": -0.19266979724871033,
+            "status": "selected",
+            "eta_estimate": 0.040035034107403,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415906899777,
+            "orientation": -0.19266979724871033,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.040035034107403014,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8902055328076592,
+              "mean_neighbor_log_escape_difference": 0.2597638405490538
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8902055328076592,
+              "mean_neighbor_log_escape_difference": 0.2597638405490538
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8901739578008889,
+              "mean_neighbor_log_escape_difference": 0.2593518513223061
+            }
+          }
+        },
+        {
+          "frame": 2,
+          "parameter": [
+            -0.743643887038026,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2046,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415907020347,
+            "orientation": -0.19266979683049712,
+            "status": "selected",
+            "eta_estimate": 0.040035034102006206,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415907020347,
+            "orientation": -0.19266979683049712,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.040035034102006234,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8904446689376574,
+              "mean_neighbor_log_escape_difference": 0.25960911466396175
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8904446689376574,
+              "mean_neighbor_log_escape_difference": 0.25960911466396175
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8903327382899575,
+              "mean_neighbor_log_escape_difference": 0.2590898804743694
+            }
+          }
+        },
+        {
+          "frame": 3,
+          "parameter": [
+            -0.7436438870379635,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2055,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.01029641590714577,
+            "orientation": -0.19266979641274445,
+            "status": "selected",
+            "eta_estimate": 0.04003503409665306,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.01029641590714577,
+            "orientation": -0.19266979641274445,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503409665306,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8906244012414227,
+              "mean_neighbor_log_escape_difference": 0.2597869499140605
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8906244012414227,
+              "mean_neighbor_log_escape_difference": 0.2597869499140605
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8904693235984383,
+              "mean_neighbor_log_escape_difference": 0.25939647398254795
+            }
+          }
+        },
+        {
+          "frame": 4,
+          "parameter": [
+            -0.743643887037901,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2078,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415907260676,
+            "orientation": -0.19266979599452255,
+            "status": "selected",
+            "eta_estimate": 0.0400350340912134,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415907260674,
+            "orientation": -0.19266979599452255,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503409121339,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8912706749447105,
+              "mean_neighbor_log_escape_difference": 0.25978881666175224
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8912706749447105,
+              "mean_neighbor_log_escape_difference": 0.25978881666175224
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8907850359423432,
+              "mean_neighbor_log_escape_difference": 0.2593990668691431
+            }
+          }
+        },
+        {
+          "frame": 5,
+          "parameter": [
+            -0.7436438870378385,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2068,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415907386516,
+            "orientation": -0.19266979557659814,
+            "status": "selected",
+            "eta_estimate": 0.04003503408586082,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415907386516,
+            "orientation": -0.19266979557659814,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503408586082,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8909144860110277,
+              "mean_neighbor_log_escape_difference": 0.25922045494950985
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8909144860110277,
+              "mean_neighbor_log_escape_difference": 0.25922045494950985
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8916223425234893,
+              "mean_neighbor_log_escape_difference": 0.25977538805864375
+            }
+          }
+        },
+        {
+          "frame": 6,
+          "parameter": [
+            -0.743643887037776,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2262,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415907507203,
+            "orientation": -0.19266979515861032,
+            "status": "selected",
+            "eta_estimate": 0.04003503408046832,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415907507203,
+            "orientation": -0.19266979515861032,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503408046832,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8907952489623479,
+              "mean_neighbor_log_escape_difference": 0.2584837614263893
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8907952489623479,
+              "mean_neighbor_log_escape_difference": 0.2584837614263893
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8914072677350875,
+              "mean_neighbor_log_escape_difference": 0.2600919439507379
+            }
+          }
+        },
+        {
+          "frame": 7,
+          "parameter": [
+            -0.7436438870377136,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2065,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415907630573,
+            "orientation": -0.19266979474157186,
+            "status": "selected",
+            "eta_estimate": 0.04003503407511045,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415907630571,
+            "orientation": -0.19266979474157186,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.040035034075110436,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8907716477583266,
+              "mean_neighbor_log_escape_difference": 0.2605732949678994
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8907716477583266,
+              "mean_neighbor_log_escape_difference": 0.2605732949678994
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.890371367160581,
+              "mean_neighbor_log_escape_difference": 0.2589396281993303
+            }
+          }
+        },
+        {
+          "frame": 8,
+          "parameter": [
+            -0.743643887037651,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2037,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415907749755,
+            "orientation": -0.19266979432337375,
+            "status": "selected",
+            "eta_estimate": 0.04003503406970348,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415907749755,
+            "orientation": -0.19266979432337375,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503406970348,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8900787176812474,
+              "mean_neighbor_log_escape_difference": 0.2593467012330599
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8900787176812474,
+              "mean_neighbor_log_escape_difference": 0.2593467012330599
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8898281894747216,
+              "mean_neighbor_log_escape_difference": 0.2589981238745489
+            }
+          }
+        },
+        {
+          "frame": 9,
+          "parameter": [
+            -0.7436438870375885,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2036,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415907871209,
+            "orientation": -0.1926697939050726,
+            "status": "selected",
+            "eta_estimate": 0.04003503406431214,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415907871209,
+            "orientation": -0.1926697939050726,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503406431215,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8901604907390795,
+              "mean_neighbor_log_escape_difference": 0.259696787813515
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8901604907390795,
+              "mean_neighbor_log_escape_difference": 0.259696787813515
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8900474912381199,
+              "mean_neighbor_log_escape_difference": 0.26017352816680367
+            }
+          }
+        },
+        {
+          "frame": 10,
+          "parameter": [
+            -0.743643887037526,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2037,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415907993147,
+            "orientation": -0.19266979348724178,
+            "status": "selected",
+            "eta_estimate": 0.04003503405893147,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415907993146,
+            "orientation": -0.19266979348724178,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503405893144,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8909868041118462,
+              "mean_neighbor_log_escape_difference": 0.26018525697629497
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8909868041118462,
+              "mean_neighbor_log_escape_difference": 0.26018525697629497
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8909699638504791,
+              "mean_neighbor_log_escape_difference": 0.2598132295331188
+            }
+          }
+        },
+        {
+          "frame": 11,
+          "parameter": [
+            -0.7436438870374635,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2270,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415908114632,
+            "orientation": -0.19266979306949003,
+            "status": "selected",
+            "eta_estimate": 0.04003503405354865,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.01029641590811463,
+            "orientation": -0.19266979306949003,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503405354862,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6009837962962963,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8904372571485654,
+              "mean_neighbor_log_escape_difference": 0.25790756778734547
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6009837962962963,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8904372571485654,
+              "mean_neighbor_log_escape_difference": 0.25790756778734547
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6009837962962963,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8908981573089493,
+              "mean_neighbor_log_escape_difference": 0.2595936959091181
+            }
+          }
+        },
+        {
+          "frame": 12,
+          "parameter": [
+            -0.743643887037401,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2148,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415908235473,
+            "orientation": -0.19266979265123882,
+            "status": "selected",
+            "eta_estimate": 0.04003503404815331,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415908235473,
+            "orientation": -0.19266979265123882,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503404815331,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8898803973630282,
+              "mean_neighbor_log_escape_difference": 0.258424964413524
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8898803973630282,
+              "mean_neighbor_log_escape_difference": 0.258424964413524
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6009837962962963,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8905078066428189,
+              "mean_neighbor_log_escape_difference": 0.25844627376708196
+            }
+          }
+        },
+        {
+          "frame": 13,
+          "parameter": [
+            -0.7436438870373385,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2090,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415908360104,
+            "orientation": -0.19266979223336642,
+            "status": "selected",
+            "eta_estimate": 0.04003503404279239,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415908360104,
+            "orientation": -0.19266979223336642,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503404279239,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8908403744845128,
+              "mean_neighbor_log_escape_difference": 0.259322004698052
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8908403744845128,
+              "mean_neighbor_log_escape_difference": 0.259322004698052
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6009837962962963,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8904951440373748,
+              "mean_neighbor_log_escape_difference": 0.2578060370626195
+            }
+          }
+        },
+        {
+          "frame": 14,
+          "parameter": [
+            -0.743643887037276,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2233,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.01029641590847694,
+            "orientation": -0.19266979181509905,
+            "status": "selected",
+            "eta_estimate": 0.04003503403736662,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.01029641590847694,
+            "orientation": -0.19266979181509905,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503403736662,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8897121154394088,
+              "mean_neighbor_log_escape_difference": 0.2583786134568681
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8897121154394088,
+              "mean_neighbor_log_escape_difference": 0.2583786134568681
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6009837962962963,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8894948728903563,
+              "mean_neighbor_log_escape_difference": 0.25763139422660397
+            }
+          }
+        },
+        {
+          "frame": 15,
+          "parameter": [
+            -0.7436438870372135,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 3051,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415908598316,
+            "orientation": -0.19266979139710208,
+            "status": "selected",
+            "eta_estimate": 0.04003503403197922,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415908598316,
+            "orientation": -0.19266979139710208,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503403197922,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8897173961615461,
+              "mean_neighbor_log_escape_difference": 0.25874106951853537
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8897173961615461,
+              "mean_neighbor_log_escape_difference": 0.25874106951853537
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6009837962962963,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8894879077049929,
+              "mean_neighbor_log_escape_difference": 0.25799181186373954
+            }
+          }
+        },
+        {
+          "frame": 16,
+          "parameter": [
+            -0.743643887037151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 3085,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415908721395,
+            "orientation": -0.19266979097922127,
+            "status": "selected",
+            "eta_estimate": 0.04003503402660644,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415908721395,
+            "orientation": -0.19266979097922127,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503402660644,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8899478384088647,
+              "mean_neighbor_log_escape_difference": 0.25892779908088637
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8899478384088647,
+              "mean_neighbor_log_escape_difference": 0.25892779908088637
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8905445580973222,
+              "mean_neighbor_log_escape_difference": 0.2599492976126502
+            }
+          }
+        },
+        {
+          "frame": 17,
+          "parameter": [
+            -0.7436438870370885,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 3423,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415908842206,
+            "orientation": -0.19266979056081682,
+            "status": "selected",
+            "eta_estimate": 0.04003503402120872,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415908842206,
+            "orientation": -0.19266979056081682,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503402120872,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8904020469668439,
+              "mean_neighbor_log_escape_difference": 0.25909043578831514
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8904020469668439,
+              "mean_neighbor_log_escape_difference": 0.25909043578831514
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8903780883763729,
+              "mean_neighbor_log_escape_difference": 0.2599719188909111
+            }
+          }
+        },
+        {
+          "frame": 18,
+          "parameter": [
+            -0.743643887037026,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2387,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415908961118,
+            "orientation": -0.19266979014288232,
+            "status": "selected",
+            "eta_estimate": 0.040035034015803564,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415908961116,
+            "orientation": -0.19266979014288232,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503401580356,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8903902862124807,
+              "mean_neighbor_log_escape_difference": 0.2592660720348321
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8903902862124807,
+              "mean_neighbor_log_escape_difference": 0.2592660720348321
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8904831289200845,
+              "mean_neighbor_log_escape_difference": 0.26027743959030736
+            }
+          }
+        },
+        {
+          "frame": 19,
+          "parameter": [
+            -0.7436438870369635,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2076,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.0102964159090873,
+            "orientation": -0.19266978972537133,
+            "status": "selected",
+            "eta_estimate": 0.04003503401045988,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.0102964159090873,
+            "orientation": -0.19266978972537133,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503401045988,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8910565336877531,
+              "mean_neighbor_log_escape_difference": 0.26069329670839225
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8910565336877531,
+              "mean_neighbor_log_escape_difference": 0.26069329670839225
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8903506526989658,
+              "mean_neighbor_log_escape_difference": 0.2599775916103193
+            }
+          }
+        },
+        {
+          "frame": 20,
+          "parameter": [
+            -0.743643887036901,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2059,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415909206956,
+            "orientation": -0.19266978930720946,
+            "status": "selected",
+            "eta_estimate": 0.04003503400505697,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415909206956,
+            "orientation": -0.19266978930720946,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503400505697,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8902996767649286,
+              "mean_neighbor_log_escape_difference": 0.26036831090917834
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8902996767649286,
+              "mean_neighbor_log_escape_difference": 0.26036831090917834
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8906366842862173,
+              "mean_neighbor_log_escape_difference": 0.2603206389012381
+            }
+          }
+        },
+        {
+          "frame": 21,
+          "parameter": [
+            -0.7436438870368385,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2039,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415909329278,
+            "orientation": -0.19266978888917077,
+            "status": "selected",
+            "eta_estimate": 0.04003503399967603,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415909329278,
+            "orientation": -0.19266978888917077,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.040035033999676034,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8907526688060381,
+              "mean_neighbor_log_escape_difference": 0.26230919110365464
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8907526688060381,
+              "mean_neighbor_log_escape_difference": 0.26230919110365464
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6004050925925926,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8898640763156414,
+              "mean_neighbor_log_escape_difference": 0.25931357144489015
+            }
+          }
+        },
+        {
+          "frame": 22,
+          "parameter": [
+            -0.743643887036776,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2034,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415909450416,
+            "orientation": -0.19266978847087227,
+            "status": "selected",
+            "eta_estimate": 0.04003503399428233,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415909450416,
+            "orientation": -0.19266978847087227,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503399428233,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8908126609335179,
+              "mean_neighbor_log_escape_difference": 0.2605252543235016
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8908126609335179,
+              "mean_neighbor_log_escape_difference": 0.2605252543235016
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6004050925925926,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8910659543987941,
+              "mean_neighbor_log_escape_difference": 0.26158847883165004
+            }
+          }
+        },
+        {
+          "frame": 23,
+          "parameter": [
+            -0.7436438870367135,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2035,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415909567683,
+            "orientation": -0.19266978805277393,
+            "status": "selected",
+            "eta_estimate": 0.04003503398886236,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415909567683,
+            "orientation": -0.19266978805277393,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503398886236,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8909030595742641,
+              "mean_neighbor_log_escape_difference": 0.25970018023620245
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8909030595742641,
+              "mean_neighbor_log_escape_difference": 0.25970018023620245
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.890690745351064,
+              "mean_neighbor_log_escape_difference": 0.26023375924118086
+            }
+          }
+        },
+        {
+          "frame": 24,
+          "parameter": [
+            -0.743643887036651,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2043,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.01029641590969151,
+            "orientation": -0.19266978763462722,
+            "status": "selected",
+            "eta_estimate": 0.04003503398349122,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.01029641590969151,
+            "orientation": -0.19266978763462722,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503398349122,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8902536087529817,
+              "mean_neighbor_log_escape_difference": 0.25947996896479564
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8902536087529817,
+              "mean_neighbor_log_escape_difference": 0.25947996896479564
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8903364119376891,
+              "mean_neighbor_log_escape_difference": 0.2611883494052506
+            }
+          }
+        },
+        {
+          "frame": 25,
+          "parameter": [
+            -0.7436438870365885,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2298,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415909817338,
+            "orientation": -0.19266978721718184,
+            "status": "selected",
+            "eta_estimate": 0.040035033978145826,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415909817338,
+            "orientation": -0.19266978721718184,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.040035033978145826,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8907655035710357,
+              "mean_neighbor_log_escape_difference": 0.26113020866961706
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8907655035710357,
+              "mean_neighbor_log_escape_difference": 0.26113020866961706
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8905378214525241,
+              "mean_neighbor_log_escape_difference": 0.26096595080802304
+            }
+          }
+        },
+        {
+          "frame": 26,
+          "parameter": [
+            -0.7436438870365261,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2136,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415909936858,
+            "orientation": -0.1926697867997399,
+            "status": "selected",
+            "eta_estimate": 0.04003503397275275,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415909936858,
+            "orientation": -0.1926697867997399,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503397275275,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8903343631307817,
+              "mean_neighbor_log_escape_difference": 0.26013517302016675
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8903343631307817,
+              "mean_neighbor_log_escape_difference": 0.26013517302016675
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8906110057347504,
+              "mean_neighbor_log_escape_difference": 0.2610015449872195
+            }
+          }
+        },
+        {
+          "frame": 27,
+          "parameter": [
+            -0.7436438870364636,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2081,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415910056195,
+            "orientation": -0.19266978638173765,
+            "status": "selected",
+            "eta_estimate": 0.040035033967349906,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415910056195,
+            "orientation": -0.19266978638173765,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.040035033967349906,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8913111423607111,
+              "mean_neighbor_log_escape_difference": 0.26119874858584496
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8913111423607111,
+              "mean_neighbor_log_escape_difference": 0.26119874858584496
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.00028935185185185184,
+              "log_escape_standard_deviation": 0.8908430898195963,
+              "mean_neighbor_log_escape_difference": 0.2611968492114924
+            }
+          }
+        },
+        {
+          "frame": 28,
+          "parameter": [
+            -0.743643887036401,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2054,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.0102964159101804,
+            "orientation": -0.19266978596394718,
+            "status": "selected",
+            "eta_estimate": 0.04003503396198703,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415910180398,
+            "orientation": -0.19266978596394718,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503396198702,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.890378932120562,
+              "mean_neighbor_log_escape_difference": 0.2592440267652821
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.890378932120562,
+              "mean_neighbor_log_escape_difference": 0.2592440267652821
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8909421376629757,
+              "mean_neighbor_log_escape_difference": 0.2609500717299018
+            }
+          }
+        },
+        {
+          "frame": 29,
+          "parameter": [
+            -0.7436438870363385,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2042,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415910298829,
+            "orientation": -0.19266978554530864,
+            "status": "selected",
+            "eta_estimate": 0.04003503395656765,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415910298829,
+            "orientation": -0.19266978554530864,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503395656765,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8908666078859147,
+              "mean_neighbor_log_escape_difference": 0.2591009396111673
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8908666078859147,
+              "mean_neighbor_log_escape_difference": 0.2591009396111673
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8900789872722452,
+              "mean_neighbor_log_escape_difference": 0.2577156324406008
+            }
+          }
+        },
+        {
+          "frame": 30,
+          "parameter": [
+            -0.743643887036276,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2121,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415910421314,
+            "orientation": -0.19266978512757507,
+            "status": "selected",
+            "eta_estimate": 0.04003503395119267,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415910421313,
+            "orientation": -0.19266978512757507,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503395119265,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8914324304055973,
+              "mean_neighbor_log_escape_difference": 0.25935166460890424
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8914324304055973,
+              "mean_neighbor_log_escape_difference": 0.25935166460890424
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8909423390259609,
+              "mean_neighbor_log_escape_difference": 0.25915225489762217
+            }
+          }
+        },
+        {
+          "frame": 31,
+          "parameter": [
+            -0.7436438870362135,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2042,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415910542835,
+            "orientation": -0.19266978470954502,
+            "status": "selected",
+            "eta_estimate": 0.04003503394580584,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415910542835,
+            "orientation": -0.19266978470954502,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04003503394580584,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8913210709068864,
+              "mean_neighbor_log_escape_difference": 0.25982057885360144
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8913210709068864,
+              "mean_neighbor_log_escape_difference": 0.25982057885360144
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8907067028275811,
+              "mean_neighbor_log_escape_difference": 0.26026510563921745
+            }
+          }
+        },
+        {
+          "frame": 32,
+          "parameter": [
+            -0.743643887036151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 2016,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415910664046,
+            "orientation": -0.19266978429139242,
+            "status": "selected",
+            "eta_estimate": 0.0400350339404148,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415910664046,
+            "orientation": -0.19266978429139242,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.0400350339404148,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8914186874694467,
+              "mean_neighbor_log_escape_difference": 0.26177950982962017
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8914186874694467,
+              "mean_neighbor_log_escape_difference": 0.26177950982962017
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.00028935185185185184,
+              "log_escape_standard_deviation": 0.8912301192942893,
+              "mean_neighbor_log_escape_difference": 0.26082277922480135
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "return-switch-stress",
+      "frame_count": 41,
+      "interval_established_escape_frames": 41,
+      "raw_summary": {
+        "return_index_changes": 10,
+        "selected_frames": 41,
+        "hard_clamps": 0,
+        "maximum_absolute_log_width_step": 1.9401273154226935,
+        "maximum_canonical_orientation_step_radians": 3.1256560239644426,
+        "maximum_halfturn_equivalent_orientation_step_radians": 0.015936629625350474,
+        "mean_adjacent_rgb_absolute_difference": 0.6931905864197532,
+        "maximum_adjacent_rgb_absolute_difference": 2.41039737654321
+      },
+      "hysteretic_summary": {
+        "return_index_changes": 1,
+        "selected_frames": 41,
+        "hard_clamps": 0,
+        "maximum_absolute_log_width_step": 0.08000000000000007,
+        "maximum_canonical_orientation_step_radians": 3.1256560239644426,
+        "maximum_halfturn_equivalent_orientation_step_radians": 0.015936629625350474,
+        "mean_adjacent_rgb_absolute_difference": 0.30821035879629627,
+        "maximum_adjacent_rgb_absolute_difference": 0.5896026234567902
+      },
+      "fixed_summary": {
+        "return_index_changes": 0,
+        "selected_frames": 0,
+        "hard_clamps": 0,
+        "maximum_absolute_log_width_step": 0.0,
+        "maximum_canonical_orientation_step_radians": 0,
+        "maximum_halfturn_equivalent_orientation_step_radians": 0,
+        "mean_adjacent_rgb_absolute_difference": 0.11077353395061729,
+        "maximum_adjacent_rgb_absolute_difference": 0.14679783950617284
+      },
+      "frames": [
+        {
+          "frame": 0,
+          "parameter": [
+            -1.465768074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 25,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 6,
+            "width": 0.08349682289336384,
+            "orientation": 0.017287653302133096,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999952,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 6,
+            "width": 0.08349682289336384,
+            "orientation": 0.017287653302133096,
+            "status": "selected_or_reset",
+            "eta_estimate": 0.04499999999999952,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.20427439357581242,
+              "mean_neighbor_log_escape_difference": 0.034579719552209696
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.20427439357581242,
+              "mean_neighbor_log_escape_difference": 0.034579719552209696
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.33978874396319725,
+              "mean_neighbor_log_escape_difference": 0.061426049595454765
+            }
+          }
+        },
+        {
+          "frame": 1,
+          "parameter": [
+            -1.4657094962019424,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 25,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 6,
+            "width": 0.08349449653347014,
+            "orientation": 0.0173012873255281,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999991,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 6,
+            "width": 0.08349449653347014,
+            "orientation": 0.0173012873255281,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04499999999999991,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.2072754474653789,
+              "mean_neighbor_log_escape_difference": 0.03687896151526114
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.2072754474653789,
+              "mean_neighbor_log_escape_difference": 0.03687896151526114
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3384884160437422,
+              "mean_neighbor_log_escape_difference": 0.06023241224868306
+            }
+          }
+        },
+        {
+          "frame": 2,
+          "parameter": [
+            -1.465568074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 28,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810913859812671,
+            "orientation": -3.1402279958896155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999955,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.09044850831673987,
+            "orientation": 3.1429573112899707,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.0010902509061989337,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4030825619427397,
+              "mean_neighbor_log_escape_difference": 0.06970737084414264
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.21466207265375212,
+              "mean_neighbor_log_escape_difference": 0.038229040983902327
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3417422382627417,
+              "mean_neighbor_log_escape_difference": 0.061105590602894666
+            }
+          }
+        },
+        {
+          "frame": 3,
+          "parameter": [
+            -1.4654266534894675,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 46,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810633488798775,
+            "orientation": -3.140227864193155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999988,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.09798169935001524,
+            "orientation": 3.1429574429864306,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.0012795447611665155,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40191303556445485,
+              "mean_neighbor_log_escape_difference": 0.06870523581183938
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.2259858281449378,
+              "mean_neighbor_log_escape_difference": 0.04197137725579443
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.34275462107142846,
+              "mean_neighbor_log_escape_difference": 0.06268813489111168
+            }
+          }
+        },
+        {
+          "frame": 4,
+          "parameter": [
+            -1.465368074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 29,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810517351359905,
+            "orientation": -3.14022780963525,
+            "status": "selected",
+            "eta_estimate": 0.044999999999999866,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.10614230777468742,
+            "orientation": 3.1429574975443364,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.0015016197124548844,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4025754245449354,
+              "mean_neighbor_log_escape_difference": 0.06918123063533406
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.22084339763336372,
+              "mean_neighbor_log_escape_difference": 0.0388335960301784
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.34421359636047627,
+              "mean_neighbor_log_escape_difference": 0.06393766742813481
+            }
+          }
+        },
+        {
+          "frame": 5,
+          "parameter": [
+            -1.4654266534894675,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 46,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810633488798775,
+            "orientation": -3.140227864193155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999988,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.1149825893454941,
+            "orientation": 3.1429574429864315,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.0017620966163130309,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40191303556445485,
+              "mean_neighbor_log_escape_difference": 0.06870523581183938
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.2293949016364823,
+              "mean_neighbor_log_escape_difference": 0.04050150624830082
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.34275462107142846,
+              "mean_neighbor_log_escape_difference": 0.06268813489111168
+            }
+          }
+        },
+        {
+          "frame": 6,
+          "parameter": [
+            -1.465568074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 28,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810913859812671,
+            "orientation": -3.1402279958896155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999955,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.12455915204575424,
+            "orientation": 3.1429573112899707,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.0020676399972511753,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4030825619427397,
+              "mean_neighbor_log_escape_difference": 0.06970737084414264
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.23115771302587534,
+              "mean_neighbor_log_escape_difference": 0.040986513012456025
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3417422382627417,
+              "mean_neighbor_log_escape_difference": 0.061105590602894666
+            }
+          }
+        },
+        {
+          "frame": 7,
+          "parameter": [
+            -1.4657094962019424,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 25,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 6,
+            "width": 0.08349449653347014,
+            "orientation": 0.0173012873255281,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999991,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.13493331857172444,
+            "orientation": 3.142957179618924,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.0024261638995627718,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.2072754474653789,
+              "mean_neighbor_log_escape_difference": 0.03687896151526114
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.22908141520388522,
+              "mean_neighbor_log_escape_difference": 0.038201767610758074
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3384884160437422,
+              "mean_neighbor_log_escape_difference": 0.06023241224868306
+            }
+          }
+        },
+        {
+          "frame": 8,
+          "parameter": [
+            -1.465768074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 25,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 6,
+            "width": 0.08349682289336384,
+            "orientation": 0.017287653302133096,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999952,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.1461715190072144,
+            "orientation": 3.1429571250864328,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.002847015927127676,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.20427439357581242,
+              "mean_neighbor_log_escape_difference": 0.034579719552209696
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.23355257821237688,
+              "mean_neighbor_log_escape_difference": 0.04095309326642066
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.33978874396319725,
+              "mean_neighbor_log_escape_difference": 0.061426049595454765
+            }
+          }
+        },
+        {
+          "frame": 9,
+          "parameter": [
+            -1.4657094962019424,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 25,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 6,
+            "width": 0.08349449653347014,
+            "orientation": 0.0173012873255281,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999991,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.15834571620291976,
+            "orientation": 3.142957179618924,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.0033411376669174883,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.2072754474653789,
+              "mean_neighbor_log_escape_difference": 0.03687896151526114
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.2435931692994034,
+              "mean_neighbor_log_escape_difference": 0.044262981890548406
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3384884160437422,
+              "mean_neighbor_log_escape_difference": 0.06023241224868306
+            }
+          }
+        },
+        {
+          "frame": 10,
+          "parameter": [
+            -1.465568074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 28,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810913859812671,
+            "orientation": -3.1402279958896155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999955,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.17153386658435213,
+            "orientation": 3.1429573112899707,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.003921239720072997,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4030825619427397,
+              "mean_neighbor_log_escape_difference": 0.06970737084414264
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.25768921064155026,
+              "mean_neighbor_log_escape_difference": 0.045834812388060586
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3417422382627417,
+              "mean_neighbor_log_escape_difference": 0.061105590602894666
+            }
+          }
+        },
+        {
+          "frame": 11,
+          "parameter": [
+            -1.4654266534894675,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 46,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810633488798775,
+            "orientation": -3.140227864193155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999988,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.1858204193391104,
+            "orientation": 3.1429574429864306,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.004602061518655554,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40191303556445485,
+              "mean_neighbor_log_escape_difference": 0.06870523581183938
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.2797786754096854,
+              "mean_neighbor_log_escape_difference": 0.05103911174567077
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.34275462107142846,
+              "mean_neighbor_log_escape_difference": 0.06268813489111168
+            }
+          }
+        },
+        {
+          "frame": 12,
+          "parameter": [
+            -1.465368074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 29,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810517351359905,
+            "orientation": -3.14022780963525,
+            "status": "selected",
+            "eta_estimate": 0.044999999999999866,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.20129685717999607,
+            "orientation": 3.1429574975443364,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.005400785110513163,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4025754245449354,
+              "mean_neighbor_log_escape_difference": 0.06918123063533406
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.2944396697406342,
+              "mean_neighbor_log_escape_difference": 0.05386921686572652
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.34421359636047627,
+              "mean_neighbor_log_escape_difference": 0.06393766742813481
+            }
+          }
+        },
+        {
+          "frame": 13,
+          "parameter": [
+            -1.4654266534894675,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 46,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810633488798775,
+            "orientation": -3.140227864193155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999988,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.2180622821467029,
+            "orientation": 3.1429574429864315,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.006337626690522666,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40191303556445485,
+              "mean_neighbor_log_escape_difference": 0.06870523581183938
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3148237191814583,
+              "mean_neighbor_log_escape_difference": 0.05995209749044023
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.34275462107142846,
+              "mean_neighbor_log_escape_difference": 0.06268813489111168
+            }
+          }
+        },
+        {
+          "frame": 14,
+          "parameter": [
+            -1.465568074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 28,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810913859812671,
+            "orientation": -3.1402279958896155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999955,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.23622405019721127,
+            "orientation": 3.1429573112899707,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.007436556152289544,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4030825619427397,
+              "mean_neighbor_log_escape_difference": 0.06970737084414264
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.32217655673232654,
+              "mean_neighbor_log_escape_difference": 0.05901735112803604
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3417422382627417,
+              "mean_neighbor_log_escape_difference": 0.061105590602894666
+            }
+          }
+        },
+        {
+          "frame": 15,
+          "parameter": [
+            -1.4657094962019424,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 25,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 6,
+            "width": 0.08349449653347014,
+            "orientation": 0.0173012873255281,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999991,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.2558984586524392,
+            "orientation": 3.142957179618924,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.008726037461909556,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.2072754474653789,
+              "mean_neighbor_log_escape_difference": 0.03687896151526114
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.32949828971058787,
+              "mean_neighbor_log_escape_difference": 0.06070045715242686
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3384884160437422,
+              "mean_neighbor_log_escape_difference": 0.06023241224868306
+            }
+          }
+        },
+        {
+          "frame": 16,
+          "parameter": [
+            -1.465768074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 25,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 6,
+            "width": 0.08349682289336384,
+            "orientation": 0.017287653302133096,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999952,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.2772114908961425,
+            "orientation": 3.1429571250864328,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.010239690582835869,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.20427439357581242,
+              "mean_neighbor_log_escape_difference": 0.034579719552209696
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.33779301920913357,
+              "mean_neighbor_log_escape_difference": 0.0627661293411819
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.33978874396319725,
+              "mean_neighbor_log_escape_difference": 0.061426049595454765
+            }
+          }
+        },
+        {
+          "frame": 17,
+          "parameter": [
+            -1.4657094962019424,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 25,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 6,
+            "width": 0.08349449653347014,
+            "orientation": 0.0173012873255281,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999991,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.3002996230986857,
+            "orientation": 3.142957179618924,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.012016868461431313,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.2072754474653789,
+              "mean_neighbor_log_escape_difference": 0.03687896151526114
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3392714170468091,
+              "mean_neighbor_log_escape_difference": 0.060437623474722174
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3384884160437422,
+              "mean_neighbor_log_escape_difference": 0.06023241224868306
+            }
+          }
+        },
+        {
+          "frame": 18,
+          "parameter": [
+            -1.465568074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 28,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810913859812671,
+            "orientation": -3.1402279958896155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999955,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.3253106981304705,
+            "orientation": 3.1429573112899707,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.014103286550694724,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4030825619427397,
+              "mean_neighbor_log_escape_difference": 0.06970737084414264
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3498821226898112,
+              "mean_neighbor_log_escape_difference": 0.06376546556604724
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3417422382627417,
+              "mean_neighbor_log_escape_difference": 0.061105590602894666
+            }
+          }
+        },
+        {
+          "frame": 19,
+          "parameter": [
+            -1.4654266534894675,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 46,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810633488798775,
+            "orientation": -3.140227864193155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999988,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.352404872261051,
+            "orientation": 3.1429574429864306,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.01655195727751027,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40191303556445485,
+              "mean_neighbor_log_escape_difference": 0.06870523581183938
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.36002744896457456,
+              "mean_neighbor_log_escape_difference": 0.06883295916675947
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.34275462107142846,
+              "mean_neighbor_log_escape_difference": 0.06268813489111168
+            }
+          }
+        },
+        {
+          "frame": 20,
+          "parameter": [
+            -1.465368074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 29,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810517351359905,
+            "orientation": -3.14022780963525,
+            "status": "selected",
+            "eta_estimate": 0.044999999999999866,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.3817556407060423,
+            "orientation": 3.1429574975443364,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.019424678277734735,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4025754245449354,
+              "mean_neighbor_log_escape_difference": 0.06918123063533406
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.36284623258994925,
+              "mean_neighbor_log_escape_difference": 0.06472621804095975
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.34421359636047627,
+              "mean_neighbor_log_escape_difference": 0.06393766742813481
+            }
+          }
+        },
+        {
+          "frame": 21,
+          "parameter": [
+            -1.4654266534894675,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 46,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810633488798775,
+            "orientation": -3.140227864193155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999988,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.41355094858882363,
+            "orientation": 3.1429574429864315,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.022794159920962002,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40191303556445485,
+              "mean_neighbor_log_escape_difference": 0.06870523581183938
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.37070376355835455,
+              "mean_neighbor_log_escape_difference": 0.06266822047267946
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.34275462107142846,
+              "mean_neighbor_log_escape_difference": 0.06268813489111168
+            }
+          }
+        },
+        {
+          "frame": 22,
+          "parameter": [
+            -1.465568074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 28,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810913859812671,
+            "orientation": -3.1402279958896155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999955,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.4479943944309843,
+            "orientation": 3.1429573112899707,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.026746613278751233,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4030825619427397,
+              "mean_neighbor_log_escape_difference": 0.06970737084414264
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.37293442830421325,
+              "mean_neighbor_log_escape_difference": 0.06047020223479367
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3417422382627417,
+              "mean_neighbor_log_escape_difference": 0.061105590602894666
+            }
+          }
+        },
+        {
+          "frame": 23,
+          "parameter": [
+            -1.4657094962019424,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 25,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 6,
+            "width": 0.08349449653347014,
+            "orientation": 0.0173012873255281,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999991,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.4853065338779598,
+            "orientation": 3.142957179618924,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.03138441298230967,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.2072754474653789,
+              "mean_neighbor_log_escape_difference": 0.03687896151526114
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3802905105809141,
+              "mean_neighbor_log_escape_difference": 0.06052797579461818
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3384884160437422,
+              "mean_neighbor_log_escape_difference": 0.06023241224868306
+            }
+          }
+        },
+        {
+          "frame": 24,
+          "parameter": [
+            -1.465768074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 25,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 6,
+            "width": 0.08349682289336384,
+            "orientation": 0.017287653302133096,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999952,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.525726292008153,
+            "orientation": 3.1429571250864328,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.036828477927765176,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.20427439357581242,
+              "mean_neighbor_log_escape_difference": 0.034579719552209696
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.39820665539266475,
+              "mean_neighbor_log_escape_difference": 0.06719724781908612
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.33978874396319725,
+              "mean_neighbor_log_escape_difference": 0.061426049595454765
+            }
+          }
+        },
+        {
+          "frame": 25,
+          "parameter": [
+            -1.4657094962019424,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 25,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 6,
+            "width": 0.08349449653347014,
+            "orientation": 0.0173012873255281,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999991,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.5695124932691411,
+            "orientation": 3.142957179618924,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04322034648532451,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.2072754474653789,
+              "mean_neighbor_log_escape_difference": 0.03687896151526114
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.39809452939937545,
+              "mean_neighbor_log_escape_difference": 0.06789581947138787
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3384884160437422,
+              "mean_neighbor_log_escape_difference": 0.06023241224868306
+            }
+          }
+        },
+        {
+          "frame": 26,
+          "parameter": [
+            -1.465568074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 28,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810913859812671,
+            "orientation": -3.1402279958896155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999955,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.5810913859812672,
+            "orientation": 3.1429573112899707,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.044999999999999554,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4030825619427397,
+              "mean_neighbor_log_escape_difference": 0.06970737084414264
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4030825619427446,
+              "mean_neighbor_log_escape_difference": 0.06970737084414547
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3417422382627417,
+              "mean_neighbor_log_escape_difference": 0.061105590602894666
+            }
+          }
+        },
+        {
+          "frame": 27,
+          "parameter": [
+            -1.4654266534894675,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 46,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810633488798775,
+            "orientation": -3.140227864193155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999988,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.5810633488798775,
+            "orientation": 3.1429574429864306,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04499999999999988,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40191303556445485,
+              "mean_neighbor_log_escape_difference": 0.06870523581183938
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40191303556445485,
+              "mean_neighbor_log_escape_difference": 0.06870523581183938
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.34275462107142846,
+              "mean_neighbor_log_escape_difference": 0.06268813489111168
+            }
+          }
+        },
+        {
+          "frame": 28,
+          "parameter": [
+            -1.465368074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 29,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810517351359905,
+            "orientation": -3.14022780963525,
+            "status": "selected",
+            "eta_estimate": 0.044999999999999866,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.5810517351359905,
+            "orientation": 3.1429574975443364,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.044999999999999866,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4025754245449354,
+              "mean_neighbor_log_escape_difference": 0.06918123063533406
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4025754245449354,
+              "mean_neighbor_log_escape_difference": 0.06918123063533406
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.34421359636047627,
+              "mean_neighbor_log_escape_difference": 0.06393766742813481
+            }
+          }
+        },
+        {
+          "frame": 29,
+          "parameter": [
+            -1.4654266534894675,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 46,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810633488798775,
+            "orientation": -3.140227864193155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999988,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.5810633488798775,
+            "orientation": 3.1429574429864315,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04499999999999988,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40191303556445485,
+              "mean_neighbor_log_escape_difference": 0.06870523581183938
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40191303556445485,
+              "mean_neighbor_log_escape_difference": 0.06870523581183938
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.34275462107142846,
+              "mean_neighbor_log_escape_difference": 0.06268813489111168
+            }
+          }
+        },
+        {
+          "frame": 30,
+          "parameter": [
+            -1.465568074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 28,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810913859812671,
+            "orientation": -3.1402279958896155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999955,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.581091385981267,
+            "orientation": 3.1429573112899707,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.044999999999999526,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4030825619427397,
+              "mean_neighbor_log_escape_difference": 0.06970737084414264
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40308256194273706,
+              "mean_neighbor_log_escape_difference": 0.06970737084414244
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3417422382627417,
+              "mean_neighbor_log_escape_difference": 0.061105590602894666
+            }
+          }
+        },
+        {
+          "frame": 31,
+          "parameter": [
+            -1.4657094962019424,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 25,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 6,
+            "width": 0.08349449653347014,
+            "orientation": 0.0173012873255281,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999991,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.5811194217299674,
+            "orientation": 3.142957179618924,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04499999999999978,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.2072754474653789,
+              "mean_neighbor_log_escape_difference": 0.03687896151526114
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4014154031473011,
+              "mean_neighbor_log_escape_difference": 0.0690273054818992
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3384884160437422,
+              "mean_neighbor_log_escape_difference": 0.06023241224868306
+            }
+          }
+        },
+        {
+          "frame": 32,
+          "parameter": [
+            -1.465768074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 25,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 6,
+            "width": 0.08349682289336384,
+            "orientation": 0.017287653302133096,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999952,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.5811310341211606,
+            "orientation": 3.1429571250864328,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04499999999999967,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.20427439357581242,
+              "mean_neighbor_log_escape_difference": 0.034579719552209696
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40221169939979934,
+              "mean_neighbor_log_escape_difference": 0.06914343631704353
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.33978874396319725,
+              "mean_neighbor_log_escape_difference": 0.061426049595454765
+            }
+          }
+        },
+        {
+          "frame": 33,
+          "parameter": [
+            -1.4657094962019424,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 25,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 6,
+            "width": 0.08349449653347014,
+            "orientation": 0.0173012873255281,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999991,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.5811194217299674,
+            "orientation": 3.142957179618924,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04499999999999978,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.2072754474653789,
+              "mean_neighbor_log_escape_difference": 0.03687896151526114
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4014154031473011,
+              "mean_neighbor_log_escape_difference": 0.0690273054818992
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3384884160437422,
+              "mean_neighbor_log_escape_difference": 0.06023241224868306
+            }
+          }
+        },
+        {
+          "frame": 34,
+          "parameter": [
+            -1.465568074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 28,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810913859812671,
+            "orientation": -3.1402279958896155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999955,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.5810913859812671,
+            "orientation": 3.1429573112899707,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04499999999999955,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4030825619427397,
+              "mean_neighbor_log_escape_difference": 0.06970737084414264
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4030825619427397,
+              "mean_neighbor_log_escape_difference": 0.06970737084414264
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3417422382627417,
+              "mean_neighbor_log_escape_difference": 0.061105590602894666
+            }
+          }
+        },
+        {
+          "frame": 35,
+          "parameter": [
+            -1.4654266534894675,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 46,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810633488798775,
+            "orientation": -3.140227864193155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999988,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.5810633488798775,
+            "orientation": 3.1429574429864306,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04499999999999988,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40191303556445485,
+              "mean_neighbor_log_escape_difference": 0.06870523581183938
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40191303556445485,
+              "mean_neighbor_log_escape_difference": 0.06870523581183938
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.34275462107142846,
+              "mean_neighbor_log_escape_difference": 0.06268813489111168
+            }
+          }
+        },
+        {
+          "frame": 36,
+          "parameter": [
+            -1.465368074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 29,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810517351359905,
+            "orientation": -3.14022780963525,
+            "status": "selected",
+            "eta_estimate": 0.044999999999999866,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.5810517351359905,
+            "orientation": 3.1429574975443364,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.044999999999999866,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4025754245449354,
+              "mean_neighbor_log_escape_difference": 0.06918123063533406
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4025754245449354,
+              "mean_neighbor_log_escape_difference": 0.06918123063533406
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.34421359636047627,
+              "mean_neighbor_log_escape_difference": 0.06393766742813481
+            }
+          }
+        },
+        {
+          "frame": 37,
+          "parameter": [
+            -1.4654266534894675,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 46,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810633488798775,
+            "orientation": -3.140227864193155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999988,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.5810633488798775,
+            "orientation": 3.1429574429864315,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04499999999999988,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40191303556445485,
+              "mean_neighbor_log_escape_difference": 0.06870523581183938
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40191303556445485,
+              "mean_neighbor_log_escape_difference": 0.06870523581183938
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.34275462107142846,
+              "mean_neighbor_log_escape_difference": 0.06268813489111168
+            }
+          }
+        },
+        {
+          "frame": 38,
+          "parameter": [
+            -1.465568074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 28,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 2,
+            "width": 0.5810913859812671,
+            "orientation": -3.1402279958896155,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999955,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.581091385981267,
+            "orientation": 3.1429573112899707,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.044999999999999526,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4030825619427397,
+              "mean_neighbor_log_escape_difference": 0.06970737084414264
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40308256194273706,
+              "mean_neighbor_log_escape_difference": 0.06970737084414244
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3417422382627417,
+              "mean_neighbor_log_escape_difference": 0.061105590602894666
+            }
+          }
+        },
+        {
+          "frame": 39,
+          "parameter": [
+            -1.4657094962019424,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 25,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 6,
+            "width": 0.08349449653347014,
+            "orientation": 0.0173012873255281,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999991,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.5811194217299674,
+            "orientation": 3.142957179618924,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04499999999999978,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.2072754474653789,
+              "mean_neighbor_log_escape_difference": 0.03687896151526114
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4014154031473011,
+              "mean_neighbor_log_escape_difference": 0.0690273054818992
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.3384884160437422,
+              "mean_neighbor_log_escape_difference": 0.06023241224868306
+            }
+          }
+        },
+        {
+          "frame": 40,
+          "parameter": [
+            -1.465768074845705,
+            0.002
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 25,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 6,
+            "width": 0.08349682289336384,
+            "orientation": 0.017287653302133096,
+            "status": "selected",
+            "eta_estimate": 0.04499999999999952,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 2,
+            "width": 0.5811310341211606,
+            "orientation": 3.1429571250864328,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04499999999999967,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.20427439357581242,
+              "mean_neighbor_log_escape_difference": 0.034579719552209696
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.40221169939979934,
+              "mean_neighbor_log_escape_difference": 0.06914343631704353
+            },
+            "fixed view": {
+              "delay_occupancy": 0.0,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.33978874396319725,
+              "mean_neighbor_log_escape_difference": 0.061426049595454765
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "escape-gate-stress",
+      "frame_count": 17,
+      "interval_established_escape_frames": 5,
+      "raw_summary": {
+        "return_index_changes": 5,
+        "selected_frames": 5,
+        "hard_clamps": 0,
+        "maximum_absolute_log_width_step": 5.739248842996169,
+        "maximum_canonical_orientation_step_radians": 0.0008377998547435817,
+        "maximum_halfturn_equivalent_orientation_step_radians": 0.0008377998547435817,
+        "mean_adjacent_rgb_absolute_difference": 26.609796971450617,
+        "maximum_adjacent_rgb_absolute_difference": 84.14506172839506
+      },
+      "hysteretic_summary": {
+        "return_index_changes": 5,
+        "selected_frames": 5,
+        "hard_clamps": 5,
+        "maximum_absolute_log_width_step": 5.739248842996169,
+        "maximum_canonical_orientation_step_radians": 0.0008377998547435817,
+        "maximum_halfturn_equivalent_orientation_step_radians": 0.0008377998547435817,
+        "mean_adjacent_rgb_absolute_difference": 26.609796971450617,
+        "maximum_adjacent_rgb_absolute_difference": 84.14506172839506
+      },
+      "fixed_summary": {
+        "return_index_changes": 0,
+        "selected_frames": 0,
+        "hard_clamps": 0,
+        "maximum_absolute_log_width_step": 0.0,
+        "maximum_canonical_orientation_step_radians": 0,
+        "maximum_halfturn_equivalent_orientation_step_radians": 0,
+        "mean_adjacent_rgb_absolute_difference": 27.46216121720679,
+        "maximum_adjacent_rgb_absolute_difference": 67.90673225308642
+      },
+      "frames": [
+        {
+          "frame": 0,
+          "parameter": [
+            -0.743644887037151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 467,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010294526073671779,
+            "orientation": -0.19936535671773772,
+            "status": "selected",
+            "eta_estimate": 0.040121867107586966,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010294526073671779,
+            "orientation": -0.19936535671773772,
+            "status": "selected_or_reset",
+            "eta_estimate": 0.040121867107586966,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.5089699074074074,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.46643772968767755,
+              "mean_neighbor_log_escape_difference": 0.22092113466386906
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.5089699074074074,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.46643772968767755,
+              "mean_neighbor_log_escape_difference": 0.22092113466386906
+            },
+            "fixed view": {
+              "delay_occupancy": 0.5089699074074074,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.46564915001480667,
+              "mean_neighbor_log_escape_difference": 0.22257249958887504
+            }
+          }
+        },
+        {
+          "frame": 1,
+          "parameter": [
+            -0.743644762037151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 446,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010294756584525925,
+            "orientation": -0.19852755686299414,
+            "status": "selected",
+            "eta_estimate": 0.04011094299815359,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010294756584525925,
+            "orientation": -0.19852755686299414,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.04011094299815359,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.5289351851851852,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.49692908420835524,
+              "mean_neighbor_log_escape_difference": 0.22675049720419693
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.5289351851851852,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.49692908420835524,
+              "mean_neighbor_log_escape_difference": 0.22675049720419693
+            },
+            "fixed view": {
+              "delay_occupancy": 0.5286458333333334,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.4999236232319609,
+              "mean_neighbor_log_escape_difference": 0.2296698942733777
+            }
+          }
+        },
+        {
+          "frame": 2,
+          "parameter": [
+            -0.743644637037151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 545,
+            "precision_digits": 128
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010294988730192139,
+            "orientation": -0.1976900012704034,
+            "status": "selected",
+            "eta_estimate": 0.040100038925128374,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010294988730192139,
+            "orientation": -0.1976900012704034,
+            "status": "retained_or_transitioning",
+            "eta_estimate": 0.040100038925128374,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.5379050925925926,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.5528450503318969,
+              "mean_neighbor_log_escape_difference": 0.23081434487127467
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.5379050925925926,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.5528450503318969,
+              "mean_neighbor_log_escape_difference": 0.23081434487127467
+            },
+            "fixed view": {
+              "delay_occupancy": 0.5358796296296297,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.554773069833733,
+              "mean_neighbor_log_escape_difference": 0.2352885301069219
+            }
+          }
+        },
+        {
+          "frame": 3,
+          "parameter": [
+            -0.743644512037151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "unresolved",
+            "step": null,
+            "precision_digits": 0
+          },
+          "raw": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": true
+          },
+          "interval_window_checks": {
+            "raw selector": null,
+            "hysteresis + width slew": null,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.03269675925925926,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 1.4308604315264932,
+              "mean_neighbor_log_escape_difference": 0.24873573346590194
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.03269675925925926,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 1.4308604315264932,
+              "mean_neighbor_log_escape_difference": 0.24873573346590194
+            },
+            "fixed view": {
+              "delay_occupancy": 0.5520833333333334,
+              "unresolved_fraction": 0.001736111111111111,
+              "log_escape_standard_deviation": 0.8152427764633655,
+              "mean_neighbor_log_escape_difference": 0.3010236951857262
+            }
+          }
+        },
+        {
+          "frame": 4,
+          "parameter": [
+            -0.743644387037151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 3370,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.01029545792408181,
+            "orientation": -0.19601562242587983,
+            "status": "selected",
+            "eta_estimate": 0.04007829080079828,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.01029545792408181,
+            "orientation": -0.19601562242587983,
+            "status": "selected_or_reset",
+            "eta_estimate": 0.04007829080079828,
+            "hard_clamp": true
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.5590277777777778,
+              "unresolved_fraction": 0.0630787037037037,
+              "log_escape_standard_deviation": 1.1702316946739222,
+              "mean_neighbor_log_escape_difference": 0.34251800543123356
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.5590277777777778,
+              "unresolved_fraction": 0.0630787037037037,
+              "log_escape_standard_deviation": 1.1702316946739222,
+              "mean_neighbor_log_escape_difference": 0.34251800543123356
+            },
+            "fixed view": {
+              "delay_occupancy": 0.5598958333333334,
+              "unresolved_fraction": 0.06018518518518518,
+              "log_escape_standard_deviation": 1.171881831034605,
+              "mean_neighbor_log_escape_difference": 0.3435204860570987
+            }
+          }
+        },
+        {
+          "frame": 5,
+          "parameter": [
+            -0.7436442620371511,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "unresolved",
+            "step": null,
+            "precision_digits": 0
+          },
+          "raw": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": true
+          },
+          "interval_window_checks": {
+            "raw selector": null,
+            "hysteresis + width slew": null,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.030381944444444444,
+              "unresolved_fraction": 0.00028935185185185184,
+              "log_escape_standard_deviation": 1.4338120071453895,
+              "mean_neighbor_log_escape_difference": 0.24982847863584481
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.030381944444444444,
+              "unresolved_fraction": 0.00028935185185185184,
+              "log_escape_standard_deviation": 1.4338120071453895,
+              "mean_neighbor_log_escape_difference": 0.24982847863584481
+            },
+            "fixed view": {
+              "delay_occupancy": 0.5604745370370371,
+              "unresolved_fraction": 0.16174768518518517,
+              "log_escape_standard_deviation": 1.3940078403523963,
+              "mean_neighbor_log_escape_difference": 0.31863232064042724
+            }
+          }
+        },
+        {
+          "frame": 6,
+          "parameter": [
+            -0.743644137037151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "unresolved",
+            "step": null,
+            "precision_digits": 0
+          },
+          "raw": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": null,
+            "hysteresis + width slew": null,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.03125,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 1.4321909157165105,
+              "mean_neighbor_log_escape_difference": 0.24950509984271713
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.03125,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 1.4321909157165105,
+              "mean_neighbor_log_escape_difference": 0.24950509984271713
+            },
+            "fixed view": {
+              "delay_occupancy": 0.5810185185185185,
+              "unresolved_fraction": 0.19126157407407407,
+              "log_escape_standard_deviation": 1.4754850864783366,
+              "mean_neighbor_log_escape_difference": 0.33858970365938057
+            }
+          }
+        },
+        {
+          "frame": 7,
+          "parameter": [
+            -0.743644012037151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "unresolved",
+            "step": null,
+            "precision_digits": 0
+          },
+          "raw": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": null,
+            "hysteresis + width slew": null,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.030960648148148147,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 1.4293861892077988,
+              "mean_neighbor_log_escape_difference": 0.24833308309768
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.030960648148148147,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 1.4293861892077988,
+              "mean_neighbor_log_escape_difference": 0.24833308309768
+            },
+            "fixed view": {
+              "delay_occupancy": 0.5888310185185185,
+              "unresolved_fraction": 0.19907407407407407,
+              "log_escape_standard_deviation": 1.4999531027448807,
+              "mean_neighbor_log_escape_difference": 0.33043267815135524
+            }
+          }
+        },
+        {
+          "frame": 8,
+          "parameter": [
+            -0.743643887037151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "escaped",
+            "step": 3085,
+            "precision_digits": 512
+          },
+          "raw": {
+            "return": 39,
+            "width": 0.010296415908721395,
+            "orientation": -0.19266979097922127,
+            "status": "selected",
+            "eta_estimate": 0.04003503402660644,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": 39,
+            "width": 0.010296415908721395,
+            "orientation": -0.19266979097922127,
+            "status": "selected_or_reset",
+            "eta_estimate": 0.04003503402660644,
+            "hard_clamp": true
+          },
+          "interval_window_checks": {
+            "raw selector": true,
+            "hysteresis + width slew": true,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8899478384088647,
+              "mean_neighbor_log_escape_difference": 0.25892779908088637
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8899478384088647,
+              "mean_neighbor_log_escape_difference": 0.25892779908088637
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6006944444444444,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 0.8905445580973222,
+              "mean_neighbor_log_escape_difference": 0.2599492976126502
+            }
+          }
+        },
+        {
+          "frame": 9,
+          "parameter": [
+            -0.743643762037151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "unresolved",
+            "step": null,
+            "precision_digits": 0
+          },
+          "raw": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": true
+          },
+          "interval_window_checks": {
+            "raw selector": null,
+            "hysteresis + width slew": null,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.02980324074074074,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 1.4270024709196316,
+              "mean_neighbor_log_escape_difference": 0.2469195771370002
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.02980324074074074,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 1.4270024709196316,
+              "mean_neighbor_log_escape_difference": 0.2469195771370002
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6082175925925926,
+              "unresolved_fraction": 0.3148148148148148,
+              "log_escape_standard_deviation": 1.7365643769709629,
+              "mean_neighbor_log_escape_difference": 0.2566182731152322
+            }
+          }
+        },
+        {
+          "frame": 10,
+          "parameter": [
+            -0.743643637037151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "unresolved",
+            "step": null,
+            "precision_digits": 0
+          },
+          "raw": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": null,
+            "hysteresis + width slew": null,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.027488425925925927,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 1.4269045263299005,
+              "mean_neighbor_log_escape_difference": 0.24578920020230188
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.027488425925925927,
+              "unresolved_fraction": 0.0,
+              "log_escape_standard_deviation": 1.4269045263299005,
+              "mean_neighbor_log_escape_difference": 0.24578920020230188
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6108217592592593,
+              "unresolved_fraction": 0.3411458333333333,
+              "log_escape_standard_deviation": 1.774951379155351,
+              "mean_neighbor_log_escape_difference": 0.2290955647188249
+            }
+          }
+        },
+        {
+          "frame": 11,
+          "parameter": [
+            -0.743643512037151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "unresolved",
+            "step": null,
+            "precision_digits": 0
+          },
+          "raw": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": null,
+            "hysteresis + width slew": null,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.02922453703703704,
+              "unresolved_fraction": 0.00028935185185185184,
+              "log_escape_standard_deviation": 1.4316794949841247,
+              "mean_neighbor_log_escape_difference": 0.2488593431384802
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.02922453703703704,
+              "unresolved_fraction": 0.00028935185185185184,
+              "log_escape_standard_deviation": 1.4316794949841247,
+              "mean_neighbor_log_escape_difference": 0.2488593431384802
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6145833333333334,
+              "unresolved_fraction": 0.3611111111111111,
+              "log_escape_standard_deviation": 1.8018325133323394,
+              "mean_neighbor_log_escape_difference": 0.22303514560132498
+            }
+          }
+        },
+        {
+          "frame": 12,
+          "parameter": [
+            -0.743643387037151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "unresolved",
+            "step": null,
+            "precision_digits": 0
+          },
+          "raw": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": null,
+            "hysteresis + width slew": null,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.03009259259259259,
+              "unresolved_fraction": 0.0005787037037037037,
+              "log_escape_standard_deviation": 1.4388951231580163,
+              "mean_neighbor_log_escape_difference": 0.2524922659852632
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.03009259259259259,
+              "unresolved_fraction": 0.0005787037037037037,
+              "log_escape_standard_deviation": 1.4388951231580163,
+              "mean_neighbor_log_escape_difference": 0.2524922659852632
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6212384259259259,
+              "unresolved_fraction": 0.3773148148148148,
+              "log_escape_standard_deviation": 1.8197842926834824,
+              "mean_neighbor_log_escape_difference": 0.21343645006878748
+            }
+          }
+        },
+        {
+          "frame": 13,
+          "parameter": [
+            -0.743643262037151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "unresolved",
+            "step": null,
+            "precision_digits": 0
+          },
+          "raw": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": null,
+            "hysteresis + width slew": null,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.02980324074074074,
+              "unresolved_fraction": 0.0005787037037037037,
+              "log_escape_standard_deviation": 1.4400324497311012,
+              "mean_neighbor_log_escape_difference": 0.2541538537103538
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.02980324074074074,
+              "unresolved_fraction": 0.0005787037037037037,
+              "log_escape_standard_deviation": 1.4400324497311012,
+              "mean_neighbor_log_escape_difference": 0.2541538537103538
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6351273148148148,
+              "unresolved_fraction": 0.3932291666666667,
+              "log_escape_standard_deviation": 1.831072575211018,
+              "mean_neighbor_log_escape_difference": 0.214992284500229
+            }
+          }
+        },
+        {
+          "frame": 14,
+          "parameter": [
+            -0.743643137037151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "unresolved",
+            "step": null,
+            "precision_digits": 0
+          },
+          "raw": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": null,
+            "hysteresis + width slew": null,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.03125,
+              "unresolved_fraction": 0.0005787037037037037,
+              "log_escape_standard_deviation": 1.4386682883610835,
+              "mean_neighbor_log_escape_difference": 0.2530497220482002
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.03125,
+              "unresolved_fraction": 0.0005787037037037037,
+              "log_escape_standard_deviation": 1.4386682883610835,
+              "mean_neighbor_log_escape_difference": 0.2530497220482002
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6273148148148148,
+              "unresolved_fraction": 0.4045138888888889,
+              "log_escape_standard_deviation": 1.8426806057579832,
+              "mean_neighbor_log_escape_difference": 0.20886058081986103
+            }
+          }
+        },
+        {
+          "frame": 15,
+          "parameter": [
+            -0.743643012037151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "unresolved",
+            "step": null,
+            "precision_digits": 0
+          },
+          "raw": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": null,
+            "hysteresis + width slew": null,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.028645833333333332,
+              "unresolved_fraction": 0.0005787037037037037,
+              "log_escape_standard_deviation": 1.4354774946743691,
+              "mean_neighbor_log_escape_difference": 0.2504741613376406
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.028645833333333332,
+              "unresolved_fraction": 0.0005787037037037037,
+              "log_escape_standard_deviation": 1.4354774946743691,
+              "mean_neighbor_log_escape_difference": 0.2504741613376406
+            },
+            "fixed view": {
+              "delay_occupancy": 0.640625,
+              "unresolved_fraction": 0.4166666666666667,
+              "log_escape_standard_deviation": 1.8514918670267906,
+              "mean_neighbor_log_escape_difference": 0.20095067548670958
+            }
+          }
+        },
+        {
+          "frame": 16,
+          "parameter": [
+            -0.743642887037151,
+            0.13182590420533
+          ],
+          "escape": {
+            "status": "unresolved",
+            "step": null,
+            "precision_digits": 0
+          },
+          "raw": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "hysteretic": {
+            "return": null,
+            "width": 3.2,
+            "orientation": 0,
+            "status": "escape_unresolved",
+            "eta_estimate": null,
+            "hard_clamp": false
+          },
+          "interval_window_checks": {
+            "raw selector": null,
+            "hysteresis + width slew": null,
+            "fixed view": null
+          },
+          "image_metrics": {
+            "raw selector": {
+              "delay_occupancy": 0.028356481481481483,
+              "unresolved_fraction": 0.0005787037037037037,
+              "log_escape_standard_deviation": 1.4362755863822378,
+              "mean_neighbor_log_escape_difference": 0.2515572540513049
+            },
+            "hysteresis + width slew": {
+              "delay_occupancy": 0.028356481481481483,
+              "unresolved_fraction": 0.0005787037037037037,
+              "log_escape_standard_deviation": 1.4362755863822378,
+              "mean_neighbor_log_escape_difference": 0.2515572540513049
+            },
+            "fixed view": {
+              "delay_occupancy": 0.6383101851851852,
+              "unresolved_fraction": 0.42390046296296297,
+              "log_escape_standard_deviation": 1.8551251180727788,
+              "mean_neighbor_log_escape_difference": 0.20454112756221593
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "name": "fast_escape",
+      "parameter": [
+        1.0,
+        1.0
+      ],
+      "escape": {
+        "status": "escaped",
+        "step": 2,
+        "precision_digits": 128
+      },
+      "selection": {
+        "return": null,
+        "width": 3.2,
+        "orientation": 0,
+        "status": "no_useful_return",
+        "eta_estimate": null,
+        "hard_clamp": false
+      }
+    },
+    {
+      "name": "moderate_escape",
+      "parameter": [
+        0.5,
+        0.5
+      ],
+      "escape": {
+        "status": "escaped",
+        "step": 5,
+        "precision_digits": 128
+      },
+      "selection": {
+        "return": null,
+        "width": 3.2,
+        "orientation": 0,
+        "status": "no_useful_return",
+        "eta_estimate": null,
+        "hard_clamp": false
+      }
+    },
+    {
+      "name": "bounded_critical_orbit_control",
+      "parameter": [
+        0.0,
+        0.0
+      ],
+      "escape": {
+        "status": "unresolved",
+        "step": null,
+        "precision_digits": 0
+      },
+      "selection": {
+        "return": null,
+        "width": 3.2,
+        "orientation": 0,
+        "status": "escape_unresolved",
+        "eta_estimate": null,
+        "hard_clamp": false
+      }
+    },
+    {
+      "name": "period_three_neighborhood",
+      "parameter": [
+        -1.78,
+        0.002
+      ],
+      "escape": {
+        "status": "escaped",
+        "step": 40,
+        "precision_digits": 128
+      },
+      "selection": {
+        "return": 3,
+        "width": 0.2697228889605133,
+        "orientation": -3.136781366579435,
+        "status": "selected",
+        "eta_estimate": 0.04499999999999968,
+        "hard_clamp": false
+      }
+    }
+  ],
+  "limitations": [
+    "A small whole-return residual does not certify Julia-set distance, pixel fidelity, or temporal perceptual quality.",
+    "Finite nonescape and interval enclosure failure remain unresolved; no connectedness classification is inferred.",
+    "The widest eligible window is a declared policy, not a mathematical visual optimum; occupancy is a rendering-dependent baseline.",
+    "Parameter jumps can invalidate an existing view. An unconditional camera slew limit and unconditional validity cannot both be promised under arbitrary parameter motion; forced clamps/resets are counted.",
+    "Scalar disk bounds are invariant under orientation, so safe camera angle interpolation can be decoupled from the model's canonical arg(b). No frame rotates its actual pixels in these experiments.",
+    "Julia geometry and the scalar escape field have exact half-turn symmetry, permitting camera angles modulo pi for compatible appearance channels. Directional lighting, derivative normals, or traps observing initial z can break rendered RGB symmetry; no universal production-shader gauge is claimed.",
+    "The tests are short sampled paths. No audio-driven replay, global continuous selector, runtime integration, or certified segment tracking is provided."
+  ],
+  "fixed_parameter_handoff": {
+    "parameter": [
+      -1.465468074845705,
+      0.002
+    ],
+    "escape": {
+      "status": "escaped",
+      "step": 34,
+      "precision_digits": 128
+    },
+    "source_return": 2,
+    "target_return": 6,
+    "source_width": 0.5810715608968358,
+    "target_width": 0.0834847916050488,
+    "common_width": 0.0834847916050488,
+    "frame_count": 53,
+    "interval_window_checks_passed": 53,
+    "switch_frames": [
+      26,
+      27
+    ],
+    "camera_width_change_at_switches": [
+      0.0,
+      0.0
+    ],
+    "maximum_absolute_log_width_step": 0.07760837755851911,
+    "scope": "A controlled fixed-parameter radius bridge. It demonstrates both smaller-window and larger-window handoffs, not an automatic decision to visit the deeper return. View center and orientation stay fixed; only the return label changes at each switch.",
+    "frames": [
+      {
+        "return": 2,
+        "width": 0.5810715608968358,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.5376810498449911,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.4975306499533526,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.46037841154038855,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.4260004520974199,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.39418960715382145,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.36475418188652486,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.33751679595091594,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.3123133145719821,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.28899185945437433,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.26741189355104483,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.24744337417519924,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.22896596935214525,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.21186833268870778,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.19604743239051292,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.18140793038374267,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.16786160779989565,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.15532683336147685,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.14372807146506428,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.13299542699741942,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.12306422414166501,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.11387461663538123,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.10537122713200238,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.09750281349227631,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.09022195999482958,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.0834847916050488,
+        "orientation": 0,
+        "status": "shrink_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 6,
+        "width": 0.0834847916050488,
+        "orientation": 0,
+        "status": "switch_at_same_camera",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.0834847916050488,
+        "orientation": 0,
+        "status": "switch_back_at_same_camera",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.09022195999482958,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.09750281349227631,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.1053712271320024,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.11387461663538119,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.12306422414166499,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.13299542699741942,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.14372807146506428,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.15532683336147685,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.16786160779989565,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.18140793038374267,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.19604743239051292,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.21186833268870772,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.2289659693521452,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.24744337417519924,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.26741189355104483,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.28899185945437433,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.3123133145719821,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.3375167959509159,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.36475418188652486,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.39418960715382145,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.4260004520974198,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.46037841154038855,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.4975306499533526,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.5376810498449911,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      },
+      {
+        "return": 2,
+        "width": 0.5810715608968358,
+        "orientation": 0,
+        "status": "expand_under_source",
+        "eta_estimate": null,
+        "hard_clamp": false
+      }
+    ]
+  },
+  "fixture_parameter_sensitivity": {
+    "return": 39,
+    "decimal_precision": 80,
+    "recurrences": "A_1=1, B_1=0; A_next=2*a*A+1; B_next=2*(A*b+a*B)",
+    "interpretation": "d(a*b)=(A*b+a*B)dc; d(log|b|)=Re((B/b)dc); d(arg b)=Im((B/b)dc). These are local derivatives, not finite-change or pixel-error bounds.",
+    "a_prime": {
+      "real": "1177.78480949709323422453835957",
+      "imag": "-1042.16632782454115675161892647",
+      "modulus": "1572.66897735454589476469314778"
+    },
+    "b_prime": {
+      "real": "319172.902336485096214461590176",
+      "imag": "-1923038.38470858914725183700905",
+      "modulus": "1949345.52366903778908644725741"
+    },
+    "effective_parameter_prime": {
+      "real": "395968.079028036841069300342927",
+      "imag": "-227196.853169082310676140155279",
+      "modulus": "456518.487795496816717756189237"
+    },
+    "b_prime_over_b": {
+      "real": "-188.617395708491744304489914847",
+      "imag": "-6687.76479432261047118389718301",
+      "modulus": "6690.42408716703115532087306759"
+    }
+  }
+}

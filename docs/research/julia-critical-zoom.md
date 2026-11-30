@@ -4,6 +4,11 @@ Research issue: [#310](https://github.com/rhythmatician/FractalSync/issues/310).
 This follows the resolved reference investigation in
 [#180](https://github.com/rhythmatician/FractalSync/issues/180). Date: 2026-11-30.
 
+This note records the foundational increment. The
+[selection, motion and rendering follow-up](julia-critical-zoom-followup.md)
+adds a continuous maximal certified-window theorem, a concrete zoom selector,
+transition experiments and guarded return-block rendering measurements.
+
 ## Decision and scope
 
 Use ordinary Julia escape-time rendering and investigate how to choose its
@@ -213,9 +218,11 @@ nondegenerate scale branch (`JuliaCriticalScale`). The formal theorem inventory
 is in [`formal/README.md`](../../formal/README.md).
 
 Continuity of a **fixed return branch** does not make a discrete return selector
-continuous. Selecting the index, handling degeneracy and switching, establishing
-critical escape reliably, maintaining visible occupancy, and measuring coherence
-on moving-parameter scenes remain in #310. The exact expansion does not construct
+continuous. The [follow-up](julia-critical-zoom-followup.md) now gives a
+largest-admissible-window theorem, a numerical selector, sampled moving-camera
+and switching tests, and an explicit rendering error contract. General visual
+quality, unresolved escape, continuous parameter-segment tracking and runtime
+performance remain in #310. The exact expansion does not construct
 a polynomial-like restriction, prove a conjugacy of Julia sets, establish
 infinite self-similarity at zero, or optimize the aesthetic result.
 

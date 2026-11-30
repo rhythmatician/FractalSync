@@ -2,10 +2,14 @@
 
 Issue #310: [Critical-centered Julia zoom](julia-critical-zoom.md) records the
 ordinary Julia rendering that resolves the motivating reference question in
-#180. Lean checks exact return expansions, whole-window remainder bounds and
-continuity of a selected nondegenerate scale branch. Independent interval checks
-enclose the fixture's escape and a sub-4% return-map residual bound; return
-selection, moving-camera behavior and Julia-set conjugacy remain unproved.
+#180. The [selection, motion and rendering follow-up](julia-critical-zoom-followup.md)
+adds a continuous maximal admissible-window theorem, an automatic return/zoom
+probe, measured hysteresis and shared-window handoffs, and conditional finite
+orbit/escape certificates. Degree-16 local blocks preserve the detailed
+surroundings in the guarded CPU experiment but are slower overall. Independent
+interval and high-precision checks remain separate from Lean; visual optimality,
+production shading/IEEE correspondence, GPU performance and Julia-set conjugacy
+are not established.
 
 Issue #247: [Gesture execution and development](247-gesture-execution-development.md)
 derives target motion and phase-gauge dependence, distinguishes traversal clocks,
