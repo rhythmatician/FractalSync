@@ -100,6 +100,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for edit in &automation.finale_sawtooth {
         apply_sawtooth(&mut output, fps, edit, sawtooth_trace.as_ref(), automation.reference_sha256.as_deref().unwrap_or(""))?;
     }
+    if let Some(path) = &automation.verse2_path {
+        output = runtime_core::choreography_path::apply_verse2_path(
+            &output, fps, path, &runtime_core::manifold::ManifoldConfig::default(),
+        )?;
+    }
     score["frames"] = serde_json::to_value(output)?;
     println!("{}", serde_json::to_string(&score)?);
     Ok(())

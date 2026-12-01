@@ -115,6 +115,11 @@ const files={
 server.middlewares.use(async(req,res,next)=>{
   try {
     const url=req.url?.split('?')[0];
+if (url === '/__camera-history.json') {
+  const directory=resolve('docs/research/lateralus'),artifacts=[];
+  for(const name of ['human-solo-camera.json','pinch-camera.json','chorus1-camera-components.json','chorus2-solo-camera.json','opening-camera-components.json'])try{const artifact=JSON.parse(await readFile(join(directory,name),'utf8'));if(artifact.reference_sha256===referenceHash&&(!artifact.bands_sha256||artifact.bands_sha256==='7a5b3a9c8fd6bbb297d824ef3782f237aa195b028fbd15c02b6f4da80e204884')&&(!artifact.input_sha256?.bands||artifact.input_sha256.bands==='7a5b3a9c8fd6bbb297d824ef3782f237aa195b028fbd15c02b6f4da80e204884'))artifacts.push({...artifact,kind:name.startsWith('human')?'human_solo':name.startsWith('pinch')?'pinch':name.startsWith('chorus2')?'chorus2':name.startsWith('opening')?'opening':'chorus1'});}catch(error){if(error.code!=='ENOENT')throw error;}
+  res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({reference_sha256:referenceHash,artifacts}));
+}
 if (url === '/__palette-human-traces.json') {
   const data=JSON.parse(await readFile(resolve('docs/research/lateralus/palette-human-traces.json'),'utf8'));
   const [page,module]=await Promise.all([readFile(resolve(work,'rehearsal.html')),readFile(resolve(work,'rehearsal-palette.js'))]);

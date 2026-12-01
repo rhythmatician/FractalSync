@@ -167,7 +167,7 @@ fn automation_document_compiles_the_recorded_bridge_gain_and_fails_closed_withou
         audio_sha256: None,
         crossovers: None,
         bridge_breathing: vec![settings(0.2)],
-        finale_sawtooth: vec![],
+        finale_sawtooth: vec![], verse2_path: None,
         special_cases: vec![],
         scenes: vec![],
     };
@@ -203,7 +203,7 @@ fn bridge_sections_may_be_edited_in_any_order_but_must_not_overlap() {
         audio_sha256: None,
         crossovers: None,
         bridge_breathing: vec![late, early],
-        finale_sawtooth: vec![],
+        finale_sawtooth: vec![], verse2_path: None,
         special_cases: vec![],
         scenes: vec![],
     };

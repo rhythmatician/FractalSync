@@ -18,6 +18,9 @@ pub struct Automation {
     pub bridge_breathing: Vec<crate::choreography_bridge::BridgeGain>,
     #[serde(default)]
     pub finale_sawtooth: Vec<crate::choreography_sawtooth::SawtoothGain>,
+    /// Verse 2 authored-path edit. Recorded musical drive remains unchanged.
+    #[serde(default)]
+    pub verse2_path: Option<crate::choreography_path::PathPlan>,
     #[serde(default)]
     pub special_cases: Vec<SpecialCase>,
     pub scenes: Vec<Scene>,
@@ -28,8 +31,14 @@ pub struct Automation {
 pub struct CrossoverAutomation {
     pub low_hz: FrequencyLane,
     pub high_hz: FrequencyLane,
+    #[serde(default)]
+    pub low_gain: FrequencyLane,
+    #[serde(default)]
+    pub mid_gain: FrequencyLane,
+    #[serde(default)]
+    pub high_gain: FrequencyLane,
 }
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FrequencyLane {
     #[serde(default)]
@@ -174,6 +183,48 @@ impl Parameter {
     }
 }
 
+fn sample_song_lane(lane: &FrequencyLane, default: f64, time: f64) -> f64 {
+        let i = lane.keyframes.partition_point(|k| k.time <= time);
+        if lane.keyframes.is_empty() {
+            default
+        } else if i == 0 {
+            lane.keyframes[0].value
+        } else if i == lane.keyframes.len() {
+            lane.keyframes[i - 1].value
+        } else {
+            let a = &lane.keyframes[i - 1];
+            let b = &lane.keyframes[i];
+            let x = (time - a.time) / (b.time - a.time);
+            match lane.interpolation {
+                Interpolation::Quintic => {
+                    a.value + (b.value - a.value) * x * x * x * (10.0 + x * (-15.0 + 6.0 * x))
+                }
+                Interpolation::Linear => a.value + (b.value - a.value) * x,
+                Interpolation::Smooth => {
+                    let u = x.powi(4) * (35.0 + x * (-84.0 + x * (70.0 - 20.0 * x)));
+                    a.value + (b.value - a.value) * u
+                }
+            }
+        }
+}
+
+fn crossover_output_gains(plan: &Automation, fps: f64, frame_count: usize) -> Result<Option<Vec<[f64; 3]>>, String> {
+    let Some(curves) = &plan.crossovers else { return Ok(None) };
+    let duration = frame_count as f64 / fps;
+    let lanes = [&curves.low_gain, &curves.mid_gain, &curves.high_gain];
+    for lane in lanes {
+        if lane.keyframes.iter().any(|k| !k.time.is_finite() || !k.value.is_finite() || k.value < 0.0 || k.time < 0.0 || k.time > duration)
+            || lane.keyframes.windows(2).any(|p| p[0].time >= p[1].time) {
+            return Err("crossover gain keyframes must be nonnegative, finite, ordered and within song".into());
+        }
+    }
+    if lanes.iter().all(|lane| lane.keyframes.iter().all(|key| key.value == 1.0)) { return Ok(None) }
+    Ok(Some((0..frame_count).map(|i| {
+        let t = i as f64 / fps;
+        [sample_song_lane(lanes[0],1.0,t), sample_song_lane(lanes[1],1.0,t), sample_song_lane(lanes[2],1.0,t)]
+    }).collect()))
+}
+
 /// Resolve whole-song Hz curves on the rehearsal clock. Between rehearsal
 /// ticks the analyser linearly interpolates targets before log-Hz smoothing.
 /// An entirely default plan needs no PCM analysis and returns `None`.
@@ -206,36 +257,12 @@ pub fn crossover_targets(
     {
         return Ok(None);
     }
-    let sample = |lane: &FrequencyLane, default: f64, time: f64| {
-        let i = lane.keyframes.partition_point(|k| k.time <= time);
-        if lane.keyframes.is_empty() {
-            default
-        } else if i == 0 {
-            lane.keyframes[0].value
-        } else if i == lane.keyframes.len() {
-            lane.keyframes[i - 1].value
-        } else {
-            let a = &lane.keyframes[i - 1];
-            let b = &lane.keyframes[i];
-            let x = (time - a.time) / (b.time - a.time);
-            match lane.interpolation {
-                Interpolation::Quintic => {
-                    a.value + (b.value - a.value) * x * x * x * (10.0 + x * (-15.0 + 6.0 * x))
-                }
-                Interpolation::Linear => a.value + (b.value - a.value) * x,
-                Interpolation::Smooth => {
-                    let u = x.powi(4) * (35.0 + x * (-84.0 + x * (70.0 - 20.0 * x)));
-                    a.value + (b.value - a.value) * u
-                }
-            }
-        }
-    };
     let ceiling = 5700.0_f64.min(sample_rate * 0.48);
     let mut targets = Vec::with_capacity(frame_count);
     for i in 0..frame_count {
         let time = i as f64 / fps;
-        let low = sample(&curves.low_hz, 180.0, time);
-        let high = sample(&curves.high_hz, 1600.0, time);
+        let low = sample_song_lane(&curves.low_hz, 180.0, time);
+        let high = sample_song_lane(&curves.high_hz, 1600.0, time);
         if !low.is_finite() || !high.is_finite() || low <= 28.0 || low >= high || high >= ceiling {
             return Err(format!(
                 "crossover targets must satisfy 28 < low < high < {ceiling} Hz (at {time:.3}s)"
@@ -315,6 +342,7 @@ fn apply_automation_base(
         return Err("unsupported automation version or frame rate".into());
     }
     let duration = frames.len() as f64 / fps;
+    let output_gains = crossover_output_gains(plan, fps, frames.len())?;
     if plan.special_cases.iter().any(|s| {
         s.kind != "offline_render"
             || !s.start.is_finite()
@@ -390,7 +418,7 @@ fn apply_automation_base(
             let active = lane
                 .routes
                 .iter()
-                .any(|r| r.gain != r.reference_gain || (retuned.is_some() && r.gain != 0.0));
+                .any(|r| r.gain != r.reference_gain || ((retuned.is_some() || output_gains.is_some()) && r.gain != 0.0));
             if active && bands.map_or(true, |data| data.len() != frames.len()) {
                 return Err("audio routes require aligned RMS bands".into());
             }
@@ -399,7 +427,7 @@ fn apply_automation_base(
             }
             let mut signals = Vec::new();
             for route in &lane.routes {
-                if route.gain == route.reference_gain && (retuned.is_none() || route.gain == 0.0) {
+                if route.gain == route.reference_gain && ((retuned.is_none() && output_gains.is_none()) || route.gain == 0.0) {
                     signals.push((Vec::new(), Vec::new()));
                     continue;
                 }
@@ -410,25 +438,26 @@ fn apply_automation_base(
                 };
                 let original = bands.ok_or("missing RMS bands")?;
                 let replacement = retuned.unwrap_or(original);
-                let filter = |input: &[[f64; 3]]| -> Result<Vec<f64>, String> {
+                let filter = |input: &[[f64; 3]], apply_gain: bool| -> Result<Vec<f64>, String> {
                     let mut signal = Vec::with_capacity(input.len());
                     let mut state = 0.0;
                     for (index, row) in input.iter().enumerate() {
                         if !row[channel].is_finite() {
                             return Err("RMS bands must be finite".into());
                         }
-                        if let Some(alpha) = route.smoothing {
+                        let value = row[channel] * if apply_gain { output_gains.as_ref().map_or(1.0, |g| g[index][channel]) } else { 1.0 };
+                    if let Some(alpha) = route.smoothing {
                             if index > 0 {
-                                state += alpha * (row[channel] - state);
+                                state += alpha * (value - state);
                             }
                         } else {
-                            state = row[channel];
+                            state = value;
                         }
                         signal.push(state);
                     }
                     Ok(signal)
                 };
-                signals.push((filter(original)?, filter(replacement)?));
+                signals.push((filter(original, false)?, filter(replacement, true)?));
             }
             for (index, row) in output.iter_mut().enumerate() {
                 let time = index as f64 / fps;
@@ -473,7 +502,7 @@ fn apply_automation_base(
                 for (route, (original_signal, new_signal)) in lane.routes.iter().zip(&signals) {
                     if time >= scene.end
                         || (route.gain == route.reference_gain
-                            && (retuned.is_none() || route.gain == 0.0))
+                            && ((retuned.is_none() && output_gains.is_none()) || route.gain == 0.0))
                     {
                         continue;
                     }

@@ -1,5 +1,31 @@
 use runtime_core::choreography::{apply_automation, Automation, Keyframe, Lane, Parameter, Scene};
 
+#[test]
+fn crossover_output_gain_scales_only_the_edited_stream_before_route_smoothing() {
+    use runtime_core::choreography::apply_automation_with_retuned;
+    let mut plan: Automation = serde_json::from_value(serde_json::json!({
+        "version": 1,
+        "crossovers": {"low_hz": {"keyframes": []}, "high_hz": {"keyframes": []},
+            "low_gain": {"keyframes": [{"time": 0.0, "value": 1.0}]}},
+        "scenes": [{"start": 0.0, "end": 2.5, "lanes": [{
+            "parameter": "brightness", "keyframes": [],
+            "routes": [{"source": "low_rms", "gain": 1.0,
+                "reference_gain": 1.0, "smoothing": 0.5}]
+        }]}]
+    })).unwrap();
+    let frames = score();
+    let bands = vec![[1.0, 0.5, 0.25]; frames.len()];
+    assert_eq!(apply_automation(&frames, 2.0, &plan, Some(&bands)).unwrap(), frames);
+    plan.crossovers.as_mut().unwrap().low_gain.keyframes[0].value = 2.0;
+    let changed = apply_automation(&frames, 2.0, &plan, Some(&bands)).unwrap();
+    assert!((changed[1][7] - frames[1][7] - 0.5).abs() < 1e-12);
+    let retuned = vec![[2.0, 0.5, 0.25]; frames.len()];
+    let combined = apply_automation_with_retuned(&frames, 2.0, &plan, Some(&bands), Some(&retuned)).unwrap();
+    assert!((combined[1][7] - frames[1][7] - 1.5).abs() < 1e-12);
+    plan.crossovers.as_mut().unwrap().low_gain.keyframes[0].value = -1.0;
+    assert!(apply_automation(&frames, 2.0, &plan, Some(&bands)).is_err());
+}
+
 fn score() -> Vec<[f64; 10]> {
     vec![[0.0, 0.0, 0.0, 0.0, 2.0, 0.2, 0.7, 0.6, 0.0, 0.0]; 5]
 }
@@ -10,7 +36,7 @@ fn unedited_recording_is_preserved_exactly() {
     let plan = Automation {
         version: 1,
         bridge_breathing: vec![],
-        finale_sawtooth: vec![],
+        finale_sawtooth: vec![], verse2_path: None,
         reference_sha256: None,
         bands_sha256: None,
         audio_sha256: None,
@@ -27,7 +53,7 @@ fn user_can_edit_zoom_within_a_scene_without_affecting_other_controls() {
     let plan = Automation {
         version: 1,
         bridge_breathing: vec![],
-        finale_sawtooth: vec![],
+        finale_sawtooth: vec![], verse2_path: None,
         reference_sha256: None,
         bands_sha256: None,
         audio_sha256: None,
@@ -69,7 +95,7 @@ fn rejects_out_of_order_keyframes() {
     let plan = Automation {
         version: 1,
         bridge_breathing: vec![],
-        finale_sawtooth: vec![],
+        finale_sawtooth: vec![], verse2_path: None,
         reference_sha256: None,
         bands_sha256: None,
         audio_sha256: None,
@@ -107,7 +133,7 @@ fn low_rms_gain_is_added_to_recorded_zoom() {
     let plan = Automation {
         version: 1,
         bridge_breathing: vec![],
-        finale_sawtooth: vec![],
+        finale_sawtooth: vec![], verse2_path: None,
         reference_sha256: None,
         bands_sha256: None,
         audio_sha256: None,
@@ -147,7 +173,7 @@ fn recovered_gain_preserves_reference_until_user_changes_it() {
     let mut plan = Automation {
         version: 1,
         bridge_breathing: vec![],
-        finale_sawtooth: vec![],
+        finale_sawtooth: vec![], verse2_path: None,
         reference_sha256: None,
         bands_sha256: None,
         audio_sha256: None,
@@ -190,7 +216,7 @@ fn recovered_route_uses_its_full_audio_history_and_only_changes_its_window() {
     let mut plan = Automation {
         version: 1,
         bridge_breathing: vec![],
-        finale_sawtooth: vec![],
+        finale_sawtooth: vec![], verse2_path: None,
         reference_sha256: None,
         bands_sha256: None,
         audio_sha256: None,
@@ -240,7 +266,7 @@ fn rejects_scenes_outside_recording() {
     let plan = Automation {
         version: 1,
         bridge_breathing: vec![],
-        finale_sawtooth: vec![],
+        finale_sawtooth: vec![], verse2_path: None,
         reference_sha256: None,
         bands_sha256: None,
         audio_sha256: None,
@@ -261,7 +287,7 @@ fn rejects_non_finite_routed_results() {
     let plan = Automation {
         version: 1,
         bridge_breathing: vec![],
-        finale_sawtooth: vec![],
+        finale_sawtooth: vec![], verse2_path: None,
         reference_sha256: None,
         bands_sha256: None,
         audio_sha256: None,
@@ -298,7 +324,7 @@ fn smooth_interpolation_eases_between_user_keyframes() {
     let plan = Automation {
         version: 1,
         bridge_breathing: vec![],
-        finale_sawtooth: vec![],
+        finale_sawtooth: vec![], verse2_path: None,
         reference_sha256: None,
         bands_sha256: None,
         audio_sha256: None,
@@ -338,7 +364,7 @@ fn recovered_palette_sweep_stays_continuous_after_its_scene() {
     let mut plan = Automation {
         version: 1,
         bridge_breathing: vec![],
-        finale_sawtooth: vec![],
+        finale_sawtooth: vec![], verse2_path: None,
         reference_sha256: None,
         bands_sha256: None,
         audio_sha256: None,
@@ -403,7 +429,7 @@ fn changing_recovered_curve_interpolation_keeps_original_reference_interpolation
     let plan = Automation {
         version: 1,
         bridge_breathing: vec![],
-        finale_sawtooth: vec![],
+        finale_sawtooth: vec![], verse2_path: None,
         reference_sha256: None,
         bands_sha256: None,
         audio_sha256: None,
@@ -433,7 +459,7 @@ fn changing_crossover_alters_recovered_route_even_at_original_gain() {
     let plan = Automation {
         version: 1,
         bridge_breathing: vec![],
-        finale_sawtooth: vec![],
+        finale_sawtooth: vec![], verse2_path: None,
         reference_sha256: None,
         bands_sha256: None,
         audio_sha256: None,
@@ -482,11 +508,14 @@ fn crossover_curves_are_song_wide_and_reject_crossed_frequencies() {
     let mut plan = Automation {
         version: 1,
         bridge_breathing: vec![],
-        finale_sawtooth: vec![],
+        finale_sawtooth: vec![], verse2_path: None,
         reference_sha256: None,
         bands_sha256: None,
         audio_sha256: None,
         crossovers: Some(CrossoverAutomation {
+            low_gain: FrequencyLane::default(),
+            mid_gain: FrequencyLane::default(),
+            high_gain: FrequencyLane::default(),
             low_hz: FrequencyLane {
                 interpolation: Interpolation::Linear,
                 keyframes: vec![],

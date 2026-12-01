@@ -85,6 +85,15 @@
         },
         "high_hz": {
           "$ref": "#/$defs/frequency_lane"
+        },
+        "low_gain": {
+          "$ref": "#/$defs/gain_lane"
+        },
+        "mid_gain": {
+          "$ref": "#/$defs/gain_lane"
+        },
+        "high_gain": {
+          "$ref": "#/$defs/gain_lane"
         }
       }
     },
@@ -187,6 +196,80 @@
               "release_seconds": {
                 "type": "number",
                 "exclusiveMinimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "verse2_path": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "interpolation",
+        "points",
+        "reference_points"
+      ],
+      "properties": {
+        "interpolation": {
+          "const": "map_metric_grid"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 512,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "time",
+              "c_re",
+              "c_im"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "time": {
+                "type": "number"
+              },
+              "c_re": {
+                "type": "number"
+              },
+              "c_im": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "reference_points": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 512,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "time",
+              "c_re",
+              "c_im"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "time": {
+                "type": "number"
+              },
+              "c_re": {
+                "type": "number"
+              },
+              "c_im": {
+                "type": "number"
               }
             }
           }
@@ -406,6 +489,44 @@
                 "type": "number",
                 "exclusiveMinimum": 28,
                 "exclusiveMaximum": 5700
+              }
+            }
+          }
+        }
+      }
+    },
+    "gain_lane": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "interpolation",
+        "keyframes"
+      ],
+      "properties": {
+        "interpolation": {
+          "enum": [
+            "linear",
+            "smooth",
+            "quintic"
+          ]
+        },
+        "keyframes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "time",
+              "value"
+            ],
+            "properties": {
+              "time": {
+                "type": "number",
+                "minimum": 0
+              },
+              "value": {
+                "type": "number",
+                "minimum": 0
               }
             }
           }

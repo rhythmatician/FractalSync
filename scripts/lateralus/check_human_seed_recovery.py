@@ -1,5 +1,6 @@
 """Verify the saved held-vocal seed/camera interpolation against the score."""
 import json
+import hashlib
 from pathlib import Path
 import sys
 
@@ -42,6 +43,21 @@ def main() -> None:
                       "endpoint_acceleration": [float((2 * coef[2]).real), float((2 * coef[2]).imag)]}))
     if np.max(errors) > 1e-12:
         raise ValueError("historical operation does not reproduce the reference")
+    zoom_error=float(np.ptp(expected[i,4]))
+    rotation_error=float(np.ptp(expected[i,9]))
+    if zoom_error != 0. or rotation_error != 0.:
+        raise ValueError("Human held-vocal lens is not constant")
+    if len(sys.argv)>3:
+        score_bytes=Path(sys.argv[2]).read_bytes()
+        source_bytes=Path(sys.argv[1]).read_bytes()
+        artifact={"version":1,"reference_sha256":hashlib.sha256(score_bytes).hexdigest(),
+                  "source_sha256":hashlib.sha256(source_bytes).hexdigest(),"fps":fps,"first_frame":int(i[0]),
+                  "seed_center":a[i,:4].tolist(),"zoom":float(expected[i[0],4]),"rotation":float(expected[i[0],9]),
+                  "tracked_center":"repelling fixed point derived from the edited seed",
+                  "seed_curve":{"hold_until":start,"end":end,"start_position":[initial.real,initial.imag],
+                                "end_velocity":[coef[1].real,coef[1].imag],"end_acceleration":[(2*coef[2]).real,(2*coef[2]).imag]},
+                  "verification":{"seed_center_errors":errors.tolist(),"zoom_range":zoom_error,"rotation_range":rotation_error}}
+        Path(sys.argv[3]).write_text(json.dumps(artifact,separators=(",", ":"))+"\n",encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let plan = Automation {
         version: 1,
         bridge_breathing: vec![],
-        finale_sawtooth: vec![],
+        finale_sawtooth: vec![], verse2_path: None,
         reference_sha256: None,
         bands_sha256: None,
         audio_sha256: None,

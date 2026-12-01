@@ -158,7 +158,7 @@ impl Verse2RoutingSource {
 }
 
 // Follow the attracting cycle from the superattracting centre along a ray.
-fn attracting_cycle(seed: C, period: u64, mut z: C) -> Option<C> {
+pub(crate) fn attracting_cycle(seed: C, period: u64, mut z: C) -> Option<C> {
     for _ in 0..30 {
         let mut next = z;
         let mut multiplier = C::new(1., 0.);
