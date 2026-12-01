@@ -20,3 +20,23 @@ So the effective coefficients inside the window are `0.0000672` for the centered
 The original script also compensated zoom and camera rotation using the complex derivative product along ten forward iterations, limited its scale ratio to 0.9–1.1 and its angle to ±0.12 radians, and added a 0.045 low-band attack zoom pulse. It ramped the treatment down at 166.2–167 seconds. A later edit retimed the end of the passage, and a still later estimated RMS correction was added around the entrance. Those revisions mean this simple formula should not be assumed to describe the entire section. Recover and verify the retiming and compensation as separate steps before replacing recorded frames.
 
 A separate history command phased each chorus by 2.5 palette cycles with a seventh-degree ease across that chorus, carrying the accumulated phase forward. The bridge breathing command selected CycleBank modes with periods between five and twelve eighth notes; it used a 0.1 zoom adjustment and stored the selected phase trace. These facts are provenance, not proof that all later edits preserved the same settings.
+
+## Entrance continuity finding
+
+The saved approach added the same orbit/low/high expression at amplitude
+`0.00008`, with a seventh-degree fade beginning at 153.35 s, only while
+`t < 155.84`. At 155.84 s the separately authored mini motion starts at
+amplitude `0.00016`, but it fades in from zero over 0.8 s. The later empirical
+low/high continuity correction also fades away by 155.85 s. These were distinct
+edits to recorded frames, not a single gain held constant across the passage.
+
+At the 60 Hz sample at **155.85 s**, the mini envelope is approximately
+`8.29e-7`; its effective coefficients are therefore about `5.57e-11` for
+centered smoothed low RMS on Re(c), and `4.25e-11` for centered smoothed high
+RMS on Im(c). The prior approach contribution has already stopped. The saved
+seed changes by about `3.59e-5` at this frame and by about `4.9e-8` at 155.90 s.
+Those are parameter-space displacements per sample, not perceptual scores.
+The user's observation that the music-driven c motion drops during the zoom
+is consistent with the reconstructed operations. This finding does not change
+the approved score; a continuous mapping would require a separately reviewed
+change and corresponding tracking compensation.
