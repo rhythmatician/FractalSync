@@ -94,6 +94,7 @@ pub mod historical_crossover;
 pub mod choreography_verse2;
 pub mod choreography_verse1_cyan;
 pub mod choreography_verse1_magenta;
+pub mod choreography_verse1_wander;
 pub mod choreography_verse2_relocate;
 pub mod point_of_interest;
 pub mod choreography_tracking;
