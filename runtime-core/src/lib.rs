@@ -108,6 +108,7 @@ pub mod choreography_human_phase;
 pub mod choreography_finale_phase_sweep;
 pub mod choreography_solo2_phase;
 pub mod choreography_outro_zoom_kick;
+pub mod choreography_outro_pullback;
 pub mod choreography_outro_seed;
 pub mod choreography_post1_gain;
 pub mod choreography_intro_radial;
