@@ -1,4 +1,5 @@
 //! Compile an immutable recorded rehearsal and explicit automation into a preview.
+use runtime_core::choreography_swing_seed_curve::{apply_swing_seed_curve,Plan as SwingSeedCurvePlan,Source as SwingSeedCurveSource};
 use runtime_core::choreography_swing_tame::{apply_swing_tame,Plan as SwingTamePlan,Source as SwingTameSource};
 use runtime_core::choreography_solo2_zoom::apply_solo2_camera_live;
 use runtime_core::choreography_bridge_zoom::{apply_bridge_zoom_live,BridgeZoomSource};
@@ -132,6 +133,10 @@ struct PreviewInput {
     swing_zoom: Option<SwingZoom>,
     #[serde(default)]
     swing_tame: Option<SwingTamePlan>,
+    #[serde(default)]
+    swing_seed_curve: Option<SwingSeedCurvePlan>,
+    #[serde(default)]
+    swing_seed_curve_source: Option<SwingSeedCurveSource>,
     #[serde(default)]
     swing_tame_source: Option<SwingTameSource>,
     #[serde(default)]
@@ -399,6 +404,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         brightness_offset,
         swing_zoom,
         swing_tame,
+        swing_seed_curve,
+        swing_seed_curve_source,
         swing_tame_source,
         bridge_zoom,
         solo2_zoom,
@@ -1103,6 +1110,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if fps!=60.0{return Err("Swing tame requires original 60 Hz source clock".into());}
         let source=swing_tame_source.as_ref().ok_or("Missing Swing tame source")?;
         apply_swing_tame(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),plan)?;
+    }
+    if let Some(plan)=swing_seed_curve {
+        if fps!=60.0{return Err("Swing seed curve requires original 60 Hz source clock".into());}
+        let source=swing_seed_curve_source.as_ref().ok_or("Missing Swing seed curve source")?;
+        apply_swing_seed_curve(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),&plan)?;
     }
     score["frames"] = serde_json::to_value(output)?;
     if let Some(plan)=human_hue {
