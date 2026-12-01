@@ -31,7 +31,7 @@ use runtime_core::choreography_pinch_held_drift::{apply_pinch_held_drift,PinchHe
 use runtime_core::choreography_outro_destination::{apply_outro_destination,OutroDestination};
 use runtime_core::choreography_chorus_sweeps::{apply_chorus_sweeps,ChorusSweeps};
 use runtime_core::choreography_human_runaway::{apply_human_runaway,HumanRunaway,Source as HumanRunawaySource};
-use runtime_core::choreography_chorus2_solo_zoom::{apply_chorus2_solo_zoom,Chorus2SoloZoom};
+use runtime_core::choreography_chorus2_solo_zoom::{apply_chorus2_solo_zoom_full,Chorus2SoloZoom,Source as Chorus2ZoomSource};
 use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,OutroPhaseGains};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -157,6 +157,8 @@ struct PreviewInput {
     human_runaway_source: Option<HumanRunawaySource>,
     #[serde(default)]
     chorus2_handoff_zoom: Option<Chorus2SoloZoom>,
+    #[serde(default)]
+    chorus2_zoom_source: Option<Chorus2ZoomSource>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -269,6 +271,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         human_runaway,
         human_runaway_source,
         chorus2_handoff_zoom,
+        chorus2_zoom_source,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -490,11 +493,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
     }
     if let Some(g)=chorus2_handoff_zoom {
-        if g.start_seconds!=g.reference_start_seconds||g.end_seconds!=g.reference_end_seconds {
-            if automation.scenes.iter().any(|scene|scene.start<271.71&&(scene.end>234.55||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::Zoom|runtime_core::choreography::Parameter::Rotation)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Chorus 2 handoff timing cannot combine with overlapping zoom or rotation edits".into());}
-            if global_rotation.iter().any(|curve|curve.keyframes!=curve.reference_keyframes && curve.keyframes.first().zip(curve.keyframes.last()).is_some_and(|(a,b)|a.time<271.71&&b.time>234.55)){return Err("Chorus 2 handoff timing cannot combine with overlapping global rotation edits".into());}
+        let endpoints_changed=g.peak_zoom!=g.reference_peak_zoom||g.solo_zoom!=g.reference_solo_zoom;
+        if g.start_seconds!=g.reference_start_seconds||g.end_seconds!=g.reference_end_seconds||endpoints_changed {
+            let (start,end)=if endpoints_changed{(231.02,272.42)}else{(234.55,271.71)};
+            if automation.scenes.iter().any(|scene|scene.start<end&&(scene.end>start||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::Zoom|runtime_core::choreography::Parameter::Rotation)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Chorus 2 zoom controls cannot combine with overlapping zoom or rotation edits".into());}
+            if global_rotation.iter().any(|curve|curve.keyframes!=curve.reference_keyframes && curve.keyframes.first().zip(curve.keyframes.last()).is_some_and(|(a,b)|a.time<end&&b.time>start)){return Err("Chorus 2 zoom controls cannot combine with overlapping global rotation edits".into());}
+            if endpoints_changed {
+                let low_changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(14819).any(|(a,b)|a[0]!=b[0])));
+                if low_changed||automation.crossovers.as_ref().is_some_and(|x|gain_changes_before(&x.low_gain,14819.0/60.0)){return Err("Chorus 2 endpoint editing requires the original studio kick filter history".into());}
+            }
         }
-        apply_chorus2_solo_zoom(&mut output,fps,g)?;
+        apply_chorus2_solo_zoom_full(&mut output,fps,g,chorus2_zoom_source.as_ref())?;
     }
     if let Some(g)=human_runaway {
         if g.gain!=g.reference_gain && automation.scenes.iter().any(|scene|scene.start<24081.0/60.0&&(scene.end>399.0||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Human runaway gain cannot combine with overlapping seed edits".into());}

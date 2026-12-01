@@ -71,8 +71,8 @@
     },
     "chorus2_handoff_zoom": {
       "type":"object","additionalProperties":false,"required":["start_seconds","end_seconds","reference_start_seconds","reference_end_seconds"],
-      "description":"Original 20× to 3.4× source zoom transition timing, constrained to verified plateaus.",
-      "properties":{"start_seconds":{"type":"number","minimum":234.55,"maximum":271.71},"end_seconds":{"type":"number","minimum":234.55,"maximum":271.71},"reference_start_seconds":{"const":246.98},"reference_end_seconds":{"const":249.38}}
+      "description":"Original Chorus 2 push through Solo 1 zoom source, with recorded studio kick and verified handoffs.",
+      "properties":{"start_seconds":{"type":"number","minimum":234.55,"maximum":271.71},"end_seconds":{"type":"number","minimum":234.55,"maximum":271.71},"reference_start_seconds":{"const":246.98},"reference_end_seconds":{"const":249.38},"peak_zoom":{"type":"number","exclusiveMinimum":0},"solo_zoom":{"type":"number","exclusiveMinimum":0},"reference_peak_zoom":{"const":20},"reference_solo_zoom":{"const":3.4}}
     },
     "human_runaway": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
