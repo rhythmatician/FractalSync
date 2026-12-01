@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "source_sha256": "eb396832754d768cab4f80bcae0e7ab53889b2999c152ad82fa7e388b8facaa1",
+  "source_file": "human-palette-score.json",
+  "fps": 60,
+  "parameter": "palette_phase",
+  "space": "unwrapped_cycles",
+  "interpolation": "bernstein_degree_8",
+  "interval": "half_open",
+  "first_frame": 23760,
+  "frame_count": 180,
+  "start_seconds": 396.0,
+  "end_seconds": 399.0,
+  "bernstein_coefficients": [
+    12.394799727691964,
+    12.469799727691964,
+    12.544799727691965,
+    12.619799727691964,
+    12.694799727691965,
+    12.694799727691965,
+    12.694799727691965,
+    12.694799727691965,
+    12.694799727691965
+  ],
+  "power_coefficients_normalized_time": [
+    12.394799727691964,
+    0.6,
+    0.0,
+    0.0,
+    0.0,
+    -4.2,
+    8.4,
+    -6.0,
+    1.5
+  ],
+  "nodes": [
+    {
+      "time_seconds": 396.0,
+      "value": 12.394799727691964,
+      "velocity": 0.2,
+      "acceleration": 0.0
+    },
+    {
+      "time_seconds": 399.0,
+      "value": 12.694799727691965,
+      "velocity": 0.0,
+      "acceleration": 0.0
+    }
+  ],
+  "verification": {
+    "max_absolute_phase_error": 8.881784197001252e-15
+  },
+  "provenance": "Historical command 39753 integrates 0.2 cycles/s times a septic slowdown over three seconds.",
+  "limitations": "Degree-8 phase is the integral of the authored rate, not a quintic approximation. Initial phase inherits the Swing studio anchor; page hue/stretch overlay and following fill phase remain separate."
+}

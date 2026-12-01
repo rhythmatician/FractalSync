@@ -69,6 +69,16 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "human_phase": {
+      "type":"object","additionalProperties":false,
+      "required":["keyframes","reference_keyframes","bernstein_coefficients","handoff_seconds"],
+      "properties":{
+        "keyframes":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/global_brightness_node"}},
+        "reference_keyframes":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/global_brightness_node"}},
+        "bernstein_coefficients":{"type":"array","minItems":9,"maxItems":9,"items":{"type":"number"}},
+        "handoff_seconds":{"const":1}
+      }
+    },
     "swing_zoom": {
       "type":"object","additionalProperties":false,
       "required":["keyframes","reference_keyframes","start_velocity","start_acceleration","end_velocity","end_acceleration","handoff_seconds"],

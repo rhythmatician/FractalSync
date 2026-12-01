@@ -68,6 +68,13 @@ try {
   const evidence=JSON.parse(bytes);
   if(evidence.reference_sha256===referenceHash && camera.reference_sha256===referenceHash && camera.spline_sha256===createHash('sha256').update(bytes).digest('hex'))swingZoomEvidence=evidence;
 }catch(error){if(error.code!=='ENOENT')throw error}
+let humanPhaseBytes=null,humanPhaseEvidence=null;
+try {
+  const bytes=await readFile(resolve('docs/research/lateralus/human-phase-slowdown.json'));
+  const source=await readFile(resolve('docs/research/lateralus/human-palette-score.json'));
+  const evidence=JSON.parse(bytes);
+  if(createHash('sha256').update(bytes).digest('hex')==='6c4f344cdfa785e457456d808d8d60b0798159eca3ba4ce9f1369a84ba577743' && evidence.reference_sha256===referenceHash && evidence.source_sha256===createHash('sha256').update(source).digest('hex')){humanPhaseBytes=bytes;humanPhaseEvidence=evidence;}
+}catch(error){if(error.code!=='ENOENT')throw error}
 let chorus1TraceBytes=null,chorus1Available=false;
 try{
   const bytes=await readFile(resolve('docs/research/lateralus/choreography-chorus1-source-trace.json'));
@@ -183,6 +190,7 @@ const files={
   '/__rotation-source-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'rotation-source-lane.mjs')],
   '/__phase-source-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'phase-source-lane.mjs')],
   '/__swing-zoom-source-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'swing-zoom-source-lane.mjs')],
+  '/__human-phase-source-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'human-phase-source-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
   '/__offline-boundary-inspector.css':['text/css; charset=utf-8',resolve(work,'offline-boundary-inspector.css')],
@@ -242,6 +250,10 @@ if(url==='/__palette-phase-evidence.json'){
   try{swingHash=createHash('sha256').update(await readFile(join(directory,'swing-phase-components.json'))).digest('hex')}catch(error){if(error.code!=='ENOENT')throw error}
   for(const name of names)try{const item=JSON.parse(await readFile(join(directory,name),'utf8'));if(item.reference_sha256===referenceHash&&(!item.bands_sha256||item.bands_sha256===bandHash||item.bands_sha256==='7a5b3a9c8fd6bbb297d824ef3782f237aa195b028fbd15c02b6f4da80e204884')&&(!item.swing_phase_sha256||item.swing_phase_sha256===swingHash))artifacts.push({...item,kind:name})}catch(error){if(error.code!=='ENOENT')throw error}
   res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({reference_sha256:referenceHash,artifacts}));
+}
+if(url==='/__human-phase-slowdown.json'){
+ if(!humanPhaseEvidence){res.writeHead(409);return res.end('Human phase source evidence does not match the score.');}
+ res.setHeader('Content-Type','application/json');return res.end(humanPhaseBytes);
 }
 if(url==='/__global-palette-phase-splines.json'){
  if(!globalPhaseEvidence){res.writeHead(409);return res.end('Global palette phase evidence does not match the score.');}
@@ -373,6 +385,14 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       res.writeHead(409);return res.end('Swing zoom reference, endpoint derivatives, or visible handoff do not match recovered evidence.');
     }
   }
+  const humanPhase=document.human_phase;
+  if(humanPhase!==undefined){
+    const e=humanPhaseEvidence,r=humanPhase?.reference_keyframes,c=humanPhase?.bernstein_coefficients;
+    if(!e||!Array.isArray(r)||r.length!==2||r[0]?.time!==e.start_seconds||r[0]?.value!==e.nodes[0].value||r[1]?.time!==e.end_seconds||r[1]?.value!==e.nodes[1].value||
+       !Array.isArray(c)||c.length!==e.bernstein_coefficients.length||c.some((v,i)=>v!==e.bernstein_coefficients[i])||humanPhase.handoff_seconds!==1){
+      res.writeHead(409);return res.end('Human phase reference or visible handoff does not match recovered evidence.');
+    }
+  }
   const globalBrightness=document.global_brightness,globalSaturation=document.global_saturation,globalRotation=document.global_rotation,globalPhase=document.global_palette_phase;
   for(const [label,curves,evidence] of [['brightness',globalBrightness,globalBrightnessEvidence],['saturation',globalSaturation,globalSaturationEvidence],['rotation',globalRotation,globalRotationEvidence],['palette phase',globalPhase,globalPhaseEvidence]]){
     if(curves===undefined)continue;
@@ -385,7 +405,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       if(match<=previous){res.writeHead(409);return res.end(`Global ${label} reference nodes do not match recovered evidence.`);} previous=match;
     }
   }
-  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;
+  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.human_phase;
   const changedBridge=Array.isArray(document.bridge_breathing)&&document.bridge_breathing.some(edit=>edit.gain!==edit.reference_gain);
     const changedSaw=Array.isArray(document.finale_sawtooth)&&document.finale_sawtooth.some(edit=>edit.gain!==edit.reference_gain);
     if(changedSaw&&!sawtoothAvailable){res.writeHead(409);return res.end('The recovered sawtooth belongs to a different reference score.');}
@@ -419,6 +439,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(globalRotation!==undefined)child.stdin.write(',"global_rotation":'+JSON.stringify(globalRotation));
   if(globalPhase!==undefined)child.stdin.write(',"global_palette_phase":'+JSON.stringify(globalPhase));
   if(swingZoom!==undefined)child.stdin.write(',"swing_zoom":'+JSON.stringify(swingZoom));
+  if(humanPhase!==undefined)child.stdin.write(',"human_phase":'+JSON.stringify(humanPhase));
   if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));
   if(chorus1Gains!==undefined){child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));}
   child.stdin.write(',"score":');
