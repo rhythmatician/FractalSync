@@ -41,6 +41,8 @@ struct PreviewInput {
     #[serde(default)]
     global_saturation: Vec<GlobalBrightness>,
     #[serde(default)]
+    global_rotation: Vec<GlobalBrightness>,
+    #[serde(default)]
     brightness_offset: Option<BrightnessOffset>,
 }
 #[derive(Deserialize)]
@@ -109,6 +111,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         verse2_replays,
         global_brightness,
         global_saturation,
+        global_rotation,
         brightness_offset,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
@@ -225,6 +228,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         apply_global_curve(&mut output,fps,curve,6)?;
+    }
+    for (index,curve) in global_rotation.iter().enumerate() {
+        if index>0 && global_rotation[index-1].keyframes.last().zip(curve.keyframes.first()).is_some_and(|(a,b)|a.time>b.time) {
+            return Err("Global rotation segments must be ordered and non-overlapping".into());
+        }
+        if curve.keyframes!=curve.reference_keyframes {
+            let start=curve.keyframes.first().ok_or("Global rotation needs nodes")?.time;
+            let end=curve.keyframes.last().ok_or("Global rotation needs nodes")?.time;
+            if automation.scenes.iter().any(|scene|scene.start<end && (scene.end>start || scene.lanes.iter().any(|l|l.carry_after)) &&
+                scene.lanes.iter().any(|lane|lane.parameter==runtime_core::choreography::Parameter::Rotation &&
+                    (std::mem::discriminant(&lane.interpolation)!=std::mem::discriminant(&lane.reference_interpolation.unwrap_or(lane.interpolation)) ||
+                     lane.keyframes.len()!=lane.reference_keyframes.len() || lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {
+                return Err("Global rotation cannot be combined with overlapping edited scene rotation curves".into());
+            }
+        }
+        apply_global_curve(&mut output,fps,curve,9)?;
+        if curve.keyframes!=curve.reference_keyframes {
+            let start=curve.keyframes[0].time;let end=curve.keyframes.last().unwrap().time;
+            if output.iter().enumerate().any(|(i,frame)| {let t=i as f64/fps;t>=start&&t<end&&frame[4]<2.5}) {
+                return Err("Outro rotation edits require camera zoom at least 2.5x".into());
+            }
+        }
     }
     if let Some(gains) = chorus1_gains.filter(|g| *g != Chorus1Gains::default()) {
         let changed_bands=retuned.as_ref().is_some_and(|replacement| bands.as_ref().map_or(true, |original|

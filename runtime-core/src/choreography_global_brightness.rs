@@ -47,7 +47,7 @@ pub fn apply_global_brightness(frames:&mut [[f64;10]],fps:f64,curve:&GlobalBrigh
 
 /// Apply the same source-bound difference model to a supported score column.
 pub fn apply_global_curve(frames:&mut [[f64;10]],fps:f64,curve:&GlobalBrightness,column:usize)->Result<(),&'static str>{
-    if !matches!(column,6|7) {return Err("Unsupported global curve parameter")}
+    if !matches!(column,6|7|9) {return Err("Unsupported global curve parameter")}
     let a=&curve.keyframes;let b=&curve.reference_keyframes;
     let valid=|nodes:&Vec<Node>| nodes.len()>=2 && nodes.iter().all(|x|x.time.is_finite()&&x.value.is_finite())
         && nodes.windows(2).all(|w|w[0].time<w[1].time);
@@ -94,6 +94,15 @@ mod tests {
         apply_global_curve(&mut frames,60.,&curve,6).unwrap();assert_eq!(frames,original);
         curve.keyframes.insert(1,Node{time:2.,value:0.5});apply_global_curve(&mut frames,60.,&curve,6).unwrap();
         assert_ne!(frames[120][6],original[120][6]);assert_eq!(frames[120][7],original[120][7]);
+        assert_eq!(frames[59],original[59]);assert_eq!(frames[180],original[180]);
+    }
+    #[test] fn unwrapped_rotation_edit_preserves_endpoints_and_other_channels(){
+        let mut frames=vec![[0.7;10];240];let original=frames.clone();
+        let reference=vec![Node{time:1.,value:29.0},Node{time:3.,value:30.0}];
+        let mut curve=GlobalBrightness{interpolation:CurveKind::Quintic,keyframes:reference.clone(),reference_keyframes:reference};
+        apply_global_curve(&mut frames,60.,&curve,9).unwrap();assert_eq!(frames,original);
+        curve.keyframes.insert(1,Node{time:2.,value:29.7});apply_global_curve(&mut frames,60.,&curve,9).unwrap();
+        assert!((frames[120][9]-0.9).abs()<1e-12);assert_eq!(frames[120][4],original[120][4]);
         assert_eq!(frames[59],original[59]);assert_eq!(frames[180],original[180]);
     }
 }

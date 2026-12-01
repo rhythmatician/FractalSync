@@ -47,6 +47,13 @@ try {
   const evidence=JSON.parse(bytes);
   if(createHash('sha256').update(bytes).digest('hex')==='df7897949332647c8e5b508daae2a5859e55f9d8805d5d7124a618a3406b6a02' && evidence.reference_sha256===referenceHash && evidence.source_evidence_sha256===createHash('sha256').update(source).digest('hex')){globalSaturationBytes=bytes;globalSaturationEvidence=evidence;}
 }catch(error){if(error.code!=='ENOENT')throw error}
+let globalRotationBytes=null,globalRotationEvidence=null;
+try {
+  const bytes=await readFile(resolve('docs/research/lateralus/global-rotation-splines.json'));
+  const source=await readFile(resolve('docs/research/lateralus/outro-rotation-spline.json'));
+  const evidence=JSON.parse(bytes);
+  if(createHash('sha256').update(bytes).digest('hex')==='40f731299ae6856678082ef50ac3fc935c5c717417b9ef2c0babdc7a8719ec22' && evidence.reference_sha256===referenceHash && evidence.source_evidence_sha256===createHash('sha256').update(source).digest('hex')){globalRotationBytes=bytes;globalRotationEvidence=evidence;}
+}catch(error){if(error.code!=='ENOENT')throw error}
 let chorus1TraceBytes=null,chorus1Available=false;
 try{
   const bytes=await readFile(resolve('docs/research/lateralus/choreography-chorus1-source-trace.json'));
@@ -159,6 +166,7 @@ const files={
   '/rehearsal':['text/html; charset=utf-8',resolve(work,'rehearsal.html')],
   '/__patchbay-prototype.mjs':['text/javascript; charset=utf-8',resolve(work,'patchbay-prototype.mjs')],
   '/__brightness-offset-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'brightness-offset-lane.mjs')],
+  '/__rotation-source-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'rotation-source-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
   '/__offline-boundary-inspector.css':['text/css; charset=utf-8',resolve(work,'offline-boundary-inspector.css')],
@@ -209,6 +217,10 @@ if(url==='/__palette-phase-evidence.json'){
   try{swingHash=createHash('sha256').update(await readFile(join(directory,'swing-phase-components.json'))).digest('hex')}catch(error){if(error.code!=='ENOENT')throw error}
   for(const name of names)try{const item=JSON.parse(await readFile(join(directory,name),'utf8'));if(item.reference_sha256===referenceHash&&(!item.bands_sha256||item.bands_sha256===bandHash||item.bands_sha256==='7a5b3a9c8fd6bbb297d824ef3782f237aa195b028fbd15c02b6f4da80e204884')&&(!item.swing_phase_sha256||item.swing_phase_sha256===swingHash))artifacts.push({...item,kind:name})}catch(error){if(error.code!=='ENOENT')throw error}
   res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({reference_sha256:referenceHash,artifacts}));
+}
+if(url==='/__global-rotation-splines.json'){
+ if(!globalRotationEvidence){res.writeHead(409);return res.end('Global rotation evidence does not match the score.');}
+ res.setHeader('Content-Type','application/json');return res.end(globalRotationBytes);
 }
 if(url==='/__global-saturation-splines.json'){
  if(!globalSaturationEvidence){res.writeHead(409);return res.end('Global saturation evidence does not match the score.');}
@@ -324,8 +336,8 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(chorus1Gains!==undefined&&!chorus1Available){res.writeHead(409);return res.end('Chorus 1 source evidence does not match the reference score and original RMS bands.');}
   const verse2Routing=document.verse2_routing;
   if(verse2Routing!==undefined&&!verse2Sources){res.writeHead(409);return res.end('Verse 2 historical source files are unavailable or do not match the approved score.');}
-  const globalBrightness=document.global_brightness,globalSaturation=document.global_saturation;
-  for(const [label,curves,evidence] of [['brightness',globalBrightness,globalBrightnessEvidence],['saturation',globalSaturation,globalSaturationEvidence]]){
+  const globalBrightness=document.global_brightness,globalSaturation=document.global_saturation,globalRotation=document.global_rotation;
+  for(const [label,curves,evidence] of [['brightness',globalBrightness,globalBrightnessEvidence],['saturation',globalSaturation,globalSaturationEvidence],['rotation',globalRotation,globalRotationEvidence]]){
     if(curves===undefined)continue;
     if(!evidence || !Array.isArray(curves)){res.writeHead(409);return res.end(`Global ${label} evidence is unavailable.`);}
     let previous=-1;
@@ -336,7 +348,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       if(match<=previous){res.writeHead(409);return res.end(`Global ${label} reference nodes do not match recovered evidence.`);} previous=match;
     }
   }
-  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.brightness_offset;
+  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.brightness_offset;
   const changedBridge=Array.isArray(document.bridge_breathing)&&document.bridge_breathing.some(edit=>edit.gain!==edit.reference_gain);
     const changedSaw=Array.isArray(document.finale_sawtooth)&&document.finale_sawtooth.some(edit=>edit.gain!==edit.reference_gain);
     if(changedSaw&&!sawtoothAvailable){res.writeHead(409);return res.end('The recovered sawtooth belongs to a different reference score.');}
@@ -367,6 +379,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(document.brightness_offset!==undefined)child.stdin.write(',"brightness_offset":'+JSON.stringify(document.brightness_offset));
   if(globalBrightness!==undefined)child.stdin.write(',"global_brightness":'+JSON.stringify(globalBrightness));
   if(globalSaturation!==undefined)child.stdin.write(',"global_saturation":'+JSON.stringify(globalSaturation));
+  if(globalRotation!==undefined)child.stdin.write(',"global_rotation":'+JSON.stringify(globalRotation));
   if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));
   if(chorus1Gains!==undefined){child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));}
   child.stdin.write(',"score":');

@@ -92,6 +92,7 @@
       }
     },
     "global_saturation": {"$ref": "#/properties/global_brightness", "description": "Cross-scene stored saturation differences."},
+    "global_rotation": {"$ref": "#/properties/global_brightness", "description": "Source-bound unwrapped camera rotation differences."},
     "crossovers": {
       "type": [
         "object",
