@@ -18,3 +18,10 @@ competing seed, camera, rotation and zoom edits until their shared operations
 are replayed together. It does not modify or certify the frozen deep-zoom
 insert or export. `recover_solo2_zoom_probe.py` reproduces the counterfactual
 from the saved local generator and original live-shot outputs.
+
+Zoom and the original Solo 2 linear rotation rate can now be edited
+together. Their changed zoom gate and desired angle are evaluated in one
+source-clock recurrence before the historical warp and live camera. An
+independent 3.9×/0.47 rad/s original-generator and live-shot probe matches
+all 7,543 affected frames within 1e-11. Other overlapping c/camera edits and
+frozen export remain separate.
