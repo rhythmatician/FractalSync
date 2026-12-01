@@ -1,0 +1,20 @@
+# Additive typed routing foundation
+
+The shared routing document accepts a `brightness` parameter with `add`
+composition and a `linear` edit coordinate. New providers can declare the
+canonical timeline row with `timeline_parameter`; existing documents may omit
+it. The additive evaluator reports authored coordinate, signed contribution,
+canonical stack bounds and validity for each route, plus the resolved physical
+value. It accepts finite signed depth and recorded control samples with explicit
+source bounds, and enforces declared source/destination evidence coverage.
+Missing or invalid active sources invalidate the stack; bypass, zero depth,
+inactivity and explicit silence remain distinct.
+
+`resolve_pinned` applies the difference between authenticated edited and
+reference stacks to a captured frame. Identical stacks return the captured
+frame bit-for-bit. The host must authenticate provenance, supply source samples,
+and enforce any domain-specific final-output constraints. This core foundation
+does not itself reconstruct a historical brightness baseline or migrate a song.
+In particular, a captured residual after removing one Drive is not automatically
+an authored Automation curve; a provider must identify any remaining drives or
+label the residual honestly.
