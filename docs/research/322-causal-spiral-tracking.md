@@ -2,16 +2,42 @@
 
 Issue [#322](https://github.com/rhythmatician/FractalSync/issues/322) asks whether
 the 250-level spiral landmark can be initialized and continued without future
-audio or future parameter samples. This increment establishes a local causal
-continuation mechanism and several precise limits. It does not identify the
+audio or future parameter samples. This increment establishes conditional local
+continuation for an already chosen chain and supplied anchor, with several
+precise limits. It does not identify the
 historical preferred spiral from a new performance.
 
-**Decision:** retain branch identity explicitly, certify every inverse level,
-and keep visual selection separate from algebraic continuation. A chosen
+**Proposed live acceptance contract:** retain branch identity explicitly,
+require justified numerical certificates at every inverse level, and keep
+visual selection separate from algebraic continuation. The current diagnostic
+does not produce rigorous numerical certificates. A chosen
 noncritical finite chain with an analytic anchor, in particular a simple
 fixed-point anchor, has a genuine local analytic continuation. Selecting
 the chain that a future-aware offline reference would have chosen remains a
 different problem. Keep #322 open; no general live tracker is enabled.
+
+### Acceptance boundary
+
+**The proved acceptance conditions concern continuation of an already chosen
+chain.** Choosing the visually intended spiral, initializing it for a
+performance, and reacquiring it after loss remain unresolved.
+
+| Area | Established in this PR | Still required for live use |
+| --- | --- | --- |
+| Visual selection | A supplied branch word identifies a mathematical chain. | A rule for selecting the intended visible spiral using the permitted information, evaluated with the canonical renderer and held-out performances. Label an authored shot cache separately from general causal selection. |
+| Initialization and rebinding | The diagnostic constructs a chain from the present parameter and a specified word. The proofs accept a supplied valid initial chain and anchor. | A validated initializer for supported starting states, a policy for choosing the anchor and word, and explicit identity semantics when rebinding. The diagnostic initializer is not generally validated. |
+| Continuation | Conditional local analytic continuation, nearest-root uniqueness, finite-chain displacement bounds, and prefix causality for the same supplied initialization. | Justified hypotheses at every accepted update and a documented interpretation of motion between samples. These results do not establish visual identity or continuity across unknown skipped motion. |
+| Numerical certification | Exact-complex theorems accept root floors, residual bounds, parameter/parent uncertainty and distance-evaluation error bounds. Synthetic comparisons provide numerical evidence. | Outward bounds for the actual arithmetic and stored-state uncertainty. A small computed residual or agreement with an mpmath reference does not certify those bounds. |
+| Rejection and reacquisition | The diagnostic rejects an update atomically, remains lost, and requires explicit reset into a new identity epoch. | A performance-facing policy for rejected steps, seeks and discontinuities, plus a tested criterion for reacquiring the previous visible landmark. A reset does not establish reassociation. |
+
+Failure of a sufficient continuation test means that this certificate did not
+accept the step. It does not by itself establish a branch collision, visual
+loss, or the impossibility of a smaller or more accurate validated update.
+Any retry must respect the known parameter path and the remaining numerical
+uncertainty. Subdivision certifies only the path it actually evaluates; it
+does not recover an unknown skipped route or independently validate an already
+uncertain state. Retaining a checkpoint for recovery does
+not make its landmark coordinates valid at a new, unaccepted parameter.
 
 ## 1. State and initialization
 
@@ -315,8 +341,9 @@ paths, alternative starts, perturbations, and deliberate failures.
 
 The diagnostic lifecycle accepts a whole update atomically. A rejected root
 produces no partially updated chain. The session then remains lost until an
-explicit reset starts a new identity epoch. Resetting selects a new chain; it
-does not claim reassociation with the previous visible landmark. Fixed-point
+explicit reset starts a new identity epoch. Reset constructs another
+specified-word chain. There is no visual-selection or reassociation check in
+that operation. Fixed-point
 repulsion is reported separately from algebraic step acceptance.
 
 The prototype initializes the specified finite fixtures. Its `initialize` and
