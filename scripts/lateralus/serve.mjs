@@ -104,8 +104,10 @@ const server=await createServer({root,configFile:false,appType:'custom',server:{
 const files={
   '/rehearsal':['text/html; charset=utf-8',resolve(work,'rehearsal.html')],
   '/choreography':['text/html; charset=utf-8',resolve(work,'editor.html')],
+  '/__rehearsal-palette.js':['text/javascript; charset=utf-8',resolve(work,'rehearsal-palette.js')],
   '/__choreography-recovery.json':['application/json',resolve(work,'choreography-recovery.json')],
   '/__recovered-seed-mappings.json':['application/json',resolve('docs/research/lateralus/recovered-seed-mappings.json')],
+  '/__outro-camera-components.json':['application/json',resolve('docs/research/lateralus/outro-camera-components.json')],
   '/__verse2-brightness.json':['application/json',resolve('docs/research/lateralus/choreography-verse2-brightness-components.json')],
   '/__verse2-seed-components.json':['application/json',resolve('docs/research/lateralus/choreography-verse2-c-components.json')],
   '/__brightness-base-fits.json':['application/json',resolve('docs/research/lateralus/choreography-brightness-base-fits.json')],
@@ -113,11 +115,25 @@ const files={
 server.middlewares.use(async(req,res,next)=>{
   try {
     const url=req.url?.split('?')[0];
+if (url === '/__palette-human-traces.json') {
+  const data=JSON.parse(await readFile(resolve('docs/research/lateralus/palette-human-traces.json'),'utf8'));
+  const [page,module]=await Promise.all([readFile(resolve(work,'rehearsal.html')),readFile(resolve(work,'rehearsal-palette.js'))]);
+  const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+  if(data.reference_sha256!==referenceHash||data.rehearsal_html_sha256!==hash(page)||data.palette_module_sha256!==hash(module)){res.writeHead(409);return res.end('Historical palette traces do not match this rehearsal.');}
+  res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(data));
+}
+if (url === '/__verse2-lyric-cues.json') {
+  const data=JSON.parse(await readFile(resolve('docs/research/lateralus/choreography-verse2-route-review.json'),'utf8'));
+  const cues=data.lyric_cues.map((cue,i)=>({id:'lyric-'+(i+1),time:cue.onset,syllables:cue.period,status:cue.status,basis:cue.basis}));
+  res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({reference_sha256:data.reference_sha256,bands_sha256:data.bands_sha256,source_bands_sha256:data.source_bands_sha256,cues}));
+}
 if (url === '/__seed-components.json') {
   const directory=resolve('docs/research/lateralus');
   const names=(await readdir(directory)).filter(name=>/^choreography-.*-c-components\.json$/.test(name));
   const artifacts=await Promise.all(names.map(name=>readFile(join(directory,name),'utf8').then(JSON.parse)));
-  for(const filename of ['pitstop-components.json','finale-components.json']) try { const p=JSON.parse(await readFile(join(directory,filename),'utf8'));const signals=[];for(const [source,id,label] of [['authored','seed_base','Recorded automation'],['cyan_request','cyan','Cyan contribution'],['magenta_request','magenta','Magenta contribution'],['constraint_correction','limiter','Constraint correction']])for(const [axis,index] of [['re',0],['im',1]])signals.push({id:id+'_'+axis,label:label+' '+axis,source:p.source+' recorded studio contribution',units:'complex c',values:p.frames.map(f=>f[source][index])});artifacts.push({reference_sha256:p.reference_sha256,bands_sha256:p.bands_sha256,start_seconds:p.first_frame/p.fps,end_seconds:(p.first_frame+p.frames.length)/p.fps,sample_rate_hz:p.fps,signals}) } catch(error){if(error.code!=='ENOENT')throw error;}
+  let spiralHash=null;try{spiralHash=createHash('sha256').update(await readFile(join(directory,'choreography-live-spiral-c-components.json'))).digest('hex')}catch(error){if(error.code!=='ENOENT')throw error;}
+  for(let i=artifacts.length-1;i>=0;i--)if(artifacts[i].spiral_evidence_sha256&&artifacts[i].spiral_evidence_sha256!==spiralHash)artifacts.splice(i,1);
+  for(const filename of ['pitstop-components.json','finale-components.json']) try { const p=JSON.parse(await readFile(join(directory,filename),'utf8'));const signals=[];for(const [source,id,label] of [['authored','seed_base','Recorded automation'],['cyan_request','cyan','Cyan contribution'],['magenta_request','magenta','Magenta contribution'],['constraint_correction','limiter','Constraint correction']])for(const [axis,index] of [['re',0],['im',1]])signals.push({id:id+'_'+axis,label:label+' '+axis,source:p.source+' recorded studio contribution',units:'complex c',values:p.frames.map(f=>f[source][index])});for(const [id,key,label] of [['cyan_request','cyan_scalar','Cyan request'],['magenta_request','magenta_scalar','Magenta request']])if(p.frames.every(f=>typeof f[key]==='number'))signals.push({id,label,source:p.source+' recorded studio scalar',units:p.scalar_units,values:p.frames.map(f=>f[key])});artifacts.push({reference_sha256:p.reference_sha256,bands_sha256:p.bands_sha256,source:p.source,start_seconds:p.first_frame/p.fps,end_seconds:(p.first_frame+p.frames.length)/p.fps,sample_rate_hz:p.fps,signals}) } catch(error){if(error.code!=='ENOENT')throw error;}
   res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({artifacts}));
 }
 if (url === '/__brightness-components.json') {

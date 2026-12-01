@@ -43,6 +43,7 @@ select,button{font:inherit;padding:.45rem;background:#17202e;color:inherit;borde
 <feFuncB type="table" tableValues="0 .65 1 .48 .08 .30 1"/></feComponentTransfer>
 </filter></svg>
 <script type="module">
+import {smoothHuman,humanPaletteAt,paletteCycleAt} from "/__rehearsal-palette.js";
 import {JuliaRenderer} from '/src/lib/juliaRenderer.ts';
 const canvas=document.querySelector('canvas');
 const echoCanvas=document.querySelector('#echo');
@@ -156,9 +157,8 @@ for(const [time,label] of score.cues){
 if(timing){setVersePalette(t,timing);canvas.style.filter='url(#verse-palette)';}
 // Stretch the existing palette progressively into the held vocal: the shader
 // uses sqrt(ncycle), so nine times ncycle makes its color cycle three times longer.
-const smoothHuman=value=>{const x=Math.max(0,Math.min(1,value));return x*x*x*x*(35+x*(-84+x*(70-20*x)));};
-const humanPalette=smoothHuman((t-395.5)/3.5)*(1-smoothHuman((t-400.95)/1.05));
-renderer.NCYCLE_DEFAULT=32*(1+8*humanPalette);
+const humanPalette=humanPaletteAt(t);
+renderer.NCYCLE_DEFAULT=paletteCycleAt(t);
 // The old metallic treatment desaturated the source frames; restore the
 // original palette while the stretched cycle is in effect.
 params.colorSat+=(.78-params.colorSat)*humanPalette;
