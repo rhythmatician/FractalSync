@@ -971,8 +971,14 @@ if(url==='/__global-rotation-splines.json'){
 }
 if(url==='/__routing-document.json'){
  if(!pre2GuitarZoomBytes||!chorus2ZoomSourceBytes||!routingBandsAvailable){res.writeHead(409);return res.end('Typed routing fixture requires the authenticated studio score and sources.');}
- const value=await capture('cargo',['run','--quiet','-p','runtime_core','--example','pre2_routing_document'],'');
- res.setHeader('Content-Type','application/json');return res.end(value);
+ const value=JSON.parse(await capture('cargo',['run','--quiet','-p','runtime_core','--example','pre2_routing_document'],''));
+ value.migrations=[{id:'chorus2_zoom_v1',label:'Extend verified camera zoom coverage',endpoint:'/__routing-migrate-chorus2',from_end_frame_exclusive:13862,to_end_frame_exclusive:17340,fps:60,description:'Preserves route identities, depths and bypass; clips activation to verified source coverage.',source_coverage:[{source_id:'studio.guitar.zoom_response',first_frame:12213,end_frame_exclusive:13862},{source_id:'studio.kick.zoom_response',first_frame:12213,end_frame_exclusive:14073}]}];
+ res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(value));
+}
+if(url==='/__routing-migrate-chorus2' && req.method==='POST'){
+ if(!pre2GuitarZoomBytes||!chorus2ZoomSourceBytes||!routingBandsAvailable){res.writeHead(409);return res.end('Typed routing fixture requires the authenticated studio score and sources.');}
+ let data='';for await(const chunk of req){data+=chunk;if(data.length>1_000_000){res.writeHead(413);return res.end('Routing document too large');}}
+ try{const value=await capture('cargo',['run','--quiet','-p','runtime_core','--example','migrate_pre2_routing'],data);res.setHeader('Content-Type','application/json');return res.end(value);}catch(error){res.writeHead(400);return res.end(String(error.message));}
 }
 if(url==='/__global-brightness-splines.json'){
  if(!globalBrightnessEvidence){res.writeHead(409);return res.end('Global brightness evidence does not match the score and bands.');}

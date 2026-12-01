@@ -68,6 +68,7 @@ use runtime_core::choreography_pre2_guitar_zoom::{apply_pre2_guitar_zoom,GuitarZ
 use runtime_core::choreography_chorus2_kick_zoom::{apply_chorus2_kick_zoom,KickZoom,PreSource as Chorus2KickPreSource};
 use runtime_core::choreography_routing::{Document as RoutingDocument,FrameClock as RoutingFrameClock,FrameProjection as RoutingFrameProjection,Trace as RoutingTrace,SignalSample as RoutingSignalSample,resolve_pinned};
 use runtime_core::choreography_pre2_routing_fixture::Pre2Fixture;
+use runtime_core::choreography_chorus2_routing_fixture::Chorus2Fixture;
 use runtime_core::choreography_instrumental_zoom::{apply_instrumental_zoom,InstrumentalZoom,Source as InstrumentalZoomSource};
 use runtime_core::choreography_chorus1_kick_zoom::{apply_chorus1_kick_zoom,KickZoom as Chorus1KickZoom,Source as Chorus1KickZoomSource};
 use runtime_core::choreography_chorus1_leadin_kick::{apply_chorus1_leadin_kick,Kick as Chorus1LeadinKick,Source as Chorus1LeadinKickSource};
@@ -1083,7 +1084,7 @@ pinch_rotation_curve_source,
         }
         apply_instrumental_zoom(&mut output,fps,&g,instrumental_zoom_source.as_ref().ok_or("Missing instrumental zoom source")?)?;
     }
-    let routing_neutral=if let Some(document)=routing_document.as_ref(){let fixture=Pre2Fixture::from_pinned_bytes(include_bytes!("../../docs/research/lateralus/choreography-snapshot.json"),include_bytes!("../../docs/research/lateralus/pre2-post2-camera.json"),include_bytes!("../../docs/research/lateralus/chorus2-zoom-inputs.json"))?;fixture.validate_pinned_document(document)?;*document==fixture.document}else{false};
+    let (routing_neutral,routing_expanded)=if let Some(document)=routing_document.as_ref(){let score=include_bytes!("../../docs/research/lateralus/choreography-snapshot.json");let pre=include_bytes!("../../docs/research/lateralus/pre2-post2-camera.json");let chorus=include_bytes!("../../docs/research/lateralus/chorus2-zoom-inputs.json");let fixture=Pre2Fixture::from_pinned_bytes(score,pre,chorus)?;if fixture.validate_pinned_document(document).is_ok(){(*document==fixture.document,false)}else{let expanded=Chorus2Fixture::from_pinned_bytes(score,pre,chorus)?;expanded.validate_pinned_document(document)?;(*document==expanded.document,true)}}else{(false,false)};
     let routing_signal_changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(14073).any(|(a,b)|a!=b)))||automation.crossovers.as_ref().is_some_and(|x|[&x.low_gain,&x.mid_gain,&x.high_gain].iter().any(|lane|gain_changes_before(lane,14073.0/60.0)));
     if routing_document.is_some()&&!routing_neutral{
         if pre2_guitar_zoom.as_ref().is_some_and(|g|(g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain)) || chorus2_kick_zoom.as_ref().is_some_and(|g|(g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain)){return Err("Typed routing and legacy Pre2 zoom controls cannot both be edited".into());}
@@ -1528,9 +1529,21 @@ let chorus1_base_trace=if let Some(plan)=&chorus1_post1_brightness_base {
 let source=chorus1_post1_brightness_base_source.as_ref().ok_or("Missing Chorus1/Post1 brightness base source")?;
 Some((source.first_frame,apply_chorus1_post1_brightness_base(&mut output,fps,plan,source,automation.reference_sha256.as_deref().unwrap_or(""),automation.bands_sha256.as_deref().unwrap_or(""))?))
 }else{None};
-let routing_output_changed=(12213..14073).any(|i|output[i][4].to_bits()!=approved_frames[i][4].to_bits());
+let routing_output_changed=(12213..if routing_expanded{17340}else{14073}).any(|i|output[i][4].to_bits()!=approved_frames[i][4].to_bits());
 if let Some(document)=routing_document.as_ref().filter(|_|!routing_neutral||(!routing_signal_changed&&!routing_output_changed)){
     if automation.reference_sha256.as_deref()!=Some("adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565"){return Err("Typed Pre2 routing belongs to a different score".into());}
+    if routing_expanded {
+        let fixture=Chorus2Fixture::from_pinned_bytes(include_bytes!("../../docs/research/lateralus/choreography-snapshot.json"),include_bytes!("../../docs/research/lateralus/pre2-post2-camera.json"),include_bytes!("../../docs/research/lateralus/chorus2-zoom-inputs.json"))?;
+        fixture.validate_pinned_document(document)?;
+        let mut frames=Vec::new();
+        for i in 12213..17340 {
+            if output[i][4].to_bits()!=approved_frames[i][4].to_bits(){return Err("Typed zoom routing cannot combine with another zoom edit in its source window".into());}
+            let p=fixture.evaluate_frame(i,document)?;let z=p.resolved_physical;
+            if (output[i][9]-output[i-1][9]).abs()>1e-9&&z<2.5&&z+1e-12<output[i][4].min(2.5){return Err("Typed zoom routing worsens a rotation constraint".into());}
+            output[i][4]=z;frames.push(RoutingFrameProjection{frame:i,value:p.edited});
+        }
+        let trace=RoutingTrace{clock:RoutingFrameClock{fps:60,first_frame:12213,end_frame_exclusive:17340},parameter_id:"camera.zoom".into(),frames};score["routing_projection"]=serde_json::to_value(vec![trace])?;
+    } else {
     let fixture=Pre2Fixture::from_pinned_bytes(include_bytes!("../../docs/research/lateralus/choreography-snapshot.json"),include_bytes!("../../docs/research/lateralus/pre2-post2-camera.json"),include_bytes!("../../docs/research/lateralus/chorus2-zoom-inputs.json"))?;
     fixture.validate_pinned_document(document)?;
     let mut frames=Vec::new();
@@ -1546,6 +1559,7 @@ if let Some(document)=routing_document.as_ref().filter(|_|!routing_neutral||(!ro
     }
     let trace=RoutingTrace{clock:RoutingFrameClock{fps:60,first_frame:fixture.coverage.first_frame,end_frame_exclusive:fixture.coverage.zoom_end_frame_exclusive},parameter_id:"camera.zoom".into(),frames};
     score["routing_projection"]=serde_json::to_value(vec![trace])?;
+    }
 }
 score["frames"] = serde_json::to_value(output)?;
 if let Some((first_frame,values))=chorus1_base_trace{score["studio_automation_traces"]["chorus1_post1_brightness_base"]=serde_json::json!({"first_frame":first_frame,"values":values});}

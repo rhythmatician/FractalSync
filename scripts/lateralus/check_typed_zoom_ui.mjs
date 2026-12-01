@@ -39,5 +39,13 @@ try {
  const frame=await (await page.locator('#preview').elementHandle()).contentFrame();
  await frame.evaluate(()=>window.parent.postMessage({type:'rehearsal-time',time:220},location.origin));
  await page.waitForFunction(()=>document.querySelector('output[aria-label="Kick route status"]')?.textContent?.includes('source valid'),null,{timeout:30000});
+ const migration=page.getByRole('button',{name:'Extend verified camera zoom coverage'});
+ assert.equal(await migration.count(),1);
+ {
+  assert.match(await migration.locator('xpath=..').innerText(),/clips activation to verified source coverage/i);
+  const migratedResponse=page.waitForResponse(response=>response.url().includes('/__routing-migrate-chorus2')&&response.request().method()==='POST',{timeout:90000});
+  await migration.click();assert.equal((await migratedResponse).ok(),true);
+  await page.waitForFunction(()=>Array.from({length:localStorage.length},(_,i)=>localStorage.getItem(localStorage.key(i))).some(value=>{try{const doc=JSON.parse(value).routing_document;return doc?.evidence_scope.parameters.find(item=>item.id==='camera.zoom')?.end_frame_exclusive===17340&&doc.routes.find(route=>route.id==='camera.zoom.kick')?.depth.authored.value===.3}catch{return false}}),null,{timeout:90000});
+ }
  assert.deepEqual(errors,[]);console.log('Typed zoom: explicit enable, route edit, preview and reload passed without seeking.');
 }finally{await browser.close()}

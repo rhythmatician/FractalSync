@@ -37,6 +37,16 @@ export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,
    details.append(explanation,button);
   }else{
    const note=document.createElement('p');note.textContent=`${descriptor.label} · ${descriptor.unit} · verified studio coverage only`;details.append(note);
+   const scope=documentModel.evidence_scope?.parameters?.find(item=>item.id===parameterId);
+   for(const migration of evidence.migrations??[]){
+    if(!scope||documentModel.evidence_scope.fps!==migration.fps||scope.end_frame_exclusive!==migration.from_end_frame_exclusive)continue;
+    const section=document.createElement('section'),description=document.createElement('p');
+    const spans=migration.source_coverage.map(item=>{const source=documentModel.sources.find(value=>value.id===item.source_id);return `${source?.label??item.source_id}: ${(item.first_frame/migration.fps).toFixed(2)}–${(item.end_frame_exclusive/migration.fps).toFixed(2)} s`});
+    description.textContent=`${migration.description} Verified sources: ${spans.join('; ')}. Existing narrower activations stay narrower.`;
+    const button=document.createElement('button'),result=document.createElement('output');button.type='button';button.textContent=migration.label;result.setAttribute('role','status');
+    button.addEventListener('click',async event=>{event.stopPropagation();button.disabled=true;const originalPlan=JSON.stringify(getPlan()),candidate=JSON.parse(originalPlan);try{const response=await fetch(migration.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(candidate.routing_document)});if(!response.ok)throw Error(await response.text());candidate.routing_document=await response.json();const validation=await fetch('/__choreography-preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(candidate)});if(!validation.ok)throw Error(await validation.text());await validation.json();if(JSON.stringify(getPlan())!==originalPlan)throw Error('The plan changed while migration was running; no migration was applied.');getPlan().routing_document=candidate.routing_document;commit()}catch(error){result.textContent=error.message;button.disabled=false}});
+    section.append(description,button,result);details.append(section);
+   }
    const viewLabel=document.createElement('label'),view=document.createElement('input');view.type='checkbox';view.checked=shown.has(parameterId);view.setAttribute('aria-label','Show evaluated contributions for '+descriptor.label);
    view.addEventListener('change',()=>{if(view.checked)shown.add(parameterId);else shown.delete(parameterId);try{localStorage.setItem(preferenceKey,JSON.stringify([...shown]))}catch{}onViewChange()});
    viewLabel.append(view,document.createTextNode(' Show evaluated contributions'));details.append(viewLabel);
