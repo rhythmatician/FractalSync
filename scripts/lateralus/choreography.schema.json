@@ -69,6 +69,7 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "post2_join": {"type":"object","additionalProperties":false,"required":["start_seconds","reference_start_seconds"],"properties":{"start_seconds":{"type":"number","minimum":278,"maximum":281.5},"reference_start_seconds":{"const":280}}},
     "post2_arc": {"type":"object","additionalProperties":false,"required":["power","reference_power"],"properties":{"power":{"type":"number","minimum":1,"maximum":8},"reference_power":{"const":2.1},"end_angle":{"type":"number","minimum":0.05,"maximum":1},"reference_end_angle":{"const":0.18},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
     "verse1_rest": {"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number","minimum":0,"maximum":0.12},"reference_gain":{"const":0.06},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
     "verse1_articulation": {"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number","minimum":0,"maximum":1},"reference_gain":{"const":0.8},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
