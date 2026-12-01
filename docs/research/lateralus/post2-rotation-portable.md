@@ -15,6 +15,15 @@ output, which is a separate dependency from the later approved zoom track.
 These saved inputs are studio evidence, not independently editable controls
 or live audio features.
 
+The verifier also reconstructs the target directly: the solo target is
+`0.2 sin(2π(t - 247.93)/(12 × 0.705881)) + 0.46(t - 247.93)` radians.
+At 271.71 seconds its last value is multiplied by the complement of a
+0.7-second quintic smoothstep. The source samples the solo target just
+before the boundary, at `271.71 - 1e-7` seconds. This authored curve matches
+the saved target to floating-point precision, so its phase, amplitude,
+angular rate, fade start and duration are candidates for editable controls.
+They must feed the gate recurrence, rather than replace its output.
+
 Run `python scripts/lateralus/verify_post2_rotation_portable.py` using the
 project interpreter. Against the SHA-256-bound approved studio score, the
 portable recurrence reproduces all 1,037 saved rotation frames with maximum

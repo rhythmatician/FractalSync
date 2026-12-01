@@ -19,6 +19,16 @@ def smooth(value: float) -> float:
     return x * x * x * (10.0 + x * (-15.0 + 6.0 * x))
 
 
+def solo_rotation(time: float) -> float:
+    age = time - 247.93
+    return 0.2 * math.sin(2.0 * math.pi * age / (4.0 * 3.0 * 0.705881)) + 0.46 * age
+
+
+def authored_target(frame: int, fps: int) -> float:
+    previous = solo_rotation(271.71 - 1e-7)
+    return previous * (1.0 - smooth((frame / fps - 271.71) / 0.7))
+
+
 def replay(data: dict) -> list[float]:
     source = data["postchorus2"]
     gate = source["rotation_gate"]
@@ -61,7 +71,12 @@ def main() -> None:
     error = max(abs(a - b) for a, b in zip(actual, expected))
     if error > 1e-12:
         raise ValueError(f"rotation mismatch: {error}")
-    print(f"post-chorus rotation: {len(actual)} frames, maximum error {error:.3g}")
+    authored = [authored_target(frame, evidence["fps"]) for frame in range(first, end)]
+    target_error = max(abs(a - b) for a, b in zip(authored, source["rotation_desired"]))
+    if target_error > 1e-12:
+        raise ValueError(f"authored target mismatch: {target_error}")
+    print(f"post-chorus rotation: {len(actual)} frames, maximum error {error:.3g}; "
+          f"authored target maximum error {target_error:.3g}")
 
 
 if __name__ == "__main__":
