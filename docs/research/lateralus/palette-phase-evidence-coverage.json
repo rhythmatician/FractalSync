@@ -72,5 +72,10 @@
       "max_absolute_error": 3.552713678800501e-15
     }
   ],
-  "scope": "Stored phase only. Early generator baseline is sampled; its handoff time warp and chorus sweeps are recovered historical operations. Browser palette overlays and the offline deep-zoom render are separate. Studio audio and fixed future-cue dependencies are not causal live inference."
+  "scope": "Stored phase only. Early generator baseline is reconstructed from studio bands and original controls; its handoff warp and chorus sweeps are recovered historical operations. Browser palette overlays and the offline deep-zoom render are separate. Studio audio and fixed future-cue dependencies are not causal live inference.",
+  "early_operation_replay": {
+    "max_error": 1.7763568394002505e-15,
+    "generator_reconstruction_max_error": 2.220446049250313e-16,
+    "generator_source": "early-generator-phase.json"
+  }
 }

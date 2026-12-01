@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+const url=process.argv[2]??'http://127.0.0.1:3234';
+const [score,meta]=await Promise.all([fetch(url+'/__rehearsal.json').then(r=>r.json()),fetch(url+'/__choreography-metadata').then(r=>r.json())]);
+assert.equal(meta.verse2_routing_available,true,'verified historical sources must be available');
+const plan={version:1,reference_sha256:meta.reference_sha256,bands_sha256:meta.bands_sha256,audio_sha256:meta.audio_sha256,scenes:score.cues.map(([start],i)=>({start,end:score.cues[i+1]?.[0]??score.frames.length/score.fps,lanes:[]}))};
+const routing={low_full_scale:.92,high_gain:.38,hihat_gain:1.12,excursion_gain:1.28};
+const send=p=>fetch(url+'/__choreography-preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p)});
+let r=await send({...plan,verse2_routing:routing}); assert.ok(r.ok,await r.clone().text()); let result=await r.json();
+assert.deepEqual(result.frames,score.frames,'default routing must be exact');
+r=await send({...plan,verse2_routing:{...routing,low_full_scale:.7,high_gain:.55}});assert.ok(r.ok,await r.clone().text());result=await r.json();
+let changed=0; for(let i=0;i<result.frames.length;i++)if(JSON.stringify(result.frames[i])!==JSON.stringify(score.frames[i])){changed++;assert.ok(i/60>=178.68&&i/60<203.55);assert.deepEqual(result.frames[i].slice(2),score.frames[i].slice(2));}
+assert.ok(changed>1000);
+const conflict=structuredClone(plan);conflict.verse2_routing={...routing,high_gain:.55};
+const verse=conflict.scenes.find(s=>s.start===178.68);verse.lanes.push({parameter:'seed_real',keyframes:[{time:180,value:.1}]});
+r=await send(conflict);assert.equal(r.ok,false,'overlapping seed edit must reject');
+const curves=keys=>({low_hz:{keyframes:[]},high_hz:{keyframes:[]},low_gain:{keyframes:keys},mid_gain:{keyframes:[]},high_gain:{keyframes:[]}});
+const routed={...plan,verse2_routing:{...routing,high_gain:.55}};
+r=await send({...routed,crossovers:curves([{time:204,value:1},{time:210,value:2}])});assert.ok(r.ok,await r.clone().text());
+r=await send({...routed,crossovers:curves([{time:180,value:1},{time:190,value:2}])});assert.equal(r.ok,false,'overlapping low-band gain must reject');
+console.log(`Verse 2 HTTP: default exact, ${changed} edited frames, overlap rejected and unrelated later gain allowed.`);

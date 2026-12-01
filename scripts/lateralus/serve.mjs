@@ -1,5 +1,5 @@
 import {createWriteStream,rmSync} from 'node:fs';
-import {readFile,mkdtemp,readdir} from 'node:fs/promises';
+import {readFile,writeFile,mkdtemp,readdir,rm} from 'node:fs/promises';
 import {resolve,join,dirname,basename,sep} from 'node:path';
 import {tmpdir} from 'node:os';
 import {pipeline} from 'node:stream/promises';
@@ -34,6 +34,44 @@ const trackingTrace=JSON.parse(trackingTraceBytes.toString('utf8'));
 const trackingAvailable=trackingTrace.reference_sha256===referenceHash;
 const bandText=bands ? await readFile(bands,'utf8') : null;
 const bandHash=bandText === null ? null : createHash('sha256').update(bandText).digest('hex');
+let chorus1TraceBytes=null,chorus1Available=false;
+try{
+  const bytes=await readFile(resolve('docs/research/lateralus/choreography-chorus1-source-trace.json'));
+  const trace=JSON.parse(bytes),hash=createHash('sha256').update(bytes).digest('hex');
+  if(hash==='bc6902ed1ced0af51ff7c109b02679a37a08d371d13cf023d0dc0030f41545b6'&&trace.reference_sha256===referenceHash&&trace.bands_sha256===bandHash&&trace.source_bands_sha256==='7a5b3a9c8fd6bbb297d824ef3782f237aa195b028fbd15c02b6f4da80e204884'){chorus1TraceBytes=bytes;chorus1Available=true}
+}catch(error){if(error.code!=='ENOENT')throw error}
+// Verse 2 replays use the exact historical generator inputs. Freeze all bytes
+// before accepting requests so a changed source cannot silently alter a preview.
+const verse2SourceDir=resolve(process.env.FRACTALSYNC_VERSE2_SOURCE_DIR || '../FractalSync/tmp/live-setlist');
+const verse2Specs=[
+  ['bands.txt',join(verse2SourceDir,'lateralus-full-bands-guitar.txt'),'7a5b3a9c8fd6bbb297d824ef3782f237aa195b028fbd15c02b6f4da80e204884'],
+  ['finale.json',join(verse2SourceDir,'lateralus-finale-rehearsal.json'),'7420389af27402db53fc9bed1bbf0b5a6f09bb17e0fbdb413ec2187fadcfc6c3'],
+  ['routes.json',join(verse2SourceDir,'map-geodesic-screen.json'),'22644906fbdf88bf8cc3f6a9f5a6f7b735bee200cbd45e4b1c170d1063277c6a'],
+  ['phrases.json',resolve('docs/research/lateralus/annotations/studio-rehearsal-phrases.json'),'8cdb4b741b72c0ffdb89aa85a92de45665ac100b8dd66c22c375da9b04dd0760'],
+  ['studio-vocal-onsets.json',resolve('docs/research/lateralus/annotations/studio-vocal-onsets.json'),'f94c36957cb0fbe8410341c283acad6cb37351180914d26169c61c70308df48c'],
+];
+let verse2Sources=null;
+try {
+  const entries=await Promise.all(verse2Specs.map(async ([name,path,hash])=>{
+    const bytes=await readFile(path);
+    if(createHash('sha256').update(bytes).digest('hex')!==hash) throw Error(`Verse 2 source mismatch: ${name}`);
+    return [name,bytes];
+  }));
+  if(referenceHash==='adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565') verse2Sources=entries;
+} catch(error) { if(error.code!=='ENOENT' && !error.message.startsWith('Verse 2 source mismatch:')) throw error; }
+async function verse2Replays(routing){
+  const dir=await mkdtemp(join(tmpdir(),'fractalsync-verse2-'));
+  try {
+    await Promise.all(verse2Sources.map(([name,bytes])=>writeFile(join(dir,name),bytes)));
+    await writeFile(join(dir,'routing.json'),JSON.stringify(routing));
+    const args=['run','--release','--quiet','-p','runtime_core','--example','rehearse_lateralus_full','--',
+      join(dir,'bands.txt'),join(dir,'finale.json'),join(dir,'phrases.json'),join(dir,'routes.json')];
+    await capture('cargo',[...args,join(dir,'baseline.json')],'');
+    await capture('cargo',[...args,join(dir,'edited.json'),join(dir,'routing.json')],'');
+    const [baseline,edited]=await Promise.all(['baseline.json','edited.json'].map(async name=>JSON.parse(await readFile(join(dir,name),'utf8')).frames));
+    return {baseline,edited};
+  } finally { await rm(dir,{recursive:true,force:true}); }
+}
 const scoreInfo=JSON.parse(referenceBytes.toString('utf8'));
 // Optional, fingerprinted excerpt: the stem starts at studio time 201 s.
 let guitarStemBytes=null;
@@ -106,6 +144,8 @@ process.once('exit',()=>{
 const server=await createServer({root,configFile:false,appType:'custom',server:{host:'127.0.0.1',port,strictPort:true}});
 const files={
   '/rehearsal':['text/html; charset=utf-8',resolve(work,'rehearsal.html')],
+  '/__patchbay-prototype.mjs':['text/javascript; charset=utf-8',resolve(work,'patchbay-prototype.mjs')],
+  '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/choreography':['text/html; charset=utf-8',resolve(work,'editor.html')],
   '/verse2-ab':['text/html; charset=utf-8',resolve(work,'verse2-ab.html')],
   '/__rehearsal-palette.js':['text/javascript; charset=utf-8',resolve(work,'rehearsal-palette.js')],
@@ -140,7 +180,7 @@ if (url === '/__palette-human-traces.json') {
   res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(data));
 }
 if(url==='/__palette-phase-evidence.json'){
-  const directory=resolve('docs/research/lateralus'),names=['early-phase-components.json','bridge-phase-components.json','swing-phase-components.json','human-palette-score.json','solo2-phase-components.json','finale-phase-components.json','pinch-outro-phase-components.json'];
+  const directory=resolve('docs/research/lateralus'),names=['early-phase-components.json','bridge-phase-components.json','swing-phase-components.json','human-palette-score.json','solo2-phase-components.json','finale-phase-components.json','pinch-outro-phase-components.json','saturation-components.json'];
   const artifacts=[];let swingHash=null;
   try{swingHash=createHash('sha256').update(await readFile(join(directory,'swing-phase-components.json'))).digest('hex')}catch(error){if(error.code!=='ENOENT')throw error}
   for(const name of names)try{const item=JSON.parse(await readFile(join(directory,name),'utf8'));if(item.reference_sha256===referenceHash&&(!item.bands_sha256||item.bands_sha256===bandHash||item.bands_sha256==='7a5b3a9c8fd6bbb297d824ef3782f237aa195b028fbd15c02b6f4da80e204884')&&(!item.swing_phase_sha256||item.swing_phase_sha256===swingHash))artifacts.push({...item,kind:name})}catch(error){if(error.code!=='ENOENT')throw error}
@@ -210,7 +250,7 @@ if (url === '/__rehearsal.json') {
 }
 if (url === '/__choreography-metadata') {
   res.setHeader('Content-Type','application/json');
-    return res.end(JSON.stringify({reference_sha256:referenceHash,bands_sha256:bandHash,bands_available:bandText !== null,audio_sha256:audioHash,crossover_available:!crossoverError,crossover_error:crossoverError,bridge_available:bridgeAvailable,finale_sawtooth_available:sawtoothAvailable,poi_tracking_available:trackingAvailable,poi_tracking_scope:trackingAvailable?'chorus2_and_human_only':'none'}));
+    return res.end(JSON.stringify({reference_sha256:referenceHash,bands_sha256:bandHash,bands_available:bandText !== null,audio_sha256:audioHash,crossover_available:!crossoverError,crossover_error:crossoverError,bridge_available:bridgeAvailable,finale_sawtooth_available:sawtoothAvailable,poi_tracking_available:trackingAvailable,poi_tracking_scope:trackingAvailable?'chorus2_and_human_only':'none',chorus1_gains_available:chorus1Available,verse2_routing_available:verse2Sources!==null}));
 }
 if (url === '/__choreography-preview' && req.method === 'POST') {
   let data='';
@@ -222,6 +262,11 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   try { document=JSON.parse(data); } catch { res.writeHead(400); return res.end('Invalid automation JSON'); }
   if (!document || typeof document !== 'object' || document.reference_sha256 !== referenceHash) { res.writeHead(409); return res.end('Automation was created for a different reference score.'); }
   if ((document.bands_sha256 ?? null) !== bandHash) { res.writeHead(409); return res.end('Automation was created with different RMS bands.'); }
+  const chorus1Gains=document.chorus1_gains;
+  if(chorus1Gains!==undefined&&!chorus1Available){res.writeHead(409);return res.end('Chorus 1 source evidence does not match the reference score and original RMS bands.');}
+  const verse2Routing=document.verse2_routing;
+  if(verse2Routing!==undefined&&!verse2Sources){res.writeHead(409);return res.end('Verse 2 historical source files are unavailable or do not match the approved score.');}
+  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;
   const changedBridge=Array.isArray(document.bridge_breathing)&&document.bridge_breathing.some(edit=>edit.gain!==edit.reference_gain);
     const changedSaw=Array.isArray(document.finale_sawtooth)&&document.finale_sawtooth.some(edit=>edit.gain!==edit.reference_gain);
     if(changedSaw&&!sawtoothAvailable){res.writeHead(409);return res.end('The recovered sawtooth belongs to a different reference score.');}
@@ -231,6 +276,11 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
     if(document.audio_sha256!==audioHash){res.writeHead(409);return res.end('Crossover automation was created for a different audio recording.');}
     try { retuned=await retune(document.crossovers); }
     catch(error){res.writeHead(400);return res.end(`Crossover analysis failed: ${error.message}`);}
+  }
+  let replays=null;
+  if(verse2Routing!==undefined){
+    try {replays=await verse2Replays(verse2Routing)}
+    catch(error){res.writeHead(400);return res.end(`Verse 2 source replay failed: ${error.message}`);}
   }
   const args=['run','--quiet','-p','runtime_core','--example','choreography_preview','--'];
   const child=spawn('cargo',args,{cwd:resolve('.'),windowsHide:true});
@@ -243,7 +293,9 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   // the source file changes after this server starts.
   child.stdin.on('error',()=>{});
   child.stdin.write('{"automation":');
-  child.stdin.write(data);
+  child.stdin.write(JSON.stringify(automation));
+  if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));
+  if(chorus1Gains!==undefined){child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));}
   child.stdin.write(',"score":');
   child.stdin.write(referenceBytes);
   child.stdin.write(',"bands":');

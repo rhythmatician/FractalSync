@@ -47,7 +47,10 @@ struct Pcm {
 }
 
 fn gain_changes_before(lane: &runtime_core::choreography::FrequencyLane, end: f64) -> bool {
-    for i in 0..=(end * 60.0) as usize {
+    gain_changes_between(lane,0.0,end)
+}
+fn gain_changes_between(lane: &runtime_core::choreography::FrequencyLane, start: f64, end: f64) -> bool {
+    for i in (start * 60.0).ceil() as usize..=(end * 60.0) as usize {
         let t=i as f64/60.0;
         let right=lane.keyframes.partition_point(|key| key.time<=t);
         let value=if lane.keyframes.is_empty() { 1.0 } else if right==0 { lane.keyframes[0].value }
@@ -100,8 +103,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
     let approved_frames = frames.clone();
+    let mut verse2_changed=false;
     if let Some(replays)=verse2_replays {
         let changed=replays.baseline != replays.edited;
+        verse2_changed=changed;
         if changed && (automation.verse2_path.is_some() || automation.scenes.iter().any(|scene|
             scene.start < 203.55 && scene.lanes.iter().any(|lane|
                 matches!(lane.parameter, runtime_core::choreography::Parameter::SeedReal |
@@ -156,6 +161,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         None
     };
+    if verse2_changed {
+        let crossover_changed = |channel:usize| {
+            let samples_changed=retuned.as_ref().is_some_and(|new| bands.as_ref().map_or(true, |old|
+                new.len()!=old.len() || new.iter().zip(old).skip((178.68_f64*60.0).ceil() as usize).take(1492).any(|(a,b)|a[channel]!=b[channel])));
+            let gain_changed=automation.crossovers.as_ref().is_some_and(|c| {
+                let lane=match channel {0=>&c.low_gain,1=>&c.mid_gain,_=>&c.high_gain};
+                gain_changes_between(lane,178.68,203.55)
+            }); samples_changed || gain_changed
+        };
+        if crossover_changed(0) || crossover_changed(2) {
+            return Err("Verse 2 routing currently uses historical low/high bands; retain their original crossover during Verse 2 or disable the routing edit".into());
+        }
+    }
     let mut output = apply_automation_with_sources(
         &frames,
         fps,
