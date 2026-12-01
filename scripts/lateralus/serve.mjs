@@ -383,6 +383,7 @@ const files={
  '/__chorus2-handoff-timing-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'chorus2-handoff-timing-lane.mjs')],
  '/__finale-camera-advance-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'finale-camera-advance-lane.mjs')],
  '/__outro-roll-timing-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'outro-roll-timing-lane.mjs')],
+ '/__post2-fade-timing-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post2-fade-timing-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
   '/__offline-boundary-inspector.css':['text/css; charset=utf-8',resolve(work,'offline-boundary-inspector.css')],
@@ -728,7 +729,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   res.writeHead(409);return res.end('Finale camera advance reference does not match the recovered score.');
  }
  const chorus2HandoffZoom=document.chorus2_handoff_zoom;
- if(chorus2HandoffZoom!==undefined && (!chorus2HandoffZoomBytes || chorus2HandoffZoom?.reference_start_seconds!==246.98 || chorus2HandoffZoom?.reference_end_seconds!==249.38 || (chorus2HandoffZoom?.reference_peak_zoom??20)!==20 || (chorus2HandoffZoom?.reference_solo_zoom??3.4)!==3.4 || ((chorus2HandoffZoom?.peak_zoom??20)!==20 || (chorus2HandoffZoom?.solo_zoom??3.4)!==3.4) && !chorus2ZoomSourceBytes)){
+ if(chorus2HandoffZoom!==undefined && (!chorus2HandoffZoomBytes || chorus2HandoffZoom?.reference_start_seconds!==246.98 || chorus2HandoffZoom?.reference_end_seconds!==249.38 || (chorus2HandoffZoom?.reference_peak_zoom??20)!==20 || (chorus2HandoffZoom?.reference_solo_zoom??3.4)!==3.4 || (chorus2HandoffZoom?.reference_post2_start_seconds??271.71)!==271.71 || (chorus2HandoffZoom?.reference_post2_end_seconds??272.41)!==272.41 || ((chorus2HandoffZoom?.peak_zoom??20)!==20 || (chorus2HandoffZoom?.solo_zoom??3.4)!==3.4 || (chorus2HandoffZoom?.post2_start_seconds??271.71)!==271.71 || (chorus2HandoffZoom?.post2_end_seconds??272.41)!==272.41) && !chorus2ZoomSourceBytes)){
   res.writeHead(409);return res.end('Chorus 2 handoff zoom references do not match the recovered score.');
  }
  const humanRunaway=document.human_runaway;

@@ -520,11 +520,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if let Some(g)=chorus2_handoff_zoom {
         let endpoints_changed=g.peak_zoom!=g.reference_peak_zoom||g.solo_zoom!=g.reference_solo_zoom;
-        if g.start_seconds!=g.reference_start_seconds||g.end_seconds!=g.reference_end_seconds||endpoints_changed {
-            let (start,end)=if endpoints_changed{(231.02,272.42)}else{(234.55,271.71)};
+        let post2_changed=g.post2_start_seconds!=g.reference_post2_start_seconds||g.post2_end_seconds!=g.reference_post2_end_seconds;
+        if g.start_seconds!=g.reference_start_seconds||g.end_seconds!=g.reference_end_seconds||endpoints_changed||post2_changed {
+            let (start,end)=if endpoints_changed||post2_changed{(231.02,289.0)}else{(234.55,271.71)};
             if automation.scenes.iter().any(|scene|scene.start<end&&(scene.end>start||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::Zoom|runtime_core::choreography::Parameter::Rotation)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Chorus 2 zoom controls cannot combine with overlapping zoom or rotation edits".into());}
             if global_rotation.iter().any(|curve|curve.keyframes!=curve.reference_keyframes && curve.keyframes.first().zip(curve.keyframes.last()).is_some_and(|(a,b)|a.time<end&&b.time>start)){return Err("Chorus 2 zoom controls cannot combine with overlapping global rotation edits".into());}
-            if endpoints_changed {
+            if endpoints_changed||post2_changed {
                 let low_changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(14819).any(|(a,b)|a[0]!=b[0])));
                 if low_changed||automation.crossovers.as_ref().is_some_and(|x|gain_changes_before(&x.low_gain,14819.0/60.0)){return Err("Chorus 2 endpoint editing requires the original studio kick filter history".into());}
             }
