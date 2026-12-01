@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "outro_roll_timing": {
+      "type":"object","additionalProperties":false,"required":["start_seconds","end_seconds","reference_start_seconds","reference_end_seconds"],
+      "description":"Original pinch-to-held vertical camera roll timing with fixed inherited/vertical endpoints.",
+      "properties":{"start_seconds":{"type":"number","minimum":520.8166666666667,"maximum":531},"end_seconds":{"type":"number","minimum":520.8166666666667,"maximum":531},"reference_start_seconds":{"const":527},"reference_end_seconds":{"const":531}}
+    },
     "finale_camera_advance": {
       "type":"object","additionalProperties":false,"required":["amount_seconds","reference_amount_seconds"],
       "description":"Original paired zoom/rotation recorded-frame source advance; linear interpolation is not C2. Some amounts violate rotation floor.",
