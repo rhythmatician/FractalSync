@@ -51,6 +51,7 @@ use runtime_core::choreography_verse_rest::{apply_verse_rest,Source as VerseRest
 use runtime_core::choreography_post2_arc::{apply_post2_arc,ArcPower as Post2Arc,Radius as Post2Radius,Source as Post2ArcSource};
 use runtime_core::choreography_post2_join::{apply_post2_join,apply_post2_joint,Join as Post2Join,Source as Post2JoinSource};
 use runtime_core::choreography_post2_reactive::{apply_post2_reactive_joint,Source as Post2ReactiveSource};
+use runtime_core::choreography_solo1_gains::{apply_solo1_gains,Source as Solo1GainsSource};
 use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,OutroPhaseGains};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -61,6 +62,9 @@ struct VersePalettePlan { verse1:[f64;5], verse2:[f64;5] }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Post2Reactive { low:Verse1Cyan, high:Verse1Cyan }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Solo1Gains { cyan:Verse1Cyan, magenta:Verse1Cyan, radial:Verse1Cyan }
 use std::fs;
 use std::io::{self, Read};
 
@@ -259,6 +263,10 @@ struct PreviewInput {
     #[serde(default)]
     post2_reactive_source: Option<Post2ReactiveSource>,
     #[serde(default)]
+    solo1_gains: Option<Solo1Gains>,
+    #[serde(default)]
+    solo1_gains_source: Option<Solo1GainsSource>,
+    #[serde(default)]
     verse2_rest_composition_verified: bool,
     #[serde(default)]
     chorus1_kick_zoom_source: Option<Chorus1KickZoomSource>,
@@ -412,6 +420,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         post2_radius,
         post2_reactive,
         post2_reactive_source,
+        solo1_gains,
+        solo1_gains_source,
         verse2_rest_composition_verified,
         chorus1_kick_zoom_source,
     } = serde_json::from_str(&raw)?;
@@ -660,6 +670,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if chorus2_radial.as_ref().is_some_and(|x|x.scale!=x.reference_scale){return Err("Verse 1 cyan cannot yet combine with Chorus 2 radial edits at their shared boundary".into());}
         }
         apply_verse1_cyan(&mut output,fps,g.clone(),verse1_cyan_source.as_ref().ok_or("Missing Verse 1 cyan source")?)?;
+    }
+    if let Some(g)=solo1_gains.as_ref() {
+        let changed=[&g.cyan,&g.magenta,&g.radial].iter().any(|x|(x.keyframes.is_empty()&&x.gain!=x.reference_gain)||x.keyframes.iter().any(|k|k.value!=x.reference_gain));
+        if changed {
+            let changed_bands=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(16345).any(|(a,b)|a!=b)));
+            if changed_bands||automation.crossovers.as_ref().is_some_and(|x|[&x.low_gain,&x.mid_gain,&x.high_gain].iter().any(|lane|gain_changes_before(lane,16345.0/60.0))){return Err("Solo 1 gains require original studio band history".into());}
+            if tracking_trace.is_none(){return Err("Solo 1 gains require the original camera tracking trace".into());}
+            if chorus2_radial.as_ref().is_some_and(|x|x.scale!=x.reference_scale){return Err("Solo 1 gains cannot yet combine with Chorus 2 radial edits at their shared handoff".into());}
+            if automation.scenes.iter().any(|scene|scene.start<16345.0/60.0&&(scene.end>14876.0/60.0||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset|runtime_core::choreography::Parameter::CenterReal|runtime_core::choreography::Parameter::CenterImag)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Solo 1 gains cannot combine with overlapping seed or camera center edits".into());}
+        }
+        apply_solo1_gains(&mut output,fps,Some(&g.cyan),Some(&g.magenta),Some(&g.radial),solo1_gains_source.as_ref().ok_or("Missing Solo 1 gains source")?)?;
     }
     if let Some(g)=post2_join {
         if g.start_seconds!=g.reference_start_seconds {

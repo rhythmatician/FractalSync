@@ -69,6 +69,7 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "solo1_gains": {"type":"object","additionalProperties":false,"required":["cyan","magenta","radial"],"properties":{"cyan":{"$ref":"#/$defs/solo1_gain"},"magenta":{"$ref":"#/$defs/solo1_gain"},"radial":{"$ref":"#/$defs/solo1_gain"}}},
     "post2_reactive": {"type":"object","additionalProperties":false,"required":["low","high"],"properties":{"low":{"$ref":"#/$defs/post2_reactive_gain"},"high":{"$ref":"#/$defs/post2_reactive_gain"}}},
     "post2_radius": {"type":"object","additionalProperties":false,"required":["base","reference_base","noise_gain","reference_noise_gain"],"properties":{"base":{"type":"number","minimum":1.001,"maximum":1.03},"reference_base":{"const":1.012},"noise_gain":{"type":"number","minimum":0,"maximum":0.01},"reference_noise_gain":{"const":0.004}}},
     "post2_join": {"type":"object","additionalProperties":false,"required":["start_seconds","reference_start_seconds"],"properties":{"start_seconds":{"type":"number","minimum":278,"maximum":281.5},"reference_start_seconds":{"const":280}}},
@@ -522,6 +523,7 @@
     }
   },
   "$defs": {
+    "solo1_gain":{"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number","minimum":0},"reference_gain":{"type":"number","exclusiveMinimum":0},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
     "post2_reactive_gain":{"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number","minimum":0,"maximum":2},"reference_gain":{"const":1},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
     "pinch_drift_re":{"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number"},"reference_gain":{"const":0.007},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
     "pinch_drift_im":{"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number"},"reference_gain":{"const":0.008},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
