@@ -79,6 +79,7 @@ pub mod choreography_bridge;
 pub mod choreography_bridge_six;
 pub mod choreography_bridge_low;
 pub mod choreography_bridge_thump;
+pub mod choreography_bridge_anchor;
 pub mod choreography_sawtooth;
 pub mod historical_crossover;
 pub mod choreography_verse2;

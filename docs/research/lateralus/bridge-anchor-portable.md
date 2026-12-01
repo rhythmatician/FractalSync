@@ -19,3 +19,12 @@ samples along with the alignment; keep timed pulse, low, kick thump, and the
 Swing endpoint as separate contributions. A changed seed may affect other
 dependent controls and perceptual framing. This studio clock and score do
 not themselves establish a live performance tracker.
+
+`runtime-core/src/choreography_bridge_anchor.rs` implements three separate
+source-time keyed controls: route start, route span, and kick target. It
+reevaluates frozen cue views and held endpoints before adding the changed
+anchor contribution to real `c`. Tests verify all 5,280 reference source
+frames, neutral/invalid edits, held key timing, and composition with the
+separate bridge low, six-pulse, and kick-thump edits. The caller must bind
+the approved score identity and reject incompatible seed replacements;
+this module does not itself wire the editor or validate visual framing.
