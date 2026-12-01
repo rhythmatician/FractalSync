@@ -106,6 +106,12 @@ try {
 let chorus1TraceBytes=null,chorus1Available=false;
 let finalePhaseSweepBytes=null;
 let bridgeSixBytes=null;
+let bridgeThumpBytes=null;
+try {
+ const bytes=await readFile(resolve('docs/research/lateralus/bridge-thump-inputs.json'));
+ const evidence=JSON.parse(bytes);
+ if(createHash('sha256').update(bytes).digest('hex')==='a0775e0f8e3b035aeb149f73e3442b1fa8daee2e758a266c80b78bf86bb6580e' && evidence.reference_sha256===referenceHash)bridgeThumpBytes=bytes;
+}catch(error){if(error.code!=='ENOENT')throw error}
 let bridgeLowBytes=null;
 try {
  const bytes=await readFile(resolve('docs/research/lateralus/bridge-low-inputs.json'));
@@ -313,6 +319,7 @@ const files={
  '/__outro-phase-gains-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'outro-phase-gains-lane.mjs')],
  '/__bridge-six-seed-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'bridge-six-seed-lane.mjs')],
  '/__bridge-low-seed-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'bridge-low-seed-lane.mjs')],
+ '/__bridge-thump-seed-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'bridge-thump-seed-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
   '/__offline-boundary-inspector.css':['text/css; charset=utf-8',resolve(work,'offline-boundary-inspector.css')],
@@ -401,6 +408,10 @@ if(url==='/__global-rotation-splines.json'){
  if(!globalRotationEvidence){res.writeHead(409);return res.end('Global rotation evidence does not match the score.');}
  res.setHeader('Content-Type','application/json');return res.end(globalRotationBytes);
 }
+ if(url==='/__bridge-thump-seed.json'){
+  if(!bridgeThumpBytes){res.writeHead(409);return res.end('Bridge thump evidence does not match the score.');}
+  res.setHeader('Content-Type','application/json');return res.end(bridgeThumpBytes);
+ }
  if(url==='/__bridge-low-seed.json'){
   if(!bridgeLowBytes){res.writeHead(409);return res.end('Bridge low-band evidence does not match the score.');}
   res.setHeader('Content-Type','application/json');return res.end(bridgeLowBytes);
@@ -605,6 +616,10 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       }
     }
   }
+ const bridgeThumpSeed=document.bridge_thump_seed;
+ if(bridgeThumpSeed!==undefined && (!bridgeThumpBytes || bridgeThumpSeed?.reference_gain!==0.365)){
+  res.writeHead(409);return res.end('Bridge thump reference does not match the recovered score.');
+ }
  const bridgeLowSeed=document.bridge_low_seed;
  if(bridgeLowSeed!==undefined && (!bridgeLowBytes || bridgeLowSeed?.quiet?.reference_gain!==0.005 || bridgeLowSeed?.kick?.reference_gain!==0.045)){
   res.writeHead(409);return res.end('Bridge low-band references do not match the recovered score.');
@@ -676,7 +691,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       if(match<=previous){res.writeHead(409);return res.end(`Global ${label} reference nodes do not match recovered evidence.`);} previous=match;
     }
   }
-  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;delete automation.outro_seed_gains;delete automation.post1_orbit_gain;delete automation.intro_seed_radial;delete automation.pitstop_gains;delete automation.pinch_phase_mid;delete automation.chorus2_radial;delete automation.pinch_seed_high;delete automation.outro_phase_gains;delete automation.bridge_six_seed;delete automation.bridge_low_seed;
+  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;delete automation.outro_seed_gains;delete automation.post1_orbit_gain;delete automation.intro_seed_radial;delete automation.pitstop_gains;delete automation.pinch_phase_mid;delete automation.chorus2_radial;delete automation.pinch_seed_high;delete automation.outro_phase_gains;delete automation.bridge_six_seed;delete automation.bridge_low_seed;delete automation.bridge_thump_seed;
   const changedBridge=Array.isArray(document.bridge_breathing)&&document.bridge_breathing.some(edit=>edit.gain!==edit.reference_gain);
     const changedSaw=Array.isArray(document.finale_sawtooth)&&document.finale_sawtooth.some(edit=>edit.gain!==edit.reference_gain);
     if(changedSaw&&!sawtoothAvailable){res.writeHead(409);return res.end('The recovered sawtooth belongs to a different reference score.');}
@@ -728,6 +743,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(outroPhaseGains!==undefined){child.stdin.write(',"outro_phase_gains":'+JSON.stringify(outroPhaseGains));child.stdin.write(',"outro_phase_source":'+pinchPhaseMidBytes.toString('utf8'));}
   if(bridgeSixSeed!==undefined)child.stdin.write(',"bridge_six_seed":'+JSON.stringify(bridgeSixSeed));
   if(bridgeLowSeed!==undefined){child.stdin.write(',"bridge_low_seed":'+JSON.stringify(bridgeLowSeed));child.stdin.write(',"bridge_low_source":'+bridgeLowBytes.toString('utf8'));}
+  if(bridgeThumpSeed!==undefined){child.stdin.write(',"bridge_thump_seed":'+JSON.stringify(bridgeThumpSeed));child.stdin.write(',"bridge_thump_source":'+bridgeThumpBytes.toString('utf8'));}
   if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));
   if(chorus1Gains!==undefined){child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));}
   child.stdin.write(',"score":');
