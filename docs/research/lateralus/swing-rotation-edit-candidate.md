@@ -73,3 +73,18 @@ The captured 372–405.3 source trace does not cover the ensuing generator
 state, finale warp, live-shot center computation, or closing alignment.
 These dependencies must be replayed together before exposing a persistent
 Swing endpoint edit.
+
+## Warp and branch probes
+
+The 437.5–440 s rotation warp's captured input matches the original
+generator exactly, and replaying all 151 approved output samples has maximum
+error 3.2e-14. The −1.2 target counterfactual gives an essentially constant
+−0.0419498858 radian displacement across that warp.
+
+For that one counterfactual, the live spiral's nearest-2π roll branch and
+the closing dust's nearest-π alignment branch remain the same as the
+reference. The reference incoming-roll margins to a branch boundary are
+2.299 and 0.751 radians respectively. These are margins in incoming camera
+angle with the same seed and original sources, not bounds on allowed target
+coefficients. `recover_swing_downstream_branches.py` records this probe in
+`swing-downstream-branch-probe.json`; it does not certify arbitrary controls.
