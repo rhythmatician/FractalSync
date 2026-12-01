@@ -72,3 +72,8 @@
   .workspace:has(#patchbay) { grid-template-columns:1fr; gap:.4rem; }
   .patch-divider-width { display:none; }
 }
+
+.patch-controls-menu { position:relative; font-size:.8rem; }
+.patch-controls-menu summary { cursor:pointer; }
+.patch-controls-menu > div { position:absolute; z-index:10; right:0; width:max-content; max-height:280px; overflow:auto; padding:.4rem; background:#172a31; border:1px solid #4b5870; }
+.patch-controls-menu label { display:block; padding:.15rem .3rem; cursor:pointer; }
