@@ -286,6 +286,7 @@
     },
     "swing_rotation": {"type":"object","additionalProperties":false,"required":["target","reference_target"],"description":"Recorded studio rotation replay; live rehearsal only, frozen inserts unsupported.","properties":{"target":{"type":"number","minimum":-1.2,"maximum":-1.0},"reference_target":{"const":-1.1}}},
     "bridge_phase_anchor":{"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"description":"Recorded studio mid-band phase anchor. Changes Swing/Human alignment; frozen inserts separate.","properties":{"gain":{"type":"number","minimum":0,"maximum":1.5},"reference_gain":{"const":0.05}}},
+    "solo2_zoom":{"type":"object","additionalProperties":false,"required":["target","reference_target"],"description":"Studio Solo 2 zoom target; live only. Branch and new sub-2.5x rotation checks apply.","properties":{"target":{"type":"number","minimum":3,"maximum":5},"reference_target":{"const":3.7}}},
     "bridge_zoom":{"type":"object","additionalProperties":false,"required":["target","reference_target"],"description":"Studio bridge zoom target; live only. Some values reject new sub-2.5x rotation.","properties":{"target":{"type":"number","minimum":1.2,"maximum":1.5},"reference_target":{"const":1.35}}},
     "swing_zoom": {
       "type":"object","additionalProperties":false,
