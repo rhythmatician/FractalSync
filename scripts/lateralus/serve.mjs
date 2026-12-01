@@ -117,6 +117,11 @@ let verse1MagentaBytes=null;
 let verse1WanderBytes=null;
 let verse1ArticulationBytes=null;
 let verse1RestBytes=null;
+let post2ArcBytes=null;
+try {
+ const bytes=await readFile(resolve('docs/research/lateralus/post2-cardioid-source.json'));
+ if(createHash('sha256').update(bytes).digest('hex')==='ffe20dd144506659963b7f3591cc70ce08c76c9a6279f1a627d9b0e3d86b953e' && JSON.parse(bytes).reference_sha256===referenceHash)post2ArcBytes=bytes;
+}catch(error){if(error.code!=='ENOENT')throw error}
 let verse2RestCompositionValid=false;
 try {
  const proof=await readFile(resolve('docs/research/lateralus/verse2-rest-composition.json'));
@@ -472,6 +477,7 @@ const files={
  '/__verse1-articulation-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'verse1-articulation-lane.mjs')],
  '/__verse1-rest-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'verse1-rest-lane.mjs')],
  '/__verse-palette-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'verse-palette-lane.mjs')],
+ '/__post2-arc-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post2-arc-lane.mjs')],
  '/__post2-fade-timing-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post2-fade-timing-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
@@ -540,6 +546,10 @@ if(url==='/__human-gradient-width-nodes.json'){
 if(url==='/__verse-palette.json'){
  if(!versePaletteBytes){res.writeHead(409);return res.end('Verse palette source does not match the score.');}
  res.setHeader('Content-Type','application/json');return res.end(versePaletteBytes);
+}
+if(url==='/__post2-arc.json'){
+ if(!post2ArcBytes||!chorus1Available){res.writeHead(409);return res.end('Post 2 arc source does not match the score and studio bands.');}
+ res.setHeader('Content-Type','application/json');return res.end(post2ArcBytes);
 }
 if(url==='/__swing-center-envelopes.json'){
  if(!swingCenterEvidence){res.writeHead(409);return res.end('Swing center source evidence does not match the score.');}
@@ -1006,6 +1016,10 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
  }
  const gradientWidth=document.gradient_width;
  const versePalette=document.verse_palette;
+ const post2Arc=document.post2_arc;
+ if(post2Arc!==undefined && (!post2ArcBytes||!chorus1Available||post2Arc?.reference_power!==2.1||(post2Arc?.reference_end_angle??0.18)!==0.18)){
+  res.writeHead(409);return res.end('Post 2 arc evidence does not match the score and studio bands.');
+ }
  if(versePalette!==undefined&&!versePaletteBytes){res.writeHead(409);return res.end('Verse palette source does not match the score.');}
   if(gradientWidth!==undefined){
     const e=gradientWidthEvidence,r=gradientWidth?.reference_keyframes;
@@ -1052,7 +1066,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   // the source file changes after this server starts.
   child.stdin.on('error',()=>{});
   child.stdin.write('{"automation":');
-  delete automation.intro_angle;delete automation.chorus1_leadin_kick;delete automation.verse1_cyan;delete automation.verse1_magenta;delete automation.verse1_wander;delete automation.verse1_articulation;delete automation.verse1_rest;delete automation.verse_palette;
+  delete automation.intro_angle;delete automation.chorus1_leadin_kick;delete automation.verse1_cyan;delete automation.verse1_magenta;delete automation.verse1_wander;delete automation.verse1_articulation;delete automation.verse1_rest;delete automation.verse_palette;delete automation.post2_arc;
   child.stdin.write(JSON.stringify(automation));
   if(document.brightness_offset!==undefined)child.stdin.write(',"brightness_offset":'+JSON.stringify(document.brightness_offset));
   if(globalBrightness!==undefined)child.stdin.write(',"global_brightness":'+JSON.stringify(globalBrightness));
@@ -1066,6 +1080,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(paletteMode!==undefined)child.stdin.write(',"palette_mode":'+JSON.stringify(paletteMode));
   if(gradientWidth!==undefined)child.stdin.write(',"gradient_width":'+JSON.stringify(gradientWidth));
   if(versePalette!==undefined){child.stdin.write(',"verse_palette":'+JSON.stringify(versePalette));child.stdin.write(',"verse_palette_source":'+versePaletteBytes.toString('utf8'));}
+  if(post2Arc!==undefined){child.stdin.write(',"post2_arc":'+JSON.stringify(post2Arc));child.stdin.write(',"post2_arc_source":'+post2ArcBytes.toString('utf8'));}
   if(finalePhaseSweep!==undefined)child.stdin.write(',"finale_phase_sweep":'+JSON.stringify(finalePhaseSweep));
   if(solo2PhaseCycles!==undefined){child.stdin.write(',"solo2_phase_cycles":'+JSON.stringify(solo2PhaseCycles));child.stdin.write(',"solo2_phase_response":'+JSON.stringify(solo2PhaseEvidence.unit_response));}
   if(outroZoomKick!==undefined){child.stdin.write(',"outro_zoom_kick":'+JSON.stringify(outroZoomKick));child.stdin.write(',"outro_zoom_kick_trace":'+outroZoomKickBytes.toString('utf8'));}

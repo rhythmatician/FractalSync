@@ -48,6 +48,7 @@ use runtime_core::choreography_verse1_magenta::{apply_verse1_magenta,Magenta as 
 use runtime_core::choreography_verse1_wander::{apply_verse1_wander,Wander as Verse1Wander,Source as Verse1WanderSource};
 use runtime_core::choreography_verse1_articulation::{apply_verse1_articulation,Source as Verse1ArticulationSource};
 use runtime_core::choreography_verse_rest::{apply_verse_rest,Source as VerseRestSource};
+use runtime_core::choreography_post2_arc::{apply_post2_arc,ArcPower as Post2Arc,Source as Post2ArcSource};
 use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,OutroPhaseGains};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -239,6 +240,10 @@ struct PreviewInput {
     #[serde(default)]
     verse1_rest_source: Option<VerseRestSource>,
     #[serde(default)]
+    post2_arc: Option<Post2Arc>,
+    #[serde(default)]
+    post2_arc_source: Option<Post2ArcSource>,
+    #[serde(default)]
     verse2_rest_composition_verified: bool,
     #[serde(default)]
     chorus1_kick_zoom_source: Option<Chorus1KickZoomSource>,
@@ -385,6 +390,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         verse1_articulation_source,
         verse1_rest,
         verse1_rest_source,
+        post2_arc,
+        post2_arc_source,
         verse2_rest_composition_verified,
         chorus1_kick_zoom_source,
     } = serde_json::from_str(&raw)?;
@@ -633,6 +640,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if chorus2_radial.as_ref().is_some_and(|x|x.scale!=x.reference_scale){return Err("Verse 1 cyan cannot yet combine with Chorus 2 radial edits at their shared boundary".into());}
         }
         apply_verse1_cyan(&mut output,fps,g.clone(),verse1_cyan_source.as_ref().ok_or("Missing Verse 1 cyan source")?)?;
+    }
+    if let Some(g)=post2_arc.as_ref() {
+        if (g.keyframes.is_empty()&&g.power!=g.reference_power)||g.keyframes.iter().any(|k|k.value!=g.reference_power)||g.end_angle!=g.reference_end_angle {
+            let changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(17340).any(|(a,b)|a!=b)));
+            if changed||automation.crossovers.as_ref().is_some_and(|x|[&x.low_gain,&x.mid_gain,&x.high_gain].iter().any(|lane|gain_changes_before(lane,289.0))){return Err("Post 2 arc requires original recorded wobble and band history".into());}
+            if automation.scenes.iter().any(|scene|scene.start<289.0&&(scene.end>281.6||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Post 2 arc cannot combine with overlapping seed edits".into());}
+        }
+        apply_post2_arc(&mut output,fps,g,post2_arc_source.as_ref().ok_or("Missing Post 2 arc source")?)?;
     }
     if let Some(g)=verse1_rest.as_ref() {
         if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
