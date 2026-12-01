@@ -1,0 +1,25 @@
+// Render evaluated log-domain contributions; the evaluator owns composition.
+export function drawLogContributions(ctx, {trace, start, end, width, height, min, max}) {
+ if(!trace?.clock || !Array.isArray(trace.frames) || !(end>start) || !(max>min))return [];
+ const {fps,first_frame,end_frame_exclusive}=trace.clock;
+ if(!(fps>0) || !Number.isInteger(first_frame) || !Number.isInteger(end_frame_exclusive))return [];
+ if(end<=first_frame/fps || start>=end_frame_exclusive/fps)return [];
+ const frames=new Map(trace.frames.map(item=>[item.frame,item.value]));
+ const routeIds=[];
+ for(const item of trace.frames)for(const route of item.value?.routes??[])if(!routeIds.includes(route.route_id))routeIds.push(route.route_id);
+ const colors=['#e8b96c','#71c5ce','#c998e6','#a6cf7a','#e78e89'];
+ const y=value=>height-4-(height-8)*(value-min)/(max-min);
+ for(const [routeIndex,routeId] of routeIds.entries()){
+  let lower=[],upper=[];
+  const flush=()=>{if(lower.length>1){ctx.fillStyle=colors[routeIndex%colors.length];ctx.globalAlpha=.65;ctx.beginPath();ctx.moveTo(...lower[0]);for(const p of lower)ctx.lineTo(...p);for(const p of upper.reverse())ctx.lineTo(...p);ctx.closePath();ctx.fill();ctx.globalAlpha=1}lower=[];upper=[]};
+  for(let x=0;x<width;x++){
+   const time=start+(end-start)*x/Math.max(1,width-1),frame=Math.floor(time*fps),value=frame>=first_frame&&frame<end_frame_exclusive?frames.get(frame):undefined;
+   if(!value?.valid){flush();continue}
+   const route=(value.routes??[]).find(item=>item.route_id===routeId);
+   if(!Number.isFinite(route?.stack_before_log)||!Number.isFinite(route?.stack_after_log)){flush();continue}
+   lower.push([x,y(route.stack_before_log)]);upper.push([x,y(route.stack_after_log)]);
+  }
+  flush();
+ }
+ return routeIds;
+}

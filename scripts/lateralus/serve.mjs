@@ -35,6 +35,7 @@ const trackingTrace=JSON.parse(trackingTraceBytes.toString('utf8'));
 const trackingAvailable=trackingTrace.reference_sha256===referenceHash;
 const bandText=bands ? await readFile(bands,'utf8') : null;
 const bandHash=bandText === null ? null : createHash('sha256').update(bandText).digest('hex');
+const routingBandsAvailable=bandHash==='25671e10faee6c6372ed8f46e95fc80035f829254d7e515995aba4560996271a';
 let globalBrightnessBytes=null,globalBrightnessEvidence=null;
 try {
   const bytes=await readFile(resolve('docs/research/lateralus/global-brightness-splines.json'));
@@ -610,6 +611,8 @@ process.once('exit',()=>{
 });
 const server=await createServer({root,configFile:false,appType:'custom',server:{host:'127.0.0.1',port,strictPort:true}});
 const files={
+  '/__parameter-contribution-canvas.mjs':['text/javascript; charset=utf-8',resolve(work,'parameter-contribution-canvas.mjs')],
+  '/__routing-parameter-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'routing-parameter-inspector.mjs')],
   '/rehearsal':['text/html; charset=utf-8',resolve(work,'rehearsal.html')],
   '/__patchbay-prototype.mjs':['text/javascript; charset=utf-8',resolve(work,'patchbay-prototype.mjs')],
   '/__brightness-offset-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'brightness-offset-lane.mjs')],
@@ -966,6 +969,11 @@ if(url==='/__global-rotation-splines.json'){
  if(!globalSaturationEvidence){res.writeHead(409);return res.end('Global saturation evidence does not match the score.');}
  res.setHeader('Content-Type','application/json');return res.end(globalSaturationBytes);
 }
+if(url==='/__routing-document.json'){
+ if(!pre2GuitarZoomBytes||!chorus2ZoomSourceBytes||!routingBandsAvailable){res.writeHead(409);return res.end('Typed routing fixture requires the authenticated studio score and sources.');}
+ const value=await capture('cargo',['run','--quiet','-p','runtime_core','--example','pre2_routing_document'],'');
+ res.setHeader('Content-Type','application/json');return res.end(value);
+}
 if(url==='/__global-brightness-splines.json'){
  if(!globalBrightnessEvidence){res.writeHead(409);return res.end('Global brightness evidence does not match the score and bands.');}
  res.setHeader('Content-Type','application/json');return res.end(globalBrightnessBytes);
@@ -1158,6 +1166,8 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if ((document.bands_sha256 ?? null) !== bandHash) { res.writeHead(409); return res.end('Automation was created with different RMS bands.'); }
   const chorus1Gains=document.chorus1_gains;
   const chorus1Timeline=document.chorus1_timeline;
+  const routingDocument=document.routing_document;
+  if(routingDocument!==undefined&&(!pre2GuitarZoomBytes||!chorus2ZoomSourceBytes||!routingBandsAvailable)){res.writeHead(409);return res.end('Typed routing fixture requires the authenticated studio score and sources.');}
   const saturationBase=document.saturation_base;
   const humanHue=document.human_hue;
   if(humanHue!==undefined&&(referenceHash!=='adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565'||humanHue?.reference_blue!==0.5||humanHue?.reference_orange!==0.4)){res.writeHead(409);return res.end('Human hue overlay belongs to a different score.');}
@@ -1500,7 +1510,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   // the source file changes after this server starts.
   child.stdin.on('error',()=>{});
   child.stdin.write('{"automation":');
-  delete automation.intro_angle;delete automation.chorus1_leadin_kick;delete automation.verse1_cyan;delete automation.verse1_magenta;delete automation.verse1_wander;delete automation.verse1_articulation;delete automation.verse1_rest;delete automation.verse_palette;delete automation.post2_arc;delete automation.post2_join;delete automation.post2_radius;delete automation.post2_reactive;delete automation.solo1_gains;delete automation.solo2_gains;delete automation.chorus1_timeline;delete automation.saturation_base;delete automation.human_hue;
+  delete automation.intro_angle;delete automation.chorus1_leadin_kick;delete automation.verse1_cyan;delete automation.verse1_magenta;delete automation.verse1_wander;delete automation.verse1_articulation;delete automation.verse1_rest;delete automation.verse_palette;delete automation.post2_arc;delete automation.post2_join;delete automation.post2_radius;delete automation.post2_reactive;delete automation.solo1_gains;delete automation.solo2_gains;delete automation.chorus1_timeline;delete automation.saturation_base;delete automation.human_hue;delete automation.routing_document;
   child.stdin.write(JSON.stringify(automation));
   if(document.brightness_offset!==undefined)child.stdin.write(',"brightness_offset":'+JSON.stringify(document.brightness_offset));
   if(globalBrightness!==undefined)child.stdin.write(',"global_brightness":'+JSON.stringify(globalBrightness));
@@ -1603,6 +1613,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));
   if(chorus1Gains!==undefined)child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));
   if(chorus1Timeline!==undefined)child.stdin.write(',"chorus1_timeline":'+JSON.stringify(chorus1Timeline));
+  if(routingDocument!==undefined)child.stdin.write(',"routing_document":'+JSON.stringify(routingDocument));
   if(saturationBase!==undefined)child.stdin.write(',"saturation_base":'+JSON.stringify(saturationBase));
   if(humanHue!==undefined)child.stdin.write(',"human_hue":'+JSON.stringify(humanHue));
   if(chorus1Gains!==undefined||chorus1Timeline!==undefined)child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));

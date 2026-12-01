@@ -66,6 +66,8 @@ use runtime_core::choreography_outro_pullback::{apply_outro_pullback,OutroPullba
 use runtime_core::choreography_finale_kick::{apply_finale_kick,FinaleKick,Source as FinaleKickSource};
 use runtime_core::choreography_pre2_guitar_zoom::{apply_pre2_guitar_zoom,GuitarZoom,Source as Pre2GuitarZoomSource};
 use runtime_core::choreography_chorus2_kick_zoom::{apply_chorus2_kick_zoom,KickZoom,PreSource as Chorus2KickPreSource};
+use runtime_core::choreography_routing::{Document as RoutingDocument,FrameClock as RoutingFrameClock,FrameProjection as RoutingFrameProjection,Trace as RoutingTrace,SignalSample as RoutingSignalSample,resolve_pinned};
+use runtime_core::choreography_pre2_routing_fixture::Pre2Fixture;
 use runtime_core::choreography_instrumental_zoom::{apply_instrumental_zoom,InstrumentalZoom,Source as InstrumentalZoomSource};
 use runtime_core::choreography_chorus1_kick_zoom::{apply_chorus1_kick_zoom,KickZoom as Chorus1KickZoom,Source as Chorus1KickZoomSource};
 use runtime_core::choreography_chorus1_leadin_kick::{apply_chorus1_leadin_kick,Kick as Chorus1LeadinKick,Source as Chorus1LeadinKickSource};
@@ -435,6 +437,8 @@ pinch_rotation_curve_source: Option<PinchCurveSource>,
     #[serde(default)]
     chorus2_kick_zoom: Option<KickZoom>,
     #[serde(default)]
+    routing_document: Option<RoutingDocument>,
+    #[serde(default)]
     chorus2_kick_pre_source: Option<Chorus2KickPreSource>,
     #[serde(default)]
     instrumental_zoom: Option<InstrumentalZoom>,
@@ -707,6 +711,7 @@ pinch_rotation_curve_source,
         pre2_guitar_zoom,
         pre2_guitar_zoom_source,
         chorus2_kick_zoom,
+        routing_document,
         chorus2_kick_pre_source,
         instrumental_zoom,
         instrumental_zoom_source,
@@ -1077,6 +1082,12 @@ pinch_rotation_curve_source,
             if global_rotation.iter().any(|curve|curve.keyframes!=curve.reference_keyframes&&curve.keyframes.first().zip(curve.keyframes.last()).is_some_and(|(a,b)|a.time<98.85&&b.time>4426.0/60.0)){return Err("Instrumental chorus zoom cannot combine with overlapping global rotation edits".into());}
         }
         apply_instrumental_zoom(&mut output,fps,&g,instrumental_zoom_source.as_ref().ok_or("Missing instrumental zoom source")?)?;
+    }
+    let routing_neutral=if let Some(document)=routing_document.as_ref(){let fixture=Pre2Fixture::from_pinned_bytes(include_bytes!("../../docs/research/lateralus/choreography-snapshot.json"),include_bytes!("../../docs/research/lateralus/pre2-post2-camera.json"),include_bytes!("../../docs/research/lateralus/chorus2-zoom-inputs.json"))?;fixture.validate_pinned_document(document)?;*document==fixture.document}else{false};
+    let routing_signal_changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(14073).any(|(a,b)|a!=b)))||automation.crossovers.as_ref().is_some_and(|x|[&x.low_gain,&x.mid_gain,&x.high_gain].iter().any(|lane|gain_changes_before(lane,14073.0/60.0)));
+    if routing_document.is_some()&&!routing_neutral{
+        if pre2_guitar_zoom.as_ref().is_some_and(|g|(g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain)) || chorus2_kick_zoom.as_ref().is_some_and(|g|(g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain)){return Err("Typed routing and legacy Pre2 zoom controls cannot both be edited".into());}
+        if routing_signal_changed{return Err("Typed Pre2 routing requires its authenticated recorded studio signals".into());}
     }
     if let Some(g)=chorus2_kick_zoom {
         if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
@@ -1517,6 +1528,25 @@ let chorus1_base_trace=if let Some(plan)=&chorus1_post1_brightness_base {
 let source=chorus1_post1_brightness_base_source.as_ref().ok_or("Missing Chorus1/Post1 brightness base source")?;
 Some((source.first_frame,apply_chorus1_post1_brightness_base(&mut output,fps,plan,source,automation.reference_sha256.as_deref().unwrap_or(""),automation.bands_sha256.as_deref().unwrap_or(""))?))
 }else{None};
+let routing_output_changed=(12213..14073).any(|i|output[i][4].to_bits()!=approved_frames[i][4].to_bits());
+if let Some(document)=routing_document.as_ref().filter(|_|!routing_neutral||(!routing_signal_changed&&!routing_output_changed)){
+    if automation.reference_sha256.as_deref()!=Some("adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565"){return Err("Typed Pre2 routing belongs to a different score".into());}
+    let fixture=Pre2Fixture::from_pinned_bytes(include_bytes!("../../docs/research/lateralus/choreography-snapshot.json"),include_bytes!("../../docs/research/lateralus/pre2-post2-camera.json"),include_bytes!("../../docs/research/lateralus/chorus2-zoom-inputs.json"))?;
+    fixture.validate_pinned_document(document)?;
+    let mut frames=Vec::new();
+    for i in fixture.coverage.first_frame..fixture.coverage.zoom_end_frame_exclusive {
+        if output[i][4].to_bits()!=approved_frames[i][4].to_bits(){return Err("Typed Pre2 routing cannot combine with another zoom edit in its source window".into());}
+        let p=fixture.evaluate_frame(i,document)?;let z=p.resolved_physical;if (output[i][9]-output[i-1][9]).abs()>1e-9&&z<2.5&&z+1e-12<output[i][4].min(2.5){return Err("Typed Pre2 routing worsens a rotation constraint".into());}output[i][4]=z;frames.push(RoutingFrameProjection{frame:i,value:p.edited});
+    }
+    for i in fixture.coverage.zoom_end_frame_exclusive..fixture.coverage.kick_end_frame_exclusive {
+        if output[i][4].to_bits()!=approved_frames[i][4].to_bits(){return Err("Typed Pre2 kick continuation cannot combine with another zoom edit".into());}
+        let mut signals=std::collections::BTreeMap::new();signals.insert("studio.guitar.zoom_response".into(),RoutingSignalSample::Silent);signals.insert("studio.kick.zoom_response".into(),RoutingSignalSample::Valid{value:fixture.kick_sample(i).ok_or("Missing kick continuation")?});
+        let t=i as f64/fps;let a=fixture.document.evaluate_unscoped_ratio_only("camera.zoom",t,&signals)?;let b=document.evaluate_unscoped_ratio_only("camera.zoom",t,&signals)?;let bounds=&document.parameters.iter().find(|p|p.id=="camera.zoom").ok_or("Missing zoom parameter")?.bounds;
+        let z=resolve_pinned(&a,&b,approved_frames[i][4],bounds)?;if (output[i][9]-output[i-1][9]).abs()>1e-9&&z<2.5&&z+1e-12<output[i][4].min(2.5){return Err("Typed kick continuation worsens a rotation constraint".into());}output[i][4]=z;
+    }
+    let trace=RoutingTrace{clock:RoutingFrameClock{fps:60,first_frame:fixture.coverage.first_frame,end_frame_exclusive:fixture.coverage.zoom_end_frame_exclusive},parameter_id:"camera.zoom".into(),frames};
+    score["routing_projection"]=serde_json::to_value(vec![trace])?;
+}
 score["frames"] = serde_json::to_value(output)?;
 if let Some((first_frame,values))=chorus1_base_trace{score["studio_automation_traces"]["chorus1_post1_brightness_base"]=serde_json::json!({"first_frame":first_frame,"values":values});}
 if let Some((first_frame,values))=bridge_base_trace{score["studio_automation_traces"]["bridge_brightness_base"]=serde_json::json!({"first_frame":first_frame,"values":values});}
