@@ -41,6 +41,7 @@ use runtime_core::choreography_pre2_guitar_zoom::{apply_pre2_guitar_zoom,GuitarZ
 use runtime_core::choreography_chorus2_kick_zoom::{apply_chorus2_kick_zoom,KickZoom,PreSource as Chorus2KickPreSource};
 use runtime_core::choreography_instrumental_zoom::{apply_instrumental_zoom,InstrumentalZoom,Source as InstrumentalZoomSource};
 use runtime_core::choreography_chorus1_kick_zoom::{apply_chorus1_kick_zoom,KickZoom as Chorus1KickZoom,Source as Chorus1KickZoomSource};
+use runtime_core::choreography_chorus1_leadin_kick::{apply_chorus1_leadin_kick,Kick as Chorus1LeadinKick,Source as Chorus1LeadinKickSource};
 use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,OutroPhaseGains};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -201,6 +202,10 @@ struct PreviewInput {
     #[serde(default)]
     chorus1_kick_zoom: Option<Chorus1KickZoom>,
     #[serde(default)]
+    chorus1_leadin_kick: Option<Chorus1LeadinKick>,
+    #[serde(default)]
+    chorus1_leadin_kick_source: Option<Chorus1LeadinKickSource>,
+    #[serde(default)]
     chorus1_kick_zoom_source: Option<Chorus1KickZoomSource>,
 }
 #[derive(Deserialize)]
@@ -331,6 +336,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         instrumental_zoom,
         instrumental_zoom_source,
         chorus1_kick_zoom,
+        chorus1_leadin_kick,
+        chorus1_leadin_kick_source,
         chorus1_kick_zoom_source,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
@@ -551,6 +558,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if automation.scenes.iter().any(|scene| (scene.end>531.0 || scene.lanes.iter().any(|l|l.carry_after)) && scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset) && (lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {return Err("Held-chord seed gains cannot combine with overlapping seed edits".into());}
         }
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
+    }
+    if let Some(g)=chorus1_leadin_kick.as_ref() {
+        if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
+            let changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(9351).any(|(a,b)|a[0]!=b[0])));
+            if changed||automation.crossovers.as_ref().is_some_and(|x|gain_changes_before(&x.low_gain,9351.0/60.0)){return Err("Chorus 1 lead-in kick requires original studio low-band filter history".into());}
+            if automation.scenes.iter().any(|scene|scene.start<9351.0/60.0&&(scene.end>9046.0/60.0||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::Zoom|runtime_core::choreography::Parameter::Rotation)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Chorus 1 lead-in kick cannot combine with overlapping zoom or rotation edits".into());}
+            if global_rotation.iter().any(|curve|curve.keyframes!=curve.reference_keyframes&&curve.keyframes.first().zip(curve.keyframes.last()).is_some_and(|(a,b)|a.time<9351.0/60.0&&b.time>9046.0/60.0)){return Err("Chorus 1 lead-in kick cannot combine with overlapping global rotation edits".into());}
+        }
+        apply_chorus1_leadin_kick(&mut output,fps,g,chorus1_leadin_kick_source.as_ref().ok_or("Missing Chorus 1 lead-in kick source")?)?;
     }
     if let Some(g)=chorus1_kick_zoom.as_ref() {
         if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {

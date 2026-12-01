@@ -69,6 +69,10 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "chorus1_leadin_kick": {
+      "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
+      "properties":{"gain":{"type":"number","minimum":0},"reference_gain":{"const":0.24},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}
+    },
     "chorus1_kick_zoom": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
       "description":"Recorded studio Chorus 1 kick zoom gain before the original whole-camera retime.",
