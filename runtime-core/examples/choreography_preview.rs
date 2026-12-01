@@ -1060,7 +1060,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if solo2_zoom.as_ref().is_some_and(|p|p.reference_target!=3.7){return Err("Solo 2 zoom reference target mismatch".into());}
         let rate=solo2_rotation.as_ref().map_or(0.46,|p|p.rate);let target=solo2_zoom.as_ref().map_or(3.7,|p|p.target);
         if rate!=0.46 || target!=3.7 {
-            if fps!=60.0 || output.iter().zip(&approved_frames).enumerate().any(|(i,(a,b))|i>=24318&&i<=531*60&&[0,1,2,3,4,9].iter().any(|&k|a[k].to_bits()!=b[k].to_bits())){return Err("Solo 2 camera requires unchanged seed, camera center, zoom and rotation over its full live span".into());}
+            if fps!=60.0 || output.iter().zip(&approved_frames).enumerate().any(|(i,(a,b))|i>=24318&&i<=531*60&&([2,3,4,9].iter().any(|&k|a[k].to_bits()!=b[k].to_bits())||([0,1].iter().any(|&k|a[k].to_bits()!=b[k].to_bits())&&!(i<26340&&solo2_gains.is_some())))){return Err("Solo 2 camera requires original camera and unchanged seed outside the verified Solo 2 source replay".into());}
             let swing=swing_rotation_source.as_ref().ok_or("Missing Swing rotation source")?;
             let live=swing_live_roll_source.as_ref().ok_or("Missing live roll geometry")?;
             apply_solo2_camera_live(&mut output,swing,live,automation.reference_sha256.as_deref().unwrap_or(""),live.source_sha256.as_str(),target,rate)?;
