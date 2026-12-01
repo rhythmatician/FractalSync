@@ -458,7 +458,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         apply_chorus2_radial(&mut output,fps,g,chorus2_radial_source.as_ref().ok_or("Missing Chorus 2 radial source")?)?;
     }
     if let Some(g)=pinch_phase_mid {
-        if g.gain!=g.reference_gain {
+        if (g.keyframes.is_empty() && g.gain!=g.reference_gain) || g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
             let changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).skip(31023).take(900).any(|(a,b)|a[1]!=b[1])));
             if changed||automation.crossovers.as_ref().is_some_and(|x|gain_changes_between(&x.mid_gain,517.05,531.7)){return Err("Pinch phase gain requires original studio mid-band crossover through its transition".into());}
         }

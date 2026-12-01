@@ -87,7 +87,7 @@
     "pinch_phase_mid": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
       "description":"Recorded studio mid-RMS pinch palette phase gain through both source transitions.",
-      "properties":{"gain":{"type":"number"},"reference_gain":{"const":0.15}}
+      "properties":{"gain":{"type":"number"},"reference_gain":{"const":0.15},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}
     },
     "pitstop_gains": {
       "type":"object","additionalProperties":false,"required":["cyan","magenta","reference_cyan","reference_magenta"],
