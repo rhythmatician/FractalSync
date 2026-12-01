@@ -19,6 +19,7 @@ use runtime_core::choreography_outro_seed::{apply_outro_seed,OutroSeedGains,Sour
 use runtime_core::choreography_post1_gain::{apply_post1_gain,Post1Gain,Source as Post1GainSource};
 use runtime_core::choreography_intro_radial::{apply_intro_radial,IntroRadial,Source as IntroRadialSource};
 use runtime_core::choreography_pitstop_gains::{apply_pitstop_gains,PitstopGains,Source as PitstopSource};
+use runtime_core::choreography_pinch_phase_mid::{apply_pinch_phase_mid,PinchPhaseMid,Source as PinchPhaseMidSource};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
 use serde_json::Value;
@@ -97,6 +98,10 @@ struct PreviewInput {
     pitstop_gains: Option<PitstopGains>,
     #[serde(default)]
     pitstop_source: Option<PitstopSource>,
+    #[serde(default)]
+    pinch_phase_mid: Option<PinchPhaseMid>,
+    #[serde(default)]
+    pinch_phase_mid_source: Option<PinchPhaseMidSource>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -186,6 +191,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         intro_seed_radial_source,
         pitstop_gains,
         pitstop_source,
+        pinch_phase_mid,
+        pinch_phase_mid_source,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -405,6 +412,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if automation.scenes.iter().any(|scene| (scene.end>531.0 || scene.lanes.iter().any(|l|l.carry_after)) && scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset) && (lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {return Err("Held-chord seed gains cannot combine with overlapping seed edits".into());}
         }
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
+    }
+    if let Some(g)=pinch_phase_mid {
+        if g.gain!=g.reference_gain {
+            let changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).skip(31023).take(900).any(|(a,b)|a[1]!=b[1])));
+            if changed||automation.crossovers.as_ref().is_some_and(|x|gain_changes_between(&x.mid_gain,517.05,531.7)){return Err("Pinch phase gain requires original studio mid-band crossover through its transition".into());}
+        }
+        apply_pinch_phase_mid(&mut output,fps,g,pinch_phase_mid_source.as_ref().ok_or("Missing pinch phase source")?)?;
     }
     if let Some(g)=pitstop_gains {
         if g.cyan!=g.reference_cyan||g.magenta!=g.reference_magenta {

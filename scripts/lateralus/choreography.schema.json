@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "pinch_phase_mid": {
+      "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
+      "description":"Recorded studio mid-RMS pinch palette phase gain through both source transitions.",
+      "properties":{"gain":{"type":"number"},"reference_gain":{"const":0.15}}
+    },
     "pitstop_gains": {
       "type":"object","additionalProperties":false,"required":["cyan","magenta","reference_cyan","reference_magenta"],
       "description":"Recorded noncausal studio low/high pit-stop requests with joint cardioid limiter.",
