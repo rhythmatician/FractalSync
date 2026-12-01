@@ -105,6 +105,7 @@ pub mod choreography_brightness_offset;
 pub mod choreography_swing_zoom;
 pub mod choreography_swing_center;
 pub mod choreography_intro_zoom;
+pub mod choreography_instrumental_zoom;
 pub mod choreography_human_phase;
 pub mod choreography_finale_phase_sweep;
 pub mod choreography_solo2_phase;
