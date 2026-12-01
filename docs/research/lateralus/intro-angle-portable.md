@@ -13,5 +13,9 @@ The caller must hash-check the approved score and both source files:
 `intro-swell-inputs.json` SHA-256
 `e8b5178be71812aee87e4abed3d6954d9e9f4652e57b5b2f09ab07a048569b12`.
 These are recorded studio RMS samples and a fixed detected crash clock.
-Concurrent radial or other c edits need a joint orbit replay: merely adding
-their separate deltas omits their nonlinear interaction.
+Concurrent angle and radial changes use `apply_intro_joint`, which samples
+both source-time curves and recomputes their polar-to-Cartesian interaction.
+Tests verify the radial-only result against the previous radial evaluator,
+show that separately added changes miss a nonzero interaction, and check the
+original landing. Other overlapping c edits still require explicit ordering.
+The joint path rejects a nonpositive radius.
