@@ -10,12 +10,15 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const [snapshotArg, clipArg, outputArg, candidateArg] = process.argv.slice(2);
-if (!snapshotArg || !clipArg || !outputArg || process.argv.length > 6) {
-  throw Error('usage: node prepare-matched-export.mjs SNAPSHOT_DIR CLIP OUTPUT_SCORE [CANDIDATE]');
+const inputs = process.argv.slice(2);
+const fullHd = inputs.at(-1) === '--full-hd';
+if (fullHd) inputs.pop();
+const [snapshotArg, clipArg, outputArg, candidateArg] = inputs;
+if (!snapshotArg || !clipArg || !outputArg || inputs.length > 4) {
+  throw Error('usage: node prepare-matched-export.mjs SNAPSHOT_DIR CLIP OUTPUT_SCORE [CANDIDATE] [--full-hd]');
 }
 const snapshot = resolve(snapshotArg), clip = resolve(clipArg), output = resolve(outputArg);
-const evidencePath = join(root, 'docs/research/lateralus/offline-join-nodes.json');
+const evidencePath = join(root, `docs/research/lateralus/${fullHd?'offline-fullhd-join-nodes.json':'offline-join-nodes.json'}`);
 const referencePath = join(root, 'docs/research/lateralus/choreography-snapshot.json');
 const scorePath = join(snapshot, 'rehearsal.json');
 const pagePath = join(snapshot, 'rehearsal.html');
@@ -26,7 +29,9 @@ const [evidenceBytes, referenceBytes, scoreBytes, pageBytes, shaderBytes] = awai
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 // A changed evidence file needs a reviewed new pinned digest; its own claimed
 // hashes cannot authorize a different clip or unrelated export.
-assert.equal(hash(evidenceBytes), 'c40b175c36e1b8bff7c9e7ff145088a70b14801c0b0654f05ee4bc8f21d17147', 'Frozen join evidence changed');
+assert.equal(hash(evidenceBytes), fullHd
+  ? '8353eaed9305d70a959156f52126b0489af3742cc4b65b00c9296db24b9a1849'
+  : 'c40b175c36e1b8bff7c9e7ff145088a70b14801c0b0654f05ee4bc8f21d17147', 'Frozen join evidence changed');
 const evidence = JSON.parse(evidenceBytes), score = JSON.parse(scoreBytes);
 assert.equal(hash(referenceBytes), evidence.reference_sha256, 'Wrong live reference identity');
 assert.equal(hash(scoreBytes), evidence.matched_export_score_sha256, 'Wrong historical matched-export score');
@@ -61,6 +66,7 @@ for (const item of checked.adjacent_frames) {
 // shader and validated clip in an explicit export and revalidate if they change.
 await writeFile(output, JSON.stringify(score)+'\n', {flag:'wx'});
 console.log(JSON.stringify({kind:'prepared_historical_matched_export_score',output,frames:seen.size,
+  variant:fullHd?'full-hd-2026-11-30':'matched-joins',
   matched_export_score_sha256:evidence.matched_export_score_sha256,
   verified_clip_path:clip,matched_page_sha256:evidence.matched_export_page_sha256,
   matched_shader_sha256:evidence.matched_export_shader_sha256,candidate:Boolean(candidateArg),
