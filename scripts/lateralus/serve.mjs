@@ -108,6 +108,11 @@ let finalePhaseSweepBytes=null;
 let chorus1KickZoomBytes=null;
 let chorus1LeadinKickBytes=null;
 let verse1CyanBytes=null;
+let verse1MagentaBytes=null;
+try {
+ const bytes=await readFile(resolve('docs/research/lateralus/verse1-magenta-gain-inputs.json'));
+ if(createHash('sha256').update(bytes).digest('hex')==='144ecc072054aff5ff0c283c8e94c406f7746ccbe95ff4c447f786a9ab44d5e1' && JSON.parse(bytes).reference_sha256===referenceHash)verse1MagentaBytes=bytes;
+}catch(error){if(error.code!=='ENOENT')throw error}
 let verse1CyanClockValid=false;
 try {
  const proof=await readFile(resolve('docs/research/lateralus/verse1-cyan-clock-proof.json'));
@@ -437,6 +442,7 @@ const files={
  '/__chorus1-kick-zoom-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'chorus1-kick-zoom-lane.mjs')],
  '/__chorus1-leadin-kick-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'chorus1-leadin-kick-lane.mjs')],
  '/__verse1-cyan-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'verse1-cyan-lane.mjs')],
+ '/__verse1-magenta-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'verse1-magenta-lane.mjs')],
  '/__post2-fade-timing-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post2-fade-timing-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
@@ -541,6 +547,10 @@ if(url==='/__global-rotation-splines.json'){
  if(url==='/__verse1-cyan.json'){
   if(!verse1CyanBytes||!chorus1Available){res.writeHead(409);return res.end('Verse 1 cyan evidence does not match the score and studio bands.');}
   res.setHeader('Content-Type','application/json');return res.end(verse1CyanBytes);
+ }
+ if(url==='/__verse1-magenta.json'){
+  if(!verse1MagentaBytes||!chorus1Available){res.writeHead(409);return res.end('Verse 1 magenta evidence does not match the score and studio bands.');}
+  res.setHeader('Content-Type','application/json');return res.end(verse1MagentaBytes);
  }
  if(url==='/__instrumental-zoom.json'){
   if(!instrumentalZoomBytes){res.writeHead(409);return res.end('Instrumental chorus zoom evidence does not match the score.');}
@@ -809,6 +819,10 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
  const chorus1KickZoom=document.chorus1_kick_zoom;
  const chorus1LeadinKick=document.chorus1_leadin_kick;
  const verse1Cyan=document.verse1_cyan;
+ const verse1Magenta=document.verse1_magenta;
+ if(verse1Magenta!==undefined && (!verse1MagentaBytes||!chorus1Available||verse1Magenta?.reference_gain!==0.14)){
+  res.writeHead(409);return res.end('Verse 1 magenta evidence does not match the score and studio bands.');
+ }
  if(verse1Cyan?.keyframes?.length && !verse1CyanClockValid){res.writeHead(409);return res.end('Verse 1 cyan source-clock proof is unavailable.');}
  if(verse1Cyan!==undefined && (!verse1CyanBytes||!chorus1Available||verse1Cyan?.reference_gain!==0.48)){
   res.writeHead(409);return res.end('Verse 1 cyan evidence does not match the score and studio bands.');
@@ -979,7 +993,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   // the source file changes after this server starts.
   child.stdin.on('error',()=>{});
   child.stdin.write('{"automation":');
-  delete automation.intro_angle;delete automation.chorus1_leadin_kick;delete automation.verse1_cyan;
+  delete automation.intro_angle;delete automation.chorus1_leadin_kick;delete automation.verse1_cyan;delete automation.verse1_magenta;
   child.stdin.write(JSON.stringify(automation));
   if(document.brightness_offset!==undefined)child.stdin.write(',"brightness_offset":'+JSON.stringify(document.brightness_offset));
   if(globalBrightness!==undefined)child.stdin.write(',"global_brightness":'+JSON.stringify(globalBrightness));
@@ -1024,6 +1038,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(chorus1KickZoom!==undefined){child.stdin.write(',"chorus1_kick_zoom":'+JSON.stringify(chorus1KickZoom));child.stdin.write(',"chorus1_kick_zoom_source":'+chorus1KickZoomBytes.toString('utf8'));}
   if(chorus1LeadinKick!==undefined){child.stdin.write(',"chorus1_leadin_kick":'+JSON.stringify(chorus1LeadinKick));child.stdin.write(',"chorus1_leadin_kick_source":'+chorus1LeadinKickBytes.toString('utf8'));}
   if(verse1Cyan!==undefined){child.stdin.write(',"verse1_cyan":'+JSON.stringify(verse1Cyan));child.stdin.write(',"verse1_cyan_source":'+verse1CyanBytes.toString('utf8'));}
+  if(verse1Magenta!==undefined){child.stdin.write(',"verse1_magenta":'+JSON.stringify(verse1Magenta));child.stdin.write(',"verse1_magenta_source":'+verse1MagentaBytes.toString('utf8'));}
   if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));
   if(chorus1Gains!==undefined){child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));}
   child.stdin.write(',"score":');
