@@ -613,6 +613,8 @@ const server=await createServer({root,configFile:false,appType:'custom',server:{
 const files={
   '/__parameter-contribution-canvas.mjs':['text/javascript; charset=utf-8',resolve(work,'parameter-contribution-canvas.mjs')],
   '/__routing-parameter-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'routing-parameter-inspector.mjs')],
+  '/__regionless-envelope-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'regionless-envelope-lane.mjs')],
+  '/__typed-route-envelope-lanes.mjs':['text/javascript; charset=utf-8',resolve(work,'typed-route-envelope-lanes.mjs')],
   '/rehearsal':['text/html; charset=utf-8',resolve(work,'rehearsal.html')],
   '/__patchbay-prototype.mjs':['text/javascript; charset=utf-8',resolve(work,'patchbay-prototype.mjs')],
   '/__brightness-offset-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'brightness-offset-lane.mjs')],
@@ -974,6 +976,7 @@ if(url==='/__routing-document.json'){
  const value=JSON.parse(await capture('cargo',['run','--quiet','-p','runtime_core','--example','pre2_routing_document'],''));
  value.migrations=[{id:'chorus2_zoom_v1',label:'Extend verified camera zoom coverage',endpoint:'/__routing-migrate-chorus2',from_end_frame_exclusive:13862,to_end_frame_exclusive:17340,fps:60,description:'Preserves route identities, depths and bypass; clips activation to verified source coverage.',source_coverage:[{source_id:'studio.guitar.zoom_response',first_frame:12213,end_frame_exclusive:13862},{source_id:'studio.kick.zoom_response',first_frame:12213,end_frame_exclusive:14073}]}];
  value.migrations.push({id:'chorus2_zoom_bindings_v1',label:'Enable verified zoom source controls',endpoint:'/__routing-upgrade-chorus2-baseline',fps:60,from_end_frame_exclusive:17340,to_end_frame_exclusive:17340,from_authored_kind:'analytic',to_authored_kind:'bound_analytic',description:'Preserves routes and exposes six coupled original source controls as constant values. The timing constraints and zoom floor remain enforced.'});
+ value.migrations.push({id:'chorus2_depth_range_v1',label:'Enable nonnegative source depth range',endpoint:'/__routing-upgrade-chorus2-depths',fps:60,from_end_frame_exclusive:17340,to_end_frame_exclusive:17340,requires_depth_range_upgrade:true,depth_max_after:Number.MAX_VALUE,source_ids:value.document.sources.map(source=>source.id),description:'Widens authenticated route depth bounds while preserving values. Physical zoom and rotation constraints still apply.'});
  res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(value));
 }
 if(url==='/__routing-migrate-chorus2' && req.method==='POST'){
@@ -981,10 +984,11 @@ if(url==='/__routing-migrate-chorus2' && req.method==='POST'){
  let data='';for await(const chunk of req){data+=chunk;if(data.length>1_000_000){res.writeHead(413);return res.end('Routing document too large');}}
  try{const value=await capture('cargo',['run','--quiet','-p','runtime_core','--example','migrate_pre2_routing'],data);res.setHeader('Content-Type','application/json');return res.end(value);}catch(error){res.writeHead(400);return res.end(String(error.message));}
 }
-if(url==='/__routing-upgrade-chorus2-baseline' && req.method==='POST'){
+if((url==='/__routing-upgrade-chorus2-baseline'||url==='/__routing-upgrade-chorus2-depths') && req.method==='POST'){
  if(!pre2GuitarZoomBytes||!chorus2ZoomSourceBytes||!routingBandsAvailable){res.writeHead(409);return res.end('Typed routing fixture requires the authenticated studio score and sources.');}
  let data='';for await(const chunk of req){data+=chunk;if(data.length>1_000_000){res.writeHead(413);return res.end('Routing document too large');}}
- try{const value=await capture('cargo',['run','--quiet','-p','runtime_core','--example','upgrade_chorus2_baseline'],data);res.setHeader('Content-Type','application/json');return res.end(value);}catch(error){res.writeHead(400);return res.end(String(error.message));}
+ const example=url==='/__routing-upgrade-chorus2-depths'?'upgrade_chorus2_depths':'upgrade_chorus2_baseline';
+ try{const value=await capture('cargo',['run','--quiet','-p','runtime_core','--example',example],data);res.setHeader('Content-Type','application/json');return res.end(value);}catch(error){res.writeHead(400);return res.end(String(error.message));}
 }
 if(url==='/__global-brightness-splines.json'){
  if(!globalBrightnessEvidence){res.writeHead(409);return res.end('Global brightness evidence does not match the score and bands.');}

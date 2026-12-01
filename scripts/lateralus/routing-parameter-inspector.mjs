@@ -1,5 +1,5 @@
 // The view stores no route state; every edit goes through the persistent document.
-export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,getTime,commit,onViewChange}) {
+export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,getTime,commit,onViewChange,getAutomationVisible,onAutomationVisibility,getGraphMax,onGraphMax}) {
  let open=false;
  const preferenceKey='fractal-routing-view-v1';
  let shown=new Set();
@@ -40,6 +40,7 @@ export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,
    const scope=documentModel.evidence_scope?.parameters?.find(item=>item.id===parameterId);
    for(const migration of evidence.migrations??[]){
     if(!scope||documentModel.evidence_scope.fps!==migration.fps||scope.end_frame_exclusive!==migration.from_end_frame_exclusive||(migration.from_authored_kind&&descriptor.authored.kind!==migration.from_authored_kind))continue;
+    if(migration.requires_depth_range_upgrade&&!documentModel.routes.some(route=>(migration.source_ids??[]).includes(route.source_id)&&route.depth.bounds.max<migration.depth_max_after))continue;
     const section=document.createElement('section'),description=document.createElement('p');
     const spans=(migration.source_coverage??[]).map(item=>{const source=documentModel.sources.find(value=>value.id===item.source_id);return `${source?.label??item.source_id}: ${(item.first_frame/migration.fps).toFixed(2)}–${(item.end_frame_exclusive/migration.fps).toFixed(2)} s`});
     description.textContent=migration.description+(spans.length?` Verified sources: ${spans.join('; ')}. Existing narrower activations stay narrower.`:'');
@@ -66,13 +67,20 @@ export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,
      input.addEventListener('change',()=>{const value=input.valueAsNumber;if(Number.isFinite(value)&&value>=route.depth.bounds.min&&value<=route.depth.bounds.max&&value!==route.depth.authored.value){route.depth.authored.value=value;commit()}});
     }else{input.disabled=true;input.title='This depth is automated; edit its envelope in the timeline.'}
     label.append(input);
+    const automationLabel=document.createElement('label'),automation=document.createElement('input');automation.type='checkbox';automation.checked=getAutomationVisible(route.id);automation.setAttribute('aria-label','Show '+route.label+' depth automation');automation.addEventListener('change',()=>{onAutomationVisibility(route.id,automation.checked);onViewChange()});automationLabel.append(automation,document.createTextNode(' Show automation'));
+    if(automation.checked){const rangeLabel=document.createElement('label'),range=document.createElement('input');rangeLabel.textContent='Graph maximum ';range.type='number';range.step='any';range.min='0';range.value=getGraphMax(route.id);range.setAttribute('aria-label',route.label+' depth graph maximum');range.addEventListener('change',()=>{if(Number.isFinite(range.valueAsNumber)&&range.valueAsNumber>0){onGraphMax(route.id,range.valueAsNumber);onViewChange()}});rangeLabel.append(range);section.append(rangeLabel)}
+    if(route.depth.authored.kind==='constant'){
+     const enable=document.createElement('button');enable.type='button';enable.textContent='Enable '+route.label+' automation';enable.addEventListener('click',event=>{event.stopPropagation();const current=route.depth.authored;if(current.kind!=='constant')return;route.depth.authored={kind:'envelope',interpolation:'linear',keys:[{id:globalThis.crypto.randomUUID(),time:0,value:current.value}]};commit()});section.append(enable);
+    }else if(route.depth.authored.kind==='envelope'){
+     const interpolation=document.createElement('select');interpolation.setAttribute('aria-label',route.label+' depth interpolation');for(const [value,text] of [['linear','Linear'],['quintic','Quintic'],['septic','Smooth']]){const option=document.createElement('option');option.value=value;option.textContent=text;interpolation.append(option)}interpolation.value=route.depth.authored.interpolation;interpolation.addEventListener('change',()=>{if(interpolation.value!==route.depth.authored.interpolation){route.depth.authored.interpolation=interpolation.value;commit()}});section.append(interpolation);
+    }
     const bypassLabel=document.createElement('label'),bypass=document.createElement('input');bypass.type='checkbox';bypass.checked=route.bypassed;bypass.setAttribute('aria-label','Bypass '+route.label+' route');bypass.addEventListener('change',()=>{route.bypassed=bypass.checked;commit()});
     bypassLabel.append(bypass,document.createTextNode(' Bypass'));
     const contributionLabel=document.createElement('label'),contribution=document.createElement('input');contribution.type='checkbox';contribution.checked=!hiddenRoutes.has(route.id);contribution.setAttribute('aria-label','Show '+route.label+' contribution');
     contribution.addEventListener('change',()=>{if(contribution.checked)hiddenRoutes.delete(route.id);else hiddenRoutes.add(route.id);try{localStorage.setItem(hiddenKey,JSON.stringify([...hiddenRoutes]))}catch{}onViewChange()});
     contributionLabel.append(contribution,document.createTextNode(' Show contribution'));
     const output=document.createElement('output');output.setAttribute('aria-label',route.label+' route status');entries.push({routeId:route.id,output});
-    section.append(label,bypassLabel,contributionLabel,output);details.append(section);
+    section.append(label,bypassLabel,contributionLabel,automationLabel,output);details.append(section);
    }
   }
   row.querySelector('th')?.append(details);
