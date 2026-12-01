@@ -42,11 +42,12 @@ with tempfile.TemporaryDirectory(prefix='fractalsync-guitar-ab-') as temp:
         return np.asarray(json.loads(path.read_text())['frames'])
     baseline=replay(bands_path,'baseline.json'); edited=replay(new_bands,'edited.json')
 reference=np.asarray(score['frames']); first=artifact['first_frame'];last=first+len(artifact['variants'][0]['frames'])
-variant=reference[first:last].copy()+(edited[first:last]-baseline[first:last])
+end_weight=ease((231.02-t[first:last])/.8)
+variant=reference[first:last].copy()+(edited[first:last]-baseline[first:last])*end_weight[:,None]
 delta=variant-reference[first:last]
 print('shared crossover max deltas by score column:',np.max(abs(delta),axis=0).tolist())
 artifact['variants']=[x for x in artifact['variants'] if x['id']!='shared_crossover']
 artifact['variants'].append({'id':'shared_crossover','label':'Shared 550/3200 Hz crossover + mid-driven guitar zoom',
-    'description':'Cutoffs ease from 180/1600 to 550/3200 and back inside this passage; the shared mid band replaces the guitar input. Low, mid and high also drive their existing generator mappings.',
+    'description':'Cutoffs ease from 180/1600 to 550/3200 and back inside this passage; the shared mid band replaces the guitar input. Low, mid and high also drive their existing generator mappings. The comparison eases its residual back to the approved score over the final 0.8 seconds.',
     'frames':variant.tolist()})
 artifact_path.write_text(json.dumps(artifact,separators=(',',':'))+'\n')
