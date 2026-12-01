@@ -13,7 +13,8 @@ def load(name):
 reference=np.asarray(json.loads(score_raw)['frames'])
 base_raw,base=load('audit-swing-live-default.json');edited_raw,edited=load('audit-swing-live-output.json')
 gen_raw,gen=load('audit-swing-rotation-default.json');change_raw,change=load('audit-swing-rotation-edited.json')
-first=483*60;end=520*60
+first=483*60
+live=json.loads((ROOT/'docs/research/lateralus/live-spiral-inputs.json').read_bytes());end=live['first_frame']+len(live['base_frames'])
 if hashlib.sha256(gen_raw).hexdigest()!='dba11313a1198f6a128a2df9075bfa2f306b8cdc09db1553daf5cd075c39e4c6':raise ValueError('generator mismatch')
 if np.max(abs(base[first:end][:,[0,1,2,3,4,9]]-reference[first:end][:,[0,1,2,3,4,9]]))!=0:raise ValueError('historical live shot mismatch')
 if np.max(abs(np.delete(change-gen,9,axis=1)))!=0:raise ValueError('generator changed non-rotation channels')

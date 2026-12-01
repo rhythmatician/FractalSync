@@ -142,3 +142,4 @@ pub mod choreography_path;
 pub mod choreography_palette_modes;
 pub mod choreography_video_echo;
 pub mod choreography_offline_join;
+pub mod choreography_live_roll;
