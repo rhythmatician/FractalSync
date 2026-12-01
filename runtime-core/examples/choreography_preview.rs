@@ -468,7 +468,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         apply_pinch_phase_mid(&mut output,fps,g,pinch_phase_mid_source.as_ref().ok_or("Missing pinch phase source")?)?;
     }
     if let Some(g)=pitstop_gains {
-        if g.cyan!=g.reference_cyan||g.magenta!=g.reference_magenta {
+        if (g.cyan_keyframes.is_empty()&&g.cyan!=g.reference_cyan)||g.cyan_keyframes.iter().any(|k|k.value!=g.reference_cyan)||(g.magenta_keyframes.is_empty()&&g.magenta!=g.reference_magenta)||g.magenta_keyframes.iter().any(|k|k.value!=g.reference_magenta) {
             let changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).skip(430*60).take(11*60).any(|(a,b)|a[0]!=b[0]||a[2]!=b[2])));
             if changed||automation.crossovers.as_ref().is_some_and(|x|gain_changes_between(&x.low_gain,430.0,441.0)||gain_changes_between(&x.high_gain,430.0,441.0)){return Err("Pit-stop gains require original studio low/high crossover through the filtered input window".into());}
             if automation.scenes.iter().any(|scene|scene.start<439.0&&(scene.end>432.0||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Pit-stop gains cannot combine with overlapping seed edits".into());}

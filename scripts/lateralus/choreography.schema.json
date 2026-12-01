@@ -92,7 +92,7 @@
     "pitstop_gains": {
       "type":"object","additionalProperties":false,"required":["cyan","magenta","reference_cyan","reference_magenta"],
       "description":"Recorded noncausal studio low/high pit-stop requests with joint cardioid limiter.",
-      "properties":{"cyan":{"type":"number"},"magenta":{"type":"number"},"reference_cyan":{"const":0.03},"reference_magenta":{"const":0.022}}
+      "properties":{"cyan":{"type":"number"},"magenta":{"type":"number"},"reference_cyan":{"const":0.03},"reference_magenta":{"const":0.022},"interpolation":{"enum":["linear","quintic","smooth"]},"cyan_keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}},"magenta_keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}
     },
     "intro_seed_radial": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],

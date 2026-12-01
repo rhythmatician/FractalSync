@@ -13,5 +13,14 @@ for(let i=0;i<score.frames.length;i++){
  for(let axis=0;axis<2;axis++)assert.ok(Math.abs(result.frames[i][axis]-expected[axis])<1e-12,`seed ${axis} ${i}`);
  assert.deepEqual(result.frames[i].slice(2),score.frames[i].slice(2));
 }
-assert.ok(clipped>0,'test must exercise joint limiter');plan.pitstop_gains.reference_cyan=0;r=await send(plan);assert.equal(r.status,409);
+assert.ok(clipped>0,'test must exercise joint limiter');
+plan.pitstop_gains={cyan:.03,magenta:.022,reference_cyan:.03,reference_magenta:.022,interpolation:'linear',cyan_keyframes:[{time:432,value:.03},{time:436,value:3}],magenta_keyframes:[{time:433,value:.022},{time:438,value:2.2}]};
+r=await send(plan);assert.ok(r.ok,await r.clone().text());result=await r.json();let keyedClipped=0;
+for(let i=0;i<420;i++){
+ const row=e.frames[i],t=(e.first_frame+i)/60,c=.03+2.97*Math.max(0,Math.min(1,(t-432)/4)),m=.022+2.178*Math.max(0,Math.min(1,(t-433)/5));
+ const delta=row.cyan_request.map((v,j)=>v*c/.03+row.magenta_request[j]*m/.022);let factor=1;for(let j=0;j<18;j++)if(inside(row.authored[0]+factor*delta[0],row.authored[1]+factor*delta[1]))factor*=.5;if(factor<1)keyedClipped++;
+ for(let axis=0;axis<2;axis++){const expected=score.frames[e.first_frame+i][axis]+row.authored[axis]+factor*delta[axis]-row.final[axis];assert.ok(Math.abs(result.frames[e.first_frame+i][axis]-expected)<1e-12,`keyed seed ${i}`)}
+}
+assert.ok(keyedClipped>0,'keyed test must exercise limiter');plan.pitstop_gains.cyan_keyframes.reverse();r=await send(plan);assert.equal(r.ok,false);
+plan.pitstop_gains.reference_cyan=0;r=await send(plan);assert.equal(r.status,409);
 console.log(`Pit-stop HTTP: exact default, joint limiter exercised on ${clipped} frames, outside cardioid, other channels unchanged, reference guarded.`);
