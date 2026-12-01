@@ -1,4 +1,5 @@
 //! Compile an immutable recorded rehearsal and explicit automation into a preview.
+use runtime_core::choreography_solo2_rotation::apply_solo2_rotation_live;
 use runtime_core::choreography_solo2_zoom::apply_solo2_zoom_live;
 use runtime_core::choreography_bridge_zoom::{apply_bridge_zoom_live,BridgeZoomSource};
 use runtime_core::choreography_bridge_phase_anchor::{apply_bridge_phase_anchor,BridgePhaseAnchorGain,BridgePhaseAnchorSource};
@@ -73,6 +74,9 @@ struct BridgeZoomPlan { target:f64, reference_target:f64 }
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Solo2ZoomPlan { target:f64, reference_target:f64 }
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Solo2RotationPlan { rate:f64, reference_rate:f64 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct VersePalettePlan { verse1:[f64;5], verse2:[f64;5] }
@@ -130,6 +134,8 @@ struct PreviewInput {
     bridge_zoom: Option<BridgeZoomPlan>,
     #[serde(default)]
     solo2_zoom: Option<Solo2ZoomPlan>,
+    #[serde(default)]
+    solo2_rotation: Option<Solo2RotationPlan>,
     #[serde(default)]
     bridge_zoom_source: Option<BridgeZoomSource>,
     #[serde(default)]
@@ -390,6 +396,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         swing_zoom,
         bridge_zoom,
         solo2_zoom,
+        solo2_rotation,
         bridge_zoom_source,
         bridge_phase_anchor,
         bridge_phase_anchor_source,
@@ -1049,6 +1056,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         )?;
     }
     apply_recorded_tracking(&approved_frames,&mut output,fps,tracking_trace.as_ref(),automation.reference_sha256.as_deref().unwrap_or(""))?;
+    if let Some(plan)=solo2_rotation {
+        if plan.reference_rate!=0.46{return Err("Solo 2 rotation reference rate mismatch".into());}
+        if plan.rate!=plan.reference_rate {
+            if fps!=60.0 || output.iter().zip(&approved_frames).enumerate().any(|(i,(a,b))|i>=24318&&i<=531*60&&[0,1,2,3,4,9].iter().any(|&k|a[k].to_bits()!=b[k].to_bits())){return Err("Solo 2 rotation requires unchanged seed, camera center, zoom and rotation over its full live span".into());}
+            let swing=swing_rotation_source.as_ref().ok_or("Missing Swing rotation source")?;
+            let live=swing_live_roll_source.as_ref().ok_or("Missing live roll geometry")?;
+            apply_solo2_rotation_live(&mut output,swing,live,automation.reference_sha256.as_deref().unwrap_or(""),live.source_sha256.as_str(),plan.rate)?;
+        }
+    }
     if let Some(plan)=solo2_zoom {
         if plan.reference_target!=3.7{return Err("Solo 2 zoom reference target mismatch".into());}
         if plan.target!=plan.reference_target {
