@@ -184,4 +184,18 @@ mod tests {
  }
 
 
+ #[test]
+ fn keyed_gain_joint_and_tail_match_independent_historical_numpy_replay() {
+  use crate::choreography::Keyframe;
+  let (frames,bands,trace)=fixture();let d=Chorus1Gains::default();
+  let key=|v:f64| vec![Keyframe{time:150.0,value:v},Keyframe{time:171.0,value:2.0*v}];
+  let lane=Chorus1GainTimeline{approach_orbit:key(d.approach_orbit),approach_low:key(d.approach_low),approach_high:key(d.approach_high),mini_orbit:key(d.mini_orbit),mini_low:key(d.mini_low),mini_high:key(d.mini_high),interpolation:Interpolation::Linear};
+  let kick=KickZoom{gain:0.045,reference_gain:0.045,interpolation:Interpolation::Linear,keyframes:vec![Keyframe{time:150.0,value:0.045},Keyframe{time:171.0,value:0.2}]};
+  let mut result=frames.clone();apply_chorus1_joint_timeline(&mut result,&bands,&trace,"score","bands",d,Some(&lane),&kick).unwrap();
+  let probe:serde_json::Value=serde_json::from_str(include_str!("../../docs/research/lateralus/chorus1-keyed-synthetic-probe.json")).unwrap();
+  let values=probe["deltas"].as_array().unwrap(); assert_eq!(values.len(),1047);
+  let mut max=0.0_f64;for (j,row) in values.iter().enumerate(){let expected=row.as_array().unwrap();let i=9201+j;for (k,col) in [0,1,4,9].iter().enumerate(){let actual=result[i][*col]-frames[i][*col];max=max.max((actual-expected[k].as_f64().unwrap()).abs());}}
+  assert!(max<5e-12,"independent replay max error {max}");
+ }
+
 }
