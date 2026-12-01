@@ -152,6 +152,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let verse1_articulation_frozen_gain = std::env::var("FRACTALSYNC_VERSE1_ARTICULATION_FROZEN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(verse1_articulation_gain);
     if !verse1_articulation_frozen_gain.is_finite() { return Err("invalid frozen Verse 1 articulation gain".into()); }
     let verse1_articulation_probe_curve = std::env::var("FRACTALSYNC_VERSE1_ARTICULATION_PROBE_CURVE").ok().as_deref()==Some("1");
+    let verse_rest_gain = std::env::var("FRACTALSYNC_VERSE_REST_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(0.06);
+    if !verse_rest_gain.is_finite() { return Err("invalid Verse rest gain".into()); }
+    let verse_rest_frozen_gain = std::env::var("FRACTALSYNC_VERSE_REST_FROZEN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(verse_rest_gain);
+    if !verse_rest_frozen_gain.is_finite() { return Err("invalid frozen Verse rest gain".into()); }
+    let verse_rest_probe_curve = std::env::var("FRACTALSYNC_VERSE_REST_PROBE_CURVE").ok().as_deref()==Some("1");
     if !matches!(verse1_trace_mode.as_str(), "" | "base" | "cyan" | "magenta" | "articulation") {
         return Err("invalid Verse 1 trace mode".into());
     }
@@ -512,6 +517,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let verse1_magenta_gain=if verse1_magenta_probe_curve {0.07+0.07*(0.2*t).sin()} else if t!=playback_time.get(){verse1_magenta_frozen_gain}else{verse1_magenta_gain};
         let verse1_wander_gain=if verse1_wander_probe_curve {0.19+0.19*(0.2*t).sin()} else if t!=playback_time.get(){verse1_wander_frozen_gain}else{verse1_wander_gain};
         let verse1_articulation_gain=if verse1_articulation_probe_curve {0.5+0.5*(0.2*t).sin()} else if t!=playback_time.get(){verse1_articulation_frozen_gain}else{verse1_articulation_gain};
+        let verse_rest_gain=if verse_rest_probe_curve {0.03+0.03*(0.2*t).sin()} else if t!=playback_time.get(){verse_rest_frozen_gain}else{verse_rest_gain};
         let index = round_frame(t).min(slow.len() - 1);
         let color = slow[index];
         let muted_mid = color[1];
@@ -667,7 +673,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         if t >= start {
                             let duration = next_onset - start;
                             let progress = smooth((t - start) / duration);
-                            let amplitude = (0.06 * duration).min(0.65);
+                        let amplitude = (verse_rest_gain * duration).min(0.65);
                             let bend = if matches!(detail_trace_mode.as_str(), "" | "rest") {
                                 C::from_polar(amplitude, -1.15 + 0.16 * muted_mid)
                             } else {
