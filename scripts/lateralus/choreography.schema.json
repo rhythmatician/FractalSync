@@ -69,6 +69,19 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "global_brightness": {
+      "type": "array",
+      "description": "Cross-scene brightness differences bound to recovered reference segments.",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["interpolation", "keyframes", "reference_keyframes"],
+        "properties": {
+          "interpolation": {"enum": ["quintic", "quadratic_out"]},
+          "keyframes": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/global_brightness_node"}},
+          "reference_keyframes": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/global_brightness_node"}}
+        }
+      }
+    },
     "crossovers": {
       "type": [
         "object",
@@ -278,6 +291,10 @@
     }
   },
   "$defs": {
+    "global_brightness_node": {
+      "type":"object", "additionalProperties":false, "required":["time","value"],
+      "properties":{"time":{"type":"number","minimum":0},"value":{"type":"number"}}
+    },
     "scene": {
       "type": "object",
       "additionalProperties": false,
