@@ -105,6 +105,12 @@ try {
 }catch(error){if(error.code!=='ENOENT')throw error}
 let chorus1TraceBytes=null,chorus1Available=false;
 let finalePhaseSweepBytes=null;
+let chorus1KickZoomBytes=null;
+try {
+ const bytes=await readFile(resolve('docs/research/lateralus/chorus1-camera-components.json'));
+ const evidence=JSON.parse(bytes);
+ if(createHash('sha256').update(bytes).digest('hex')==='6e56752ec8630ac0a6c655d1c6d6c8c917c0dc0b6f2d48821fe6565db1fb5261' && evidence.reference_sha256===referenceHash)chorus1KickZoomBytes=bytes;
+}catch(error){if(error.code!=='ENOENT')throw error}
 let instrumentalZoomBytes=null;
 try {
  const bytes=await readFile(resolve('docs/research/lateralus/opening-camera-components.json'));
@@ -406,6 +412,7 @@ const files={
  '/__pre2-guitar-zoom-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'pre2-guitar-zoom-lane.mjs')],
  '/__chorus2-kick-zoom-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'chorus2-kick-zoom-lane.mjs')],
  '/__instrumental-zoom-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'instrumental-zoom-lane.mjs')],
+ '/__chorus1-kick-zoom-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'chorus1-kick-zoom-lane.mjs')],
  '/__post2-fade-timing-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post2-fade-timing-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
@@ -498,6 +505,10 @@ if(url==='/__global-rotation-splines.json'){
  if(url==='/__outro-roll-timing.json'){
   if(!outroRollTimingBytes){res.writeHead(409);return res.end('Outro roll evidence does not match the score.');}
   res.setHeader('Content-Type','application/json');return res.end(outroRollTimingBytes);
+ }
+ if(url==='/__chorus1-kick-zoom.json'){
+  if(!chorus1KickZoomBytes){res.writeHead(409);return res.end('Chorus 1 kick zoom evidence does not match the score.');}
+  res.setHeader('Content-Type','application/json');return res.end(chorus1KickZoomBytes);
  }
  if(url==='/__instrumental-zoom.json'){
   if(!instrumentalZoomBytes){res.writeHead(409);return res.end('Instrumental chorus zoom evidence does not match the score.');}
@@ -759,6 +770,10 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       }
     }
   }
+ const chorus1KickZoom=document.chorus1_kick_zoom;
+ if(chorus1KickZoom!==undefined && (!chorus1KickZoomBytes || chorus1KickZoom?.reference_gain!==0.045)){
+  res.writeHead(409);return res.end('Chorus 1 kick zoom reference does not match the recovered score.');
+ }
  const instrumentalZoom=document.instrumental_zoom;
  if(instrumentalZoom!==undefined && (!instrumentalZoomBytes || instrumentalZoom?.reference_peak!==1.72)){
   res.writeHead(409);return res.end('Instrumental chorus zoom reference does not match the recovered score.');
@@ -888,7 +903,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       if(match<=previous){res.writeHead(409);return res.end(`Global ${label} reference nodes do not match recovered evidence.`);} previous=match;
     }
   }
-  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;delete automation.outro_seed_gains;delete automation.post1_orbit_gain;delete automation.intro_seed_radial;delete automation.pitstop_gains;delete automation.pinch_phase_mid;delete automation.chorus2_radial;delete automation.pinch_seed_high;delete automation.outro_phase_gains;delete automation.bridge_six_seed;delete automation.bridge_low_seed;delete automation.bridge_thump_seed;delete automation.bridge_anchor;delete automation.swing_start;delete automation.pinch_held_drift;delete automation.outro_destination;delete automation.chorus_sweeps;delete automation.human_runaway;delete automation.chorus2_handoff_zoom;delete automation.finale_camera_advance;delete automation.outro_roll_timing;delete automation.outro_pullback;delete automation.finale_kick;delete automation.pre2_guitar_zoom;delete automation.chorus2_kick_zoom;delete automation.instrumental_zoom;
+  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;delete automation.outro_seed_gains;delete automation.post1_orbit_gain;delete automation.intro_seed_radial;delete automation.pitstop_gains;delete automation.pinch_phase_mid;delete automation.chorus2_radial;delete automation.pinch_seed_high;delete automation.outro_phase_gains;delete automation.bridge_six_seed;delete automation.bridge_low_seed;delete automation.bridge_thump_seed;delete automation.bridge_anchor;delete automation.swing_start;delete automation.pinch_held_drift;delete automation.outro_destination;delete automation.chorus_sweeps;delete automation.human_runaway;delete automation.chorus2_handoff_zoom;delete automation.finale_camera_advance;delete automation.outro_roll_timing;delete automation.outro_pullback;delete automation.finale_kick;delete automation.pre2_guitar_zoom;delete automation.chorus2_kick_zoom;delete automation.instrumental_zoom;delete automation.chorus1_kick_zoom;
   const changedBridge=Array.isArray(document.bridge_breathing)&&document.bridge_breathing.some(edit=>edit.gain!==edit.reference_gain);
     const changedSaw=Array.isArray(document.finale_sawtooth)&&document.finale_sawtooth.some(edit=>edit.gain!==edit.reference_gain);
     if(changedSaw&&!sawtoothAvailable){res.writeHead(409);return res.end('The recovered sawtooth belongs to a different reference score.');}
@@ -955,6 +970,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(pre2GuitarZoom!==undefined){child.stdin.write(',"pre2_guitar_zoom":'+JSON.stringify(pre2GuitarZoom));child.stdin.write(',"pre2_guitar_zoom_source":'+pre2GuitarZoomBytes.toString('utf8'));}
   if(chorus2KickZoom!==undefined){child.stdin.write(',"chorus2_kick_zoom":'+JSON.stringify(chorus2KickZoom));child.stdin.write(',"chorus2_kick_pre_source":'+pre2GuitarZoomBytes.toString('utf8'));if(chorus2HandoffZoom===undefined)child.stdin.write(',"chorus2_zoom_source":'+chorus2ZoomSourceBytes.toString('utf8'));}
   if(instrumentalZoom!==undefined){child.stdin.write(',"instrumental_zoom":'+JSON.stringify(instrumentalZoom));child.stdin.write(',"instrumental_zoom_source":'+instrumentalZoomBytes.toString('utf8'));}
+  if(chorus1KickZoom!==undefined){child.stdin.write(',"chorus1_kick_zoom":'+JSON.stringify(chorus1KickZoom));child.stdin.write(',"chorus1_kick_zoom_source":'+chorus1KickZoomBytes.toString('utf8'));}
   if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));
   if(chorus1Gains!==undefined){child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));}
   child.stdin.write(',"score":');
