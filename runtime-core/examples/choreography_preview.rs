@@ -15,6 +15,7 @@ use runtime_core::choreography_palette_choice::{apply_palette_choice,PaletteChoi
 use runtime_core::choreography_finale_phase_sweep::{apply_finale_phase_sweep,FinalePhaseSweep};
 use runtime_core::choreography_solo2_phase::{apply_solo2_phase,Solo2PhaseCycles};
 use runtime_core::choreography_outro_zoom_kick::{apply_outro_zoom_kick,OutroZoomKick,OutroZoomKickTrace};
+use runtime_core::choreography_outro_seed::{apply_outro_seed,OutroSeedGains,Source as OutroSeedSource};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
 use serde_json::Value;
@@ -77,6 +78,10 @@ struct PreviewInput {
     outro_zoom_kick: Option<OutroZoomKick>,
     #[serde(default)]
     outro_zoom_kick_trace: Option<OutroZoomKickTrace>,
+    #[serde(default)]
+    outro_seed_gains: Option<OutroSeedGains>,
+    #[serde(default)]
+    outro_seed_source: Option<OutroSeedSource>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -158,6 +163,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         solo2_phase_response,
         outro_zoom_kick,
         outro_zoom_kick_trace,
+        outro_seed_gains,
+        outro_seed_source,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -368,6 +375,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(sweep)=finale_phase_sweep { apply_finale_phase_sweep(&mut output,fps,sweep)?; }
     if let Some(setting)=solo2_phase_cycles { apply_solo2_phase(&mut output,fps,setting,solo2_phase_response.as_deref().ok_or("Missing Solo 2 source response")?)?; }
     if let Some(setting)=outro_zoom_kick { apply_outro_zoom_kick(&mut output,fps,setting,outro_zoom_kick_trace.as_ref().ok_or("Missing outro kick source trace")?)?; }
+    if let Some(g)=outro_seed_gains {
+        if g.cyan!=g.reference_cyan||g.magenta!=g.reference_magenta {
+            let low_changed=retuned.as_ref().is_some_and(|replacement| bands.as_ref().map_or(true,|original| replacement.iter().zip(original).skip(531*60).any(|(a,b)|a[0]!=b[0])));
+            if low_changed || automation.crossovers.as_ref().is_some_and(|x|gain_changes_between(&x.low_gain,531.0,(frames.len()-1) as f64/fps)) {
+                return Err("Held-chord seed gains require the original studio low-band crossover".into());
+            }
+            if automation.scenes.iter().any(|scene| (scene.end>531.0 || scene.lanes.iter().any(|l|l.carry_after)) && scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset) && (lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {return Err("Held-chord seed gains cannot combine with overlapping seed edits".into());}
+        }
+        apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
+    }
     if let Some(gains) = chorus1_gains.filter(|g| *g != Chorus1Gains::default()) {
         let changed_bands=retuned.as_ref().is_some_and(|replacement| bands.as_ref().map_or(true, |original|
             replacement.iter().zip(original).take(10021).any(|(a,b)| a[0]!=b[0] || a[2]!=b[2])));

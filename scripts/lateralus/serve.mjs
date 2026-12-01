@@ -105,6 +105,12 @@ try {
 }catch(error){if(error.code!=='ENOENT')throw error}
 let chorus1TraceBytes=null,chorus1Available=false;
 let finalePhaseSweepBytes=null;
+let outroSeedBytes=null;
+try {
+ const bytes=await readFile(resolve('docs/research/lateralus/choreography-pinch-held-c-components.json'));
+ const evidence=JSON.parse(bytes);
+ if(createHash('sha256').update(bytes).digest('hex')==='0d1cd0f46daa4184d0aabc35414da4a6327e91ba82643c673addefe1c0fb0de1' && evidence.reference_sha256===referenceHash)outroSeedBytes=bytes;
+}catch(error){if(error.code!=='ENOENT')throw error}
 let outroZoomKickBytes=null,outroZoomKickEvidence=null;
 try {
  const bytes=await readFile(resolve('docs/research/lateralus/outro-camera-components.json'));
@@ -245,6 +251,7 @@ const files={
  '/__finale-phase-sweep-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'finale-phase-sweep-lane.mjs')],
  '/__solo2-phase-cycles-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'solo2-phase-cycles-lane.mjs')],
  '/__outro-zoom-kick-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'outro-zoom-kick-lane.mjs')],
+ '/__outro-seed-gains-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'outro-seed-gains-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
   '/__offline-boundary-inspector.css':['text/css; charset=utf-8',resolve(work,'offline-boundary-inspector.css')],
@@ -333,6 +340,10 @@ if(url==='/__global-rotation-splines.json'){
  if(!globalRotationEvidence){res.writeHead(409);return res.end('Global rotation evidence does not match the score.');}
  res.setHeader('Content-Type','application/json');return res.end(globalRotationBytes);
 }
+ if(url==='/__outro-seed-gains.json'){
+  if(!outroSeedBytes){res.writeHead(409);return res.end('Held-chord seed evidence does not match the score.');}
+  res.setHeader('Content-Type','application/json');return res.end(outroSeedBytes);
+ }
  if(url==='/__outro-zoom-kick.json'){
   if(!outroZoomKickBytes){res.writeHead(409);return res.end('Outro kick evidence does not match the score.');}
   res.setHeader('Content-Type','application/json');return res.end(outroZoomKickBytes);
@@ -501,6 +512,10 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       }
     }
   }
+ const outroSeedGains=document.outro_seed_gains;
+ if(outroSeedGains!==undefined && (!outroSeedBytes || outroSeedGains?.reference_cyan!==0.013 || outroSeedGains?.reference_magenta!==0.008)){
+  res.writeHead(409);return res.end('Held-chord seed references do not match the recovered score.');
+ }
  const outroZoomKick=document.outro_zoom_kick;
  if(outroZoomKick!==undefined && (!outroZoomKickEvidence || outroZoomKick?.reference_gain!==0.32)){
   res.writeHead(409);return res.end('Outro kick reference does not match the recovered score.');
@@ -532,7 +547,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       if(match<=previous){res.writeHead(409);return res.end(`Global ${label} reference nodes do not match recovered evidence.`);} previous=match;
     }
   }
-  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;
+  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;delete automation.outro_seed_gains;
   const changedBridge=Array.isArray(document.bridge_breathing)&&document.bridge_breathing.some(edit=>edit.gain!==edit.reference_gain);
     const changedSaw=Array.isArray(document.finale_sawtooth)&&document.finale_sawtooth.some(edit=>edit.gain!==edit.reference_gain);
     if(changedSaw&&!sawtoothAvailable){res.writeHead(409);return res.end('The recovered sawtooth belongs to a different reference score.');}
@@ -574,6 +589,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(finalePhaseSweep!==undefined)child.stdin.write(',"finale_phase_sweep":'+JSON.stringify(finalePhaseSweep));
   if(solo2PhaseCycles!==undefined){child.stdin.write(',"solo2_phase_cycles":'+JSON.stringify(solo2PhaseCycles));child.stdin.write(',"solo2_phase_response":'+JSON.stringify(solo2PhaseEvidence.unit_response));}
   if(outroZoomKick!==undefined){child.stdin.write(',"outro_zoom_kick":'+JSON.stringify(outroZoomKick));child.stdin.write(',"outro_zoom_kick_trace":'+outroZoomKickBytes.toString('utf8'));}
+  if(outroSeedGains!==undefined){child.stdin.write(',"outro_seed_gains":'+JSON.stringify(outroSeedGains));child.stdin.write(',"outro_seed_source":'+outroSeedBytes.toString('utf8'));}
   if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));
   if(chorus1Gains!==undefined){child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));}
   child.stdin.write(',"score":');
