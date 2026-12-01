@@ -132,6 +132,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     // Offline counterfactuals retain non-lobe routing for attribution checks.
     let verse1_trace_mode = std::env::var("FRACTALSYNC_VERSE1_TRACE").unwrap_or_default();
+    let verse1_cyan_gain = std::env::var("FRACTALSYNC_VERSE1_CYAN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(0.48);
+    if !verse1_cyan_gain.is_finite() { return Err("invalid Verse 1 cyan gain".into()); }
     if !matches!(verse1_trace_mode.as_str(), "" | "base" | "cyan" | "magenta" | "articulation") {
         return Err("invalid Verse 1 trace mode".into());
     }
@@ -598,10 +600,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         let wander = C::from_polar(0.38, t * 2.0 + 0.38 * (t * 0.80).sin());
                         let response = match verse1_trace_mode.as_str() {
                             "base" | "articulation" => wander,
-                            "cyan" => wander + C::new(sx, sy) * (0.48 * low / 1.5),
+                    "cyan" => wander + C::new(sx, sy) * (verse1_cyan_gain * low / 1.5),
                             "magenta" => wander + C::new(rx, ry) * (0.14 * high / 1.5),
                             _ => wander
-                                + C::new(sx, sy) * (0.48 * low / 1.5)
+                            + C::new(sx, sy) * (verse1_cyan_gain * low / 1.5)
                                 + C::new(rx, ry) * (0.14 * high / 1.5),
                         };
                         let extent = verse_targets
