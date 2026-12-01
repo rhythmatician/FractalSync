@@ -42,6 +42,26 @@ impl Chorus2Fixture {
         document.validate()?;
         Ok(Self{document,pre,score})
     }
+    /// Explicitly migrate an authenticated Pre2 document. No input document
+    /// is mutated; route identity, order, topology, depth and bypass survive.
+    /// Newly available source coverage bounds each route's activation.
+    pub fn migrate_pre2_document(&self, old:&Document)->Result<Document,String>{
+        self.pre.validate_pinned_document(old)?;
+        let mut migrated=old.clone();
+        migrated.evidence_scope=self.document.evidence_scope.clone();
+        migrated.parameters=self.document.parameters.clone();
+        for route in &mut migrated.routes {
+            let range=self.document.evidence_scope.as_ref().ok_or("missing evidence scope")?.sources.iter().find(|s|s.id==route.source_id).ok_or("unknown migration source")?;
+            let start=range.first_frame as f64/60.0;
+            let end=range.end_frame_exclusive as f64/60.0;
+            route.active_intervals=Some(match route.active_intervals.take(){
+                None=>vec![ActiveInterval{start_seconds:start,end_seconds:end}],
+                Some(intervals)=>intervals.into_iter().filter_map(|i|{let a=i.start_seconds.max(start);let b=i.end_seconds.min(end);(a<b).then_some(ActiveInterval{start_seconds:a,end_seconds:b})}).collect(),
+            });
+        }
+        self.validate_pinned_document(&migrated)?;
+        Ok(migrated)
+    }
     /// The authored expression, evidence and source descriptors remain pinned;
     /// route/depth edits are permitted within the existing provider constraints.
     pub fn validate_pinned_document(&self, edited:&Document)->Result<(),String>{
@@ -85,5 +105,25 @@ impl Chorus2Fixture {
         for i in 12213..14073 {let p=f.evaluate_frame(i,&edited).unwrap();let response=f.pre.kick_sample(i).unwrap();let expected=p.recorded_physical*(1.0+0.48*response)/(1.0+0.24*response);assert!((p.resolved_physical-expected).abs()<2e-12,"kick edit frame {i}");}
         assert_eq!(f.evaluate_frame(14073,&edited).unwrap().resolved_physical.to_bits(),f.score.frames[14073][4].to_bits());
         let mut spoof=edited.clone();spoof.parameters[0].authored=Authored::Constant{value:1.35};assert!(f.validate_pinned_document(&spoof).is_err());
+    }
+    #[test] fn explicit_migration_preserves_authored_routes_and_pre2_outputs(){
+        let score=include_bytes!("../../docs/research/lateralus/choreography-snapshot.json");
+        let pre=include_bytes!("../../docs/research/lateralus/pre2-post2-camera.json");
+        let chorus=include_bytes!("../../docs/research/lateralus/chorus2-zoom-inputs.json");
+        let f=Chorus2Fixture::from_pinned_bytes(score,pre,chorus).unwrap();
+        let mut old=f.pre.document.clone();
+        old.routes[0].depth.authored=Authored::Constant{value:0.1};
+        old.routes[1].bypassed=true;
+        let mut extra=old.routes[0].clone();extra.id="camera.zoom.extra".into();extra.depth.parameter_id="camera.zoom.extra.depth".into();extra.depth.authored=Authored::Constant{value:0.0};old.routes.push(extra);old.routes.reverse();
+        let original=old.clone();let migrated=f.migrate_pre2_document(&old).unwrap();assert_eq!(old,original);
+        for (a,b) in old.routes.iter().zip(&migrated.routes){assert_eq!(a.id,b.id);assert_eq!(a.source_id,b.source_id);assert_eq!(a.depth,b.depth);assert_eq!(a.bypassed,b.bypassed);}
+        for i in 12213..13862 {let a=f.pre.evaluate_frame(i,&old).unwrap();let b=f.evaluate_frame(i,&migrated).unwrap();assert!((a.resolved_physical-b.resolved_physical).abs()<2e-12,"frame {i}");}
+        let mut tampered=old.clone();tampered.sources[0].provenance=routing::Provenance::Live;assert!(f.migrate_pre2_document(&tampered).is_err());
+        let mut tampered=old.clone();tampered.evidence_scope.as_mut().unwrap().parameters[0].end_frame_exclusive=17340;assert!(f.migrate_pre2_document(&tampered).is_err());
+        let mut tampered=old.clone();tampered.routes[0].source_id="unknown".into();assert!(f.migrate_pre2_document(&tampered).is_err());
+        let mut tampered=old.clone();tampered.version=999;assert!(f.migrate_pre2_document(&tampered).is_err());
+        let decoded:Document=serde_json::from_slice(&serde_json::to_vec(&old).unwrap()).unwrap();assert_eq!(f.migrate_pre2_document(&decoded).unwrap(),migrated);
+        assert!(serde_json::from_str::<Document>("{\"version\":1,\"unknown\":true}").is_err());
+        let mut bounded=old.clone();bounded.routes[0].active_intervals=Some(vec![ActiveInterval{start_seconds:230.0,end_seconds:232.0}]);let migrated=f.migrate_pre2_document(&bounded).unwrap();assert_eq!(migrated.routes[0].active_intervals.as_ref().unwrap()[0].start_seconds,230.0);
     }
 }

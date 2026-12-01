@@ -14,7 +14,11 @@ the destination's automation. Studio responses are recorded inputs, not live
 audio detection. The fixture authenticates the same score and source bytes as
 the existing Pre2 provider and rejects out-of-coverage evaluation.
 
-This is an independent provider, not an automatic migration of saved Pre2
-graphs or a change to preview/export. Its baseline and evidence scope differ
-from the earlier fixture; migration needs explicit validation and must preserve
-user route IDs, route depths, edits and ownership before integration.
+This is an independent provider and does not change preview/export. Its
+explicit `migrate_pre2_document` operation first validates the old graph
+against the authenticated Pre2 provider, then returns a new document with the
+expanded pinned baseline and evidence. It preserves route IDs, order, topology,
+depth values and envelopes, and bypass state. Existing activation intervals
+are intersected with the source's verified coverage; an unrestricted route is
+limited to that coverage. The old document is untouched. Loading a saved
+project does not silently invoke this migration.
