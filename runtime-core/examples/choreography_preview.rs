@@ -14,6 +14,7 @@ use runtime_core::choreography_gradient_width::{gradient_width_stream,GradientWi
 use runtime_core::choreography_palette_choice::{apply_palette_choice,PaletteChoice};
 use runtime_core::choreography_finale_phase_sweep::{apply_finale_phase_sweep,FinalePhaseSweep};
 use runtime_core::choreography_solo2_phase::{apply_solo2_phase,Solo2PhaseCycles};
+use runtime_core::choreography_outro_zoom_kick::{apply_outro_zoom_kick,OutroZoomKick,OutroZoomKickTrace};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
 use serde_json::Value;
@@ -72,6 +73,10 @@ struct PreviewInput {
     solo2_phase_cycles: Option<Solo2PhaseCycles>,
     #[serde(default)]
     solo2_phase_response: Option<Vec<f64>>,
+    #[serde(default)]
+    outro_zoom_kick: Option<OutroZoomKick>,
+    #[serde(default)]
+    outro_zoom_kick_trace: Option<OutroZoomKickTrace>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -151,6 +156,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         finale_phase_sweep,
         solo2_phase_cycles,
         solo2_phase_response,
+        outro_zoom_kick,
+        outro_zoom_kick_trace,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -360,6 +367,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if let Some(sweep)=finale_phase_sweep { apply_finale_phase_sweep(&mut output,fps,sweep)?; }
     if let Some(setting)=solo2_phase_cycles { apply_solo2_phase(&mut output,fps,setting,solo2_phase_response.as_deref().ok_or("Missing Solo 2 source response")?)?; }
+    if let Some(setting)=outro_zoom_kick { apply_outro_zoom_kick(&mut output,fps,setting,outro_zoom_kick_trace.as_ref().ok_or("Missing outro kick source trace")?)?; }
     if let Some(gains) = chorus1_gains.filter(|g| *g != Chorus1Gains::default()) {
         let changed_bands=retuned.as_ref().is_some_and(|replacement| bands.as_ref().map_or(true, |original|
             replacement.iter().zip(original).take(10021).any(|(a,b)| a[0]!=b[0] || a[2]!=b[2])));

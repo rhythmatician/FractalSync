@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "outro_zoom_kick": {
+      "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
+      "description":"Source-bound recorded studio kick-attack to outro camera zoom.",
+      "properties":{"gain":{"type":"number"},"reference_gain":{"const":0.32}}
+    },
     "solo2_phase_cycles": {
       "type":"object","additionalProperties":false,"required":["cycles","reference_cycles"],
       "description":"Source-bound Solo 2 extra phase cycles, carried through the rest of the song. Frozen offline footage does not reflect edits.",
