@@ -1,6 +1,6 @@
 //! Compile an immutable recorded rehearsal and explicit automation into a preview.
 use runtime_core::choreography_solo2_zoom::{apply_early_static_zoom_curve,apply_intro_zoom_hold_curve,apply_solo1_zoom_curve,apply_solo2_zoom_curve,CurveSource as Solo2ZoomCurveSource};
-use runtime_core::choreography_solo2_rotation::{apply_bridge_saturation_curve,BridgeSaturationCurveSource,apply_middle_saturation_curve,MiddleSaturationCurveSource,apply_finale_saturation_curve,FinaleSaturationCurveSource,apply_opening_saturation_curve,OpeningSaturationCurveSource,apply_human_hold_phase_curve,HumanHoldPhaseCurveSource,apply_bridge_phase_curve,BridgePhaseCurveSource,apply_pinch_rotation_curve,PinchCurveSource,apply_solo2_rotation_curve,CurveSource as Solo2RotationCurveSource};
+use runtime_core::choreography_solo2_rotation::{apply_swing_saturation_curve,SwingSaturationCurveSource,apply_bridge_saturation_curve,BridgeSaturationCurveSource,apply_middle_saturation_curve,MiddleSaturationCurveSource,apply_finale_saturation_curve,FinaleSaturationCurveSource,apply_opening_saturation_curve,OpeningSaturationCurveSource,apply_human_hold_phase_curve,HumanHoldPhaseCurveSource,apply_bridge_phase_curve,BridgePhaseCurveSource,apply_pinch_rotation_curve,PinchCurveSource,apply_solo2_rotation_curve,CurveSource as Solo2RotationCurveSource};
 use runtime_core::choreography_solo2_phase_curve::{apply_finale_phase_curve,apply_solo2_phase_curve,Plan as Solo2PhaseCurvePlan,Source as Solo2PhaseCurveSource};
 use runtime_core::choreography_swing_seed_curve::{apply_outro_center_curve,apply_finale_center_curve,apply_bridge_center_curve,apply_opening_center_curve,OpeningCenterSource,apply_swing_seed_curve,Plan as SwingSeedCurvePlan,Source as SwingSeedCurveSource};
 use runtime_core::choreography_swing_tame::{apply_swing_tame,Plan as SwingTamePlan,Source as SwingTameSource};
@@ -144,6 +144,10 @@ struct PreviewInput {
     #[serde(default)]
     solo2_zoom_curve: Option<Solo2PhaseCurvePlan>,
     #[serde(default)]
+swing_saturation_curve: Option<Solo2PhaseCurvePlan>,
+#[serde(default)]
+swing_saturation_curve_source: Option<SwingSaturationCurveSource>,
+#[serde(default)]
 bridge_saturation_curve: Option<Solo2PhaseCurvePlan>,
 #[serde(default)]
 bridge_saturation_curve_source: Option<BridgeSaturationCurveSource>,
@@ -484,6 +488,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         solo2_phase_curve,
         solo2_rotation_curve,
         solo2_zoom_curve,
+swing_saturation_curve,
+swing_saturation_curve_source,
 bridge_saturation_curve,
 bridge_saturation_curve_source,
 middle_saturation_curve,
@@ -1264,7 +1270,12 @@ pinch_rotation_curve_source,
             apply_early_static_zoom_curve(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),&Solo2PhaseCurvePlan{nodes:edit.nodes})?;
         }
     }
-    if let Some(plan)=bridge_saturation_curve {
+    if let Some(plan)=swing_saturation_curve {
+if fps!=60.0{return Err("Swing saturation requires original 60 Hz source clock".into());}
+let source=swing_saturation_curve_source.as_ref().ok_or("Missing Swing saturation source")?;
+apply_swing_saturation_curve(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),&plan)?;
+}
+if let Some(plan)=bridge_saturation_curve {
 if fps!=60.0{return Err("Bridge saturation requires original 60 Hz source clock".into());}
 let source=bridge_saturation_curve_source.as_ref().ok_or("Missing bridge saturation source")?;
 apply_bridge_saturation_curve(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),&plan)?;
