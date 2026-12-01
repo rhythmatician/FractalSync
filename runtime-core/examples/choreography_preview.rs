@@ -41,6 +41,40 @@ struct Pcm {
     normalizers: [f64; 3],
 }
 
+fn gain_changes_before(lane: &runtime_core::choreography::FrequencyLane, end: f64) -> bool {
+    for i in 0..=(end * 60.0) as usize {
+        let t=i as f64/60.0;
+        let right=lane.keyframes.partition_point(|key| key.time<=t);
+        let value=if lane.keyframes.is_empty() { 1.0 } else if right==0 { lane.keyframes[0].value }
+        else if right==lane.keyframes.len() { lane.keyframes[right-1].value } else {
+            let a=&lane.keyframes[right-1]; let b=&lane.keyframes[right]; let x=(t-a.time)/(b.time-a.time);
+            let weight=match lane.interpolation {
+                runtime_core::choreography::Interpolation::Linear=>x,
+                runtime_core::choreography::Interpolation::Quintic=>x*x*x*(10.0+x*(-15.0+6.0*x)),
+                runtime_core::choreography::Interpolation::Smooth=>x.powi(4)*(35.0+x*(-84.0+x*(70.0-20.0*x))),
+            }; a.value+(b.value-a.value)*weight
+        };
+        if value != 1.0 { return true; }
+    }
+    false
+}
+
+#[cfg(test)]
+mod chorus_tests {
+    use super::*;
+    use runtime_core::choreography::{FrequencyLane, Interpolation, Keyframe};
+    #[test]
+    fn later_gain_edits_are_allowed_but_filter_history_and_ramps_are_checked() {
+        let mut lane=FrequencyLane { interpolation:Interpolation::Linear, keyframes:vec![
+            Keyframe {time:170.0,value:1.0}, Keyframe {time:171.0,value:2.0}] };
+        assert!(!gain_changes_before(&lane,167.0));
+        lane.keyframes[0].time=160.0;
+        assert!(gain_changes_before(&lane,167.0));
+        lane.keyframes=vec![Keyframe {time:1.0,value:2.0},Keyframe {time:100.0,value:1.0}];
+        assert!(gain_changes_before(&lane,167.0));
+    }
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut raw = String::new();
     io::stdin().read_to_string(&mut raw)?;
@@ -109,7 +143,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         bridge_trace.as_ref(),
     )?;
     if let Some(gains) = chorus1_gains.filter(|g| *g != Chorus1Gains::default()) {
-        if fps != 60.0 || retuned.is_some() {
+        let changed_bands=retuned.as_ref().is_some_and(|replacement| bands.as_ref().map_or(true, |original|
+            replacement.iter().zip(original).take(10021).any(|(a,b)| a[0]!=b[0] || a[2]!=b[2])));
+        if fps != 60.0 || changed_bands {
             return Err("Chorus 1 source routing requires original 60 Hz crossover bands".into());
         }
         if automation.scenes.iter().any(|scene| scene.start < 170.8 &&
@@ -124,7 +160,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             return Err("Chorus 1 source routing cannot be combined with overlapping seed edits".into());
         }
         if automation.crossovers.as_ref().is_some_and(|x| [&x.low_gain, &x.high_gain].iter().any(|lane|
-            lane.keyframes.iter().any(|key| key.value != 1.0))) {
+            gain_changes_before(lane,167.0))) {
             return Err("Chorus 1 source routing requires original low/high crossover gains".into());
         }
         apply_chorus1_gains(&mut output, bands.as_deref().ok_or("Chorus 1 source routing requires studio bands")?,
