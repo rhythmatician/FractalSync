@@ -1,4 +1,5 @@
 //! Compile an immutable recorded rehearsal and explicit automation into a preview.
+use runtime_core::choreography_swing_tame::{apply_swing_tame,Plan as SwingTamePlan,Source as SwingTameSource};
 use runtime_core::choreography_solo2_zoom::apply_solo2_camera_live;
 use runtime_core::choreography_bridge_zoom::{apply_bridge_zoom_live,BridgeZoomSource};
 use runtime_core::choreography_bridge_phase_anchor::{apply_bridge_phase_anchor,BridgePhaseAnchorGain,BridgePhaseAnchorSource};
@@ -129,6 +130,10 @@ struct PreviewInput {
     brightness_offset: Option<BrightnessOffset>,
     #[serde(default)]
     swing_zoom: Option<SwingZoom>,
+    #[serde(default)]
+    swing_tame: Option<SwingTamePlan>,
+    #[serde(default)]
+    swing_tame_source: Option<SwingTameSource>,
     #[serde(default)]
     bridge_zoom: Option<BridgeZoomPlan>,
     #[serde(default)]
@@ -393,6 +398,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         global_palette_phase,
         brightness_offset,
         swing_zoom,
+        swing_tame,
+        swing_tame_source,
         bridge_zoom,
         solo2_zoom,
         solo2_rotation,
@@ -1091,6 +1098,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         let source=bridge_phase_anchor_source.as_ref().ok_or("Missing bridge phase anchor source")?;
         apply_bridge_phase_anchor(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),plan)?;
+    }
+    if let Some(plan)=swing_tame {
+        if fps!=60.0{return Err("Swing tame requires original 60 Hz source clock".into());}
+        let source=swing_tame_source.as_ref().ok_or("Missing Swing tame source")?;
+        apply_swing_tame(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),plan)?;
     }
     score["frames"] = serde_json::to_value(output)?;
     if let Some(plan)=human_hue {

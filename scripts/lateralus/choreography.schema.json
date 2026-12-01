@@ -289,6 +289,7 @@
     "solo2_rotation":{"type":"object","additionalProperties":false,"required":["rate","reference_rate"],"description":"Studio Solo 2 rotation rate in radians/sec; live only, branch and 2.5x checks apply.","properties":{"rate":{"type":"number","minimum":0.44,"maximum":0.48},"reference_rate":{"const":0.46}}},
     "solo2_zoom":{"type":"object","additionalProperties":false,"required":["target","reference_target"],"description":"Studio Solo 2 zoom target; live only. Branch and new sub-2.5x rotation checks apply.","properties":{"target":{"type":"number","minimum":3,"maximum":5},"reference_target":{"const":3.7}}},
     "bridge_zoom":{"type":"object","additionalProperties":false,"required":["target","reference_target"],"description":"Studio bridge zoom target; live only. Some values reject new sub-2.5x rotation.","properties":{"target":{"type":"number","minimum":1.2,"maximum":1.5},"reference_target":{"const":1.35}}},
+    "swing_tame":{"type":"object","additionalProperties":false,"required":["duration_seconds","reference_duration_seconds"],"description":"Recorded studio Swing seed-taming duration; reaches fixed Human anchor by 399 seconds.","properties":{"duration_seconds":{"type":"number","minimum":8,"maximum":18},"reference_duration_seconds":{"const":14}}},
     "swing_zoom": {
       "type":"object","additionalProperties":false,
       "required":["keyframes","reference_keyframes","start_velocity","start_acceleration","end_velocity","end_acceleration","handoff_seconds"],
