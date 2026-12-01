@@ -5,7 +5,7 @@
 //! Other historical corrections remain recorded in the reference frames.
 use num_complex::Complex64 as C;
 use serde::{Deserialize, Serialize};
-use crate::choreography::{Interpolation};
+use crate::choreography::{Interpolation, Keyframe};
 use crate::choreography_gain_curve::{sample,validate};
 use crate::choreography_chorus1_kick_zoom::KickZoom;
 
@@ -24,6 +24,25 @@ impl Default for Chorus1Gains {
         Self { approach_orbit: 0.00008 * 0.44, approach_low: 0.00008 * 0.42,
             approach_high: 0.00008 * 0.32, mini_orbit: 0.00016 * 0.44,
             mini_low: 0.00016 * 0.42, mini_high: 0.00016 * 0.32 }
+    }
+}
+/// Optional source-clock automation for the six historical coefficients.
+/// Empty lanes use the corresponding constant in `Chorus1Gains`.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Chorus1GainTimeline {
+    pub approach_orbit: Vec<Keyframe>, pub approach_low: Vec<Keyframe>,
+    pub approach_high: Vec<Keyframe>, pub mini_orbit: Vec<Keyframe>,
+    pub mini_low: Vec<Keyframe>, pub mini_high: Vec<Keyframe>,
+    pub interpolation: Interpolation,
+}
+impl Chorus1GainTimeline {
+    fn lanes(&self) -> [&[Keyframe]; 6] { [&self.approach_orbit,&self.approach_low,&self.approach_high,&self.mini_orbit,&self.mini_low,&self.mini_high] }
+    fn at(&self, base: Chorus1Gains, t: f64) -> Chorus1Gains {
+        let lanes=self.lanes();
+        let values=[base.approach_orbit,base.approach_low,base.approach_high,base.mini_orbit,base.mini_low,base.mini_high];
+        let v=std::array::from_fn::<_,6,_>(|i|sample(lanes[i],self.interpolation,values[i],t));
+        Chorus1Gains { approach_orbit:v[0], approach_low:v[1], approach_high:v[2], mini_orbit:v[3], mini_low:v[4], mini_high:v[5] }
     }
 }
 #[derive(Clone, Debug, Deserialize)]
@@ -51,11 +70,17 @@ pub fn apply_chorus1_gains(output: &mut [[f64;10]], bands: &[[f64;3]], trace: &C
 /// Recompute seed, tracked zoom and kick jointly before the historical retime.
 pub fn apply_chorus1_joint(output: &mut [[f64;10]], bands: &[[f64;3]], trace: &Chorus1SourceTrace,
  reference_hash: &str, bands_hash: &str, gains: Chorus1Gains, kick:&KickZoom) -> Result<(), String> {
+    apply_chorus1_joint_timeline(output,bands,trace,reference_hash,bands_hash,gains,None,kick)
+}
+/// Replays source-time gain lanes jointly with the kick and tracked camera.
+pub fn apply_chorus1_joint_timeline(output: &mut [[f64;10]], bands: &[[f64;3]], trace: &Chorus1SourceTrace,
+ reference_hash: &str, bands_hash: &str, gains: Chorus1Gains, timeline:Option<&Chorus1GainTimeline>, kick:&KickZoom) -> Result<(), String> {
+    if let Some(timeline)=timeline { for lane in timeline.lanes() { validate(lane).map_err(str::to_string)?; } }
     let values=[gains.approach_orbit,gains.approach_low,gains.approach_high,gains.mini_orbit,gains.mini_low,gains.mini_high];
     if !values.iter().all(|x| x.is_finite()) { return Err("Chorus 1 gains must be finite".into()); }
  if kick.reference_gain!=0.045||!kick.gain.is_finite()||kick.gain<0.0||kick.keyframes.iter().any(|k|k.value<0.0){return Err("Invalid Chorus 1 kick gain".into())}
  validate(&kick.keyframes).map_err(str::to_string)?;
- if gains == Chorus1Gains::default() && kick.gain==0.045 && kick.keyframes.is_empty() { return Ok(()); }
+ if gains == Chorus1Gains::default() && timeline.map_or(true, |tl| tl.lanes().iter().all(|lane| lane.is_empty())) && kick.gain==0.045 && kick.keyframes.is_empty() { return Ok(()); }
     if trace.reference_sha256 != reference_hash || trace.bands_sha256 != bands_hash || trace.sample_rate_hz != 60
         || bands.len()!=output.len() || trace.first_frame!=9351 || trace.frames.len()!=669 || output.len()<10248 {
         return Err("Chorus 1 source recording, clock, or band provenance mismatch".into());
@@ -65,6 +90,7 @@ pub fn apply_chorus1_joint(output: &mut [[f64;10]], bands: &[[f64;3]], trace: &C
     for i in 1..n { low[i]=low[i-1]+0.1*(bands[i][0]-low[i-1]); high[i]=high[i-1]+0.1*(bands[i][2]-high[i-1]); }
     let d=Chorus1Gains::default(); let mut changes=vec![[0.0;4];n];
     for i in 9201..9351 { let t=i as f64/60.0; if t>=155.84 { break; }
+        let gains=timeline.map_or(gains, |tl| tl.at(gains,t));
         let w=ease((t-153.35)/0.65); let orbit=C::from_polar(1.0,0.58*(t-155.84));
         let dc=w*((gains.approach_orbit-d.approach_orbit)*orbit+C::new((gains.approach_low-d.approach_low)*(low[i]-0.48),(gains.approach_high-d.approach_high)*(high[i]-0.34)));
         if !finite(dc) { return Err("Non-finite Chorus 1 approach edit".into()); }
@@ -72,6 +98,7 @@ pub fn apply_chorus1_joint(output: &mut [[f64;10]], bands: &[[f64;3]], trace: &C
     }
     let p0=product(C::new(-0.6942364732799464,0.3690863564258329));
     for (j,source) in trace.frames.iter().enumerate() { let i=trace.first_frame+j; let t=i as f64/60.0;
+        let gains=timeline.map_or(gains, |tl| tl.at(gains,t));
         let w=ease((t-155.84)/0.8)*(1.0-ease((t-166.2)/0.8));
         let orbit=C::from_polar(1.0,0.58*(t-155.84)); let base=C::new(source.seed[0],source.seed[1]);
         let delta=|o:f64,l:f64,h:f64| w*(o*orbit+C::new(l*(low[i]-0.48),h*(high[i]-0.34)));
@@ -133,4 +160,28 @@ mod tests {
   assert!((9351..10020).any(|i| (both[i][4]-(seed[i][4]+pulse[i][4]-frames[i][4])).abs()>1e-10));
   let before=both.clone();let invalid=KickZoom{gain:-1.0,..kick};assert!(apply_chorus1_joint(&mut both,&bands,&trace,"score","bands",changed,&invalid).is_err());assert_eq!(before,both);
  }
+ #[test]
+ fn source_clock_lanes_preserve_constant_replay_and_validate_atomically() {
+  use crate::choreography::Keyframe;
+  let (frames,bands,trace)=fixture(); let mut gains=Chorus1Gains::default(); gains.mini_low*=2.0; gains.approach_high*=1.5;
+  let kick=KickZoom{gain:0.1,reference_gain:0.045,interpolation:Interpolation::Linear,keyframes:vec![]};
+  let mut fixed=frames.clone(); apply_chorus1_joint(&mut fixed,&bands,&trace,"score","bands",gains,&kick).unwrap();
+  let key=|v| vec![Keyframe{time:150.0,value:v},Keyframe{time:171.0,value:v}];
+  let lanes=Chorus1GainTimeline {approach_high:key(gains.approach_high),mini_low:key(gains.mini_low),..Default::default()};
+  let mut keyed=frames.clone(); apply_chorus1_joint_timeline(&mut keyed,&bands,&trace,"score","bands",Chorus1Gains::default(),Some(&lanes),&kick).unwrap(); assert_eq!(keyed,fixed);
+  let mut invalid=lanes; invalid.mini_low.reverse(); let before=keyed.clone();
+  assert!(apply_chorus1_joint_timeline(&mut keyed,&bands,&trace,"score","bands",gains,Some(&invalid),&kick).is_err()); assert_eq!(keyed,before);
+ }
+ #[test]
+ fn varying_lane_samples_source_before_retime() {
+  use crate::choreography::Keyframe;
+  let (frames,bands,trace)=fixture();let gains=Chorus1Gains::default();let kick=KickZoom{gain:0.045,reference_gain:0.045,interpolation:Interpolation::Linear,keyframes:vec![]};
+  let lane=Chorus1GainTimeline {mini_low:vec![Keyframe{time:155.0,value:gains.mini_low},Keyframe{time:170.0,value:gains.mini_low*4.0}],..Default::default()};
+  let mut keyed=frames.clone();apply_chorus1_joint_timeline(&mut keyed,&bands,&trace,"score","bands",gains,Some(&lane),&kick).unwrap();
+  // Before retiming a fixed gain sampled at this source instant gives identical output.
+  for i in [9450,9600,9900] { let mut at=gains; at.mini_low=sample(&lane.mini_low,lane.interpolation,gains.mini_low,i as f64/60.0);let mut fixed=frames.clone();apply_chorus1_joint(&mut fixed,&bands,&trace,"score","bands",at,&kick).unwrap();for k in [0,1,4,9] {assert!((keyed[i][k]-fixed[i][k]).abs()<1e-12);} }
+  assert_ne!(keyed[9600][0],frames[9600][0]);
+ }
+
+
 }
