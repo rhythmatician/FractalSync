@@ -1,5 +1,5 @@
 //! Compile an immutable recorded rehearsal and explicit automation into a preview.
-use runtime_core::choreography_swing_brightness::{apply_swing_brightness_low,Source as SwingBrightnessSource};
+use runtime_core::choreography_swing_brightness::{apply_swing_brightness_with_target,bridge_target_drive_trace,BridgeTarget as SwingBridgeBrightnessTarget,Source as SwingBrightnessSource};
 use runtime_core::choreography_held_brightness::{apply_held_brightness_low,Source as HeldBrightnessSource};
 use runtime_core::choreography_post2_brightness_raw::{apply_post2_brightness_raw_low,Source as Post2RawBrightnessSource};
 use runtime_core::choreography_instrumental_brightness::{apply_instrumental_brightness_high,Source as InstrumentalBrightnessSource};
@@ -158,6 +158,8 @@ struct PreviewInput {
 swing_brightness_low: Option<BrightnessGain>,
 #[serde(default)]
 swing_brightness_low_source: Option<SwingBrightnessSource>,
+#[serde(default)]
+swing_bridge_brightness_target: Option<SwingBridgeBrightnessTarget>,
 #[serde(default)]
 held_brightness_low: Option<BrightnessGain>,
 #[serde(default)]
@@ -549,6 +551,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         solo2_zoom_curve,
 swing_brightness_low,
 swing_brightness_low_source,
+swing_bridge_brightness_target,
 held_brightness_low,
 held_brightness_low_source,
 post2_brightness_raw_low,
@@ -1464,11 +1467,15 @@ if let Some(plan)=held_brightness_low {
 let source=held_brightness_low_source.as_ref().ok_or("Missing held brightness source")?;
 apply_held_brightness_low(&mut output,fps,&plan,source,automation.reference_sha256.as_deref().unwrap_or(""),automation.bands_sha256.as_deref().unwrap_or(""))?;
 }
-if let Some(plan)=swing_brightness_low {
+if let Some(plan)=&swing_brightness_low {
 let source=swing_brightness_low_source.as_ref().ok_or("Missing Swing brightness source")?;
-apply_swing_brightness_low(&mut output,fps,&plan,source,automation.reference_sha256.as_deref().unwrap_or(""),automation.bands_sha256.as_deref().unwrap_or(""))?;
+let target=swing_bridge_brightness_target.as_ref().ok_or("Missing Swing bridge brightness target")?;
+apply_swing_brightness_with_target(&mut output,fps,plan,source,target,automation.reference_sha256.as_deref().unwrap_or(""),automation.bands_sha256.as_deref().unwrap_or(""))?;
 }
 score["frames"] = serde_json::to_value(output)?;
+if let (Some(plan),Some(target))=(&swing_brightness_low,&swing_bridge_brightness_target){
+ score["studio_drive_traces"]["swing_bridge_brightness"]=serde_json::json!({"first_frame":target.first_frame,"values":bridge_target_drive_trace(plan,target)});
+}
     if let Some(plan)=human_hue {
         if plan.reference_blue!=0.5||plan.reference_orange!=0.4{return Err("Invalid Human hue references".into());}
         human_hue_addition(399.,plan.blue,plan.orange)?;
