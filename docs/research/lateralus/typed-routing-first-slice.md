@@ -25,7 +25,8 @@ Optional `evidence_scope` persists provider coverage independently of scenes:
 parameter and source frame ranges each carry stable IDs and an FPS clock.
 `evaluate`, `evaluate_covered` and `evaluate_trace` reject full resolution
 outside those ranges; `evaluate_unscoped_ratio_only` is reserved for explicit ratio-only continuation
-where no complete parameter output is claimed. The authenticated fixture
+where no complete parameter output is claimed: its projection is explicitly
+`ratio_only` and has `resolved_physical:null`. The authenticated fixture
 pins zoom and guitar evidence to [12213,13862), and kick evidence to
 [12213,14073); changing this metadata is rejected.
 Frame traces explicitly report the clock and half-open coverage. View or
