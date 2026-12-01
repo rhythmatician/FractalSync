@@ -112,6 +112,11 @@ let verse1MagentaBytes=null;
 let verse1WanderBytes=null;
 let verse1ArticulationBytes=null;
 let verse1RestBytes=null;
+let verse2RestCompositionValid=false;
+try {
+ const proof=await readFile(resolve('docs/research/lateralus/verse2-rest-composition.json'));
+ verse2RestCompositionValid=createHash('sha256').update(proof).digest('hex')==='4b5b10ff6d401427d50812d7488babb3790c87adda24f9630a7adf84262490e4';
+}catch(error){if(error.code!=='ENOENT')throw error}
 try {
  const bytes=await readFile(resolve('docs/research/lateralus/verse-rest-gain-inputs.json'));
  if(createHash('sha256').update(bytes).digest('hex')==='c8d4f50d908415e3418ae02c2c015e8ba6d5ed8735ee00e39f02851619ef0d42' && JSON.parse(bytes).reference_sha256===referenceHash)verse1RestBytes=bytes;
@@ -1084,6 +1089,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(verse1Wander!==undefined){child.stdin.write(',"verse1_wander":'+JSON.stringify(verse1Wander));child.stdin.write(',"verse1_wander_source":'+verse1WanderBytes.toString('utf8'));}
   if(verse1Articulation!==undefined){child.stdin.write(',"verse1_articulation":'+JSON.stringify(verse1Articulation));child.stdin.write(',"verse1_articulation_source":'+verse1ArticulationBytes.toString('utf8'));}
   if(verse1Rest!==undefined){child.stdin.write(',"verse1_rest":'+JSON.stringify(verse1Rest));child.stdin.write(',"verse1_rest_source":'+verse1RestBytes.toString('utf8'));}
+  if(verse1Rest!==undefined&&verse2RestCompositionValid)child.stdin.write(',"verse2_rest_composition_verified":true');
   if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));
   if(chorus1Gains!==undefined){child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));}
   child.stdin.write(',"score":');

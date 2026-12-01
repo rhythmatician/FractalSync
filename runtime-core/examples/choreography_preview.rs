@@ -231,6 +231,8 @@ struct PreviewInput {
     #[serde(default)]
     verse1_rest_source: Option<VerseRestSource>,
     #[serde(default)]
+    verse2_rest_composition_verified: bool,
+    #[serde(default)]
     chorus1_kick_zoom_source: Option<Chorus1KickZoomSource>,
 }
 #[derive(Deserialize)]
@@ -373,6 +375,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         verse1_articulation_source,
         verse1_rest,
         verse1_rest_source,
+        verse2_rest_composition_verified,
         chorus1_kick_zoom_source,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
@@ -625,7 +628,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
             let changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(12269).any(|(a,b)|a!=b)));
             if changed||automation.crossovers.as_ref().is_some_and(|x|[&x.low_gain,&x.mid_gain,&x.high_gain].iter().any(|lane|gain_changes_before(lane,12269.0/60.0))){return Err("Verse rest replay requires original studio band history".into());}
-            if verse2_changed{return Err("Verse rest cannot yet combine with Verse 2 routing edits".into());}
+            if verse2_changed&&!verse2_rest_composition_verified{return Err("Verse rest and Verse 2 routing require matching composition evidence".into());}
             if automation.scenes.iter().any(|scene|scene.start<12269.0/60.0&&(scene.end>6714.0/60.0||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Verse rest cannot combine with overlapping seed edits".into());}
         }
         apply_verse_rest(&mut output,fps,g,verse1_rest_source.as_ref().ok_or("Missing verse rest source")?)?;
