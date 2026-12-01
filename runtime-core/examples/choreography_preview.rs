@@ -32,6 +32,7 @@ use runtime_core::choreography_outro_destination::{apply_outro_destination,Outro
 use runtime_core::choreography_chorus_sweeps::{apply_chorus_sweeps,ChorusSweeps};
 use runtime_core::choreography_human_runaway::{apply_human_runaway,HumanRunaway,Source as HumanRunawaySource};
 use runtime_core::choreography_chorus2_solo_zoom::{apply_chorus2_solo_zoom_full,Chorus2SoloZoom,Source as Chorus2ZoomSource};
+use runtime_core::choreography_finale_camera_warp::{apply_finale_camera_warp,FinaleCameraWarp,Source as FinaleCameraWarpSource};
 use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,OutroPhaseGains};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -159,6 +160,10 @@ struct PreviewInput {
     chorus2_handoff_zoom: Option<Chorus2SoloZoom>,
     #[serde(default)]
     chorus2_zoom_source: Option<Chorus2ZoomSource>,
+    #[serde(default)]
+    finale_camera_advance: Option<FinaleCameraWarp>,
+    #[serde(default)]
+    finale_camera_warp_source: Option<FinaleCameraWarpSource>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -272,6 +277,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         human_runaway_source,
         chorus2_handoff_zoom,
         chorus2_zoom_source,
+        finale_camera_advance,
+        finale_camera_warp_source,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -491,6 +498,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if automation.scenes.iter().any(|scene| (scene.end>531.0 || scene.lanes.iter().any(|l|l.carry_after)) && scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset) && (lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {return Err("Held-chord seed gains cannot combine with overlapping seed edits".into());}
         }
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
+    }
+    if let Some(g)=finale_camera_advance {
+        if g.amount_seconds!=g.reference_amount_seconds {
+            if automation.scenes.iter().any(|scene|scene.start<440.0&&(scene.end>437.5||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::Zoom|runtime_core::choreography::Parameter::Rotation)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Finale camera advance cannot combine with overlapping zoom or rotation edits".into());}
+            if global_rotation.iter().any(|curve|curve.keyframes!=curve.reference_keyframes&&curve.keyframes.first().zip(curve.keyframes.last()).is_some_and(|(a,b)|a.time<440.0&&b.time>437.5)){return Err("Finale camera advance cannot combine with overlapping global rotation edits".into());}
+        }
+        apply_finale_camera_warp(&mut output,fps,g,finale_camera_warp_source.as_ref().ok_or("Missing finale camera warp source")?)?;
     }
     if let Some(g)=chorus2_handoff_zoom {
         let endpoints_changed=g.peak_zoom!=g.reference_peak_zoom||g.solo_zoom!=g.reference_solo_zoom;

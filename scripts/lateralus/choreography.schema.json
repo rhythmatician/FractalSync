@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "finale_camera_advance": {
+      "type":"object","additionalProperties":false,"required":["amount_seconds","reference_amount_seconds"],
+      "description":"Original paired zoom/rotation recorded-frame source advance; linear interpolation is not C2. Some amounts violate rotation floor.",
+      "properties":{"amount_seconds":{"type":"number","minimum":0,"maximum":0.75},"reference_amount_seconds":{"const":0.75}}
+    },
     "chorus2_handoff_zoom": {
       "type":"object","additionalProperties":false,"required":["start_seconds","end_seconds","reference_start_seconds","reference_end_seconds"],
       "description":"Original Chorus 2 push through Solo 1 zoom source, with recorded studio kick and verified handoffs.",
