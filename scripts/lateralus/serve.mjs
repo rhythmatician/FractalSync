@@ -105,6 +105,12 @@ try {
 }catch(error){if(error.code!=='ENOENT')throw error}
 let chorus1TraceBytes=null,chorus1Available=false;
 let finalePhaseSweepBytes=null;
+let finaleKickBytes=null;
+try {
+ const bytes=await readFile(resolve('docs/research/lateralus/finale-camera-kick-inputs.json'));
+ const evidence=JSON.parse(bytes);
+ if(createHash('sha256').update(bytes).digest('hex')==='ba350894e5210dc8e95eda552a25c5c67665280f99684a4ef88883ee07c9829e' && evidence.reference_sha256===referenceHash)finaleKickBytes=bytes;
+}catch(error){if(error.code!=='ENOENT')throw error}
 let outroRollTimingBytes=null;
 try {
  const bytes=await readFile(resolve('docs/research/lateralus/outro-rotation-spline.json'));
@@ -384,6 +390,7 @@ const files={
  '/__finale-camera-advance-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'finale-camera-advance-lane.mjs')],
  '/__outro-roll-timing-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'outro-roll-timing-lane.mjs')],
  '/__outro-pullback-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'outro-pullback-lane.mjs')],
+ '/__finale-kick-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'finale-kick-lane.mjs')],
  '/__post2-fade-timing-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post2-fade-timing-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
@@ -476,6 +483,10 @@ if(url==='/__global-rotation-splines.json'){
  if(url==='/__outro-roll-timing.json'){
   if(!outroRollTimingBytes){res.writeHead(409);return res.end('Outro roll evidence does not match the score.');}
   res.setHeader('Content-Type','application/json');return res.end(outroRollTimingBytes);
+ }
+ if(url==='/__finale-kick.json'){
+  if(!finaleKickBytes||!finaleCameraWarpBytes){res.writeHead(409);return res.end('Finale kick/warp evidence does not match the score.');}
+  res.setHeader('Content-Type','application/json');return res.end(finaleKickBytes);
  }
  if(url==='/__finale-camera-warp.json'){
   if(!finaleCameraWarpBytes){res.writeHead(409);return res.end('Finale camera advance evidence does not match the score.');}
@@ -721,6 +732,10 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       }
     }
   }
+ const finaleKick=document.finale_kick;
+ if(finaleKick!==undefined && (!finaleKickBytes || !finaleCameraWarpBytes || finaleKick?.reference_gain!==0.32)){
+  res.writeHead(409);return res.end('Finale kick reference does not match the recovered score.');
+ }
  const outroPullback=document.outro_pullback;
  if(outroPullback!==undefined && !outroZoomKickBytes){res.writeHead(409);return res.end('Outro pullback evidence does not match the recovered score.');}
  const outroRollTiming=document.outro_roll_timing;
@@ -834,7 +849,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       if(match<=previous){res.writeHead(409);return res.end(`Global ${label} reference nodes do not match recovered evidence.`);} previous=match;
     }
   }
-  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;delete automation.outro_seed_gains;delete automation.post1_orbit_gain;delete automation.intro_seed_radial;delete automation.pitstop_gains;delete automation.pinch_phase_mid;delete automation.chorus2_radial;delete automation.pinch_seed_high;delete automation.outro_phase_gains;delete automation.bridge_six_seed;delete automation.bridge_low_seed;delete automation.bridge_thump_seed;delete automation.bridge_anchor;delete automation.swing_start;delete automation.pinch_held_drift;delete automation.outro_destination;delete automation.chorus_sweeps;delete automation.human_runaway;delete automation.chorus2_handoff_zoom;delete automation.finale_camera_advance;delete automation.outro_roll_timing;delete automation.outro_pullback;
+  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;delete automation.outro_seed_gains;delete automation.post1_orbit_gain;delete automation.intro_seed_radial;delete automation.pitstop_gains;delete automation.pinch_phase_mid;delete automation.chorus2_radial;delete automation.pinch_seed_high;delete automation.outro_phase_gains;delete automation.bridge_six_seed;delete automation.bridge_low_seed;delete automation.bridge_thump_seed;delete automation.bridge_anchor;delete automation.swing_start;delete automation.pinch_held_drift;delete automation.outro_destination;delete automation.chorus_sweeps;delete automation.human_runaway;delete automation.chorus2_handoff_zoom;delete automation.finale_camera_advance;delete automation.outro_roll_timing;delete automation.outro_pullback;delete automation.finale_kick;
   const changedBridge=Array.isArray(document.bridge_breathing)&&document.bridge_breathing.some(edit=>edit.gain!==edit.reference_gain);
     const changedSaw=Array.isArray(document.finale_sawtooth)&&document.finale_sawtooth.some(edit=>edit.gain!==edit.reference_gain);
     if(changedSaw&&!sawtoothAvailable){res.writeHead(409);return res.end('The recovered sawtooth belongs to a different reference score.');}
@@ -897,6 +912,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(finaleCameraAdvance!==undefined){child.stdin.write(',"finale_camera_advance":'+JSON.stringify(finaleCameraAdvance));child.stdin.write(',"finale_camera_warp_source":'+finaleCameraWarpBytes.toString('utf8'));}
   if(outroRollTiming!==undefined)child.stdin.write(',"outro_roll_timing":'+JSON.stringify(outroRollTiming));
   if(outroPullback!==undefined)child.stdin.write(',"outro_pullback":'+JSON.stringify(outroPullback));
+  if(finaleKick!==undefined){child.stdin.write(',"finale_kick":'+JSON.stringify(finaleKick));child.stdin.write(',"finale_kick_source":'+finaleKickBytes.toString('utf8'));if(finaleCameraAdvance===undefined)child.stdin.write(',"finale_camera_warp_source":'+finaleCameraWarpBytes.toString('utf8'));}
   if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));
   if(chorus1Gains!==undefined){child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));}
   child.stdin.write(',"score":');

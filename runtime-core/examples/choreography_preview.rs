@@ -35,6 +35,7 @@ use runtime_core::choreography_chorus2_solo_zoom::{apply_chorus2_solo_zoom_full,
 use runtime_core::choreography_finale_camera_warp::{apply_finale_camera_warp,FinaleCameraWarp,Source as FinaleCameraWarpSource};
 use runtime_core::choreography_outro_roll_timing::{apply_outro_roll_timing,OutroRollTiming};
 use runtime_core::choreography_outro_pullback::{apply_outro_pullback,OutroPullback};
+use runtime_core::choreography_finale_kick::{apply_finale_kick,FinaleKick,Source as FinaleKickSource};
 use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,OutroPhaseGains};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -170,6 +171,10 @@ struct PreviewInput {
     outro_roll_timing: Option<OutroRollTiming>,
     #[serde(default)]
     outro_pullback: Option<OutroPullback>,
+    #[serde(default)]
+    finale_kick: Option<FinaleKick>,
+    #[serde(default)]
+    finale_kick_source: Option<FinaleKickSource>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -287,6 +292,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         finale_camera_warp_source,
         outro_roll_timing,
         outro_pullback,
+        finale_kick,
+        finale_kick_source,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -506,6 +513,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if automation.scenes.iter().any(|scene| (scene.end>531.0 || scene.lanes.iter().any(|l|l.carry_after)) && scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset) && (lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {return Err("Held-chord seed gains cannot combine with overlapping seed edits".into());}
         }
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
+    }
+    if let Some(g)=finale_kick {
+        if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
+            if finale_camera_advance.is_some_and(|x|x.amount_seconds!=x.reference_amount_seconds){return Err("Finale kick gain cannot combine with a changed finale camera advance".into());}
+            let changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(29040).any(|(a,b)|a[0]!=b[0])));
+            if changed||automation.crossovers.as_ref().is_some_and(|x|gain_changes_before(&x.low_gain,29040.0/60.0)){return Err("Finale kick gain requires original studio low-band filter history".into());}
+            if automation.scenes.iter().any(|scene|scene.start<484.0&&(scene.end>437.5||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::Zoom|runtime_core::choreography::Parameter::Rotation)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Finale kick gain cannot combine with overlapping zoom or rotation edits".into());}
+            if global_rotation.iter().any(|curve|curve.keyframes!=curve.reference_keyframes&&curve.keyframes.first().zip(curve.keyframes.last()).is_some_and(|(a,b)|a.time<484.0&&b.time>437.5)){return Err("Finale kick gain cannot combine with overlapping global rotation edits".into());}
+        }
+        apply_finale_kick(&mut output,fps,&g,finale_kick_source.as_ref().ok_or("Missing finale kick source")?,finale_camera_warp_source.as_ref().ok_or("Missing finale camera warp source")?)?;
     }
     if let Some(g)=outro_pullback {
         let r=OutroPullback::default();
