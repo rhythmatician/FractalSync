@@ -1,5 +1,5 @@
 use num_complex::Complex64 as C;
-use runtime_core::point_of_interest::{anchored_camera_center, principal_landmark, ContinuousLandmark, InvalidLandmark, Landmark};
+use runtime_core::point_of_interest::{anchored_camera_center, apply_tracking_edit, principal_landmark, ContinuousLandmark, InvalidLandmark, Landmark};
 
 #[test]
 fn reproduces_recovered_formulas_and_anchor_offset() {
@@ -28,4 +28,6 @@ fn branch_cut_continuation_and_invalid_inputs_are_explicit() {
     assert_eq!(reset,principal_landmark(C::new(0.5,1e-6),Landmark::FixedPointMinus,1e-9).unwrap().position);
     assert_eq!(principal_landmark(C::new(0.25,0.),Landmark::FixedPointMinus,1e-9).unwrap_err(),InvalidLandmark::BranchPoint);
     assert_eq!(principal_landmark(C::new(f64::NAN,0.),Landmark::FixedPointMinus,1e-9).unwrap_err(),InvalidLandmark::NonFinite);
+    assert_eq!(apply_tracking_edit(C::new(0.,0.),C::new(0.,0.),C::new(0.,0.),Landmark::FixedPointMinus,1.1,1e-9).unwrap_err(),InvalidLandmark::InvalidWeight);
+    assert_eq!(apply_tracking_edit(C::new(0.25,0.),C::new(0.25,0.),C::new(0.,0.),Landmark::FixedPointMinus,1.,1e-9).unwrap_err(),InvalidLandmark::BranchPoint);
 }

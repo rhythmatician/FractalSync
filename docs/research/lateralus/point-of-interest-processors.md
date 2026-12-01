@@ -29,6 +29,18 @@ seek, ambiguous branch selection, missing landmark, or visually empty frame
 must be handled explicitly by the caller rather than silently implying that
 tracking worked.
 
+`apply_tracking_edit(reference_c, edited_c, recorded_center, landmark,
+weight, minimum_radicand)` composes an edited seed with an approved camera
+frame by adding `weight * (landmark(edited_c) - landmark(reference_c))`.
+The weight must be finite and within 0–1. It is the historical follow weight
+for Chorus 2 and the tracked share of the Human release blend. Unchanged c
+returns the recorded center exactly. Invalid weights, nonfinite values and
+branch-point conditioning failures return errors; no output is silently
+substituted. The test suite checks unchanged and perturbed c across all 957
+Chorus 2, 117 Human held-vocal and 24 Human release frames. The processor
+uses the historical principal-root branch; it does not automatically switch
+to the optional continuation strategy across a branch cut.
+
 The spiral reveal follows a much deeper sequence of inverse branches. The
 separate `inverse_branch.rs` batch takes a forward-time seed trajectory, a
 reference anchor and explicit branch signs, then performs the historical

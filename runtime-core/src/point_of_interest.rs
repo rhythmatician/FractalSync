@@ -16,6 +16,7 @@ pub enum Landmark {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum InvalidLandmark {
     NonFinite,
+    InvalidWeight,
     /// The two algebraic branches coalesce and continuation is ill-conditioned.
     BranchPoint,
 }
@@ -26,6 +27,15 @@ pub struct LandmarkSample {
     /// Magnitude of the radicand: a conditioning indicator, not a perceptual
     /// confidence score or an estimate of image-tracking reliability.
     pub radicand_magnitude: f64,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct TrackingEdit {
+    pub center: C,
+    pub tracking_delta: C,
+    /// Minimum algebraic radicand magnitude of the reference and edit.
+    /// This is not perceptual tracking confidence.
+    pub minimum_radicand_magnitude: f64,
 }
 
 fn radicand(c: C, landmark: Landmark) -> C {
@@ -64,6 +74,36 @@ pub fn anchored_camera_center(anchor_c:C, current_c:C, center:C, landmark:Landma
     let anchor=principal_landmark(anchor_c,landmark,minimum_radicand)?.position;
     let current=principal_landmark(current_c,landmark,minimum_radicand)?.position;
     Ok(center+(current-anchor))
+}
+
+/// Compose a changed seed with a previously approved camera frame. This adds
+/// only the landmark displacement weighted by the existing tracking share;
+/// unchanged c returns the approved center bit-for-bit. For a release that
+/// blends tracked and authored centers, `weight` is the tracked share.
+/// This reproduces principal-root operations; continuity-based tracking is a
+/// separate stateful choice and cannot be substituted silently.
+pub fn apply_tracking_edit(
+    reference_c:C, edited_c:C, recorded_center:C, landmark:Landmark,
+    weight:f64, minimum_radicand:f64,
+) -> Result<TrackingEdit,InvalidLandmark> {
+    if !weight.is_finite() || !(0.0..=1.0).contains(&weight) {
+        return Err(InvalidLandmark::InvalidWeight);
+    }
+    if !recorded_center.re.is_finite() || !recorded_center.im.is_finite() {
+        return Err(InvalidLandmark::NonFinite);
+    }
+    let reference=principal_landmark(reference_c,landmark,minimum_radicand)?;
+    let edited=principal_landmark(edited_c,landmark,minimum_radicand)?;
+    let conditioning=reference.radicand_magnitude.min(edited.radicand_magnitude);
+    if reference_c==edited_c || weight==0. {
+        return Ok(TrackingEdit {center:recorded_center,tracking_delta:C::new(0.,0.),minimum_radicand_magnitude:conditioning});
+    }
+    let tracking_delta=(edited.position-reference.position)*weight;
+    let center=recorded_center+tracking_delta;
+    if !center.re.is_finite() || !center.im.is_finite() {
+        return Err(InvalidLandmark::NonFinite);
+    }
+    Ok(TrackingEdit {center,tracking_delta,minimum_radicand_magnitude:conditioning})
 }
 
 /// Optional continuation across the principal square-root branch cut. The
