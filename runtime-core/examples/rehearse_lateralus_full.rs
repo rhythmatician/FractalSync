@@ -147,6 +147,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let verse1_wander_frozen_gain = std::env::var("FRACTALSYNC_VERSE1_WANDER_FROZEN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(verse1_wander_gain);
     if !verse1_wander_frozen_gain.is_finite() { return Err("invalid frozen Verse 1 wander gain".into()); }
     let verse1_wander_probe_curve = std::env::var("FRACTALSYNC_VERSE1_WANDER_PROBE_CURVE").ok().as_deref()==Some("1");
+    let verse1_articulation_gain = std::env::var("FRACTALSYNC_VERSE1_ARTICULATION_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(0.8);
+    if !verse1_articulation_gain.is_finite() { return Err("invalid Verse 1 articulation gain".into()); }
+    let verse1_articulation_frozen_gain = std::env::var("FRACTALSYNC_VERSE1_ARTICULATION_FROZEN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(verse1_articulation_gain);
+    if !verse1_articulation_frozen_gain.is_finite() { return Err("invalid frozen Verse 1 articulation gain".into()); }
+    let verse1_articulation_probe_curve = std::env::var("FRACTALSYNC_VERSE1_ARTICULATION_PROBE_CURVE").ok().as_deref()==Some("1");
     if !matches!(verse1_trace_mode.as_str(), "" | "base" | "cyan" | "magenta" | "articulation") {
         return Err("invalid Verse 1 trace mode".into());
     }
@@ -506,6 +511,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let verse1_cyan_gain=if verse1_cyan_probe_curve {0.24+0.24*(0.2*t).sin()} else if t!=playback_time.get(){verse1_cyan_frozen_gain}else{verse1_cyan_gain};
         let verse1_magenta_gain=if verse1_magenta_probe_curve {0.07+0.07*(0.2*t).sin()} else if t!=playback_time.get(){verse1_magenta_frozen_gain}else{verse1_magenta_gain};
         let verse1_wander_gain=if verse1_wander_probe_curve {0.19+0.19*(0.2*t).sin()} else if t!=playback_time.get(){verse1_wander_frozen_gain}else{verse1_wander_gain};
+        let verse1_articulation_gain=if verse1_articulation_probe_curve {0.5+0.5*(0.2*t).sin()} else if t!=playback_time.get(){verse1_articulation_frozen_gain}else{verse1_articulation_gain};
         let index = round_frame(t).min(slow.len() - 1);
         let color = slow[index];
         let muted_mid = color[1];
@@ -579,7 +585,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     3 => (1.75 * hi_hat_attack[index]).min(1.),
                     7 => (0.90 * low / 1.5 + 0.25 * low_band_attack[index]).min(1.),
                     _ => 0.,
-                } * 0.8
+                } * verse1_articulation_gain
                     * smooth((cues[section + 1].0 - t) / 0.16);
                 let index = verse.partition_point(|row| row.0 <= t);
                 if index > 0 {
