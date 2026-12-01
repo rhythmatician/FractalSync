@@ -1,4 +1,5 @@
 //! Compile an immutable recorded rehearsal and explicit automation into a preview.
+use runtime_core::choreography_verse_brightness_eighth::{apply_verse_brightness_eighth,Plan as VerseBrightnessEighth,Source as VerseBrightnessEighthSource};
 use runtime_core::choreography_verse_brightness::{apply_verse_brightness_low,Plan as VerseBrightnessLow,Source as VerseBrightnessSource};
 use runtime_core::choreography_finale_brightness::{apply_finale_brightness_drives,Plan as FinaleBrightnessDrives,Source as FinaleBrightnessSource};
 use runtime_core::choreography_solo2_zoom::{apply_early_static_zoom_curve,apply_intro_zoom_hold_curve,apply_solo1_zoom_curve,apply_solo2_zoom_curve,CurveSource as Solo2ZoomCurveSource};
@@ -146,6 +147,10 @@ struct PreviewInput {
     #[serde(default)]
     solo2_zoom_curve: Option<Solo2PhaseCurvePlan>,
     #[serde(default)]
+verse_brightness_eighth: Option<VerseBrightnessEighth>,
+#[serde(default)]
+verse_brightness_eighth_source: Option<VerseBrightnessEighthSource>,
+#[serde(default)]
 verse_brightness_low: Option<VerseBrightnessLow>,
 #[serde(default)]
 verse_brightness_low_source: Option<VerseBrightnessSource>,
@@ -506,6 +511,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         solo2_phase_curve,
         solo2_rotation_curve,
         solo2_zoom_curve,
+verse_brightness_eighth,
+verse_brightness_eighth_source,
 verse_brightness_low,
 verse_brightness_low_source,
 finale_brightness_drives,
@@ -1378,6 +1385,10 @@ apply_finale_brightness_drives(&mut output,fps,&plan,source,automation.reference
 if let Some(plan)=verse_brightness_low {
 let source=verse_brightness_low_source.as_ref().ok_or("Missing verse brightness source")?;
 apply_verse_brightness_low(&mut output,fps,&plan,source,automation.reference_sha256.as_deref().unwrap_or(""),automation.bands_sha256.as_deref().unwrap_or(""))?;
+}
+if let Some(plan)=verse_brightness_eighth {
+let source=verse_brightness_eighth_source.as_ref().ok_or("Missing verse eighth brightness source")?;
+apply_verse_brightness_eighth(&mut output,fps,&plan,source,automation.reference_sha256.as_deref().unwrap_or(""),automation.bands_sha256.as_deref().unwrap_or(""))?;
 }
 score["frames"] = serde_json::to_value(output)?;
     if let Some(plan)=human_hue {
