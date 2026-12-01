@@ -19,12 +19,14 @@ if reference['fps'] != regenerated['fps'] or len(reference['frames']) != len(reg
     raise SystemExit('Mismatched score clock or frame count')
 checks = {'Intro', 'Instrumental chorus', 'Verse 1', 'Pre-chorus 1',
           'Connected instrumental lead-in', 'Verse 2', 'Pre-chorus 2',
-          'Connected lead-in to chorus 2', 'Chorus 2'}
+          'Connected lead-in to chorus 2', 'Chorus 2', 'Guitar solo 1',
+          'Bridge hi-hats', 'Bridge guitar', 'Bridge vocals', 'Held chords'}
 maximum = 0.0
 for index, (start, name) in enumerate(reference['cues']):
     if name not in checks:
         continue
-    end = reference['cues'][index + 1][0]
+    end = (reference['cues'][index + 1][0] if index + 1 < len(reference['cues'])
+           else len(reference['frames']) / reference['fps'])
     fps = reference['fps']
     errors = [math.hypot(a[0] - b[0], a[1] - b[1])
               for i, (a, b) in enumerate(zip(reference['frames'], regenerated['frames']))

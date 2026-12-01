@@ -103,6 +103,19 @@ const files={
 server.middlewares.use(async(req,res,next)=>{
   try {
     const url=req.url?.split('?')[0];
+if (url === '/__choreography-signals.json') {
+  const signals=[];
+  for (const name of ['choreography-historical-signals.json','choreography-bass-signal.json']) {
+    try {
+      const artifact=JSON.parse(await readFile(resolve('docs/research/lateralus',name),'utf8'));
+      if (artifact.reference_sha256===referenceHash && Array.isArray(artifact.signals)) signals.push(...artifact.signals);
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+  }
+  res.setHeader('Content-Type','application/json');
+  return res.end(JSON.stringify({reference_sha256:referenceHash,signals}));
+}
 if (url === '/__rehearsal.json') {
   res.setHeader('Content-Type','application/json');
   return res.end(referenceBytes);

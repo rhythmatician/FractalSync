@@ -111,6 +111,14 @@ plays to record its start and end.
 
 ## Choreography editor: first recovery slice
 
+The timeline includes a high-frequency full-mix RMS lane (hi-hat-sensitive,
+not isolated hats), a guitar-dominant stem lane with coverage only from
+3:21 to 3:54, and an experimental bass pitch-contour lane from 7:19 to
+7:57.75. The bass estimate is offline, uses future samples, and may contain
+octave errors. These lanes display stored evidence; they are not live audio
+sources or editable route implementations. Unavailable intervals remain
+blank rather than being represented as silence.
+
 The editor timeline displays the recorded values across section boundaries,
 using one scale per observable control. The curves update after a successful
 preview edit. Cyan and magenta contributions cannot be plotted separately

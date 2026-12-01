@@ -1,10 +1,11 @@
-# Recovered studio seed drivers: intro through Chorus 2
+# Recovered studio seed drivers: verified scenes
 
 The current `runtime-core/examples/rehearse_lateralus_full.rs` reproduces the
-approved studio score's `c` coordinates in nine scenes, from the intro through
-the first connected lead-in and from Verse 2 through Chorus 2. This includes
+approved studio score's `c` coordinates in fourteen scenes, including the
+intro, verses, pre-choruses, Chorus 2, Guitar solo 1, much of the bridge,
+and held chords. This includes
 scene transitions and lyric transfers. The largest absolute complex error over
-all 13,315 checked frames is `1.65e-15`. This check concerns `c` only; it does
+all 19,245 checked frames is `1.65e-15`. This check concerns `c` only; it does
 not establish parity for zoom, camera, color, or later edited scenes.
 
 The detailed scene labels and per-scene errors are in
@@ -52,6 +53,18 @@ normalized RMS samples. Their controls are not always independent gains:
 - Chorus 2: the entrance blends to an exterior-cardioid path with
   multiplier radius `1.034 + 0.012 * clamp(smoothed_low / 1.5, 0, 1)`.
   The tracked camera and presentation are separate.
+- Guitar solo 1: a slowly drifting anchor has a four-bar orbit of radius
+  `0.006 + 0.004 * low`, a `0.0014 * low` cyan offset and a
+  `0.005 * high` magenta offset. The direction vectors are taken from the
+  generator's chosen reference point, not recomputed at every seed.
+- Bridge hi-hats through vocals: a moving real-axis anchor adds a timed
+  six-eighth-note pulse of amplitude `0.004` and a `0.005 * low` pulse.
+  The five-eighth pulse drives camera zoom separately. The first bridge
+  entrance and the later kick/swing transition have intervening edits and
+  are not included in this full-scene match.
+- Held chords: the seed adds slow orbit drift, `cyan * (0.013 * low)` and
+  `magenta * (0.008 * (1 - low / 1.5))` before the end-of-song outward
+  fade. These are the generator's reference direction vectors.
 
 At 60 Hz, the high-hat attack follows a one-pole baseline with coefficient
 `0.09`, evaluates `clamp((hat - baseline - 0.035) / 0.24, 0, 1)`, and
@@ -82,3 +95,37 @@ cannot reproduce edits to Verse 2's clipping and direction normalization.
 The editor needs the verified hi-hat signal and consistent source identity
 before offering that historical route as an editable live input. An unchanged
 set of parameters must continue to produce the recorded score exactly.
+
+## Later edits and feature lanes
+
+The post-chorus 2 and bridge-entrance seed is a chain of later edits. The
+first part uses an RMS-driven instability; from 4:40 the outside-cardioid
+run derives its fine wobble from earlier recorded motion through a symmetric
+Gaussian filter. That filter uses future values and is an offline effect.
+With both saved intermediate scores and the original studio bands, run:
+
+```powershell
+.venv/Scripts/python.exe scripts/lateralus/check_postchorus_seed_recovery.py `
+  docs/research/lateralus/choreography-snapshot.json `
+  "$inputs/lateralus-before-postchorus2-redo.json" `
+  "$inputs/lateralus-before-cardioid-run-20261130.json" `
+  "$inputs/lateralus-full-bands-guitar.txt"
+```
+
+This verifies 4:33–4:50 with maximum `c` error `7.22e-15`. Later swing and
+human sections match saved intermediate seed frames, and the solo 2 pitstop
+route reproduces exactly from its session script and preserved inputs.
+These do not imply all of their inherited audio contributions are separated.
+
+`choreography-historical-signals.json` stores the two extra studio feature
+lanes with the reference score and input hashes. Its hi-hat-sensitive lane is
+full-mix high-frequency energy, not an isolated instrument. The separated
+`other` stem is guitar-dominant and covers only 3:21–3:54; zeros outside
+that interval are padding. The arrays are full-song 60 Hz reference traces,
+not live inputs. To verify both arrays against the original evidence file:
+
+```powershell
+.venv/Scripts/python.exe scripts/lateralus/check_historical_signals.py `
+  docs/research/lateralus/choreography-historical-signals.json `
+  "$inputs/lateralus-full-bands-guitar.txt"
+```
