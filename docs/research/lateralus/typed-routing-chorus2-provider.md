@@ -6,9 +6,17 @@ for handoff start/end, peak and solo zoom, and Post2 fade start/end. The
 provider pins the expression and binding descriptors, checks coupled timings,
 and treats an unchanged upgraded graph as neutral. All six controls changed
 together match the source evaluator within 2e-12 across the verified span.
-These controls currently accept constants only. Their ranges and route-depth
-editing do not yet cover every legacy option; preview integration and a
-generic binding editor are separate work.
+These baseline controls currently accept constants only; their ranges do not
+yet cover every legacy option.
+
+`upgrade_route_depth_range` explicitly widens authenticated source route
+depths to the finite nonnegative floating-point range without changing route
+values. A reference graph with widened bounds remains neutral. Song-time
+depth envelopes use linear, quintic, or septic interpolation; septic matches
+the legacy Smooth setting. Tests compare all three to legacy keyed kick replay
+through the complete continuation. The final zoom bounds and no-worsened
+rotation constraint still apply; an extreme depth can therefore be rejected
+if it produces an invalid or out-of-bounds result.
 
 The authenticated Chorus2 fixture extends the Pre2 typed zoom provider over
 frames 12213–17339, at 60 frames per second. It reconstructs the original

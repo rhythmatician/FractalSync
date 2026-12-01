@@ -98,10 +98,19 @@ impl Chorus2Fixture {
         let mut upgraded=old.clone();upgraded.parameters[0].authored=bound_baseline();
         self.validate_pinned_document(&upgraded)?;Ok(upgraded)
     }
+    /// Explicitly expose the original finite nonnegative source-gain range.
+    /// Final physical zoom and renderer constraints still apply.
+    pub fn upgrade_route_depth_range(&self,old:&Document)->Result<Document,String>{
+        self.validate_pinned_document(old)?;
+        if old.routes.iter().all(|r|r.depth.bounds.max==f64::MAX){return Err("route depth range already upgraded".into())}
+        let mut upgraded=old.clone();for route in &mut upgraded.routes {route.depth.bounds.max=f64::MAX;}
+        self.validate_pinned_document(&upgraded)?;Ok(upgraded)
+    }
     pub fn is_reference_document(&self,edited:&Document)->Result<bool,String>{
         self.validate_pinned_document(edited)?;
         let mut canonical=edited.clone();
         if canonical.parameters[0].authored==bound_baseline(){canonical.parameters[0].authored=self.document.parameters[0].authored.clone();}
+        for route in &mut canonical.routes {if route.depth.bounds.max==f64::MAX{route.depth.bounds.max=1.0;}}
         Ok(canonical==self.document)
     }
     /// The authored expression, evidence and source descriptors remain pinned;
@@ -121,7 +130,7 @@ impl Chorus2Fixture {
             p.authored=self.document.parameters[0].authored.clone();
         }
         if p!=self.document.parameters[0]{return Err("Chorus2 fixture parameter descriptor changed".into())}
-        if edited.routes.iter().any(|r|r.depth.bounds.min<0.0||r.depth.bounds.max>1.0){return Err("route depth bounds outside 0–1".into())}
+        if edited.routes.iter().any(|r|r.depth.bounds.min<0.0){return Err("route depth bounds must be nonnegative".into())}
         Ok(())
     }
     pub fn evaluate_frame(&self,frame:usize,edited:&Document)->Result<PinnedProjection,String>{
@@ -207,5 +216,22 @@ impl Chorus2Fixture {
         for i in 12213..17340 {let p=f.evaluate_frame(i,&edit).unwrap();assert!((p.resolved_physical-legacy[i][4]).abs()<2e-12,"edited frame {i}");}
         let mut bad=upgraded.clone();let Authored::BoundAnalytic{bindings,..}=&mut bad.parameters[0].authored else{unreachable!()};bindings.iter_mut().find(|b|b.id.ends_with(".start")).unwrap().value=260.0;assert!(f.validate_pinned_document(&bad).is_err());
         let mut bad=upgraded.clone();let Authored::BoundAnalytic{expression,..}=&mut bad.parameters[0].authored else{unreachable!()};*expression=c(1.35);assert!(f.validate_pinned_document(&bad).is_err());
+    }
+    #[test] fn upgraded_depth_envelopes_match_legacy_through_kick_tail(){
+        use crate::choreography::{Interpolation as LegacyInterpolation,Keyframe};
+        use crate::choreography_chorus2_kick_zoom::{apply_chorus2_kick_zoom,KickZoom,PreSource};
+        use crate::choreography_chorus2_solo_zoom::Source;
+        use crate::choreography_routing::{Interpolation,Key};
+        let score=include_bytes!("../../docs/research/lateralus/choreography-snapshot.json");let pre=include_bytes!("../../docs/research/lateralus/pre2-post2-camera.json");let chorus=include_bytes!("../../docs/research/lateralus/chorus2-zoom-inputs.json");
+        let f=Chorus2Fixture::from_pinned_bytes(score,pre,chorus).unwrap();let p:PreSource=serde_json::from_slice(pre).unwrap();let c:Source=serde_json::from_slice(chorus).unwrap();
+        let upgraded=f.upgrade_route_depth_range(&f.document).unwrap();assert!(f.is_reference_document(&upgraded).unwrap());assert!(f.upgrade_route_depth_range(&upgraded).is_err());
+        for (mode,legacy_mode) in [(Interpolation::Linear,LegacyInterpolation::Linear),(Interpolation::Quintic,LegacyInterpolation::Quintic),(Interpolation::Septic,LegacyInterpolation::Smooth)] {
+            let keys=vec![Key{id:"a".into(),time:228.0,value:0.5},Key{id:"b".into(),time:232.0,value:1.6},Key{id:"c".into(),time:235.0,value:0.6}];
+            let mut edit=upgraded.clone();edit.routes.iter_mut().find(|r|r.id=="camera.zoom.kick").unwrap().depth.authored=Authored::Envelope{interpolation:mode,keys:keys.clone()};
+            let control=KickZoom{gain:0.24,reference_gain:0.24,interpolation:legacy_mode,keyframes:keys.iter().map(|k|Keyframe{time:k.time,value:k.value}).collect()};
+            let mut legacy=f.score.frames.clone();apply_chorus2_kick_zoom(&mut legacy,60.0,&control,&p,&c).unwrap();
+            for i in 12213..17340 {let actual=f.evaluate_frame(i,&edit).unwrap().resolved_physical;assert!((actual-legacy[i][4]).abs()<2e-12,"mode {mode:?} frame {i}");}
+        }
+        let mut bad=upgraded.clone();bad.routes[0].depth.bounds.min=-1.0;assert!(f.validate_pinned_document(&bad).is_err());
     }
 }
