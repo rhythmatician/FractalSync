@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "chorus2_handoff_zoom": {
+      "type":"object","additionalProperties":false,"required":["start_seconds","end_seconds","reference_start_seconds","reference_end_seconds"],
+      "description":"Original 20× to 3.4× source zoom transition timing, constrained to verified plateaus.",
+      "properties":{"start_seconds":{"type":"number","minimum":234.55,"maximum":271.71},"end_seconds":{"type":"number","minimum":234.55,"maximum":271.71},"reference_start_seconds":{"const":246.98},"reference_end_seconds":{"const":249.38}}
+    },
     "human_runaway": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
       "description":"Original Human runaway amplitude; preserves the historical release mismatch and applies camera landmark tracking.",

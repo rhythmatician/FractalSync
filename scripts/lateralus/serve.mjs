@@ -105,6 +105,13 @@ try {
 }catch(error){if(error.code!=='ENOENT')throw error}
 let chorus1TraceBytes=null,chorus1Available=false;
 let finalePhaseSweepBytes=null;
+let chorus2HandoffZoomBytes=null;
+try {
+ const bytes=await readFile(resolve('docs/research/lateralus/chorus2-handoff-zoom-spline.json'));
+ const evidence=JSON.parse(bytes);
+ const source=await readFile(resolve('docs/research/lateralus',evidence.source_file));
+ if(createHash('sha256').update(bytes).digest('hex')==='4382c120b813f353f16a47af0964067cbf65ce7dfde9722ab8986437658c5a0e' && evidence.reference_sha256===referenceHash && evidence.source_sha256===createHash('sha256').update(source).digest('hex'))chorus2HandoffZoomBytes=bytes;
+}catch(error){if(error.code!=='ENOENT')throw error}
 let humanRunawayBytes=null;
 try {
  const bytes=await readFile(resolve('docs/research/lateralus/human-runaway-inputs.json'));
@@ -354,6 +361,7 @@ const files={
  '/__outro-destination-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'outro-destination-lane.mjs')],
  '/__chorus-sweeps-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'chorus-sweeps-lane.mjs')],
  '/__human-runaway-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'human-runaway-lane.mjs')],
+ '/__chorus2-handoff-timing-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'chorus2-handoff-timing-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
   '/__offline-boundary-inspector.css':['text/css; charset=utf-8',resolve(work,'offline-boundary-inspector.css')],
@@ -442,6 +450,10 @@ if(url==='/__global-rotation-splines.json'){
  if(!globalRotationEvidence){res.writeHead(409);return res.end('Global rotation evidence does not match the score.');}
  res.setHeader('Content-Type','application/json');return res.end(globalRotationBytes);
 }
+ if(url==='/__chorus2-handoff-zoom.json'){
+  if(!chorus2HandoffZoomBytes){res.writeHead(409);return res.end('Chorus 2 handoff zoom evidence does not match the score.');}
+  res.setHeader('Content-Type','application/json');return res.end(chorus2HandoffZoomBytes);
+ }
  if(url==='/__human-runaway.json'){
   if(!humanRunawayBytes){res.writeHead(409);return res.end('Human runaway or tracking evidence does not match the score.');}
   res.setHeader('Content-Type','application/json');return res.end(humanRunawayBytes);
@@ -674,6 +686,10 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       }
     }
   }
+ const chorus2HandoffZoom=document.chorus2_handoff_zoom;
+ if(chorus2HandoffZoom!==undefined && (!chorus2HandoffZoomBytes || chorus2HandoffZoom?.reference_start_seconds!==246.98 || chorus2HandoffZoom?.reference_end_seconds!==249.38)){
+  res.writeHead(409);return res.end('Chorus 2 handoff zoom references do not match the recovered score.');
+ }
  const humanRunaway=document.human_runaway;
  if(humanRunaway!==undefined && (!humanRunawayBytes || humanRunaway?.reference_gain!==0.012)){
   res.writeHead(409);return res.end('Human runaway reference does not match the recovered score.');
@@ -773,7 +789,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       if(match<=previous){res.writeHead(409);return res.end(`Global ${label} reference nodes do not match recovered evidence.`);} previous=match;
     }
   }
-  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;delete automation.outro_seed_gains;delete automation.post1_orbit_gain;delete automation.intro_seed_radial;delete automation.pitstop_gains;delete automation.pinch_phase_mid;delete automation.chorus2_radial;delete automation.pinch_seed_high;delete automation.outro_phase_gains;delete automation.bridge_six_seed;delete automation.bridge_low_seed;delete automation.bridge_thump_seed;delete automation.bridge_anchor;delete automation.swing_start;delete automation.pinch_held_drift;delete automation.outro_destination;delete automation.chorus_sweeps;delete automation.human_runaway;
+  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;delete automation.outro_seed_gains;delete automation.post1_orbit_gain;delete automation.intro_seed_radial;delete automation.pitstop_gains;delete automation.pinch_phase_mid;delete automation.chorus2_radial;delete automation.pinch_seed_high;delete automation.outro_phase_gains;delete automation.bridge_six_seed;delete automation.bridge_low_seed;delete automation.bridge_thump_seed;delete automation.bridge_anchor;delete automation.swing_start;delete automation.pinch_held_drift;delete automation.outro_destination;delete automation.chorus_sweeps;delete automation.human_runaway;delete automation.chorus2_handoff_zoom;
   const changedBridge=Array.isArray(document.bridge_breathing)&&document.bridge_breathing.some(edit=>edit.gain!==edit.reference_gain);
     const changedSaw=Array.isArray(document.finale_sawtooth)&&document.finale_sawtooth.some(edit=>edit.gain!==edit.reference_gain);
     if(changedSaw&&!sawtoothAvailable){res.writeHead(409);return res.end('The recovered sawtooth belongs to a different reference score.');}
@@ -832,6 +848,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(outroDestination!==undefined)child.stdin.write(',"outro_destination":'+JSON.stringify(outroDestination));
   if(chorusSweeps!==undefined)child.stdin.write(',"chorus_sweeps":'+JSON.stringify(chorusSweeps));
   if(humanRunaway!==undefined){child.stdin.write(',"human_runaway":'+JSON.stringify(humanRunaway));child.stdin.write(',"human_runaway_source":'+humanRunawayBytes.toString('utf8'));}
+  if(chorus2HandoffZoom!==undefined)child.stdin.write(',"chorus2_handoff_zoom":'+JSON.stringify(chorus2HandoffZoom));
   if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));
   if(chorus1Gains!==undefined){child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));}
   child.stdin.write(',"score":');
