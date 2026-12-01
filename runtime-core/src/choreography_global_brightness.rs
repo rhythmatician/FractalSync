@@ -23,20 +23,36 @@ fn sample(nodes:&[Node],kind:CurveKind,t:f64)->f64 {
     let w=match kind {CurveKind::Quintic=>u*u*u*(10.0+u*(-15.0+6.0*u)),CurveKind::QuadraticOut=>u*(2.0-u)};
     a.value+(b.value-a.value)*w
 }
+// For an edited Human curve, preserve the original quadratic's two endpoint
+// slopes and share each interior tangent between its adjacent cubic segments.
+// This makes the edit difference C1-zero at both boundaries.
+fn sample_edit(nodes:&[Node],kind:CurveKind,reference:&[Node],t:f64)->f64 {
+    if kind!=CurveKind::QuadraticOut || nodes.len()==2 {return sample(nodes,kind,t)}
+    let right=nodes.partition_point(|n|n.time<=t);
+    if right==0{return nodes[0].value} if right==nodes.len(){return nodes[right-1].value}
+    let left=right-1;let a=nodes[left];let b=nodes[right];let h=b.time-a.time;let u=(t-a.time)/h;
+    let tangent=|i:usize| if i==0 {
+        2.0*(reference.last().unwrap().value-reference[0].value)/(reference.last().unwrap().time-reference[0].time)
+    } else if i==nodes.len()-1 {0.0} else {
+        (nodes[i+1].value-nodes[i-1].value)/(nodes[i+1].time-nodes[i-1].time)
+    };
+    (2.0*u*u*u-3.0*u*u+1.0)*a.value+(u*u*u-2.0*u*u+u)*h*tangent(left)
+        +(-2.0*u*u*u+3.0*u*u)*b.value+(u*u*u-u*u)*h*tangent(right)
+}
 /// Apply an edit to one continuous segment. Node times and finite reference
 /// bounds are verified; the caller binds the reference to the loaded score.
 pub fn apply_global_brightness(frames:&mut [[f64;10]],fps:f64,curve:&GlobalBrightness)->Result<(),&'static str>{
     let a=&curve.keyframes;let b=&curve.reference_keyframes;
     let valid=|nodes:&Vec<Node>| nodes.len()>=2 && nodes.iter().all(|x|x.time.is_finite()&&x.value.is_finite())
         && nodes.windows(2).all(|w|w[0].time<w[1].time);
-    if !fps.is_finite()||fps<=0.0||!valid(a)||!valid(b)||a[0].time!=b[0].time||a.last().unwrap().time!=b.last().unwrap().time
+    if !fps.is_finite()||fps<=0.0||!valid(a)||!valid(b)||(curve.interpolation==CurveKind::QuadraticOut && b.len()!=2)||a[0].time!=b[0].time||a.last().unwrap().time!=b.last().unwrap().time
         || a[0].time<0.0 || a.last().unwrap().time>frames.len() as f64/fps {return Err("Invalid global brightness curve");}
     if a[0].value!=b[0].value || a.last().unwrap().value!=b.last().unwrap().value {
         return Err("Global brightness endpoints are locked to preserve transitions");
     }
     if a==b{return Ok(())}
     let first=(a[0].time*fps).ceil() as usize;let last=((a.last().unwrap().time*fps).ceil() as usize).min(frames.len());
-    let values:Vec<_>=(first..last).map(|i|frames[i][7]+sample(a,curve.interpolation,i as f64/fps)-sample(b,curve.interpolation,i as f64/fps)).collect();
+    let values:Vec<_>=(first..last).map(|i|frames[i][7]+sample_edit(a,curve.interpolation,b,i as f64/fps)-sample(b,curve.interpolation,i as f64/fps)).collect();
     if values.iter().any(|v|!v.is_finite()){return Err("Invalid global brightness output")}
     for (frame,value) in frames[first..last].iter_mut().zip(values){frame[7]=value} Ok(())
 }
@@ -49,6 +65,19 @@ mod tests {
         apply_global_brightness(&mut frames,60.,&c).unwrap();assert_eq!(frames,original);
         c.keyframes.insert(1,Node{time:2.,value:0.8});apply_global_brightness(&mut frames,60.,&c).unwrap();
         assert!((frames[120][7]-(0.7-0.075)).abs()<1e-12);assert_eq!(frames[59],original[59]);assert_eq!(frames[180],original[180]);
+        let eps=1e-6;
+        for t in [1.0,3.0] {let derivative=(sample_edit(&c.keyframes,c.interpolation,&c.reference_keyframes,t+eps)-sample_edit(&c.keyframes,c.interpolation,&c.reference_keyframes,t-eps))/(2.0*eps);
+            let reference_derivative=if t==1.0 {0.5} else {0.0};
+            // Outside the segment the edit's difference is zero; use one-sided
+            // derivatives at the ends when comparing to its original curve.
+            let inner=if t==1.0 {(sample_edit(&c.keyframes,c.interpolation,&c.reference_keyframes,t+eps)-sample_edit(&c.keyframes,c.interpolation,&c.reference_keyframes,t))/eps}
+                else {(sample_edit(&c.keyframes,c.interpolation,&c.reference_keyframes,t)-sample_edit(&c.keyframes,c.interpolation,&c.reference_keyframes,t-eps))/eps};
+            assert!(derivative.is_finite());assert!((inner-reference_derivative).abs()<1e-5);
+        }
+        let center=sample_edit(&c.keyframes,c.interpolation,&c.reference_keyframes,2.0);
+        let left=(center-sample_edit(&c.keyframes,c.interpolation,&c.reference_keyframes,2.0-eps))/eps;
+        let right=(sample_edit(&c.keyframes,c.interpolation,&c.reference_keyframes,2.0+eps)-center)/eps;
+        assert!((left-right).abs()<1e-5);
         let edited=frames.clone();c.keyframes[0].value=0.6;
         assert!(apply_global_brightness(&mut frames,60.,&c).is_err());assert_eq!(frames,edited);
     }
