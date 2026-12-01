@@ -17,6 +17,7 @@ def sha(blob: bytes) -> str:
 def main() -> None:
     track_path, snapshot_path, original_path, approved_path, output_path, fullhd_path, renderer_path = map(Path, sys.argv[1:8])
     manifest_bytes = (snapshot_path/'spiral-endpoints.json').read_bytes()
+    manifest_constants_bytes = Path(sys.argv[8]).read_bytes() if len(sys.argv)>8 else manifest_bytes
     export_bytes = (snapshot_path/'rehearsal.json').read_bytes()
     page_bytes = (snapshot_path/'rehearsal.html').read_bytes()
     shader_bytes = (snapshot_path/'julia-rehearsal.frag').read_bytes()
@@ -29,6 +30,9 @@ def main() -> None:
     with fullhd_path.open('rb') as stream:
         fullhd_digest = hashlib.file_digest(stream, 'sha256').hexdigest()
     manifest, exported, approved = map(json.loads, (manifest_bytes, export_bytes, approved_bytes))
+    constants = json.loads(manifest_constants_bytes).get('offline_constants')
+    if not constants:
+        raise ValueError('verified offline renderer constants manifest required')
     track = run_path(str(track_path))
     t, seed, _, _, center, zoom, angle = track['make_track']()
     if len(t) != 1129 or manifest['last_clip_frame'] != len(t)-1:
@@ -61,7 +65,7 @@ def main() -> None:
     if fps != 60 or frames.shape[1] < 11:
         raise ValueError('matched export score lacks expected style field')
     palette_interval=frames[round(479.25*fps):round(523.*fps)+1,8]
-    if not np.all(palette_interval == manifest['offline_constants']['css_palette']):
+    if not np.all(palette_interval == constants['css_palette']):
         raise ValueError('matched export CSS palette does not match the offline clip')
     columns = [0,1,2,3,4,9,5,6,7,10]
     nodes = []
@@ -132,8 +136,9 @@ def main() -> None:
          'full_hd_clip_sha256':fullhd_digest,'full_hd_render_source_sha256':sha(renderer_bytes),
          'track_source_sha256':sha(track_path.read_bytes()),'pre_join_score_sha256':sha(original_bytes),
          'fps':fps,'offline_fps':30,'clip_frames':len(t),'fields':fields,'nodes':nodes,'adjacent_paths':paths,
-         'offline_renderer_constants': manifest['offline_constants'],
-         'discrete_palette': {'value': manifest['offline_constants']['css_palette'],
+         'offline_renderer_constants': constants,
+         'renderer_constants_manifest_sha256': sha(manifest_constants_bytes),
+         'discrete_palette': {'value': constants['css_palette'],
                               'first_frame': round(479.25*fps),
                               'end_frame_exclusive': round(523.*fps)+1,
                               'derivatives': 'not applicable to categorical mode'},

@@ -3,6 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
 from scipy.interpolate import BPoly
@@ -12,7 +13,7 @@ DATA = Path(__file__).resolve().parents[2]/'docs/research/lateralus'
 
 def main() -> None:
     score_bytes = (DATA/'choreography-snapshot.json').read_bytes()
-    data = json.loads((DATA/'offline-join-nodes.json').read_bytes())
+    data = json.loads(Path(sys.argv[1]).read_bytes() if len(sys.argv)>1 else (DATA/'offline-join-nodes.json').read_bytes())
     assert data['reference_sha256'] == hashlib.sha256(score_bytes).hexdigest()
     assert data['fps'] == 60 and data['offline_fps'] == 30 and data['clip_frames'] == 1129
     assert len(data['fields']) == 10 and len(data['nodes']) == 2

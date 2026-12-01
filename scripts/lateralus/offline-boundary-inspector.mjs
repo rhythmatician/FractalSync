@@ -29,7 +29,7 @@ function format(value) {
  * `activeExportIdentity` may be supplied ONLY after the host has verified
  * both file hashes from actual content; mere metadata is not verification.
  */
-export function mountOfflineBoundaryInspector(container, evidence, referenceSha256, activeExportIdentity = null) {
+export function mountOfflineBoundaryInspector(container, evidence, referenceSha256, activeExportIdentity = null, options = {}) {
   container.replaceChildren();
   container.classList.add('offline-boundary-inspector');
   const requiredHashes = ['reference_sha256', 'matched_export_score_sha256', 'offline_clip_sha256', 'full_hd_clip_sha256'];
@@ -46,8 +46,8 @@ export function mountOfflineBoundaryInspector(container, evidence, referenceSha2
   }
   const verified = activeExportIdentity?.contentVerified === true &&
     activeExportIdentity.matchedExportScoreSha256 === evidence.matched_export_score_sha256 &&
-    [evidence.offline_clip_sha256, evidence.full_hd_clip_sha256].includes(activeExportIdentity.offlineClipSha256);
-  container.append(text('p', 'Historical matched export: frozen clip handoff constraints', 'offline-heading'));
+    (options.fullHdOnly ? evidence.full_hd_clip_sha256 === activeExportIdentity.offlineClipSha256 : [evidence.offline_clip_sha256, evidence.full_hd_clip_sha256].includes(activeExportIdentity.offlineClipSha256));
+  container.append(text('p', (options.label ?? 'Historical matched export') + ': frozen clip handoff constraints', 'offline-heading'));
   container.append(text('p', verified
     ? 'The host verified this matched-export score and offline clip. These nodes constrain the export; they do not edit the clip.'
     : 'Reference evidence only. The active matched-export score and clip have not been verified here. These are not the current live rehearsal settings.', 'offline-warning'));

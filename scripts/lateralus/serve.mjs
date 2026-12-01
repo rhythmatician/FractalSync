@@ -202,6 +202,15 @@ const files={
 server.middlewares.use(async(req,res,next)=>{
   try {
     const url=req.url?.split('?')[0];
+if(url==='/__offline-fullhd-join-nodes.json'){
+  let bytes;try{bytes=await readFile(resolve('docs/research/lateralus/offline-fullhd-join-nodes.json'));}
+  catch(error){if(error.code==='ENOENT'){res.writeHead(404);return res.end('Full-HD boundary evidence unavailable.');}throw error;}
+  const evidence=JSON.parse(bytes);
+  if(createHash('sha256').update(bytes).digest('hex')!=='8353eaed9305d70a959156f52126b0489af3742cc4b65b00c9296db24b9a1849'||evidence.reference_sha256!==referenceHash){
+    res.writeHead(409);return res.end('Full-HD boundary evidence does not match the active reference.');
+  }
+  res.setHeader('Content-Type','application/json');return res.end(bytes);
+}
 if(url==='/__verse2-ab.json'){
   let comparison;try{comparison=JSON.parse(await readFile(resolve('tmp/verse2-fit-ab.json'),'utf8'))}catch(error){if(error.code==='ENOENT'){res.writeHead(404);return res.end('Comparison has not been generated.')}throw error}
   const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
