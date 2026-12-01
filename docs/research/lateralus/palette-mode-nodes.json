@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "source_sha256": "684aed86dd6a63e29869daeff248fb288ec1340cbe9265d90d755d7ceac4d047",
+  "fps": 60,
+  "parameter": "palette_mode",
+  "interpolation": "step",
+  "first_frame": 0,
+  "end_frame_exclusive": 33856,
+  "nodes": [
+    {
+      "frame": 0,
+      "time_seconds": 0.0,
+      "value": 0
+    },
+    {
+      "frame": 5931,
+      "time_seconds": 98.85,
+      "value": 1
+    },
+    {
+      "frame": 6009,
+      "time_seconds": 100.15,
+      "value": 2
+    },
+    {
+      "frame": 6326,
+      "time_seconds": 105.43333333333334,
+      "value": 3
+    },
+    {
+      "frame": 7443,
+      "time_seconds": 124.05,
+      "value": 0
+    },
+    {
+      "frame": 10198,
+      "time_seconds": 169.96666666666667,
+      "value": 4
+    },
+    {
+      "frame": 10721,
+      "time_seconds": 178.68333333333334,
+      "value": 1
+    },
+    {
+      "frame": 10791,
+      "time_seconds": 179.85,
+      "value": 2
+    },
+    {
+      "frame": 11108,
+      "time_seconds": 185.13333333333333,
+      "value": 3
+    },
+    {
+      "frame": 12213,
+      "time_seconds": 203.55,
+      "value": 0
+    },
+    {
+      "frame": 16303,
+      "time_seconds": 271.71666666666664,
+      "value": 4
+    },
+    {
+      "frame": 17340,
+      "time_seconds": 289.0,
+      "value": 0
+    }
+  ],
+  "limitations": "Discrete stored mode only; browser verse-transfer colors, palette phase and wavelength, and the offline deep zoom are independent presentation layers. Studio phrase/cue onsets are not live recognition."
+}

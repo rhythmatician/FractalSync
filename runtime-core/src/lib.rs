@@ -92,6 +92,7 @@ pub mod choreography_brightness_offset;
 pub mod choreography_swing_zoom;
 pub mod choreography_intro_zoom;
 pub mod choreography_human_phase;
+pub mod choreography_palette_choice;
 pub mod choreography_path;
 pub mod choreography_palette_modes;
 pub mod choreography_video_echo;

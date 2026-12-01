@@ -9,6 +9,7 @@ use runtime_core::choreography_brightness_offset::{apply_brightness_offset,Brigh
 use runtime_core::choreography_swing_zoom::{apply_swing_zoom,SwingZoom};
 use runtime_core::choreography_intro_zoom::{apply_intro_zoom,IntroZoom};
 use runtime_core::choreography_human_phase::{apply_human_phase,HumanPhase};
+use runtime_core::choreography_palette_choice::{apply_palette_choice,PaletteChoice};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
 use serde_json::Value;
@@ -55,6 +56,8 @@ struct PreviewInput {
     intro_zoom: Option<IntroZoom>,
     #[serde(default)]
     human_phase: Option<HumanPhase>,
+    #[serde(default)]
+    palette_mode: Option<PaletteChoice>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -128,6 +131,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         swing_zoom,
         intro_zoom,
         human_phase,
+        palette_mode,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -211,6 +215,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         retuned.as_deref(),
         bridge_trace.as_ref(),
     )?;
+    if let Some(choice)=&palette_mode {apply_palette_choice(&mut output,fps,choice)?;}
     if let Some(lane)=&brightness_offset { apply_brightness_offset(&mut output,fps,lane)?; }
     for (index,curve) in global_brightness.iter().enumerate() {
         if index>0 && global_brightness[index-1].keyframes.last().zip(curve.keyframes.first()).is_some_and(|(a,b)|a.time>b.time) {
