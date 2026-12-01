@@ -23,3 +23,16 @@ both the timed transfer parameters and explicit activation/handoff semantics.
 Shared evaluation belongs in Rust under ADR 0001; the page's SVG adapter is
 browser presentation. Migrating the operation must preserve table rounding
 and composition order, and must validate actual rendered colors separately.
+
+`choreography_verse_palette.rs` now evaluates those original tables in Rust,
+including explicit cue activation and optional five-timestamp overrides.
+An independent fingerprint captures the active page's four-decimal tables
+over all 3,004 verse frames; the Rust test matches every encoded value. Its
+source SHA-256 is
+`4f4bdc742f84e56e6e9ae3ab9ad4ef603092292794609737154e6116f61273d5` and
+the fingerprint artifact SHA-256 is
+`e1b90114eb9abbd8f3b49fc3d3debd0760a353dbd379b0dc32f580028a6b82f6`.
+The Rust seam is not yet wired into the browser: the adapter must still
+apply sRGB desaturation before the returned per-channel tables, format each
+entry to four decimals, and use the actual verse-cue activation boundaries.
+Table parity is not pixel or GPU parity.
