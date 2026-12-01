@@ -79,6 +79,15 @@
         }}
       ]
     },
+    "swing_center": {
+      "type":"object","additionalProperties":false,"required":["target","reference_target","entry","aim","incoming_seconds","return_start","return_end"],
+      "properties":{
+        "target":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2},
+        "reference_target":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2},
+        "entry":{"$ref":"#/$defs/center_envelope"},"aim":{"$ref":"#/$defs/center_envelope"},
+        "incoming_seconds":{"const":1},"return_start":{"const":398},"return_end":{"const":399}
+      }
+    },
     "intro_zoom": {
       "type":"object","additionalProperties":false,"required":["keyframes","reference_keyframes","handoff_seconds"],
       "properties":{
@@ -340,6 +349,9 @@
     }
   },
   "$defs": {
+    "center_envelope": {"type":"object","additionalProperties":false,"required":["keyframes","reference_keyframes"],
+      "properties":{"keyframes":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/global_brightness_node"}},
+                    "reference_keyframes":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/global_brightness_node"}}}},
     "palette_choice_node": {
       "type":"object","additionalProperties":false,"required":["id","time","value"],
       "properties":{"id":{"type":"string","minLength":1},"time":{"type":"number","minimum":0},"value":{"type":"integer","minimum":0,"maximum":4}}

@@ -7,6 +7,7 @@ use runtime_core::choreography_chorus1::{apply_chorus1_gains, Chorus1Gains, Chor
 use runtime_core::choreography_global_brightness::{apply_global_brightness,apply_global_curve,GlobalBrightness};
 use runtime_core::choreography_brightness_offset::{apply_brightness_offset,BrightnessOffset};
 use runtime_core::choreography_swing_zoom::{apply_swing_zoom,SwingZoom};
+use runtime_core::choreography_swing_center::{apply_swing_center,SwingCenter};
 use runtime_core::choreography_intro_zoom::{apply_intro_zoom,IntroZoom};
 use runtime_core::choreography_human_phase::{apply_human_phase,HumanPhase};
 use runtime_core::choreography_palette_choice::{apply_palette_choice,PaletteChoice};
@@ -52,6 +53,8 @@ struct PreviewInput {
     brightness_offset: Option<BrightnessOffset>,
     #[serde(default)]
     swing_zoom: Option<SwingZoom>,
+    #[serde(default)]
+    swing_center: Option<SwingCenter>,
     #[serde(default)]
     intro_zoom: Option<IntroZoom>,
     #[serde(default)]
@@ -129,6 +132,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         global_palette_phase,
         brightness_offset,
         swing_zoom,
+        swing_center,
         intro_zoom,
         human_phase,
         palette_mode,
@@ -311,6 +315,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         apply_intro_zoom(&mut output,fps,curve)?;
+    }
+    if let Some(curve)=&swing_center {
+        let changed=curve.target!=curve.reference_target || [&curve.entry,&curve.aim].iter().any(|e|
+            e.keyframes.len()!=e.reference_keyframes.len()||e.keyframes.iter().zip(&e.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value));
+        if changed {
+            let start=curve.entry.keyframes.first().ok_or("Swing center entry needs nodes")?.time.min(curve.aim.keyframes.first().ok_or("Swing center aim needs nodes")?.time)-curve.incoming_seconds;
+            let end=curve.return_end;
+            if automation.scenes.iter().any(|scene|scene.start<end && (scene.end>start || scene.lanes.iter().any(|l|l.carry_after)) && scene.lanes.iter().any(|lane|
+                matches!(lane.parameter,runtime_core::choreography::Parameter::CenterReal|runtime_core::choreography::Parameter::CenterImag) &&
+                (std::mem::discriminant(&lane.interpolation)!=std::mem::discriminant(&lane.reference_interpolation.unwrap_or(lane.interpolation)) || lane.keyframes.len()!=lane.reference_keyframes.len() || lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {
+                return Err("Swing center cannot be combined with overlapping edited scene center curves".into());
+            }
+        }
+        apply_swing_center(&mut output,fps,curve)?;
     }
     if let Some(curve)=&human_phase {
         if curve.keyframes!=curve.reference_keyframes {

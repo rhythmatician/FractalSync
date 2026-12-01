@@ -90,6 +90,7 @@ pub mod choreography_chorus1;
 pub mod choreography_global_brightness;
 pub mod choreography_brightness_offset;
 pub mod choreography_swing_zoom;
+pub mod choreography_swing_center;
 pub mod choreography_intro_zoom;
 pub mod choreography_human_phase;
 pub mod choreography_palette_choice;
