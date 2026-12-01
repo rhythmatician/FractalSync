@@ -1,5 +1,12 @@
 # Typed routing: analytic automation and activation
 
+`bound_analytic` adds stable, uniquely identified constant bindings to an
+expression. Binding references must match declared IDs exactly; duplicate,
+missing, nonfinite or out-of-bounds bindings are rejected. Bindings cannot
+reference other bindings, so they cannot form dependency cycles. `if_less`
+selects expression branches at evaluation time. Bindings are constant values,
+not keyframed envelopes; hosts enforce source-specific cross-binding constraints.
+
 The routing document accepts an `analytic` authored value containing a typed
 expression over song time in seconds. Constants, arithmetic, powers, clamps,
 quintic and septic easing, and piecewise half-open time intervals can be

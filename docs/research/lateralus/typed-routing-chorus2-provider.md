@@ -1,5 +1,15 @@
 # Source-bound typed zoom continuation
 
+The separate explicit `upgrade_baseline_bindings` operation converts an
+authenticated expanded graph to a bound analytic expression with stable IDs
+for handoff start/end, peak and solo zoom, and Post2 fade start/end. The
+provider pins the expression and binding descriptors, checks coupled timings,
+and treats an unchanged upgraded graph as neutral. All six controls changed
+together match the source evaluator within 2e-12 across the verified span.
+These controls currently accept constants only. Their ranges and route-depth
+editing do not yet cover every legacy option; preview integration and a
+generic binding editor are separate work.
+
 The authenticated Chorus2 fixture extends the Pre2 typed zoom provider over
 frames 12213–17339, at 60 frames per second. It reconstructs the original
 entrance, push, Chorus2-to-Solo1 transition, Solo1 hold and Post2 fade as a

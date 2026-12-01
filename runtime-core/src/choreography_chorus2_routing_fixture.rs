@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use serde::Deserialize;
 use crate::choreography_expression::{Case, Expression as E};
 use crate::choreography_pre2_routing_fixture::{PinnedProjection, Pre2Fixture};
-use crate::choreography_routing::{self as routing, ActiveInterval, Authored, Document, SignalSample};
+use crate::choreography_routing::{self as routing, ActiveInterval, AnalyticBinding, Authored, Bounds, Document, SignalSample};
 
 #[derive(Deserialize)] struct Score { frames: Vec<[f64; 10]> }
 pub struct Chorus2Fixture { pub document: Document, pre: Pre2Fixture, score: Score }
@@ -37,6 +37,24 @@ fn baseline_for(control:BaselineControls)->E {
     E::Piecewise{cases,otherwise:Box::new(c(1.35))}
 }
 fn baseline()->E { baseline_for(BaselineControls::default()) }
+fn binding(id:&str)->E { E::Binding{id:format!("camera.zoom.chorus2.{id}")} }
+fn if_less(left:E,right:E,then_value:E,otherwise:E)->E {E::IfLess{left:Box::new(left),right:Box::new(right),then_value:Box::new(then_value),otherwise:Box::new(otherwise)}}
+fn bound_baseline()->Authored {
+    let bar=9.0*0.705881/2.0;
+    let entrance=pow(add(c(1.0),mul(c(0.19),sub(c(1.0),smooth(div(age(),c(0.36)))))),smooth(div(age(),c(0.7))));
+    let push=mul(smooth(div(age(),c(bar))),smooth(div(sub(c(247.93),time()),c(0.85))));
+    let opening=mul(mul(c(1.35),entrance),pow(div(binding("peak"),c(1.35)),push));
+    let handoff=mul(binding("peak"),pow(div(binding("solo"),binding("peak")),ease(div(sub(time(),binding("start")),sub(binding("end"),binding("start"))))));
+    let fade=mul(binding("solo"),pow(div(c(1.35),binding("solo")),smooth(div(sub(time(),binding("post_start")),sub(binding("post_end"),binding("post_start"))))));
+    let later=if_less(time(),binding("post_end"),fade,c(1.35));
+    let later=if_less(time(),binding("post_start"),binding("solo"),later);
+    let later=if_less(time(),binding("end"),handoff,later);
+    let before=if_less(time(),c(246.98),opening,binding("peak"));
+    let later=if_less(time(),binding("start"),before,later);
+    let expression=if_less(time(),c(231.02),c(1.35),later);
+    let item=|id:&str,label:&str,value:f64,min:f64,max:f64|AnalyticBinding{id:format!("camera.zoom.chorus2.{id}"),label:label.into(),bounds:Bounds{min,max},value};
+    Authored::BoundAnalytic{expression,bindings:vec![item("start","Handoff start",246.98,234.55,271.71),item("end","Handoff end",249.38,234.55,271.71),item("peak","Chorus peak zoom",20.0,0.001,100000.0),item("solo","Solo zoom",3.4,0.001,100000.0),item("post_start","Post 2 fade start",271.71,249.38,289.0),item("post_end","Post 2 fade end",272.41,249.38,289.0)]}
+}
 impl Chorus2Fixture {
     pub fn from_pinned_bytes(score:&[u8],pre:&[u8],chorus:&[u8])->Result<Self,String>{
         let pre=Pre2Fixture::from_pinned_bytes(score,pre,chorus)?;
@@ -72,11 +90,37 @@ impl Chorus2Fixture {
         self.validate_pinned_document(&migrated)?;
         Ok(migrated)
     }
+    /// Explicitly expose stable source control bindings on an authenticated
+    /// expanded graph. Existing source graphs are never replaced implicitly.
+    pub fn upgrade_baseline_bindings(&self,old:&Document)->Result<Document,String>{
+        self.validate_pinned_document(old)?;
+        if old.parameters[0].authored!=self.document.parameters[0].authored{return Err("baseline already upgraded".into())}
+        let mut upgraded=old.clone();upgraded.parameters[0].authored=bound_baseline();
+        self.validate_pinned_document(&upgraded)?;Ok(upgraded)
+    }
+    pub fn is_reference_document(&self,edited:&Document)->Result<bool,String>{
+        self.validate_pinned_document(edited)?;
+        let mut canonical=edited.clone();
+        if canonical.parameters[0].authored==bound_baseline(){canonical.parameters[0].authored=self.document.parameters[0].authored.clone();}
+        Ok(canonical==self.document)
+    }
     /// The authored expression, evidence and source descriptors remain pinned;
     /// route/depth edits are permitted within the existing provider constraints.
     pub fn validate_pinned_document(&self, edited:&Document)->Result<(),String>{
         edited.validate()?;
-        if edited.evidence_scope!=self.document.evidence_scope || edited.parameters!=self.document.parameters || edited.sources.len()!=self.document.sources.len() || edited.sources.iter().any(|s|!self.document.sources.contains(s)){return Err("Chorus2 fixture baseline or source set changed".into())}
+        if edited.evidence_scope!=self.document.evidence_scope || edited.parameters.len()!=1 || edited.sources.len()!=self.document.sources.len() || edited.sources.iter().any(|s|!self.document.sources.contains(s)){return Err("Chorus2 fixture baseline or source set changed".into())}
+        let mut p=edited.parameters[0].clone();
+        if p.authored!=self.document.parameters[0].authored {
+            let Authored::BoundAnalytic{expression,bindings}=&p.authored else{return Err("unrecognized source baseline".into())};
+            let Authored::BoundAnalytic{expression:expected,bindings:template}=bound_baseline() else{unreachable!()};
+            if *expression!=expected||bindings.len()!=template.len(){return Err("source baseline expression changed".into())}
+            for b in bindings {let original=template.iter().find(|a|a.id==b.id).ok_or("unknown source binding")?;if b.label!=original.label||b.bounds!=original.bounds{return Err("source binding descriptor changed".into())}}
+            let value=|id:&str|bindings.iter().find(|b|b.id==format!("camera.zoom.chorus2.{id}")).map(|b|b.value).ok_or("missing source binding");
+            let start=value("start")?;let end=value("end")?;let ps=value("post_start")?;let pe=value("post_end")?;
+            if start>=end||ps<end||ps>=pe{return Err("invalid coupled zoom timing".into())}
+            p.authored=self.document.parameters[0].authored.clone();
+        }
+        if p!=self.document.parameters[0]{return Err("Chorus2 fixture parameter descriptor changed".into())}
         if edited.routes.iter().any(|r|r.depth.bounds.min<0.0||r.depth.bounds.max>1.0){return Err("route depth bounds outside 0–1".into())}
         Ok(())
     }
@@ -148,5 +192,20 @@ impl Chorus2Fixture {
         let original=baseline();let edited=baseline_for(controls);let mut max=0.0_f64;
         for i in 13862..17340 {let t=i as f64/60.0;let ratio=edited.evaluate(t).unwrap()/original.evaluate(t).unwrap();let result=if ratio==1.0{f.score.frames[i][4]}else{f.score.frames[i][4]*ratio};max=max.max((result-frames[i][4]).abs());}
         assert!(max<2e-12,"joint source controls error {max}");
+    }
+    #[test] fn upgraded_bound_source_is_exact_and_joint_controls_replay(){
+        use crate::choreography_chorus2_solo_zoom::{apply_chorus2_solo_zoom_full,Chorus2SoloZoom,Source};
+        let score=include_bytes!("../../docs/research/lateralus/choreography-snapshot.json");let pre=include_bytes!("../../docs/research/lateralus/pre2-post2-camera.json");let chorus=include_bytes!("../../docs/research/lateralus/chorus2-zoom-inputs.json");
+        let f=Chorus2Fixture::from_pinned_bytes(score,pre,chorus).unwrap();let source:Source=serde_json::from_slice(chorus).unwrap();
+        let upgraded=f.upgrade_baseline_bindings(&f.document).unwrap();assert!(f.upgrade_baseline_bindings(&upgraded).is_err());
+        let restored:Document=serde_json::from_str(&serde_json::to_string(&upgraded).unwrap()).unwrap();assert_eq!(restored,upgraded);
+        for i in 12213..17340{let p=f.evaluate_frame(i,&upgraded).unwrap();assert_eq!(p.recorded_physical.to_bits(),p.resolved_physical.to_bits(),"neutral frame {i}");}
+        let mut edit=upgraded.clone();let Authored::BoundAnalytic{bindings,..}=&mut edit.parameters[0].authored else{panic!("expected bindings")};
+        for b in bindings {b.value=match b.id.rsplit('.').next().unwrap(){"start"=>245.0,"end"=>250.0,"peak"=>18.0,"solo"=>4.0,"post_start"=>272.5,"post_end"=>273.2,_=>panic!("unknown binding")};}
+        let control=Chorus2SoloZoom{start_seconds:245.0,end_seconds:250.0,reference_start_seconds:246.98,reference_end_seconds:249.38,peak_zoom:18.0,solo_zoom:4.0,reference_peak_zoom:20.0,reference_solo_zoom:3.4,post2_start_seconds:272.5,post2_end_seconds:273.2,reference_post2_start_seconds:271.71,reference_post2_end_seconds:272.41};
+        let mut legacy=f.score.frames.clone();apply_chorus2_solo_zoom_full(&mut legacy,60.0,control,Some(&source)).unwrap();
+        for i in 12213..17340 {let p=f.evaluate_frame(i,&edit).unwrap();assert!((p.resolved_physical-legacy[i][4]).abs()<2e-12,"edited frame {i}");}
+        let mut bad=upgraded.clone();let Authored::BoundAnalytic{bindings,..}=&mut bad.parameters[0].authored else{unreachable!()};bindings.iter_mut().find(|b|b.id.ends_with(".start")).unwrap().value=260.0;assert!(f.validate_pinned_document(&bad).is_err());
+        let mut bad=upgraded.clone();let Authored::BoundAnalytic{expression,..}=&mut bad.parameters[0].authored else{unreachable!()};*expression=c(1.35);assert!(f.validate_pinned_document(&bad).is_err());
     }
 }
