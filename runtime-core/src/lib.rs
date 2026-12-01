@@ -98,6 +98,7 @@ pub mod choreography_solo2_phase;
 pub mod choreography_outro_zoom_kick;
 pub mod choreography_outro_seed;
 pub mod choreography_post1_gain;
+pub mod choreography_intro_radial;
 pub mod choreography_gradient_width;
 pub mod choreography_palette_choice;
 pub mod choreography_path;

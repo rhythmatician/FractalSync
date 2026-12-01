@@ -105,6 +105,14 @@ try {
 }catch(error){if(error.code!=='ENOENT')throw error}
 let chorus1TraceBytes=null,chorus1Available=false;
 let finalePhaseSweepBytes=null;
+let introSeedRadialBytes=null;
+try {
+ const bytes=await readFile(resolve('docs/research/lateralus/intro-seed-radial.json'));
+ const evidence=JSON.parse(bytes);
+ let valid=createHash('sha256').update(bytes).digest('hex')==='007b0bcd1a71598d4bafa60503e06d103580f6ea0d2fee5e2d82a155dcd9b465' && evidence.reference_sha256===referenceHash;
+ for(const [name,hash] of Object.entries(evidence.source_sha256))valid&&=createHash('sha256').update(await readFile(resolve('docs/research/lateralus',name))).digest('hex')===hash;
+ if(valid)introSeedRadialBytes=bytes;
+}catch(error){if(error.code!=='ENOENT')throw error}
 let post1GainBytes=null;
 try {
  const bytes=await readFile(resolve('docs/research/lateralus/post1-gain-response.json'));
@@ -261,6 +269,7 @@ const files={
  '/__outro-zoom-kick-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'outro-zoom-kick-lane.mjs')],
  '/__outro-seed-gains-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'outro-seed-gains-lane.mjs')],
  '/__post1-orbit-gain-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post1-orbit-gain-lane.mjs')],
+ '/__intro-seed-radial-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'intro-seed-radial-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
   '/__offline-boundary-inspector.css':['text/css; charset=utf-8',resolve(work,'offline-boundary-inspector.css')],
@@ -349,6 +358,10 @@ if(url==='/__global-rotation-splines.json'){
  if(!globalRotationEvidence){res.writeHead(409);return res.end('Global rotation evidence does not match the score.');}
  res.setHeader('Content-Type','application/json');return res.end(globalRotationBytes);
 }
+ if(url==='/__intro-seed-radial.json'){
+  if(!introSeedRadialBytes){res.writeHead(409);return res.end('Intro radial evidence does not match the score.');}
+  res.setHeader('Content-Type','application/json');return res.end(introSeedRadialBytes);
+ }
  if(url==='/__post1-orbit-gain.json'){
   if(!post1GainBytes){res.writeHead(409);return res.end('Post 1 orbit evidence does not match the score.');}
   res.setHeader('Content-Type','application/json');return res.end(post1GainBytes);
@@ -525,6 +538,10 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       }
     }
   }
+ const introSeedRadial=document.intro_seed_radial;
+ if(introSeedRadial!==undefined && (!introSeedRadialBytes || introSeedRadial?.reference_gain!==0.19)){
+  res.writeHead(409);return res.end('Intro radial reference does not match the recovered score.');
+ }
  const post1OrbitGain=document.post1_orbit_gain;
  if(post1OrbitGain!==undefined && (!post1GainBytes || post1OrbitGain?.reference_gain!==0.09)){
   res.writeHead(409);return res.end('Post 1 orbit reference does not match the recovered score.');
@@ -564,7 +581,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       if(match<=previous){res.writeHead(409);return res.end(`Global ${label} reference nodes do not match recovered evidence.`);} previous=match;
     }
   }
-  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;delete automation.outro_seed_gains;delete automation.post1_orbit_gain;
+  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;delete automation.outro_seed_gains;delete automation.post1_orbit_gain;delete automation.intro_seed_radial;
   const changedBridge=Array.isArray(document.bridge_breathing)&&document.bridge_breathing.some(edit=>edit.gain!==edit.reference_gain);
     const changedSaw=Array.isArray(document.finale_sawtooth)&&document.finale_sawtooth.some(edit=>edit.gain!==edit.reference_gain);
     if(changedSaw&&!sawtoothAvailable){res.writeHead(409);return res.end('The recovered sawtooth belongs to a different reference score.');}
@@ -608,6 +625,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(outroZoomKick!==undefined){child.stdin.write(',"outro_zoom_kick":'+JSON.stringify(outroZoomKick));child.stdin.write(',"outro_zoom_kick_trace":'+outroZoomKickBytes.toString('utf8'));}
   if(outroSeedGains!==undefined){child.stdin.write(',"outro_seed_gains":'+JSON.stringify(outroSeedGains));child.stdin.write(',"outro_seed_source":'+outroSeedBytes.toString('utf8'));}
   if(post1OrbitGain!==undefined){child.stdin.write(',"post1_orbit_gain":'+JSON.stringify(post1OrbitGain));child.stdin.write(',"post1_orbit_source":'+post1GainBytes.toString('utf8'));}
+  if(introSeedRadial!==undefined){child.stdin.write(',"intro_seed_radial":'+JSON.stringify(introSeedRadial));child.stdin.write(',"intro_seed_radial_source":'+introSeedRadialBytes.toString('utf8'));}
   if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));
   if(chorus1Gains!==undefined){child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));}
   child.stdin.write(',"score":');

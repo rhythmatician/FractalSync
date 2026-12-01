@@ -17,6 +17,7 @@ use runtime_core::choreography_solo2_phase::{apply_solo2_phase,Solo2PhaseCycles}
 use runtime_core::choreography_outro_zoom_kick::{apply_outro_zoom_kick,OutroZoomKick,OutroZoomKickTrace};
 use runtime_core::choreography_outro_seed::{apply_outro_seed,OutroSeedGains,Source as OutroSeedSource};
 use runtime_core::choreography_post1_gain::{apply_post1_gain,Post1Gain,Source as Post1GainSource};
+use runtime_core::choreography_intro_radial::{apply_intro_radial,IntroRadial,Source as IntroRadialSource};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
 use serde_json::Value;
@@ -87,6 +88,10 @@ struct PreviewInput {
     post1_orbit_gain: Option<Post1Gain>,
     #[serde(default)]
     post1_orbit_source: Option<Post1GainSource>,
+    #[serde(default)]
+    intro_seed_radial: Option<IntroRadial>,
+    #[serde(default)]
+    intro_seed_radial_source: Option<IntroRadialSource>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -172,6 +177,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         outro_seed_source,
         post1_orbit_gain,
         post1_orbit_source,
+        intro_seed_radial,
+        intro_seed_radial_source,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -391,6 +398,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if automation.scenes.iter().any(|scene| (scene.end>531.0 || scene.lanes.iter().any(|l|l.carry_after)) && scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset) && (lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {return Err("Held-chord seed gains cannot combine with overlapping seed edits".into());}
         }
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
+    }
+    if let Some(g)=intro_seed_radial {
+        if g.gain!=g.reference_gain {
+            let low_changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(4405).any(|(a,b)|a[0]!=b[0])));
+            if low_changed||automation.crossovers.as_ref().is_some_and(|x|gain_changes_between(&x.low_gain,0.0,4404.0/60.0)){return Err("Intro radial gain requires the original studio low-band crossover through the swell".into());}
+            if automation.scenes.iter().any(|scene|scene.start<4405.0/60.0&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Intro radial gain cannot combine with overlapping seed edits".into());}
+        }
+        apply_intro_radial(&mut output,fps,g,intro_seed_radial_source.as_ref().ok_or("Missing intro radial source")?)?;
     }
     if let Some(g)=post1_orbit_gain {
         if g.gain!=g.reference_gain {
