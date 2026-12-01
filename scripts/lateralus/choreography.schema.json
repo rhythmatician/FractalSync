@@ -69,6 +69,7 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "solo2_gains": {"type":"object","additionalProperties":false,"required":["cyan","magenta","radial"],"properties":{"cyan":{"$ref":"#/$defs/solo1_gain"},"magenta":{"$ref":"#/$defs/solo1_gain"},"radial":{"$ref":"#/$defs/solo1_gain"}}},
     "solo1_gains": {"type":"object","additionalProperties":false,"required":["cyan","magenta","radial"],"properties":{"cyan":{"$ref":"#/$defs/solo1_gain"},"magenta":{"$ref":"#/$defs/solo1_gain"},"radial":{"$ref":"#/$defs/solo1_gain"}}},
     "post2_reactive": {"type":"object","additionalProperties":false,"required":["low","high"],"properties":{"low":{"$ref":"#/$defs/post2_reactive_gain"},"high":{"$ref":"#/$defs/post2_reactive_gain"}}},
     "post2_radius": {"type":"object","additionalProperties":false,"required":["base","reference_base","noise_gain","reference_noise_gain"],"properties":{"base":{"type":"number","minimum":1.001,"maximum":1.03},"reference_base":{"const":1.012},"noise_gain":{"type":"number","minimum":0,"maximum":0.01},"reference_noise_gain":{"const":0.004}}},

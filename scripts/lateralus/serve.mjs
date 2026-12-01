@@ -120,6 +120,11 @@ let verse1RestBytes=null;
 let post2ArcBytes=null;
 let post2ReactiveBytes=null;
 let solo1GainsBytes=null;
+let solo2JointBytes=null;
+try {
+ const bytes=await readFile(resolve('docs/research/lateralus/solo2-joint-source.json'));
+ if(createHash('sha256').update(bytes).digest('hex')==='c200daaae571c07a30a24479a1a4563f812c8cda909282dad55d595f037109b4' && JSON.parse(bytes).reference_sha256===referenceHash)solo2JointBytes=bytes;
+}catch(error){if(error.code!=='ENOENT')throw error}
 try {
  const bytes=await readFile(resolve('docs/research/lateralus/solo1-gains-inputs.json'));
  if(createHash('sha256').update(bytes).digest('hex')==='e4bccefd6d090c377bccfab8530886d82df811299739a8471202c73f6087fc03' && JSON.parse(bytes).reference_sha256===referenceHash)solo1GainsBytes=bytes;
@@ -497,6 +502,7 @@ const files={
  '/__post2-radius-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post2-radius-lane.mjs')],
  '/__post2-reactive-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post2-reactive-lane.mjs')],
  '/__solo1-gains-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'solo1-gains-lane.mjs')],
+ '/__solo2-gains-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'solo2-gains-lane.mjs')],
  '/__post2-fade-timing-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post2-fade-timing-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
@@ -581,6 +587,10 @@ if(url==='/__post2-reactive.json'){
 if(url==='/__solo1-gains.json'){
  if(!solo1GainsBytes||!chorus1Available||!trackingAvailable){res.writeHead(409);return res.end('Solo 1 gains evidence does not match the score, studio bands and tracking.');}
  res.setHeader('Content-Type','application/json');return res.end(solo1GainsBytes);
+}
+if(url==='/__solo2-gains.json'){
+ if(!solo2JointBytes||!chorus1Available){res.writeHead(409);return res.end('Solo 2 joint evidence does not match the score and studio bands.');}
+ res.setHeader('Content-Type','application/json');return res.end(solo2JointBytes);
 }
 if(url==='/__swing-center-envelopes.json'){
  if(!swingCenterEvidence){res.writeHead(409);return res.end('Swing center source evidence does not match the score.');}
@@ -1052,6 +1062,8 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
  const post2Radius=document.post2_radius;
  const post2Reactive=document.post2_reactive;
  const solo1Gains=document.solo1_gains;
+ const solo2Gains=document.solo2_gains;
+ if(solo2Gains!==undefined&&(!solo2JointBytes||!chorus1Available||solo2Gains?.cyan?.reference_gain!==.0014||solo2Gains?.magenta?.reference_gain!==.005||solo2Gains?.radial?.reference_gain!==.004)){res.writeHead(409);return res.end('Solo 2 joint evidence does not match the score and studio bands.');}
  if(solo1Gains!==undefined&&(!solo1GainsBytes||!chorus1Available||!trackingAvailable||solo1Gains?.cyan?.reference_gain!==.0014||solo1Gains?.magenta?.reference_gain!==.005||solo1Gains?.radial?.reference_gain!==.004)){res.writeHead(409);return res.end('Solo 1 gains evidence does not match the score, studio bands and tracking.');}
  if(post2Reactive!==undefined&&(!post2ReactiveBytes||!post2ArcBytes||!post2JoinBytes||!chorus1Available||post2Reactive?.low?.reference_gain!==1||post2Reactive?.high?.reference_gain!==1)){res.writeHead(409);return res.end('Post 2 reactive evidence does not match the score and studio bands.');}
  if(post2Radius!==undefined&&(!post2ArcBytes||!post2JoinBytes||!chorus1Available||post2Radius?.reference_base!==1.012||post2Radius?.reference_noise_gain!==0.004)){res.writeHead(409);return res.end('Post 2 radius evidence does not match the score and studio bands.');}
@@ -1107,7 +1119,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   // the source file changes after this server starts.
   child.stdin.on('error',()=>{});
   child.stdin.write('{"automation":');
-  delete automation.intro_angle;delete automation.chorus1_leadin_kick;delete automation.verse1_cyan;delete automation.verse1_magenta;delete automation.verse1_wander;delete automation.verse1_articulation;delete automation.verse1_rest;delete automation.verse_palette;delete automation.post2_arc;delete automation.post2_join;delete automation.post2_radius;delete automation.post2_reactive;delete automation.solo1_gains;
+  delete automation.intro_angle;delete automation.chorus1_leadin_kick;delete automation.verse1_cyan;delete automation.verse1_magenta;delete automation.verse1_wander;delete automation.verse1_articulation;delete automation.verse1_rest;delete automation.verse_palette;delete automation.post2_arc;delete automation.post2_join;delete automation.post2_radius;delete automation.post2_reactive;delete automation.solo1_gains;delete automation.solo2_gains;
   child.stdin.write(JSON.stringify(automation));
   if(document.brightness_offset!==undefined)child.stdin.write(',"brightness_offset":'+JSON.stringify(document.brightness_offset));
   if(globalBrightness!==undefined)child.stdin.write(',"global_brightness":'+JSON.stringify(globalBrightness));
@@ -1126,6 +1138,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(post2Radius!==undefined){child.stdin.write(',"post2_radius":'+JSON.stringify(post2Radius));if(post2Join===undefined)child.stdin.write(',"post2_join_source":'+post2JoinBytes.toString('utf8'));if(post2Arc===undefined)child.stdin.write(',"post2_arc_source":'+post2ArcBytes.toString('utf8'));}
   if(post2Reactive!==undefined){child.stdin.write(',"post2_reactive":'+JSON.stringify(post2Reactive));child.stdin.write(',"post2_reactive_source":'+post2ReactiveBytes.toString('utf8'));if(post2Join===undefined&&post2Radius===undefined)child.stdin.write(',"post2_join_source":'+post2JoinBytes.toString('utf8'));if(post2Arc===undefined&&post2Radius===undefined)child.stdin.write(',"post2_arc_source":'+post2ArcBytes.toString('utf8'));}
   if(solo1Gains!==undefined){child.stdin.write(',"solo1_gains":'+JSON.stringify(solo1Gains));child.stdin.write(',"solo1_gains_source":'+solo1GainsBytes.toString('utf8'));}
+  if(solo2Gains!==undefined){child.stdin.write(',"solo2_gains":'+JSON.stringify(solo2Gains));child.stdin.write(',"solo2_joint_source":'+solo2JointBytes.toString('utf8'));}
   if(finalePhaseSweep!==undefined)child.stdin.write(',"finale_phase_sweep":'+JSON.stringify(finalePhaseSweep));
   if(solo2PhaseCycles!==undefined){child.stdin.write(',"solo2_phase_cycles":'+JSON.stringify(solo2PhaseCycles));child.stdin.write(',"solo2_phase_response":'+JSON.stringify(solo2PhaseEvidence.unit_response));}
   if(outroZoomKick!==undefined){child.stdin.write(',"outro_zoom_kick":'+JSON.stringify(outroZoomKick));child.stdin.write(',"outro_zoom_kick_trace":'+outroZoomKickBytes.toString('utf8'));}

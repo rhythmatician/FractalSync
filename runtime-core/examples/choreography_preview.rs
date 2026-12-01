@@ -52,6 +52,7 @@ use runtime_core::choreography_post2_arc::{apply_post2_arc,ArcPower as Post2Arc,
 use runtime_core::choreography_post2_join::{apply_post2_join,apply_post2_joint,Join as Post2Join,Source as Post2JoinSource};
 use runtime_core::choreography_post2_reactive::{apply_post2_reactive_joint,Source as Post2ReactiveSource};
 use runtime_core::choreography_solo1_gains::{apply_solo1_gains,Source as Solo1GainsSource};
+use runtime_core::choreography_solo2_joint::{apply_solo2_joint,Source as Solo2JointSource};
 use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,OutroPhaseGains};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -267,6 +268,10 @@ struct PreviewInput {
     #[serde(default)]
     solo1_gains_source: Option<Solo1GainsSource>,
     #[serde(default)]
+    solo2_gains: Option<Solo1Gains>,
+    #[serde(default)]
+    solo2_joint_source: Option<Solo2JointSource>,
+    #[serde(default)]
     verse2_rest_composition_verified: bool,
     #[serde(default)]
     chorus1_kick_zoom_source: Option<Chorus1KickZoomSource>,
@@ -422,6 +427,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         post2_reactive_source,
         solo1_gains,
         solo1_gains_source,
+        solo2_gains,
+        solo2_joint_source,
         verse2_rest_composition_verified,
         chorus1_kick_zoom_source,
     } = serde_json::from_str(&raw)?;
@@ -904,13 +911,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         apply_pinch_phase_mid(&mut output,fps,g,pinch_phase_mid_source.as_ref().ok_or("Missing pinch phase source")?)?;
     }
-    if let Some(g)=pitstop_gains {
+    if let Some(g)=pitstop_gains.as_ref() {
         if (g.cyan_keyframes.is_empty()&&g.cyan!=g.reference_cyan)||g.cyan_keyframes.iter().any(|k|k.value!=g.reference_cyan)||(g.magenta_keyframes.is_empty()&&g.magenta!=g.reference_magenta)||g.magenta_keyframes.iter().any(|k|k.value!=g.reference_magenta) {
             let changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).skip(430*60).take(11*60).any(|(a,b)|a[0]!=b[0]||a[2]!=b[2])));
             if changed||automation.crossovers.as_ref().is_some_and(|x|gain_changes_between(&x.low_gain,430.0,441.0)||gain_changes_between(&x.high_gain,430.0,441.0)){return Err("Pit-stop gains require original studio low/high crossover through the filtered input window".into());}
             if automation.scenes.iter().any(|scene|scene.start<439.0&&(scene.end>432.0||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Pit-stop gains cannot combine with overlapping seed edits".into());}
         }
-        apply_pitstop_gains(&mut output,fps,g,pitstop_source.as_ref().ok_or("Missing pit-stop source")?)?;
+        if solo2_gains.is_none(){apply_pitstop_gains(&mut output,fps,g.clone(),pitstop_source.as_ref().ok_or("Missing pit-stop source")?)?;}
+    }
+    if let Some(g)=solo2_gains.as_ref() {
+        let changed=[&g.cyan,&g.magenta,&g.radial].iter().any(|x|(x.keyframes.is_empty()&&x.gain!=x.reference_gain)||x.keyframes.iter().any(|k|k.value!=x.reference_gain));
+        if changed {
+            let changed_bands=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(26400).any(|(a,b)|a!=b)));
+            if changed_bands||automation.crossovers.as_ref().is_some_and(|x|[&x.low_gain,&x.mid_gain,&x.high_gain].iter().any(|lane|gain_changes_before(lane,440.0))){return Err("Solo 2 gains require original studio band history".into());}
+            if automation.scenes.iter().any(|scene|scene.start<440.0&&(scene.end>405.0||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Solo 2 gains cannot combine with overlapping seed edits".into());}
+        }
+        apply_solo2_joint(&mut output,fps,Some(&g.cyan),Some(&g.magenta),Some(&g.radial),pitstop_gains.as_ref(),solo2_joint_source.as_ref().ok_or("Missing Solo 2 joint source")?)?;
     }
     if let Some(a)=intro_angle.as_ref() {
         if (a.keyframes.is_empty()&&a.start_angle!=a.reference_start_angle)||a.keyframes.iter().any(|k|k.value!=a.reference_start_angle) {
