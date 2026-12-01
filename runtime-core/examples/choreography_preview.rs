@@ -1,4 +1,5 @@
 //! Compile an immutable recorded rehearsal and explicit automation into a preview.
+use runtime_core::choreography_bridge_phase_anchor::{apply_bridge_phase_anchor,BridgePhaseAnchorGain,BridgePhaseAnchorSource};
 use runtime_core::choreography_swing_rotation::{apply_swing_rotation_live,SwingRotationSource};
 use runtime_core::choreography_live_roll::LiveRollSource;
 use runtime_core::choreography::{apply_automation_with_sources, crossover_targets, Automation};
@@ -117,6 +118,10 @@ struct PreviewInput {
     brightness_offset: Option<BrightnessOffset>,
     #[serde(default)]
     swing_zoom: Option<SwingZoom>,
+    #[serde(default)]
+    bridge_phase_anchor: Option<BridgePhaseAnchorGain>,
+    #[serde(default)]
+    bridge_phase_anchor_source: Option<BridgePhaseAnchorSource>,
     #[serde(default)]
     swing_rotation: Option<SwingRotationPlan>,
     #[serde(default)]
@@ -369,6 +374,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         global_palette_phase,
         brightness_offset,
         swing_zoom,
+        bridge_phase_anchor,
+        bridge_phase_anchor_source,
         swing_rotation,
         swing_rotation_source,
         swing_live_roll_source,
@@ -1033,6 +1040,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let live=swing_live_roll_source.as_ref().ok_or("Missing live roll geometry")?;
             apply_swing_rotation_live(&mut output,source,live,automation.reference_sha256.as_deref().unwrap_or(""),"522e14456ccfdde444f09e929c8a831ebc832339a7139f4e68f67b64a0589076",plan.target)?;
         }
+    }
+    if let Some(plan)=bridge_phase_anchor {
+        if plan.gain!=plan.reference_gain {
+            if fps!=60.0 || output.iter().zip(&approved_frames).enumerate().any(|(i,(a,b))|i>=289*60&&i<24318&&a[5].to_bits()!=b[5].to_bits()){return Err("Bridge phase anchor cannot combine with other changed stored-phase controls from 4:49 to 6:45.3".into());}
+        }
+        let source=bridge_phase_anchor_source.as_ref().ok_or("Missing bridge phase anchor source")?;
+        apply_bridge_phase_anchor(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),plan)?;
     }
     score["frames"] = serde_json::to_value(output)?;
     if let Some(plan)=human_hue {
