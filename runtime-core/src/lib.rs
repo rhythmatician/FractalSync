@@ -166,3 +166,4 @@ pub mod choreography_held_brightness;
 pub mod choreography_swing_brightness;
 pub mod choreography_instrumental_swell;
 pub mod choreography_held_brightness_fade;
+pub mod choreography_bridge_brightness_base;
