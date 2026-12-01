@@ -8,7 +8,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**1,899 explicit proved theorem/lemma declarations** across 169 result modules
+**1,968 explicit proved theorem/lemma declarations** across 175 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -254,8 +254,6 @@ by the separate transitive audit.
 | `ShoreCrossingWorkBound` | 8 | Force and path-length work caps, crest energy deficits, and impulse-adjusted travel |
 | `StableRadialProfile` | 10 | Exact positive-sum radial formula, zero cases, and scaled second argument |
 | `TwoEndedDisplacement` | 8 | Stronger displacement bound, compatible ruler enclosures, and fixed-goal consistency |
-| **Result-module subtotal** | **1,766** | Includes supporting lemmas |
-| `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
 | `KeplerKinematics` | 11 | Focus-relative ellipse identities, classical mean-anomaly derivative and period integral |
 | `KeplerAreaDensity` | 7 | Radial pullback-density averaging, bounds, and the signed fan-area rate |
 | `KeplerAreaClock` | 14 | Normalized integral clock, exact inverse existence and uniqueness, stability, and distortion |
@@ -265,7 +263,23 @@ by the separate transitive audit.
 | `ApparentRotation` | 3 | Local angle derivative and velocity-error sensitivity |
 | `ApparentScaling` | 7 | Log-radius and aperture-ratio derivatives and common-scale cancellation |
 | `JuliaEyeDynamics` | 6 | Quadratic branch derivative, logarithmic multiplier derivative and opposite preimage identity |
-| **Total** | **1,899** | Explicit theorem and lemma declarations |
+| `GestureExecution` | 2 | Actual derivative of a moving linear map and a parameterized curve with independent phase |
+| `InverseBranchTracking` | 23 | Nearest-root existence/uniqueness, quantitative radius/gap certificates, residual and distance-error budgets, and exact-root correction |
+| `InverseBranchChain` | 5 | Actual parent-first chain recurrence, inverse equations, whole-chain error/radius budgets and recurrence prefix causality |
+| `InverseBranchRegularity` | 24 | Actual analytic inverse/fixed-point sections, finite-chain germs and common neighborhood, continuous-chain uniqueness, collision and global selector obstructions |
+| `InverseOrbitConditioning` | 7 | Exact ancestor reconstruction, endpoint uniqueness, forward/ancestor error products and geometric amplification bound |
+| `InverseBranchInformation` | 8 | Actual roots-of-unity inverse chains, finite-code collisions and decoder obstruction, including depth 250 with a 128-bit code |
+| **Result-module subtotal** | **1,913** | Includes supporting lemmas |
+| `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
+| **Total** | **1,968** | Explicit theorem and lemma declarations |
+
+The issue-#322 increment contributes 67 declarations in five modules. The
+inventory also now includes the pre-existing two-declaration `GestureExecution`
+module, which was described above but omitted from the previous table/totals.
+See [causal spiral tracking](../docs/research/322-causal-spiral-tracking.md) for
+the mathematical statements, synthetic diagnostics and remaining visual and
+numerical obligations. The proofs do not certify the Python tracker, IEEE
+rounding, a future-aware initializer or live visual landmark selection.
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -1514,7 +1528,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 1,899 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 1,968 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify

@@ -35,6 +35,11 @@ import FractalSync.IntrinsicGeodesics
 import FractalSync.IntrinsicLength
 import FractalSync.IntrinsicShoreDistance
 import FractalSync.IntrinsicMetric
+import FractalSync.InverseBranchChain
+import FractalSync.InverseBranchInformation
+import FractalSync.InverseBranchRegularity
+import FractalSync.InverseBranchTracking
+import FractalSync.InverseOrbitConditioning
 import FractalSync.IntrinsicTopology
 import FractalSync.IntrinsicVariation
 import FractalSync.MetricComparison
