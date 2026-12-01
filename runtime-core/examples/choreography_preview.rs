@@ -18,6 +18,7 @@ use runtime_core::choreography_outro_zoom_kick::{apply_outro_zoom_kick,OutroZoom
 use runtime_core::choreography_outro_seed::{apply_outro_seed,OutroSeedGains,Source as OutroSeedSource};
 use runtime_core::choreography_post1_gain::{apply_post1_gain,Post1Gain,Source as Post1GainSource};
 use runtime_core::choreography_intro_radial::{apply_intro_radial,IntroRadial,Source as IntroRadialSource};
+use runtime_core::choreography_pitstop_gains::{apply_pitstop_gains,PitstopGains,Source as PitstopSource};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
 use serde_json::Value;
@@ -92,6 +93,10 @@ struct PreviewInput {
     intro_seed_radial: Option<IntroRadial>,
     #[serde(default)]
     intro_seed_radial_source: Option<IntroRadialSource>,
+    #[serde(default)]
+    pitstop_gains: Option<PitstopGains>,
+    #[serde(default)]
+    pitstop_source: Option<PitstopSource>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -179,6 +184,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         post1_orbit_source,
         intro_seed_radial,
         intro_seed_radial_source,
+        pitstop_gains,
+        pitstop_source,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -398,6 +405,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if automation.scenes.iter().any(|scene| (scene.end>531.0 || scene.lanes.iter().any(|l|l.carry_after)) && scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset) && (lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {return Err("Held-chord seed gains cannot combine with overlapping seed edits".into());}
         }
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
+    }
+    if let Some(g)=pitstop_gains {
+        if g.cyan!=g.reference_cyan||g.magenta!=g.reference_magenta {
+            let changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).skip(430*60).take(11*60).any(|(a,b)|a[0]!=b[0]||a[2]!=b[2])));
+            if changed||automation.crossovers.as_ref().is_some_and(|x|gain_changes_between(&x.low_gain,430.0,441.0)||gain_changes_between(&x.high_gain,430.0,441.0)){return Err("Pit-stop gains require original studio low/high crossover through the filtered input window".into());}
+            if automation.scenes.iter().any(|scene|scene.start<439.0&&(scene.end>432.0||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Pit-stop gains cannot combine with overlapping seed edits".into());}
+        }
+        apply_pitstop_gains(&mut output,fps,g,pitstop_source.as_ref().ok_or("Missing pit-stop source")?)?;
     }
     if let Some(g)=intro_seed_radial {
         if g.gain!=g.reference_gain {
