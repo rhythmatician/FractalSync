@@ -34,6 +34,12 @@ const trackingTrace=JSON.parse(trackingTraceBytes.toString('utf8'));
 const trackingAvailable=trackingTrace.reference_sha256===referenceHash;
 const bandText=bands ? await readFile(bands,'utf8') : null;
 const bandHash=bandText === null ? null : createHash('sha256').update(bandText).digest('hex');
+let globalBrightnessBytes=null,globalBrightnessEvidence=null;
+try {
+  const bytes=await readFile(resolve('docs/research/lateralus/global-brightness-splines.json'));
+  const evidence=JSON.parse(bytes);
+  if(createHash('sha256').update(bytes).digest('hex')==='01357ebb311152c5f0b19e3e29ba1bf7ef2eaaa8261bf4c5a3d8637e88560bc7' && evidence.reference_sha256===referenceHash && evidence.bands_sha256===bandHash){globalBrightnessBytes=bytes;globalBrightnessEvidence=evidence;}
+}catch(error){if(error.code!=='ENOENT')throw error}
 let chorus1TraceBytes=null,chorus1Available=false;
 try{
   const bytes=await readFile(resolve('docs/research/lateralus/choreography-chorus1-source-trace.json'));
@@ -146,8 +152,12 @@ const files={
   '/rehearsal':['text/html; charset=utf-8',resolve(work,'rehearsal.html')],
   '/__patchbay-prototype.mjs':['text/javascript; charset=utf-8',resolve(work,'patchbay-prototype.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
+  '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
+  '/__offline-boundary-inspector.css':['text/css; charset=utf-8',resolve(work,'offline-boundary-inspector.css')],
+  '/__offline-join-nodes.json':['application/json',resolve('docs/research/lateralus/offline-join-nodes.json')],
   '/choreography':['text/html; charset=utf-8',resolve(work,'editor.html')],
   '/verse2-ab':['text/html; charset=utf-8',resolve(work,'verse2-ab.html')],
+  '/guitar-band-ab':['text/html; charset=utf-8',resolve(work,'guitar-band-ab.html')],
   '/__rehearsal-palette.js':['text/javascript; charset=utf-8',resolve(work,'rehearsal-palette.js')],
   '/__choreography-recovery.json':['application/json',resolve(work,'choreography-recovery.json')],
   '/__recovered-seed-mappings.json':['application/json',resolve('docs/research/lateralus/recovered-seed-mappings.json')],
@@ -155,6 +165,7 @@ const files={
   '/__verse2-brightness.json':['application/json',resolve('docs/research/lateralus/choreography-verse2-brightness-components.json')],
   '/__verse2-seed-components.json':['application/json',resolve('docs/research/lateralus/choreography-verse2-c-components.json')],
   '/__brightness-base-fits.json':['application/json',resolve('docs/research/lateralus/choreography-brightness-base-fits.json')],
+  '/__brightness-prior-sparse-migration.json':['application/json',resolve('docs/research/lateralus/brightness-prior-sparse-migration.json')],
 };
 server.middlewares.use(async(req,res,next)=>{
   try {
@@ -166,6 +177,11 @@ if(url==='/__verse2-ab.json'){
   const fit=await readFile(resolve('docs/research/lateralus/choreography-verse2-path.json'));
   if(comparison.reference_sha256!==referenceHash||comparison.trace_sha256!==hash(trace)||comparison.fit_sha256!==hash(fit)){res.writeHead(409);return res.end('Comparison evidence does not match the active reference.');}
   res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({...comparison,expected_reference_sha256:referenceHash}));
+}
+if(url==='/__guitar-band-ab.json'){
+  let comparison;try{comparison=JSON.parse(await readFile(resolve('../FractalSync/tmp/live-setlist/guitar-band-comparison.json'),'utf8'))}catch(error){if(error.code==='ENOENT'){res.writeHead(404);return res.end('Comparison has not been generated.')}throw error}
+  if(comparison.reference_sha256!==referenceHash||comparison.audio_sha256!==audioHash){res.writeHead(409);return res.end('Comparison does not match this score and audio.');}
+  res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(comparison));
 }
 if (url === '/__camera-history.json') {
   const directory=resolve('docs/research/lateralus'),artifacts=[];
@@ -186,12 +202,32 @@ if(url==='/__palette-phase-evidence.json'){
   for(const name of names)try{const item=JSON.parse(await readFile(join(directory,name),'utf8'));if(item.reference_sha256===referenceHash&&(!item.bands_sha256||item.bands_sha256===bandHash||item.bands_sha256==='7a5b3a9c8fd6bbb297d824ef3782f237aa195b028fbd15c02b6f4da80e204884')&&(!item.swing_phase_sha256||item.swing_phase_sha256===swingHash))artifacts.push({...item,kind:name})}catch(error){if(error.code!=='ENOENT')throw error}
   res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({reference_sha256:referenceHash,artifacts}));
 }
+if(url==='/__global-brightness-splines.json'){
+ if(!globalBrightnessEvidence){res.writeHead(409);return res.end('Global brightness evidence does not match the score and bands.');}
+ res.setHeader('Content-Type','application/json');return res.end(globalBrightnessBytes);
+}
 if(url==='/__swing-zoom-spline.json'){
   const directory=resolve('docs/research/lateralus');
   const [bytes,bridgeBytes]=await Promise.all([readFile(join(directory,'swing-zoom-spline.json')),readFile(join(directory,'bridge-swing-camera.json'))]);
   const spline=JSON.parse(bytes),bridge=JSON.parse(bridgeBytes);
   if(spline.reference_sha256!==referenceHash||bridge.reference_sha256!==referenceHash||bridge.spline_sha256!==createHash('sha256').update(bytes).digest('hex')){res.writeHead(409);return res.end('Swing spline evidence does not match this reference.');}
   res.setHeader('Content-Type','application/json');return res.end(bytes);
+}
+if(url==='/__swing-seed-spline.json'){
+  const bytes=await readFile(resolve('docs/research/lateralus/swing-seed-spline.json'));
+  const spline=JSON.parse(bytes);
+  if(spline.reference_sha256!==referenceHash||createHash('sha256').update(bytes).digest('hex')!=='a605365885f4d68e4999bbeedf1e8a18f3333f5103f9f6353893902e1397ab63'){res.writeHead(409);return res.end('Swing seed spline evidence does not match this reference.');}
+  res.setHeader('Content-Type','application/json');return res.end(bytes);
+}
+if(url==='/__human-seed-spline.json'){
+  const directory=resolve('docs/research/lateralus'),[bytes,source]=await Promise.all([readFile(join(directory,'human-seed-spline.json')),readFile(join(directory,'human-held-camera.json'))]);
+  const spline=JSON.parse(bytes);
+  if(spline.reference_sha256!==referenceHash||spline.source_evidence_sha256!==createHash('sha256').update(source).digest('hex')){res.writeHead(409);return res.end('Human seed spline evidence does not match this reference.');}
+  res.setHeader('Content-Type','application/json');return res.end(bytes);
+}
+if(url==='/__constant-camera-spans.json'){
+  const directory=resolve('docs/research/lateralus'),artifacts=[];for(const name of ['constant-camera-centers.json','constant-camera-zoom.json','constant-camera-rotation.json','constant-saturation.json','constant-palette-phase.json'])try{const item=JSON.parse(await readFile(join(directory,name),'utf8'));if(item.reference_sha256!==referenceHash)continue;if(name==='constant-saturation.json'&&item.source_sha256!==createHash('sha256').update(await readFile(join(directory,'saturation-components.json'))).digest('hex'))continue;let valid=true;for(const span of item.spans)if(span.source_file&&(!/^[a-z0-9-]+\.json$/.test(span.source_file)||span.source_sha256!==createHash('sha256').update(await readFile(join(directory,span.source_file))).digest('hex')))valid=false;if(valid)artifacts.push(item)}catch(error){if(error.code!=='ENOENT')throw error}
+  res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({reference_sha256:referenceHash,artifacts}));
 }
 if (url === '/__verse2-lyric-cues.json') {
   const data=JSON.parse(await readFile(resolve('docs/research/lateralus/choreography-verse2-route-review.json'),'utf8'));
@@ -266,7 +302,18 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(chorus1Gains!==undefined&&!chorus1Available){res.writeHead(409);return res.end('Chorus 1 source evidence does not match the reference score and original RMS bands.');}
   const verse2Routing=document.verse2_routing;
   if(verse2Routing!==undefined&&!verse2Sources){res.writeHead(409);return res.end('Verse 2 historical source files are unavailable or do not match the approved score.');}
-  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;
+  const globalBrightness=document.global_brightness;
+  if(globalBrightness!==undefined){
+    if(!globalBrightnessEvidence || !Array.isArray(globalBrightness)){res.writeHead(409);return res.end('Global brightness evidence is unavailable.');}
+    let previous=-1;
+    for(const curve of globalBrightness){
+      const match=globalBrightnessEvidence.segments.findIndex(segment=>segment.interpolation===curve?.interpolation &&
+        Array.isArray(curve.reference_keyframes) && curve.reference_keyframes.length===segment.reference_keyframes.length &&
+        curve.reference_keyframes.every((node,i)=>node.time===segment.reference_keyframes[i].time&&node.value===segment.reference_keyframes[i].value));
+      if(match<=previous){res.writeHead(409);return res.end('Global brightness reference nodes do not match recovered evidence.');} previous=match;
+    }
+  }
+  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;
   const changedBridge=Array.isArray(document.bridge_breathing)&&document.bridge_breathing.some(edit=>edit.gain!==edit.reference_gain);
     const changedSaw=Array.isArray(document.finale_sawtooth)&&document.finale_sawtooth.some(edit=>edit.gain!==edit.reference_gain);
     if(changedSaw&&!sawtoothAvailable){res.writeHead(409);return res.end('The recovered sawtooth belongs to a different reference score.');}
@@ -294,6 +341,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   child.stdin.on('error',()=>{});
   child.stdin.write('{"automation":');
   child.stdin.write(JSON.stringify(automation));
+  if(globalBrightness!==undefined)child.stdin.write(',"global_brightness":'+JSON.stringify(globalBrightness));
   if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));
   if(chorus1Gains!==undefined){child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));}
   child.stdin.write(',"score":');

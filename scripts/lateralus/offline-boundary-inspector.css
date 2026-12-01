@@ -1,0 +1,9 @@
+.offline-boundary-inspector { color: #dce6f2; font: 13px/1.45 system-ui, sans-serif; }
+.offline-boundary-inspector .offline-heading { font-weight: 700; margin-bottom: .4rem; }
+.offline-boundary-inspector .offline-warning { color: #f6d38b; }
+.offline-boundary-inspector .offline-explanation { color: #b3c0cf; }
+.offline-boundary-inspector .offline-hash { overflow-wrap: anywhere; font-family: monospace; }
+.offline-boundary-inspector h4 { margin: 1rem 0 .4rem; }
+.offline-boundary-inspector .offline-table-wrap { overflow-x: auto; }
+.offline-boundary-inspector .offline-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.offline-boundary-inspector .offline-table th, .offline-boundary-inspector .offline-table td { border-bottom: 1px solid #394656; padding: .3rem .5rem; text-align: left; white-space: nowrap; }

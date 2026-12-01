@@ -124,7 +124,8 @@ export function mountPatchbay(panel, grid, rows, jumpToLanes) {
     handle.className = 'patch-divider patch-divider-' + axis;
     handle.setAttribute('aria-label', label);
     handle.title = label + ' by dragging or using arrow keys';
-    target.before(handle);
+    if (axis === 'height') workspace.after(handle);
+    else target.before(handle);
     const coordinate = event => axis === 'width' ? event.clientX : event.clientY;
     let gesture;
     handle.addEventListener('pointerdown', event => {

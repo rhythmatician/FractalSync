@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "source_sha256": "2f57b03ab1853d56b9c9a799a19687dd01ff906c5b567b5b8a86b7f8c2d6711a",
+  "source_file": "lateralus-before-spiral-transition-stretch.json",
+  "parameter": "seed",
+  "space": "complex_parameter_plane",
+  "interpolation": "quintic_smoothstep",
+  "start_seconds": 371.0,
+  "end_seconds": 377.0,
+  "interval": "half_open",
+  "fps": 60,
+  "first_frame": 22260,
+  "frame_count": 360,
+  "start": [
+    -0.8638978302549478,
+    0.0
+  ],
+  "end": [
+    -0.7447784989759795,
+    -0.11296212223279489
+  ],
+  "start_velocity": [
+    0.0,
+    0.0
+  ],
+  "end_velocity": [
+    0.0,
+    0.0
+  ],
+  "start_acceleration": [
+    0.0,
+    0.0
+  ],
+  "end_acceleration": [
+    0.0,
+    0.0
+  ],
+  "verification": {
+    "max_absolute_seed_error": 2.220446049250313e-16
+  },
+  "provenance": "Historical transition-stretch edit: endpoints sampled from the pre-edit score; trajectory is authored quintic smoothstep, not a fit to output frames.",
+  "limitations": "Only seed trajectory is represented. Camera tracking, audio-reactive effects outside this interval, and the offline deep-zoom insert remain separate."
+}

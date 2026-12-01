@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "source_sha256": "e5d9198f5959923f122d33f666b865f8aabef170b8fba3b55057ae8defcc6e86",
+  "fps": 60,
+  "parameter": "color_saturation",
+  "space": "linear_saturation",
+  "interval": "half_open",
+  "spans": [
+    {
+      "first_frame": 0,
+      "end_frame_exclusive": 10197,
+      "start_seconds": 0.0,
+      "end_seconds": 169.95,
+      "value": 0.78,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 0.0,
+          "value": 0.78
+        },
+        {
+          "time_seconds": 169.95,
+          "value": 0.78
+        }
+      ],
+      "source_evidence": "original default with historical handoff warp"
+    },
+    {
+      "first_frame": 10241,
+      "end_frame_exclusive": 10721,
+      "start_seconds": 170.68333333333334,
+      "end_seconds": 178.68333333333334,
+      "value": 1.0,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 170.68333333333334,
+          "value": 1.0
+        },
+        {
+          "time_seconds": 178.68333333333334,
+          "value": 1.0
+        }
+      ],
+      "source_evidence": "post-chorus 1 saturation after warped transition"
+    },
+    {
+      "first_frame": 10763,
+      "end_frame_exclusive": 16303,
+      "start_seconds": 179.38333333333333,
+      "end_seconds": 271.71666666666664,
+      "value": 0.78,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 179.38333333333333,
+          "value": 0.78
+        },
+        {
+          "time_seconds": 271.71666666666664,
+          "value": 0.78
+        }
+      ],
+      "source_evidence": "default after post-chorus 1 transition"
+    },
+    {
+      "first_frame": 16345,
+      "end_frame_exclusive": 17340,
+      "start_seconds": 272.4166666666667,
+      "end_seconds": 289.0,
+      "value": 1.0,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 272.4166666666667,
+          "value": 1.0
+        },
+        {
+          "time_seconds": 289.0,
+          "value": 1.0
+        }
+      ],
+      "source_evidence": "post-chorus 2 saturation before bridge transition"
+    },
+    {
+      "first_frame": 17343,
+      "end_frame_exclusive": 22321,
+      "start_seconds": 289.05,
+      "end_seconds": 372.01666666666665,
+      "value": 0.83,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 289.05,
+          "value": 0.83
+        },
+        {
+          "time_seconds": 372.01666666666665,
+          "value": 0.83
+        }
+      ],
+      "source_evidence": "bridge saturation after transition"
+    },
+    {
+      "first_frame": 22386,
+      "end_frame_exclusive": 23832,
+      "start_seconds": 373.1,
+      "end_seconds": 397.2,
+      "value": 0.78,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 373.1,
+          "value": 0.78
+        },
+        {
+          "time_seconds": 397.2,
+          "value": 0.78
+        }
+      ],
+      "source_evidence": "default until Human fade starts"
+    },
+    {
+      "first_frame": 24090,
+      "end_frame_exclusive": 33856,
+      "start_seconds": 401.5,
+      "end_seconds": 564.2666666666667,
+      "value": 0.78,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 401.5,
+          "value": 0.78
+        },
+        {
+          "time_seconds": 564.2666666666667,
+          "value": 0.78
+        }
+      ],
+      "source_evidence": "default after Human fade restoration"
+    }
+  ],
+  "limitations": "Stored score saturation only. Page/shader color processing may modify the visible result. Transitions and original clock warp must remain separate when editing these holds."
+}

@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "fps": 60,
+  "parameter": "camera_center",
+  "space": "julia_plane",
+  "interval": "half_open",
+  "spans": [
+    {
+      "first_frame": 0,
+      "end_frame_exclusive": 13895,
+      "start_seconds": 0.0,
+      "end_seconds": 231.58333333333334,
+      "value": [
+        0.0,
+        0.0
+      ],
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 0.0,
+          "value": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "time_seconds": 231.58333333333334,
+          "value": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "source_evidence": "opening-camera-components.json; pre2-post2-camera.json; chorus2-solo-camera.json: tracking weight remains zero through initial gate"
+    },
+    {
+      "first_frame": 14981,
+      "end_frame_exclusive": 22341,
+      "start_seconds": 249.68333333333334,
+      "end_seconds": 372.35,
+      "value": [
+        0.0,
+        0.0
+      ],
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 249.68333333333334,
+          "value": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "time_seconds": 372.35,
+          "value": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "source_evidence": "chorus2-solo-camera.json: handoff completes; pre2-post2-camera.json; swing-camera-target.json: aim gate remains zero"
+    },
+    {
+      "first_frame": 24138,
+      "end_frame_exclusive": 28993,
+      "start_seconds": 402.3,
+      "end_seconds": 483.21666666666664,
+      "value": [
+        0.0,
+        0.0
+      ],
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 402.3,
+          "value": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "time_seconds": 483.21666666666664,
+          "value": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "source_evidence": "human-solo-camera.json: release completes; finale-camera-drives.json: zero authored center"
+    },
+    {
+      "first_frame": 31249,
+      "end_frame_exclusive": 33856,
+      "start_seconds": 520.8166666666667,
+      "end_seconds": 564.2666666666667,
+      "value": [
+        0.0,
+        0.0
+      ],
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 520.8166666666667,
+          "value": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "time_seconds": 564.2666666666667,
+          "value": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "source_evidence": "pinch-camera.json: release completes; outro-camera-components.json: zero authored center"
+    }
+  ],
+  "limitations": "Values and gates are verified for this studio score. Some boundaries are produced by the completion or start of another tracked or interpolated operation; they are not independent cue changes. Re-evaluate those dependencies after edits."
+}
