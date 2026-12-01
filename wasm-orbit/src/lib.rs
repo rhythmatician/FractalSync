@@ -4,6 +4,23 @@
 
 use wasm_bindgen::prelude::*;
 
+/// Copy a keyed RGBA frame back to JS; rendering and snapshot storage stay in the browser.
+#[wasm_bindgen]
+pub fn rehearsal_echo_key_rgba(mut pixels: Vec<u8>) -> Result<Vec<u8>, JsValue> {
+    if runtime_core::choreography_video_echo::rehearsal_echo_key_rgba(&mut pixels) {
+        Ok(pixels)
+    } else {
+        Err(JsValue::from_str("RGBA buffer length must be divisible by four"))
+    }
+}
+
+#[wasm_bindgen]
+pub fn rehearsal_echo_tap(skipped_buckets: u32) -> Vec<f64> {
+    runtime_core::choreography_video_echo::rehearsal_echo_tap(skipped_buckets)
+        .map(|tap| vec![tap.scale, tap.opacity])
+        .unwrap_or_default()
+}
+
 #[wasm_bindgen]
 pub struct CockpitRope(runtime_core::cockpit_rope::CockpitRope);
 
