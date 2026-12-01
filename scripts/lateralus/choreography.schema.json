@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "outro_destination": {
+      "type":"object","additionalProperties":false,"required":["target","reference_target"],
+      "description":"Negative-real final dust target; preserves the original vertical dust-axis camera roll.",
+      "properties":{"target":{"type":"number","exclusiveMaximum":0},"reference_target":{"const":-10},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}
+    },
     "pinch_held_drift": {
       "type":"object","additionalProperties":false,"required":["pinch_re","pinch_im","held_re","held_im"],
       "description":"Original studio-timed pinch and held-chord Cartesian seed drift, including overlap and recorded spiral release.",
