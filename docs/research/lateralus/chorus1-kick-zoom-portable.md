@@ -17,7 +17,12 @@ frames. The source file SHA-256 is
 the caller must hash-check it and the reference score. This is a recorded
 studio attack, not live audio detection.
 
-The tracking scale depends on c. Until the complete coupled operation is
-replayed, do not combine this edit with Chorus 1 seed-gain edits or other
-overlapping camera zoom/rotation edits. The default choreography and the
-independent frozen offline clip remain unchanged.
+The tracking scale depends on c. The new `apply_chorus1_joint` entry point
+recomputes the edited seed, its tracking scale and kick zoom together before
+the common camera retime; `apply_chorus1_gains` calls it with the original
+kick gain. `verify_chorus1_joint_inputs.py` checks the 669-frame seed and
+camera sources agree within 4.92e-15 using the original studio bands. A Rust
+test demonstrates that summing independent edits misses an interaction.
+Callers must use the joint entry point for simultaneous seed/kick changes,
+and continue to guard other overlapping camera edits. The independent
+frozen offline clip remains unchanged.

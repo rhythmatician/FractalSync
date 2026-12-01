@@ -5,6 +5,9 @@
 //! Other historical corrections remain recorded in the reference frames.
 use num_complex::Complex64 as C;
 use serde::{Deserialize, Serialize};
+use crate::choreography::{Interpolation};
+use crate::choreography_gain_curve::{sample,validate};
+use crate::choreography_chorus1_kick_zoom::KickZoom;
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -41,9 +44,18 @@ fn finite(c:C) -> bool { c.re.is_finite() && c.im.is_finite() }
 /// Bands are the original 60 Hz studio low/mid/high inputs, not retuned bands.
 pub fn apply_chorus1_gains(output: &mut [[f64;10]], bands: &[[f64;3]], trace: &Chorus1SourceTrace,
     reference_hash: &str, bands_hash: &str, gains: Chorus1Gains) -> Result<(), String> {
+ let kick=KickZoom{gain:0.045,reference_gain:0.045,interpolation:Interpolation::Linear,keyframes:vec![]};
+ apply_chorus1_joint(output,bands,trace,reference_hash,bands_hash,gains,&kick)
+}
+
+/// Recompute seed, tracked zoom and kick jointly before the historical retime.
+pub fn apply_chorus1_joint(output: &mut [[f64;10]], bands: &[[f64;3]], trace: &Chorus1SourceTrace,
+ reference_hash: &str, bands_hash: &str, gains: Chorus1Gains, kick:&KickZoom) -> Result<(), String> {
     let values=[gains.approach_orbit,gains.approach_low,gains.approach_high,gains.mini_orbit,gains.mini_low,gains.mini_high];
     if !values.iter().all(|x| x.is_finite()) { return Err("Chorus 1 gains must be finite".into()); }
-    if gains == Chorus1Gains::default() { return Ok(()); }
+ if kick.reference_gain!=0.045||!kick.gain.is_finite()||kick.gain<0.0||kick.keyframes.iter().any(|k|k.value<0.0){return Err("Invalid Chorus 1 kick gain".into())}
+ validate(&kick.keyframes).map_err(str::to_string)?;
+ if gains == Chorus1Gains::default() && kick.gain==0.045 && kick.keyframes.is_empty() { return Ok(()); }
     if trace.reference_sha256 != reference_hash || trace.bands_sha256 != bands_hash || trace.sample_rate_hz != 60
         || bands.len()!=output.len() || trace.first_frame!=9351 || trace.frames.len()!=669 || output.len()<10248 {
         return Err("Chorus 1 source recording, clock, or band provenance mismatch".into());
@@ -66,8 +78,8 @@ pub fn apply_chorus1_gains(output: &mut [[f64;10]], bands: &[[f64;3]], trace: &C
         let old=base+delta(d.mini_orbit,d.mini_low,d.mini_high); let new=base+delta(gains.mini_orbit,gains.mini_low,gains.mini_high);
         let po=product(old)/p0; let pn=product(new)/p0;
         if !finite(po)||!finite(pn)||po.norm()==0.0||pn.norm()==0.0||!source.zoom.is_finite()||!source.attack.is_finite() { return Err("Invalid Chorus 1 camera compensation".into()); }
-        let zoom=|p:C| source.zoom*(w*p.norm().clamp(0.9,1.1).ln()).exp()*(1.0+0.045*source.attack*w);
-        changes[i]=[(new-old).re,(new-old).im,zoom(pn)-zoom(po),w*(pn.arg().clamp(-0.12,0.12)-po.arg().clamp(-0.12,0.12))];
+  let zoom=|p:C,g:f64| source.zoom*(w*p.norm().clamp(0.9,1.1).ln()).exp()*(1.0+g*source.attack*w);
+  changes[i]=[(new-old).re,(new-old).im,zoom(pn,sample(&kick.keyframes,kick.interpolation,kick.gain,t))-zoom(po,0.045),w*(pn.arg().clamp(-0.12,0.12)-po.arg().clamp(-0.12,0.12))];
         if !changes[i].iter().all(|x|x.is_finite()) { return Err("Non-finite Chorus 1 edit".into()); }
     }
     // Compute before mutating output, so errors leave the input untouched.
@@ -111,4 +123,14 @@ mod tests {
         let (mut frames,bands,trace)=fixture(); let initial=frames.clone(); let mut gains=Chorus1Gains::default(); gains.mini_high*=2.0;
         assert!(apply_chorus1_gains(&mut frames,&bands,&trace,"wrong","bands",gains).is_err()); assert_eq!(frames,initial);
     }
+ #[test]
+ fn joint_replay_preserves_individual_edits_and_recomputes_interaction() {
+  let (frames,bands,trace)=fixture();let d=Chorus1Gains::default();let mut changed=d;changed.mini_low*=3.0;
+  let kick=KickZoom{gain:0.25,reference_gain:0.045,interpolation:Interpolation::Linear,keyframes:vec![]};
+  let default_kick=KickZoom{gain:0.045,reference_gain:0.045,interpolation:Interpolation::Linear,keyframes:vec![]};
+  let mut old=frames.clone();let mut joint=frames.clone();apply_chorus1_gains(&mut old,&bands,&trace,"score","bands",changed).unwrap();apply_chorus1_joint(&mut joint,&bands,&trace,"score","bands",changed,&default_kick).unwrap();assert_eq!(old,joint);
+  let mut seed=frames.clone();let mut pulse=frames.clone();let mut both=frames.clone();apply_chorus1_joint(&mut seed,&bands,&trace,"score","bands",changed,&default_kick).unwrap();apply_chorus1_joint(&mut pulse,&bands,&trace,"score","bands",d,&kick).unwrap();apply_chorus1_joint(&mut both,&bands,&trace,"score","bands",changed,&kick).unwrap();
+  assert!((9351..10020).any(|i| (both[i][4]-(seed[i][4]+pulse[i][4]-frames[i][4])).abs()>1e-10));
+  let before=both.clone();let invalid=KickZoom{gain:-1.0,..kick};assert!(apply_chorus1_joint(&mut both,&bands,&trace,"score","bands",changed,&invalid).is_err());assert_eq!(before,both);
+ }
 }
