@@ -22,3 +22,7 @@ discussion.
 | **Controls** | The inputs a human could plausibly operate in real time (throttle, steering, taps) |
 | **Physics** | The world's default behavior: friction, attractors, Momentum carry |
 | **Hands off** | Silence; the Player stops pressing, Physics runs its defaults |
+| **Signal processor** | A choreography component that converts input signals into output signals. A crossover outputs bands and an RMS detector outputs a level envelope. |
+| **Modulation route** | A connection that maps a signal to a contribution on a destination control. Its input gain sets the amount sent to that destination. |
+| **Base automation** | The authored curve for a choreography control before modulation contributions are applied. |
+| **Visual brightness** | The rendered image intensity controlled by choreography. |
