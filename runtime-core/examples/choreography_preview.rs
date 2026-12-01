@@ -1,4 +1,5 @@
 //! Compile an immutable recorded rehearsal and explicit automation into a preview.
+use runtime_core::choreography_swing_brightness::{apply_swing_brightness_low,Source as SwingBrightnessSource};
 use runtime_core::choreography_held_brightness::{apply_held_brightness_low,Source as HeldBrightnessSource};
 use runtime_core::choreography_post2_brightness_raw::{apply_post2_brightness_raw_low,Source as Post2RawBrightnessSource};
 use runtime_core::choreography_instrumental_brightness::{apply_instrumental_brightness_high,Source as InstrumentalBrightnessSource};
@@ -154,6 +155,10 @@ struct PreviewInput {
     #[serde(default)]
     solo2_zoom_curve: Option<Solo2PhaseCurvePlan>,
     #[serde(default)]
+swing_brightness_low: Option<BrightnessGain>,
+#[serde(default)]
+swing_brightness_low_source: Option<SwingBrightnessSource>,
+#[serde(default)]
 held_brightness_low: Option<BrightnessGain>,
 #[serde(default)]
 held_brightness_low_source: Option<HeldBrightnessSource>,
@@ -542,6 +547,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         solo2_phase_curve,
         solo2_rotation_curve,
         solo2_zoom_curve,
+swing_brightness_low,
+swing_brightness_low_source,
 held_brightness_low,
 held_brightness_low_source,
 post2_brightness_raw_low,
@@ -1456,6 +1463,10 @@ apply_post2_brightness_raw_low(&mut output,fps,&plan,source,automation.reference
 if let Some(plan)=held_brightness_low {
 let source=held_brightness_low_source.as_ref().ok_or("Missing held brightness source")?;
 apply_held_brightness_low(&mut output,fps,&plan,source,automation.reference_sha256.as_deref().unwrap_or(""),automation.bands_sha256.as_deref().unwrap_or(""))?;
+}
+if let Some(plan)=swing_brightness_low {
+let source=swing_brightness_low_source.as_ref().ok_or("Missing Swing brightness source")?;
+apply_swing_brightness_low(&mut output,fps,&plan,source,automation.reference_sha256.as_deref().unwrap_or(""),automation.bands_sha256.as_deref().unwrap_or(""))?;
 }
 score["frames"] = serde_json::to_value(output)?;
     if let Some(plan)=human_hue {
