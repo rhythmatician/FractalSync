@@ -1,6 +1,6 @@
 // The view stores no route state; every edit goes through the persistent document.
-export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,getTime,commit,onViewChange,getAutomationVisible,onAutomationVisibility,getGraphMax,onGraphMax}) {
- let open=false;
+export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,getTime,commit,onViewChange,getAutomationVisible,onAutomationVisibility,getGraphMin,onGraphMin,getGraphMax,onGraphMax}) {
+ const open=new Map();
  const preferenceKey='fractal-routing-view-v1';
  let shown=new Set();
  try{const value=JSON.parse(localStorage.getItem(preferenceKey)??'[]');if(Array.isArray(value))shown=new Set(value.filter(item=>typeof item==='string'))}catch{}
@@ -13,13 +13,14 @@ export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,
    const trace=getPreview()?.routing_projection?.find(item=>item.parameter_id===parameterId);
    const frame=trace?Math.floor(time*trace.clock.fps):NaN;
    const item=trace&&frame>=trace.clock.first_frame&&frame<trace.clock.end_frame_exclusive?trace.frames[frame-trace.clock.first_frame]:undefined;
-   for(const {routeId,output} of entries){
+   for(const {routeId,coordinate,output} of entries){
     const route=item?.frame===frame?item.value?.routes?.find(value=>value.route_id===routeId):undefined;
-    output.textContent=route?`At playhead: ${route.route_status}, source ${route.source_status}, depth ${route.depth}, log contribution ${route.log_contribution??'unavailable'}`:'At playhead: not evaluated in this coverage';
+    const contribution=route?.contribution??route?.log_contribution;
+    output.textContent=route?`At playhead: ${route.route_status}, source ${route.source_status}, depth ${route.depth}, ${coordinate==='natural_log'?'log contribution':'contribution'} ${contribution??'unavailable'}`:'At playhead: not evaluated in this coverage';
    }
   }
  }
- return {showContributions(parameterId){return shown.has(parameterId)},showRoute(routeId){return !hiddenRoutes.has(routeId)},updateTime,mount(grid,parameterId,rowIndex) {
+ return {showContributions(parameterId){return shown.has(parameterId)},showRoute(routeId){return !hiddenRoutes.has(routeId)},updateTime,reset(){projections.clear()},mount(grid,parameterId,rowIndex) {
   const entries=[];projections.set(parameterId,entries);
   const row=grid.querySelector(`td[data-row="${rowIndex}"]`)?.parentElement;
   const evidence=getEvidence();
@@ -27,8 +28,8 @@ export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,
   const documentModel=getPlan().routing_document;
   const descriptor=(documentModel??evidence.document).parameters.find(p=>p.id===parameterId);
   if(!descriptor)return;
-  const details=document.createElement('details');details.open=open;
-  details.addEventListener('toggle',()=>{open=details.open});
+  const details=document.createElement('details');details.open=open.get(parameterId)??false;
+  details.addEventListener('toggle',()=>{open.set(parameterId,details.open)});
   const summary=document.createElement('summary');summary.textContent='Typed routing';details.append(summary);
   if(!documentModel){
    const explanation=document.createElement('p');explanation.textContent='Enable the verified studio routes to inspect and edit this parameter. Existing altered source controls may conflict.';
@@ -85,7 +86,7 @@ export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,
     }else{input.disabled=true;input.title='This depth is automated; edit its envelope in the timeline.'}
     label.append(input);
     const automationLabel=document.createElement('label'),automation=document.createElement('input');automation.type='checkbox';automation.checked=getAutomationVisible(route.id);automation.setAttribute('aria-label','Show '+route.label+' depth automation');automation.addEventListener('change',()=>{onAutomationVisibility(route.id,automation.checked);onViewChange()});automationLabel.append(automation,document.createTextNode(' Show automation'));
-    if(automation.checked){const rangeLabel=document.createElement('label'),range=document.createElement('input');rangeLabel.textContent='Graph maximum ';range.type='number';range.step='any';range.min='0';range.value=getGraphMax(route.id);range.setAttribute('aria-label',route.label+' depth graph maximum');range.addEventListener('change',()=>{if(Number.isFinite(range.valueAsNumber)&&range.valueAsNumber>0){onGraphMax(route.id,range.valueAsNumber);onViewChange()}});rangeLabel.append(range);section.append(rangeLabel)}
+    if(automation.checked){for(const [name,current,apply] of [['minimum',getGraphMin,onGraphMin],['maximum',getGraphMax,onGraphMax]]){const rangeLabel=document.createElement('label'),range=document.createElement('input');rangeLabel.textContent='Graph '+name+' ';range.type='number';range.step='any';range.min=route.depth.bounds.min;range.max=route.depth.bounds.max;range.value=current(route.id);range.setAttribute('aria-label',route.label+' depth graph '+name);range.addEventListener('change',()=>{if(Number.isFinite(range.valueAsNumber)){apply(route.id,range.valueAsNumber);onViewChange()}});rangeLabel.append(range);section.append(rangeLabel)}}
     if(route.depth.authored.kind==='constant'){
      const enable=document.createElement('button');enable.type='button';enable.textContent='Enable '+route.label+' automation';enable.addEventListener('click',event=>{event.stopPropagation();const current=route.depth.authored;if(current.kind!=='constant')return;route.depth.authored={kind:'envelope',interpolation:'linear',fallback:current.value,keys:[{id:globalThis.crypto.randomUUID(),time:0,value:current.value}]};commit()});section.append(enable);
     }else if(route.depth.authored.kind==='envelope'){
@@ -96,7 +97,7 @@ export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,
     const contributionLabel=document.createElement('label'),contribution=document.createElement('input');contribution.type='checkbox';contribution.checked=!hiddenRoutes.has(route.id);contribution.setAttribute('aria-label','Show '+route.label+' contribution');
     contribution.addEventListener('change',()=>{if(contribution.checked)hiddenRoutes.delete(route.id);else hiddenRoutes.add(route.id);try{localStorage.setItem(hiddenKey,JSON.stringify([...hiddenRoutes]))}catch{}onViewChange()});
     contributionLabel.append(contribution,document.createTextNode(' Show contribution'));
-    const output=document.createElement('output');output.setAttribute('aria-label',route.label+' route status');entries.push({routeId:route.id,output});
+    const output=document.createElement('output');output.setAttribute('aria-label',route.label+' route status');entries.push({routeId:route.id,coordinate:descriptor.edit_coordinate,output});
     section.append(label,bypassLabel,contributionLabel,automationLabel,output);details.append(section);
    }
   }

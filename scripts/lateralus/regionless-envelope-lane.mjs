@@ -1,10 +1,10 @@
 // Shared regionless envelope gestures. The caller owns the authored lane.
-export function createRegionlessEnvelopeLane({getPlan, lane, commit, duration, scale, rowIndex, rowClass, label, description, minValue, maxValue:initialMaxValue, pointPrefix=label, canEdit=()=>true, emptyValue=()=>0, getCurve=null}) {
+export function createRegionlessEnvelopeLane({getPlan, lane, commit, duration, scale, rowIndex, rowClass, label, description, minValue:initialMinValue, maxValue:initialMaxValue, pointPrefix=label, canEdit=()=>true, emptyValue=()=>0, getCurve=null}) {
   const selected = new Set(); let gesture = null; let serial = 0; let selectionMode='points',timeRange=null;
   window.addEventListener('keydown',event=>{if(event.key==='Escape'&&gesture){event.preventDefault();gesture.cancel?.()}});
   const valueAt = (keys,t,mode) => { if(!keys.length)return emptyValue(); const n=keys.findIndex(k=>k.time>t); if(n===0)return keys[0].value;if(n<0)return keys.at(-1).value; const a=keys[n-1],b=keys[n],u=(t-a.time)/(b.time-a.time),w=mode==='quintic'?u**3*(10-15*u+6*u*u):(mode==='smooth'||mode==='septic')?u**4*(35-84*u+70*u*u-20*u**3):u;return a.value+(b.value-a.value)*w; };
   function mount(grid) {
-    const maxValue=typeof initialMaxValue==='function'?initialMaxValue():initialMaxValue;
+    const minValue=typeof initialMinValue==='function'?initialMinValue():initialMinValue,maxValue=typeof initialMaxValue==='function'?initialMaxValue():initialMaxValue;
     const anchor=grid.querySelector('td[data-row="'+rowIndex+'"]')?.parentElement;if(!anchor)return;
     const tr=document.createElement('tr');tr.dataset.group=anchor.dataset.group;tr.className=rowClass;tr.hidden=anchor.hidden;
     const th=document.createElement('th');th.scope='row';th.className='control-label control-'+anchor.dataset.group;th.textContent=label;th.title=description;

@@ -1,5 +1,5 @@
-// Render evaluated log-domain contributions; the evaluator owns composition.
-export function drawLogContributions(ctx, {trace, start, end, width, height, min, max, showRoute=()=>true}) {
+// Render evaluated stack bounds in the destination's declared display coordinate.
+export function drawEvaluatedContributions(ctx, {trace, start, end, width, height, min, max, showRoute=()=>true}) {
  if(!trace?.clock || !Array.isArray(trace.frames) || !(end>start) || !(max>min))return [];
  const {fps,first_frame,end_frame_exclusive}=trace.clock;
  if(!(fps>0) || !Number.isInteger(first_frame) || !Number.isInteger(end_frame_exclusive))return [];
@@ -17,8 +17,9 @@ export function drawLogContributions(ctx, {trace, start, end, width, height, min
    const time=start+(end-start)*x/Math.max(1,width-1),frame=Math.floor(time*fps),value=frame>=first_frame&&frame<end_frame_exclusive?frames.get(frame):undefined;
    if(!value?.valid){flush();continue}
    const route=(value.routes??[]).find(item=>item.route_id===routeId);
-   if(!Number.isFinite(route?.stack_before_log)||!Number.isFinite(route?.stack_after_log)){flush();continue}
-   lower.push([x,y(route.stack_before_log)]);upper.push([x,y(route.stack_after_log)]);
+   const before=route?.stack_before??route?.stack_before_log,after=route?.stack_after??route?.stack_after_log;
+   if(!Number.isFinite(before)||!Number.isFinite(after)){flush();continue}
+   lower.push([x,y(before)]);upper.push([x,y(after)]);
   }
   flush();
  }
