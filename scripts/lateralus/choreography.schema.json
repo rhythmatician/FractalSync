@@ -112,7 +112,7 @@
     "outro_zoom_kick": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
       "description":"Source-bound recorded studio kick-attack to outro camera zoom.",
-      "properties":{"gain":{"type":"number"},"reference_gain":{"const":0.32}}
+      "properties":{"gain":{"type":"number"},"reference_gain":{"const":0.32},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}
     },
     "solo2_phase_cycles": {
       "type":"object","additionalProperties":false,"required":["cycles","reference_cycles"],

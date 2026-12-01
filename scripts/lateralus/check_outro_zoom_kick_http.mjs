@@ -12,5 +12,12 @@ for(let i=0;i<score.frames.length;i++){
  assert.ok(Math.abs(result.frames[i][4]-expected)<1e-12,`zoom ${i}`);
  assert.deepEqual(result.frames[i].filter((_,j)=>j!==4),score.frames[i].filter((_,j)=>j!==4));
 }
+plan.outro_zoom_kick={gain:.32,reference_gain:.32,interpolation:'linear',keyframes:[{time:531,value:.1},{time:540,value:.6}]};
+r=await send(plan);assert.ok(r.ok,await r.clone().text());result=await r.json();
+for(let i=e.zoom_first_frame;i<score.frames.length;i++){
+ const row=e.zoom_frames[i-e.zoom_first_frame],t=i/60,a=row.kick_attack*(1-smooth((t-552.25)/12)),gain=.1+.5*Math.max(0,Math.min(1,(t-531)/9));
+ const expected=score.frames[i][4]*Math.pow((1+gain*a)/(1+.32*a),row.transition_blend);assert.ok(Math.abs(result.frames[i][4]-expected)<1e-12,`automated zoom ${i}`);
+}
+plan.outro_zoom_kick.keyframes.reverse();r=await send(plan);assert.equal(r.ok,false);
 plan.outro_zoom_kick.reference_gain=0;r=await send(plan);assert.equal(r.status,409);
 console.log('Outro zoom kick HTTP: exact default, source-matched gain, transition, unchanged other channels and reference guard passed.');
