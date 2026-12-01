@@ -133,6 +133,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Offline counterfactuals retain non-lobe routing for attribution checks.
     let verse1_trace_mode = std::env::var("FRACTALSYNC_VERSE1_TRACE").unwrap_or_default();
     let verse1_cyan_gain = std::env::var("FRACTALSYNC_VERSE1_CYAN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(0.48);
+    let saturation_base = std::env::var("FRACTALSYNC_SATURATION_BASE").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(0.78);
+    if !saturation_base.is_finite() { return Err("invalid saturation baseline".into()); }
     if !verse1_cyan_gain.is_finite() { return Err("invalid Verse 1 cyan gain".into()); }
     let verse1_cyan_frozen_gain = std::env::var("FRACTALSYNC_VERSE1_CYAN_FROZEN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(verse1_cyan_gain);
     if !verse1_cyan_frozen_gain.is_finite() { return Err("invalid frozen Verse 1 cyan gain".into()); }
@@ -538,7 +540,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             center: C::default(),
             zoom: 1.35,
             hue: 0.58,
-            sat: 0.78,
+            sat: saturation_base,
             bright: 0.64,
             palette: 0,
             rotation: 0.,

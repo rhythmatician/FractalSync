@@ -53,6 +53,7 @@ use runtime_core::choreography_post2_join::{apply_post2_join,apply_post2_joint,J
 use runtime_core::choreography_post2_reactive::{apply_post2_reactive_joint,Source as Post2ReactiveSource};
 use runtime_core::choreography_solo1_gains::{apply_solo1_gains,Source as Solo1GainsSource};
 use runtime_core::choreography_solo2_joint::{apply_solo2_joint,Source as Solo2JointSource};
+use runtime_core::choreography_saturation_base::{apply_saturation_base,SaturationBase};
 use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,OutroPhaseGains};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -274,6 +275,8 @@ struct PreviewInput {
     #[serde(default)]
     solo2_joint_source: Option<Solo2JointSource>,
     #[serde(default)]
+    saturation_base: Option<SaturationBase>,
+    #[serde(default)]
     verse2_rest_composition_verified: bool,
     #[serde(default)]
     chorus1_kick_zoom_source: Option<Chorus1KickZoomSource>,
@@ -432,6 +435,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         solo1_gains_source,
         solo2_gains,
         solo2_joint_source,
+        saturation_base,
         verse2_rest_composition_verified,
         chorus1_kick_zoom_source,
     } = serde_json::from_str(&raw)?;
@@ -550,6 +554,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         apply_global_curve(&mut output,fps,curve,6)?;
+    }
+    if let Some(base)=saturation_base {
+        if base.value!=base.reference_value {
+            if global_saturation.iter().any(|curve|curve.keyframes!=curve.reference_keyframes){return Err("Saturation baseline cannot yet combine with edited Human saturation curves".into());}
+            if automation.scenes.iter().any(|scene|scene.lanes.iter().any(|lane|lane.parameter==runtime_core::choreography::Parameter::Saturation&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Saturation baseline cannot yet combine with edited saturation lanes".into());}
+        }
+        apply_saturation_base(&mut output,fps,base)?;
     }
     for (index,curve) in global_rotation.iter().enumerate() {
         if index>0 && global_rotation[index-1].keyframes.last().zip(curve.keyframes.first()).is_some_and(|(a,b)|a.time>b.time) {

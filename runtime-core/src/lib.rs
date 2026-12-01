@@ -107,6 +107,7 @@ pub mod choreography_fit;
 pub mod choreography_solo1;
 pub mod choreography_solo1_gains;
 pub mod choreography_solo2_joint;
+pub mod choreography_saturation_base;
 pub mod choreography_chorus1;
 pub mod choreography_chorus1_kick_zoom;
 pub mod choreography_chorus1_leadin_kick;
@@ -142,4 +143,5 @@ pub mod choreography_path;
 pub mod choreography_palette_modes;
 pub mod choreography_video_echo;
 pub mod choreography_offline_join;
+
 pub mod choreography_live_roll;
