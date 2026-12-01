@@ -2,7 +2,7 @@
 use runtime_core::choreography_solo2_zoom::{apply_early_static_zoom_curve,apply_intro_zoom_hold_curve,apply_solo1_zoom_curve,apply_solo2_zoom_curve,CurveSource as Solo2ZoomCurveSource};
 use runtime_core::choreography_solo2_rotation::{apply_pinch_rotation_curve,PinchCurveSource,apply_solo2_rotation_curve,CurveSource as Solo2RotationCurveSource};
 use runtime_core::choreography_solo2_phase_curve::{apply_finale_phase_curve,apply_solo2_phase_curve,Plan as Solo2PhaseCurvePlan,Source as Solo2PhaseCurveSource};
-use runtime_core::choreography_swing_seed_curve::{apply_swing_seed_curve,Plan as SwingSeedCurvePlan,Source as SwingSeedCurveSource};
+use runtime_core::choreography_swing_seed_curve::{apply_opening_center_curve,OpeningCenterSource,apply_swing_seed_curve,Plan as SwingSeedCurvePlan,Source as SwingSeedCurveSource};
 use runtime_core::choreography_swing_tame::{apply_swing_tame,Plan as SwingTamePlan,Source as SwingTameSource};
 use runtime_core::choreography_solo2_zoom::apply_solo2_camera_live;
 use runtime_core::choreography_bridge_zoom::{apply_bridge_zoom_live,BridgeZoomSource};
@@ -144,6 +144,10 @@ struct PreviewInput {
     #[serde(default)]
     solo2_zoom_curve: Option<Solo2PhaseCurvePlan>,
     #[serde(default)]
+opening_center_curve: Option<SwingSeedCurvePlan>,
+#[serde(default)]
+opening_center_curve_source: Option<OpeningCenterSource>,
+#[serde(default)]
 pinch_rotation_curve: Option<Solo2PhaseCurvePlan>,
 #[serde(default)]
 pinch_rotation_curve_source: Option<PinchCurveSource>,
@@ -444,6 +448,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         solo2_phase_curve,
         solo2_rotation_curve,
         solo2_zoom_curve,
+opening_center_curve,
+opening_center_curve_source,
 pinch_rotation_curve,
 pinch_rotation_curve_source,
         solo1_zoom_curve,
@@ -1204,7 +1210,12 @@ pinch_rotation_curve_source,
             apply_early_static_zoom_curve(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),&Solo2PhaseCurvePlan{nodes:edit.nodes})?;
         }
     }
-    if let Some(plan)=pinch_rotation_curve {
+    if let Some(plan)=opening_center_curve {
+if fps!=60.0{return Err("Opening center requires original 60 Hz source clock".into());}
+let source=opening_center_curve_source.as_ref().ok_or("Missing opening center source")?;
+apply_opening_center_curve(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),&plan)?;
+}
+if let Some(plan)=pinch_rotation_curve {
 if fps!=60.0{return Err("Pinch rotation requires original 60 Hz source clock".into());}
 let source=pinch_rotation_curve_source.as_ref().ok_or("Missing pinch rotation source")?;
 apply_pinch_rotation_curve(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),&plan)?;
