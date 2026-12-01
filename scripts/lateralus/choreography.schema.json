@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "post1_orbit_gain": {
+      "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
+      "description":"Recorded studio low-RMS radial orbit gain through Post 1 handoffs.",
+      "properties":{"gain":{"type":"number"},"reference_gain":{"const":0.09}}
+    },
     "outro_seed_gains": {
       "type":"object","additionalProperties":false,"required":["cyan","magenta","reference_cyan","reference_magenta"],
       "description":"Source-bound held-chord seed gains; cyan uses low RMS and magenta uses inverse low RMS.",
