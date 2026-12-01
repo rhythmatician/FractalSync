@@ -1,5 +1,82 @@
 # Verification record: Lean geometry and mathematical research
 
+## 2026-12-01: causal spiral landmark tracking (#322)
+
+The [causal tracking increment](322-causal-spiral-tracking.md) starts from
+`main` at `ef1c83551b4b53c023b51f5931c4bab708c75e91`. It adds **67 proved
+theorem/lemma declarations in five modules**. A source inventory gives 1,901
+pre-existing declarations and **1,968 total**, across 175 result modules and
+14 analysis-support modules. The previous README omitted the existing
+two-declaration `GestureExecution` module from its table and totals; that
+inventory discrepancy is corrected without changing its proofs.
+
+Elan 4.4.0 and the repository's Lean 4.24.0 toolchain were installed in this
+fresh environment. Lake reports `5.0.0-src+797c613`. Mathlib remains pinned to
+`f897ebcf72cd16f89ab4577d0c826cd14afaafc7`; `lake exe cache get` downloaded and
+unpacked 7,335 cache files. The toolchain pin, manifest, dependency sources,
+Lake options, audit implementation/allowlist and workflow were not changed.
+
+From `formal/`, these commands passed:
+
+```sh
+lake build --wfail
+lake env lean Audit.lean
+```
+
+The full build completed with 2,962 Lake jobs and no warnings or errors.
+The audit reported:
+
+```text
+Transitive axioms: [propext, Classical.choice, Quot.sound]
+Axiom audit passed for 4346 project declarations
+```
+
+The audit count includes definitions and generated/private declarations; it
+is distinct from the count of explicit theorem/lemma statements. All five new
+modules are imported by `FractalSync.lean`. No placeholder, extra axiom,
+native-evaluation axiom or warning suppression was added.
+
+| New module | Proved declarations |
+| --- | ---: |
+| `InverseBranchTracking` | 23 |
+| `InverseBranchChain` | 5 |
+| `InverseBranchRegularity` | 24 |
+| `InverseOrbitConditioning` | 7 |
+| `InverseBranchInformation` | 8 |
+| **Increment** | **67** |
+
+The complete numerical diagnostic and Python compilation check passed using
+the project environment:
+
+```sh
+.venv/bin/python formal/checks/causal_spiral_tracking.py
+.venv/bin/python -m py_compile formal/checks/causal_spiral_tracking.py
+```
+
+The [committed JSON](../../formal/checks/causal-spiral-tracking-results.json)
+records Python 3.12.14, mpmath 1.3.0, NumPy 2.3.5 and Pillow 13.0.0, along with
+fixture definitions, precision/subdivision settings, failures and limitations.
+The script checks seven synthetic fixtures, a second high-precision stress
+reference, endpoint reconstruction and rounding-collision examples, a
+sign-changing root loop, prefix causality, loss/reset behavior and 13 invalid
+arithmetic/control cases. The [rendered comparison](../../formal/checks/causal-spiral-tracking/synthetic-landmark-views.png)
+was inspected; it is a standalone diagnostic rather than canonical-shader or
+perceptual validation. Arithmetic-hardening changes left the previously
+recorded numerical fields and PNG unchanged. The final scope-label edits only
+clarify that repulsion is a gate for this particular candidate family.
+
+Independent mathematical review checked the local/global quantifiers, fixed
+point derivative, finite-chain construction, exact endpoint recovery,
+finite-encoding cardinality argument, residual/gap certificates, and the
+separation of recurrence causality from initializer provenance. The research
+note distinguishes sufficient step guards from whole-path guarantees,
+qualitative local existence from useful radii, and exact arithmetic from
+floating computation. Issue #322 remains open. Runtime and training tests
+were not rerun because this increment changes research code and documentation
+only; hosted PR checks are reported separately.
+
+## Historical verification: 2026-11-25
+
 Verified 2026-11-25 (America/Chicago) in the supplied Linux environment. The
 final increment starts from PR #164 at
 `6e3fea1725246787fc4e56dac3724c8ff2235f07`, with actual `main` at

@@ -1,0 +1,539 @@
+{
+  "schema": "fractalsync-causal-spiral-research/1",
+  "issue": "https://github.com/rhythmatician/FractalSync/issues/322",
+  "environment": {
+    "python": "3.12.14",
+    "mpmath": "1.3.0",
+    "numpy": "2.3.5",
+    "pillow": "13.0.0"
+  },
+  "depth": 250,
+  "guard_fraction": 0.5,
+  "root_floor": 1e-12,
+  "reference_decimal_digits": 90,
+  "reference_subdivisions_per_sample": 4,
+  "reference_interpolation": "Piecewise linear through the same binary64 c samples; 90-digit arithmetic.",
+  "initialization": "Minus fixed-point root (1-sqrt(1-4c0))/2, then a SHA-256-derived specified inverse branch word; no future trajectory input.",
+  "fixtures": [
+    {
+      "name": "near_default",
+      "description": "Two-frequency closed synthetic path; alternate initial parameter and fixed branch word.",
+      "samples": 118,
+      "initial_c": [
+        -0.7269,
+        0.1889
+      ],
+      "word_seed": 1,
+      "branch_word_sha256": "6fc582b46bea037cc485ba281f68094bc2fe19c58ed4b025f548eb68098fb51e",
+      "accepted_steps": 117,
+      "rejected_frame": null,
+      "rejection_reason": "",
+      "failed_level": null,
+      "max_guard_ratio_including_rejection": 0.0005560485409523686,
+      "min_accepted_choice_margin": 0.9998203654247219,
+      "min_accepted_inverse_root_modulus": 0.48438661290074514,
+      "min_accepted_anchor_multiplier_modulus": 1.0025382120250446,
+      "first_nonrepelling_anchor_frame": null,
+      "repelling_anchor_at_every_accepted_sample": true,
+      "max_accepted_root_residual_binary64": 1.1116099371267112e-15,
+      "max_accepted_endpoint_error_vs_refined_mp": 1.8278534407257376e-16,
+      "max_accepted_all_levels_error_vs_refined_mp": 3.4649143731801543e-16,
+      "worst_chain_error_frame": 75,
+      "worst_chain_error_level": 58,
+      "initial_endpoint": [
+        -1.3581239705708112,
+        0.2054529983901501
+      ],
+      "last_accepted_endpoint": [
+        -1.3581239705708112,
+        0.2054529983901501
+      ],
+      "scope": "Algebraic fixed-initial-word continuation. The repulsion flag is a separate gate for this repelling-anchor candidate; accepted algebraic steps may already have lost Julia-landmark justification. Not original-shot or visual-identity validation."
+    },
+    {
+      "name": "different_start",
+      "description": "Two-frequency closed synthetic path; alternate initial parameter and fixed branch word.",
+      "samples": 129,
+      "initial_c": [
+        -0.8,
+        0.156
+      ],
+      "word_seed": 7,
+      "branch_word_sha256": "9026b72f358bcdf06c8ed4474d0599864c41a7d8ab2e17e19ea9e9b7ed309769",
+      "accepted_steps": 128,
+      "rejected_frame": null,
+      "rejection_reason": "",
+      "failed_level": null,
+      "max_guard_ratio_including_rejection": 0.0014915291485623323,
+      "min_accepted_choice_margin": 0.9994044677369025,
+      "min_accepted_inverse_root_modulus": 0.45490317288652404,
+      "min_accepted_anchor_multiplier_modulus": 1.0629076254139276,
+      "first_nonrepelling_anchor_frame": null,
+      "repelling_anchor_at_every_accepted_sample": true,
+      "max_accepted_root_residual_binary64": 1.1110033759434665e-15,
+      "max_accepted_endpoint_error_vs_refined_mp": 1.4033660733363784e-16,
+      "max_accepted_all_levels_error_vs_refined_mp": 3.2226229798933196e-16,
+      "worst_chain_error_frame": 9,
+      "worst_chain_error_level": 240,
+      "initial_endpoint": [
+        0.9467810504333621,
+        0.36405055893955435
+      ],
+      "last_accepted_endpoint": [
+        0.9467810504333621,
+        0.36405055893955435
+      ],
+      "scope": "Algebraic fixed-initial-word continuation. The repulsion flag is a separate gate for this repelling-anchor candidate; accepted algebraic steps may already have lost Julia-landmark justification. Not original-shot or visual-identity validation."
+    },
+    {
+      "name": "upper_start",
+      "description": "Two-frequency closed synthetic path; alternate initial parameter and fixed branch word.",
+      "samples": 122,
+      "initial_c": [
+        -0.4,
+        0.63
+      ],
+      "word_seed": 19,
+      "branch_word_sha256": "6879bdb1c48177ec49522a84d5f14577419e3ed6a8154c0c8197f2c900190552",
+      "accepted_steps": 121,
+      "rejected_frame": null,
+      "rejection_reason": "",
+      "failed_level": null,
+      "max_guard_ratio_including_rejection": 0.007171275371747461,
+      "min_accepted_choice_margin": 0.9970889327443242,
+      "min_accepted_inverse_root_modulus": 0.25243353888875986,
+      "min_accepted_anchor_multiplier_modulus": 1.0417457596601303,
+      "first_nonrepelling_anchor_frame": null,
+      "repelling_anchor_at_every_accepted_sample": true,
+      "max_accepted_root_residual_binary64": 7.947987303456224e-16,
+      "max_accepted_endpoint_error_vs_refined_mp": 2.0825751343054085e-16,
+      "max_accepted_all_levels_error_vs_refined_mp": 3.179751355048682e-16,
+      "worst_chain_error_frame": 15,
+      "worst_chain_error_level": 90,
+      "initial_endpoint": [
+        1.3630820143616622,
+        -0.4284592406226656
+      ],
+      "last_accepted_endpoint": [
+        1.3630820143616622,
+        -0.4284592406226656
+      ],
+      "scope": "Algebraic fixed-initial-word continuation. The repulsion flag is a separate gate for this repelling-anchor candidate; accepted algebraic steps may already have lost Julia-landmark justification. Not original-shot or visual-identity validation."
+    },
+    {
+      "name": "near_parabolic",
+      "description": "Two-frequency closed synthetic path; alternate initial parameter and fixed branch word.",
+      "samples": 134,
+      "initial_c": [
+        0.28,
+        0.01
+      ],
+      "word_seed": 29,
+      "branch_word_sha256": "59be6f28a862eea83fc4953121991d52f78bd0065d0a1c992b21632041c4a221",
+      "accepted_steps": 133,
+      "rejected_frame": null,
+      "rejection_reason": "",
+      "failed_level": null,
+      "max_guard_ratio_including_rejection": 0.0025727296749818874,
+      "min_accepted_choice_margin": 0.9988384792172594,
+      "min_accepted_inverse_root_modulus": 0.5003550413538859,
+      "min_accepted_anchor_multiplier_modulus": 1.0007100827077717,
+      "first_nonrepelling_anchor_frame": null,
+      "repelling_anchor_at_every_accepted_sample": true,
+      "max_accepted_root_residual_binary64": 5.661048867003676e-16,
+      "max_accepted_endpoint_error_vs_refined_mp": 1.4474237913996846e-16,
+      "max_accepted_all_levels_error_vs_refined_mp": 3.0442757410180203e-16,
+      "worst_chain_error_frame": 111,
+      "worst_chain_error_level": 158,
+      "initial_endpoint": [
+        -0.7805157395844161,
+        0.25997104140829286
+      ],
+      "last_accepted_endpoint": [
+        -0.7805157395844161,
+        0.25997104140829286
+      ],
+      "scope": "Algebraic fixed-initial-word continuation. The repulsion flag is a separate gate for this repelling-anchor candidate; accepted algebraic steps may already have lost Julia-landmark justification. Not original-shot or visual-identity validation."
+    },
+    {
+      "name": "near_default_perturbed",
+      "description": "Same initial parameter and word as near_default, with a fixed smooth higher-frequency perturbation.",
+      "samples": 118,
+      "initial_c": [
+        -0.7269,
+        0.1889
+      ],
+      "word_seed": 1,
+      "branch_word_sha256": "6fc582b46bea037cc485ba281f68094bc2fe19c58ed4b025f548eb68098fb51e",
+      "accepted_steps": 117,
+      "rejected_frame": null,
+      "rejection_reason": "",
+      "failed_level": null,
+      "max_guard_ratio_including_rejection": 0.0007351618373292502,
+      "min_accepted_choice_margin": 0.9997925077467457,
+      "min_accepted_inverse_root_modulus": 0.48429462525614053,
+      "min_accepted_anchor_multiplier_modulus": 1.0025407183394324,
+      "first_nonrepelling_anchor_frame": null,
+      "repelling_anchor_at_every_accepted_sample": true,
+      "max_accepted_root_residual_binary64": 1.1116099371267112e-15,
+      "max_accepted_endpoint_error_vs_refined_mp": 1.98836022364427e-16,
+      "max_accepted_all_levels_error_vs_refined_mp": 3.219253269103188e-16,
+      "worst_chain_error_frame": 32,
+      "worst_chain_error_level": 89,
+      "initial_endpoint": [
+        -1.3581239705708112,
+        0.2054529983901501
+      ],
+      "last_accepted_endpoint": [
+        -1.3581239705708112,
+        0.2054529983901501
+      ],
+      "scope": "Algebraic fixed-initial-word continuation. The repulsion flag is a separate gate for this repelling-anchor candidate; accepted algebraic steps may already have lost Julia-landmark justification. Not original-shot or visual-identity validation."
+    },
+    {
+      "name": "fixed_point_collision",
+      "description": "Large sampled steps toward the discriminant collision; rejection is expected.",
+      "samples": 33,
+      "initial_c": [
+        -0.7269,
+        0.1889
+      ],
+      "word_seed": 1,
+      "branch_word_sha256": "6fc582b46bea037cc485ba281f68094bc2fe19c58ed4b025f548eb68098fb51e",
+      "accepted_steps": 22,
+      "rejected_frame": 23,
+      "rejection_reason": "step_guard",
+      "failed_level": 1,
+      "max_guard_ratio_including_rejection": 0.6441581836717213,
+      "min_accepted_choice_margin": 0.9443021202587555,
+      "min_accepted_inverse_root_modulus": 0.07655576845177081,
+      "min_accepted_anchor_multiplier_modulus": 0.15311153696840704,
+      "first_nonrepelling_anchor_frame": 1,
+      "repelling_anchor_at_every_accepted_sample": false,
+      "max_accepted_root_residual_binary64": 6.667118051786499e-16,
+      "max_accepted_endpoint_error_vs_refined_mp": 1.97739902369e-16,
+      "max_accepted_all_levels_error_vs_refined_mp": 5.3042963915561814e-11,
+      "worst_chain_error_frame": 22,
+      "worst_chain_error_level": 9,
+      "initial_endpoint": [
+        -1.3581239705708112,
+        0.2054529983901501
+      ],
+      "last_accepted_endpoint": [
+        -0.9988345087548022,
+        0.32615833498530167
+      ],
+      "scope": "Algebraic fixed-initial-word continuation. The repulsion flag is a separate gate for this repelling-anchor candidate; accepted algebraic steps may already have lost Julia-landmark justification. Not original-shot or visual-identity validation."
+    },
+    {
+      "name": "discontinuous_jump",
+      "description": "A jump with no claimed continuous route; rejection is expected.",
+      "samples": 3,
+      "initial_c": [
+        -0.7269,
+        0.1889
+      ],
+      "word_seed": 1,
+      "branch_word_sha256": "6fc582b46bea037cc485ba281f68094bc2fe19c58ed4b025f548eb68098fb51e",
+      "accepted_steps": 1,
+      "rejected_frame": 2,
+      "rejection_reason": "step_guard",
+      "failed_level": -1,
+      "max_guard_ratio_including_rejection": 1.4677599999274673,
+      "min_accepted_choice_margin": 0.9999916241098008,
+      "min_accepted_inverse_root_modulus": 0.4859293335293012,
+      "min_accepted_anchor_multiplier_modulus": 1.0040852046905648,
+      "first_nonrepelling_anchor_frame": null,
+      "repelling_anchor_at_every_accepted_sample": true,
+      "max_accepted_root_residual_binary64": 8.881784197001252e-16,
+      "max_accepted_endpoint_error_vs_refined_mp": 4.2530577565919046e-17,
+      "max_accepted_all_levels_error_vs_refined_mp": 2.3346695343350105e-16,
+      "worst_chain_error_frame": 1,
+      "worst_chain_error_level": 227,
+      "initial_endpoint": [
+        -1.3581239705708112,
+        0.2054529983901501
+      ],
+      "last_accepted_endpoint": [
+        -1.3581259923217994,
+        0.20545755026281914
+      ],
+      "scope": "Algebraic fixed-initial-word continuation. The repulsion flag is a separate gate for this repelling-anchor candidate; accepted algebraic steps may already have lost Julia-landmark justification. Not original-shot or visual-identity validation."
+    }
+  ],
+  "causality_and_reset_checks": {
+    "identical_prefix_states_with_different_future_suffixes": true,
+    "compared_prefix_samples": 20,
+    "rejected_step_returns_no_committed_state": true,
+    "old_state_preserved_after_rejection": true,
+    "updates_blocked_until_explicit_reset": true,
+    "explicit_reset_epoch": 1,
+    "continuation_after_reset_accepted": true,
+    "reset_semantics": "New branch identity; no claim of recovering the lost original landmark."
+  },
+  "invalid_root_checks": [
+    {
+      "case": "nan_radicand",
+      "rejected": true,
+      "reason": "nonfinite"
+    },
+    {
+      "case": "infinite_radicand",
+      "rejected": true,
+      "reason": "nonfinite"
+    },
+    {
+      "case": "nan_previous_root",
+      "rejected": true,
+      "reason": "nonfinite"
+    },
+    {
+      "case": "infinite_previous_root",
+      "rejected": true,
+      "reason": "nonfinite"
+    },
+    {
+      "case": "exact_root_floor",
+      "rejected": true,
+      "reason": "root_floor"
+    },
+    {
+      "case": "coalesced_new_roots",
+      "rejected": true,
+      "reason": "step_guard"
+    },
+    {
+      "case": "equidistant_root_pair",
+      "rejected": true,
+      "reason": "step_guard"
+    },
+    {
+      "case": "finite_complex_square_overflow",
+      "rejected": true,
+      "reason": "nonfinite"
+    },
+    {
+      "case": "finite_squared_norm_overflow",
+      "rejected": true,
+      "reason": "nonfinite"
+    },
+    {
+      "case": "finite_subtraction_overflow",
+      "rejected": true,
+      "reason": "nonfinite"
+    },
+    {
+      "case": "finite_norm_overflow",
+      "rejected": true,
+      "reason": "nonfinite"
+    },
+    {
+      "case": "finite_ratio_overflow",
+      "rejected": true,
+      "reason": "nonfinite"
+    },
+    {
+      "case": "unchanged_valid_root",
+      "accepted": true
+    }
+  ],
+  "root_loop_and_coalescence": {
+    "radicand_loop": "q(t)=exp(2*pi*i*t), equivalently one inverse root with parent=0 and c(t)=-q(t)",
+    "samples": 64,
+    "continued_end_root": [
+      -1.0,
+      1.2246467991473532e-16
+    ],
+    "max_sampled_guard_ratio": 0.09813534865483675,
+    "same_start_end_radicand_endpoint_only_root": [
+      1.0,
+      0.0
+    ],
+    "endpoint_only_guard_ratio": 0.0,
+    "endpoint_only_vs_full_loop_error": 2.0,
+    "collision_rejected": true,
+    "collision_reason": "step_guard",
+    "zero_previous_root_rejected": true,
+    "zero_previous_reason": "root_floor",
+    "interpretation": "Identical parameter endpoints can hide a root sign change. A sample-only guard does not certify the unobserved continuous path."
+  },
+  "endpoint_reconstruction": {
+    "parameter": [
+      -0.7269,
+      0.1889
+    ],
+    "word_seed": 1,
+    "depth": 250,
+    "binary64_first_ancestor_error_above_1e_6": 31,
+    "binary64_forward_levels_evaluated": 57,
+    "binary64_max_error_before_stop": 2.602439363490239e+151,
+    "stored_rounded_full_chain_max_coordinate_error": 1.097215191052389e-16,
+    "high_precision_dps": 200,
+    "high_precision_all_250_ancestors_max_error": "1.2642109034574518240328087709004515985690068607207501489751638080719823197885635018333419911420438015521375921860539947855350149403413340405161682459855958640847010484905816014136486327334973459743546e-125",
+    "log10_endpoint_to_anchor_derivative_modulus": 76.25804213108755,
+    "scope": "This branch was initialized from c0 only. High precision recovers this chosen branch, not the historical future-selected shot branch."
+  },
+  "rounded_endpoint_collision": {
+    "parameter": [
+      0.0,
+      0.0
+    ],
+    "anchor": [
+      1.0,
+      0.0
+    ],
+    "depth": 250,
+    "index": "258464484904723650499042377251535508601049072914376259016646392874806092946",
+    "second_index": "258464484904723650499042377251535508601049072914376259016646392874806092947",
+    "formula": "z_j = exp(2*pi*i*(a mod 2^j)/2^j), a=floor(2^250/7) or a+1",
+    "endpoint_distance_200_digits": "3.4728094320445295073596800549076304038153555208088220181207596525164786615145025591760020874647567547661828590618673495851711981798460471857646968368747982635604508673186173574386872860545227123061012e-75",
+    "rounded_binary64_endpoints_identical": true,
+    "common_rounded_endpoint": [
+      0.6234898018587335,
+      0.7818314824680298
+    ],
+    "level_1_ancestor_distance": 2.0,
+    "max_preimage_equation_residual_200_digits": "6.5829351197317978156928917710328774885112456243949715103722784823469166469046950853743313831373567364944018864849773547887324971554597777561755751729219744653458101243018268182916801400417192043229309e-201",
+    "scope": "A controlled numerical rounding collision on the unit-circle Julia set, not a spiral-visibility example or formal IEEE proof."
+  },
+  "limitations": [
+    "Recorded Lateralus trajectory and cached oracle state were not present in this checkout; none of its reported measurements are reproduced here.",
+    "The arbitrary causal branch word does not select the visually preferred historical spiral.",
+    "mpmath comparisons and binary64 guards are numerical diagnostics, not interval or IEEE correctness certificates.",
+    "A guard at sample endpoints does not certify an arbitrary unobserved intervening path.",
+    "Fixed-point repulsion and algebraic preimage equations do not establish perceptual spiral visibility.",
+    "No captured performance, audio path, missing-frame scheduling, runtime/GPU timing, or canonical-shader parity evaluation is included."
+  ],
+  "reference_refinement_check": {
+    "fixture": "fixed_point_collision",
+    "accepted_steps": 22,
+    "first_digits": 90,
+    "first_subdivisions": 4,
+    "second_digits": 180,
+    "second_subdivisions": 8,
+    "max_all_levels_difference": "1.28296021587485477022669759480567225760913587744236739609787298575482618844568160640737913524465583710276551863797345073865519946576619436718218229769162130398727943634814731390757e-86",
+    "scope": "Numerical convergence on the specified piecewise-linear route; not an interval certificate."
+  },
+  "diagnostic_render_samples": [
+    {
+      "c": [
+        -0.7269,
+        0.1889
+      ],
+      "center": [
+        -1.3581239705708112,
+        0.2054529983901501
+      ],
+      "width": 0.04,
+      "size": 160,
+      "iteration_cap": 768,
+      "escape_radius": 16,
+      "unresolved_pixel_fraction": 0.0143359375,
+      "resolved_escape_count_median": 16.0,
+      "image_rgb_std": 90.68241344171689,
+      "renderer": "Offline diagnostic escape-count palette, not canonical shader parity.",
+      "fixture": "near_default",
+      "frame": 0
+    },
+    {
+      "c": [
+        -0.7256009618943233,
+        0.18799067332602634
+      ],
+      "center": [
+        -1.3573486136096773,
+        0.20530170254158261
+      ],
+      "width": 0.04,
+      "size": 160,
+      "iteration_cap": 768,
+      "escape_radius": 16,
+      "unresolved_pixel_fraction": 0.024921875,
+      "resolved_escape_count_median": 16.0,
+      "image_rgb_std": 91.11239192803153,
+      "renderer": "Offline diagnostic escape-count palette, not canonical shader parity.",
+      "fixture": "near_default",
+      "frame": 39
+    },
+    {
+      "c": [
+        -0.8,
+        0.156
+      ],
+      "center": [
+        0.9467810504333621,
+        0.36405055893955435
+      ],
+      "width": 0.04,
+      "size": 160,
+      "iteration_cap": 768,
+      "escape_radius": 16,
+      "unresolved_pixel_fraction": 0.0021875,
+      "resolved_escape_count_median": 8.0,
+      "image_rgb_std": 90.06244252382213,
+      "renderer": "Offline diagnostic escape-count palette, not canonical shader parity.",
+      "fixture": "different_start",
+      "frame": 0
+    },
+    {
+      "c": [
+        -0.7974268141699993,
+        0.15785203465513153
+      ],
+      "center": [
+        0.9452274504890755,
+        0.3641306656846298
+      ],
+      "width": 0.04,
+      "size": 160,
+      "iteration_cap": 768,
+      "escape_radius": 16,
+      "unresolved_pixel_fraction": 0.0,
+      "resolved_escape_count_median": 8.0,
+      "image_rgb_std": 89.96811966643283,
+      "renderer": "Offline diagnostic escape-count palette, not canonical shader parity.",
+      "fixture": "different_start",
+      "frame": 21
+    },
+    {
+      "c": [
+        0.28,
+        0.01
+      ],
+      "center": [
+        -0.7805157395844161,
+        0.25997104140829286
+      ],
+      "width": 0.04,
+      "size": 160,
+      "iteration_cap": 768,
+      "escape_radius": 16,
+      "unresolved_pixel_fraction": 0.0003515625,
+      "resolved_escape_count_median": 10.0,
+      "image_rgb_std": 90.01864116237996,
+      "renderer": "Offline diagnostic escape-count palette, not canonical shader parity.",
+      "fixture": "near_parabolic",
+      "frame": 0
+    },
+    {
+      "c": [
+        0.2808737913685696,
+        0.009405104160270043
+      ],
+      "center": [
+        -0.77949912804588,
+        0.2600436198187823
+      ],
+      "width": 0.04,
+      "size": 160,
+      "iteration_cap": 768,
+      "escape_radius": 16,
+      "unresolved_pixel_fraction": 0.0,
+      "resolved_escape_count_median": 10.0,
+      "image_rgb_std": 90.02344379296092,
+      "renderer": "Offline diagnostic escape-count palette, not canonical shader parity.",
+      "fixture": "near_parabolic",
+      "frame": 44
+    }
+  ]
+}
