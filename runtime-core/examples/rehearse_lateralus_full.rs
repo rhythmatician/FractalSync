@@ -1,6 +1,6 @@
 //! Bake authored Lateralus cues against the studio recording.
 use num_complex::Complex64 as C;
-use runtime_core::choreography_solo1::solo_seed_decomposition;
+use runtime_core::choreography_solo1::{solo_seed_decomposition,solo_seed_with_gains,SoloSeedGains};
 use runtime_core::choreography_verse2::{lobe_decomposition, lobe_extent, Verse2RoutingSource};
 use runtime_core::{
     direct_steering::SteeringPath, manifold::ManifoldConfig, model_io::fixed_point_effect_headings,
@@ -157,6 +157,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let verse_rest_frozen_gain = std::env::var("FRACTALSYNC_VERSE_REST_FROZEN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(verse_rest_gain);
     if !verse_rest_frozen_gain.is_finite() { return Err("invalid frozen Verse rest gain".into()); }
     let verse_rest_probe_curve = std::env::var("FRACTALSYNC_VERSE_REST_PROBE_CURVE").ok().as_deref()==Some("1");
+    let solo1_gain=|name:&str|->Result<f64,Box<dyn std::error::Error>>{let x=std::env::var(name).ok().map(|v|v.parse::<f64>()).transpose()?.unwrap_or(1.0);if !x.is_finite(){return Err("invalid Solo 1 source gain".into())}Ok(x)};
+    let solo1_scales=[solo1_gain("FRACTALSYNC_SOLO1_CYAN_SCALE")?,solo1_gain("FRACTALSYNC_SOLO1_MAGENTA_SCALE")?,solo1_gain("FRACTALSYNC_SOLO1_RADIAL_SCALE")?];
+    let solo1_frozen_scales=[std::env::var("FRACTALSYNC_SOLO1_CYAN_FROZEN").ok().map(|x|x.parse::<f64>()).transpose()?.unwrap_or(solo1_scales[0]),std::env::var("FRACTALSYNC_SOLO1_MAGENTA_FROZEN").ok().map(|x|x.parse::<f64>()).transpose()?.unwrap_or(solo1_scales[1]),std::env::var("FRACTALSYNC_SOLO1_RADIAL_FROZEN").ok().map(|x|x.parse::<f64>()).transpose()?.unwrap_or(solo1_scales[2])];
+    if solo1_frozen_scales.iter().any(|x|!x.is_finite()){return Err("invalid frozen Solo 1 source gain".into())}
+    let solo1_probe_curve=std::env::var("FRACTALSYNC_SOLO1_PROBE_CURVE").ok().as_deref()==Some("1");
     if !matches!(verse1_trace_mode.as_str(), "" | "base" | "cyan" | "magenta" | "articulation") {
         return Err("invalid Verse 1 trace mode".into());
     }
@@ -518,6 +523,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let verse1_wander_gain=if verse1_wander_probe_curve {0.19+0.19*(0.2*t).sin()} else if t!=playback_time.get(){verse1_wander_frozen_gain}else{verse1_wander_gain};
         let verse1_articulation_gain=if verse1_articulation_probe_curve {0.5+0.5*(0.2*t).sin()} else if t!=playback_time.get(){verse1_articulation_frozen_gain}else{verse1_articulation_gain};
         let verse_rest_gain=if verse_rest_probe_curve {0.03+0.03*(0.2*t).sin()} else if t!=playback_time.get(){verse_rest_frozen_gain}else{verse_rest_gain};
+        let solo1_scales=if solo1_probe_curve {[1.0+0.5*(0.2*t).sin(),1.0+0.4*(0.17*t).sin(),1.0+0.3*(0.13*t).sin()]}else if t!=playback_time.get(){solo1_frozen_scales}else{solo1_scales};
         let index = round_frame(t).min(slow.len() - 1);
         let color = slow[index];
         let muted_mid = color[1];
@@ -799,8 +805,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         0.010 + 0.007 * (age * 0.13).sin(),
                     );
                 let rotation_phase = std::f64::consts::TAU * age / four_bars;
-                let parts =
-                    solo_seed_decomposition(anchor, rotation_phase, low, high, cyan, magenta);
+                let parts = if section==9 {solo_seed_with_gains(anchor,rotation_phase,low,high,cyan,magenta,SoloSeedGains{cyan:0.0014*solo1_scales[0],magenta:0.005*solo1_scales[1],radial:0.004*solo1_scales[2]})} else {
+                    solo_seed_decomposition(anchor, rotation_phase, low, high, cyan, magenta)};
                 v.seed = if section == 9 && (cues[9].0..cues[10].0).contains(&playback_time.get()) {
                     match solo1_trace_mode.as_str() {
                         "base" => parts.authored,
