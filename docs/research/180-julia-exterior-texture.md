@@ -1,5 +1,42 @@
 # Julia exterior texture for #180
 
+## Resolution and superseded proposal (2026-11-30)
+
+The reference investigation has resolved the motivating visual effect. The
+[original comparison](https://commons.wikimedia.org/wiki/File:Relationship_between_Mandelbrot_sets_and_Julia_sets.PNG)
+places a Mandelbrot parameter-plane zoom above a Julia view. The blue curls in
+the upper panel belong to that same Mandelbrot calculation. The author's
+[standalone upper image](https://commons.wikimedia.org/wiki/File:Mandel_zoom_14_satellite_julia_island.png)
+has the same center and width and matches the composite's first 475 pixel
+rows exactly. Its caption also explicitly distinguishes the corresponding
+Julia parameter from the center of the Mandelbrot crop.
+
+Independent renders at the stated parameter demonstrate that shrinking the
+Julia viewport around the canonical critical point `z = 0` also reveals dense
+spirals and filaments from the Julia map itself. See the
+[critical-zoom research note](julia-critical-zoom.md) and
+[fixed-parameter Julia example](assets/julia-critical-zoom/julia-deep-background.png).
+This demonstrates the desired kind of continuous fractal detail; it does not
+identify the original lower panel's unspecified parameter or claim that the
+two panels depict identical geometry. The author's contemporary
+[rendering description](https://commons.wikimedia.org/wiki/File:Golden_traditional_Wiki_animation.gif)
+identifies smooth iteration counts, square-root remapping of the iteration
+value, a warm palette, and supersampling, without a separate background layer.
+
+The owner has chosen adaptive Julia zoom as the follow-up direction in
+[#310](https://github.com/rhythmatician/FractalSync/issues/310). The
+proposal in #180 to vary orbit texture independently while holding `c`, Julia
+zoom, rotation, and `ColorIntent` fixed is superseded. That independent texture
+control has not been implemented or established by the zoom experiment. The
+remaining research is how to select a useful critical-centered view scale and
+continue it coherently as `c` moves, initially for disconnected Julia sets.
+
+The sections below preserve the earlier orbit-trap and potential-band
+hypotheses and their derivations. They are historical alternatives, not the
+selected explanation of the reference or the current implementation plan.
+
+## Earlier rendering hypotheses
+
 The reference calls for large yellow spires with fine blue spirals and filaments
 in the space between them. The experimental log-spiral orbit trap already gives
 the blue layer access to the same Julia orbit as the spires. Two tests can make

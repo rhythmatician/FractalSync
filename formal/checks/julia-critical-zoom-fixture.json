@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "issue": "https://github.com/rhythmatician/FractalSync/issues/310",
+  "purpose": "Offline research evidence for a critical-centered Julia crop and conditional return-scale analysis; no runtime or training authority.",
+  "parameter": {
+    "real_decimal": "-0.743643887037151",
+    "imag_decimal": "0.131825904205330",
+    "coefficient_and_interval_input": "The exact decimal values represented by these strings.",
+    "render_input": "Nearest IEEE binary64 values represented by the renderer numeric literals; distinguish this parameter from the exact-decimal numerical checks."
+  },
+  "render": {
+    "map": "z[n+1]=z[n]^2+c",
+    "pixel_coordinate": "z0, with c fixed across every pixel; no Mandelbrot background layer",
+    "view_center": [
+      "0",
+      "0"
+    ],
+    "horizontal_diameter": "0.009860138819832269",
+    "vertical_diameter": "0.00739510411487420175",
+    "corner_covering_disk_radius": "0.006162586762395168125",
+    "full_view_horizontal_diameter": "3.2",
+    "output_pixels": [
+      640,
+      480
+    ],
+    "sample_pixels": [
+      1920,
+      1440
+    ],
+    "sample_coordinates": "Re(z0)=width*((x+0.5)/1920-0.5); Im(z0)=width*((1440/2-y-0.5)/1920)",
+    "supersampling": "3x3 box mean of RGB sample colors, followed by numpy rint to uint8",
+    "arithmetic": "IEEE binary64; separate real and imaginary operations, no fast-math",
+    "max_iterations": 10000,
+    "escape_radius": 16,
+    "smooth_escape": "mu=n+1-log2(log(abs(z_n))); n counts completed iterations",
+    "cap_semantics": "mu=10000 is an unresolved sentinel and is colored black; finite nonescape does not prove Julia-set membership.",
+    "palette_coordinate": "fract(sqrt(max(mu+1000,0))/32)",
+    "palette_interpolation": "Piecewise linear RGB at eleven uniformly spaced stops.",
+    "palette_rgb": [
+      [
+        14,
+        11,
+        82
+      ],
+      [
+        14,
+        60,
+        165
+      ],
+      [
+        78,
+        154,
+        220
+      ],
+      [
+        176,
+        229,
+        255
+      ],
+      [
+        249,
+        253,
+        239
+      ],
+      [
+        249,
+        229,
+        96
+      ],
+      [
+        249,
+        181,
+        15
+      ],
+      [
+        217,
+        108,
+        3
+      ],
+      [
+        134,
+        32,
+        13
+      ],
+      [
+        57,
+        4,
+        35
+      ],
+      [
+        14,
+        11,
+        82
+      ]
+    ],
+    "palette_provenance": "RGB anchors from the author's later public renderer. Phase, scale, and stop spacing here are illustrative; no exact 2009 palette claim.",
+    "smooth_escape_range": [
+      117.80137302765569,
+      10000.0
+    ],
+    "unresolved_at_cap": 20,
+    "total_samples": 2764800
+  },
+  "image": {
+    "path": "docs/research/assets/julia-critical-zoom/julia-deep-background.png",
+    "pixels": [
+      640,
+      480
+    ],
+    "mode": "RGB",
+    "file_bytes": 568642,
+    "png_sha256": "9c582ff282176f1ccb35f2569e5be8363a8be7e8b1383a8061d1cf443b5fdd15",
+    "rgb_sha256": "5025d1dd3960b42880fe52edc79498fb30dd3430b7c46d02577320494de20228",
+    "source_generation": "Independent C++ implementation, g++ -O3 -fopenmp without fast-math or architecture tuning; the NumPy script preserves its sampling and recurrence operation order.",
+    "validation": {
+      "saved_source_field_recolored_pixels": 307200,
+      "recolor_rgb_differences": 0,
+      "independent_numpy_vs_source_field_samples": 788,
+      "sampling_rule": "32x24 grid using linspace integer indices including edges, plus all 20 capped source samples; unique union.",
+      "maximum_smooth_count_difference": 0.0,
+      "sampled_cap_counts_source_and_numpy": [
+        20,
+        20
+      ],
+      "note": "This sampled recurrence check and complete recoloring check avoid a redundant full-size render. They do not prove cross-platform bit identity of all boundary pixels."
+    }
+  },
+  "return_model": {
+    "exact_polynomial_expansion": "F_n(z)=a_n+b_n*z^2+z^4*Q_n(z), n>=1",
+    "quartic_coefficient": "d_n=Q_n(0)",
+    "initial_coefficients": "a_1=c, b_1=1, d_1=0",
+    "coefficient_recurrence": "a_next=a^2+c; b_next=2*a*b; d_next=b^2+2*a*d",
+    "normalization": "w=b_n*z, b_n!=0; normalized quadratic coefficient=1, effective parameter=a_n*b_n",
+    "candidate_length_scale": "1/abs(b_n), conditional on a suitable return and controlled finite-window residual",
+    "majorant_interpretation": "If F_n(z)=a_n+b_n*z^2+z^4*Q_n(z), then |Q_n(z)|<=M_n on |z|<=r.",
+    "majorant_initial": "M_1=0",
+    "majorant_recurrence": "M_next=|b|^2+2*|a|*M+2*|b|*r^2*M+r^4*M^2",
+    "whole_residual_relative_bound": "r^2*M_n/|b_n| bounds the full residual relative to |b_n*z^2| throughout the disk, with the inequality trivial at z=0.",
+    "quartic_only_ratio": "|d_n|*r^2/|b_n| measures only the z^4 term; it does not bound the whole remainder.",
+    "viewport_disk": "At aspect ratio 3/4, r=5*horizontal_width/8 covers the entire viewport rectangle."
+  },
+  "numerical_checks": {
+    "estimate_decimal_precisions": [
+      80,
+      100
+    ],
+    "printed_significant_digits": 35,
+    "scaled_tolerance": "1e-30",
+    "comparison_rule": "abs(actual-expected) <= tolerance*max(1,abs(expected))",
+    "point_estimates": {
+      "n39.a_real": "-0.0025085899667141679927411967397195092",
+      "n39.a_imag": "0.00094235968283932377629487099767703662",
+      "n39.b_real": "285.97228323572683617737195204866091",
+      "n39.b_imag": "55.790276889203036182118636737651769",
+      "n39.d_real": "160714.20441552044450056997357754821",
+      "n39.d_imag": "-86092.558878655684360780711718356087",
+      "n39.abs_a": "0.002679750994577671833487376079595115",
+      "n39.abs_b": "291.36352169485581380093469049691254",
+      "n39.inverse_abs_b": "0.0034321386362404596107194396423433262",
+      "n39.arg_b_radians": "0.19266979097906342171655152075534829",
+      "n39.effective_c_real": "-0.76996170811831403373875526956528028",
+      "n39.effective_c_imag": "0.12953382128639674869641553612843425",
+      "n39.normalized_horizontal_width": "2.8728847709464893091038880335486479",
+      "n39.quartic_ratio_horizontal_radius": "0.015209250978707872664359464269281125",
+      "n39.quartic_ratio_disk_radius": "0.023764454654231051038061662920751758",
+      "n39.full_residual_majorant": "280892.02963512971387252425009253067",
+      "n39.full_residual_relative_bound": "0.036612579847973650841761882786819733",
+      "n78.a_real": "-0.00070246970970203124619843793004132028",
+      "n78.a_imag": "-0.00011695705391830449064406509236734113",
+      "n78.b_real": "-455.59203992028514727002688214609488",
+      "n78.b_imag": "-7.8116897497338832714244976569992497",
+      "n78.d_real": "20939865.945706363781937221075961196",
+      "n78.d_imag": "13196592.478375266567476500344750809",
+      "n78.abs_a": "0.00071213948458859184067255748559082111",
+      "n78.abs_b": "455.65900554633263242612455988471648",
+      "n78.inverse_abs_b": "0.0021946235843643768654802573934479184",
+      "n78.arg_b_radians": "-3.124448095143475524770277343549696",
+      "n78.effective_c_real": "0.31912597580610624584475354593023857",
+      "n78.effective_c_imag": "0.058772178208485016003900138128148653",
+      "n78.normalized_horizontal_width": "4.4928610491935615569583296363052413",
+      "n78.quartic_ratio_horizontal_radius": "1.3202754393151639742299291155183181",
+      "n78.quartic_ratio_disk_radius": "2.0629303739299437097342642429973721",
+      "n78.full_residual_majorant": "35320880.948800883756105789210788893",
+      "n78.full_residual_relative_bound": "2.9438634553886328462092752793964629",
+      "first_return_abs_a_below_0_2": "39",
+      "critical_modulus_3084": "1.512171270984687488376342053314551",
+      "critical_modulus_3085": "2.9967412102189681369401840537779301",
+      "critical_modulus_3086": "8.4596190710446630610347592518419656",
+      "critical_modulus_3087": "71.783297982846190305701392074842406",
+      "first_critical_radius_2_crossing": "3085"
+    },
+    "interval_checks": {
+      "majorant_decimal_precision": 80,
+      "escape_decimal_precision": 512,
+      "disk_radius": "0.006162586762395168125",
+      "n39_relative_bound_lower": "0.03661257984797365084",
+      "n39_relative_bound_upper": "0.03661257984797365085",
+      "n39_relative_bound_less_than_0_04": true,
+      "n78_relative_bound_lower": "2.94386345538863284620",
+      "n78_relative_bound_upper": "2.94386345538863284621",
+      "critical_modulus_3084_lower": "1.51217127098468748837",
+      "critical_modulus_3084_upper": "1.51217127098468748838",
+      "critical_modulus_3085_lower": "2.99674121021896813694",
+      "critical_modulus_3085_upper": "2.99674121021896813695",
+      "parameter_modulus_less_than_2": true,
+      "all_critical_moduli_before_3085_less_than_2": true,
+      "first_critical_radius_2_crossing": 3085
+    }
+  },
+  "optional_research_dependencies": {
+    "install": "python -m pip install numpy Pillow mpmath",
+    "purpose": "Use an optional research environment; no new runtime dependencies or locked dependency changes.",
+    "versions_used": {
+      "python": "3.12.14",
+      "numpy": "2.3.5",
+      "Pillow": "13.0.0",
+      "mpmath": "1.3.0"
+    }
+  },
+  "reproduction_commands": {
+    "deep_julia": "python formal/tools/reproduce_julia_critical_zoom.py --output julia-deep.png --metadata julia-deep.json",
+    "full_julia_same_parameter": "python formal/tools/reproduce_julia_critical_zoom.py --diameter 3.2 --output julia-full.png",
+    "upper_mandelbrot_geometry": "python formal/tools/reproduce_julia_critical_zoom.py --kind mandelbrot --output mandelbrot.png",
+    "small_smoke_render": "python formal/tools/reproduce_julia_critical_zoom.py --width 80 --height 60 --supersample 1 --output julia-smoke.png",
+    "coefficient_and_interval_checks": "python formal/checks/check_julia_critical_zoom.py"
+  },
+  "sources": {
+    "original_comparison": "https://commons.wikimedia.org/wiki/File:Relationship_between_Mandelbrot_sets_and_Julia_sets.PNG",
+    "standalone_upper_image": "https://commons.wikimedia.org/wiki/File:Mandel_zoom_14_satellite_julia_island.png",
+    "contemporary_rendering_description": "https://commons.wikimedia.org/wiki/File:Golden_traditional_Wiki_animation.gif",
+    "later_palette_source": "https://github.com/josch/mandelbrot_zomb/blob/72e06177513e3eaa7dec91888e939888ff8a8a18/src/deepZoom/MandelAnimator.java"
+  },
+  "limits": [
+    "The original lower-panel Julia parameter is not established by its caption. This is an explicitly specified same-c Julia experiment, not a reconstruction of that panel.",
+    "The 80/100-digit agreement is numerical consistency evidence. The interval checks separately trust Python and mpmath.iv; the numerical instance is not certified by Lean.",
+    "The n39 whole-disk majorant is below 4%. The n78 majorant above one only makes that sufficient bound uninformative at this viewport size; it is not a lower bound on the actual error.",
+    "The return normalization and finite-disk bound do not prove a polynomial-like restriction, a Julia-set conjugacy, a universal zoom selector, or temporal stability.",
+    "Disconnected Julia sets are the initial product scope. Connectedness does not imply that z=0 is visually featureless; c=-2 is a counterexample.",
+    "The renderer is an offline research tool; production Julia zoom ranges, iteration budgets, sampling, and deterministic Rust policy are separate work."
+  ]
+}

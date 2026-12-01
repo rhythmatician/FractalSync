@@ -1,5 +1,25 @@
 # Mathematical research progress
 
+Issue #310: [Critical-centered Julia zoom](julia-critical-zoom.md) records the
+ordinary Julia rendering that resolves the motivating reference question in
+#180. The [selection, motion and rendering follow-up](julia-critical-zoom-followup.md)
+adds a continuous maximal admissible-window theorem, an automatic return/zoom
+probe, measured hysteresis and shared-window handoffs, and conditional finite
+orbit/escape certificates. Degree-16 local blocks preserve the detailed
+surroundings in the guarded CPU experiment but are slower overall. Independent
+interval and high-precision checks remain separate from Lean; visual optimality,
+production shading/IEEE correspondence, GPU performance and Julia-set conjugacy
+are not established.
+
+The [composable-block and parameter-reuse increment](julia-block-reuse.md)
+adds actual polynomial truncation bounds, domain-aware perturbation-block
+composition and controlled parameter prediction. Bivariate parameter correction
+amortizes measured preparation over nearby frames. Native adaptive skipping
+reduces iteration counts but remains slower on the original crop; a reproduced
+binary128 fallback error establishes the need for precision escalation. The
+accepted-guard spot checks and preparation gains are not whole-image or
+real-time rendering guarantees.
+
 Issue #247: [Gesture execution and development](247-gesture-execution-development.md)
 derives target motion and phase-gauge dependence, distinguishes traversal clocks,
 and proposes matched tracking and perceptual comparisons. Lean checks the local

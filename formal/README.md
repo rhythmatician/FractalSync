@@ -1,5 +1,16 @@
 # Lean research contracts
 
+Issue #310: [Critical-centered Julia zoom](../docs/research/julia-critical-zoom.md),
+the [selection/rendering follow-up](../docs/research/julia-critical-zoom-followup.md)
+and [composable blocks/parameter reuse](../docs/research/julia-block-reuse.md)
+add 94 checked declarations for actual finite return expansions, whole-window
+and polynomial truncation bounds, continuous admissible radii, exact block
+composition, finite-orbit/escape certificates and parameter predictor remainders.
+Parameter-disk reuse reduces measured preparation cost; guarded native rendering
+remains slower on the original fixture, and a reproduced binary128 fallback
+failure rules out a whole-image tolerance claim. Numerical experiments remain
+separate from proofs; production floating-point correspondence is unverified.
+
 Issue #247: [GestureExecution.lean](FractalSync/GestureExecution.lean) checks
 the actual derivative of a time-varying continuous linear map applied to a
 time-varying vector, and its specialization to a parameterized curve with an
@@ -8,7 +19,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**1,899 explicit proved theorem/lemma declarations** across 169 result modules
+**1,995 explicit proved theorem/lemma declarations** across 177 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -254,8 +265,6 @@ by the separate transitive audit.
 | `ShoreCrossingWorkBound` | 8 | Force and path-length work caps, crest energy deficits, and impulse-adjusted travel |
 | `StableRadialProfile` | 10 | Exact positive-sum radial formula, zero cases, and scaled second argument |
 | `TwoEndedDisplacement` | 8 | Stronger displacement bound, compatible ruler enclosures, and fixed-goal consistency |
-| **Result-module subtotal** | **1,766** | Includes supporting lemmas |
-| `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
 | `KeplerKinematics` | 11 | Focus-relative ellipse identities, classical mean-anomaly derivative and period integral |
 | `KeplerAreaDensity` | 7 | Radial pullback-density averaging, bounds, and the signed fan-area rate |
 | `KeplerAreaClock` | 14 | Normalized integral clock, exact inverse existence and uniqueness, stability, and distortion |
@@ -265,7 +274,17 @@ by the separate transitive audit.
 | `ApparentRotation` | 3 | Local angle derivative and velocity-error sensitivity |
 | `ApparentScaling` | 7 | Log-radius and aperture-ratio derivatives and common-scale cancellation |
 | `JuliaEyeDynamics` | 6 | Quadratic branch derivative, logarithmic multiplier derivative and opposite preimage identity |
-| **Total** | **1,899** | Explicit theorem and lemma declarations |
+| `GestureExecution` | 2 | Actual moving-linear-map product rule and phase-parameterized curve derivative |
+| `JuliaCriticalReturn` | 9 | Actual iterate expansion and critical recurrence, exact normalization, coefficient product/nonvanishing criterion and residual symmetry |
+| `JuliaCriticalZoom` | 6 | Whole-disk residual majorant, actual-iterate and normalized relative error bounds, and an explicit tolerance contract |
+| `JuliaCriticalScale` | 12 | Unique base-map critical point, actual coefficient continuity and locally positive continuous reciprocal-norm scale |
+| `JuliaCriticalWindow` | 22 | Monotone/strict actual residual bounds, maximal admissible radius, unique tolerance crossing and continuity of the maximizing/framed radius on fixed nondegenerate branches |
+| `JuliaOrbitCertificate` | 12 | Exact perturbation and half-turn identities, scaled/block conjugacy, actual-defect error propagation, first-bailout and smooth-count enclosures |
+| `JuliaPolynomialBlock` | 19 | Actual monic-truncated finite iterates, coefficient and bidisk norm bounds, explicit initial-error/finite-defect certificates, sharp spatial residual factors and split parameter/spatial remainder steps |
+| `JuliaPerturbationBlocks` | 14 | Exact parameter-offset blocks and time-indexed composition, full uncertainty-ball/evaluation contracts, adaptive original-orbit endpoints, actual parameter derivative and finite quadratic predictor remainder |
+| **Result-module subtotal** | **1,907** | Includes supporting lemmas |
+| `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
+| **Total** | **1,995** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -1497,6 +1516,102 @@ PSD/holonomy criterion, epoch-pooling interval, perturbation estimates, or
 perceptual fit. Common-reference positivity itself needs no unit-modulus
 assumption; the gauge and magnitude theorems state their unit hypotheses.
 
+## Critical-centered Julia zoom (#310)
+
+The [research note](../docs/research/julia-critical-zoom.md) explains the
+ordinary Julia rendering that resolves the reference question in #180, the
+disconnected-only initial product scope, and the exact distinction between a
+return-map approximation and Julia-set self-similarity. These algebraic and
+continuity theorems apply to arbitrary complex parameters under their stated
+nonzero-coefficient and window hypotheses; they do not formalize connectivity.
+The [follow-up](../docs/research/julia-critical-zoom-followup.md) records the
+admissible-window theorem, numerical selection/motion tests and guarded block
+rendering experiment, including the measured lack of an overall CPU speedup.
+
+`JuliaCriticalReturn` reuses the existing `quadratic` definition. Its
+`iterate_eq` theorem identifies the actual `(n + 1)`-st iterate with the
+critical-orbit constant, quadratic term and explicit quartic residual.
+`normalized_iterate_eq` derives the precise rescaling `w = b_n z` when `b_n != 0`.
+The coefficient-product formula makes the normalization's degeneracy explicit.
+The zero-based Lean index 38 is the numerical 39-step return.
+
+`JuliaCriticalZoom.norm_quarticRemainder_le` bounds the whole residual on a
+closed disk by an explicit nonnegative scalar recurrence. `normalized_error_le`
+bounds the actual normalized return's error by `eta * ‖w‖²` throughout that
+window. `normalized_error_le_of_bound` supplies a caller's tolerance once
+`eta <= epsilon` is established. This bounds error relative to the quadratic
+term; it is not a geometric bound on Julia-set distance or a fidelity guarantee
+for rendered pixels.
+
+`JuliaCriticalScale` proves the unique critical point of the base quadratic is
+zero, and proves continuity of the actual finite-orbit values, coefficients and
+effective parameter. `candidateScale_eventually_regular` gives a locally
+positive continuous `k / ‖b_n(c)‖` for a fixed return index, positive `k` and
+nonzero coefficient. Lean's totalized division at zero is not interpreted as a
+usable scale. No theorem selects the return index, proves continuity across
+selector switches, establishes a polynomial-like restriction or Julia-set conjugacy, or
+identifies the visually best window.
+
+`JuliaCriticalWindow` proves monotonicity and joint continuity of the actual
+majorant and error factor. For a nondegenerate return of at least two iterates,
+the error factor is strictly increasing in nonnegative radius. A positive
+tolerance and finite positive cap admit a positive maximum radius; when the
+cap reaches the tolerance, the crossing is unique. The noncomputable
+`maximalRadius` realizes this maximum, and `maximalRadius_continuousAt` proves
+continuity on a fixed nondegenerate branch, including activation of the cap.
+`framedRadius` additionally caps the result by `k / ‖b_n(c)‖`; its specification
+retains positivity and the certificate, and its continuity theorem handles
+either cap. These exact-real results specify a numerical search target without
+verifying floating-point bisection or visual occupancy.
+
+`JuliaOrbitCertificate` proves exact fixed-parameter perturbation, positive
+iterate half-turn symmetry and the coordinate identity for
+`H(w) = w² / b + b*c`. Repeating an exact `N`-step block preserves `N*k`
+original iterations. `orbit_error_certificate` transports supplied complete
+local-defect bounds to the actual orbit. `first_bailout_certificate` includes
+every skipped intermediate state, and `smoothCount_enclosure` bounds the
+actual smooth escape observable at the certified original iteration count.
+These are conditional certificates: coefficient truncation, evaluation
+roundoff and all other local defects must be included. No theorem supplies
+the CPU probe's IEEE allowances, certifies its binary64 fallback, or preserves
+production stripe/derivative/lighting channels automatically.
+
+`JuliaPolynomialBlock` defines retained and discarded polynomials by division
+by `X^d`, constructs the exact factored residual and proves its finite norm
+recurrence. With `x=(z/r)^2`, a retained physical degree-16 polynomial uses
+`d=9`, hence a residual factor `|z/r|^18`. The bivariate finite-orbit theorem
+bounds the actual coefficient defect of a supplied polynomial sequence and
+accepts an explicit initial error. The split spatial/parameter identities and
+norm recurrences are checked one step at a time; the Python rectangular
+truncation implementation and recursively split numerical application are
+not a verified implementation of those definitions.
+
+`JuliaPerturbationBlocks` proves the `+dc` forcing term for a parameter offset
+fixed throughout each orbit, composition at the correct reference times, and
+conditional endpoint bounds for variable-length block schedules. Its two-block
+contract requires both entire uncertainty balls to fit their domains and
+includes model, Lipschitz-transport and stored-evaluation errors. It also proves
+that `D_(n+1)=2*A_n*D_n+1` is the actual parameter derivative for a fixed initial
+point, derives the exact predictor defect `(D_n*dc)^2`, and bounds the finite
+nonlinear predictor residual. These endpoint results do not supply skipped
+intermediate bailout guards or certify the C++ floating-point allowances.
+
+The isolated [numerical check](checks/check_julia_critical_zoom.py) uses optional
+mpmath (checked with 1.3.0). It independently encloses a sub-4% whole-window
+bound and an escaping critical orbit for the exact-decimal fixture. These
+interval computations are not Lean-certified numerical instantiations.
+The additional isolated [selection/motion](tools/julia_zoom_selection.py) and
+[block-acceleration](tools/julia_return_acceleration.py) probes record their
+policy constants, exact parameter semantics, interval checks, matched image
+comparisons, high-precision spot checks and timing exclusions in committed
+JSON reports. They remain optional research tools outside the runtime.
+The [parameter-reuse](tools/julia_parameter_reuse.py) and
+[adaptive-perturbation](tools/julia_perturbation_blocks.py) probes separately
+measure preparation amortization and complete native render costs. Their
+reports include the independent 160/200-digit confirmation of a binary128
+fallback error above the requested smooth-count tolerance. Accepted guards,
+fallback results and high-precision point checks are counted separately.
+
 ## Trust boundary and audit
 
 `Audit.lean` imports the umbrella module and traverses the checked environment's
@@ -1514,7 +1629,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 1,899 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 1,995 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify
@@ -1539,6 +1654,7 @@ python formal/checks/check_exterior_ruler_jets.py
 python formal/checks/check_trap_steering_budget.py
 python formal/checks/check_navigation_fields.py --images tmp/navigation-185
 python formal/checks/check_exterior_navigation.py
+python formal/checks/check_julia_critical_zoom.py
 ```
 
 Activate the repository's environment or replace `python` with its explicit

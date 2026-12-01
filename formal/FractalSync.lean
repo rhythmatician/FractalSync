@@ -170,4 +170,11 @@ import FractalSync.SampledAction
 import FractalSync.ApparentRotation
 import FractalSync.ApparentScaling
 import FractalSync.JuliaEyeDynamics
+import FractalSync.JuliaCriticalReturn
+import FractalSync.JuliaCriticalZoom
+import FractalSync.JuliaCriticalScale
+import FractalSync.JuliaCriticalWindow
+import FractalSync.JuliaOrbitCertificate
+import FractalSync.JuliaPolynomialBlock
+import FractalSync.JuliaPerturbationBlocks
 /-! Development-time mathematical research for FractalSync. -/
