@@ -83,6 +83,7 @@ pub mod choreography_bridge_anchor;
 pub mod choreography_swing_start;
 pub mod choreography_pinch_held_drift;
 pub mod choreography_outro_destination;
+pub mod choreography_chorus_sweeps;
 pub mod choreography_sawtooth;
 pub mod historical_crossover;
 pub mod choreography_verse2;

@@ -23,3 +23,13 @@ change to the chorus sweep. The fixed high-resolution offline spiral footage
 is a separate asset and cannot inherit an edited phase without its own
 identity and handoff/render handling. These numerical studio trials do not
 certify all parameter combinations or a causal live score tracker.
+
+`runtime-core/src/choreography_chorus_sweeps.rs` implements the three
+original cycle totals as separate controls. Each uses its original septic
+sweep window and carries the changed-minus-reference offset through later
+live-score frames. The source and early full-score replay evidence are
+captured in `chorus-sweep-source.json`; all 17,340 early frames match within
+5.33e-14. Rust tests also check neutral/atomic behavior and composition
+with separately edited Human and finale phase sources. Callers must bind the
+reference score, reject conflicting phase replacement operations, state the
+Human color consequence, and keep any frozen offline clip identity-gated.
