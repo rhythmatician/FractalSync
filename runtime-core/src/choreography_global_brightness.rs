@@ -5,7 +5,7 @@ use serde::{Deserialize,Serialize};
 
 #[derive(Clone,Copy,Debug,Deserialize,Serialize,PartialEq)]
 #[serde(rename_all="snake_case")]
-pub enum CurveKind { Quintic, QuadraticOut, Septic }
+pub enum CurveKind { Quintic, QuadraticOut, Septic, Linear }
 #[derive(Clone,Copy,Debug,Deserialize,Serialize,PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Node { pub time:f64, pub value:f64 }
@@ -20,20 +20,21 @@ fn sample(nodes:&[Node],kind:CurveKind,t:f64)->f64 {
     let i=nodes.partition_point(|n|n.time<=t);
     if i==0 {return nodes[0].value} if i==nodes.len(){return nodes[i-1].value}
     let a=nodes[i-1];let b=nodes[i];let u=(t-a.time)/(b.time-a.time);
-    let w=match kind {CurveKind::Quintic=>u*u*u*(10.0+u*(-15.0+6.0*u)),CurveKind::QuadraticOut=>u*(2.0-u),CurveKind::Septic=>u.powi(4)*(35.0+u*(-84.0+u*(70.0-20.0*u)))};
+    let w=match kind {CurveKind::Quintic=>u*u*u*(10.0+u*(-15.0+6.0*u)),CurveKind::QuadraticOut=>u*(2.0-u),CurveKind::Septic=>u.powi(4)*(35.0+u*(-84.0+u*(70.0-20.0*u))),CurveKind::Linear=>u};
     a.value+(b.value-a.value)*w
 }
 // For an edited Human curve, preserve the original quadratic's two endpoint
 // slopes and share each interior tangent between its adjacent cubic segments.
 // This makes the edit difference C1-zero at both boundaries.
 fn sample_edit(nodes:&[Node],kind:CurveKind,reference:&[Node],t:f64)->f64 {
-    if kind!=CurveKind::QuadraticOut || nodes.len()==2 {return sample(nodes,kind,t)}
+    if !matches!(kind,CurveKind::QuadraticOut|CurveKind::Linear) || nodes.len()==2 {return sample(nodes,kind,t)}
     let right=nodes.partition_point(|n|n.time<=t);
     if right==0{return nodes[0].value} if right==nodes.len(){return nodes[right-1].value}
     let left=right-1;let a=nodes[left];let b=nodes[right];let h=b.time-a.time;let u=(t-a.time)/h;
+    let reference_slope=(reference.last().unwrap().value-reference[0].value)/(reference.last().unwrap().time-reference[0].time);
     let tangent=|i:usize| if i==0 {
-        2.0*(reference.last().unwrap().value-reference[0].value)/(reference.last().unwrap().time-reference[0].time)
-    } else if i==nodes.len()-1 {0.0} else {
+        if kind==CurveKind::Linear {reference_slope} else {2.0*reference_slope}
+    } else if i==nodes.len()-1 {if kind==CurveKind::Linear {reference_slope} else {0.0}} else {
         (nodes[i+1].value-nodes[i-1].value)/(nodes[i+1].time-nodes[i-1].time)
     };
     (2.0*u*u*u-3.0*u*u+1.0)*a.value+(u*u*u-2.0*u*u+u)*h*tangent(left)
@@ -47,11 +48,11 @@ pub fn apply_global_brightness(frames:&mut [[f64;10]],fps:f64,curve:&GlobalBrigh
 
 /// Apply the same source-bound difference model to a supported score column.
 pub fn apply_global_curve(frames:&mut [[f64;10]],fps:f64,curve:&GlobalBrightness,column:usize)->Result<(),&'static str>{
-    if !matches!(column,6|7|9) {return Err("Unsupported global curve parameter")}
+    if !matches!(column,5|6|7|9) {return Err("Unsupported global curve parameter")}
     let a=&curve.keyframes;let b=&curve.reference_keyframes;
     let valid=|nodes:&Vec<Node>| nodes.len()>=2 && nodes.iter().all(|x|x.time.is_finite()&&x.value.is_finite())
         && nodes.windows(2).all(|w|w[0].time<w[1].time);
-    if !fps.is_finite()||fps<=0.0||!valid(a)||!valid(b)||(curve.interpolation==CurveKind::QuadraticOut && b.len()!=2)||a[0].time!=b[0].time||a.last().unwrap().time!=b.last().unwrap().time
+    if !fps.is_finite()||fps<=0.0||!valid(a)||!valid(b)||(matches!(curve.interpolation,CurveKind::QuadraticOut|CurveKind::Linear) && b.len()!=2)||a[0].time!=b[0].time||a.last().unwrap().time!=b.last().unwrap().time
         || a[0].time<0.0 || a.last().unwrap().time>frames.len() as f64/fps {return Err("Invalid global brightness curve");}
     if a[0].value!=b[0].value || a.last().unwrap().value!=b.last().unwrap().value {
         return Err("Global brightness endpoints are locked to preserve transitions");
@@ -104,5 +105,16 @@ mod tests {
         curve.keyframes.insert(1,Node{time:2.,value:29.7});apply_global_curve(&mut frames,60.,&curve,9).unwrap();
         assert!((frames[120][9]-0.9).abs()<1e-12);assert_eq!(frames[120][4],original[120][4]);
         assert_eq!(frames[59],original[59]);assert_eq!(frames[180],original[180]);
+    }
+    #[test] fn phase_edit_keeps_source_rate_at_ends_and_shared_tangent_inside(){
+        let reference=vec![Node{time:1.,value:7.},Node{time:3.,value:7.4}];
+        let keys=vec![reference[0],Node{time:2.,value:7.4},reference[1]];let eps=1e-6;
+        let value=|t|sample_edit(&keys,CurveKind::Linear,&reference,t);
+        assert!(((value(1.+eps)-value(1.))/eps-0.2).abs()<1e-5);
+        assert!(((value(3.)-value(3.-eps))/eps-0.2).abs()<1e-5);
+        assert!(((value(2.)-value(2.-eps))/eps-(value(2.+eps)-value(2.))/eps).abs()<1e-5);
+        let mut frames=vec![[0.7;10];240];let original=frames.clone();
+        let curve=GlobalBrightness{interpolation:CurveKind::Linear,keyframes:keys,reference_keyframes:reference};
+        apply_global_curve(&mut frames,60.,&curve,5).unwrap();assert_ne!(frames[120][5],original[120][5]);assert_eq!(frames[120][7],original[120][7]);
     }
 }

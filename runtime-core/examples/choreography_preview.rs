@@ -43,6 +43,8 @@ struct PreviewInput {
     #[serde(default)]
     global_rotation: Vec<GlobalBrightness>,
     #[serde(default)]
+    global_palette_phase: Vec<GlobalBrightness>,
+    #[serde(default)]
     brightness_offset: Option<BrightnessOffset>,
 }
 #[derive(Deserialize)]
@@ -112,6 +114,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         global_brightness,
         global_saturation,
         global_rotation,
+        global_palette_phase,
         brightness_offset,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
@@ -250,6 +253,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 return Err("Outro rotation edits require camera zoom at least 2.5x".into());
             }
         }
+    }
+    for (index,curve) in global_palette_phase.iter().enumerate() {
+        if index>0 && global_palette_phase[index-1].keyframes.last().zip(curve.keyframes.first()).is_some_and(|(a,b)|a.time>b.time) {
+            return Err("Global palette phase segments must be ordered and non-overlapping".into());
+        }
+        if curve.keyframes!=curve.reference_keyframes {
+            let start=curve.keyframes.first().ok_or("Global palette phase needs nodes")?.time;
+            let end=curve.keyframes.last().ok_or("Global palette phase needs nodes")?.time;
+            if automation.scenes.iter().any(|scene|scene.start<end && (scene.end>start || scene.lanes.iter().any(|l|l.carry_after)) &&
+                scene.lanes.iter().any(|lane|lane.parameter==runtime_core::choreography::Parameter::PalettePhase &&
+                    (std::mem::discriminant(&lane.interpolation)!=std::mem::discriminant(&lane.reference_interpolation.unwrap_or(lane.interpolation)) ||
+                     lane.keyframes.len()!=lane.reference_keyframes.len() || lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {
+                return Err("Global palette phase cannot be combined with overlapping edited scene phase curves".into());
+            }
+        }
+        apply_global_curve(&mut output,fps,curve,5)?;
     }
     if let Some(gains) = chorus1_gains.filter(|g| *g != Chorus1Gains::default()) {
         let changed_bands=retuned.as_ref().is_some_and(|replacement| bands.as_ref().map_or(true, |original|

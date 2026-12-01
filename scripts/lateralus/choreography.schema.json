@@ -85,7 +85,7 @@
         "type": "object", "additionalProperties": false,
         "required": ["interpolation", "keyframes", "reference_keyframes"],
         "properties": {
-          "interpolation": {"enum": ["quintic", "quadratic_out", "septic"]},
+          "interpolation": {"enum": ["quintic", "quadratic_out", "septic", "linear"]},
           "keyframes": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/global_brightness_node"}},
           "reference_keyframes": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/global_brightness_node"}}
         }
@@ -93,6 +93,7 @@
     },
     "global_saturation": {"$ref": "#/properties/global_brightness", "description": "Cross-scene stored saturation differences."},
     "global_rotation": {"$ref": "#/properties/global_brightness", "description": "Source-bound unwrapped camera rotation differences."},
+    "global_palette_phase": {"$ref": "#/properties/global_brightness", "description": "Source-bound unwrapped palette phase differences."},
     "crossovers": {
       "type": [
         "object",
