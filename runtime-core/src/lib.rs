@@ -146,3 +146,4 @@ pub mod choreography_offline_join;
 
 pub mod choreography_live_roll;
 pub mod choreography_swing_rotation;
+pub mod choreography_bridge_phase_anchor;
