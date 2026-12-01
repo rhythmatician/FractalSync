@@ -69,6 +69,7 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "verse1_articulation": {"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number","minimum":0,"maximum":1},"reference_gain":{"const":0.8},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
     "verse1_wander": {"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number","minimum":0,"maximum":0.76},"reference_gain":{"const":0.38},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
     "verse1_magenta": {"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number","minimum":0,"maximum":0.28},"reference_gain":{"const":0.14},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
     "verse1_cyan": {"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number","minimum":0,"maximum":0.96},"reference_gain":{"const":0.48},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
