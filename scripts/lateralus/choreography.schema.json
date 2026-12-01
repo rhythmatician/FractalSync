@@ -102,7 +102,7 @@
     "post1_orbit_gain": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
       "description":"Recorded studio low-RMS radial orbit gain through Post 1 handoffs.",
-      "properties":{"gain":{"type":"number"},"reference_gain":{"const":0.09}}
+      "properties":{"gain":{"type":"number"},"reference_gain":{"const":0.09},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}
     },
     "outro_seed_gains": {
       "type":"object","additionalProperties":false,"required":["cyan","magenta","reference_cyan","reference_magenta"],

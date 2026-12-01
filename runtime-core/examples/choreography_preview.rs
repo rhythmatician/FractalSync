@@ -16,7 +16,7 @@ use runtime_core::choreography_finale_phase_sweep::{apply_finale_phase_sweep,Fin
 use runtime_core::choreography_solo2_phase::{apply_solo2_phase,Solo2PhaseCycles};
 use runtime_core::choreography_outro_zoom_kick::{apply_outro_zoom_kick,OutroZoomKick,OutroZoomKickTrace};
 use runtime_core::choreography_outro_seed::{apply_outro_seed,OutroSeedGains,Source as OutroSeedSource};
-use runtime_core::choreography_post1_gain::{apply_post1_gain,Post1Gain,Source as Post1GainSource};
+use runtime_core::choreography_post1_gain::{apply_post1_gain,Post1Gain,Source as Post1GainSource,Entry as Post1Entry};
 use runtime_core::choreography_intro_radial::{apply_intro_radial,IntroRadial,Source as IntroRadialSource};
 use runtime_core::choreography_pitstop_gains::{apply_pitstop_gains,PitstopGains,Source as PitstopSource};
 use runtime_core::choreography_pinch_phase_mid::{apply_pinch_phase_mid,PinchPhaseMid,Source as PinchPhaseMidSource};
@@ -93,6 +93,8 @@ struct PreviewInput {
     post1_orbit_gain: Option<Post1Gain>,
     #[serde(default)]
     post1_orbit_source: Option<Post1GainSource>,
+    #[serde(default)]
+    post1_entry_source: Option<Post1Entry>,
     #[serde(default)]
     intro_seed_radial: Option<IntroRadial>,
     #[serde(default)]
@@ -202,6 +204,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         outro_seed_source,
         post1_orbit_gain,
         post1_orbit_source,
+        post1_entry_source,
         intro_seed_radial,
         intro_seed_radial_source,
         pitstop_gains,
@@ -481,13 +484,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         apply_intro_radial(&mut output,fps,g,intro_seed_radial_source.as_ref().ok_or("Missing intro radial source")?)?;
     }
     if let Some(g)=post1_orbit_gain {
-        if g.gain!=g.reference_gain {
+        if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
             let low_changed=retuned.as_ref().is_some_and(|replacement| bands.as_ref().map_or(true,|original|replacement.iter().zip(original).skip(10100).take(700).any(|(a,b)|a[0]!=b[0])));
             if low_changed || automation.crossovers.as_ref().is_some_and(|x|gain_changes_between(&x.low_gain,168.0,179.4)){return Err("Post 1 gain requires the original studio low-band crossover through its handoffs".into());}
             if verse2_changed || chorus1_gains.is_some_and(|g|g!=Chorus1Gains::default()){return Err("Post 1 gain cannot yet be combined with changed Chorus 1 or Verse 2 routing through the handoffs".into());}
             if automation.scenes.iter().any(|scene|scene.start<179.4&&(scene.end>169.96||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Post 1 gain cannot combine with overlapping seed edits".into());}
         }
-        apply_post1_gain(&mut output,fps,g,post1_orbit_source.as_ref().ok_or("Missing Post 1 orbit source")?)?;
+        apply_post1_gain(&mut output,fps,g,post1_orbit_source.as_ref().ok_or("Missing Post 1 orbit source")?,post1_entry_source.as_ref().ok_or("Missing Post 1 retimed entry source")?)?;
     }
     if let Some(gains) = chorus1_gains.filter(|g| *g != Chorus1Gains::default()) {
         let changed_bands=retuned.as_ref().is_some_and(|replacement| bands.as_ref().map_or(true, |original|

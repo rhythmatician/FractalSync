@@ -132,6 +132,12 @@ try {
  if(valid)introSeedRadialBytes=bytes;
 }catch(error){if(error.code!=='ENOENT')throw error}
 let post1GainBytes=null;
+let post1EntryBytes=null;
+try {
+ const bytes=await readFile(resolve('docs/research/lateralus/post1-entry-source.json'));
+ const evidence=JSON.parse(bytes);
+ if(createHash('sha256').update(bytes).digest('hex')==='ddfb5731853e49c3cb887c39fce15ea2c66c756d5c3a5a951b64591f18a2f392' && evidence.reference_sha256===referenceHash)post1EntryBytes=bytes;
+}catch(error){if(error.code!=='ENOENT')throw error}
 try {
  const bytes=await readFile(resolve('docs/research/lateralus/post1-gain-response.json'));
  const evidence=JSON.parse(bytes);
@@ -602,7 +608,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   res.writeHead(409);return res.end('Intro radial reference does not match the recovered score.');
  }
  const post1OrbitGain=document.post1_orbit_gain;
- if(post1OrbitGain!==undefined && (!post1GainBytes || post1OrbitGain?.reference_gain!==0.09)){
+ if(post1OrbitGain!==undefined && (!post1GainBytes || !post1EntryBytes || post1OrbitGain?.reference_gain!==0.09)){
   res.writeHead(409);return res.end('Post 1 orbit reference does not match the recovered score.');
  }
  const outroSeedGains=document.outro_seed_gains;
@@ -683,7 +689,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(solo2PhaseCycles!==undefined){child.stdin.write(',"solo2_phase_cycles":'+JSON.stringify(solo2PhaseCycles));child.stdin.write(',"solo2_phase_response":'+JSON.stringify(solo2PhaseEvidence.unit_response));}
   if(outroZoomKick!==undefined){child.stdin.write(',"outro_zoom_kick":'+JSON.stringify(outroZoomKick));child.stdin.write(',"outro_zoom_kick_trace":'+outroZoomKickBytes.toString('utf8'));}
   if(outroSeedGains!==undefined){child.stdin.write(',"outro_seed_gains":'+JSON.stringify(outroSeedGains));child.stdin.write(',"outro_seed_source":'+outroSeedBytes.toString('utf8'));}
-  if(post1OrbitGain!==undefined){child.stdin.write(',"post1_orbit_gain":'+JSON.stringify(post1OrbitGain));child.stdin.write(',"post1_orbit_source":'+post1GainBytes.toString('utf8'));}
+  if(post1OrbitGain!==undefined){child.stdin.write(',"post1_orbit_gain":'+JSON.stringify(post1OrbitGain));child.stdin.write(',"post1_orbit_source":'+post1GainBytes.toString('utf8'));child.stdin.write(',"post1_entry_source":'+post1EntryBytes.toString('utf8'));}
   if(introSeedRadial!==undefined){child.stdin.write(',"intro_seed_radial":'+JSON.stringify(introSeedRadial));child.stdin.write(',"intro_seed_radial_source":'+introSeedRadialBytes.toString('utf8'));}
   if(pitstopGains!==undefined){child.stdin.write(',"pitstop_gains":'+JSON.stringify(pitstopGains));child.stdin.write(',"pitstop_source":'+pitstopBytes.toString('utf8'));}
   if(pinchPhaseMid!==undefined){child.stdin.write(',"pinch_phase_mid":'+JSON.stringify(pinchPhaseMid));child.stdin.write(',"pinch_phase_mid_source":'+pinchPhaseMidBytes.toString('utf8'));}
