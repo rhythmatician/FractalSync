@@ -3,7 +3,7 @@ use runtime_core::choreography::{apply_automation_with_sources, crossover_target
 use runtime_core::choreography_bridge::BridgeTrace;
 use runtime_core::choreography_sawtooth::{apply_sawtooth, SawtoothTrace};
 use runtime_core::choreography_tracking::{apply_recorded_tracking, TrackingTrace};
-use runtime_core::choreography_chorus1::{apply_chorus1_gains, Chorus1Gains, Chorus1SourceTrace};
+use runtime_core::choreography_chorus1::{apply_chorus1_gains,apply_chorus1_joint, Chorus1Gains, Chorus1SourceTrace};
 use runtime_core::choreography_global_brightness::{apply_global_brightness,apply_global_curve,GlobalBrightness};
 use runtime_core::choreography_brightness_offset::{apply_brightness_offset,BrightnessOffset};
 use runtime_core::choreography_swing_zoom::{apply_swing_zoom,SwingZoom};
@@ -542,15 +542,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
     }
-    if let Some(g)=chorus1_kick_zoom {
+    if let Some(g)=chorus1_kick_zoom.as_ref() {
         if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
-            if chorus1_gains.is_some_and(|x|x!=Chorus1Gains::default()){return Err("Chorus 1 kick zoom cannot combine with changed Chorus 1 seed routing until camera compensation is unified".into());}
             let changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(10248).any(|(a,b)|a[0]!=b[0])));
             if changed||automation.crossovers.as_ref().is_some_and(|x|gain_changes_before(&x.low_gain,170.8)){return Err("Chorus 1 kick zoom requires original studio low-band filter history".into());}
             if automation.scenes.iter().any(|scene|scene.start<170.8&&(scene.end>155.84||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::Zoom|runtime_core::choreography::Parameter::Rotation|runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Chorus 1 kick zoom cannot combine with overlapping camera or seed edits".into());}
             if global_rotation.iter().any(|curve|curve.keyframes!=curve.reference_keyframes&&curve.keyframes.first().zip(curve.keyframes.last()).is_some_and(|(a,b)|a.time<170.8&&b.time>155.84)){return Err("Chorus 1 kick zoom cannot combine with overlapping global rotation edits".into());}
         }
-        apply_chorus1_kick_zoom(&mut output,fps,&g,chorus1_kick_zoom_source.as_ref().ok_or("Missing Chorus 1 kick zoom source")?)?;
+        if !chorus1_gains.is_some_and(|x|x!=Chorus1Gains::default()) {apply_chorus1_kick_zoom(&mut output,fps,g,chorus1_kick_zoom_source.as_ref().ok_or("Missing Chorus 1 kick zoom source")?)?;}
     }
     if let Some(g)=instrumental_zoom {
         if (g.keyframes.is_empty()&&g.peak!=g.reference_peak)||g.keyframes.iter().any(|k|k.value!=g.reference_peak) {
@@ -750,9 +749,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             gain_changes_before(lane,167.0))) {
             return Err("Chorus 1 source routing requires original low/high crossover gains".into());
         }
-        apply_chorus1_gains(&mut output, bands.as_deref().ok_or("Chorus 1 source routing requires studio bands")?,
-            chorus1_source_trace.as_ref().ok_or("Chorus 1 source trace missing")?,
-            automation.reference_sha256.as_deref().unwrap_or(""), automation.bands_sha256.as_deref().unwrap_or(""), gains)?;
+        let source_bands=bands.as_deref().ok_or("Chorus 1 source routing requires studio bands")?;
+        let source_trace=chorus1_source_trace.as_ref().ok_or("Chorus 1 source trace missing")?;
+        let ref_hash=automation.reference_sha256.as_deref().unwrap_or("");let band_hash=automation.bands_sha256.as_deref().unwrap_or("");
+        if let Some(kick)=chorus1_kick_zoom.as_ref(){apply_chorus1_joint(&mut output,source_bands,source_trace,ref_hash,band_hash,gains,kick)?;}
+        else{apply_chorus1_gains(&mut output,source_bands,source_trace,ref_hash,band_hash,gains)?;}
     }
     for edit in &automation.finale_sawtooth {
         apply_sawtooth(&mut output, fps, edit, sawtooth_trace.as_ref(), automation.reference_sha256.as_deref().unwrap_or(""))?;
