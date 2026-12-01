@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "source_sha256": "29f11c01bcd0e910319a48e9bfb6e3afd2caf554d27105ea7196085a8ba0c14d",
+  "source_file": "outro-camera-components.json",
+  "fps": 60,
+  "parameter": "camera_rotation",
+  "space": "unwrapped_radians",
+  "interpolation": "quintic_smoothstep",
+  "interval": "half_open",
+  "first_frame": 31620,
+  "frame_count": 240,
+  "start_seconds": 527.0,
+  "end_seconds": 531.0,
+  "start": 29.025433138934257,
+  "end": 29.845130209103033,
+  "start_velocity": 0.0,
+  "end_velocity": 0.0,
+  "start_acceleration": 0.0,
+  "end_acceleration": 0.0,
+  "nodes": [
+    {
+      "time_seconds": 527.0,
+      "value": 29.025433138934257,
+      "velocity": 0.0,
+      "acceleration": 0.0
+    },
+    {
+      "time_seconds": 531.0,
+      "value": 29.845130209103033,
+      "velocity": 0.0,
+      "acceleration": 0.0
+    }
+  ],
+  "verification": {
+    "max_absolute_rotation_error": 0.0
+  },
+  "dependency": "Start angle is inherited from earlier state. Target is vertical-axis equivalent selected nearest the inherited rotation; recompute if upstream angle or exit geometry changes.",
+  "limitations": "Stored rehearsal camera rotation. The offline deep-zoom insert uses a distinct matched-export score and renderer."
+}
