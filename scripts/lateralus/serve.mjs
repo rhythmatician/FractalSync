@@ -1,5 +1,5 @@
 import {createWriteStream,rmSync} from 'node:fs';
-import {readFile,mkdtemp} from 'node:fs/promises';
+import {readFile,mkdtemp,readdir} from 'node:fs/promises';
 import {resolve,join,dirname,basename,sep} from 'node:path';
 import {tmpdir} from 'node:os';
 import {pipeline} from 'node:stream/promises';
@@ -32,6 +32,13 @@ const sawtoothAvailable=sawtoothTrace.reference_sha256===referenceHash;
 const bandText=bands ? await readFile(bands,'utf8') : null;
 const bandHash=bandText === null ? null : createHash('sha256').update(bandText).digest('hex');
 const scoreInfo=JSON.parse(referenceBytes.toString('utf8'));
+// Optional, fingerprinted excerpt: the stem starts at studio time 201 s.
+let guitarStemBytes=null;
+try {
+  const bytes=await readFile(resolve('../FractalSync/tmp/live-setlist/prechorus2-studio-stems/other.wav'));
+  if(createHash('sha256').update(bytes).digest('hex')==='34843aa2b98435110bd960a9ccc51370c5764cfeff9a840ee2b0c34c163b12c7' && referenceHash==='adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565' && audioHash==='c94dfa6f30e65fbd84080721fca8602c9e9685fffb6ed0c8809bd7eb5da11525') guitarStemBytes=bytes;
+} catch(error) { if(error.code!=='ENOENT') throw error; }
+
 const ffmpeg=process.env.FFMPEG_PATH || 'ffmpeg';
 const ffprobe=process.env.FFPROBE_PATH || (process.env.FFMPEG_PATH ? join(dirname(ffmpeg),process.platform==='win32'?'ffprobe.exe':'ffprobe') : 'ffprobe');
 const executableAvailable=program=>spawnSync(program,['-version'],{windowsHide:true,stdio:'ignore'}).status===0;
@@ -99,10 +106,33 @@ const files={
   '/choreography':['text/html; charset=utf-8',resolve(work,'editor.html')],
   '/__choreography-recovery.json':['application/json',resolve(work,'choreography-recovery.json')],
   '/__recovered-seed-mappings.json':['application/json',resolve('docs/research/lateralus/recovered-seed-mappings.json')],
+  '/__verse2-brightness.json':['application/json',resolve('docs/research/lateralus/choreography-verse2-brightness-components.json')],
+  '/__verse2-seed-components.json':['application/json',resolve('docs/research/lateralus/choreography-verse2-c-components.json')],
+  '/__brightness-base-fits.json':['application/json',resolve('docs/research/lateralus/choreography-brightness-base-fits.json')],
 };
 server.middlewares.use(async(req,res,next)=>{
   try {
     const url=req.url?.split('?')[0];
+if (url === '/__seed-components.json') {
+  const directory=resolve('docs/research/lateralus');
+  const names=(await readdir(directory)).filter(name=>/^choreography-.*-c-components\.json$/.test(name));
+  const artifacts=await Promise.all(names.map(name=>readFile(join(directory,name),'utf8').then(JSON.parse)));
+  for(const filename of ['pitstop-components.json','finale-components.json']) try { const p=JSON.parse(await readFile(join(directory,filename),'utf8'));const signals=[];for(const [source,id,label] of [['authored','seed_base','Recorded automation'],['cyan_request','cyan','Cyan contribution'],['magenta_request','magenta','Magenta contribution'],['constraint_correction','limiter','Constraint correction']])for(const [axis,index] of [['re',0],['im',1]])signals.push({id:id+'_'+axis,label:label+' '+axis,source:p.source+' recorded studio contribution',units:'complex c',values:p.frames.map(f=>f[source][index])});artifacts.push({reference_sha256:p.reference_sha256,bands_sha256:p.bands_sha256,start_seconds:p.first_frame/p.fps,end_seconds:(p.first_frame+p.frames.length)/p.fps,sample_rate_hz:p.fps,signals}) } catch(error){if(error.code!=='ENOENT')throw error;}
+  res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({artifacts}));
+}
+if (url === '/__brightness-components.json') {
+  const directory=resolve('docs/research/lateralus');
+  const names=(await readdir(directory)).filter(name=>/^choreography-.*-brightness-components\.json$/.test(name));
+  const artifacts=await Promise.all(names.map(name=>readFile(join(directory,name),'utf8').then(JSON.parse)));
+  res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({artifacts}));
+}
+if (url === '/__choreography-waveforms.json') {
+  res.setHeader('Content-Type','application/json');
+  return res.end(JSON.stringify({reference_sha256:referenceHash,audio_sha256:audioHash,waveforms:[{id:'studio_mix',label:'Studio MP3 mix',source:'Studio MP3 playback source',url:'/__studio.mp3',start_seconds:0},...(guitarStemBytes?[{id:'guitar_stem',label:'Guitar-dominant other stem',source:'Demucs other.wav excerpt (verified SHA-256), aligned at 3:21',url:'/__guitar-stem.wav',start_seconds:201}]:[])]}));
+}
+if (url === '/__guitar-stem.wav' && guitarStemBytes) {
+  res.setHeader('Content-Type','audio/wav');return res.end(guitarStemBytes);
+}
 if (url === '/__choreography-signals.json') {
   const signals=[];
   for (const name of ['choreography-historical-signals.json','choreography-bass-signal.json']) {

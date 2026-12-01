@@ -208,6 +208,13 @@
         "zoom"
       ],
       "summary": "Session recovery verified 4:49\u20136:10: recorded zoom includes 0.1 \u00d7 (CycleBank breath \u2212 prior six-eighth breath), with an entry ramp. This is a saved studio phase trace, not live CycleBank input; other zoom contributions remain recorded."
+    },
+    {
+      "scene": "Verse 2",
+      "parameters": [
+        "brightness"
+      ],
+      "summary": "Recovered composition over 1,450 of 1,492 frames: base 0.55 + smoothed low RMS x 0.09 + timed eighth-note pulse x 0.18. The remaining frames need separate recovery. These contributions are still recorded."
     }
   ],
   "bands_sha256": "25671e10faee6c6372ed8f46e95fc80035f829254d7e515995aba4560996271a"

@@ -1,9 +1,12 @@
 //! Bake authored Lateralus cues against the studio recording.
 use num_complex::Complex64 as C;
+use runtime_core::choreography_solo1::solo_seed_decomposition;
+use runtime_core::choreography_verse2::{lobe_decomposition, lobe_extent, Verse2RoutingSource};
 use runtime_core::{
     direct_steering::SteeringPath, manifold::ManifoldConfig, model_io::fixed_point_effect_headings,
 };
 use serde_json::{json, Value};
+use std::cell::Cell;
 
 const CUES: [(f64, &str); 24] = [
     (0., "Intro"),
@@ -82,60 +85,6 @@ fn coordinates(row: &Value) -> C {
     C::new(row[0].as_f64().unwrap(), row[1].as_f64().unwrap())
 }
 
-// Follow the attracting cycle from the superattracting centre along a short ray.
-fn attracting_cycle(seed: C, period: u64, mut z: C) -> Option<C> {
-    for _ in 0..30 {
-        let mut next = z;
-        let mut multiplier = C::new(1., 0.);
-        for _ in 0..period {
-            multiplier *= 2. * next;
-            next = next * next + seed;
-        }
-        let error = next - z;
-        if error.norm() < 1e-13 {
-            if multiplier.norm() >= 0.995 {
-                return None;
-            }
-            let mut next = z;
-            for _ in 1..period {
-                next = next * next + seed;
-                if (next - z).norm() < 1e-9 {
-                    return None;
-                }
-            }
-            return Some(z);
-        }
-        z -= error / (multiplier - 1.);
-        if !z.re.is_finite() || !z.im.is_finite() {
-            return None;
-        }
-    }
-    None
-}
-
-fn lobe_extent(target: C, period: u64, direction: C, step: f64) -> f64 {
-    let mut z = C::new(0., 0.);
-    let mut inside = 0.;
-    for i in 1..=96 {
-        let distance = i as f64 * step;
-        if let Some(next) = attracting_cycle(target + direction * distance, period, z) {
-            (inside, z) = (distance, next);
-            continue;
-        }
-        let mut outside = distance;
-        for _ in 0..15 {
-            let mid = (inside + outside) * 0.5;
-            if let Some(next) = attracting_cycle(target + direction * mid, period, z) {
-                (inside, z) = (mid, next);
-            } else {
-                outside = mid;
-            }
-        }
-        break;
-    }
-    0.97 * inside
-}
-
 // Stay on the exterior after the tightly cropped chorus entrance.
 fn chorus_two_seed(age: f64, low: f64) -> C {
     let angle = 2.82 + 0.105 * (age * 0.22).sin() + 0.012 * (age * 1.55).sin();
@@ -145,11 +94,33 @@ fn chorus_two_seed(age: f64, low: f64) -> C {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
-    let [band_path, finale_path, phrase_path, geodesic_path, output] = args.as_slice() else {
+    let [band_path, finale_path, phrase_path, geodesic_path, output, options @ ..] =
+        args.as_slice()
+    else {
         return Err(
             "expected bands, finale, phrase boundaries, geodesics, and output paths".into(),
         );
     };
+    let verse2_routing = match options {
+        [] => Verse2RoutingSource::default(),
+        [path] => serde_json::from_slice::<Verse2RoutingSource>(&std::fs::read(path)?)?,
+        _ => return Err("expected at most one Verse 2 routing settings file".into()),
+    };
+    verse2_routing.validate()?;
+    // Offline evidence modes retain the actual combined lobe direction, then
+    // expose one component through the same authored transitions.
+    let solo1_trace_mode = std::env::var("FRACTALSYNC_SOLO1_TRACE").unwrap_or_default();
+    if !matches!(
+        solo1_trace_mode.as_str(),
+        "" | "base" | "cyan" | "magenta" | "radial"
+    ) {
+        return Err("invalid Guitar solo 1 trace mode".into());
+    }
+    let trace_mode = std::env::var("FRACTALSYNC_VERSE2_TRACE").unwrap_or_default();
+    if !matches!(trace_mode.as_str(), "" | "base" | "cyan" | "magenta") {
+        return Err("invalid Verse 2 trace mode".into());
+    }
+
     let finale: Value = serde_json::from_slice(&std::fs::read(finale_path)?)?;
     let saw = finale["finale"]["frames"]
         .as_array()
@@ -462,6 +433,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         };
         (center, zoom, pullback_rotation(t))
     };
+    let playback_time = Cell::new(0.0_f64);
     let view = |section: usize, t: f64, [low, mid, high]: [f64; 3]| -> View {
         let index = round_frame(t).min(slow.len() - 1);
         let color = slow[index];
@@ -546,17 +518,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             if let Some(&(period, _)) =
                                 verse_targets.iter().find(|&&(_, seed)| seed == target)
                             {
-                                let scale = (low / 0.92).clamp(0., 1.);
-                                let turn =
-                                    (0.38 * high + 1.12 * hi_hat_attack[index]).clamp(0., 1.);
-                                let response = C::new(sx, sy) * scale + C::new(rx, ry) * turn;
-                                let length = response.norm();
-                                if length > 1e-9 {
-                                    let direction = response / length;
-                                    let extent =
-                                        lobe_extent(target, period, direction, radius / 8.);
-                                    return target + direction * (extent * (1.28 * length).min(1.));
-                                }
+                                let decomposition = lobe_decomposition(
+                                    target,
+                                    period,
+                                    radius,
+                                    [sx, sy, rx, ry],
+                                    low,
+                                    high,
+                                    hi_hat_attack[index],
+                                    verse2_routing.at(t),
+                                );
+                                return match trace_mode.as_str() {
+                                    "base" => decomposition.authored,
+                                    "cyan" => decomposition.authored + decomposition.cyan_request,
+                                    "magenta" => {
+                                        decomposition.authored + decomposition.magenta_request
+                                    }
+                                    _ => decomposition.final_seed,
+                                };
                             }
                             return target;
                         }
@@ -715,10 +694,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         0.010 + 0.007 * (age * 0.13).sin(),
                     );
                 let rotation_phase = std::f64::consts::TAU * age / four_bars;
-                v.seed = anchor
-                    + C::from_polar(0.006 + 0.004 * low, rotation_phase)
-                    + cyan * (0.0014 * low)
-                    + magenta * (0.005 * high);
+                let parts =
+                    solo_seed_decomposition(anchor, rotation_phase, low, high, cyan, magenta);
+                v.seed = if section == 9 && (cues[9].0..cues[10].0).contains(&playback_time.get()) {
+                    match solo1_trace_mode.as_str() {
+                        "base" => parts.authored,
+                        "cyan" => parts.authored + parts.cyan,
+                        "magenta" => parts.authored + parts.magenta,
+                        "radial" => parts.authored + parts.low_radial,
+                        _ => parts.final_seed,
+                    }
+                } else {
+                    parts.final_seed
+                };
                 v.zoom = if section == 19 { 3.7 } else { 3.4 };
                 v.rotation = 0.20 * rotation_phase.sin() + age * 0.46;
                 v.hue = 0.67 + 0.15 * muted_mid;
@@ -880,6 +868,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let closing_roll_start = cues[23].0 - 4.;
     for (i, levels) in levels.into_iter().enumerate() {
         let t = i as f64 / 60.;
+        playback_time.set(t);
         let section = cues.partition_point(|cue| cue.0 <= t) - 1;
         let mut v = view(section, t, levels);
         if section == 0 && t >= swell_start {

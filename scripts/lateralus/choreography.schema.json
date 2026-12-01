@@ -335,7 +335,8 @@
         "interpolation": {
           "enum": [
             "linear",
-            "smooth"
+            "smooth",
+            "quintic"
           ],
           "default": "linear"
         },
@@ -343,7 +344,8 @@
           "enum": [
             "linear",
             "smooth",
-            null
+            null,
+            "quintic"
           ]
         },
         "reference_keyframes": {
@@ -382,7 +384,8 @@
         "interpolation": {
           "enum": [
             "linear",
-            "smooth"
+            "smooth",
+            "quintic"
           ]
         },
         "keyframes": {

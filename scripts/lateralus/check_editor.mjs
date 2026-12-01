@@ -17,7 +17,7 @@ try {
   await page.locator('td[data-scene="5"][data-row="4"]').click();
   await page.waitForTimeout(400);
   assert.ok(Math.abs(await frame.locator('audio').evaluate(a=>a.currentTime)-152.66)<.1,'scene selection seeks preview');
-  const gain=page.locator('[data-source="low_rms"]');
+  const gain=page.locator('#input-gain');
   const original=await gain.inputValue();
   assert.equal(Number(original),0.0000672,'verified Chorus 1 gain is shown');
   const reference=await page.evaluate(()=>fetch('/__rehearsal.json').then(r=>r.json()));

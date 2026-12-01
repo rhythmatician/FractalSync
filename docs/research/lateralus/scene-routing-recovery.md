@@ -16,6 +16,16 @@ tolerance `1e-7`, with palette phase compared modulo one.
 The generated and preserved real and imaginary components both match over
 each entire scene listed below:
 
+The reusable `lobe_decomposition` in `choreography_verse2.rs` now breaks a
+single stable-lobe calculation into its authored center, cyan request,
+magenta request, coupled limiter correction, and final seed. The requests
+are scaled by the numerical lobe extent in their **combined** direction;
+they should not be interpreted as independently measured per-axis limits.
+The existing `lobe_position` delegates to that same calculation. Tests check
+that the terms reconstruct its result. This is not yet a full frame-by-frame
+trace: transfer frames compose two lobe calculations and the authored path,
+and every component must be conjugated with the final Verse 2 seed.
+
 | Scene | Recoverable source from generator |
 | --- | --- |
 | Intro | Timed orbital path with a low-band RMS radial pulse; a timed approach reduces the pulse as it reaches the real-axis landing. |

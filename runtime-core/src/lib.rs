@@ -78,3 +78,6 @@ pub mod choreography;
 pub mod choreography_bridge;
 pub mod choreography_sawtooth;
 pub mod historical_crossover;
+pub mod choreography_verse2;
+pub mod choreography_fit;
+pub mod choreography_solo1;

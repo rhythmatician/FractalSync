@@ -76,12 +76,42 @@ pub enum Interpolation {
     #[default]
     Linear,
     Smooth,
+    Quintic,
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Keyframe {
     pub time: f64,
     pub value: f64,
+}
+
+/// Sample quintic keyframes with the same easing rule as the preview.
+pub fn sample_quintic_keyframes(keys: &[Keyframe], time: f64) -> Result<f64, &'static str> {
+    if keys.is_empty()
+        || !time.is_finite()
+        || keys
+            .iter()
+            .any(|key| !key.time.is_finite() || !key.value.is_finite())
+        || keys.windows(2).any(|w| w[0].time >= w[1].time)
+    {
+        return Err("invalid quintic keyframes or sample time");
+    }
+    let right = keys.partition_point(|key| key.time <= time);
+    let value = if right == 0 {
+        keys[0].value
+    } else if right == keys.len() {
+        keys[right - 1].value
+    } else {
+        let a = &keys[right - 1];
+        let b = &keys[right];
+        let u = (time - a.time) / (b.time - a.time);
+        let progress = u * u * u * (10.0 + u * (-15.0 + 6.0 * u));
+        a.value + (b.value - a.value) * progress
+    };
+    if !value.is_finite() {
+        return Err("quintic interpolation is nonfinite");
+    }
+    Ok(value)
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -188,11 +218,16 @@ pub fn crossover_targets(
             let a = &lane.keyframes[i - 1];
             let b = &lane.keyframes[i];
             let x = (time - a.time) / (b.time - a.time);
-            let u = match lane.interpolation {
-                Interpolation::Linear => x,
-                Interpolation::Smooth => x.powi(4) * (35.0 + x * (-84.0 + x * (70.0 - 20.0 * x))),
-            };
-            a.value + (b.value - a.value) * u
+            match lane.interpolation {
+                Interpolation::Quintic => {
+                    a.value + (b.value - a.value) * x * x * x * (10.0 + x * (-15.0 + 6.0 * x))
+                }
+                Interpolation::Linear => a.value + (b.value - a.value) * x,
+                Interpolation::Smooth => {
+                    let u = x.powi(4) * (35.0 + x * (-84.0 + x * (70.0 - 20.0 * x)));
+                    a.value + (b.value - a.value) * u
+                }
+            }
         }
     };
     let ceiling = 5700.0_f64.min(sample_rate * 0.48);
@@ -412,13 +447,22 @@ fn apply_automation_base(
                         let a = &keys[position - 1];
                         let b = &keys[position];
                         let u = (time - a.time) / (b.time - a.time);
-                        let progress = match interpolation {
-                            Interpolation::Linear => u,
-                            Interpolation::Smooth => {
-                                u.powi(4) * (35.0 + u * (-84.0 + u * (70.0 - 20.0 * u)))
+                        match interpolation {
+                            Interpolation::Quintic => {
+                                a.value
+                                    + (b.value - a.value)
+                                        * u
+                                        * u
+                                        * u
+                                        * (10.0 + u * (-15.0 + 6.0 * u))
                             }
-                        };
-                        a.value + (b.value - a.value) * progress
+                            Interpolation::Linear => a.value + (b.value - a.value) * u,
+                            Interpolation::Smooth => {
+                                let progress =
+                                    u.powi(4) * (35.0 + u * (-84.0 + u * (70.0 - 20.0 * u)));
+                                a.value + (b.value - a.value) * progress
+                            }
+                        }
                     }
                 };
                 let mut value = sample(&lane.keyframes, lane.interpolation)
