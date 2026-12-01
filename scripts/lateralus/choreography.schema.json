@@ -69,6 +69,15 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "swing_zoom": {
+      "type":"object","additionalProperties":false,
+      "required":["keyframes","reference_keyframes","start_velocity","start_acceleration","end_velocity","end_acceleration","handoff_seconds"],
+      "properties":{
+        "keyframes":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/global_brightness_node"}},
+        "reference_keyframes":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/global_brightness_node"}},
+        "start_velocity":{"type":"number"},"start_acceleration":{"type":"number"},"end_velocity":{"type":"number"},"end_acceleration":{"type":"number"},"handoff_seconds":{"const":1}
+      }
+    },
     "brightness_offset": {
       "type":"object", "additionalProperties":false, "required":["interpolation","keyframes"],
       "description":"Song-wide signed additive offset over preserved legacy brightness; endpoint values hold to song edges.",

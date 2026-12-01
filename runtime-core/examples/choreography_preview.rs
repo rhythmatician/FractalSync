@@ -6,6 +6,7 @@ use runtime_core::choreography_tracking::{apply_recorded_tracking, TrackingTrace
 use runtime_core::choreography_chorus1::{apply_chorus1_gains, Chorus1Gains, Chorus1SourceTrace};
 use runtime_core::choreography_global_brightness::{apply_global_brightness,apply_global_curve,GlobalBrightness};
 use runtime_core::choreography_brightness_offset::{apply_brightness_offset,BrightnessOffset};
+use runtime_core::choreography_swing_zoom::{apply_swing_zoom,SwingZoom};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
 use serde_json::Value;
@@ -46,6 +47,8 @@ struct PreviewInput {
     global_palette_phase: Vec<GlobalBrightness>,
     #[serde(default)]
     brightness_offset: Option<BrightnessOffset>,
+    #[serde(default)]
+    swing_zoom: Option<SwingZoom>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -116,6 +119,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         global_rotation,
         global_palette_phase,
         brightness_offset,
+        swing_zoom,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -269,6 +273,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         apply_global_curve(&mut output,fps,curve,5)?;
+    }
+    if let Some(curve)=&swing_zoom {
+        if curve.keyframes!=curve.reference_keyframes {
+            let start=curve.keyframes.first().ok_or("Swing zoom needs nodes")?.time-curve.handoff_seconds;
+            let end=curve.keyframes.last().ok_or("Swing zoom needs nodes")?.time+curve.handoff_seconds;
+            if automation.scenes.iter().any(|scene|scene.start<end && (scene.end>start || scene.lanes.iter().any(|l|l.carry_after)) &&
+                scene.lanes.iter().any(|lane|lane.parameter==runtime_core::choreography::Parameter::Zoom &&
+                    (std::mem::discriminant(&lane.interpolation)!=std::mem::discriminant(&lane.reference_interpolation.unwrap_or(lane.interpolation)) ||
+                     lane.keyframes.len()!=lane.reference_keyframes.len() || lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {
+                return Err("Swing zoom cannot be combined with overlapping edited scene zoom curves".into());
+            }
+        }
+        apply_swing_zoom(&mut output,&approved_frames,fps,curve)?;
     }
     if let Some(gains) = chorus1_gains.filter(|g| *g != Chorus1Gains::default()) {
         let changed_bands=retuned.as_ref().is_some_and(|replacement| bands.as_ref().map_or(true, |original|
