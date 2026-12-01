@@ -11,12 +11,17 @@ fn retime(a:&mut Vec<f64>,hold_end:f64,shift:f64,blend_start:f64,blend_span:f64)
 /// Caller must bind the captured source hashes and reject competing seed, zoom,
 /// rotation, geometry and offline-insert edits. Evaluation is failure-atomic.
 pub fn apply_swing_rotation_live(frames:&mut [[f64;10]],s:&SwingRotationSource,live:&LiveRollSource,reference_hash:&str,live_source_hash:&str,target:f64)->Result<(),String>{
+ apply_swing_rotation_live_with_gate(frames,s,live,reference_hash,live_source_hash,target,None)
+}
+/// Optional altered generator gate; values are pre-spline zoom on the source clock.
+pub fn apply_swing_rotation_live_with_gate(frames:&mut [[f64;10]],s:&SwingRotationSource,live:&LiveRollSource,reference_hash:&str,live_source_hash:&str,target:f64,gate:Option<(f64,&[f64])>)->Result<(),String>{
  let n=s.desired.len();if s.reference_sha256!=reference_hash||s.fps!=60||s.first_frame!=372*60||s.end_frame_exclusive!=527*60+1||n!=s.end_frame_exclusive-s.first_frame||[s.target_sensitivity.len(),s.gate_zoom.len(),s.vocal_push.len()].iter().any(|&x|x!=n)||frames.len()<531*60+1{return Err("Swing rotation source or frame clock mismatch".into())}
  if !target.is_finite()||![s.initial_rotation,s.initial_desired,s.initial_zoom].iter().all(|x|x.is_finite())||[&s.desired,&s.target_sensitivity,&s.gate_zoom].iter().any(|v|v.iter().any(|x|!x.is_finite())){return Err("Non-finite Swing rotation source or target".into())}
  if !(-1.2..=-1.0).contains(&target){return Err("Swing target outside independently tested range".into())}
- if target == -1.1{return Ok(())}
- let mut base=s.initial_rotation;let mut changed=base;let mut prev=s.initial_desired;let mut prev_changed=prev;let mut prev_zoom=s.initial_zoom;let mut delta=vec![0.;frames.len()];
- for i in 0..n{let desired=s.desired[i];let v=desired+(target+1.1)*s.target_sensitivity[i];let z=s.gate_zoom[i];if s.vocal_push[i]||(z>=2.5&&prev_zoom>=2.5){let gain=if s.vocal_push[i]{1.}else{s5((z-2.5)/0.25)};base+=(desired-prev).clamp(-0.032,0.032)*gain;changed+=(v-prev_changed).clamp(-0.032,0.032)*gain;}prev=desired;prev_changed=v;prev_zoom=z;delta[s.first_frame+i]=changed-base;}
+ if let Some((initial,values))=gate {if !initial.is_finite()||initial<=0.0||values.len()!=n||values.iter().any(|z|!z.is_finite()||*z<=0.0){return Err("Invalid changed Swing source gate".into())}}
+ if target == -1.1 && gate.is_none(){return Ok(())}
+ let mut base=s.initial_rotation;let mut changed=base;let mut prev=s.initial_desired;let mut prev_changed=prev;let mut prev_zoom=s.initial_zoom;let mut changed_prev_zoom=gate.map_or(s.initial_zoom,|(z,_)|z);let mut delta=vec![0.;frames.len()];
+ for i in 0..n{let desired=s.desired[i];let v=desired+(target+1.1)*s.target_sensitivity[i];let z=s.gate_zoom[i];let changed_zoom=gate.map_or(z,|(_,values)|values[i]);if s.vocal_push[i]||(z>=2.5&&prev_zoom>=2.5){let gain=if s.vocal_push[i]{1.}else{s5((z-2.5)/0.25)};base+=(desired-prev).clamp(-0.032,0.032)*gain;}if s.vocal_push[i]||(changed_zoom>=2.5&&changed_prev_zoom>=2.5){let gain=if s.vocal_push[i]{1.}else{s5((changed_zoom-2.5)/0.25)};changed+=(v-prev_changed).clamp(-0.032,0.032)*gain;}prev=desired;prev_changed=v;prev_zoom=z;changed_prev_zoom=changed_zoom;delta[s.first_frame+i]=changed-base;}
  let original_end=base;let changed_end=changed;let vertical=std::f64::consts::FRAC_PI_2;let branch=|x:f64|((x-vertical)/std::f64::consts::PI).round();let ratio=(changed_end-vertical)/std::f64::consts::PI;if ((ratio-ratio.floor())-0.5).abs()<1e-12||branch(original_end)!=branch(changed_end){return Err("Closing alignment branch changed or ambiguous".into())}
  for i in 527*60..=531*60{delta[i]=(changed_end-original_end)*(1.-s5((i as f64/60.-527.)/4.));}
  retime(&mut delta,401.,401.-399.78333333333336,404.2,1.1);retime(&mut delta,400.95,-0.05,404.,1.3);retime(&mut delta,400.95,0.,404.,1.3);

@@ -26,3 +26,20 @@ by this audit.
 `recover_bridge_zoom_gate_probe.py` reproduces the source-bound trial and
 writes `bridge-zoom-gate-probe.json`. The latter stores one counterfactual,
 not a tested general parameter range or a live CycleBank selector.
+
+## Isolated live replay
+
+The canonical Rust bridge zoom replay now recalculates the original bridge
+generator joins, changed Swing spline start, pre-spline rotation gate and
+full downstream live camera. The actual 1.36× generator, SciPy spline and live
+shot counterfactual matches all 14,521 frames within 1e-11. The neutral 1.35×
+setting is bit-exact. The 1.45× source replay also matches the counterfactual,
+but the public control rejects it: it introduces rotation at visible 1.74×.
+The guard preserves existing legacy below-floor frames and rejects newly
+introduced rotation below 2.5×. Other nominal values may also be rejected.
+
+The processor is live-rehearsal only. Callers must bind the captured score,
+bridge zoom, Swing generator and live geometry sources; reject competing
+seed, zoom, camera and rotation edits until those paths can be replayed
+together; and keep the frozen offline insert and export separate. The saved
+CycleBank selection is studio-specific, not a live causal detector.
