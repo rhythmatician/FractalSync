@@ -62,6 +62,11 @@ try {
   const evidence=JSON.parse(bytes);
   if(createHash('sha256').update(bytes).digest('hex')==='492ad391290609091f9fb7580df83653a5fd432bc68a9fa8289f80a3e866d97d' && evidence.reference_sha256===referenceHash && evidence.source_evidence_sha256===createHash('sha256').update(source).digest('hex')){globalPhaseBytes=bytes;globalPhaseEvidence=evidence;}
 }catch(error){if(error.code!=='ENOENT')throw error}
+let solo2RotationCurveBytes=null,solo2RotationCurveSummary=null;
+try {
+ const [bytes,original]=await Promise.all(['solo2-rotation-curve.json','human-solo-camera.json'].map(n=>readFile(resolve('docs/research/lateralus',n))));const sha=x=>createHash('sha256').update(x).digest('hex');const evidence=JSON.parse(bytes);
+ if(sha(bytes)==='b2b910e3b83ed0e95fa88af2be085260bf85f7785cc2025045a761fcc918903d'&&sha(original)==='ed21ddaa11c13c655036bdc24636f379f006834aa2682cd283255dd5de5bf462'&&evidence.source_sha256===sha(original)&&evidence.reference_sha256===referenceHash){solo2RotationCurveBytes=bytes;solo2RotationCurveSummary={reference_sha256:referenceHash,source_sha256:sha(bytes),start_seconds:evidence.start_seconds,end_seconds:evidence.end_seconds,reference_start:evidence.reference_start,reference_end:evidence.reference_end,state_at_start:evidence.state_at_start,rate:evidence.rate,amplitude:evidence.amplitude,period:evidence.period,age_origin:evidence.age_origin,scope:'recorded_studio_rotation_curve',offline_export_supported:false};}
+}catch(error){if(error.code!=='ENOENT')throw error}
 let finalePhaseCurveBytes=null,finalePhaseCurveSummary=null;
 try {
  const [bytes,original]=await Promise.all(['finale-phase-line-nodes.json','finale-phase-components.json'].map(n=>readFile(resolve('docs/research/lateralus',n))));const sha=x=>createHash('sha256').update(x).digest('hex');const evidence=JSON.parse(bytes);
@@ -492,6 +497,7 @@ const files={
   '/__brightness-offset-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'brightness-offset-lane.mjs')],
   '/__rotation-source-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'rotation-source-lane.mjs')],
   '/__phase-source-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'phase-source-lane.mjs')],
+  '/__solo2-rotation-curve-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'solo2-rotation-curve-lane.mjs')],
   '/__finale-phase-curve-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'finale-phase-curve-lane.mjs')],
   '/__solo2-phase-curve-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'solo2-phase-curve-lane.mjs')],
   '/__swing-seed-curve-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'swing-seed-curve-lane.mjs')],
@@ -904,7 +910,7 @@ if (url === '/__rehearsal.json') {
 }
 if (url === '/__choreography-metadata') {
   res.setHeader('Content-Type','application/json');
-    return res.end(JSON.stringify({reference_sha256:referenceHash,bands_sha256:bandHash,bands_available:bandText !== null,audio_sha256:audioHash,crossover_available:!crossoverError,crossover_error:crossoverError,bridge_available:bridgeAvailable,finale_sawtooth_available:sawtoothAvailable,poi_tracking_available:trackingAvailable,swing_rotation_available:swingRotationSummary!==null,bridge_phase_anchor_available:bridgePhaseAnchorSummary!==null,bridge_zoom_available:bridgeZoomSummary!==null && swingRotationSummary!==null,solo2_zoom_available:swingRotationSummary!==null,solo2_rotation_available:swingRotationSummary!==null,swing_tame_available:swingTameSummary!==null,swing_seed_curve_available:swingSeedCurveSummary!==null,solo2_phase_curve_available:solo2PhaseCurveSummary!==null,finale_phase_curve_available:finalePhaseCurveSummary!==null,poi_tracking_scope:trackingAvailable?'chorus2_and_human_only':'none',chorus1_gains_available:chorus1Available,verse2_routing_available:verse2Sources!==null}));
+    return res.end(JSON.stringify({reference_sha256:referenceHash,bands_sha256:bandHash,bands_available:bandText !== null,audio_sha256:audioHash,crossover_available:!crossoverError,crossover_error:crossoverError,bridge_available:bridgeAvailable,finale_sawtooth_available:sawtoothAvailable,poi_tracking_available:trackingAvailable,swing_rotation_available:swingRotationSummary!==null,bridge_phase_anchor_available:bridgePhaseAnchorSummary!==null,bridge_zoom_available:bridgeZoomSummary!==null && swingRotationSummary!==null,solo2_zoom_available:swingRotationSummary!==null,solo2_rotation_available:swingRotationSummary!==null,swing_tame_available:swingTameSummary!==null,swing_seed_curve_available:swingSeedCurveSummary!==null,solo2_phase_curve_available:solo2PhaseCurveSummary!==null,finale_phase_curve_available:finalePhaseCurveSummary!==null,solo2_rotation_curve_available:solo2RotationCurveSummary!==null,poi_tracking_scope:trackingAvailable?'chorus2_and_human_only':'none',chorus1_gains_available:chorus1Available,verse2_routing_available:verse2Sources!==null}));
 }
 if(url==='/__swing-rotation-source.json'){
   if(!swingRotationSummary){res.writeHead(409);return res.end('Swing rotation source unavailable or mismatched.');}
@@ -942,6 +948,10 @@ if(url==='/__finale-phase-curve-source.json'){
  if(!finalePhaseCurveSummary){res.writeHead(409);return res.end('Finale phase curve source unavailable or mismatched.');}
  res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(finalePhaseCurveSummary));
 }
+if(url==='/__solo2-rotation-curve-source.json'){
+ if(!solo2RotationCurveSummary){res.writeHead(409);return res.end('Solo 2 rotation curve source unavailable or mismatched.');}
+ res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(solo2RotationCurveSummary));
+}
 if (url === '/__choreography-preview' && req.method === 'POST') {
   let data='';
   for await (const chunk of req) {
@@ -961,6 +971,8 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if((chorus1Gains!==undefined||chorus1Timeline!==undefined)&&!chorus1Available){res.writeHead(409);return res.end('Chorus 1 source evidence does not match the reference score and original RMS bands.');}
   const verse2Routing=document.verse2_routing;
   if(verse2Routing!==undefined&&!verse2Sources){res.writeHead(409);return res.end('Verse 2 historical source files are unavailable or do not match the approved score.');}
+  const solo2RotationCurve=document.solo2_rotation_curve;
+  if(solo2RotationCurve!==undefined&&!solo2RotationCurveSummary){res.writeHead(409);return res.end('Solo 2 rotation curve source unavailable or mismatched.');}
   const finalePhaseCurve=document.finale_phase_curve;
   if(finalePhaseCurve!==undefined&&!finalePhaseCurveSummary){res.writeHead(409);return res.end('Finale phase curve source unavailable or mismatched.');}
   const solo2PhaseCurve=document.solo2_phase_curve;
@@ -1203,7 +1215,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       if(match<=previous){res.writeHead(409);return res.end(`Global ${label} reference nodes do not match recovered evidence.`);} previous=match;
     }
   }
-  const automation={...document};delete automation.finale_phase_curve;delete automation.solo2_phase_curve;delete automation.swing_seed_curve;delete automation.swing_tame;delete automation.solo2_rotation;delete automation.solo2_zoom;delete automation.bridge_zoom;delete automation.bridge_phase_anchor;delete automation.swing_rotation;delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;delete automation.outro_seed_gains;delete automation.post1_orbit_gain;delete automation.intro_seed_radial;delete automation.pitstop_gains;delete automation.pinch_phase_mid;delete automation.chorus2_radial;delete automation.pinch_seed_high;delete automation.outro_phase_gains;delete automation.bridge_six_seed;delete automation.bridge_low_seed;delete automation.bridge_thump_seed;delete automation.bridge_anchor;delete automation.swing_start;delete automation.pinch_held_drift;delete automation.outro_destination;delete automation.chorus_sweeps;delete automation.human_runaway;delete automation.chorus2_handoff_zoom;delete automation.finale_camera_advance;delete automation.outro_roll_timing;delete automation.outro_pullback;delete automation.finale_kick;delete automation.pre2_guitar_zoom;delete automation.chorus2_kick_zoom;delete automation.instrumental_zoom;delete automation.chorus1_kick_zoom;
+  const automation={...document};delete automation.solo2_rotation_curve;delete automation.finale_phase_curve;delete automation.solo2_phase_curve;delete automation.swing_seed_curve;delete automation.swing_tame;delete automation.solo2_rotation;delete automation.solo2_zoom;delete automation.bridge_zoom;delete automation.bridge_phase_anchor;delete automation.swing_rotation;delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;delete automation.outro_seed_gains;delete automation.post1_orbit_gain;delete automation.intro_seed_radial;delete automation.pitstop_gains;delete automation.pinch_phase_mid;delete automation.chorus2_radial;delete automation.pinch_seed_high;delete automation.outro_phase_gains;delete automation.bridge_six_seed;delete automation.bridge_low_seed;delete automation.bridge_thump_seed;delete automation.bridge_anchor;delete automation.swing_start;delete automation.pinch_held_drift;delete automation.outro_destination;delete automation.chorus_sweeps;delete automation.human_runaway;delete automation.chorus2_handoff_zoom;delete automation.finale_camera_advance;delete automation.outro_roll_timing;delete automation.outro_pullback;delete automation.finale_kick;delete automation.pre2_guitar_zoom;delete automation.chorus2_kick_zoom;delete automation.instrumental_zoom;delete automation.chorus1_kick_zoom;
   const changedBridge=Array.isArray(document.bridge_breathing)&&document.bridge_breathing.some(edit=>edit.gain!==edit.reference_gain);
     const changedSaw=Array.isArray(document.finale_sawtooth)&&document.finale_sawtooth.some(edit=>edit.gain!==edit.reference_gain);
     if(changedSaw&&!sawtoothAvailable){res.writeHead(409);return res.end('The recovered sawtooth belongs to a different reference score.');}
@@ -1240,6 +1252,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(bridgePhaseAnchor!==undefined){child.stdin.write(',"bridge_phase_anchor":'+JSON.stringify(bridgePhaseAnchor));child.stdin.write(',"bridge_phase_anchor_source":'+bridgePhaseAnchorBytes.toString('utf8'));}
   if(bridgeZoom!==undefined){child.stdin.write(',"bridge_zoom":'+JSON.stringify(bridgeZoom));child.stdin.write(',"bridge_zoom_source":'+bridgeZoomBytes.toString('utf8'));}
   if(bridgeZoom!==undefined||swingRotation!==undefined||solo2Zoom!==undefined||solo2Rotation!==undefined){child.stdin.write(',"swing_rotation_source":'+swingRotationBytes.toString('utf8'));child.stdin.write(',"swing_live_roll_source":'+swingLiveRollBytes.toString('utf8'));}
+  if(solo2RotationCurve!==undefined){child.stdin.write(',"solo2_rotation_curve":'+JSON.stringify(solo2RotationCurve));child.stdin.write(',"solo2_rotation_curve_source":'+solo2RotationCurveBytes.toString('utf8'));}
   if(finalePhaseCurve!==undefined){child.stdin.write(',"finale_phase_curve":'+JSON.stringify(finalePhaseCurve));child.stdin.write(',"finale_phase_curve_source":'+finalePhaseCurveBytes.toString('utf8'));}
   if(solo2PhaseCurve!==undefined){child.stdin.write(',"solo2_phase_curve":'+JSON.stringify(solo2PhaseCurve));child.stdin.write(',"solo2_phase_curve_source":'+solo2PhaseCurveBytes.toString('utf8'));}
   if(swingSeedCurve!==undefined){child.stdin.write(',"swing_seed_curve":'+JSON.stringify(swingSeedCurve));child.stdin.write(',"swing_seed_curve_source":'+swingSeedCurveBytes.toString('utf8'));}
