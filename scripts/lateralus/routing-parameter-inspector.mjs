@@ -41,6 +41,7 @@ export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,
    const scope=documentModel.evidence_scope?.parameters?.find(item=>item.id===parameterId);
    for(const migration of evidence.migrations??[]){
     if(!scope||documentModel.evidence_scope.fps!==migration.fps||scope.end_frame_exclusive!==migration.from_end_frame_exclusive||(migration.from_authored_kind&&descriptor.authored.kind!==migration.from_authored_kind))continue;
+    if(migration.requires_absent_parameter&&documentModel.parameters.some(parameter=>parameter.id===migration.requires_absent_parameter))continue;
     if(migration.requires_depth_range_upgrade&&!documentModel.routes.some(route=>(migration.source_ids??[]).includes(route.source_id)&&route.depth.bounds.max<migration.depth_max_after))continue;
     const section=document.createElement('section'),description=document.createElement('p');
     const spans=(migration.source_coverage??[]).map(item=>{const source=documentModel.sources.find(value=>value.id===item.source_id);return `${source?.label??item.source_id}: ${(item.first_frame/migration.fps).toFixed(2)}–${(item.end_frame_exclusive/migration.fps).toFixed(2)} s`});
@@ -63,7 +64,7 @@ export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,
     }catch(error){result.textContent=error.message;button.disabled=false}});
     section.append(description,button,result);details.append(section);
    }
-   if(descriptor.authored.kind==='bound_analytic'){
+   if(descriptor.authored.kind==='bound_analytic'&&descriptor.authored_editable!==false){
     const section=document.createElement('section'),inputs=[];
     for(const binding of descriptor.authored.bindings){const label=document.createElement('label'),input=document.createElement('input');label.textContent=binding.label+' ';input.type='number';input.step='any';input.min=binding.bounds.min;input.max=binding.bounds.max;input.value=binding.value;input.setAttribute('aria-label',binding.label);label.append(input);section.append(label);inputs.push({id:binding.id,input})}
     const button=document.createElement('button'),result=document.createElement('output');button.type='button';button.textContent='Apply baseline parameters';result.setAttribute('role','status');
@@ -74,6 +75,7 @@ export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,
    view.addEventListener('change',()=>{if(view.checked)shown.add(parameterId);else shown.delete(parameterId);try{localStorage.setItem(preferenceKey,JSON.stringify([...shown]))}catch{}onViewChange()});
    viewLabel.append(view,document.createTextNode(' Show evaluated contributions'));details.append(viewLabel);
    for(const route of documentModel.routes.filter(r=>r.parameter_id===parameterId)){
+    const policy=route.edit_policy??{},depthEditable=policy.depth_editable!==false,automationEditable=policy.depth_automatable!==false,bypassEditable=policy.bypass_editable!==false;
     const section=document.createElement('div'),label=document.createElement('label');
     label.textContent=route.label+' depth ';
     const input=document.createElement('input');input.type='number';input.step='any';input.min=route.depth.bounds.min;input.max=route.depth.bounds.max;input.setAttribute('aria-label',route.label+' route depth');
@@ -84,15 +86,16 @@ export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,
      label.textContent=route.label+' fallback ';input.value=route.depth.authored.fallback;input.setAttribute('aria-label',route.label+' route fallback');input.title='Used when the envelope has no keys.';
      input.addEventListener('change',()=>{const value=input.valueAsNumber;if(Number.isFinite(value)&&value>=route.depth.bounds.min&&value<=route.depth.bounds.max&&value!==route.depth.authored.fallback){route.depth.authored.fallback=value;commit()}});
     }else{input.disabled=true;input.title='This depth is automated; edit its envelope in the timeline.'}
+    if(!depthEditable){input.disabled=true;input.title='This source-bound depth is read-only.'}
     label.append(input);
     const automationLabel=document.createElement('label'),automation=document.createElement('input');automation.type='checkbox';automation.checked=getAutomationVisible(route.id);automation.setAttribute('aria-label','Show '+route.label+' depth automation');automation.addEventListener('change',()=>{onAutomationVisibility(route.id,automation.checked);onViewChange()});automationLabel.append(automation,document.createTextNode(' Show automation'));
     if(automation.checked){for(const [name,current,apply] of [['minimum',getGraphMin,onGraphMin],['maximum',getGraphMax,onGraphMax]]){const rangeLabel=document.createElement('label'),range=document.createElement('input');rangeLabel.textContent='Graph '+name+' ';range.type='number';range.step='any';range.min=route.depth.bounds.min;range.max=route.depth.bounds.max;range.value=current(route.id);range.setAttribute('aria-label',route.label+' depth graph '+name);range.addEventListener('change',()=>{if(Number.isFinite(range.valueAsNumber)){apply(route.id,range.valueAsNumber);onViewChange()}});rangeLabel.append(range);section.append(rangeLabel)}}
-    if(route.depth.authored.kind==='constant'){
+    if(route.depth.authored.kind==='constant'&&automationEditable){
      const enable=document.createElement('button');enable.type='button';enable.textContent='Enable '+route.label+' automation';enable.addEventListener('click',event=>{event.stopPropagation();const current=route.depth.authored;if(current.kind!=='constant')return;route.depth.authored={kind:'envelope',interpolation:'linear',fallback:current.value,keys:[{id:globalThis.crypto.randomUUID(),time:0,value:current.value}]};commit()});section.append(enable);
-    }else if(route.depth.authored.kind==='envelope'){
+    }else if(route.depth.authored.kind==='envelope'&&automationEditable){
      const interpolation=document.createElement('select');interpolation.setAttribute('aria-label',route.label+' depth interpolation');for(const [value,text] of [['linear','Linear'],['quintic','Quintic'],['septic','Smooth']]){const option=document.createElement('option');option.value=value;option.textContent=text;interpolation.append(option)}interpolation.value=route.depth.authored.interpolation;interpolation.addEventListener('change',()=>{if(interpolation.value!==route.depth.authored.interpolation){route.depth.authored.interpolation=interpolation.value;commit()}});section.append(interpolation);
     }
-    const bypassLabel=document.createElement('label'),bypass=document.createElement('input');bypass.type='checkbox';bypass.checked=route.bypassed;bypass.setAttribute('aria-label','Bypass '+route.label+' route');bypass.addEventListener('change',()=>{route.bypassed=bypass.checked;commit()});
+    const bypassLabel=document.createElement('label'),bypass=document.createElement('input');bypass.type='checkbox';bypass.checked=route.bypassed;bypass.disabled=!bypassEditable;bypass.setAttribute('aria-label','Bypass '+route.label+' route');bypass.addEventListener('change',()=>{route.bypassed=bypass.checked;commit()});
     bypassLabel.append(bypass,document.createTextNode(' Bypass'));
     const contributionLabel=document.createElement('label'),contribution=document.createElement('input');contribution.type='checkbox';contribution.checked=!hiddenRoutes.has(route.id);contribution.setAttribute('aria-label','Show '+route.label+' contribution');
     contribution.addEventListener('change',()=>{if(contribution.checked)hiddenRoutes.delete(route.id);else hiddenRoutes.add(route.id);try{localStorage.setItem(hiddenKey,JSON.stringify([...hiddenRoutes]))}catch{}onViewChange()});

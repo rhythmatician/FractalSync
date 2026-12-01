@@ -16,4 +16,5 @@ const additive={...trace,frames:trace.frames.map(item=>({...item,value:{...item.
 paths.length=0;assert.deepEqual(drawEvaluatedContributions(ctx,{trace:additive,start:0,end:3,width:4,height:108,min:0,max:2}),['low','high']);assert.deepEqual(paths[1][0],[0,44]);
 const signed={...additive,frames:additive.frames.map(item=>({...item,value:{...item.value,routes:[{route_id:'signed',stack_before:-.2,stack_after:.2}]}}))};
 paths.length=0;assert.deepEqual(drawEvaluatedContributions(ctx,{trace:signed,start:0,end:3,width:4,height:108,min:-1,max:1}),['signed']);assert.deepEqual(paths[0][0],[0,64]);
+const invalid={...signed,frames:signed.frames.map(item=>({...item,value:{...item.value,valid:false}}))};assert.deepEqual(drawEvaluatedContributions(ctx,{trace:invalid,start:0,end:3,width:4,height:108,min:-1,max:1}),[]);
 console.log('Evaluated log contribution stacking and invalid-coverage gaps passed.');

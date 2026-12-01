@@ -9,10 +9,11 @@ export function drawEvaluatedContributions(ctx, {trace, start, end, width, heigh
  for(const item of trace.frames)for(const route of item.value?.routes??[])if(!routeIds.includes(route.route_id))routeIds.push(route.route_id);
  const colors=['#e8b96c','#71c5ce','#c998e6','#a6cf7a','#e78e89'];
  const y=value=>height-4-(height-8)*(value-min)/(max-min);
+ const drawn=[];
  for(const [routeIndex,routeId] of routeIds.entries()){
   if(!showRoute(routeId))continue;
-  let lower=[],upper=[];
-  const flush=()=>{if(lower.length>1){ctx.fillStyle=colors[routeIndex%colors.length];ctx.globalAlpha=.65;ctx.beginPath();ctx.moveTo(...lower[0]);for(const p of lower)ctx.lineTo(...p);for(const p of upper.reverse())ctx.lineTo(...p);ctx.closePath();ctx.fill();ctx.globalAlpha=1}lower=[];upper=[]};
+  let lower=[],upper=[],hasDrawing=false;
+  const flush=()=>{if(lower.length>1){ctx.fillStyle=colors[routeIndex%colors.length];ctx.globalAlpha=.65;ctx.beginPath();ctx.moveTo(...lower[0]);for(const p of lower)ctx.lineTo(...p);for(const p of upper.reverse())ctx.lineTo(...p);ctx.closePath();ctx.fill();ctx.globalAlpha=1;hasDrawing=true}lower=[];upper=[]};
   for(let x=0;x<width;x++){
    const time=start+(end-start)*x/Math.max(1,width-1),frame=Math.floor(time*fps),value=frame>=first_frame&&frame<end_frame_exclusive?frames.get(frame):undefined;
    if(!value?.valid){flush();continue}
@@ -22,6 +23,7 @@ export function drawEvaluatedContributions(ctx, {trace, start, end, width, heigh
    lower.push([x,y(before)]);upper.push([x,y(after)]);
   }
   flush();
+  if(hasDrawing)drawn.push(routeId);
  }
- return routeIds.filter(showRoute);
+ return drawn;
 }

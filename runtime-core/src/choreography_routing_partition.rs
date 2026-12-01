@@ -29,6 +29,13 @@ pub fn partition(document:&Document,specs:&[ProviderSpec<'_>])->Result<Vec<Docum
   let partial=Document{version:document.version,evidence_scope:Some(EvidenceScope{fps:scope.fps,parameters:scope.parameters.iter().filter(|x|contains_p(&x.id)).cloned().collect(),sources:scope.sources.iter().filter(|x|contains_s(&x.id)).cloned().collect()}),parameters:document.parameters.iter().filter(|x|contains_p(&x.id)).cloned().collect(),sources:document.sources.iter().filter(|x|contains_s(&x.id)).cloned().collect(),routes:document.routes.iter().filter(|x|contains_p(&x.parameter_id)).cloned().collect()};partial.validate()?;result.push(partial);
  }Ok(result)
 }
+/// Apply one provider transform without losing or silently changing any other
+/// provider. The caller validates every partition against its source adapter.
+pub fn transform<F>(document:&Document,specs:&[ProviderSpec<'_>],index:usize,operation:F)->Result<Document,String>
+where F:FnOnce(&Document)->Result<Document,String>{
+ let mut parts=partition(document,specs)?;if index>=parts.len(){return Err("unknown provider index".into())}
+ parts[index]=operation(&parts[index])?;let result=merge(&parts)?;partition(&result,specs)?;Ok(result)
+}
 
 #[cfg(test)]mod tests{
  use super::*;use crate::choreography_chorus2_brightness_routing::Chorus2BrightnessFixture;use crate::choreography_chorus2_routing_fixture::Chorus2Fixture;
