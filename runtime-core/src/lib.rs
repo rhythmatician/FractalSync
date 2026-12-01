@@ -116,6 +116,7 @@ pub mod choreography_intro_radial;
 pub mod choreography_pitstop_gains;
 pub mod choreography_pinch_phase_mid;
 pub mod choreography_chorus2_radial;
+pub mod choreography_chorus2_kick_zoom;
 pub mod choreography_pinch_seed_high;
 pub mod choreography_outro_phase_gains;
 pub mod choreography_gain_curve;
