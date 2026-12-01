@@ -94,6 +94,7 @@ pub mod choreography_swing_center;
 pub mod choreography_intro_zoom;
 pub mod choreography_human_phase;
 pub mod choreography_finale_phase_sweep;
+pub mod choreography_solo2_phase;
 pub mod choreography_gradient_width;
 pub mod choreography_palette_choice;
 pub mod choreography_path;
