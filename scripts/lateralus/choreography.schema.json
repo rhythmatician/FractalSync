@@ -69,6 +69,16 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "bridge_low_seed": {
+      "type":"object","additionalProperties":false,"required":["quiet","kick"],
+      "description":"Recorded studio low-band bridge seed gain before and after the kick, including held source times.",
+      "properties":{"quiet":{"$ref":"#/$defs/bridge_low_quiet"},"kick":{"$ref":"#/$defs/bridge_low_kick"}}
+    },
+    "bridge_six_seed": {
+      "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
+      "description":"Studio-timed six-eighth seed pulse, including held cues and Swing handoff; not CycleBank.",
+      "properties":{"gain":{"type":"number"},"reference_gain":{"const":0.004},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}
+    },
     "outro_phase_gains": {
       "type":"object","additionalProperties":false,"required":["low","mid","reference_low","reference_mid"],
       "description":"Recorded studio low/mid held-chord palette-phase gains and entrance blend.",
@@ -413,6 +423,8 @@
     }
   },
   "$defs": {
+    "bridge_low_quiet":{"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number"},"reference_gain":{"const":0.005},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
+    "bridge_low_kick":{"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number"},"reference_gain":{"const":0.045},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
     "center_envelope": {"type":"object","additionalProperties":false,"required":["keyframes","reference_keyframes"],
       "properties":{"keyframes":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/global_brightness_node"}},
                     "reference_keyframes":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/global_brightness_node"}}}},

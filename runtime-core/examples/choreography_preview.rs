@@ -22,6 +22,8 @@ use runtime_core::choreography_pitstop_gains::{apply_pitstop_gains,PitstopGains,
 use runtime_core::choreography_pinch_phase_mid::{apply_pinch_phase_mid,PinchPhaseMid,Source as PinchPhaseMidSource};
 use runtime_core::choreography_chorus2_radial::{apply_chorus2_radial,Chorus2Radial,Source as Chorus2RadialSource};
 use runtime_core::choreography_pinch_seed_high::{apply_pinch_seed_high,PinchSeedHigh,Source as PinchSeedHighSource};
+use runtime_core::choreography_bridge_six::{apply_bridge_six,BridgeSixGain};
+use runtime_core::choreography_bridge_low::{apply_bridge_low,BridgeLow,Source as BridgeLowSource};
 use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,OutroPhaseGains};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -119,6 +121,12 @@ struct PreviewInput {
     outro_phase_gains: Option<OutroPhaseGains>,
     #[serde(default)]
     outro_phase_source: Option<PinchPhaseMidSource>,
+    #[serde(default)]
+    bridge_six_seed: Option<BridgeSixGain>,
+    #[serde(default)]
+    bridge_low_seed: Option<BridgeLow>,
+    #[serde(default)]
+    bridge_low_source: Option<BridgeLowSource>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -217,6 +225,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         pinch_seed_high_source,
         outro_phase_gains,
         outro_phase_source,
+        bridge_six_seed,
+        bridge_low_seed,
+        bridge_low_source,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -436,6 +447,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if automation.scenes.iter().any(|scene| (scene.end>531.0 || scene.lanes.iter().any(|l|l.carry_after)) && scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset) && (lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {return Err("Held-chord seed gains cannot combine with overlapping seed edits".into());}
         }
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
+    }
+    if let Some(g)=bridge_low_seed {
+        let changed=|lane:&runtime_core::choreography_bridge_low::Gain| (lane.keyframes.is_empty()&&lane.gain!=lane.reference_gain)||lane.keyframes.iter().any(|k|k.value!=lane.reference_gain);
+        if changed(&g.quiet)||changed(&g.kick) {
+            let low_changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).skip(289*60).take(82*60+1).any(|(a,b)|a[0]!=b[0])));
+            if low_changed||automation.crossovers.as_ref().is_some_and(|x|gain_changes_between(&x.low_gain,289.0,371.0)){return Err("Bridge low seed gains require the original studio low-band crossover".into());}
+            if automation.scenes.iter().any(|scene|scene.start<377.0&&(scene.end>289.0||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Bridge low seed gains cannot combine with overlapping seed edits".into());}
+        }
+        apply_bridge_low(&mut output,fps,&g,bridge_low_source.as_ref().ok_or("Missing bridge low source")?)?;
+    }
+    if let Some(g)=bridge_six_seed {
+        if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
+            if automation.scenes.iter().any(|scene|scene.start<377.0&&(scene.end>289.0||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Bridge six pulse cannot combine with overlapping seed edits".into());}
+        }
+        apply_bridge_six(&mut output,fps,&g)?;
     }
     if let Some(g)=outro_phase_gains {
         if (g.low_keyframes.is_empty()&&g.low!=g.reference_low)||g.low_keyframes.iter().any(|k|k.value!=g.reference_low)||(g.mid_keyframes.is_empty()&&g.mid!=g.reference_mid)||g.mid_keyframes.iter().any(|k|k.value!=g.reference_mid) {
