@@ -43,7 +43,7 @@ def main()->None:
     score=json.loads(score_raw)
     fps=data["fps"]
     first=data["chorus"]["first_frame"]
-    end=round((271.71+.7)*fps)
+    end=289*fps
     attacks=data["chorus"]["kick_attack"]
     if fps!=60 or len(attacks)!=data["chorus"]["end_frame_exclusive"]-first:
         raise ValueError("kick source coverage mismatch")
