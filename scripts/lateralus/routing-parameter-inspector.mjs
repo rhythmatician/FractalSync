@@ -39,6 +39,25 @@ export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,
    details.append(explanation,button);
   }else{
    const note=document.createElement('p');note.textContent=`${descriptor.label} · ${descriptor.unit} · verified studio coverage only`;details.append(note);
+   for(const batch of evidence.provider_batches??[]){
+    if(batch.anchor_parameter_id!==parameterId||!batch.atomic||!Array.isArray(batch.providers)||!(batch.fps>0))continue;
+    const section=document.createElement('section'),description=document.createElement('p'),button=document.createElement('button'),result=document.createElement('output'),choices=[];
+    description.textContent=batch.description;button.type='button';button.textContent=batch.label;result.setAttribute('role','status');section.append(description);
+    for(const provider of batch.providers){
+     if(!Array.isArray(provider.source_ids)||!provider.source_ids.length)continue;
+     const found=provider.source_ids.filter(id=>documentModel.sources.some(source=>source.id===id)).length,check=document.createElement('input'),label=document.createElement('label');
+     check.type='checkbox';check.checked=found===0;check.disabled=found!==0;check.setAttribute('aria-label','Select '+(provider.label??provider.id));
+     const status=found===provider.source_ids.length?'already present':found?'partially present; cannot add':'available';
+     label.append(check,document.createTextNode(` ${provider.label??provider.id} · ${(provider.first_frame/batch.fps).toFixed(2)}–${(provider.end_frame_exclusive/batch.fps).toFixed(2)} s · ${status}`));section.append(label,document.createElement('br'));choices.push({id:provider.id,check});
+    }
+    if(!choices.some(choice=>!choice.check.disabled))continue;
+    button.addEventListener('click',async event=>{event.stopPropagation();const providers=choices.filter(choice=>choice.check.checked&&!choice.check.disabled).map(choice=>choice.id);if(!providers.length){result.textContent='Select at least one source.';return}button.disabled=true;const originalPlan=JSON.stringify(getPlan()),candidate=JSON.parse(originalPlan);try{
+     const response=await fetch(batch.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({document:candidate.routing_document,providers})});if(!response.ok)throw Error(await response.text());const merged=await response.json();
+     if(!merged.committed||!Array.isArray(merged.items)||merged.items.length!==providers.length||merged.items.some(item=>item.status!=='migrated')||new Set(merged.items.map(item=>item.id)).size!==providers.length||merged.items.some(item=>!providers.includes(item.id)))throw Error((merged.items??[]).map(item=>`${item.id}: ${item.status}${item.reason?' · '+item.reason:''}`).join('; ')||'Batch was not committed.');
+     candidate.routing_document=merged.document;const validation=await fetch('/__choreography-preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(candidate)});if(!validation.ok)throw Error(await validation.text());await validation.json();if(JSON.stringify(getPlan())!==originalPlan)throw Error('The plan changed while the batch was running; no changes were applied.');getPlan().routing_document=candidate.routing_document;commit();
+    }catch(error){result.textContent=error.message;button.disabled=false}});
+    section.append(button,result);details.append(section);
+   }
    const scope=documentModel.evidence_scope?.parameters?.find(item=>item.id===parameterId);
    for(const migration of evidence.migrations??[]){
     if(!scope||documentModel.evidence_scope.fps!==migration.fps||scope.end_frame_exclusive!==migration.from_end_frame_exclusive||(migration.from_authored_kind&&descriptor.authored.kind!==migration.from_authored_kind))continue;
