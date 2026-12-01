@@ -86,6 +86,7 @@ pub mod choreography_outro_destination;
 pub mod choreography_chorus_sweeps;
 pub mod choreography_human_runaway;
 pub mod choreography_chorus2_solo_zoom;
+pub mod choreography_finale_camera_warp;
 pub mod choreography_sawtooth;
 pub mod historical_crossover;
 pub mod choreography_verse2;
