@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "chorus_sweeps": {
+      "type":"object","additionalProperties":false,"required":["cycles","reference_cycles"],
+      "description":"Original chorus cycle totals carry into subsequent phase; noninteger changes shift Human's blue arrival. Frozen offline footage is unchanged.",
+      "properties":{"cycles":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"}},"reference_cycles":{"const":[2.5,2.5,2.5]}}
+    },
     "outro_destination": {
       "type":"object","additionalProperties":false,"required":["target","reference_target"],
       "description":"Negative-real final dust target; preserves the original vertical dust-axis camera roll.",

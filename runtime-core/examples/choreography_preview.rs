@@ -29,6 +29,7 @@ use runtime_core::choreography_bridge_anchor::{apply_bridge_anchor,BridgeAnchor}
 use runtime_core::choreography_swing_start::{apply_swing_start,SwingStart};
 use runtime_core::choreography_pinch_held_drift::{apply_pinch_held_drift,PinchHeldDrift,Source as PinchHeldDriftSource};
 use runtime_core::choreography_outro_destination::{apply_outro_destination,OutroDestination};
+use runtime_core::choreography_chorus_sweeps::{apply_chorus_sweeps,ChorusSweeps};
 use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,OutroPhaseGains};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -146,6 +147,8 @@ struct PreviewInput {
     pinch_held_drift_source: Option<PinchHeldDriftSource>,
     #[serde(default)]
     outro_destination: Option<OutroDestination>,
+    #[serde(default)]
+    chorus_sweeps: Option<ChorusSweeps>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -254,6 +257,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         pinch_held_drift,
         pinch_held_drift_source,
         outro_destination,
+        chorus_sweeps,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -474,6 +478,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
     }
+    if let Some(g)=chorus_sweeps { apply_chorus_sweeps(&mut output,fps,&g)?; }
     if let Some(g)=outro_destination {
         if (g.keyframes.is_empty()&&g.target!=g.reference_target)||g.keyframes.iter().any(|k|k.value!=g.reference_target) {
             if automation.scenes.iter().any(|scene|scene.start<frames.len() as f64/fps&&(scene.end>546.0||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Outro destination cannot combine with overlapping seed edits".into());}
