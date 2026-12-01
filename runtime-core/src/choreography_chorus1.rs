@@ -55,6 +55,7 @@ pub fn apply_chorus1_gains(output: &mut [[f64;10]], bands: &[[f64;3]], trace: &C
     for i in 9201..9351 { let t=i as f64/60.0; if t>=155.84 { break; }
         let w=ease((t-153.35)/0.65); let orbit=C::from_polar(1.0,0.58*(t-155.84));
         let dc=w*((gains.approach_orbit-d.approach_orbit)*orbit+C::new((gains.approach_low-d.approach_low)*(low[i]-0.48),(gains.approach_high-d.approach_high)*(high[i]-0.34)));
+        if !finite(dc) { return Err("Non-finite Chorus 1 approach edit".into()); }
         changes[i][0]=dc.re; changes[i][1]=dc.im;
     }
     let p0=product(C::new(-0.6942364732799464,0.3690863564258329));
@@ -70,12 +71,18 @@ pub fn apply_chorus1_gains(output: &mut [[f64;10]], bands: &[[f64;3]], trace: &C
         if !changes[i].iter().all(|x|x.is_finite()) { return Err("Non-finite Chorus 1 edit".into()); }
     }
     // Compute before mutating output, so errors leave the input untouched.
+    let mut pending=Vec::with_capacity(10248-9201);
     for i in 9201..10248 { let t=i as f64/60.0;
         let s=if t>=166.2 { t-ease((t-166.2)/4.6) } else { t };
         let x=s*60.0; let a=x.floor() as usize; let f=x-a as f64;
         let mut v=[0.0;4]; for k in 0..4 { v[k]=changes[a][k]*(1.0-f)+changes[a+1][k]*f; }
-        output[i][0]+=v[0]; output[i][1]+=v[1]; output[i][4]+=v[2]; output[i][9]+=v[3];
+        let mut row=output[i]; row[0]+=v[0]; row[1]+=v[1]; row[4]+=v[2]; row[9]+=v[3];
+        if ![row[0],row[1],row[4],row[9]].iter().all(|x|x.is_finite()) || row[4]<=0.0 {
+            return Err("Chorus 1 edit produced invalid seed or zoom".into());
+        }
+        pending.push(row);
     }
+    output[9201..10248].copy_from_slice(&pending);
     Ok(())
 }
 
@@ -83,7 +90,7 @@ pub fn apply_chorus1_gains(output: &mut [[f64;10]], bands: &[[f64;3]], trace: &C
 mod tests {
     use super::*;
     fn fixture() -> (Vec<[f64;10]>, Vec<[f64;3]>, Chorus1SourceTrace) {
-        let frames=vec![[0.0;10]; 11000];
+        let mut frames=vec![[0.0;10]; 11000]; for frame in &mut frames { frame[4]=1.0; }
         let bands=(0..11000).map(|i| [0.5+0.1*(i as f64*0.03).sin(),0.2,0.4]).collect();
         let trace=Chorus1SourceTrace { reference_sha256:"score".into(),bands_sha256:"bands".into(),sample_rate_hz:60,first_frame:9351,
             frames:vec![Chorus1SourceFrame {seed:[-0.6942364732799464,0.3690863564258329],zoom:390.0,attack:0.3};669] };
