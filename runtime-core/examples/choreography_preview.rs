@@ -1,5 +1,5 @@
 //! Compile an immutable recorded rehearsal and explicit automation into a preview.
-use runtime_core::choreography_solo2_zoom::{apply_intro_zoom_hold_curve,apply_solo2_zoom_curve,CurveSource as Solo2ZoomCurveSource};
+use runtime_core::choreography_solo2_zoom::{apply_early_static_zoom_curve,apply_intro_zoom_hold_curve,apply_solo2_zoom_curve,CurveSource as Solo2ZoomCurveSource};
 use runtime_core::choreography_solo2_rotation::{apply_solo2_rotation_curve,CurveSource as Solo2RotationCurveSource};
 use runtime_core::choreography_solo2_phase_curve::{apply_finale_phase_curve,apply_solo2_phase_curve,Plan as Solo2PhaseCurvePlan,Source as Solo2PhaseCurveSource};
 use runtime_core::choreography_swing_seed_curve::{apply_swing_seed_curve,Plan as SwingSeedCurvePlan,Source as SwingSeedCurveSource};
@@ -81,6 +81,9 @@ struct Solo2ZoomPlan { target:f64, reference_target:f64 }
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Solo2RotationPlan { rate:f64, reference_rate:f64 }
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct EarlyStaticZoomPlan { id:String, nodes:Vec<runtime_core::choreography_solo2_phase_curve::Node> }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct VersePalettePlan { verse1:[f64;5], verse2:[f64;5] }
@@ -142,6 +145,10 @@ struct PreviewInput {
     solo2_zoom_curve: Option<Solo2PhaseCurvePlan>,
     #[serde(default)]
     intro_zoom_hold_curve: Option<Solo2PhaseCurvePlan>,
+    #[serde(default)]
+    early_static_zoom_curves: Vec<EarlyStaticZoomPlan>,
+    #[serde(default)]
+    early_static_zoom_sources: Vec<Solo2ZoomCurveSource>,
     #[serde(default)]
     intro_zoom_hold_curve_source: Option<Solo2ZoomCurveSource>,
     #[serde(default)]
@@ -430,6 +437,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         solo2_rotation_curve,
         solo2_zoom_curve,
         intro_zoom_hold_curve,
+        early_static_zoom_curves,
+        early_static_zoom_sources,
         intro_zoom_hold_curve_source,
         solo2_zoom_curve_source,
         solo2_rotation_curve_source,
@@ -1173,6 +1182,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if fps!=60.0{return Err("Intro zoom hold requires original 60 Hz source clock".into());}
         let source=intro_zoom_hold_curve_source.as_ref().ok_or("Missing intro zoom hold source")?;
         apply_intro_zoom_hold_curve(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),&plan)?;
+    }
+    if !early_static_zoom_curves.is_empty(){
+        if fps!=60.0{return Err("Early static zoom curves require the original 60 Hz clock".into());}
+        let mut seen=[false;2];for edit in early_static_zoom_curves {
+            let (slot,first)=match edit.id.as_str(){"verse1_prechorus"=>(0,5931),"postchorus1_verse2"=>(1,10198),_=>return Err("Unknown early static zoom source".into())};
+            if seen[slot]{return Err("Duplicate early static zoom source".into())}seen[slot]=true;
+            let source=early_static_zoom_sources.iter().find(|s|s.first_frame==first).ok_or("Missing early static zoom source")?;
+            apply_early_static_zoom_curve(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),&Solo2PhaseCurvePlan{nodes:edit.nodes})?;
+        }
     }
     score["frames"] = serde_json::to_value(output)?;
     if let Some(plan)=human_hue {
