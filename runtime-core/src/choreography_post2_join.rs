@@ -6,7 +6,7 @@ use crate::choreography_post2_arc::{apply_post2_arc_with_radius,ArcPower,Source 
 const SCORE:&str="adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565";
 const PRIOR:&str="2ae8444f1246945b8ba7098357696cead345f547e3accb2387fc5e903a9760c0";
 #[derive(Clone,Copy,Debug,Deserialize)]#[serde(deny_unknown_fields)]pub struct Join{pub start_seconds:f64,pub reference_start_seconds:f64}
-#[derive(Debug,Deserialize)]pub struct Source{pub fps:f64,pub reference_sha256:String,pub prior_sha256:String,pub first_frame:usize,pub end_frame_exclusive:usize,pub reference_start:f64,pub join_seconds:f64,pub prior:Vec<[f64;2]>,pub radius:Vec<f64>}
+#[derive(Clone,Debug,Deserialize)]pub struct Source{pub fps:f64,pub reference_sha256:String,pub prior_sha256:String,pub first_frame:usize,pub end_frame_exclusive:usize,pub reference_start:f64,pub join_seconds:f64,pub prior:Vec<[f64;2]>,pub radius:Vec<f64>}
 fn smooth(x:f64)->f64{let x=x.clamp(0.0,1.0);x*x*x*(10.0+x*(-15.0+6.0*x))}
 fn seed(s:&Source,j:usize,start:f64,radius:f64)->C{let t=(s.first_frame+j) as f64/s.fps;let old=C::new(s.prior[j][0],s.prior[j][1]);let target=boundary(std::f64::consts::PI-0.12,radius);old+(target-old)*smooth((t-start)/(s.join_seconds-start))}
 /// Caller verifies score/source bytes and guards changes to the pre-route c
