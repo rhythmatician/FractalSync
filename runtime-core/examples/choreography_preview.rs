@@ -1,5 +1,5 @@
 //! Compile an immutable recorded rehearsal and explicit automation into a preview.
-use runtime_core::choreography_solo2_zoom::{apply_early_static_zoom_curve,apply_intro_zoom_hold_curve,apply_solo2_zoom_curve,CurveSource as Solo2ZoomCurveSource};
+use runtime_core::choreography_solo2_zoom::{apply_early_static_zoom_curve,apply_intro_zoom_hold_curve,apply_solo1_zoom_curve,apply_solo2_zoom_curve,CurveSource as Solo2ZoomCurveSource};
 use runtime_core::choreography_solo2_rotation::{apply_solo2_rotation_curve,CurveSource as Solo2RotationCurveSource};
 use runtime_core::choreography_solo2_phase_curve::{apply_finale_phase_curve,apply_solo2_phase_curve,Plan as Solo2PhaseCurvePlan,Source as Solo2PhaseCurveSource};
 use runtime_core::choreography_swing_seed_curve::{apply_swing_seed_curve,Plan as SwingSeedCurvePlan,Source as SwingSeedCurveSource};
@@ -143,6 +143,10 @@ struct PreviewInput {
     solo2_rotation_curve: Option<Solo2PhaseCurvePlan>,
     #[serde(default)]
     solo2_zoom_curve: Option<Solo2PhaseCurvePlan>,
+    #[serde(default)]
+    solo1_zoom_curve: Option<Solo2PhaseCurvePlan>,
+    #[serde(default)]
+    solo1_zoom_curve_source: Option<Solo2ZoomCurveSource>,
     #[serde(default)]
     intro_zoom_hold_curve: Option<Solo2PhaseCurvePlan>,
     #[serde(default)]
@@ -436,6 +440,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         solo2_phase_curve,
         solo2_rotation_curve,
         solo2_zoom_curve,
+        solo1_zoom_curve,
+        solo1_zoom_curve_source,
         intro_zoom_hold_curve,
         early_static_zoom_curves,
         early_static_zoom_sources,
@@ -1191,6 +1197,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let source=early_static_zoom_sources.iter().find(|s|s.first_frame==first).ok_or("Missing early static zoom source")?;
             apply_early_static_zoom_curve(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),&Solo2PhaseCurvePlan{nodes:edit.nodes})?;
         }
+    }
+    if let Some(plan)=solo1_zoom_curve {
+        if fps!=60.0{return Err("Solo 1 zoom curve requires original 60 Hz source clock".into());}
+        let source=solo1_zoom_curve_source.as_ref().ok_or("Missing Solo 1 zoom curve source")?;
+        apply_solo1_zoom_curve(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),&plan)?;
     }
     score["frames"] = serde_json::to_value(output)?;
     if let Some(plan)=human_hue {
