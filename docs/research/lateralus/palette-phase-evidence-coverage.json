@@ -1,0 +1,76 @@
+{
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "fps": 60,
+  "first_frame": 0,
+  "end_frame_exclusive": 33856,
+  "uncovered_frames": [],
+  "overlapping_frames": 1,
+  "max_absolute_error": 5.3290705182007514e-14,
+  "spans": [
+    {
+      "source": "early-phase-components.json",
+      "field": "phase",
+      "sha256": "22af93acc1b6da2f99e67e35da50ca4be6206627397e6756fc16aa556de8b1d9",
+      "first_frame": 0,
+      "end_frame_exclusive": 17340,
+      "max_absolute_error": 5.3290705182007514e-14
+    },
+    {
+      "source": "bridge-phase-components.json",
+      "field": "phase",
+      "sha256": "db0c46eab59c7f22471784120f8593ae29e1761c122353e6c8fdea498f048d3d",
+      "first_frame": 17340,
+      "end_frame_exclusive": 22320,
+      "max_absolute_error": 8.881784197001252e-16
+    },
+    {
+      "source": "swing-phase-components.json",
+      "field": "phase",
+      "sha256": "0c016abc70e3bd688b9071752b0b131bd57e8e337e8ec0dedb47472cc277ff11",
+      "first_frame": 22320,
+      "end_frame_exclusive": 23760,
+      "max_absolute_error": 1.7763568394002505e-15
+    },
+    {
+      "source": "human-palette-score.json",
+      "field": "phase",
+      "sha256": "eb396832754d768cab4f80bcae0e7ab53889b2999c152ad82fa7e388b8facaa1",
+      "first_frame": 23760,
+      "end_frame_exclusive": 24057,
+      "max_absolute_error": 0.0
+    },
+    {
+      "source": "human-palette-score.json",
+      "field": "fill_phase",
+      "sha256": "eb396832754d768cab4f80bcae0e7ab53889b2999c152ad82fa7e388b8facaa1",
+      "first_frame": 24057,
+      "end_frame_exclusive": 24318,
+      "max_absolute_error": 1.7763568394002505e-15
+    },
+    {
+      "source": "solo2-phase-components.json",
+      "field": "phase",
+      "sha256": "b9373eef22b3f9073a619032183555da83cd7a7f62f571169fd3eca70a82ca08",
+      "first_frame": 24318,
+      "end_frame_exclusive": 26581,
+      "max_absolute_error": 7.105427357601002e-15
+    },
+    {
+      "source": "finale-phase-components.json",
+      "field": "phase",
+      "sha256": "c9f1ba21966dbee5e4808a0d61b80864d70fed8bb60b00a28b85d0152d3b29f8",
+      "first_frame": 26580,
+      "end_frame_exclusive": 31023,
+      "max_absolute_error": 7.105427357601002e-15
+    },
+    {
+      "source": "pinch-outro-phase-components.json",
+      "field": "phase",
+      "sha256": "4eeab5e88c3b6d373fe8e7fc94f96363f1a32382af43b465dcf0ee9dc648b48a",
+      "first_frame": 31023,
+      "end_frame_exclusive": 33856,
+      "max_absolute_error": 3.552713678800501e-15
+    }
+  ],
+  "scope": "Stored phase only. Early generator baseline is sampled; its handoff time warp and chorus sweeps are recovered historical operations. Browser palette overlays and the offline deep-zoom render are separate. Studio audio and fixed future-cue dependencies are not causal live inference."
+}

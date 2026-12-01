@@ -139,6 +139,13 @@ if (url === '/__palette-human-traces.json') {
   if(data.reference_sha256!==referenceHash||data.rehearsal_html_sha256!==hash(page)||data.palette_module_sha256!==hash(module)){res.writeHead(409);return res.end('Historical palette traces do not match this rehearsal.');}
   res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(data));
 }
+if(url==='/__palette-phase-evidence.json'){
+  const directory=resolve('docs/research/lateralus'),names=['early-phase-components.json','bridge-phase-components.json','swing-phase-components.json','human-palette-score.json','solo2-phase-components.json','finale-phase-components.json','pinch-outro-phase-components.json'];
+  const artifacts=[];let swingHash=null;
+  try{swingHash=createHash('sha256').update(await readFile(join(directory,'swing-phase-components.json'))).digest('hex')}catch(error){if(error.code!=='ENOENT')throw error}
+  for(const name of names)try{const item=JSON.parse(await readFile(join(directory,name),'utf8'));if(item.reference_sha256===referenceHash&&(!item.bands_sha256||item.bands_sha256===bandHash||item.bands_sha256==='7a5b3a9c8fd6bbb297d824ef3782f237aa195b028fbd15c02b6f4da80e204884')&&(!item.swing_phase_sha256||item.swing_phase_sha256===swingHash))artifacts.push({...item,kind:name})}catch(error){if(error.code!=='ENOENT')throw error}
+  res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({reference_sha256:referenceHash,artifacts}));
+}
 if (url === '/__verse2-lyric-cues.json') {
   const data=JSON.parse(await readFile(resolve('docs/research/lateralus/choreography-verse2-route-review.json'),'utf8'));
   const cues=data.lyric_cues.map((cue,i)=>({id:'lyric-'+(i+1),time:cue.onset,syllables:cue.period,status:cue.status,basis:cue.basis}));

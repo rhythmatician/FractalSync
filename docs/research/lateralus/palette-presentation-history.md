@@ -101,6 +101,21 @@ The archived `final cardioid run` full-song export uses `export-lateralus-snapsh
 
 `node scripts/lateralus/check_human_export_parity.mjs` runs both archived page/shader and current page/shader in the same headless browser using the archived score and the exporter's `(index + 0.01) / fps` clock. At 396, 397.5, 398.5, 399, 400, 400.9 and 401.5 seconds their canvas screenshots matched byte-for-byte at a 960 × 600 browser viewport. This verifies sampled browser renders before video encoding, not every frame, the final MP4 compression, a 1920 × 1080 render, or the separate high-precision spiral. The archived shader has a 1500-iteration cap and an additional offline-style control, whereas the current shader caps at 1024; the archived score's offline-style field is absent during Human and the renderer uses its normal 500-iteration setting. Those differences were inactive for the seven checked images, not a general proof of shader equivalence.
 
+## Human fill and Solo 2 score phase
+
+`recover_human_palette_score.py` derives stored Human phase from the recovered
+Swing anchor through the hold, then restores the original mid/high-driven
+phase across the fill using the saved wrapped offset. It also reproduces the
+stored saturation fade and restoration. The phase from 396–405.3 seconds
+matches within `1.78e-15` and saturation matches exactly. Page-side palette
+and wavelength effects remain separate.
+
+`recover_solo2_phase.py` reconstructs the original feature-driven phase
+baseline and the later accelerating phase, hold and restart through 443
+seconds. All 2,263 frames match within `7.11e-15`. Its amplitude was solved
+using the future 443-second baseline and rate, so this recorded studio
+automation is not a causal live Drive.
+
 ## Ranked remaining work
 
 1. **Make the verified page-side presentation editable without changing playback.** Human hue, saturation and stretch and the verse color transfers are applied after the stored score. Preserve their composition order and continuous audio clock when moving them to a shared runtime contract; the historical traces are read-only evidence, not editable drivers.
