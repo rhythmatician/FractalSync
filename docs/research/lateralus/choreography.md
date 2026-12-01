@@ -203,3 +203,16 @@ render the canvas at 1080p and 30 fps, then mux the local studio audio.
 node scripts/lateralus/export.mjs tmp/lateralus/frames.h264
 ffmpeg -n -r 30 -i tmp/lateralus/frames.h264 -i $audio -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 320k -movflags +faststart tmp/lateralus/rehearsal.mp4
 ```
+
+## Verify automation and drive at handoffs
+
+Treat section markers as annotations. Recover transition windows and weights
+from the actual choreography. Preserve whether a source was sampled live,
+held, or faded, and apply the transition to automation and drive separately.
+A matching total alone cannot validate the split.
+
+Inspect jumps in value and changes in slope for the total, automation, and
+each drive contribution, across the whole timeline. Flag large opposing
+changes that cancel in the total. For smooth authored motion, check the
+expected derivatives at joins as well as sampled playback. Keep deliberate
+cuts and genuine source discontinuities, with their time and source evidence.

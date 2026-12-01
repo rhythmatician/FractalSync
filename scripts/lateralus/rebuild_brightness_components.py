@@ -89,72 +89,83 @@ def values(name: str, i: int) -> list[float]:
         return [.65, .18 * high]
     if name in {"verse1", "verse2"}:
         start = 98.85 if name == "verse1" else 178.68
-        base, low_term, beat = .55, .09*slow[i], .18*eighth(t, start)
-        previous = .65 + (.18*high if name == "verse1" else .20*low)
-        return [base, low_term, beat, (1-smooth((t-start)/.7))*(previous-base-low_term-beat)]
+        weight = smooth((t-start)/.7)
+        outgoing = .18*high if name == "verse1" else .20*low
+        return [.65*(1-weight)+.55*weight, outgoing*(1-weight), .09*slow[i]*weight, .18*eighth(t,start)*weight]
     if name in {"prechorus1", "prechorus2"}:
         start, origin = (124.04, 98.85) if name == "prechorus1" else (203.55, 178.68)
-        earlier = start - 1e-7
-        previous = .55 + .09*slow[round(earlier*fps)] + .18*eighth(earlier, origin)
-        low_term = .09*slow[i]
-        return [.55, low_term, (1-smooth((t-start)/.7))*(previous-.55-low_term)]
+        earlier = start-1e-7
+        weight = smooth((t-start)/.7)
+        return [.55, .09*slow[i]*weight, .09*slow[round(earlier*fps)]*(1-weight), .18*eighth(earlier,origin)*(1-weight)]
     if name in {"leadin1", "leadin2"}:
         return [.55, .09*slow[i], 0.0]
     if name == "chorus1":
-        low_term = 0.0
-        high_term = .18*high
-        prior = .55 + .09*slow[round((152.66-1e-7)*fps)]
-        transition = (1-smooth((t-152.66)/.7))*(prior-.65-high_term)
+        weight = smooth((t-152.66)/.7)
+        baseline = .55*(1-weight)+.65*weight
+        held = .09*slow[round((152.66-1e-7)*fps)]*(1-weight)
+        low_term, high_term = 0.0, .18*high*weight
         if t >= 166.2:
             low_term, high_term = sample_terms(t)
-            transition = 0.0
-        return [.65, low_term, high_term, transition]
+        return [baseline, held, low_term, high_term]
     if name == "postchorus1":
         low_term, high_term = sample_terms(t)
         return [.65, low_term, high_term]
     if name == "chorus2":
-        prior = .55 + .09*slow[round((231.02-1e-7)*fps)]
-        high_term = .18*high
-        return [.65, high_term, (1-smooth((t-231.02)/.7))*(prior-.65-high_term)]
+        weight = smooth((t-231.02)/.7)
+        return [.55*(1-weight)+.65*weight, .09*slow[round((231.02-1e-7)*fps)]*(1-weight), .18*high*weight]
     if name == "solo1":
-        return [.64, 0.0, (1-smooth((t-247.93)/.7))*(.65+.18*high-.64)]
+        weight = smooth((t-247.93)/.7)
+        return [.65*(1-weight)+.64*weight, .18*high*(1-weight)]
     if name == "postchorus2":
-        base, raw = .65, .2*low
-        transition = (1-smooth((t-271.71)/.7))*(.64-base-raw)
+        transition_weight = smooth((t-271.71)/.7)
         w0 = ease((t-273)/1.35)*(1-ease((t-285.8)/3.2))
         w1 = ease(t-285)
         weight = w0 + (1-w0)*w1
-        return [base, raw, transition, weight*(.56-base-raw-transition),
+        base = (.65*transition_weight+.64*(1-transition_weight))*(1-weight)+.56*weight
+        return [base, .2*low*transition_weight*(1-weight),
                 weight*.12*max(0.0,min(1.5,low16[i])), weight*.23*max(0.0,min(1.5,high16[i]))]
     if name.startswith("bridge-"):
         base = .396
-        entry = (before_bridge-.396)*(1-ease((t-289)/.5))
+        before_base = .56 if name == "bridge-quiet" else before_bridge
+        entry = (before_base-.396)*(1-ease((t-289)/.5))
         exit_term = (.64-.396)*ease((t-371.5)/.5)
-        build = (spiral_target-base-entry-exit_term)*smooth((t-289)/83)*smooth((t-289)/.5)
+        factor = smooth((t-289)/83)*smooth((t-289)/.5)
+        build = (spiral_target-base-entry-exit_term)*factor
+        if name == "bridge-quiet":
+            previous = round(289*fps)-1
+            fade = (1-ease((t-289)/.5))*(1-factor)
+            held_low = .12*max(0.0,min(1.5,low16[previous]))*fade
+            held_high = .23*max(0.0,min(1.5,high16[previous]))*fade
+            return [base, entry, exit_term, build, held_low, held_high]
         return [base, entry, exit_term, build]
     if name in {"swing", "human-held", "human-fill"}:
-        previous = (.44+.15*frozen_hats+.14*low)*.9
-        transition = (previous-.64)*(1-smooth((t-372)/1.1))
+        weight = smooth((t-372)/1.1)
+        outgoing_base = (.44+.15*frozen_hats)*.9
+        transition = .126*low*(1-weight)
+        baseline = outgoing_base*(1-weight)+.64*weight
         pre = .3*ease((t-397.2)/3.75) if 397.2 <= t < 398 else 0.0
         peak = 0.0
         if 398 <= t < 403.1:
             r = 1-(1-max(0.0,min(1.0,(t-398)/2)))**2
             fall = ease((t-402.35)/.75)
             peak = (human_initial+(1-human_initial)*r)*(1-fall)+.64*fall-.64
-        return [.64, transition, pre, peak]
+        return [baseline, transition, pre, peak]
     if name in {"solo2", "pinch-harmonics"}:
         return [.64]
     if name == "finale-spiral":
-        return [.64, (1-smooth((t-499.68)/1.1))*(.79+.1*low-.64)]
+        weight = smooth((t-499.68)/1.1)
+        return [.79*(1-weight)+.64*weight, .1*low*(1-weight)]
     if name.startswith("finale-"):
         base, low_term = .79, .1*low
         kick = .08*attack[i]*smooth((t-439)/.45)*(1-smooth(t-(483.21-1)))
-        return [base, low_term, kick, (1-smooth((t-439)/.7))*(.64-base-low_term-kick)]
+        weight = smooth((t-439)/.7)
+        if name == "finale-guitar":
+            return [.64*(1-weight)+base*weight, low_term*weight, kick*weight]
+        return [base, low_term, kick, (1-weight)*(.64-base-low_term-kick)]
     if name == "held-chords":
-        attenuation = 1 - .55*smooth((t-557)/7.1)
-        base, low_term = .48*attenuation, .31*low*attenuation
-        transition = (1-smooth((t-531)/.7))*(.64-base-low_term)
-        return [base, low_term, transition]
+        attenuation = 1-.55*smooth((t-557)/7.1)
+        weight = smooth((t-531)/.7)
+        return [.64*(1-weight)+.48*attenuation*weight, .31*low*attenuation*weight]
     raise ValueError(f"Unknown scene: {name}")
 
 output_dir.mkdir(parents=True, exist_ok=True)

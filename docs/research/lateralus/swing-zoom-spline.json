@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "source_sha256": "7a7378fe2837a650534b032e0a304b7e6018d239a9d77d1340f1e2f8cb4db64e",
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "parameter": "camera_zoom",
+  "space": "natural_log_zoom",
+  "interpolation": "quintic_hermite",
+  "start_seconds": 371.2,
+  "end_seconds": 376.0,
+  "interval": "half_open",
+  "fps": 60,
+  "first_frame": 22272,
+  "frame_count": 288,
+  "start_log_value_velocity_acceleration": [
+    0.35886593578065706,
+    0.0,
+    0.0
+  ],
+  "end_log_value_velocity_acceleration": [
+    1.2307949842014434,
+    0.09095297337022241,
+    0.03756660074998019
+  ],
+  "endpoint_estimator": {
+    "source": "pre-edit log zoom",
+    "center_seconds": 376.0,
+    "frame_offsets_inclusive": [
+      -4,
+      4
+    ],
+    "sample_count": 9,
+    "polynomial_degree": 3,
+    "time_coordinate": "(frame_index - round(end_seconds * fps)) / fps, in seconds",
+    "fit": "numpy.polynomial.polynomial.polyfit least squares; increasing-power coefficients",
+    "velocity": "coefficient[1]",
+    "acceleration": "2 * coefficient[2]",
+    "fitted_coefficients": [
+      1.2307949844445047,
+      0.09095297337022241,
+      0.018783300374990094,
+      0.0006340181004480654
+    ],
+    "end_log_value": "pre-edit log zoom at the center frame, not fitted intercept"
+  },
+  "bernstein_coefficients_log_zoom": [
+    0.35886593578065706,
+    0.35886593578065706,
+    0.35886593578065706,
+    1.0994419993945934,
+    1.1434801297660298,
+    1.2307949842014434
+  ],
+  "verification": {
+    "max_absolute_zoom_error": 0.0,
+    "max_relative_zoom_error": 0.0,
+    "max_absolute_log_zoom_error": 1.1102230246251565e-16,
+    "boundary_log_derivatives": [
+      [
+        0.35886593578065706,
+        0.0,
+        0.0
+      ],
+      [
+        1.2307949842014434,
+        0.09095297337022233,
+        0.037566600749980125
+      ]
+    ]
+  },
+  "provenance": "Captured session command 39672; end derivatives fit to nine original log-zoom frames; read-only studio automation."
+}
