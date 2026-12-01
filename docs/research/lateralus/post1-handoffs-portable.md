@@ -15,8 +15,17 @@ frame differences needed by that entry, bound to the original `base` and
 `low` diagnostic SHA-256 values. `verify_post1_entry_source.py` interpolates
 those source differences using the captured clock and reproduces all 50 saved
 incoming-low terms within 9.1e-17. This checks this studio counterfactual;
-it does not prove that the full coupled composite can be edited by scaling
-the term alone.
+it does not alone prove what happens with the other original sources enabled.
+
+An additional replay leaves all other original sources enabled and disables
+only Post 1 low. Its default run has the identical historical default hash;
+the low-disabled replay, generator executable, and generator source hashes
+are recorded in `post1-full-input.json`. `verify_post1_full_input.py` finds
+that its 51 source-frame differences agree with the isolated differences to
+1.11e-16, and that its 50 retimed differences agree with the approved entry
+contribution to 1.53e-16. This validates removing the original Post 1 low
+contribution in this studio replay even with the other sources enabled; it
+does not by itself certify arbitrary new audio or all possible gain values.
 
 The outgoing Verse 2 transition uses a different construction. During the
 42 frames beginning at 178.6833 seconds, the Post 1 orbit angle is frozen
