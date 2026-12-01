@@ -47,5 +47,14 @@ try {
   await migration.click();assert.equal((await migratedResponse).ok(),true);
   await page.waitForFunction(()=>Array.from({length:localStorage.length},(_,i)=>localStorage.getItem(localStorage.key(i))).some(value=>{try{const doc=JSON.parse(value).routing_document;return doc?.evidence_scope.parameters.find(item=>item.id==='camera.zoom')?.end_frame_exclusive===17340&&doc.routes.find(route=>route.id==='camera.zoom.kick')?.depth.authored.value===.3}catch{return false}}),null,{timeout:90000});
  }
+ const upgrade=page.getByRole('button',{name:'Enable verified zoom source controls'});await upgrade.waitFor();
+ const upgraded=page.waitForResponse(response=>response.url().includes('/__routing-upgrade-chorus2-baseline')&&response.request().method()==='POST',{timeout:90000});await upgrade.click();assert.equal((await upgraded).ok(),true);
+ const peak=page.getByRole('spinbutton',{name:'Chorus peak zoom'});await peak.waitFor();assert.equal(await peak.inputValue(),'20');
+ await peak.fill('18');const validated=page.waitForResponse(response=>{if(!response.url().includes('/__choreography-preview'))return false;try{return JSON.parse(response.request().postData()).routing_document?.parameters.find(item=>item.id==='camera.zoom')?.authored.bindings?.some(binding=>binding.label==='Chorus peak zoom'&&binding.value===18)}catch{return false}},{timeout:90000});await page.getByRole('button',{name:'Apply baseline parameters'}).click();assert.equal((await validated).ok(),true);
+ await page.waitForFunction(()=>Array.from({length:localStorage.length},(_,i)=>localStorage.getItem(localStorage.key(i))).some(value=>{try{return JSON.parse(value).routing_document?.parameters.find(item=>item.id==='camera.zoom')?.authored.bindings?.some(binding=>binding.label==='Chorus peak zoom'&&binding.value===18)}catch{return false}}),null,{timeout:90000});
+ await page.getByRole('spinbutton',{name:'Handoff start'}).fill('260');await page.getByRole('button',{name:'Apply baseline parameters'}).click();await page.waitForFunction(()=>Array.from(document.querySelectorAll('output[role="status"]')).some(item=>item.textContent),null,{timeout:90000});
+ assert.equal(await page.getByRole('spinbutton',{name:'Handoff start'}).inputValue(),'260');
+ const savedStart=await page.evaluate(()=>Array.from({length:localStorage.length},(_,i)=>localStorage.getItem(localStorage.key(i))).map(value=>{try{return JSON.parse(value)}catch{return null}}).find(value=>value?.routing_document)?.routing_document.parameters.find(item=>item.id==='camera.zoom').authored.bindings.find(binding=>binding.label==='Handoff start').value);
+ assert.equal(savedStart,246.98);
  assert.deepEqual(errors,[]);console.log('Typed zoom: explicit enable, route edit, preview and reload passed without seeking.');
 }finally{await browser.close()}
