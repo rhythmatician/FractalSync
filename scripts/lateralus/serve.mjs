@@ -1,23 +1,158 @@
-import {createReadStream} from 'node:fs';
-import {readFile,stat} from 'node:fs/promises';
-import {resolve} from 'node:path';
+import {createWriteStream,rmSync} from 'node:fs';
+import {readFile,mkdtemp} from 'node:fs/promises';
+import {resolve,join,dirname,basename,sep} from 'node:path';
+import {tmpdir} from 'node:os';
+import {pipeline} from 'node:stream/promises';
 import {pathToFileURL} from 'node:url';
+import {spawn,spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 const work=resolve('scripts/lateralus');
 const root=resolve('frontend');
 const {createServer}=await import(pathToFileURL(resolve('frontend/node_modules/vite/dist/node/index.js')));
+if (!process.argv[2] || !process.argv[3]) throw Error('Expected a rehearsal JSON path and a studio audio path');
 const audio=resolve(process.argv[3]);
+const score=resolve(process.argv[2]);
+const bands=process.argv[4] ? resolve(process.argv[4]) : null;
+const port=Number(process.env.REHEARSAL_PORT || 3191);
 const shaderPath=resolve(root,'../shared/shaders/julia.frag');
 const backgroundShader=resolve(work,'chorus-background.glsl');
-if (!process.argv[2] || !process.argv[3]) throw Error('Expected a rehearsal JSON path and a studio audio path');
-const size=(await stat(audio)).size;
-const server=await createServer({root,configFile:false,appType:'custom',server:{host:'127.0.0.1',port:3191,strictPort:true}});
+// Freeze the playback and analysis source together. Later file changes cannot
+// silently make the displayed score and crossover analysis use different audio.
+const audioBytes=await readFile(audio);
+const size=audioBytes.length;
+const audioHash=createHash('sha256').update(audioBytes).digest('hex');
+const referenceBytes=await readFile(score);
+const referenceHash=createHash('sha256').update(referenceBytes).digest('hex');
+const bridgeTraceBytes=await readFile(resolve('docs/research/lateralus/bridge-cyclebank-recovered.json'));
+const bridgeTrace=JSON.parse(bridgeTraceBytes.toString('utf8'));
+const bridgeAvailable=bridgeTrace.reference_sha256===referenceHash && bridgeTrace.audio_sha256===audioHash;
+const sawtoothTraceBytes=await readFile(resolve('docs/research/lateralus/finale-sawtooth-recovered.json'));
+const sawtoothTrace=JSON.parse(sawtoothTraceBytes.toString('utf8'));
+const sawtoothAvailable=sawtoothTrace.reference_sha256===referenceHash;
+const bandText=bands ? await readFile(bands,'utf8') : null;
+const bandHash=bandText === null ? null : createHash('sha256').update(bandText).digest('hex');
+const scoreInfo=JSON.parse(referenceBytes.toString('utf8'));
+const ffmpeg=process.env.FFMPEG_PATH || 'ffmpeg';
+const ffprobe=process.env.FFPROBE_PATH || (process.env.FFMPEG_PATH ? join(dirname(ffmpeg),process.platform==='win32'?'ffprobe.exe':'ffprobe') : 'ffprobe');
+const executableAvailable=program=>spawnSync(program,['-version'],{windowsHide:true,stdio:'ignore'}).status===0;
+const ffmpegReady=executableAvailable(ffmpeg)&&executableAvailable(ffprobe);
+const crossoverError=!bandText?'Provide the reference RMS bands to enable crossover analysis.':!ffmpegReady?'FFmpeg and ffprobe are required; set FFMPEG_PATH and FFPROBE_PATH or add them to PATH.':null;
+let audioPromise=null,pcmDirectory=null,retunedCache=null;
+
+function capture(program,args,input,timeoutMs=120000){
+  return new Promise((accept,reject)=>{
+    const child=spawn(program,args,{cwd:resolve('.'),windowsHide:true});let out='',err='',done=false;
+    child.stdout.setEncoding('utf8');child.stderr.setEncoding('utf8');
+    child.stdout.on('data',chunk=>out+=chunk);child.stderr.on('data',chunk=>err+=chunk);
+    const timeout=setTimeout(()=>{if(!done)child.kill();},timeoutMs);
+    child.on('error',error=>{if(done)return;done=true;clearTimeout(timeout);reject(error)});
+    child.on('close',code=>{if(done)return;done=true;clearTimeout(timeout);code===0?accept(out):reject(new Error(err.trim()||`${program} failed or timed out`))});
+    child.stdin.on('error',()=>{});child.stdin.end(input);
+  });
+}
+function decodeToFile(path,channels){
+  return new Promise((accept,reject)=>{
+    const terms=Array.from({length:channels},(_,i)=>`${1/channels}*c${i}`).join('+');
+    const child=spawn(ffmpeg,['-v','error','-i','pipe:0','-map','0:a:0','-af',`pan=mono|c0=${terms}`,'-ac','1','-f','f32le','-acodec','pcm_f32le','pipe:1'],{windowsHide:true});
+    let err='';child.stderr.setEncoding('utf8');child.stderr.on('data',chunk=>err+=chunk);
+    const ended=new Promise((done,fail)=>{child.on('error',fail);child.on('close',code=>code===0?done():fail(new Error(err.trim()||'Audio decoding failed')))});
+    child.stdin.on('error',()=>{});child.stdin.end(audioBytes);
+    Promise.all([pipeline(child.stdout,createWriteStream(path)),ended]).then(accept,reject);
+  });
+}
+function calibratedAudio(){
+  if(crossoverError)return Promise.reject(new Error(crossoverError));
+  if(audioPromise)return audioPromise;
+  audioPromise=(async()=>{
+    const raw=await capture(ffprobe,['-v','error','-select_streams','a:0','-show_entries','stream=sample_rate,channels','-of','json','-i','pipe:0'],audioBytes);
+    const stream=JSON.parse(raw).streams?.[0], sampleRate=Number(stream?.sample_rate), channels=Number(stream?.channels);
+    if(!Number.isFinite(sampleRate)||sampleRate<12000||sampleRate>384000||!Number.isInteger(channels)||channels<1||channels>8)throw Error('Unsupported audio sample rate or channel count.');
+    pcmDirectory=await mkdtemp(join(tmpdir(),'fractalsync-editor-'));const path=join(pcmDirectory,'source.f32le');
+    await decodeToFile(path,channels);
+    const result=await capture('cargo',['run','--release','--quiet','-p','runtime_core','--example','crossover_calibrate'],JSON.stringify({pcm_path:path,sample_rate:sampleRate,fps:scoreInfo.fps,frame_count:scoreInfo.frames.length,bands:bandText}));
+    const calibration=JSON.parse(result);
+    return {path,sampleRate,normalizers:calibration.normalizers,maximumDifference:calibration.maximum_difference};
+  })().catch(error=>{audioPromise=null;throw error});
+  return audioPromise;
+}
+function crossoverEdited(value){
+  if(value==null)return false;
+  if(typeof value!=='object'||!Array.isArray(value.low_hz?.keyframes)||!Array.isArray(value.high_hz?.keyframes))return true;
+  return value.low_hz.keyframes.some(k=>k.value!==180)||value.high_hz.keyframes.some(k=>k.value!==1600);
+}
+function retune(curves){
+  const key=JSON.stringify(curves);
+  if(retunedCache?.key===key)return retunedCache.promise;
+  const promise=(async()=>{
+    const pcm=await calibratedAudio();
+    const result=await capture('cargo',['run','--release','--quiet','-p','runtime_core','--example','crossover_retune'],JSON.stringify({pcm_path:pcm.path,sample_rate:pcm.sampleRate,fps:scoreInfo.fps,frame_count:scoreInfo.frames.length,normalizers:pcm.normalizers,crossovers:curves}));
+    JSON.parse(result);return {json:result,sampleRate:pcm.sampleRate};
+  })();
+  retunedCache={key,promise};promise.catch(()=>{if(retunedCache?.promise===promise)retunedCache=null});return promise;
+}
+process.once('exit',()=>{
+  if(pcmDirectory&&resolve(pcmDirectory).startsWith(resolve(tmpdir())+sep)&&basename(pcmDirectory).startsWith('fractalsync-editor-'))rmSync(pcmDirectory,{recursive:true,force:true});
+});
+const server=await createServer({root,configFile:false,appType:'custom',server:{host:'127.0.0.1',port,strictPort:true}});
 const files={
   '/rehearsal':['text/html; charset=utf-8',resolve(work,'rehearsal.html')],
-  '/__rehearsal.json':['application/json',resolve(process.argv[2])],
+  '/choreography':['text/html; charset=utf-8',resolve(work,'editor.html')],
+  '/__choreography-recovery.json':['application/json',resolve(work,'choreography-recovery.json')],
+  '/__recovered-seed-mappings.json':['application/json',resolve('docs/research/lateralus/recovered-seed-mappings.json')],
 };
 server.middlewares.use(async(req,res,next)=>{
   try {
     const url=req.url?.split('?')[0];
+if (url === '/__rehearsal.json') {
+  res.setHeader('Content-Type','application/json');
+  return res.end(referenceBytes);
+}
+if (url === '/__choreography-metadata') {
+  res.setHeader('Content-Type','application/json');
+    return res.end(JSON.stringify({reference_sha256:referenceHash,bands_sha256:bandHash,bands_available:bandText !== null,audio_sha256:audioHash,crossover_available:!crossoverError,crossover_error:crossoverError,bridge_available:bridgeAvailable,finale_sawtooth_available:sawtoothAvailable}));
+}
+if (url === '/__choreography-preview' && req.method === 'POST') {
+  let data='';
+  for await (const chunk of req) {
+    data += chunk;
+    if (data.length > 1_000_000) { res.writeHead(413); return res.end('Automation document too large'); }
+  }
+  let document;
+  try { document=JSON.parse(data); } catch { res.writeHead(400); return res.end('Invalid automation JSON'); }
+  if (!document || typeof document !== 'object' || document.reference_sha256 !== referenceHash) { res.writeHead(409); return res.end('Automation was created for a different reference score.'); }
+  if ((document.bands_sha256 ?? null) !== bandHash) { res.writeHead(409); return res.end('Automation was created with different RMS bands.'); }
+  const changedBridge=Array.isArray(document.bridge_breathing)&&document.bridge_breathing.some(edit=>edit.gain!==edit.reference_gain);
+    const changedSaw=Array.isArray(document.finale_sawtooth)&&document.finale_sawtooth.some(edit=>edit.gain!==edit.reference_gain);
+    if(changedSaw&&!sawtoothAvailable){res.writeHead(409);return res.end('The recovered sawtooth belongs to a different reference score.');}
+  if(changedBridge&&!bridgeAvailable){res.writeHead(409);return res.end('The recorded CycleBank trace belongs to a different reference score or studio audio.');}
+  let retuned=null;
+  if(crossoverEdited(document.crossovers)) {
+    if(document.audio_sha256!==audioHash){res.writeHead(409);return res.end('Crossover automation was created for a different audio recording.');}
+    try { retuned=await retune(document.crossovers); }
+    catch(error){res.writeHead(400);return res.end(`Crossover analysis failed: ${error.message}`);}
+  }
+  const args=['run','--quiet','-p','runtime_core','--example','choreography_preview','--'];
+  const child=spawn('cargo',args,{cwd:resolve('.'),windowsHide:true});
+  let output='', errors='';
+  child.stdout.setEncoding('utf8'); child.stderr.setEncoding('utf8');
+  child.stdout.on('data',chunk=>output+=chunk); child.stderr.on('data',chunk=>errors+=chunk);
+  child.on('error',error=>{if(!res.headersSent){res.writeHead(500);res.end(error.message);}});
+  child.on('close',code=>{if(res.headersSent)return;res.writeHead(code===0?200:400,{'Content-Type':code===0?'application/json':'text/plain'});res.end(code===0?output:errors);});
+  // Compile against exactly the immutable bytes served to the browser, even if
+  // the source file changes after this server starts.
+  child.stdin.on('error',()=>{});
+  child.stdin.write('{"automation":');
+  child.stdin.write(data);
+  child.stdin.write(',"score":');
+  child.stdin.write(referenceBytes);
+  child.stdin.write(',"bands":');
+  child.stdin.write(JSON.stringify(bandText));
+  if(changedBridge)child.stdin.write(',"bridge_trace":'+bridgeTraceBytes.toString('utf8'));
+    if(changedSaw)child.stdin.write(',"sawtooth_trace":'+sawtoothTraceBytes.toString('utf8'));
+  if(retuned)child.stdin.write(',"retuned_bands":'+retuned.json+',"sample_rate":'+retuned.sampleRate);
+  child.stdin.end('}');
+  return;
+}
 if(url==='/api/shader/julia.frag'){
 const [shader,background]=await Promise.all([readFile(shaderPath,'utf8'),readFile(backgroundShader,'utf8')]);
 const main='vec3 shadePixel(vec2 fragCoord) {';
@@ -50,8 +185,8 @@ return res.end(source);
     res.setHeader('Content-Length',end-start+1);
     if(range){res.statusCode=206;res.setHeader('Content-Range',`bytes ${start}-${end}/${size}`);}
     if(req.method==='HEAD')return res.end();
-    createReadStream(audio,{start,end}).pipe(res);
+    return res.end(audioBytes.subarray(start,end+1));
   } catch(error){next(error);}
 });
 await server.listen();
-console.log('http://127.0.0.1:3191/rehearsal');
+console.log(`http://127.0.0.1:${port}/rehearsal`);

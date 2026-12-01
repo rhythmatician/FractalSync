@@ -1,0 +1,100 @@
+{
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "generator_band_sha256": "7a5b3a9c8fd6bbb297d824ef3782f237aa195b028fbd15c02b6f4da80e204884",
+  "generator": "runtime-core/examples/rehearse_lateralus_full.rs",
+  "verification": "Regenerated seed c compared against the approved recorded score for every frame in each scene; max errors below. Other parameters were not compared. Scene boundary blends are included. Derived text is informational and its nonlinear formula is not yet an editable route.",
+  "notes": [
+    {
+      "scene": "Intro",
+      "parameters": [
+        "seed_real",
+        "seed_imag",
+        "cyan_offset",
+        "magenta_offset"
+      ],
+      "summary": "Low RMS drives the radius of the intro orbit; the real-axis arrival blends to the swell. This is radial motion, not a cyan/magenta decomposition.",
+      "max_seed_error": 0.0
+    },
+    {
+      "scene": "Instrumental chorus",
+      "parameters": [
+        "seed_real",
+        "seed_imag",
+        "cyan_offset"
+      ],
+      "summary": "Low RMS drives shore-normal motion and a cyan scaling offset; the home position also moves. High RMS affects brightness.",
+      "max_seed_error": 0.0
+    },
+    {
+      "scene": "Verse 1",
+      "parameters": [
+        "seed_real",
+        "seed_imag",
+        "cyan_offset",
+        "magenta_offset"
+      ],
+      "summary": "Low RMS drives cyan scaling; high RMS drives magenta turning, combined with slow wander and scaled to the lobe. Geodesic transfers blend the contributions.",
+      "max_seed_error": 1.65e-15
+    },
+    {
+      "scene": "Pre-chorus 1",
+      "parameters": [
+        "seed_real",
+        "seed_imag",
+        "cyan_offset",
+        "magenta_offset"
+      ],
+      "summary": "The verse low/cyan and high/magenta motions continue, while hi-hat attacks push toward the magenta lobe boundary; the combination is nonlinear.",
+      "max_seed_error": 5.55e-17
+    },
+    {
+      "scene": "Connected instrumental lead-in",
+      "parameters": [
+        "seed_real",
+        "seed_imag"
+      ],
+      "summary": "Low RMS modulates motion through the cardioid multiplier. This is not a verified cyan/magenta decomposition.",
+      "max_seed_error": 7.86e-17
+    },
+    {
+      "scene": "Verse 2",
+      "parameters": [
+        "seed_real",
+        "seed_imag",
+        "cyan_offset",
+        "magenta_offset"
+      ],
+      "summary": "Low RMS drives cyan scaling; high RMS and hi-hat attacks drive magenta turning. The combined direction and gain are clipped to the lobe boundary; geodesic transfers blend the contributions.",
+      "max_seed_error": 1.31e-15
+    },
+    {
+      "scene": "Pre-chorus 2",
+      "parameters": [
+        "seed_real",
+        "seed_imag",
+        "cyan_offset",
+        "magenta_offset"
+      ],
+      "summary": "Low and high RMS drive the underlying cyan/magenta motion; low RMS and low-band attacks push toward the magenta lobe boundary. Guitar drives zoom separately.",
+      "max_seed_error": 1.58e-16
+    },
+    {
+      "scene": "Connected lead-in to chorus 2",
+      "parameters": [
+        "seed_real",
+        "seed_imag"
+      ],
+      "summary": "Low RMS modulates motion through the cardioid multiplier. This is not a verified cyan/magenta decomposition.",
+      "max_seed_error": 0.0
+    },
+    {
+      "scene": "Chorus 2",
+      "parameters": [
+        "seed_real",
+        "seed_imag"
+      ],
+      "summary": "Low RMS modulates the radius of an exterior-cardioid trajectory after the entrance. This is not a verified cyan/magenta decomposition.",
+      "max_seed_error": 0.0
+    }
+  ]
+}

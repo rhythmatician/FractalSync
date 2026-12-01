@@ -109,6 +109,83 @@ Open the rehearsal at `http://127.0.0.1:3191/rehearsal`. The section menu jumps
 to the authored cues. In annotation mode, hold Space over a phrase while audio
 plays to record its start and end.
 
+## Choreography editor: first recovery slice
+
+The editor timeline displays the recorded values across section boundaries,
+using one scale per observable control. The curves update after a successful
+preview edit. Cyan and magenta contributions cannot be plotted separately
+until their underlying mappings are recovered. The seed audit identifies
+verified historical mappings for nine scenes; its original five-column
+features include dedicated guitar and hi-hat inputs that are not yet editable
+in the three-band editor. See `recovered-seed-mappings.md`.
+
+
+
+The bridge zoom lane also exposes a recovered breathing gain driven by the
+recorded studio CycleBank phase trace. Its scene-scoped edits preserve the
+other recorded zoom contributions. This source is not live CycleBank, and
+crossover changes do not recompute it.
+
+Crossover thresholds are song-wide automation lanes in Hz. With FFmpeg and
+FFprobe available on PATH (or specified by `FFMPEG_PATH` and `FFPROBE_PATH`),
+the preview reanalyzes the supplied audio when those lanes change. One
+keyframe sets a constant threshold for the whole song; additional keyframes
+form a curve. The unchanged default uses the original band file exactly.
+Retuned bands affect recovered and newly added audio routes, not opaque
+recorded motion or camera compensation. The studio audio is bound by hash
+along with the score and bands. See `historical-crossover-preview.md` for
+the filter and calibration details.
+
+
+
+The first editor slice is available at `/choreography` on the same server. To
+enable low/mid/high RMS routes, supply a bands file as the fourth argument:
+
+```powershell
+New-Item -ItemType Directory -Force tmp/lateralus | Out-Null
+.venv\Scripts\python.exe scripts/lateralus/bands.py $audio tmp/lateralus/bands.txt
+node scripts/lateralus/serve.mjs docs/research/lateralus/choreography-snapshot.json $audio tmp/lateralus/bands.txt
+```
+
+Rust, Cargo, the frontend dependencies, and the project Python dependencies are
+required. If another rehearsal already occupies port 3191, set
+`$env:REHEARSAL_PORT = '3192'` before starting the server and open that port.
+
+The time-proportional timeline selects a scene and a control, seeks the audio,
+and shows the saved trajectory in blue. Click the seconds ruler to seek, or
+use the left and right arrow keys when the ruler is focused. Click or drag in the graph to add a yellow **offset**
+curve; numeric RMS gains add routes to the recording. Each change recompiles a
+preview in Rust. Download and load the edits JSON to save work: the editor does
+not overwrite the recorded score. The file is bound to the reference score and, when supplied, RMS bands by
+SHA-256. Different inputs are rejected instead of applying an edit to the
+wrong recording or features.
+
+The real- and imaginary-axis low/high contributions for a verified portion
+of Chorus 1 have been recovered as editable original gains. Changing one applies
+a delta to the recorded score in the indicated window. The 2.5-cycle palette
+sweep is also recovered as an editable smooth curve in each of the three
+choruses; its phase difference carries into later sections. Camera compensation
+and other contributions still use recorded values. Most cells explicitly say
+`Recorded` or `Not separated`; adding a new route does not reveal or replace an
+unknown historical route. `Color palette`, `Fractal background`, and `Video
+echo` remain rehearsal-page effects rather than editable lanes. The 10-million×
+offline spiral is marked as a special case; this editor previews the live
+browser version and does not yet edit or render the offline insert.
+
+The format is described by `scripts/lateralus/choreography.schema.json`; the
+runtime additionally checks ordering, ranges, finite values, audio alignment,
+and unavailable cyan/magenta headings. Keyframe edits can use linear interpolation or seventh-degree smooth easing.
+They are held to scene boundaries unless an explicitly recovered curve carries
+its ending offset forward. Audio route order is the lane order in the file. Edits can therefore create abrupt scene boundaries if endpoints
+are not chosen accordingly. The schema is an initial editor format, not yet a
+complete recovered choreography or a Player inference contract.
+
+See `chorus1-recovered-automation.md` for a reproducible check of the first
+recovered gains, and `bridge-cyclebank-recovery.md` for the recorded studio
+bridge breathing contribution. `session-automation-provenance.json` preserves historical
+local commands as research evidence; they are **not** an automated replay
+pipeline and their inputs and order need separate verification.
+
 ## Export MP4
 
 With the rehearsal server running, Chrome installed, and FFmpeg on the path,

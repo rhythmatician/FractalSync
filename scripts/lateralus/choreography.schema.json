@@ -1,0 +1,413 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FractalSync recorded-score automation, version 1",
+  "description": "An explicitly additive, editable layer bound to one recorded score. Recorded frames do not imply recovered mappings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "reference_sha256",
+    "scenes"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "reference_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scene"
+      }
+    },
+    "special_cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "start",
+          "end",
+          "asset_id"
+        ],
+        "properties": {
+          "kind": {
+            "const": "offline_render"
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "asset_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "bands_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Hash of the aligned RMS source captured at server startup."
+    },
+    "audio_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
+    },
+    "crossovers": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "low_hz",
+        "high_hz"
+      ],
+      "properties": {
+        "low_hz": {
+          "$ref": "#/$defs/frequency_lane"
+        },
+        "high_hz": {
+          "$ref": "#/$defs/frequency_lane"
+        }
+      }
+    },
+    "bridge_breathing": {
+      "type": "array",
+      "description": "Performance-specific edits to the recorded CycleBank breathing contribution.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gain",
+          "reference_gain",
+          "release_seconds"
+        ],
+        "properties": {
+          "gain": {
+            "type": "number"
+          },
+          "reference_gain": {
+            "type": "number"
+          },
+          "release_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "window": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "start",
+                  "end",
+                  "attack_seconds",
+                  "release_seconds"
+                ],
+                "properties": {
+                  "start": {
+                    "type": "number"
+                  },
+                  "end": {
+                    "type": "number"
+                  },
+                  "attack_seconds": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "release_seconds": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "finale_sawtooth": {
+      "type": "array",
+      "description": "Recovered fixed-clock studio finale scale sawtooth edits.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gain",
+          "reference_gain",
+          "window"
+        ],
+        "properties": {
+          "gain": {
+            "type": "number"
+          },
+          "reference_gain": {
+            "const": 1
+          },
+          "window": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "start",
+              "end",
+              "attack_seconds",
+              "release_seconds"
+            ],
+            "properties": {
+              "start": {
+                "type": "number"
+              },
+              "end": {
+                "type": "number"
+              },
+              "attack_seconds": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "release_seconds": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end",
+        "lanes"
+      ],
+      "properties": {
+        "start": {
+          "type": "number",
+          "minimum": 0
+        },
+        "end": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "lanes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/lane"
+          }
+        }
+      }
+    },
+    "lane": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parameter",
+        "keyframes",
+        "routes"
+      ],
+      "properties": {
+        "parameter": {
+          "enum": [
+            "seed_real",
+            "seed_imag",
+            "center_real",
+            "center_imag",
+            "zoom",
+            "palette_phase",
+            "saturation",
+            "brightness",
+            "rotation",
+            "cyan_offset",
+            "magenta_offset"
+          ]
+        },
+        "keyframes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "time",
+              "value"
+            ],
+            "properties": {
+              "time": {
+                "type": "number"
+              },
+              "value": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source",
+              "gain"
+            ],
+            "properties": {
+              "source": {
+                "enum": [
+                  "low_rms",
+                  "mid_rms",
+                  "high_rms"
+                ]
+              },
+              "gain": {
+                "type": "number"
+              },
+              "reference_gain": {
+                "type": "number",
+                "description": "Gain already present in the recorded reference. On retuned audio, subtract this gain applied to the original filtered stream separately."
+              },
+              "center": {
+                "type": "number"
+              },
+              "smoothing": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "window": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "start",
+                      "attack",
+                      "release_start",
+                      "end"
+                    ],
+                    "properties": {
+                      "start": {
+                        "type": "number"
+                      },
+                      "attack": {
+                        "type": "number"
+                      },
+                      "release_start": {
+                        "type": "number"
+                      },
+                      "end": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "interpolation": {
+          "enum": [
+            "linear",
+            "smooth"
+          ],
+          "default": "linear"
+        },
+        "reference_interpolation": {
+          "enum": [
+            "linear",
+            "smooth",
+            null
+          ]
+        },
+        "reference_keyframes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "time",
+              "value"
+            ],
+            "properties": {
+              "time": {
+                "type": "number"
+              },
+              "value": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "carry_after": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "frequency_lane": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "interpolation",
+        "keyframes"
+      ],
+      "properties": {
+        "interpolation": {
+          "enum": [
+            "linear",
+            "smooth"
+          ]
+        },
+        "keyframes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "time",
+              "value"
+            ],
+            "properties": {
+              "time": {
+                "type": "number",
+                "minimum": 0
+              },
+              "value": {
+                "type": "number",
+                "exclusiveMinimum": 28,
+                "exclusiveMaximum": 5700
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
