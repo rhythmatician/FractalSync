@@ -1,5 +1,5 @@
 //! Compile an immutable recorded rehearsal and explicit automation into a preview.
-use runtime_core::choreography_solo2_phase_curve::{apply_solo2_phase_curve,Plan as Solo2PhaseCurvePlan,Source as Solo2PhaseCurveSource};
+use runtime_core::choreography_solo2_phase_curve::{apply_finale_phase_curve,apply_solo2_phase_curve,Plan as Solo2PhaseCurvePlan,Source as Solo2PhaseCurveSource};
 use runtime_core::choreography_swing_seed_curve::{apply_swing_seed_curve,Plan as SwingSeedCurvePlan,Source as SwingSeedCurveSource};
 use runtime_core::choreography_swing_tame::{apply_swing_tame,Plan as SwingTamePlan,Source as SwingTameSource};
 use runtime_core::choreography_solo2_zoom::apply_solo2_camera_live;
@@ -134,6 +134,10 @@ struct PreviewInput {
     swing_zoom: Option<SwingZoom>,
     #[serde(default)]
     solo2_phase_curve: Option<Solo2PhaseCurvePlan>,
+    #[serde(default)]
+    finale_phase_curve: Option<Solo2PhaseCurvePlan>,
+    #[serde(default)]
+    finale_phase_curve_source: Option<Solo2PhaseCurveSource>,
     #[serde(default)]
     solo2_phase_curve_source: Option<Solo2PhaseCurveSource>,
     #[serde(default)]
@@ -409,6 +413,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         brightness_offset,
         swing_zoom,
         solo2_phase_curve,
+        finale_phase_curve,
+        finale_phase_curve_source,
         solo2_phase_curve_source,
         swing_tame,
         swing_seed_curve,
@@ -1127,6 +1133,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if fps!=60.0{return Err("Solo 2 phase curve requires original 60 Hz source clock".into());}
         let source=solo2_phase_curve_source.as_ref().ok_or("Missing Solo 2 phase curve source")?;
         apply_solo2_phase_curve(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),&plan)?;
+    }
+    if let Some(plan)=finale_phase_curve {
+        if fps!=60.0{return Err("Finale phase curve requires original 60 Hz source clock".into());}
+        let source=finale_phase_curve_source.as_ref().ok_or("Missing finale phase curve source")?;
+        apply_finale_phase_curve(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),&plan)?;
     }
     score["frames"] = serde_json::to_value(output)?;
     if let Some(plan)=human_hue {
