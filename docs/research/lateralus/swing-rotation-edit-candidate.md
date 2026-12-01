@@ -88,3 +88,20 @@ reference. The reference incoming-roll margins to a branch boundary are
 angle with the same seed and original sources, not bounds on allowed target
 coefficients. `recover_swing_downstream_branches.py` records this probe in
 `swing-downstream-branch-probe.json`; it does not certify arbitrary controls.
+
+## Isolated live replay
+
+`choreography_swing_rotation::apply_swing_rotation_live` now replays the
+source generator recurrence through 527 s, three ordered Human retimes, the
+finale source warp, live spiral roll and rim-center geometry, and the
+closing nearest-axis alignment. The unedited target is bit-exact. Original
+generator and live-shot counterfactuals at −1.2 and −1.0 each agree across
+9,541 frames within 1e-11. Input values are restricted to that interval and
+a changed or ambiguous live/closing branch fails atomically.
+
+This is an isolated **live-rehearsal-only** source processor. The caller must
+bind the approved score and exact captured source hashes, reject concurrent
+seed, zoom, live geometry or rotation edits, and reject export/frozen inserts
+until their separate boundary constraints are checked. The offline clip is
+not modified. The source uses recorded studio generator gate zoom and does not
+claim to synthesize a new performance's input or follow a newly selected c.

@@ -145,3 +145,4 @@ pub mod choreography_video_echo;
 pub mod choreography_offline_join;
 
 pub mod choreography_live_roll;
+pub mod choreography_swing_rotation;
