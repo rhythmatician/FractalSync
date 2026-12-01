@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "outro_pullback": {
+      "type":"object","additionalProperties":false,"required":["pullback_start","pullback_duration","exit_start","exit_duration"],
+      "description":"Original held-chord zoom pullback and exit timings, combined with kick zoom.",
+      "properties":{"pullback_start":{"type":"number","minimum":531.7},"pullback_duration":{"type":"number","exclusiveMinimum":0},"exit_start":{"type":"number","minimum":531.7},"exit_duration":{"type":"number","exclusiveMinimum":0}}
+    },
     "outro_roll_timing": {
       "type":"object","additionalProperties":false,"required":["start_seconds","end_seconds","reference_start_seconds","reference_end_seconds"],
       "description":"Original pinch-to-held vertical camera roll timing with fixed inherited/vertical endpoints.",
