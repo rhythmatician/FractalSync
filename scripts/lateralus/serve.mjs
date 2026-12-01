@@ -503,6 +503,7 @@ const files={
  '/__post2-reactive-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post2-reactive-lane.mjs')],
  '/__solo1-gains-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'solo1-gains-lane.mjs')],
  '/__solo2-gains-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'solo2-gains-lane.mjs')],
+ '/__chorus1-timeline-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'chorus1-timeline-lane.mjs')],
  '/__post2-fade-timing-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post2-fade-timing-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
@@ -867,7 +868,8 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if (!document || typeof document !== 'object' || document.reference_sha256 !== referenceHash) { res.writeHead(409); return res.end('Automation was created for a different reference score.'); }
   if ((document.bands_sha256 ?? null) !== bandHash) { res.writeHead(409); return res.end('Automation was created with different RMS bands.'); }
   const chorus1Gains=document.chorus1_gains;
-  if(chorus1Gains!==undefined&&!chorus1Available){res.writeHead(409);return res.end('Chorus 1 source evidence does not match the reference score and original RMS bands.');}
+  const chorus1Timeline=document.chorus1_timeline;
+  if((chorus1Gains!==undefined||chorus1Timeline!==undefined)&&!chorus1Available){res.writeHead(409);return res.end('Chorus 1 source evidence does not match the reference score and original RMS bands.');}
   const verse2Routing=document.verse2_routing;
   if(verse2Routing!==undefined&&!verse2Sources){res.writeHead(409);return res.end('Verse 2 historical source files are unavailable or do not match the approved score.');}
   const swingZoom=document.swing_zoom;
@@ -1119,7 +1121,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   // the source file changes after this server starts.
   child.stdin.on('error',()=>{});
   child.stdin.write('{"automation":');
-  delete automation.intro_angle;delete automation.chorus1_leadin_kick;delete automation.verse1_cyan;delete automation.verse1_magenta;delete automation.verse1_wander;delete automation.verse1_articulation;delete automation.verse1_rest;delete automation.verse_palette;delete automation.post2_arc;delete automation.post2_join;delete automation.post2_radius;delete automation.post2_reactive;delete automation.solo1_gains;delete automation.solo2_gains;
+  delete automation.intro_angle;delete automation.chorus1_leadin_kick;delete automation.verse1_cyan;delete automation.verse1_magenta;delete automation.verse1_wander;delete automation.verse1_articulation;delete automation.verse1_rest;delete automation.verse_palette;delete automation.post2_arc;delete automation.post2_join;delete automation.post2_radius;delete automation.post2_reactive;delete automation.solo1_gains;delete automation.solo2_gains;delete automation.chorus1_timeline;
   child.stdin.write(JSON.stringify(automation));
   if(document.brightness_offset!==undefined)child.stdin.write(',"brightness_offset":'+JSON.stringify(document.brightness_offset));
   if(globalBrightness!==undefined)child.stdin.write(',"global_brightness":'+JSON.stringify(globalBrightness));
@@ -1177,7 +1179,9 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(verse1Rest!==undefined){child.stdin.write(',"verse1_rest":'+JSON.stringify(verse1Rest));child.stdin.write(',"verse1_rest_source":'+verse1RestBytes.toString('utf8'));}
   if(verse1Rest!==undefined&&verse2RestCompositionValid)child.stdin.write(',"verse2_rest_composition_verified":true');
   if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));
-  if(chorus1Gains!==undefined){child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));}
+  if(chorus1Gains!==undefined)child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));
+  if(chorus1Timeline!==undefined)child.stdin.write(',"chorus1_timeline":'+JSON.stringify(chorus1Timeline));
+  if(chorus1Gains!==undefined||chorus1Timeline!==undefined)child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));
   child.stdin.write(',"score":');
   child.stdin.write(referenceBytes);
   child.stdin.write(',"bands":');
