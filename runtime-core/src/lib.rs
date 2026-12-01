@@ -86,4 +86,5 @@ pub mod inverse_branch;
 pub mod seeded_inverse_branch;
 pub mod choreography_fit;
 pub mod choreography_solo1;
+pub mod choreography_chorus1;
 pub mod choreography_path;

@@ -3,6 +3,7 @@ use runtime_core::choreography::{apply_automation_with_sources, crossover_target
 use runtime_core::choreography_bridge::BridgeTrace;
 use runtime_core::choreography_sawtooth::{apply_sawtooth, SawtoothTrace};
 use runtime_core::choreography_tracking::{apply_recorded_tracking, TrackingTrace};
+use runtime_core::choreography_chorus1::{apply_chorus1_gains, Chorus1Gains, Chorus1SourceTrace};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
 use serde_json::Value;
@@ -27,6 +28,10 @@ struct PreviewInput {
     sawtooth_trace: Option<SawtoothTrace>,
     #[serde(default)]
     tracking_trace: Option<TrackingTrace>,
+    #[serde(default)]
+    chorus1_gains: Option<Chorus1Gains>,
+    #[serde(default)]
+    chorus1_source_trace: Option<Chorus1SourceTrace>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -49,6 +54,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         bridge_trace,
         sawtooth_trace,
         tracking_trace,
+        chorus1_gains,
+        chorus1_source_trace,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -101,6 +108,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         retuned.as_deref(),
         bridge_trace.as_ref(),
     )?;
+    if let Some(gains) = chorus1_gains.filter(|g| *g != Chorus1Gains::default()) {
+        if fps != 60.0 || retuned.is_some() {
+            return Err("Chorus 1 source routing requires original 60 Hz crossover bands".into());
+        }
+        if automation.scenes.iter().any(|scene| scene.start < 170.8 &&
+            scene.lanes.iter().any(|lane| matches!(lane.parameter,
+                runtime_core::choreography::Parameter::SeedReal | runtime_core::choreography::Parameter::SeedImag |
+                runtime_core::choreography::Parameter::CyanOffset | runtime_core::choreography::Parameter::MagentaOffset)
+                && ((scene.end > 153.35 && lane.routes.iter().any(|route| route.gain != route.reference_gain)) ||
+                    ((scene.end > 153.35 || lane.carry_after) &&
+                        (std::mem::discriminant(&lane.interpolation) != std::mem::discriminant(&lane.reference_interpolation.unwrap_or(lane.interpolation)) ||
+                         lane.keyframes.len() != lane.reference_keyframes.len() ||
+                         lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)| a.time != b.time || a.value != b.value)))))) {
+            return Err("Chorus 1 source routing cannot be combined with overlapping seed edits".into());
+        }
+        if automation.crossovers.as_ref().is_some_and(|x| [&x.low_gain, &x.high_gain].iter().any(|lane|
+            lane.keyframes.iter().any(|key| key.value != 1.0))) {
+            return Err("Chorus 1 source routing requires original low/high crossover gains".into());
+        }
+        apply_chorus1_gains(&mut output, bands.as_deref().ok_or("Chorus 1 source routing requires studio bands")?,
+            chorus1_source_trace.as_ref().ok_or("Chorus 1 source trace missing")?,
+            automation.reference_sha256.as_deref().unwrap_or(""), automation.bands_sha256.as_deref().unwrap_or(""), gains)?;
+    }
     for edit in &automation.finale_sawtooth {
         apply_sawtooth(&mut output, fps, edit, sawtooth_trace.as_ref(), automation.reference_sha256.as_deref().unwrap_or(""))?;
     }
