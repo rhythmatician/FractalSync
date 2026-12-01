@@ -18,6 +18,7 @@ use runtime_core::choreography_outro_zoom_kick::{apply_outro_zoom_kick,OutroZoom
 use runtime_core::choreography_outro_seed::{apply_outro_seed,OutroSeedGains,Source as OutroSeedSource};
 use runtime_core::choreography_post1_gain::{apply_post1_gain,Post1Gain,Source as Post1GainSource,Entry as Post1Entry};
 use runtime_core::choreography_intro_radial::{apply_intro_radial,IntroRadial,Source as IntroRadialSource};
+use runtime_core::choreography_intro_angle::{apply_intro_joint,Angle as IntroAngle,OrbitSource as IntroOrbitSource,SwellSource as IntroSwellSource};
 use runtime_core::choreography_pitstop_gains::{apply_pitstop_gains,PitstopGains,Source as PitstopSource};
 use runtime_core::choreography_pinch_phase_mid::{apply_pinch_phase_mid,PinchPhaseMid,Source as PinchPhaseMidSource};
 use runtime_core::choreography_chorus2_radial::{apply_chorus2_radial,Chorus2Radial,Source as Chorus2RadialSource};
@@ -117,6 +118,12 @@ struct PreviewInput {
     intro_seed_radial: Option<IntroRadial>,
     #[serde(default)]
     intro_seed_radial_source: Option<IntroRadialSource>,
+    #[serde(default)]
+    intro_angle: Option<IntroAngle>,
+    #[serde(default)]
+    intro_orbit_source: Option<IntroOrbitSource>,
+    #[serde(default)]
+    intro_swell_source: Option<IntroSwellSource>,
     #[serde(default)]
     pitstop_gains: Option<PitstopGains>,
     #[serde(default)]
@@ -283,6 +290,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         post1_entry_source,
         intro_seed_radial,
         intro_seed_radial_source,
+        intro_angle,
+        intro_orbit_source,
+        intro_swell_source,
         pitstop_gains,
         pitstop_source,
         pinch_phase_mid,
@@ -711,14 +721,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         apply_pitstop_gains(&mut output,fps,g,pitstop_source.as_ref().ok_or("Missing pit-stop source")?)?;
     }
-    if let Some(g)=intro_seed_radial {
+    if let Some(a)=intro_angle.as_ref() {
+        if (a.keyframes.is_empty()&&a.start_angle!=a.reference_start_angle)||a.keyframes.iter().any(|k|k.value!=a.reference_start_angle) {
+            let low_changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(4405).any(|(a,b)|a[0]!=b[0])));
+            if low_changed||automation.crossovers.as_ref().is_some_and(|x|gain_changes_between(&x.low_gain,0.0,4404.0/60.0)){return Err("Intro angle requires original studio low-band crossover through the swell".into());}
+            if automation.scenes.iter().any(|scene|scene.start<4405.0/60.0&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Intro angle cannot combine with overlapping seed edits".into());}
+        }
+    }
+    if let Some(g)=intro_seed_radial.as_ref() {
         if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
             let low_changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(4405).any(|(a,b)|a[0]!=b[0])));
             if low_changed||automation.crossovers.as_ref().is_some_and(|x|gain_changes_between(&x.low_gain,0.0,4404.0/60.0)){return Err("Intro radial gain requires the original studio low-band crossover through the swell".into());}
             if automation.scenes.iter().any(|scene|scene.start<4405.0/60.0&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Intro radial gain cannot combine with overlapping seed edits".into());}
         }
-        apply_intro_radial(&mut output,fps,g,intro_seed_radial_source.as_ref().ok_or("Missing intro radial source")?)?;
+        if intro_angle.is_none(){apply_intro_radial(&mut output,fps,g.clone(),intro_seed_radial_source.as_ref().ok_or("Missing intro radial source")?)?;}
     }
+    if let Some(a)=intro_angle.as_ref(){let default_radial=IntroRadial{gain:0.19,reference_gain:0.19,interpolation:runtime_core::choreography::Interpolation::Linear,keyframes:vec![]};apply_intro_joint(&mut output,fps,a,intro_seed_radial.as_ref().unwrap_or(&default_radial),intro_orbit_source.as_ref().ok_or("Missing intro orbit source")?,intro_swell_source.as_ref().ok_or("Missing intro swell source")?)?;}
     if let Some(g)=post1_orbit_gain {
         if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
             let low_changed=retuned.as_ref().is_some_and(|replacement| bands.as_ref().map_or(true,|original|replacement.iter().zip(original).skip(10100).take(700).any(|(a,b)|a[0]!=b[0])));
