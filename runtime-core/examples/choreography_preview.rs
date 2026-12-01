@@ -10,6 +10,7 @@ use runtime_core::choreography_swing_zoom::{apply_swing_zoom,SwingZoom};
 use runtime_core::choreography_swing_center::{apply_swing_center,SwingCenter};
 use runtime_core::choreography_intro_zoom::{apply_intro_zoom,IntroZoom};
 use runtime_core::choreography_human_phase::{apply_human_phase,HumanPhase};
+use runtime_core::choreography_gradient_width::{gradient_width_stream,GradientWidth};
 use runtime_core::choreography_palette_choice::{apply_palette_choice,PaletteChoice};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -59,6 +60,8 @@ struct PreviewInput {
     intro_zoom: Option<IntroZoom>,
     #[serde(default)]
     human_phase: Option<HumanPhase>,
+    #[serde(default)]
+    gradient_width: Option<GradientWidth>,
     #[serde(default)]
     palette_mode: Option<PaletteChoice>,
 }
@@ -135,6 +138,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         swing_center,
         intro_zoom,
         human_phase,
+        gradient_width,
         palette_mode,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
@@ -378,6 +382,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     apply_recorded_tracking(&approved_frames,&mut output,fps,tracking_trace.as_ref(),automation.reference_sha256.as_deref().unwrap_or(""))?;
     score["frames"] = serde_json::to_value(output)?;
+    if let Some(curve)=&gradient_width {
+        if let Some(stream)=gradient_width_stream(frames.len() as f64/fps,curve)? {
+            if score.get("presentation").is_some_and(|v|!v.is_object()){return Err("Invalid presentation metadata".into());}
+            if score.get("presentation").is_none(){score["presentation"]=serde_json::json!({});}
+            score["presentation"]["gradient_width"]=serde_json::to_value(stream)?;
+        }
+    }
     println!("{}", serde_json::to_string(&score)?);
     Ok(())
 }

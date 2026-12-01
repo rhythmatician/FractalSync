@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "page_sha256": "0223468bb245803717ec50234238ec6c4dbf32ab63d5c38333848c0b1acb4902",
+  "formula_sha256": "9a5447f7682882e2f52bcaca0432a4f2bc0a495c8eca2672189b9cbca4d3b6d2",
+  "fps": 60,
+  "parameter": "palette_cycle_width",
+  "space": "shader_ncycle",
+  "interpolation": [
+    "septic_smoothstep",
+    "constant",
+    "septic_smoothstep"
+  ],
+  "nodes": [
+    {
+      "time_seconds": 395.5,
+      "value": 32.0,
+      "velocity": 0.0,
+      "acceleration": 0.0
+    },
+    {
+      "time_seconds": 399.0,
+      "value": 288.0,
+      "velocity": 0.0,
+      "acceleration": 0.0
+    },
+    {
+      "time_seconds": 400.95,
+      "value": 288.0,
+      "velocity": 0.0,
+      "acceleration": 0.0
+    },
+    {
+      "time_seconds": 402.0,
+      "value": 32.0,
+      "velocity": 0.0,
+      "acceleration": 0.0
+    }
+  ],
+  "outside_value": 32.0,
+  "verification": {
+    "frames": 33856,
+    "max_absolute_error": 5.684341886080802e-14
+  },
+  "dependency": "Rehearsal shader samples sqrt(niter)/sqrt(ncycle), so actual wavelength relative to default is sqrt(ncycle/32), not ncycle/32.",
+  "limitations": "Browser page automation only, separate from stored score phase/saturation and offline clip. Fixed studio timing is not live form tracking."
+}

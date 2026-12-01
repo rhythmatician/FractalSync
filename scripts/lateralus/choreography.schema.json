@@ -69,6 +69,15 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "gradient_width": {
+      "type":"object","additionalProperties":false,"required":["keyframes","reference_keyframes","handoff_seconds"],
+      "description":"Human gradient ncycle edit for rehearsal presentation; not yet an offline export control.",
+      "properties":{
+        "keyframes":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/global_brightness_node"}},
+        "reference_keyframes":{"type":"array","minItems":4,"maxItems":4,"items":{"$ref":"#/$defs/global_brightness_node"}},
+        "handoff_seconds":{"const":1}
+      }
+    },
     "palette_mode": {
       "description":"Source-bound stored palette Choice. Browser verse transfers may override presentation.",
       "oneOf":[
