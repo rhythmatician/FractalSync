@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "instrumental_zoom": {
+      "type":"object","additionalProperties":false,"required":["peak","reference_peak"],
+      "description":"Original instrumental chorus camera push target, in linear zoom units.",
+      "properties":{"peak":{"type":"number","exclusiveMinimum":0},"reference_peak":{"const":1.72},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}
+    },
     "chorus2_kick_zoom": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
       "description":"Recorded studio low-kick zoom gain continuing through the Pre-chorus 2 to Chorus 2 cue.",

@@ -38,6 +38,7 @@ use runtime_core::choreography_outro_pullback::{apply_outro_pullback,OutroPullba
 use runtime_core::choreography_finale_kick::{apply_finale_kick,FinaleKick,Source as FinaleKickSource};
 use runtime_core::choreography_pre2_guitar_zoom::{apply_pre2_guitar_zoom,GuitarZoom,Source as Pre2GuitarZoomSource};
 use runtime_core::choreography_chorus2_kick_zoom::{apply_chorus2_kick_zoom,KickZoom,PreSource as Chorus2KickPreSource};
+use runtime_core::choreography_instrumental_zoom::{apply_instrumental_zoom,InstrumentalZoom,Source as InstrumentalZoomSource};
 use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,OutroPhaseGains};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -185,6 +186,10 @@ struct PreviewInput {
     chorus2_kick_zoom: Option<KickZoom>,
     #[serde(default)]
     chorus2_kick_pre_source: Option<Chorus2KickPreSource>,
+    #[serde(default)]
+    instrumental_zoom: Option<InstrumentalZoom>,
+    #[serde(default)]
+    instrumental_zoom_source: Option<InstrumentalZoomSource>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -308,6 +313,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         pre2_guitar_zoom_source,
         chorus2_kick_zoom,
         chorus2_kick_pre_source,
+        instrumental_zoom,
+        instrumental_zoom_source,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -527,6 +534,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if automation.scenes.iter().any(|scene| (scene.end>531.0 || scene.lanes.iter().any(|l|l.carry_after)) && scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset) && (lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {return Err("Held-chord seed gains cannot combine with overlapping seed edits".into());}
         }
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
+    }
+    if let Some(g)=instrumental_zoom {
+        if (g.keyframes.is_empty()&&g.peak!=g.reference_peak)||g.keyframes.iter().any(|k|k.value!=g.reference_peak) {
+            if automation.scenes.iter().any(|scene|scene.start<98.85&&(scene.end>4426.0/60.0||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::Zoom|runtime_core::choreography::Parameter::Rotation)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Instrumental chorus zoom cannot combine with overlapping zoom or rotation edits".into());}
+            if global_rotation.iter().any(|curve|curve.keyframes!=curve.reference_keyframes&&curve.keyframes.first().zip(curve.keyframes.last()).is_some_and(|(a,b)|a.time<98.85&&b.time>4426.0/60.0)){return Err("Instrumental chorus zoom cannot combine with overlapping global rotation edits".into());}
+        }
+        apply_instrumental_zoom(&mut output,fps,&g,instrumental_zoom_source.as_ref().ok_or("Missing instrumental zoom source")?)?;
     }
     if let Some(g)=chorus2_kick_zoom {
         if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
