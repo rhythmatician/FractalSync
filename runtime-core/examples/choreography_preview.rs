@@ -32,7 +32,12 @@ struct PreviewInput {
     chorus1_gains: Option<Chorus1Gains>,
     #[serde(default)]
     chorus1_source_trace: Option<Chorus1SourceTrace>,
+    #[serde(default)]
+    verse2_replays: Option<Verse2Replays>,
 }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Verse2Replays { baseline: Vec<[f64;10]>, edited: Vec<[f64;10]> }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Pcm {
@@ -90,9 +95,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         tracking_trace,
         chorus1_gains,
         chorus1_source_trace,
+        verse2_replays,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
-    let frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
+    let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
+    let approved_frames = frames.clone();
+    if let Some(replays)=verse2_replays {
+        let changed=replays.baseline != replays.edited;
+        if changed && (automation.verse2_path.is_some() || automation.scenes.iter().any(|scene|
+            scene.start < 203.55 && scene.lanes.iter().any(|lane|
+                matches!(lane.parameter, runtime_core::choreography::Parameter::SeedReal |
+                    runtime_core::choreography::Parameter::SeedImag | runtime_core::choreography::Parameter::CyanOffset |
+                    runtime_core::choreography::Parameter::MagentaOffset) &&
+                ((scene.end>178.68 && lane.routes.iter().any(|route|route.gain!=route.reference_gain)) ||
+                ((scene.end>178.68 || lane.carry_after) &&
+                    (std::mem::discriminant(&lane.interpolation)!=std::mem::discriminant(&lane.reference_interpolation.unwrap_or(lane.interpolation)) ||
+                     lane.keyframes.len()!=lane.reference_keyframes.len() || lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))))) ) {
+            return Err("Verse 2 routing replay cannot be combined with overlapping seed/path edits".into());
+        }
+        frames=runtime_core::choreography_verse2::apply_verse2_delta(&frames,&replays.baseline,&replays.edited,fps)?;
+    }
     let bands: Option<Vec<[f64; 3]>> = bands
         .map(|text| -> Result<_, Box<dyn std::error::Error>> {
             text.lines()
@@ -175,7 +197,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             &output, fps, path, &runtime_core::manifold::ManifoldConfig::default(),
         )?;
     }
-    apply_recorded_tracking(&frames,&mut output,fps,tracking_trace.as_ref(),automation.reference_sha256.as_deref().unwrap_or(""))?;
+    apply_recorded_tracking(&approved_frames,&mut output,fps,tracking_trace.as_ref(),automation.reference_sha256.as_deref().unwrap_or(""))?;
     score["frames"] = serde_json::to_value(output)?;
     println!("{}", serde_json::to_string(&score)?);
     Ok(())
