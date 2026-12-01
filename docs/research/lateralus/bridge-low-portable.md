@@ -21,3 +21,11 @@ those operations. The two gains are source-backed edit candidates if the
 alignment, section selection, and source-time held samples are recomputed.
 The recorded studio input is not a live extractor, and changing earlier c or
 the Swing endpoint can create additional downstream dependencies.
+
+`runtime-core/src/choreography_bridge_low.rs` implements separate keyed quiet
+and kick gains using these exact source times and adds edited-minus-reference
+to real `c`. Tests verify all 5,280 source contributions, held-endpoint key
+sampling, neutral playback and atomic rejection. Its caller must hash-check
+the actual input artifact bytes and reject conflicting seed replacements;
+metadata inside the input alone does not prove its contents. This seam does
+not by itself add a live audio extractor or wire up the editor.
