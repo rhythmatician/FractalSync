@@ -97,7 +97,7 @@
     "intro_seed_radial": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
       "description":"Recorded studio intro low-RMS radial seed gain, through the guitar swell.",
-      "properties":{"gain":{"type":"number"},"reference_gain":{"const":0.19}}
+      "properties":{"gain":{"type":"number"},"reference_gain":{"const":0.19},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}
     },
     "post1_orbit_gain": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
