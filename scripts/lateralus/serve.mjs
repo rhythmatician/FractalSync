@@ -146,6 +146,13 @@ if(url==='/__palette-phase-evidence.json'){
   for(const name of names)try{const item=JSON.parse(await readFile(join(directory,name),'utf8'));if(item.reference_sha256===referenceHash&&(!item.bands_sha256||item.bands_sha256===bandHash||item.bands_sha256==='7a5b3a9c8fd6bbb297d824ef3782f237aa195b028fbd15c02b6f4da80e204884')&&(!item.swing_phase_sha256||item.swing_phase_sha256===swingHash))artifacts.push({...item,kind:name})}catch(error){if(error.code!=='ENOENT')throw error}
   res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({reference_sha256:referenceHash,artifacts}));
 }
+if(url==='/__swing-zoom-spline.json'){
+  const directory=resolve('docs/research/lateralus');
+  const [bytes,bridgeBytes]=await Promise.all([readFile(join(directory,'swing-zoom-spline.json')),readFile(join(directory,'bridge-swing-camera.json'))]);
+  const spline=JSON.parse(bytes),bridge=JSON.parse(bridgeBytes);
+  if(spline.reference_sha256!==referenceHash||bridge.reference_sha256!==referenceHash||bridge.spline_sha256!==createHash('sha256').update(bytes).digest('hex')){res.writeHead(409);return res.end('Swing spline evidence does not match this reference.');}
+  res.setHeader('Content-Type','application/json');return res.end(bytes);
+}
 if (url === '/__verse2-lyric-cues.json') {
   const data=JSON.parse(await readFile(resolve('docs/research/lateralus/choreography-verse2-route-review.json'),'utf8'));
   const cues=data.lyric_cues.map((cue,i)=>({id:'lyric-'+(i+1),time:cue.onset,syllables:cue.period,status:cue.status,basis:cue.basis}));
