@@ -25,3 +25,27 @@ historical gate input or reconstruct and expose its actual upstream source;
 it must not silently gate with the visible output. Concurrent rotation and
 zoom controls need explicit composition rules. No new behavior is exposed
 by this audit.
+
+## Generator and historical Human replay
+
+`swing-human-rotation-inputs.json` captures the exact pre-spline generator
+desired angle, gate zoom and sensitivity to the original Swing/Human target
+coefficient over 372–405.3 s. The original generator was independently run
+with targets −1.2, −1.1 and −1.0; its desired targets are affine in that
+coefficient to 4.45e-16, and replaying its per-frame gate and clamp matches
+the three generated angle tracks within 1.78e-15. The original generator
+output exactly matches the saved pre-Human rotation input in this interval.
+
+Session commands 39723, 39746 and 39753 apply three successive hold/retime
+operations. Their ordered replay matches the approved 399–405.3 s rotation
+within 1.16e-13. `verify_swing_human_rotation_portable.py` checks the captured
+recurrence, edited counterfactual and those approved frames without the
+private temporary files; its final interpolation can use approved frames
+immediately after 405.3 s. `recover_swing_human_rotation.py` regenerates the
+artifact from pinned local generator trials and the pre-Human source.
+
+This does not yet authorize a bounded edit through 405.3 s: a −0.1 change
+to the coefficient leaves approximately −0.04195 radians of accumulated
+rotation state during the following solo and finale. Capturing and replaying
+the downstream generator and subsequent authored camera edits is necessary
+before exposing a persistent endpoint control.
