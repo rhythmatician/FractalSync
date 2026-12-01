@@ -36,6 +36,7 @@ use runtime_core::choreography_finale_camera_warp::{apply_finale_camera_warp,Fin
 use runtime_core::choreography_outro_roll_timing::{apply_outro_roll_timing,OutroRollTiming};
 use runtime_core::choreography_outro_pullback::{apply_outro_pullback,OutroPullback};
 use runtime_core::choreography_finale_kick::{apply_finale_kick,FinaleKick,Source as FinaleKickSource};
+use runtime_core::choreography_pre2_guitar_zoom::{apply_pre2_guitar_zoom,GuitarZoom,Source as Pre2GuitarZoomSource};
 use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,OutroPhaseGains};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -175,6 +176,10 @@ struct PreviewInput {
     finale_kick: Option<FinaleKick>,
     #[serde(default)]
     finale_kick_source: Option<FinaleKickSource>,
+    #[serde(default)]
+    pre2_guitar_zoom: Option<GuitarZoom>,
+    #[serde(default)]
+    pre2_guitar_zoom_source: Option<Pre2GuitarZoomSource>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -294,6 +299,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         outro_pullback,
         finale_kick,
         finale_kick_source,
+        pre2_guitar_zoom,
+        pre2_guitar_zoom_source,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -513,6 +520,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if automation.scenes.iter().any(|scene| (scene.end>531.0 || scene.lanes.iter().any(|l|l.carry_after)) && scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset) && (lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {return Err("Held-chord seed gains cannot combine with overlapping seed edits".into());}
         }
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
+    }
+    if let Some(g)=pre2_guitar_zoom {
+        if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
+            if automation.scenes.iter().any(|scene|scene.start<231.02&&(scene.end>203.55||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::Zoom|runtime_core::choreography::Parameter::Rotation)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Pre-chorus 2 guitar zoom cannot combine with overlapping zoom or rotation edits".into());}
+            if global_rotation.iter().any(|curve|curve.keyframes!=curve.reference_keyframes&&curve.keyframes.first().zip(curve.keyframes.last()).is_some_and(|(a,b)|a.time<231.02&&b.time>203.55)){return Err("Pre-chorus 2 guitar zoom cannot combine with overlapping global rotation edits".into());}
+        }
+        apply_pre2_guitar_zoom(&mut output,fps,&g,pre2_guitar_zoom_source.as_ref().ok_or("Missing Pre-chorus 2 guitar zoom source")?)?;
     }
     if let Some(g)=finale_kick {
         if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
