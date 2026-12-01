@@ -20,3 +20,11 @@ cap after changing it rather than scaling the recorded thump vector. The
 held boundary thump happens to be zero for this studio take. Keep it separate
 from the ordinary 0.005/0.045 low-band seed responses and camera kick zoom.
 The saved filter state is studio evidence, not a live feature extractor.
+
+`runtime-core/src/choreography_bridge_thump.rs` implements a keyed version of
+the original gain, evaluating its knee, cap, and envelopes again before
+adding changed-minus-reference to real `c`. Its test checks all 5,280 saved
+source contributions, keyed sampling, cap behavior, neutral playback, and
+atomic rejection. The caller must verify actual source-artifact bytes and
+guard conflicting seed replacements; the embedded metadata alone does not
+authenticate the samples. This module alone is not editor integration.
