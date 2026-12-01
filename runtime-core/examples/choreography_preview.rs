@@ -1,4 +1,5 @@
 //! Compile an immutable recorded rehearsal and explicit automation into a preview.
+use runtime_core::choreography_finale_brightness::{apply_finale_brightness_drives,Plan as FinaleBrightnessDrives,Source as FinaleBrightnessSource};
 use runtime_core::choreography_solo2_zoom::{apply_early_static_zoom_curve,apply_intro_zoom_hold_curve,apply_solo1_zoom_curve,apply_solo2_zoom_curve,CurveSource as Solo2ZoomCurveSource};
 use runtime_core::choreography_solo2_rotation::{apply_post1_saturation_curve,Post1SaturationCurveSource,apply_post2_saturation_curve,Post2SaturationCurveSource,apply_swing_saturation_curve,SwingSaturationCurveSource,apply_bridge_saturation_curve,BridgeSaturationCurveSource,apply_middle_saturation_curve,MiddleSaturationCurveSource,apply_finale_saturation_curve,FinaleSaturationCurveSource,apply_opening_saturation_curve,OpeningSaturationCurveSource,apply_human_hold_phase_curve,HumanHoldPhaseCurveSource,apply_bridge_phase_curve,BridgePhaseCurveSource,apply_pinch_rotation_curve,PinchCurveSource,apply_solo2_rotation_curve,CurveSource as Solo2RotationCurveSource};
 use runtime_core::choreography_solo2_phase_curve::{apply_finale_phase_curve,apply_solo2_phase_curve,Plan as Solo2PhaseCurvePlan,Source as Solo2PhaseCurveSource};
@@ -144,6 +145,10 @@ struct PreviewInput {
     #[serde(default)]
     solo2_zoom_curve: Option<Solo2PhaseCurvePlan>,
     #[serde(default)]
+finale_brightness_drives: Option<FinaleBrightnessDrives>,
+#[serde(default)]
+finale_brightness_drives_source: Option<FinaleBrightnessSource>,
+#[serde(default)]
 post1_saturation_curve: Option<Solo2PhaseCurvePlan>,
 #[serde(default)]
 post1_saturation_curve_source: Option<Post1SaturationCurveSource>,
@@ -496,6 +501,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         solo2_phase_curve,
         solo2_rotation_curve,
         solo2_zoom_curve,
+finale_brightness_drives,
+finale_brightness_drives_source,
 post1_saturation_curve,
 post1_saturation_curve_source,
 post2_saturation_curve,
@@ -1357,7 +1364,11 @@ if let Some(plan)=solo1_zoom_curve {
         let source=solo1_zoom_curve_source.as_ref().ok_or("Missing Solo 1 zoom curve source")?;
         apply_solo1_zoom_curve(&mut output,source,automation.reference_sha256.as_deref().unwrap_or(""),&plan)?;
     }
-    score["frames"] = serde_json::to_value(output)?;
+    if let Some(plan)=finale_brightness_drives {
+let source=finale_brightness_drives_source.as_ref().ok_or("Missing finale brightness source")?;
+apply_finale_brightness_drives(&mut output,fps,&plan,source,automation.reference_sha256.as_deref().unwrap_or(""),automation.bands_sha256.as_deref().unwrap_or(""))?;
+}
+score["frames"] = serde_json::to_value(output)?;
     if let Some(plan)=human_hue {
         if plan.reference_blue!=0.5||plan.reference_orange!=0.4{return Err("Invalid Human hue references".into());}
         human_hue_addition(399.,plan.blue,plan.orange)?;
