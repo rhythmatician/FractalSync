@@ -9,11 +9,22 @@ radius in `post2-cardioid-source.json` reproduces all 443 arc frames exactly
 in the Python source replay. The Rust reconstruction matches within 1e-12.
 
 The keyed runtime power defaults to 2.1 and is bounded to 1–8. It preserves
-the first and last arc frames and does not edit either snap frame. It rejects
+the first and last arc frames and does not edit either snap frame when the
+endpoint remains unchanged. It rejects
 sampled progress that moves backward and checks each edited point against
 the main-cardioid inequality in floating point. These checks do not constitute
 a formal proof, and a varying power is not guaranteed to accelerate at every
 instant. Default playback is exact.
+
+The original endpoint angle is 0.18 radians and can also be changed as a
+constant within nominal bounds 0.05–1.0. The same evaluator rebuilds the
+arc-length table, evaluates power jointly, and updates the halfway snap
+frame while retaining the bridge target at 289 seconds. The exterior guard
+still applies: for the approved source, 0.05 is rejected, so the bounds do
+not guarantee admissibility. An independent NumPy probe at angle 0.35 and
+power 3 matches all 443 Rust arc frames and the snap within 2e-12; its
+reproducible evidence is `post2-endpoint-probe.json`. Existing power-only
+plans omit the new fields and retain the original 0.18 endpoint.
 
 The source SHA-256 is
 `ffe20dd144506659963b7f3591cc70ce08c76c9a6279f1a627d9b0e3d86b953e`.
