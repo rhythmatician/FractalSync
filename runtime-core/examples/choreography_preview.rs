@@ -5,6 +5,7 @@ use runtime_core::choreography_sawtooth::{apply_sawtooth, SawtoothTrace};
 use runtime_core::choreography_tracking::{apply_recorded_tracking, TrackingTrace};
 use runtime_core::choreography_chorus1::{apply_chorus1_gains, Chorus1Gains, Chorus1SourceTrace};
 use runtime_core::choreography_global_brightness::{apply_global_brightness,apply_global_curve,GlobalBrightness};
+use runtime_core::choreography_brightness_offset::{apply_brightness_offset,BrightnessOffset};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
 use serde_json::Value;
@@ -39,6 +40,8 @@ struct PreviewInput {
     global_brightness: Vec<GlobalBrightness>,
     #[serde(default)]
     global_saturation: Vec<GlobalBrightness>,
+    #[serde(default)]
+    brightness_offset: Option<BrightnessOffset>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -106,6 +109,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         verse2_replays,
         global_brightness,
         global_saturation,
+        brightness_offset,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -189,6 +193,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         retuned.as_deref(),
         bridge_trace.as_ref(),
     )?;
+    if let Some(lane)=&brightness_offset { apply_brightness_offset(&mut output,fps,lane)?; }
     for (index,curve) in global_brightness.iter().enumerate() {
         if index>0 && global_brightness[index-1].keyframes.last().zip(curve.keyframes.first()).is_some_and(|(a,b)|a.time>b.time) {
             return Err("Global brightness segments must be ordered and non-overlapping".into());

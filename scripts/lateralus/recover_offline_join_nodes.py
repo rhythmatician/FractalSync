@@ -18,6 +18,8 @@ def main() -> None:
     track_path, snapshot_path, original_path, approved_path, output_path, fullhd_path, renderer_path = map(Path, sys.argv[1:8])
     manifest_bytes = (snapshot_path/'spiral-endpoints.json').read_bytes()
     export_bytes = (snapshot_path/'rehearsal.json').read_bytes()
+    page_bytes = (snapshot_path/'rehearsal.html').read_bytes()
+    shader_bytes = (snapshot_path/'julia-rehearsal.frag').read_bytes()
     clip_bytes = (snapshot_path/'approved-deep-zoom.mp4').read_bytes()
     approved_bytes = approved_path.read_bytes()
     original_bytes = original_path.read_bytes()
@@ -125,6 +127,7 @@ def main() -> None:
                       'offline_style':'clip to [0,1] after interpolation'})
     out={'version':1,'kind':'frozen_offline_clip_boundary_constraints',
          'reference_sha256':sha(approved_bytes),'matched_export_score_sha256':sha(export_bytes),
+         'matched_export_page_sha256':sha(page_bytes),'matched_export_shader_sha256':sha(shader_bytes),
          'offline_clip_sha256':sha(clip_bytes),'manifest_sha256':sha(manifest_bytes),
          'full_hd_clip_sha256':fullhd_digest,'full_hd_render_source_sha256':sha(renderer_bytes),
          'track_source_sha256':sha(track_path.read_bytes()),'pre_join_score_sha256':sha(original_bytes),

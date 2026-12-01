@@ -158,6 +158,7 @@ const server=await createServer({root,configFile:false,appType:'custom',server:{
 const files={
   '/rehearsal':['text/html; charset=utf-8',resolve(work,'rehearsal.html')],
   '/__patchbay-prototype.mjs':['text/javascript; charset=utf-8',resolve(work,'patchbay-prototype.mjs')],
+  '/__brightness-offset-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'brightness-offset-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
   '/__offline-boundary-inspector.css':['text/css; charset=utf-8',resolve(work,'offline-boundary-inspector.css')],
@@ -335,7 +336,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       if(match<=previous){res.writeHead(409);return res.end(`Global ${label} reference nodes do not match recovered evidence.`);} previous=match;
     }
   }
-  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;
+  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.brightness_offset;
   const changedBridge=Array.isArray(document.bridge_breathing)&&document.bridge_breathing.some(edit=>edit.gain!==edit.reference_gain);
     const changedSaw=Array.isArray(document.finale_sawtooth)&&document.finale_sawtooth.some(edit=>edit.gain!==edit.reference_gain);
     if(changedSaw&&!sawtoothAvailable){res.writeHead(409);return res.end('The recovered sawtooth belongs to a different reference score.');}
@@ -363,6 +364,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   child.stdin.on('error',()=>{});
   child.stdin.write('{"automation":');
   child.stdin.write(JSON.stringify(automation));
+  if(document.brightness_offset!==undefined)child.stdin.write(',"brightness_offset":'+JSON.stringify(document.brightness_offset));
   if(globalBrightness!==undefined)child.stdin.write(',"global_brightness":'+JSON.stringify(globalBrightness));
   if(globalSaturation!==undefined)child.stdin.write(',"global_saturation":'+JSON.stringify(globalSaturation));
   if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));

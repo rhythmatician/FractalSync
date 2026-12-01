@@ -3,6 +3,8 @@
   "kind": "frozen_offline_clip_boundary_constraints",
   "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
   "matched_export_score_sha256": "57d6ee6f9f41e39f8641c430b8fe81bbc03ea868d268e40e0d48d4909667e112",
+  "matched_export_page_sha256": "d708f76fe6183f6ca1cc86a73717d90d501f50526c2a9b086ded1af907fbfd31",
+  "matched_export_shader_sha256": "9dc5f0b1cceeb7717589d07d65ea1306658bababe7ae880ccec7c50c0f7dabbf",
   "offline_clip_sha256": "d886cc99ff7ebbb51a5667a1509b612a8af3ade2d12f9081c1c43dc893689fc3",
   "manifest_sha256": "ca7eebaa0d656d9be14cb6e6317d15c2ff205f541d74d1a616ffb55fe50ebdef",
   "full_hd_clip_sha256": "b38e742b50f0d197eb9b4b8ed0a897b4c6d7fb9bfede7378f7adc95f57277764",
