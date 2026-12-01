@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
+import { createReadStream } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,6 +39,11 @@ assert.equal(hash(scoreBytes), evidence.matched_export_score_sha256, 'Wrong hist
 assert.equal(hash(pageBytes), evidence.matched_export_page_sha256, 'Wrong matched-export page');
 assert.equal(hash(shaderBytes), evidence.matched_export_shader_sha256, 'Wrong matched-export shader');
 assert.equal(score.fps, 60);
+if (fullHd) {
+  const clipDigest=createHash('sha256');
+  for await (const chunk of createReadStream(clip)) clipDigest.update(chunk);
+  assert.equal(clipDigest.digest('hex'),evidence.full_hd_clip_sha256,'Full-HD variant requires the verified full-HD clip');
+}
 
 const args = ['run','--quiet','--manifest-path',join(root,'runtime-core/Cargo.toml'),
   '--example','validate_offline_join','--',evidencePath,referencePath,scorePath,clip];

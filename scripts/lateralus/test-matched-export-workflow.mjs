@@ -52,6 +52,11 @@ try {
   await writeFile(join(wrongSnapshot,'julia-rehearsal.frag'),'wrong shader');
   await assert.rejects(run(process.execPath,[prepare,wrongSnapshot,clip,join(temp,'wrong-output.json'),...variant],{cwd:root}));
   await assert.rejects(run(process.execPath,[prepare,snapshot,clip,join(temp,'wrong-variant.json'),...(flag?[]:['--full-hd'])],{cwd:root}));
+  if(flag){
+    const wrongClipOutput=join(temp,'wrong-clip-output.json');
+    await assert.rejects(run(process.execPath,[prepare,snapshot,join(snapshot,'approved-deep-zoom.mp4'),wrongClipOutput,'--full-hd'],{cwd:root}));
+    await assert.rejects(readFile(wrongClipOutput),{code:'ENOENT'});
+  }
   console.log(JSON.stringify({adjacent_frames:report.frames,changed_frames:changed,source_preserved:true,invalid_boundary_rejected:true,wrong_shader_rejected:true}));
 } finally {
   await rm(temp,{recursive:true,force:true});
