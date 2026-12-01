@@ -18,15 +18,25 @@ fn smooth(input:E)->E { E::Quintic{input:Box::new(input)} }
 fn ease(input:E)->E { E::Septic{input:Box::new(input)} }
 fn age()->E { sub(time(),c(231.02)) }
 fn interval(start_seconds:f64,end_seconds:f64,value:E)->Case { Case{start_seconds,end_seconds,value} }
-fn baseline()->E {
+#[derive(Clone,Copy,Debug)]
+struct BaselineControls { start:f64, end:f64, peak:f64, solo:f64, post_start:f64, post_end:f64 }
+impl Default for BaselineControls { fn default()->Self { Self{start:246.98,end:249.38,peak:20.0,solo:3.4,post_start:271.71,post_end:272.41} } }
+fn baseline_for(control:BaselineControls)->E {
     let bar=9.0*0.705881/2.0;
     let entrance=pow(add(c(1.0),mul(c(0.19),sub(c(1.0),smooth(div(age(),c(0.36)))))),smooth(div(age(),c(0.7))));
     let push=mul(smooth(div(age(),c(bar))),smooth(div(sub(c(247.93),time()),c(0.85))));
-    let opening=mul(mul(c(1.35),entrance),pow(c(20.0/1.35),push));
-    let handoff=mul(c(20.0),pow(c(3.4/20.0),ease(div(sub(time(),c(246.98)),c(249.38-246.98)))));
-    let fade=mul(c(3.4),pow(c(1.35/3.4),smooth(div(sub(time(),c(271.71)),c(272.41-271.71)))));
-    E::Piecewise{cases:vec![interval(231.02,246.98,opening),interval(246.98,249.38,handoff),interval(249.38,271.71,c(3.4)),interval(271.71,272.41,fade)],otherwise:Box::new(c(1.35))}
+    let opening=mul(mul(c(1.35),entrance),pow(c(control.peak/1.35),push));
+    let handoff=mul(c(control.peak),pow(c(control.solo/control.peak),ease(div(sub(time(),c(control.start)),c(control.end-control.start)))));
+    let fade=mul(c(control.solo),pow(c(1.35/control.solo),smooth(div(sub(time(),c(control.post_start)),c(control.post_end-control.post_start)))));
+    let first_end=control.start.min(246.98);
+    let mut cases=vec![interval(231.02,first_end,opening)];
+    if first_end<control.start {cases.push(interval(first_end,control.start,c(control.peak)));}
+    cases.push(interval(control.start,control.end,handoff));
+    if control.end<control.post_start {cases.push(interval(control.end,control.post_start,c(control.solo)));}
+    cases.push(interval(control.post_start,control.post_end,fade));
+    E::Piecewise{cases,otherwise:Box::new(c(1.35))}
 }
+fn baseline()->E { baseline_for(BaselineControls::default()) }
 impl Chorus2Fixture {
     pub fn from_pinned_bytes(score:&[u8],pre:&[u8],chorus:&[u8])->Result<Self,String>{
         let pre=Pre2Fixture::from_pinned_bytes(score,pre,chorus)?;
@@ -125,5 +135,18 @@ impl Chorus2Fixture {
         let decoded:Document=serde_json::from_slice(&serde_json::to_vec(&old).unwrap()).unwrap();assert_eq!(f.migrate_pre2_document(&decoded).unwrap(),migrated);
         assert!(serde_json::from_str::<Document>("{\"version\":1,\"unknown\":true}").is_err());
         let mut bounded=old.clone();bounded.routes[0].active_intervals=Some(vec![ActiveInterval{start_seconds:230.0,end_seconds:232.0}]);let migrated=f.migrate_pre2_document(&bounded).unwrap();assert_eq!(migrated.routes[0].active_intervals.as_ref().unwrap()[0].start_seconds,230.0);
+    }
+    #[test] fn original_parameterized_baseline_replays_joint_legacy_controls(){
+        use crate::choreography_chorus2_solo_zoom::{apply_chorus2_solo_zoom_full,Chorus2SoloZoom,Source};
+        let score=include_bytes!("../../docs/research/lateralus/choreography-snapshot.json");
+        let pre=include_bytes!("../../docs/research/lateralus/pre2-post2-camera.json");
+        let chorus=include_bytes!("../../docs/research/lateralus/chorus2-zoom-inputs.json");
+        let f=Chorus2Fixture::from_pinned_bytes(score,pre,chorus).unwrap();let source:Source=serde_json::from_slice(chorus).unwrap();
+        let controls=BaselineControls{start:245.0,end:250.0,peak:18.0,solo:4.0,post_start:272.5,post_end:273.2};
+        let legacy=Chorus2SoloZoom{start_seconds:controls.start,end_seconds:controls.end,reference_start_seconds:246.98,reference_end_seconds:249.38,peak_zoom:controls.peak,solo_zoom:controls.solo,reference_peak_zoom:20.0,reference_solo_zoom:3.4,post2_start_seconds:controls.post_start,post2_end_seconds:controls.post_end,reference_post2_start_seconds:271.71,reference_post2_end_seconds:272.41};
+        let mut frames=f.score.frames.clone();apply_chorus2_solo_zoom_full(&mut frames,60.0,legacy,Some(&source)).unwrap();
+        let original=baseline();let edited=baseline_for(controls);let mut max=0.0_f64;
+        for i in 13862..17340 {let t=i as f64/60.0;let ratio=edited.evaluate(t).unwrap()/original.evaluate(t).unwrap();let result=if ratio==1.0{f.score.frames[i][4]}else{f.score.frames[i][4]*ratio};max=max.max((result-frames[i][4]).abs());}
+        assert!(max<2e-12,"joint source controls error {max}");
     }
 }
