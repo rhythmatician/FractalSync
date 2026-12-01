@@ -56,16 +56,19 @@ impl Document{
  /// Resolve only inside explicitly recorded evidence coverage. This is the
  /// safe full-parameter entry point for a bounded captured provider. The plain
  /// evaluator remains useful for a deliberately ratio-only tail adapter.
- pub fn evaluate_covered(&self,parameter_id:&str,time:f64,signals:&BTreeMap<String,SignalSample>)->Result<Projection,String>{
-  let projection=self.evaluate(parameter_id,time,signals)?;self.check_evidence_coverage(parameter_id,time,&projection)?;Ok(projection)
- }
+ pub fn evaluate_covered(&self,parameter_id:&str,time:f64,signals:&BTreeMap<String,SignalSample>)->Result<Projection,String>{self.evaluate(parameter_id,time,signals)}
  fn check_evidence_coverage(&self,parameter_id:&str,time:f64,projection:&Projection)->Result<(),String>{
   if let Some(scope)=&self.evidence_scope{let covered=|r:&EvidenceRange|time*scope.fps as f64>=r.first_frame as f64&&time*(scope.fps as f64)<r.end_frame_exclusive as f64;if !scope.parameters.iter().any(|r|r.id==parameter_id&&covered(r)){return Err("parameter outside evidence coverage".into())}for route in &projection.routes{if route.route_status==RouteStatus::Active&&!scope.sources.iter().any(|r|r.id==route.source_id&&covered(r)){return Err("source outside evidence coverage".into())}}}Ok(())
  }
- /// Resolve a single time without evidence-scope enforcement. Bounded hosts
- /// must use `evaluate_covered`; this form permits explicit ratio-only tail
- /// calculations. Missing/invalid active sources never silently become zero.
+ /// Resolve a full parameter only inside any declared evidence coverage.
+ /// Missing/invalid active sources never silently become zero.
  pub fn evaluate(&self,parameter_id:&str,time:f64,signals:&BTreeMap<String,SignalSample>)->Result<Projection,String>{
+  self.validate()?;let projection=self.evaluate_validated(parameter_id,time,signals)?;self.check_evidence_coverage(parameter_id,time,&projection)?;Ok(projection)
+ }
+ /// Evaluate factors outside parameter evidence only for a caller that cancels
+ /// the identical unresolved baseline in a reference/edited route ratio.
+ /// The returned physical value is NOT a valid full-parameter resolution.
+ pub fn evaluate_unscoped_ratio_only(&self,parameter_id:&str,time:f64,signals:&BTreeMap<String,SignalSample>)->Result<Projection,String>{
   self.validate()?;self.evaluate_validated(parameter_id,time,signals)
  }
  fn evaluate_validated(&self,parameter_id:&str,time:f64,signals:&BTreeMap<String,SignalSample>)->Result<Projection,String>{

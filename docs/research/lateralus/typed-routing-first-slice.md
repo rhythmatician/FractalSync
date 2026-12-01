@@ -23,8 +23,8 @@ in stable route-ID order so reorder leaves the result bit-exact. Stack bounds
 are null after a missing or invalid active contribution.
 Optional `evidence_scope` persists provider coverage independently of scenes:
 parameter and source frame ranges each carry stable IDs and an FPS clock.
-`evaluate_covered` and `evaluate_trace` reject full resolution outside those
-ranges; unscoped `evaluate` is reserved for explicit ratio-only continuation
+`evaluate`, `evaluate_covered` and `evaluate_trace` reject full resolution
+outside those ranges; `evaluate_unscoped_ratio_only` is reserved for explicit ratio-only continuation
 where no complete parameter output is claimed. The authenticated fixture
 pins zoom and guitar evidence to [12213,13862), and kick evidence to
 [12213,14073); changing this metadata is rejected.
