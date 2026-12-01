@@ -39,7 +39,7 @@ normalized RMS samples. Their controls are not always independent gains:
   faded near the next scene. The attack uses the dedicated historical
   hi-hat input, not necessarily the full-mix high band.
 - Verse 2: combine `cyan * clamp(low / 0.92, 0, 1)` with `magenta *
-  clamp(0.38 * high + 1.12 * hi_hat_attack, 0, 1)`. Normalize the combined
+  clamp(0.38 * high + 1.12 * hi_hat_attack[lyric_index], 0, 1)`. The historical generator accidentally uses the lyric-row index for that hi-hat sample; all indexed values are zero in this studio verse. Normalize the combined
   direction, find its period-lobe extent, and scale by
   `min(1, 1.28 * combined_length)`. This is a coupled, boundary-clipped
   operation: the coefficients are not independent Cartesian output gains.
@@ -47,9 +47,7 @@ normalized RMS samples. Their controls are not always independent gains:
   magenta lobe extent by `0.8 * min(1, 0.90 * low / 1.5 + 0.25 *
   low_band_attack)`, with an end fade. The guitar envelope drives camera
   zoom separately; it is not the seed input in this version.
-- Both connected lead-ins: a low-band pulse acts on the cardioid multiplier
-  before that multiplier is mapped to `c`. The second uses the smoothed
-  low band. It is not established as a cyan/magenta route.
+- Both connected lead-ins: a low-band pulse is intended to act on the cardioid multiplier before it is mapped to `c`. In the second lead-in the generator accidentally indexes the smoothed low band by lyric row rather than audio frame; the indexed value is zero in this studio recording, so that pulse contributes zero. This is not a cyan/magenta route.
 - Chorus 2: the entrance blends to an exterior-cardioid path with
   multiplier radius `1.034 + 0.012 * clamp(smoothed_low / 1.5, 0, 1)`.
   The tracked camera and presentation are separate.

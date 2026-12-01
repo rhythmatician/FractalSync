@@ -25,6 +25,9 @@ for start,end,out in [(98.85,152.66,out1),(203.55,231.02,out2)]:
  if error>2e-12:raise ValueError(f'Generator does not match approved score: {error}')
  signals=[]
  for name,value in terms.items():
-  for axis,part in [('re',value.real),('im',value.imag)]:signals.append({'id':f'{name}_{axis}','label':labels[name][0],'source':labels[name][1],'units':'complex c','values':part.tolist()})
+  source=labels[name][1]
+  if name=='bass' and start==203.55:
+   source='Historical cardioid release indexes smoothed low RMS by lyric-row index rather than frame; the indexed studio value is zero, so this contribution is zero.'
+  for axis,part in [('re',value.real),('im',value.imag)]:signals.append({'id':f'{name}_{axis}','label':labels[name][0],'source':source,'units':'complex c','values':part.tolist()})
  result={'reference_sha256':sha(score_path),'bands_sha256':sha(bands_path),'source_bands_sha256':sha(bands5_path),'historical_replay_sha256':{name:sha(path) for name,path in paths.items()},'sample_rate_hz':60,'start_seconds':first/60,'end_seconds':last/60,'max_reference_error':error,'signals':signals}
  out.write_text(json.dumps(result,separators=(',',':'))+'\n',encoding='utf-8');print(f'{out}: {last-first} frames; max score error {error:.3g}; max interaction {np.max(abs(terms["interaction"])):.3g}')

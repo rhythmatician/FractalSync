@@ -11,11 +11,16 @@ The two scalar requests are the actual generator inputs:
 
 ```text
 cyan = clamp(low / 0.92, 0, 1)
-magenta = clamp(0.38 * high + 1.12 * hi_hat_attack, 0, 1)
+magenta = clamp(0.38 * high + 1.12 * hi_hat_attack[lyric_index], 0, 1)
 ```
 
-The hi-hat-sensitive band is from the original studio mix, not an isolated
-instrument. These scalars are before the lobe constraint and before scene,
+The historical generator shadows its frame index with the current lyric-row
+index before reading `hi_hat_attack`. Thus this is an early-song sample, not
+the current hi-hat attack. All addressed values are zero for this studio
+performance, so its recorded request is exactly `0.38 * high`. The hi-hat-
+sensitive band itself is from the original studio mix, not an isolated
+instrument. This is a historical indexing defect; correcting playback requires
+a separate intentional change. These scalars are before the lobe constraint and before scene,
 rest or geodesic transfer weights. The complex direction vectors change with
 the active lobe. During a transfer, there may be two active lobe frames, so
 one scalar cannot by itself describe the resulting screen-space motion.

@@ -88,7 +88,7 @@
       "frames": 1649,
       "classification": "separated",
       "evidence_file": "choreography-prechorus2-c-components.json",
-      "evidence_sha256": "e143e6faa785e97f1dc4c4ed1b57423cabae333bf0d47faa5d8148e01c8257da",
+      "evidence_sha256": "2ebc7df437d78db20052b87c2f64e517c6ff3880108adc4d77341ce4b6c9bb44",
       "max_seed_error": 1.5700924586837752e-16,
       "note": "Lobe, rest bend, release bass and nonlinear interactions are separately traced."
     },

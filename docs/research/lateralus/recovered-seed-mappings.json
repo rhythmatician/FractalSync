@@ -64,7 +64,7 @@
         "cyan_offset",
         "magenta_offset"
       ],
-      "summary": "Low RMS drives cyan scaling; high RMS and hi-hat attacks drive magenta turning. The combined direction and gain are clipped to the lobe boundary; geodesic transfers blend the contributions.",
+      "summary": "Low RMS drives cyan scaling and high RMS drives magenta turning. The historical hi-hat attack uses a lyric-row index and is zero in this studio verse. The combined direction and gain are clipped to the lobe boundary; transfers blend contributions.",
       "max_seed_error": 1.31e-15
     },
     {
@@ -84,7 +84,7 @@
         "seed_real",
         "seed_imag"
       ],
-      "summary": "Low RMS modulates motion through the cardioid multiplier. This is not a verified cyan/magenta decomposition.",
+      "summary": "The intended smoothed-low cardioid multiplier input reads lyric-row index 31 rather than the current frame; that early recorded value is zero in this studio lead-in. This is not a cyan/magenta decomposition.",
       "max_seed_error": 0.0
     },
     {

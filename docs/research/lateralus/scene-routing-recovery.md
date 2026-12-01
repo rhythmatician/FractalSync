@@ -31,8 +31,8 @@ and every component must be conjugated with the final Verse 2 seed.
 | Intro | Timed orbital path with a low-band RMS radial pulse; a timed approach reduces the pulse as it reaches the real-axis landing. |
 | Instrumental chorus | Timed shore travel, low-band envelope and local scale response, with a separate cymbal contribution at the entrance. |
 | Verse 1, pre-chorus 1 and its connected lead-in | Phrase/lobe navigation and constrained local response. The pre-chorus adds hi-hat attack motion; gains and direction are modified by lobe-boundary limiting. |
-| Verse 2 | Phrase/lobe navigation with low-band scale and high-band/hi-hat turn responses, constrained to the selected lobe during holds. Transitions are separate path interpolation. |
-| Pre-chorus 2 and its connected lead-in | Lobe/path navigation; low-band response drives the local motion. |
+| Verse 2 | Phrase/lobe navigation with low-band scale and high-band turn response, constrained to the selected lobe during holds. A historical indexing defect reads the hi-hat attack by lyric-row index; those samples are zero for this studio verse. Transitions are separate path interpolation. |
+| Pre-chorus 2 and its connected lead-in | Lobe/path navigation; low-band response drives local motion. In the later connected lead-in, a separate low-band pulse is zero in this studio bake because it reads a lyric-row index instead of the current frame. |
 | Chorus 2 | Shore travel plus low-band and cymbal inputs, transitioning to its disconnected trajectory. |
 | Guitar solo 1 | Generator trajectory and audio responses match; inspect the named Rust generator before exposing individual editable gains. |
 | Bridge hi-hats, bridge guitar, bridge vocals | The generator's c values match. The recovered CycleBank breathing contribution is to camera zoom, not automatically a c driver; see `bridge-cyclebank-recovery.md`. |
