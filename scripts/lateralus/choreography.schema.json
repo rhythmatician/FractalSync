@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "bridge_anchor": {
+      "type":"object","additionalProperties":false,"required":["route_start","route_span","kick_target"],
+      "description":"Studio-timed bridge real-axis anchor, including kick alignment and source-time holds.",
+      "properties":{"route_start":{"$ref":"#/$defs/bridge_anchor_start"},"route_span":{"$ref":"#/$defs/bridge_anchor_span"},"kick_target":{"$ref":"#/$defs/bridge_anchor_kick"}}
+    },
     "bridge_thump_seed": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
       "description":"Studio kick-thump seed gain with original nonlinear knee, cap and alignment.",
@@ -428,6 +433,9 @@
     }
   },
   "$defs": {
+    "bridge_anchor_start":{"type":"object","additionalProperties":false,"required":["value","reference_value"],"properties":{"value":{"type":"number"},"reference_value":{"const":-1.95},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
+    "bridge_anchor_span":{"type":"object","additionalProperties":false,"required":["value","reference_value"],"properties":{"value":{"type":"number"},"reference_value":{"const":1.07},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
+    "bridge_anchor_kick":{"type":"object","additionalProperties":false,"required":["value","reference_value"],"properties":{"value":{"type":"number"},"reference_value":{"const":-1.425922026},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
     "bridge_low_quiet":{"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number"},"reference_gain":{"const":0.005},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
     "bridge_low_kick":{"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number"},"reference_gain":{"const":0.045},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
     "center_envelope": {"type":"object","additionalProperties":false,"required":["keyframes","reference_keyframes"],
