@@ -47,6 +47,11 @@ try {
   await writeFile(bad,JSON.stringify(edited));
   await assert.rejects(run(process.execPath,[prepare,snapshot,clip,badOutput,bad,...variant],{cwd:root}));
   await assert.rejects(readFile(badOutput),{code:'ENOENT'});
+  const wrongIdentity=structuredClone(edited);wrongIdentity.matched_export_score_sha256='0'.repeat(64);
+  const wrongIdentityPath=join(temp,'wrong-identity.json'),wrongIdentityOutput=join(temp,'wrong-identity-output.json');
+  await writeFile(wrongIdentityPath,JSON.stringify(wrongIdentity));
+  await assert.rejects(run(process.execPath,[prepare,snapshot,clip,wrongIdentityOutput,wrongIdentityPath,...variant],{cwd:root}));
+  await assert.rejects(readFile(wrongIdentityOutput),{code:'ENOENT'});
   const wrongSnapshot=join(temp,'wrong-snapshot'); await mkdir(wrongSnapshot);
   for(const name of ['rehearsal.json','rehearsal.html','julia-rehearsal.frag']) await copyFile(join(snapshot,name),join(wrongSnapshot,name));
   await writeFile(join(wrongSnapshot,'julia-rehearsal.frag'),'wrong shader');
@@ -57,7 +62,7 @@ try {
     await assert.rejects(run(process.execPath,[prepare,snapshot,join(snapshot,'approved-deep-zoom.mp4'),wrongClipOutput,'--full-hd'],{cwd:root}));
     await assert.rejects(readFile(wrongClipOutput),{code:'ENOENT'});
   }
-  console.log(JSON.stringify({adjacent_frames:report.frames,changed_frames:changed,source_preserved:true,invalid_boundary_rejected:true,wrong_shader_rejected:true}));
+  console.log(JSON.stringify({adjacent_frames:report.frames,changed_frames:changed,source_preserved:true,invalid_boundary_rejected:true,wrong_candidate_identity_rejected:true,wrong_shader_rejected:true}));
 } finally {
   await rm(temp,{recursive:true,force:true});
 }

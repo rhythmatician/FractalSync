@@ -39,6 +39,12 @@ assert.equal(hash(scoreBytes), evidence.matched_export_score_sha256, 'Wrong hist
 assert.equal(hash(pageBytes), evidence.matched_export_page_sha256, 'Wrong matched-export page');
 assert.equal(hash(shaderBytes), evidence.matched_export_shader_sha256, 'Wrong matched-export shader');
 assert.equal(score.fps, 60);
+if (candidateArg) {
+  const candidate=JSON.parse(await readFile(resolve(candidateArg)));
+  assert.equal(candidate.kind,'historical_offline_join_candidate','Wrong candidate type');
+  for(const key of ['reference_sha256','matched_export_score_sha256','offline_clip_sha256','full_hd_clip_sha256'])
+    assert.equal(candidate[key],evidence[key],`Candidate ${key} does not match selected export`);
+}
 if (fullHd) {
   const clipDigest=createHash('sha256');
   for await (const chunk of createReadStream(clip)) clipDigest.update(chunk);

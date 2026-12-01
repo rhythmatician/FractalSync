@@ -7,3 +7,7 @@
 .offline-boundary-inspector .offline-table-wrap { overflow-x: auto; }
 .offline-boundary-inspector .offline-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 .offline-boundary-inspector .offline-table th, .offline-boundary-inspector .offline-table td { border-bottom: 1px solid #394656; padding: .3rem .5rem; text-align: left; white-space: nowrap; }
+.offline-boundary-inspector .offline-knot-draft { margin-top: 1.2rem; border-top: 1px solid #526276; }
+.offline-boundary-inspector .offline-draft-controls { display: flex; gap: .8rem; flex-wrap: wrap; }
+.offline-boundary-inspector .offline-draft-table input { width: 11rem; max-width: 28vw; box-sizing: border-box; }
+.offline-boundary-inspector .offline-draft-table input[readonly] { opacity: .65; }

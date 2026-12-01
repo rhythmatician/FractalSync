@@ -8,7 +8,15 @@ use std::{env, error::Error, fs, fs::File};
 struct Score { fps: u32, frames: Vec<Vec<f64>> }
 
 #[derive(Deserialize)]
-struct Candidate { adjacent_paths: Vec<OfflineJoinPath>, discrete_palette: u8 }
+struct Candidate {
+    kind: String,
+    reference_sha256: String,
+    matched_export_score_sha256: String,
+    offline_clip_sha256: String,
+    full_hd_clip_sha256: String,
+    adjacent_paths: Vec<OfflineJoinPath>,
+    discrete_palette: u8,
+}
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<_> = env::args().collect();
@@ -19,6 +27,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     let reference_bytes = fs::read(&args[2])?;
     let export_bytes = fs::read(&args[3])?;
     let evidence: OfflineJoinEvidence = serde_json::from_slice(&evidence_bytes)?;
+    let candidate_identity = (evidence.reference_sha256.clone(), evidence.matched_export_score_sha256.clone(),
+                              evidence.offline_clip_sha256.clone(), evidence.full_hd_clip_sha256.clone());
     let score: Score = serde_json::from_slice(&export_bytes)?;
     if score.fps != 60 { return Err("matched export must use the verified 60 Hz score clock".into()); }
     let path_intervals: Vec<_> = evidence.adjacent_paths.iter().map(|path| {
@@ -45,6 +55,12 @@ fn main() -> Result<(), Box<dyn Error>> {
     if original_max_error > 5e-9 { return Err(format!("matched export source differs: {original_max_error}").into()); }
     if args.len() == 6 {
         let mut candidate: Candidate = serde_json::from_slice(&fs::read(&args[5])?)?;
+        if candidate.kind != "historical_offline_join_candidate"
+            || candidate.reference_sha256 != candidate_identity.0
+            || candidate.matched_export_score_sha256 != candidate_identity.1
+            || candidate.offline_clip_sha256 != candidate_identity.2
+            || candidate.full_hd_clip_sha256 != candidate_identity.3
+        { return Err("candidate identity does not match selected historical export".into()); }
         if candidate.adjacent_paths.len() != 2 { return Err("candidate requires pre and post paths".into()); }
         let post = candidate.adjacent_paths.pop().ok_or("missing post path")?;
         let pre = candidate.adjacent_paths.pop().ok_or("missing pre path")?;
