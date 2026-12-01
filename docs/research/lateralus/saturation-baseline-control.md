@@ -16,7 +16,13 @@ no other generator channel changes. The respective full replay SHA-256s are
 and `04662ee388ee64e8341f2f00b5985fc1ce33de3e90d56d4e051a64733a162abd`;
 the default replay is `dba11313a1198f6a128a2df9075bfa2f306b8cdc09db1553daf5cd075c39e4c6`.
 
-The tested control range is 0.6–0.9. Keyframed source clocks and composition
-with separately edited Human saturation curves are not yet recovered. The
-browser's verse color filter and separately rendered deep-zoom footage are
-independent presentation layers.
+The tested control range is 0.6–0.9. A varying generator probe
+`0.75 + 0.1 sin(0.2 t)` matches the keyed source-clock reconstruction over
+all 33,856 generator frames, including the previous cue's frozen view. The
+later time warp samples this reconstructed source at its original retimed
+clock. For editing, the Human fade and return multiply the baseline sampled
+at output time; this is an explicit extension of the recovered fixed-baseline
+formula. Separate Human curve edits compose additively as changes relative to
+their original reference curves; the combined value must remain in range.
+The browser's verse color filter and separately rendered deep-zoom footage
+are independent presentation layers.

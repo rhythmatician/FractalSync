@@ -1,4 +1,6 @@
 //! Compile an immutable recorded rehearsal and explicit automation into a preview.
+use runtime_core::choreography_swing_rotation::{apply_swing_rotation_live,SwingRotationSource};
+use runtime_core::choreography_live_roll::LiveRollSource;
 use runtime_core::choreography::{apply_automation_with_sources, crossover_targets, Automation};
 use runtime_core::choreography_bridge::BridgeTrace;
 use runtime_core::choreography_sawtooth::{apply_sawtooth, SawtoothTrace};
@@ -58,6 +60,9 @@ use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,Outro
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
 use serde_json::Value;
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SwingRotationPlan { target:f64, reference_target:f64 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct VersePalettePlan { verse1:[f64;5], verse2:[f64;5] }
@@ -108,6 +113,12 @@ struct PreviewInput {
     brightness_offset: Option<BrightnessOffset>,
     #[serde(default)]
     swing_zoom: Option<SwingZoom>,
+    #[serde(default)]
+    swing_rotation: Option<SwingRotationPlan>,
+    #[serde(default)]
+    swing_rotation_source: Option<SwingRotationSource>,
+    #[serde(default)]
+    swing_live_roll_source: Option<LiveRollSource>,
     #[serde(default)]
     swing_center: Option<SwingCenter>,
     #[serde(default)]
@@ -352,6 +363,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         global_palette_phase,
         brightness_offset,
         swing_zoom,
+        swing_rotation,
+        swing_rotation_source,
+        swing_live_roll_source,
         swing_center,
         intro_zoom,
         human_phase,
@@ -556,8 +570,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         apply_global_curve(&mut output,fps,curve,6)?;
     }
     if let Some(base)=saturation_base {
-        if base.value!=base.reference_value {
-            if global_saturation.iter().any(|curve|curve.keyframes!=curve.reference_keyframes){return Err("Saturation baseline cannot yet combine with edited Human saturation curves".into());}
+        if (base.keyframes.is_empty()&&base.value!=base.reference_value)||base.keyframes.iter().any(|k|k.value!=base.reference_value) {
             if automation.scenes.iter().any(|scene|scene.lanes.iter().any(|lane|lane.parameter==runtime_core::choreography::Parameter::Saturation&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Saturation baseline cannot yet combine with edited saturation lanes".into());}
         }
         apply_saturation_base(&mut output,fps,base)?;
@@ -1005,6 +1018,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         )?;
     }
     apply_recorded_tracking(&approved_frames,&mut output,fps,tracking_trace.as_ref(),automation.reference_sha256.as_deref().unwrap_or(""))?;
+    if let Some(plan)=swing_rotation {
+        if plan.reference_target != -1.1 {return Err("Swing rotation reference target mismatch".into());}
+        if plan.target != plan.reference_target {
+            if fps!=60.0 || output.iter().zip(&approved_frames).enumerate().any(|(i,(a,b))|i>=372*60 && i<=531*60 && [0,1,2,3,4,9].iter().any(|&k|a[k].to_bits()!=b[k].to_bits())) {return Err("Swing rotation requires unchanged seed, camera center, zoom and rotation over its full live span".into());}
+            let source=swing_rotation_source.as_ref().ok_or("Missing Swing rotation source")?;
+            let live=swing_live_roll_source.as_ref().ok_or("Missing live roll geometry")?;
+            apply_swing_rotation_live(&mut output,source,live,automation.reference_sha256.as_deref().unwrap_or(""),"522e14456ccfdde444f09e929c8a831ebc832339a7139f4e68f67b64a0589076",plan.target)?;
+        }
+    }
     score["frames"] = serde_json::to_value(output)?;
     if let Some(plan)=verse_palette {
         let source=verse_palette_source.as_ref().ok_or("Missing verse palette source")?;

@@ -134,6 +134,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let verse1_trace_mode = std::env::var("FRACTALSYNC_VERSE1_TRACE").unwrap_or_default();
     let verse1_cyan_gain = std::env::var("FRACTALSYNC_VERSE1_CYAN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(0.48);
     let saturation_base = std::env::var("FRACTALSYNC_SATURATION_BASE").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(0.78);
+    let saturation_probe_curve = std::env::var("FRACTALSYNC_SATURATION_PROBE_CURVE").ok().is_some_and(|x| x=="1");
     if !saturation_base.is_finite() { return Err("invalid saturation baseline".into()); }
     if !verse1_cyan_gain.is_finite() { return Err("invalid Verse 1 cyan gain".into()); }
     let verse1_cyan_frozen_gain = std::env::var("FRACTALSYNC_VERSE1_CYAN_FROZEN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(verse1_cyan_gain);
@@ -540,7 +541,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             center: C::default(),
             zoom: 1.35,
             hue: 0.58,
-            sat: saturation_base,
+            sat: if saturation_probe_curve {0.75+0.1*(0.2*t).sin()} else {saturation_base},
             bright: 0.64,
             palette: 0,
             rotation: 0.,
