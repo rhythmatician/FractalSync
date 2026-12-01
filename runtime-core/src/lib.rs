@@ -163,3 +163,4 @@ pub mod choreography_chorus1_post1_brightness;
 pub mod choreography_instrumental_brightness;
 pub mod choreography_post2_brightness_raw;
 pub mod choreography_held_brightness;
+pub mod choreography_swing_brightness;
