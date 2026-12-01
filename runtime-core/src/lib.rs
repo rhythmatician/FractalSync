@@ -88,3 +88,4 @@ pub mod choreography_fit;
 pub mod choreography_solo1;
 pub mod choreography_chorus1;
 pub mod choreography_path;
+pub mod choreography_palette_modes;

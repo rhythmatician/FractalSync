@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "fps": 60,
+  "first_frame": 0,
+  "end_frame_exclusive": 33856,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "generator_sha256": "dba11313a1198f6a128a2df9075bfa2f306b8cdc09db1553daf5cd075c39e4c6",
+  "phrases_sha256": "8cdb4b741b72c0ffdb89aa85a92de45665ac100b8dd66c22c375da9b04dd0760",
+  "onset_overrides_sha256": "f94c36957cb0fbe8410341c283acad6cb37351180914d26169c61c70308df48c",
+  "verse_8_corrected_onsets": {
+    "verse_1": 105.42,
+    "verse_2": 185.12
+  },
+  "intervals": [
+    {
+      "first_frame": 0,
+      "end_frame_exclusive": 5931,
+      "mode": 0
+    },
+    {
+      "first_frame": 5931,
+      "end_frame_exclusive": 6009,
+      "mode": 1
+    },
+    {
+      "first_frame": 6009,
+      "end_frame_exclusive": 6326,
+      "mode": 2
+    },
+    {
+      "first_frame": 6326,
+      "end_frame_exclusive": 7443,
+      "mode": 3
+    },
+    {
+      "first_frame": 7443,
+      "end_frame_exclusive": 10198,
+      "mode": 0
+    },
+    {
+      "first_frame": 10198,
+      "end_frame_exclusive": 10721,
+      "mode": 4
+    },
+    {
+      "first_frame": 10721,
+      "end_frame_exclusive": 10791,
+      "mode": 1
+    },
+    {
+      "first_frame": 10791,
+      "end_frame_exclusive": 11108,
+      "mode": 2
+    },
+    {
+      "first_frame": 11108,
+      "end_frame_exclusive": 12213,
+      "mode": 3
+    },
+    {
+      "first_frame": 12213,
+      "end_frame_exclusive": 16303,
+      "mode": 0
+    },
+    {
+      "first_frame": 16303,
+      "end_frame_exclusive": 17340,
+      "mode": 4
+    },
+    {
+      "first_frame": 17340,
+      "end_frame_exclusive": 33856,
+      "mode": 0
+    }
+  ],
+  "generator_intervals": [
+    {
+      "first_frame": 0,
+      "end_frame_exclusive": 5931,
+      "mode": 0
+    },
+    {
+      "first_frame": 5931,
+      "end_frame_exclusive": 6009,
+      "mode": 1
+    },
+    {
+      "first_frame": 6009,
+      "end_frame_exclusive": 6326,
+      "mode": 2
+    },
+    {
+      "first_frame": 6326,
+      "end_frame_exclusive": 7443,
+      "mode": 3
+    },
+    {
+      "first_frame": 7443,
+      "end_frame_exclusive": 10139,
+      "mode": 0
+    },
+    {
+      "first_frame": 10139,
+      "end_frame_exclusive": 10721,
+      "mode": 4
+    },
+    {
+      "first_frame": 10721,
+      "end_frame_exclusive": 10791,
+      "mode": 1
+    },
+    {
+      "first_frame": 10791,
+      "end_frame_exclusive": 11108,
+      "mode": 2
+    },
+    {
+      "first_frame": 11108,
+      "end_frame_exclusive": 12213,
+      "mode": 3
+    },
+    {
+      "first_frame": 12213,
+      "end_frame_exclusive": 16303,
+      "mode": 0
+    },
+    {
+      "first_frame": 16303,
+      "end_frame_exclusive": 17340,
+      "mode": 4
+    },
+    {
+      "first_frame": 17340,
+      "end_frame_exclusive": 33856,
+      "mode": 0
+    }
+  ],
+  "source": "Generator palette assignment and phrase onsets, plus historical command 39272 discrete floor-sampled handoff warp.",
+  "limitations": "Stored palette mode only. Continuous-time page/shader palette transitions and offline deep zoom are separate. Studio cue/onset evidence does not establish live tracking."
+}
