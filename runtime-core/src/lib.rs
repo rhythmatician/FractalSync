@@ -173,6 +173,8 @@ pub mod choreography_pre2_routing_fixture;
 
 pub mod choreography_expression;
 pub mod choreography_additive_routing;
+pub mod choreography_routing_batch;
+pub mod choreography_brightness_batch_adapter;
 pub mod choreography_routing_partition;
 pub mod choreography_chorus2_brightness_routing;
 pub mod choreography_chorus2_routing_fixture;

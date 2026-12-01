@@ -20,3 +20,12 @@ modules are listed rather than assumed convertible. `--verify` runs identified
 Rust tests and records whether each gate proves a typed adapter or only the
 legacy evaluator. The report identifies bands hashes as artifact metadata; it
 does not claim to have authenticated the user's actual audio or bands.
+
+The Rust batch executor accepts explicitly registered adapters and stages all
+requested provider documents transactionally. Each adapter supplies source
+hashes, coverage and frame-by-frame neutral/edited parity evidence. Unknown,
+duplicate, already-present, invalid and failed candidates are reported; any
+failure leaves the input graph unchanged. The first actual adapter covers the
+Chorus 2 high-band provider. Finale is not yet an adapter: its disjoint source
+coverage and baseline cannot be merged into the same brightness parameter by
+the current contiguous-coverage model.
