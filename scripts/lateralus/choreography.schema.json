@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "chorus2_kick_zoom": {
+      "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
+      "description":"Recorded studio low-kick zoom gain continuing through the Pre-chorus 2 to Chorus 2 cue.",
+      "properties":{"gain":{"type":"number","minimum":0},"reference_gain":{"const":0.24},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}
+    },
     "pre2_guitar_zoom": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
       "description":"Recorded studio separated guitar envelope to Pre-chorus 2 camera zoom.",
