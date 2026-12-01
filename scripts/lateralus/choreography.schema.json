@@ -236,6 +236,7 @@
       "description":"Source-bound additive finale sweep in cycles. Frozen offline footage does not reflect edits.",
       "properties":{"cycles":{"type":"number"},"reference_cycles":{"const":1}}
     },
+    "human_hue":{"type":"object","additionalProperties":false,"required":["blue","reference_blue","orange","reference_orange"],"properties":{"blue":{"type":"number","minimum":0,"maximum":1},"reference_blue":{"const":0.5},"orange":{"type":"number","minimum":0,"maximum":1},"reference_orange":{"const":0.4}}},
     "verse_palette": {"type":"object","additionalProperties":false,"required":["verse1","verse2"],"properties":{"verse1":{"type":"array","minItems":5,"maxItems":5,"items":{"type":"number"}},"verse2":{"type":"array","minItems":5,"maxItems":5,"items":{"type":"number"}}}},
     "gradient_width": {
       "type":"object","additionalProperties":false,"required":["keyframes","reference_keyframes","handoff_seconds"],

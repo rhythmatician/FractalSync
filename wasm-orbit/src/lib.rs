@@ -4,6 +4,12 @@
 
 use wasm_bindgen::prelude::*;
 
+/// Human presentation hue addition at actual playback time.
+#[wasm_bindgen]
+pub fn rehearsal_human_hue(time: f64, blue: f64, orange: f64) -> Result<f64, JsValue> {
+    runtime_core::choreography_human_hue::human_hue_addition(time, blue, orange).map_err(JsValue::from_str)
+}
+
 /// Returns the original transfer tables at actual playback time; cue selection stays in the page.
 #[wasm_bindgen]
 pub fn rehearsal_verse_palette(verse: u8, time: f64, timing: Vec<f64>) -> Result<Vec<f64>, JsValue> {

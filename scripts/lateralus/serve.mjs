@@ -514,6 +514,7 @@ const files={
  '/__solo2-gains-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'solo2-gains-lane.mjs')],
  '/__chorus1-timeline-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'chorus1-timeline-lane.mjs')],
  '/__saturation-base-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'saturation-base-lane.mjs')],
+ '/__human-hue-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'human-hue-lane.mjs')],
  '/__post2-fade-timing-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post2-fade-timing-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
@@ -884,6 +885,8 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   const chorus1Gains=document.chorus1_gains;
   const chorus1Timeline=document.chorus1_timeline;
   const saturationBase=document.saturation_base;
+  const humanHue=document.human_hue;
+  if(humanHue!==undefined&&(referenceHash!=='adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565'||humanHue?.reference_blue!==0.5||humanHue?.reference_orange!==0.4)){res.writeHead(409);return res.end('Human hue overlay belongs to a different score.');}
   if(saturationBase!==undefined&&(referenceHash!=='adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565'||saturationBase?.reference_value!==0.78)){res.writeHead(409);return res.end('Saturation baseline belongs to a different score.');}
   if((chorus1Gains!==undefined||chorus1Timeline!==undefined)&&!chorus1Available){res.writeHead(409);return res.end('Chorus 1 source evidence does not match the reference score and original RMS bands.');}
   const verse2Routing=document.verse2_routing;
@@ -1141,7 +1144,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   // the source file changes after this server starts.
   child.stdin.on('error',()=>{});
   child.stdin.write('{"automation":');
-  delete automation.intro_angle;delete automation.chorus1_leadin_kick;delete automation.verse1_cyan;delete automation.verse1_magenta;delete automation.verse1_wander;delete automation.verse1_articulation;delete automation.verse1_rest;delete automation.verse_palette;delete automation.post2_arc;delete automation.post2_join;delete automation.post2_radius;delete automation.post2_reactive;delete automation.solo1_gains;delete automation.solo2_gains;delete automation.chorus1_timeline;delete automation.saturation_base;
+  delete automation.intro_angle;delete automation.chorus1_leadin_kick;delete automation.verse1_cyan;delete automation.verse1_magenta;delete automation.verse1_wander;delete automation.verse1_articulation;delete automation.verse1_rest;delete automation.verse_palette;delete automation.post2_arc;delete automation.post2_join;delete automation.post2_radius;delete automation.post2_reactive;delete automation.solo1_gains;delete automation.solo2_gains;delete automation.chorus1_timeline;delete automation.saturation_base;delete automation.human_hue;
   child.stdin.write(JSON.stringify(automation));
   if(document.brightness_offset!==undefined)child.stdin.write(',"brightness_offset":'+JSON.stringify(document.brightness_offset));
   if(globalBrightness!==undefined)child.stdin.write(',"global_brightness":'+JSON.stringify(globalBrightness));
@@ -1203,6 +1206,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(chorus1Gains!==undefined)child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));
   if(chorus1Timeline!==undefined)child.stdin.write(',"chorus1_timeline":'+JSON.stringify(chorus1Timeline));
   if(saturationBase!==undefined)child.stdin.write(',"saturation_base":'+JSON.stringify(saturationBase));
+  if(humanHue!==undefined)child.stdin.write(',"human_hue":'+JSON.stringify(humanHue));
   if(chorus1Gains!==undefined||chorus1Timeline!==undefined)child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));
   child.stdin.write(',"score":');
   child.stdin.write(referenceBytes);
@@ -1223,6 +1227,9 @@ if(url==='/rehearsal'){
     if(page.split(importMarker).length!==2||page.split(paletteMarker).length!==2)throw Error('Verse palette adapter marker mismatch');
     page=page.replace(importMarker,"import * as versePaletteWasm from '/src/wasm/orbit_synth_wasm.js';\n"+importMarker);
     page=page.replace(paletteMarker,"if(timing){const overrides=score.presentation?.verse_palette;const override=label==='Verse 1'?overrides?.verse1:overrides?.verse2;if(override){if(typeof versePaletteWasm.rehearsal_verse_palette!=='function')throw Error('Verse palette edits require rebuilding the rehearsal WASM package.');const values=versePaletteWasm.rehearsal_verse_palette(label==='Verse 1'?1:2,t,override);for(const [channel,node] of verseChannels.entries())node.setAttribute('tableValues',Array.from(values.slice(channel*4,channel*4+4),x=>x.toFixed(4)).join(' '));}else setVersePalette(t,timing);canvas.style.filter='url(#verse-palette)';}");
+    const hueMarker="params.colorHue+=(.50*humanPhaseIn-.40*smoothHuman((t-398.9)/1.65))*humanPhaseOut;";
+    if(page.split(hueMarker).length!==2)throw Error('Human hue adapter marker mismatch');
+    page=page.replace(hueMarker,"const humanHue=score.presentation?.human_hue;if(humanHue){if(typeof versePaletteWasm.rehearsal_human_hue!=='function')throw Error('Human hue edits require rebuilding the rehearsal WASM package.');params.colorHue+=versePaletteWasm.rehearsal_human_hue(t,humanHue.blue,humanHue.orange);}else "+hueMarker);
   }
   if(gradientWidthEvidence){
     const marker='renderer.NCYCLE_DEFAULT=paletteCycleAt(t);';

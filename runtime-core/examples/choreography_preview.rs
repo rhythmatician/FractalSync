@@ -14,6 +14,7 @@ use runtime_core::choreography_intro_zoom::{apply_intro_zoom,IntroZoom};
 use runtime_core::choreography_human_phase::{apply_human_phase,HumanPhase};
 use runtime_core::choreography_gradient_width::{gradient_width_stream,GradientWidth};
 use runtime_core::choreography_verse_palette::{verse_palette_tables,Source as VersePaletteSource,Verse as PaletteVerse};
+use runtime_core::choreography_human_hue::human_hue_addition;
 use runtime_core::choreography_palette_choice::{apply_palette_choice,PaletteChoice};
 use runtime_core::choreography_finale_phase_sweep::{apply_finale_phase_sweep,FinalePhaseSweep};
 use runtime_core::choreography_solo2_phase::{apply_solo2_phase,Solo2PhaseCycles};
@@ -66,6 +67,9 @@ struct SwingRotationPlan { target:f64, reference_target:f64 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct VersePalettePlan { verse1:[f64;5], verse2:[f64;5] }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HumanHuePlan { blue:f64, reference_blue:f64, orange:f64, reference_orange:f64 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Post2Reactive { low:Verse1Cyan, high:Verse1Cyan }
@@ -131,6 +135,8 @@ struct PreviewInput {
     verse_palette: Option<VersePalettePlan>,
     #[serde(default)]
     verse_palette_source: Option<VersePaletteSource>,
+    #[serde(default)]
+    human_hue: Option<HumanHuePlan>,
     #[serde(default)]
     palette_mode: Option<PaletteChoice>,
     #[serde(default)]
@@ -372,6 +378,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         gradient_width,
         verse_palette,
         verse_palette_source,
+        human_hue,
         palette_mode,
         finale_phase_sweep,
         solo2_phase_cycles,
@@ -1028,6 +1035,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     score["frames"] = serde_json::to_value(output)?;
+    if let Some(plan)=human_hue {
+        if plan.reference_blue!=0.5||plan.reference_orange!=0.4{return Err("Invalid Human hue references".into());}
+        human_hue_addition(399.,plan.blue,plan.orange)?;
+        if plan.blue!=plan.reference_blue||plan.orange!=plan.reference_orange {
+            if score.get("presentation").is_some_and(|v|!v.is_object()){return Err("Invalid presentation metadata".into());}
+            if score.get("presentation").is_none(){score["presentation"]=serde_json::json!({});}
+            score["presentation"]["human_hue"]=serde_json::json!({"blue":plan.blue,"orange":plan.orange});
+        }
+    }
     if let Some(plan)=verse_palette {
         let source=verse_palette_source.as_ref().ok_or("Missing verse palette source")?;
         verse_palette_tables(source,PaletteVerse::One,source.timing.verse1[0],Some(plan.verse1))?;

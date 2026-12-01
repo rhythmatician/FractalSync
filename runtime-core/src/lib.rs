@@ -108,6 +108,7 @@ pub mod choreography_solo1;
 pub mod choreography_solo1_gains;
 pub mod choreography_solo2_joint;
 pub mod choreography_saturation_base;
+pub mod choreography_human_hue;
 pub mod choreography_chorus1;
 pub mod choreography_chorus1_kick_zoom;
 pub mod choreography_chorus1_leadin_kick;
