@@ -1,5 +1,11 @@
 # Additive typed routing foundation
 
+Provider graphs can be merged into one persistent document with collision and
+clock checks. Provider-scoped partitioning validates every node and rejects
+cross-provider routes rather than silently dropping them. Optional edit-policy
+descriptors tell the UI which controls are editable; the authenticated provider
+remains authoritative when validating a changed graph.
+
 The shared routing document accepts a `brightness` parameter with `add`
 composition and a `linear` edit coordinate. New providers can declare the
 canonical timeline row with `timeline_parameter`; existing documents may omit
