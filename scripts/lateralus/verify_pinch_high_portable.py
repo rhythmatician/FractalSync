@@ -39,8 +39,11 @@ def main() -> None:
         frame = first+i
         offset = frame-spiral_first
         overlay = weights[offset] if 0 <= offset < len(weights) else 0.0
-        age = frame/fps-517.05
-        predicted = magenta*(.003*high)*smooth(age/2.0)*smooth(age/.7)*(1.0-overlay)
+        time = frame/fps
+        age = time-517.05
+        incoming = smooth(age/2.0)*smooth(age/.7)
+        outgoing = 1.0-smooth((time-531.0)/.7) if time >= 531.0 else 1.0
+        predicted = magenta*(.003*high)*incoming*outgoing*(1.0-overlay)
         actual = complex(signals["high_re"][i], signals["high_im"][i])
         error = max(error, abs(predicted-actual))
     if error > 1e-12:
