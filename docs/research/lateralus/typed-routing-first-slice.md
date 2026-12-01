@@ -13,10 +13,14 @@ has external source inputs and parameter destinations; arbitrary processor
 edges and feedback are not yet supported.
 
 The Rust projection carries the authored physical value and log value,
-ordered route contributions in log zoom, per-route depth and source/route
+route contributions in log zoom, canonical stack bounds and composition index,
+per-route depth and source/route
 states, and an optional resolved physical value. Missing, invalid, silent,
 bypassed, and zero-depth states are distinct. A missing or invalid active
 source makes the output invalid rather than silently substituting zero.
+Route projections preserve document display order; the evaluator accumulates
+in stable route-ID order so reorder leaves the result bit-exact. Stack bounds
+are null after a missing or invalid active contribution.
 Frame traces explicitly report the clock and half-open coverage. View or
 lane visibility is absent from the document and cannot alter evaluation.
 
