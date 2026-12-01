@@ -77,7 +77,7 @@
     "pinch_seed_high": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
       "description":"Recorded studio high-RMS pinch magenta seed gain through its held-chord handoff.",
-      "properties":{"gain":{"type":"number"},"reference_gain":{"const":0.003}}
+      "properties":{"gain":{"type":"number"},"reference_gain":{"const":0.003},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}
     },
     "chorus2_radial": {
       "type":"object","additionalProperties":false,"required":["scale","reference_scale"],

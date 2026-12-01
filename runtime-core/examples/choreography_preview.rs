@@ -445,7 +445,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         apply_outro_phase_gains(&mut output,fps,g,outro_phase_source.as_ref().ok_or("Missing outro phase source")?)?;
     }
     if let Some(g)=pinch_seed_high {
-        if g.gain!=g.reference_gain {
+        if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
             let changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).skip(31023).take(879).any(|(a,b)|a[2]!=b[2])));
             if changed||automation.crossovers.as_ref().is_some_and(|x|gain_changes_between(&x.high_gain,517.05,531.7)){return Err("Pinch seed gain requires original studio high-band crossover through the handoff".into());}
             if automation.scenes.iter().any(|scene|scene.start<531.7&&(scene.end>517.05||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Pinch seed gain cannot combine with overlapping seed edits".into());}
