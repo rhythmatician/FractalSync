@@ -153,3 +153,4 @@ pub mod choreography_solo2_zoom;
 pub mod choreography_solo2_rotation;
 pub mod choreography_swing_tame;
 pub mod choreography_swing_seed_curve;
+pub mod choreography_solo2_phase_curve;
