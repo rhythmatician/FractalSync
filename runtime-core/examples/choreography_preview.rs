@@ -7,6 +7,7 @@ use runtime_core::choreography_chorus1::{apply_chorus1_gains, Chorus1Gains, Chor
 use runtime_core::choreography_global_brightness::{apply_global_brightness,apply_global_curve,GlobalBrightness};
 use runtime_core::choreography_brightness_offset::{apply_brightness_offset,BrightnessOffset};
 use runtime_core::choreography_swing_zoom::{apply_swing_zoom,SwingZoom};
+use runtime_core::choreography_intro_zoom::{apply_intro_zoom,IntroZoom};
 use runtime_core::choreography_human_phase::{apply_human_phase,HumanPhase};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -50,6 +51,8 @@ struct PreviewInput {
     brightness_offset: Option<BrightnessOffset>,
     #[serde(default)]
     swing_zoom: Option<SwingZoom>,
+    #[serde(default)]
+    intro_zoom: Option<IntroZoom>,
     #[serde(default)]
     human_phase: Option<HumanPhase>,
 }
@@ -123,6 +126,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         global_palette_phase,
         brightness_offset,
         swing_zoom,
+        intro_zoom,
         human_phase,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
@@ -290,6 +294,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         apply_swing_zoom(&mut output,&approved_frames,fps,curve)?;
+    }
+    if let Some(curve)=&intro_zoom {
+        let changed=curve.keyframes.len()!=curve.reference_keyframes.len()||curve.keyframes.iter().zip(&curve.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value);
+        if changed {
+            let end=curve.keyframes.last().ok_or("Intro zoom needs nodes")?.time+curve.handoff_seconds;
+            if automation.scenes.iter().any(|scene|scene.start<end && scene.lanes.iter().any(|lane|lane.parameter==runtime_core::choreography::Parameter::Zoom &&
+                (std::mem::discriminant(&lane.interpolation)!=std::mem::discriminant(&lane.reference_interpolation.unwrap_or(lane.interpolation)) ||
+                 lane.keyframes.len()!=lane.reference_keyframes.len() || lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {
+                return Err("Intro zoom cannot be combined with overlapping edited scene zoom curves".into());
+            }
+        }
+        apply_intro_zoom(&mut output,fps,curve)?;
     }
     if let Some(curve)=&human_phase {
         if curve.keyframes!=curve.reference_keyframes {
