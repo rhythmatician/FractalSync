@@ -68,8 +68,10 @@ def main() -> None:
     low -= gaussian_filter1d(low, 18)
     high -= gaussian_filter1d(high, 18)
     envelope = smooth((t-start)/.6)*(1-smooth((t-(end-.18))/.18))
-    cyan = .030*low[idx]*scale*envelope
-    magenta = .022*high[idx]*turn*envelope
+    cyan_scalar = .030*low[idx]*envelope
+    magenta_scalar = .022*high[idx]*envelope
+    cyan = cyan_scalar*scale
+    magenta = magenta_scalar*turn
     requested = cyan+magenta
     factor = np.ones(len(idx))
     for _ in range(18):
@@ -84,12 +86,16 @@ def main() -> None:
         return [float(z.real), float(z.imag)]
 
     frames = [{"authored": pair(a), "cyan_request": pair(c), "magenta_request": pair(m),
+               "cyan_scalar": float(cs), "magenta_scalar": float(ms),
+               "cyan_basis": pair(cb), "magenta_basis": pair(mb),
                "constraint_correction": pair(x), "final": pair(z)}
-              for a, c, m, x, z in zip(route, cyan, magenta, correction, final)]
+              for a, c, m, x, z, cs, ms, cb, mb in zip(route, cyan, magenta, correction, final,
+                  cyan_scalar, magenta_scalar, scale, turn)]
     out = {"version": 1, "reference_sha256": hashlib.sha256(approved_bytes).hexdigest(),
            "bands_sha256": hashlib.sha256(bands_path.read_bytes()).hexdigest(),
            "before_sha256": hashlib.sha256(before_path.read_bytes()).hexdigest(),
            "fps": fps, "first_frame": int(idx[0]), "source": "recorded_studio_gaussian_noncausal",
+           "scalar_units": "signed displacement in the c plane before cardioid limiting",
            "max_error": float(error), "clipped_frames": int(np.count_nonzero(factor < 1)), "frames": frames}
     output_path.write_text(json.dumps(out, separators=(",", ":"))+"\n", encoding="utf-8")
     print(json.dumps({key: out[key] for key in ("first_frame", "max_error", "clipped_frames")}))

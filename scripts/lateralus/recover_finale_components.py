@@ -17,6 +17,18 @@ def main() -> None:
         raise ValueError("unexpected finale sample count")
     anchors = [sample["anchor"] for sample in samples]
     seeds = [sample["seed"] for sample in samples]
+    def scalar(sample):
+        phase = sample["phase"]
+        reset = finale["reset_fraction"]
+        span = 1. - reset
+        if phase < span:
+            wave = 1. - phase/span
+        else:
+            u = (phase-span)/reset
+            smooth = u*u*u*(10.+u*(-15.+6.*u))
+            wave = smooth - reset/span*(u-smooth)
+        return finale["chart_excursion"]*(wave-.5+finale["bias"])
+    scalars = [scalar(sample) for sample in samples]
     drift = [seeds[-1][k] - seeds[0][k] for k in range(2)]
     first, end = math.ceil(443*fps), math.ceil(483.21*fps)
     frames = []
@@ -33,13 +45,16 @@ def main() -> None:
         cyan = [seed[k]-anchor[k] for k in range(2)]
         final = [authored[k]+cyan[k] for k in range(2)]
         max_error = max(max_error, *(abs(final[k]-score["frames"][i][k]) for k in range(2)))
+        cyan_scalar = scalars[j]+(scalars[j+1]-scalars[j])*frac
         frames.append({"authored": authored, "cyan_request": cyan, "magenta_request": [0.,0.],
+                       "cyan_scalar": cyan_scalar, "magenta_scalar": 0.,
                        "constraint_correction": [0.,0.], "final": final})
     if max_error > 1e-12:
         raise ValueError(f"finale replay differs from approved score: {max_error}")
     out = {"version":1,"reference_sha256":hashlib.sha256(score_bytes).hexdigest(),
            "finale_sha256":hashlib.sha256(finale_path.read_bytes()).hexdigest(),
            "fps":fps,"first_frame":first,"source":"studio_fixed_clock_sawtooth",
+           "scalar_units":"signed c-plane displacement at source samples, linearly interpolated; vector basis also changes between samples",
            "max_error":max_error,"frames":frames}
     output_path.write_text(json.dumps(out,separators=(",", ":"))+"\n",encoding="utf-8")
     print(json.dumps({"first_frame":first,"frames":len(frames),"max_error":max_error}))
