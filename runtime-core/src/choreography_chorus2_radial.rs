@@ -1,9 +1,11 @@
 //! Ordered Chorus 2 radial/cyan replay with the original outgoing handoff.
 use num_complex::Complex64 as C;
 use serde::Deserialize;
-#[derive(Clone,Copy,Debug,Deserialize)]
+use crate::choreography::{Interpolation,Keyframe};
+use crate::choreography_gain_curve::{sample,validate};
+#[derive(Clone,Debug,Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Chorus2Radial{pub scale:f64,pub reference_scale:f64}
+pub struct Chorus2Radial{pub scale:f64,pub reference_scale:f64,#[serde(default)]pub interpolation:Interpolation,#[serde(default)]pub keyframes:Vec<Keyframe>}
 #[derive(Debug,Deserialize)]pub struct Source{pub fps:f64,pub first_frame:usize,pub exit_first_frame:usize,pub end_frame_exclusive:usize,pub samples:Vec<Sample>}
 #[derive(Debug,Deserialize)]pub struct Sample{pub low:f64,pub low_smoothed:f64}
 fn smooth(v:f64)->f64{let x=v.clamp(0.0,1.0);x*x*x*(10.0+x*(-15.0+6.0*x))}
@@ -25,8 +27,9 @@ fn exit(t:f64,low:f64,scale:f64)->C{
 }
 pub fn apply_chorus2_radial(frames:&mut [[f64;10]],fps:f64,g:Chorus2Radial,s:&Source)->Result<(), &'static str>{
  if fps!=60.0||s.fps!=fps||s.first_frame!=13862||s.exit_first_frame!=14876||s.end_frame_exclusive!=14918||s.samples.len()!=1056||frames.len()<s.end_frame_exclusive||g.reference_scale!=1.0||!g.scale.is_finite(){return Err("Invalid Chorus 2 radial source or scale")}
- if g.scale==1.0{return Ok(())}
+ validate(&g.keyframes)?;
+ if (g.keyframes.is_empty()&&g.scale==1.0)||(!g.keyframes.is_empty()&&g.keyframes.iter().all(|k|k.value==1.0)){return Ok(())}
  let frozen=s.samples[s.exit_first_frame-s.first_frame].low_smoothed;let mut deltas=Vec::with_capacity(s.samples.len());
- for (i,row) in s.samples.iter().enumerate(){let frame=s.first_frame+i;let t=frame as f64/fps;let diff=if frame<s.exit_first_frame{radial(t,row.low_smoothed,g.scale)-radial(t,row.low_smoothed,1.0)+cyan(t,row.low,row.low_smoothed,g.scale)-cyan(t,row.low,row.low_smoothed,1.0)}else{exit(t,frozen,g.scale)-exit(t,frozen,1.0)};if !(frames[frame][0]+diff.re).is_finite()||!(frames[frame][1]+diff.im).is_finite(){return Err("Chorus 2 radial edit is not finite")};deltas.push(diff)}
+ for (i,row) in s.samples.iter().enumerate(){let frame=s.first_frame+i;let t=frame as f64/fps;let source_time=if frame<s.exit_first_frame{t}else{247.93-1e-7};let scale=sample(&g.keyframes,g.interpolation,g.scale,source_time);let diff=if frame<s.exit_first_frame{radial(t,row.low_smoothed,scale)-radial(t,row.low_smoothed,1.0)+cyan(t,row.low,row.low_smoothed,scale)-cyan(t,row.low,row.low_smoothed,1.0)}else{exit(t,frozen,scale)-exit(t,frozen,1.0)};if !(frames[frame][0]+diff.re).is_finite()||!(frames[frame][1]+diff.im).is_finite(){return Err("Chorus 2 radial edit is not finite")};deltas.push(diff)}
  for (i,d) in deltas.into_iter().enumerate(){frames[s.first_frame+i][0]+=d.re;frames[s.first_frame+i][1]+=d.im;}Ok(())
 }

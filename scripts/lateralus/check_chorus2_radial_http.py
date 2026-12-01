@@ -40,4 +40,18 @@ for i in range(len(edited)):
     assert edited[i][4:]==score["frames"][i][4:]
     if i<first or i>=end:
         assert edited[i][:2]==score["frames"][i][:2]
+plan["chorus2_radial"]={"scale":1,"reference_scale":1,"interpolation":"linear","keyframes":[{"time":231,"value":0},{"time":247.929,"value":0},{"time":247.931,"value":1}]}
+keyed=send(plan)["frames"]
+for frame in range(first,split):
+    assert abs(complex(*keyed[frame][:2])-complex(*edited[frame][:2]))<1e-12, frame
+source_scale=(247.93-1e-7-247.929)/.002
+age=247.93-1e-7-231.02
+direction=cmath.exp(1j*(2.82+.105*math.sin(age*.22)+.012*math.sin(age*1.55)))
+base_seed=1.034*direction
+def tail(t: float, scale: float) -> complex:
+    extra=.012*max(0,min(1,frozen/1.5))*scale*direction
+    return (extra/2-((base_seed+extra)**2-base_seed**2)/4)*(1-smooth((t-247.93)/.7))
+for frame in range(split,end):
+    expected=complex(*score["frames"][frame][:2])+tail(frame/60,source_scale)-tail(frame/60,1)
+    assert abs(complex(*keyed[frame][:2])-expected)<1e-12, frame
 print("Chorus 2 HTTP: exact default, independently replayed zero-scale seed, tracked camera response, and other channels passed.")

@@ -117,7 +117,7 @@
     "chorus2_radial": {
       "type":"object","additionalProperties":false,"required":["scale","reference_scale"],
       "description":"Recorded studio low-RMS Chorus 2 radial gain scale, with cyan and camera dependencies.",
-      "properties":{"scale":{"type":"number"},"reference_scale":{"const":1}}
+      "properties":{"scale":{"type":"number"},"reference_scale":{"const":1},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}
     },
     "pinch_phase_mid": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],

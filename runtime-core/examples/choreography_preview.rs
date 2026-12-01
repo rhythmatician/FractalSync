@@ -537,7 +537,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         apply_pinch_seed_high(&mut output,fps,g,pinch_seed_high_source.as_ref().ok_or("Missing pinch seed source")?)?;
     }
     if let Some(g)=chorus2_radial {
-        if g.scale!=g.reference_scale {
+        if (g.keyframes.is_empty()&&g.scale!=g.reference_scale)||g.keyframes.iter().any(|k|k.value!=g.reference_scale) {
             let changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(14918).any(|(a,b)|a[0]!=b[0])));
             if changed||automation.crossovers.as_ref().is_some_and(|x|gain_changes_before(&x.low_gain,14918.0/60.0)){return Err("Chorus 2 radial replay requires the original studio low-band filter history".into());}
             if automation.scenes.iter().any(|scene|scene.start<14918.0/60.0&&(scene.end>231.0||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Chorus 2 radial replay cannot combine with overlapping seed edits".into());}
