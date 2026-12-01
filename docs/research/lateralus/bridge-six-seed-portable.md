@@ -26,3 +26,12 @@ interval if all these weights and held endpoints are reevaluated. Other
 bridge and Swing components remain separate, and the final endpoint can
 affect adjacent route continuity. The timed studio clock does not establish
 a live beat detector.
+
+`runtime-core/src/choreography_bridge_six.rs` implements this source as an
+optional keyed amplitude. It samples each gain at its original source time,
+including frozen cue views and the held 290/371-second endpoints, and adds
+the edited-minus-reference contribution to real `c`. Its test checks all
+5,280 recorded pulse contributions and neutral/invalid edit behavior. The
+caller must bind the score identity and prevent conflicting operations that
+replace the same seed; this module alone is not a complete preview or live
+performance integration.
