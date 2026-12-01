@@ -30,6 +30,7 @@ use runtime_core::choreography_swing_start::{apply_swing_start,SwingStart};
 use runtime_core::choreography_pinch_held_drift::{apply_pinch_held_drift,PinchHeldDrift,Source as PinchHeldDriftSource};
 use runtime_core::choreography_outro_destination::{apply_outro_destination,OutroDestination};
 use runtime_core::choreography_chorus_sweeps::{apply_chorus_sweeps,ChorusSweeps};
+use runtime_core::choreography_human_runaway::{apply_human_runaway,HumanRunaway,Source as HumanRunawaySource};
 use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,OutroPhaseGains};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -149,6 +150,10 @@ struct PreviewInput {
     outro_destination: Option<OutroDestination>,
     #[serde(default)]
     chorus_sweeps: Option<ChorusSweeps>,
+    #[serde(default)]
+    human_runaway: Option<HumanRunaway>,
+    #[serde(default)]
+    human_runaway_source: Option<HumanRunawaySource>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -258,6 +263,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         pinch_held_drift_source,
         outro_destination,
         chorus_sweeps,
+        human_runaway,
+        human_runaway_source,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -477,6 +484,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if automation.scenes.iter().any(|scene| (scene.end>531.0 || scene.lanes.iter().any(|l|l.carry_after)) && scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset) && (lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {return Err("Held-chord seed gains cannot combine with overlapping seed edits".into());}
         }
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
+    }
+    if let Some(g)=human_runaway {
+        if g.gain!=g.reference_gain && automation.scenes.iter().any(|scene|scene.start<24081.0/60.0&&(scene.end>399.0||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Human runaway gain cannot combine with overlapping seed edits".into());}
+        apply_human_runaway(&mut output,fps,g,human_runaway_source.as_ref().ok_or("Missing Human runaway source")?)?;
     }
     if let Some(g)=chorus_sweeps { apply_chorus_sweeps(&mut output,fps,&g)?; }
     if let Some(g)=outro_destination {

@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "human_runaway": {
+      "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
+      "description":"Original Human runaway amplitude; preserves the historical release mismatch and applies camera landmark tracking.",
+      "properties":{"gain":{"type":"number"},"reference_gain":{"const":0.012}}
+    },
     "chorus_sweeps": {
       "type":"object","additionalProperties":false,"required":["cycles","reference_cycles"],
       "description":"Original chorus cycle totals carry into subsequent phase; noninteger changes shift Human's blue arrival. Frozen offline footage is unchanged.",
