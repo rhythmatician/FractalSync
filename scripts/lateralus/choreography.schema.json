@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "swing_start": {
+      "type":"object","additionalProperties":false,"required":["offset","reference_offset"],
+      "description":"Additive complex offset to the recovered Swing start, faded through the source journey. Camera remains recorded.",
+      "properties":{"offset":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}},"reference_offset":{"const":[0,0]}}
+    },
     "bridge_anchor": {
       "type":"object","additionalProperties":false,"required":["route_start","route_span","kick_target"],
       "description":"Studio-timed bridge real-axis anchor, including kick alignment and source-time holds.",

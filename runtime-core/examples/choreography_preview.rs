@@ -26,6 +26,7 @@ use runtime_core::choreography_bridge_six::{apply_bridge_six,BridgeSixGain};
 use runtime_core::choreography_bridge_low::{apply_bridge_low,BridgeLow,Source as BridgeLowSource};
 use runtime_core::choreography_bridge_thump::{apply_bridge_thump,BridgeThump,Source as BridgeThumpSource};
 use runtime_core::choreography_bridge_anchor::{apply_bridge_anchor,BridgeAnchor};
+use runtime_core::choreography_swing_start::{apply_swing_start,SwingStart};
 use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,OutroPhaseGains};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -135,6 +136,8 @@ struct PreviewInput {
     bridge_thump_source: Option<BridgeThumpSource>,
     #[serde(default)]
     bridge_anchor: Option<BridgeAnchor>,
+    #[serde(default)]
+    swing_start: Option<SwingStart>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -239,6 +242,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         bridge_thump_seed,
         bridge_thump_source,
         bridge_anchor,
+        swing_start,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -458,6 +462,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if automation.scenes.iter().any(|scene| (scene.end>531.0 || scene.lanes.iter().any(|l|l.carry_after)) && scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset) && (lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {return Err("Held-chord seed gains cannot combine with overlapping seed edits".into());}
         }
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
+    }
+    if let Some(g)=swing_start {
+        if g.offset!=g.reference_offset && automation.scenes.iter().any(|scene|scene.start<377.0&&(scene.end>370.5||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Swing start offset cannot combine with overlapping seed edits".into());}
+        apply_swing_start(&mut output,fps,&g)?;
     }
     if let Some(g)=bridge_anchor {
         let changed=|lane:&runtime_core::choreography_bridge_anchor::Lane| (lane.keyframes.is_empty()&&lane.value!=lane.reference_value)||lane.keyframes.iter().any(|k|k.value!=lane.reference_value);
