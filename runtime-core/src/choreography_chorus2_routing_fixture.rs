@@ -106,11 +106,40 @@ impl Chorus2Fixture {
         let mut upgraded=old.clone();for route in &mut upgraded.routes {route.depth.bounds.max=f64::MAX;}
         self.validate_pinned_document(&upgraded)?;Ok(upgraded)
     }
+    /// Explicitly import legacy source gains into their existing typed routes.
+    /// A non-reference target is rejected instead of overwriting user edits.
+    pub fn import_legacy_gains(&self,old:&Document,guitar:Option<&crate::choreography_pre2_guitar_zoom::GuitarZoom>,kick:Option<&crate::choreography_chorus2_kick_zoom::KickZoom>)->Result<Document,String>{
+        use crate::choreography::{Interpolation as L,Keyframe};
+        use crate::choreography_routing::{Interpolation as I,Key};
+        fn authored(id:&str,gain:f64,mode:L,keys:&[Keyframe])->Result<Authored,String>{
+            if !gain.is_finite()||gain<0.0||keys.iter().any(|k|!k.value.is_finite()||k.value<0.0){return Err("legacy gain must be finite and nonnegative".into())}
+            crate::choreography_gain_curve::validate(keys).map_err(str::to_string)?;
+            let interpolation=match mode{L::Linear=>I::Linear,L::Quintic=>I::Quintic,L::Smooth=>I::Septic};
+            Ok(Authored::Envelope{interpolation,keys:keys.iter().enumerate().map(|(i,k)|Key{id:format!("{id}.imported.{i}"),time:k.time,value:k.value}).collect(),fallback:Some(gain)})
+        }
+        self.validate_pinned_document(old)?;
+        if guitar.is_none()&&kick.is_none(){return Err("no legacy source gains supplied".into())}
+        let mut result=old.clone();
+        let mut apply=|id:&str,reference:f64,gain:f64,mode:L,keys:&[Keyframe]|->Result<(),String>{
+            let expected=self.document.routes.iter().find(|r|r.id==id).ok_or("missing reference route")?;
+            let route=result.routes.iter_mut().find(|r|r.id==id).ok_or("missing target route")?;
+            if route.source_id!=expected.source_id||route.parameter_id!=expected.parameter_id||route.bypassed||route.active_intervals!=expected.active_intervals||route.depth.authored!=(Authored::Constant{value:reference}){return Err("target route has existing edits".into())}
+            route.depth.bounds.max=f64::MAX;route.depth.authored=authored(id,gain,mode,keys)?;Ok(())
+        };
+        if let Some(g)=guitar {if g.reference_gain!=0.21{return Err("invalid guitar reference gain".into())}apply("camera.zoom.guitar",0.21,g.gain,g.interpolation,&g.keyframes)?;}
+        if let Some(k)=kick {if k.reference_gain!=0.24{return Err("invalid kick reference gain".into())}apply("camera.zoom.kick",0.24,k.gain,k.interpolation,&k.keyframes)?;}
+        self.validate_pinned_document(&result)?;Ok(result)
+    }
     pub fn is_reference_document(&self,edited:&Document)->Result<bool,String>{
         self.validate_pinned_document(edited)?;
         let mut canonical=edited.clone();
         if canonical.parameters[0].authored==bound_baseline(){canonical.parameters[0].authored=self.document.parameters[0].authored.clone();}
-        for route in &mut canonical.routes {if route.depth.bounds.max==f64::MAX{route.depth.bounds.max=1.0;}}
+        for route in &mut canonical.routes {
+            if route.depth.bounds.max==f64::MAX{route.depth.bounds.max=1.0;}
+            if let (Some(reference),Authored::Envelope{keys,fallback:Some(value),..})=(self.document.routes.iter().find(|r|r.id==route.id),&route.depth.authored) {
+                if keys.is_empty()&&reference.depth.authored==(Authored::Constant{value:*value}){route.depth.authored=reference.depth.authored.clone();}
+            }
+        }
         Ok(canonical==self.document)
     }
     /// The authored expression, evidence and source descriptors remain pinned;
@@ -227,11 +256,31 @@ impl Chorus2Fixture {
         let upgraded=f.upgrade_route_depth_range(&f.document).unwrap();assert!(f.is_reference_document(&upgraded).unwrap());assert!(f.upgrade_route_depth_range(&upgraded).is_err());
         for (mode,legacy_mode) in [(Interpolation::Linear,LegacyInterpolation::Linear),(Interpolation::Quintic,LegacyInterpolation::Quintic),(Interpolation::Septic,LegacyInterpolation::Smooth)] {
             let keys=vec![Key{id:"a".into(),time:228.0,value:0.5},Key{id:"b".into(),time:232.0,value:1.6},Key{id:"c".into(),time:235.0,value:0.6}];
-            let mut edit=upgraded.clone();edit.routes.iter_mut().find(|r|r.id=="camera.zoom.kick").unwrap().depth.authored=Authored::Envelope{interpolation:mode,keys:keys.clone()};
+            let mut edit=upgraded.clone();edit.routes.iter_mut().find(|r|r.id=="camera.zoom.kick").unwrap().depth.authored=Authored::Envelope{interpolation:mode,keys:keys.clone(),fallback:None};
             let control=KickZoom{gain:0.24,reference_gain:0.24,interpolation:legacy_mode,keyframes:keys.iter().map(|k|Keyframe{time:k.time,value:k.value}).collect()};
             let mut legacy=f.score.frames.clone();apply_chorus2_kick_zoom(&mut legacy,60.0,&control,&p,&c).unwrap();
             for i in 12213..17340 {let actual=f.evaluate_frame(i,&edit).unwrap().resolved_physical;assert!((actual-legacy[i][4]).abs()<2e-12,"mode {mode:?} frame {i}");}
         }
         let mut bad=upgraded.clone();bad.routes[0].depth.bounds.min=-1.0;assert!(f.validate_pinned_document(&bad).is_err());
+    }
+    #[test] fn legacy_gain_import_preserves_keys_fallback_and_combined_output(){
+        use crate::choreography::{Interpolation,Keyframe};
+        use crate::choreography_pre2_guitar_zoom::{apply_pre2_guitar_zoom,GuitarZoom,Source as GuitarSource};
+        use crate::choreography_chorus2_kick_zoom::{apply_chorus2_kick_zoom,KickZoom,PreSource};
+        use crate::choreography_chorus2_solo_zoom::Source;
+        let score=include_bytes!("../../docs/research/lateralus/choreography-snapshot.json");let pre=include_bytes!("../../docs/research/lateralus/pre2-post2-camera.json");let chorus=include_bytes!("../../docs/research/lateralus/chorus2-zoom-inputs.json");
+        let f=Chorus2Fixture::from_pinned_bytes(score,pre,chorus).unwrap();let ps:PreSource=serde_json::from_slice(pre).unwrap();let gs:GuitarSource=serde_json::from_slice(pre).unwrap();let cs:Source=serde_json::from_slice(chorus).unwrap();
+        let guitar=GuitarZoom{gain:0.7,reference_gain:0.21,interpolation:Interpolation::Quintic,keyframes:vec![Keyframe{time:204.0,value:0.42},Keyframe{time:232.0,value:1.2}]};
+        let kick=KickZoom{gain:0.9,reference_gain:0.24,interpolation:Interpolation::Smooth,keyframes:vec![Keyframe{time:229.0,value:0.5},Keyframe{time:235.0,value:1.6}]};
+        let graph=f.import_legacy_gains(&f.document,Some(&guitar),Some(&kick)).unwrap();
+        for (id,fallback) in [("camera.zoom.guitar",0.7),("camera.zoom.kick",0.9)]{let route=graph.routes.iter().find(|r|r.id==id).unwrap();let Authored::Envelope{fallback:actual,..}=&route.depth.authored else{panic!("missing keys")};assert_eq!(*actual,Some(fallback));}
+        let mut legacy=f.score.frames.clone();apply_pre2_guitar_zoom(&mut legacy,60.0,&guitar,&gs).unwrap();apply_chorus2_kick_zoom(&mut legacy,60.0,&kick,&ps,&cs).unwrap();
+        for i in 12213..17340{assert!((f.evaluate_frame(i,&graph).unwrap().resolved_physical-legacy[i][4]).abs()<2e-12,"frame {i}");}
+        assert!(f.import_legacy_gains(&graph,Some(&guitar),None).is_err());
+        let mut bad=guitar.clone();bad.reference_gain=0.3;assert!(f.import_legacy_gains(&f.document,Some(&bad),None).is_err());
+        let neutral=KickZoom{gain:0.24,reference_gain:0.24,interpolation:Interpolation::Smooth,keyframes:vec![]};
+        let imported=f.import_legacy_gains(&f.document,None,Some(&neutral)).unwrap();assert!(f.is_reference_document(&imported).unwrap());
+        let route=imported.routes.iter().find(|r|r.id=="camera.zoom.kick").unwrap();assert!(matches!(&route.depth.authored,Authored::Envelope{interpolation:routing::Interpolation::Septic,keys,fallback:Some(v)} if keys.is_empty()&&*v==0.24));
+        assert_eq!(f.evaluate_frame(13900,&imported).unwrap().resolved_physical.to_bits(),f.score.frames[13900][4].to_bits());
     }
 }

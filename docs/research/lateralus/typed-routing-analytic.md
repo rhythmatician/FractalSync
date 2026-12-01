@@ -7,6 +7,11 @@ reference other bindings, so they cannot form dependency cycles. `if_less`
 selects expression branches at evaluation time. Bindings are constant values,
 not keyframed envelopes; hosts enforce source-specific cross-binding constraints.
 
+An envelope may carry a finite in-bounds `fallback`. With keys, it is retained
+without affecting interpolation; with no keys, it becomes the evaluated value.
+An empty envelope without fallback is invalid. Existing documents without the
+optional field keep their previous behavior.
+
 The routing document accepts an `analytic` authored value containing a typed
 expression over song time in seconds. Constants, arithmetic, powers, clamps,
 quintic and septic easing, and piecewise half-open time intervals can be

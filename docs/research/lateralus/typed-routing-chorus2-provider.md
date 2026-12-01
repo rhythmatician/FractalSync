@@ -18,6 +18,16 @@ through the complete continuation. The final zoom bounds and no-worsened
 rotation constraint still apply; an extreme depth can therefore be rejected
 if it produces an invalid or out-of-bounds result.
 
+`import_legacy_gains` explicitly imports either or both legacy guitar and kick
+controls into their existing source routes. It checks reference gains, key
+ordering, finite nonnegative values and an unedited target route; existing
+target edits are not overwritten. Key times and interpolation are preserved,
+and deterministic key IDs are assigned. The legacy constant gain is retained
+as the typed envelope's `fallback`, even if keys are present or later removed.
+Legacy Smooth maps to septic. Import returns a new graph and does not remove
+fields from a saved project; a host must validate the candidate and remove only
+the imported fields atomically.
+
 The authenticated Chorus2 fixture extends the Pre2 typed zoom provider over
 frames 12213–17339, at 60 frames per second. It reconstructs the original
 entrance, push, Chorus2-to-Solo1 transition, Solo1 hold and Post2 fade as a
