@@ -1,7 +1,13 @@
 // The view stores no route state; every edit goes through the persistent document.
-export function createRoutingParameterInspector({getPlan,getEvidence,commit}) {
+export function createRoutingParameterInspector({getPlan,getEvidence,commit,onViewChange}) {
  let open=false;
- return {mount(grid,parameterId,rowIndex) {
+ const preferenceKey='fractal-routing-view-v1';
+ let shown=new Set();
+ try{const value=JSON.parse(localStorage.getItem(preferenceKey)??'[]');if(Array.isArray(value))shown=new Set(value.filter(item=>typeof item==='string'))}catch{}
+ const hiddenKey='fractal-routing-hidden-contributions-v1';
+ let hiddenRoutes=new Set();
+ try{const value=JSON.parse(localStorage.getItem(hiddenKey)??'[]');if(Array.isArray(value))hiddenRoutes=new Set(value.filter(item=>typeof item==='string'))}catch{}
+ return {showContributions(parameterId){return shown.has(parameterId)},showRoute(routeId){return !hiddenRoutes.has(routeId)},mount(grid,parameterId,rowIndex) {
   const row=grid.querySelector(`td[data-row="${rowIndex}"]`)?.parentElement;
   const evidence=getEvidence();
   if(!row || !evidence?.document)return;
@@ -18,6 +24,9 @@ export function createRoutingParameterInspector({getPlan,getEvidence,commit}) {
    details.append(explanation,button);
   }else{
    const note=document.createElement('p');note.textContent=`${descriptor.label} · ${descriptor.unit} · verified studio coverage only`;details.append(note);
+   const viewLabel=document.createElement('label'),view=document.createElement('input');view.type='checkbox';view.checked=shown.has(parameterId);view.setAttribute('aria-label','Show evaluated contributions for '+descriptor.label);
+   view.addEventListener('change',()=>{if(view.checked)shown.add(parameterId);else shown.delete(parameterId);try{localStorage.setItem(preferenceKey,JSON.stringify([...shown]))}catch{}onViewChange()});
+   viewLabel.append(view,document.createTextNode(' Show evaluated contributions'));details.append(viewLabel);
    for(const route of documentModel.routes.filter(r=>r.parameter_id===parameterId)){
     const section=document.createElement('div'),label=document.createElement('label');
     label.textContent=route.label+' depth ';
@@ -28,7 +37,10 @@ export function createRoutingParameterInspector({getPlan,getEvidence,commit}) {
     }else{input.disabled=true;input.title='This depth is automated; edit its envelope in the timeline.'}
     label.append(input);
     const bypassLabel=document.createElement('label'),bypass=document.createElement('input');bypass.type='checkbox';bypass.checked=route.bypassed;bypass.setAttribute('aria-label','Bypass '+route.label+' route');bypass.addEventListener('change',()=>{route.bypassed=bypass.checked;commit()});
-    bypassLabel.append(bypass,document.createTextNode(' Bypass'));section.append(label,bypassLabel);details.append(section);
+    bypassLabel.append(bypass,document.createTextNode(' Bypass'));
+    const contributionLabel=document.createElement('label'),contribution=document.createElement('input');contribution.type='checkbox';contribution.checked=!hiddenRoutes.has(route.id);contribution.setAttribute('aria-label','Show '+route.label+' contribution');
+    contribution.addEventListener('change',()=>{if(contribution.checked)hiddenRoutes.delete(route.id);else hiddenRoutes.add(route.id);try{localStorage.setItem(hiddenKey,JSON.stringify([...hiddenRoutes]))}catch{}onViewChange()});
+    contributionLabel.append(contribution,document.createTextNode(' Show contribution'));section.append(label,bypassLabel,contributionLabel);details.append(section);
    }
   }
   row.querySelector('th')?.append(details);

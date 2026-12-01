@@ -8,5 +8,8 @@ assert.deepEqual(drawLogContributions(ctx,{trace,start:0,end:3,width:4,height:10
 assert.equal(paths.length,2); // Invalid frame splits the path; no fabricated bridge across it.
 assert.deepEqual(paths[0][0],[0,54]);
 assert.deepEqual(paths[1][0],[0,44]); // Second route starts at baseline + first contribution.
+paths.length=0;
+assert.deepEqual(drawLogContributions(ctx,{trace,start:0,end:3,width:4,height:108,min:0,max:2,showRoute:id=>id==='high'}),['high']);
+assert.deepEqual(paths[0][0],[0,44]); // Hiding a layer does not change the evaluator's bounds.
 assert.deepEqual(drawLogContributions(ctx,{trace:null,start:0,end:1,width:2,height:10,min:0,max:1}),[]);
 console.log('Evaluated log contribution stacking and invalid-coverage gaps passed.');
