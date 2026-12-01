@@ -13,11 +13,14 @@ pub struct Cyan {pub gain:f64,pub reference_gain:f64,#[serde(default)]pub interp
 /// contribution for these inputs only. Caller verifies source/score/clock
 /// evidence and guards overlapping seed edits. Lobe membership is uncertified.
 pub fn apply_verse1_cyan(frames:&mut [[f64;10]],fps:f64,c:Cyan,s:&Source)->Result<(), &'static str>{
- if fps!=60.0||frames.len()!=33856||s.fps!=fps||s.reference_sha256!=SCORE||s.source_bands_sha256!=BANDS||s.reference_gain!=0.48||c.reference_gain!=0.48||!c.gain.is_finite()||!(0.0..=0.96).contains(&c.gain)||c.keyframes.iter().any(|k|!k.value.is_finite()||!(0.0..=0.96).contains(&k.value))||s.spans.len()!=2{return Err("Invalid Verse 1 cyan source or gain")}
+ apply_response(frames,fps,c,s,0.48,0.96)
+}
+pub(crate) fn apply_response(frames:&mut [[f64;10]],fps:f64,c:Cyan,s:&Source,reference:f64,maximum:f64)->Result<(), &'static str>{
+ if fps!=60.0||frames.len()!=33856||s.fps!=fps||s.reference_sha256!=SCORE||s.source_bands_sha256!=BANDS||s.reference_gain!=reference||c.reference_gain!=reference||!c.gain.is_finite()||!(0.0..=maximum).contains(&c.gain)||c.keyframes.iter().any(|k|!k.value.is_finite()||!(0.0..=maximum).contains(&k.value))||s.spans.len()!=2{return Err("Invalid Verse 1 lobe response source or gain")}
  validate(&c.keyframes)?;
  for (span,(first,end)) in s.spans.iter().zip([(5931,9160),(12213,13862)]) {if span.first_frame!=first||span.end_frame_exclusive!=end||span.derivative.len()!=end-first||span.derivative.iter().flatten().any(|v|!v.is_finite()){return Err("Invalid Verse 1 cyan source span")}}
- if c.keyframes.is_empty()&&c.gain==0.48{return Ok(())}
- let mut pending=Vec::new();for span in &s.spans{for (j,d) in span.derivative.iter().enumerate(){let i=span.first_frame+j;let gain=sample(&c.keyframes,c.interpolation,c.gain,i as f64/fps);let z=[frames[i][0]+(gain-0.48)*d[0],frames[i][1]+(gain-0.48)*d[1]];if !z.iter().all(|v|v.is_finite()){return Err("Invalid Verse 1 cyan output")};pending.push((i,z))}}
+ if c.keyframes.is_empty()&&c.gain==reference{return Ok(())}
+ let mut pending=Vec::new();for span in &s.spans{for (j,d) in span.derivative.iter().enumerate(){let i=span.first_frame+j;let gain=sample(&c.keyframes,c.interpolation,c.gain,i as f64/fps);let z=[frames[i][0]+(gain-reference)*d[0],frames[i][1]+(gain-reference)*d[1]];if !z.iter().all(|v|v.is_finite()){return Err("Invalid Verse 1 lobe response output")};pending.push((i,z))}}
  for (i,z) in pending{frames[i][0]=z[0];frames[i][1]=z[1]}Ok(())
 }
 #[cfg(test)]mod tests{use super::*;use serde_json::Value;

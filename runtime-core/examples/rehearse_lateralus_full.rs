@@ -137,6 +137,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let verse1_cyan_frozen_gain = std::env::var("FRACTALSYNC_VERSE1_CYAN_FROZEN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(verse1_cyan_gain);
     if !verse1_cyan_frozen_gain.is_finite() { return Err("invalid frozen Verse 1 cyan gain".into()); }
     let verse1_cyan_probe_curve = std::env::var("FRACTALSYNC_VERSE1_CYAN_PROBE_CURVE").ok().as_deref()==Some("1");
+    let verse1_magenta_gain = std::env::var("FRACTALSYNC_VERSE1_MAGENTA_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(0.14);
+    if !verse1_magenta_gain.is_finite() { return Err("invalid Verse 1 magenta gain".into()); }
+    let verse1_magenta_frozen_gain = std::env::var("FRACTALSYNC_VERSE1_MAGENTA_FROZEN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(verse1_magenta_gain);
+    if !verse1_magenta_frozen_gain.is_finite() { return Err("invalid frozen Verse 1 magenta gain".into()); }
+    let verse1_magenta_probe_curve = std::env::var("FRACTALSYNC_VERSE1_MAGENTA_PROBE_CURVE").ok().as_deref()==Some("1");
     if !matches!(verse1_trace_mode.as_str(), "" | "base" | "cyan" | "magenta" | "articulation") {
         return Err("invalid Verse 1 trace mode".into());
     }
@@ -494,6 +499,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let playback_time = Cell::new(0.0_f64);
     let view = |section: usize, t: f64, [low, mid, high]: [f64; 3]| -> View {
         let verse1_cyan_gain=if verse1_cyan_probe_curve {0.24+0.24*(0.2*t).sin()} else if t!=playback_time.get(){verse1_cyan_frozen_gain}else{verse1_cyan_gain};
+        let verse1_magenta_gain=if verse1_magenta_probe_curve {0.07+0.07*(0.2*t).sin()} else if t!=playback_time.get(){verse1_magenta_frozen_gain}else{verse1_magenta_gain};
         let index = round_frame(t).min(slow.len() - 1);
         let color = slow[index];
         let muted_mid = color[1];
@@ -605,10 +611,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         let response = match verse1_trace_mode.as_str() {
                             "base" | "articulation" => wander,
                     "cyan" => wander + C::new(sx, sy) * (verse1_cyan_gain * low / 1.5),
-                            "magenta" => wander + C::new(rx, ry) * (0.14 * high / 1.5),
+                    "magenta" => wander + C::new(rx, ry) * (verse1_magenta_gain * high / 1.5),
                             _ => wander
                             + C::new(sx, sy) * (verse1_cyan_gain * low / 1.5)
-                                + C::new(rx, ry) * (0.14 * high / 1.5),
+                            + C::new(rx, ry) * (verse1_magenta_gain * high / 1.5),
                         };
                         let extent = verse_targets
                             .iter()
