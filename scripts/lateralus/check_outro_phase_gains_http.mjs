@@ -11,5 +11,12 @@ for(let i=0;i<score.frames.length;i++){
  assert.ok(Math.abs(result.frames[i][5]-score.frames[i][5]-delta)<1e-12,`phase ${i}`);
  assert.deepEqual(result.frames[i].filter((_,j)=>j!==5),score.frames[i].filter((_,j)=>j!==5));
 }
+plan.outro_phase_gains={low:.18,mid:.36,reference_low:.18,reference_mid:.36,interpolation:'linear',low_keyframes:[{time:531,value:.1},{time:541,value:.3}],mid_keyframes:[{time:532,value:.2},{time:544,value:.5}]};
+r=await send(plan);assert.ok(r.ok,await r.clone().text());result=await r.json();
+for(let i=0;i<score.frames.length;i++){
+ const t=i/60,row=e.low_mid[i-e.first_frame],low=.1+.2*Math.max(0,Math.min(1,(t-531)/10)),mid=.2+.3*Math.max(0,Math.min(1,(t-532)/12));const delta=row?((low-.18)*row[0]+(mid-.36)*row[1])*smooth((t-531)/.7):0;
+ assert.ok(Math.abs(result.frames[i][5]-score.frames[i][5]-delta)<1e-12,`automated phase ${i}`);
+}
+plan.outro_phase_gains.low_keyframes.reverse();r=await send(plan);assert.equal(r.ok,false);
 plan.outro_phase_gains.reference_low=0;r=await send(plan);assert.equal(r.status,409);
 console.log('Outro phase HTTP: exact default, source-matched low/mid gains through blend, unchanged other channels and reference guard passed.');

@@ -72,7 +72,7 @@
     "outro_phase_gains": {
       "type":"object","additionalProperties":false,"required":["low","mid","reference_low","reference_mid"],
       "description":"Recorded studio low/mid held-chord palette-phase gains and entrance blend.",
-      "properties":{"low":{"type":"number"},"mid":{"type":"number"},"reference_low":{"const":0.18},"reference_mid":{"const":0.36}}
+      "properties":{"low":{"type":"number"},"mid":{"type":"number"},"reference_low":{"const":0.18},"reference_mid":{"const":0.36},"interpolation":{"enum":["linear","quintic","smooth"]},"low_keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}},"mid_keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}
     },
     "pinch_seed_high": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],

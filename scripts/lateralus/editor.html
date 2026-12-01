@@ -180,7 +180,7 @@ function updatePlayhead(time){
  if(!Number.isFinite(time))return;currentTime=time;patchbay.updateTime(time,plan&&['crossover_low_hz','crossover_high_hz'].map(parameter=>frequencyAt(parameter,time)));$('#position').textContent=format(time);
  const ruler=$('#timeline-ruler');ruler.setAttribute('aria-valuenow',time.toFixed(2));if(reference)ruler.setAttribute('aria-valuemax',(reference.frames.length/reference.fps).toFixed(2));const marker=$('#timeline-playhead');marker.style.left=(175+time*timelineScale)+'px';marker.style.height=($('#grid').offsetHeight+30)+'px';
 }
-const outroPhaseGainsLane=createOutroPhaseGainsLane({getPlan:()=>plan,getEvidence:()=>pinchPhaseMidEvidence,commit:()=>changed(),duration:()=>reference.frames.length/reference.fps,scale:()=>timelineScale});
+const outroPhaseGainsLane=createOutroPhaseGainsLane({getPlan:()=>plan,getEvidence:()=>pinchPhaseMidEvidence,commit:()=>changed(),duration:()=>reference.frames.length/reference.fps,scale:()=>timelineScale,getTime:()=>currentTime});
 const pinchSeedHighLane=createPinchSeedHighLane({getPlan:()=>plan,getEvidence:()=>pinchSeedHighEvidence,commit:()=>changed(),duration:()=>reference.frames.length/reference.fps,scale:()=>timelineScale,getTime:()=>currentTime});
 const chorus2RadialLane=createChorus2RadialLane({getPlan:()=>plan,getEvidence:()=>chorus2RadialEvidence,commit:()=>changed(),duration:()=>reference.frames.length/reference.fps,scale:()=>timelineScale});
 const pinchPhaseMidLane=createPinchPhaseMidLane({getPlan:()=>plan,getEvidence:()=>pinchPhaseMidEvidence,commit:()=>changed(),duration:()=>reference.frames.length/reference.fps,scale:()=>timelineScale,getTime:()=>currentTime});

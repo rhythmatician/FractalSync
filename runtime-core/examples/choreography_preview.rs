@@ -438,7 +438,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
     }
     if let Some(g)=outro_phase_gains {
-        if g.low!=g.reference_low||g.mid!=g.reference_mid {
+        if (g.low_keyframes.is_empty()&&g.low!=g.reference_low)||g.low_keyframes.iter().any(|k|k.value!=g.reference_low)||(g.mid_keyframes.is_empty()&&g.mid!=g.reference_mid)||g.mid_keyframes.iter().any(|k|k.value!=g.reference_mid) {
             let changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).skip(531*60).any(|(a,b)|a[0]!=b[0]||a[1]!=b[1])));
             if changed||automation.crossovers.as_ref().is_some_and(|x|gain_changes_between(&x.low_gain,531.0,(frames.len()-1) as f64/fps)||gain_changes_between(&x.mid_gain,531.0,(frames.len()-1) as f64/fps)){return Err("Outro phase gains require original studio low/mid crossover".into());}
         }
