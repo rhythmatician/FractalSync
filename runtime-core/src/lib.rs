@@ -158,3 +158,4 @@ pub mod choreography_finale_brightness;
 pub mod choreography_verse_brightness;
 pub mod choreography_verse_brightness_eighth;
 pub mod choreography_post2_brightness;
+pub mod choreography_chorus2_brightness;
