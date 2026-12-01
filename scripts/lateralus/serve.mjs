@@ -40,6 +40,13 @@ try {
   const evidence=JSON.parse(bytes);
   if(createHash('sha256').update(bytes).digest('hex')==='01357ebb311152c5f0b19e3e29ba1bf7ef2eaaa8261bf4c5a3d8637e88560bc7' && evidence.reference_sha256===referenceHash && evidence.bands_sha256===bandHash){globalBrightnessBytes=bytes;globalBrightnessEvidence=evidence;}
 }catch(error){if(error.code!=='ENOENT')throw error}
+let globalSaturationBytes=null,globalSaturationEvidence=null;
+try {
+  const bytes=await readFile(resolve('docs/research/lateralus/global-saturation-splines.json'));
+  const source=await readFile(resolve('docs/research/lateralus/saturation-components.json'));
+  const evidence=JSON.parse(bytes);
+  if(createHash('sha256').update(bytes).digest('hex')==='df7897949332647c8e5b508daae2a5859e55f9d8805d5d7124a618a3406b6a02' && evidence.reference_sha256===referenceHash && evidence.source_evidence_sha256===createHash('sha256').update(source).digest('hex')){globalSaturationBytes=bytes;globalSaturationEvidence=evidence;}
+}catch(error){if(error.code!=='ENOENT')throw error}
 let chorus1TraceBytes=null,chorus1Available=false;
 try{
   const bytes=await readFile(resolve('docs/research/lateralus/choreography-chorus1-source-trace.json'));
@@ -202,9 +209,23 @@ if(url==='/__palette-phase-evidence.json'){
   for(const name of names)try{const item=JSON.parse(await readFile(join(directory,name),'utf8'));if(item.reference_sha256===referenceHash&&(!item.bands_sha256||item.bands_sha256===bandHash||item.bands_sha256==='7a5b3a9c8fd6bbb297d824ef3782f237aa195b028fbd15c02b6f4da80e204884')&&(!item.swing_phase_sha256||item.swing_phase_sha256===swingHash))artifacts.push({...item,kind:name})}catch(error){if(error.code!=='ENOENT')throw error}
   res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({reference_sha256:referenceHash,artifacts}));
 }
+if(url==='/__global-saturation-splines.json'){
+ if(!globalSaturationEvidence){res.writeHead(409);return res.end('Global saturation evidence does not match the score.');}
+ res.setHeader('Content-Type','application/json');return res.end(globalSaturationBytes);
+}
 if(url==='/__global-brightness-splines.json'){
  if(!globalBrightnessEvidence){res.writeHead(409);return res.end('Global brightness evidence does not match the score and bands.');}
  res.setHeader('Content-Type','application/json');return res.end(globalBrightnessBytes);
+}
+if(url==='/__recovered-zoom-splines.mjs'){res.setHeader('Content-Type','text/javascript');return res.end(await readFile(resolve('scripts/lateralus/recovered-zoom-splines.mjs')));}
+if(url==='/__recovered-zoom-splines.json'){
+ const directory=resolve('docs/research/lateralus'), result=[];
+ for(const [name,id,label] of [['intro-zoom-spline.json','intro-zoom','Intro'],['chorus2-handoff-zoom-spline.json','chorus2-handoff-zoom','Chorus 2 handoff']]){
+  const item=JSON.parse(await readFile(join(directory,name),'utf8')),source=await readFile(join(directory,item.source_file));
+  if(item.reference_sha256!==referenceHash||item.source_sha256!==createHash('sha256').update(source).digest('hex')){res.writeHead(409);return res.end('Recovered zoom evidence does not match reference.');}
+  result.push({...item,id,label});
+ }
+ res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(result));
 }
 if(url==='/__swing-zoom-spline.json'){
   const directory=resolve('docs/research/lateralus');
@@ -302,18 +323,19 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(chorus1Gains!==undefined&&!chorus1Available){res.writeHead(409);return res.end('Chorus 1 source evidence does not match the reference score and original RMS bands.');}
   const verse2Routing=document.verse2_routing;
   if(verse2Routing!==undefined&&!verse2Sources){res.writeHead(409);return res.end('Verse 2 historical source files are unavailable or do not match the approved score.');}
-  const globalBrightness=document.global_brightness;
-  if(globalBrightness!==undefined){
-    if(!globalBrightnessEvidence || !Array.isArray(globalBrightness)){res.writeHead(409);return res.end('Global brightness evidence is unavailable.');}
+  const globalBrightness=document.global_brightness,globalSaturation=document.global_saturation;
+  for(const [label,curves,evidence] of [['brightness',globalBrightness,globalBrightnessEvidence],['saturation',globalSaturation,globalSaturationEvidence]]){
+    if(curves===undefined)continue;
+    if(!evidence || !Array.isArray(curves)){res.writeHead(409);return res.end(`Global ${label} evidence is unavailable.`);}
     let previous=-1;
-    for(const curve of globalBrightness){
-      const match=globalBrightnessEvidence.segments.findIndex(segment=>segment.interpolation===curve?.interpolation &&
+    for(const curve of curves){
+      const match=evidence.segments.findIndex(segment=>segment.interpolation===curve?.interpolation &&
         Array.isArray(curve.reference_keyframes) && curve.reference_keyframes.length===segment.reference_keyframes.length &&
         curve.reference_keyframes.every((node,i)=>node.time===segment.reference_keyframes[i].time&&node.value===segment.reference_keyframes[i].value));
-      if(match<=previous){res.writeHead(409);return res.end('Global brightness reference nodes do not match recovered evidence.');} previous=match;
+      if(match<=previous){res.writeHead(409);return res.end(`Global ${label} reference nodes do not match recovered evidence.`);} previous=match;
     }
   }
-  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;
+  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;
   const changedBridge=Array.isArray(document.bridge_breathing)&&document.bridge_breathing.some(edit=>edit.gain!==edit.reference_gain);
     const changedSaw=Array.isArray(document.finale_sawtooth)&&document.finale_sawtooth.some(edit=>edit.gain!==edit.reference_gain);
     if(changedSaw&&!sawtoothAvailable){res.writeHead(409);return res.end('The recovered sawtooth belongs to a different reference score.');}
@@ -342,6 +364,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   child.stdin.write('{"automation":');
   child.stdin.write(JSON.stringify(automation));
   if(globalBrightness!==undefined)child.stdin.write(',"global_brightness":'+JSON.stringify(globalBrightness));
+  if(globalSaturation!==undefined)child.stdin.write(',"global_saturation":'+JSON.stringify(globalSaturation));
   if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));
   if(chorus1Gains!==undefined){child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));}
   child.stdin.write(',"score":');

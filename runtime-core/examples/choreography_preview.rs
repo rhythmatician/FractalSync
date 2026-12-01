@@ -4,7 +4,7 @@ use runtime_core::choreography_bridge::BridgeTrace;
 use runtime_core::choreography_sawtooth::{apply_sawtooth, SawtoothTrace};
 use runtime_core::choreography_tracking::{apply_recorded_tracking, TrackingTrace};
 use runtime_core::choreography_chorus1::{apply_chorus1_gains, Chorus1Gains, Chorus1SourceTrace};
-use runtime_core::choreography_global_brightness::{apply_global_brightness,GlobalBrightness};
+use runtime_core::choreography_global_brightness::{apply_global_brightness,apply_global_curve,GlobalBrightness};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
 use serde_json::Value;
@@ -37,6 +37,8 @@ struct PreviewInput {
     verse2_replays: Option<Verse2Replays>,
     #[serde(default)]
     global_brightness: Vec<GlobalBrightness>,
+    #[serde(default)]
+    global_saturation: Vec<GlobalBrightness>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -103,6 +105,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         chorus1_source_trace,
         verse2_replays,
         global_brightness,
+        global_saturation,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -201,6 +204,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         apply_global_brightness(&mut output,fps,curve)?;
+    }
+    for (index,curve) in global_saturation.iter().enumerate() {
+        if index>0 && global_saturation[index-1].keyframes.last().zip(curve.keyframes.first()).is_some_and(|(a,b)|a.time>b.time) {
+            return Err("Global saturation segments must be ordered and non-overlapping".into());
+        }
+        if curve.keyframes!=curve.reference_keyframes {
+            let start=curve.keyframes.first().ok_or("Global saturation needs nodes")?.time;
+            let end=curve.keyframes.last().ok_or("Global saturation needs nodes")?.time;
+            if automation.scenes.iter().any(|scene|scene.start<end && (scene.end>start || scene.lanes.iter().any(|l|l.carry_after)) &&
+                scene.lanes.iter().any(|lane|lane.parameter==runtime_core::choreography::Parameter::Saturation &&
+                    (std::mem::discriminant(&lane.interpolation)!=std::mem::discriminant(&lane.reference_interpolation.unwrap_or(lane.interpolation)) ||
+                     lane.keyframes.len()!=lane.reference_keyframes.len() || lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {
+                return Err("Global saturation cannot be combined with overlapping edited scene saturation curves".into());
+            }
+        }
+        apply_global_curve(&mut output,fps,curve,6)?;
     }
     if let Some(gains) = chorus1_gains.filter(|g| *g != Chorus1Gains::default()) {
         let changed_bands=retuned.as_ref().is_some_and(|replacement| bands.as_ref().map_or(true, |original|

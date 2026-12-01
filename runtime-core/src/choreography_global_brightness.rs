@@ -5,7 +5,7 @@ use serde::{Deserialize,Serialize};
 
 #[derive(Clone,Copy,Debug,Deserialize,Serialize,PartialEq)]
 #[serde(rename_all="snake_case")]
-pub enum CurveKind { Quintic, QuadraticOut }
+pub enum CurveKind { Quintic, QuadraticOut, Septic }
 #[derive(Clone,Copy,Debug,Deserialize,Serialize,PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Node { pub time:f64, pub value:f64 }
@@ -20,7 +20,7 @@ fn sample(nodes:&[Node],kind:CurveKind,t:f64)->f64 {
     let i=nodes.partition_point(|n|n.time<=t);
     if i==0 {return nodes[0].value} if i==nodes.len(){return nodes[i-1].value}
     let a=nodes[i-1];let b=nodes[i];let u=(t-a.time)/(b.time-a.time);
-    let w=match kind {CurveKind::Quintic=>u*u*u*(10.0+u*(-15.0+6.0*u)),CurveKind::QuadraticOut=>u*(2.0-u)};
+    let w=match kind {CurveKind::Quintic=>u*u*u*(10.0+u*(-15.0+6.0*u)),CurveKind::QuadraticOut=>u*(2.0-u),CurveKind::Septic=>u.powi(4)*(35.0+u*(-84.0+u*(70.0-20.0*u)))};
     a.value+(b.value-a.value)*w
 }
 // For an edited Human curve, preserve the original quadratic's two endpoint
@@ -42,6 +42,12 @@ fn sample_edit(nodes:&[Node],kind:CurveKind,reference:&[Node],t:f64)->f64 {
 /// Apply an edit to one continuous segment. Node times and finite reference
 /// bounds are verified; the caller binds the reference to the loaded score.
 pub fn apply_global_brightness(frames:&mut [[f64;10]],fps:f64,curve:&GlobalBrightness)->Result<(),&'static str>{
+    apply_global_curve(frames,fps,curve,7)
+}
+
+/// Apply the same source-bound difference model to a supported score column.
+pub fn apply_global_curve(frames:&mut [[f64;10]],fps:f64,curve:&GlobalBrightness,column:usize)->Result<(),&'static str>{
+    if !matches!(column,6|7) {return Err("Unsupported global curve parameter")}
     let a=&curve.keyframes;let b=&curve.reference_keyframes;
     let valid=|nodes:&Vec<Node>| nodes.len()>=2 && nodes.iter().all(|x|x.time.is_finite()&&x.value.is_finite())
         && nodes.windows(2).all(|w|w[0].time<w[1].time);
@@ -52,9 +58,9 @@ pub fn apply_global_brightness(frames:&mut [[f64;10]],fps:f64,curve:&GlobalBrigh
     }
     if a==b{return Ok(())}
     let first=(a[0].time*fps).ceil() as usize;let last=((a.last().unwrap().time*fps).ceil() as usize).min(frames.len());
-    let values:Vec<_>=(first..last).map(|i|frames[i][7]+sample_edit(a,curve.interpolation,b,i as f64/fps)-sample(b,curve.interpolation,i as f64/fps)).collect();
+    let values:Vec<_>=(first..last).map(|i|frames[i][column]+sample_edit(a,curve.interpolation,b,i as f64/fps)-sample(b,curve.interpolation,i as f64/fps)).collect();
     if values.iter().any(|v|!v.is_finite()){return Err("Invalid global brightness output")}
-    for (frame,value) in frames[first..last].iter_mut().zip(values){frame[7]=value} Ok(())
+    for (frame,value) in frames[first..last].iter_mut().zip(values){frame[column]=value} Ok(())
 }
 #[cfg(test)]
 mod tests {
@@ -80,5 +86,14 @@ mod tests {
         assert!((left-right).abs()<1e-5);
         let edited=frames.clone();c.keyframes[0].value=0.6;
         assert!(apply_global_brightness(&mut frames,60.,&c).is_err());assert_eq!(frames,edited);
+    }
+    #[test] fn saturation_edits_leave_brightness_and_other_columns_alone(){
+        let mut frames=vec![[0.7;10];240];let original=frames.clone();
+        let reference=vec![Node{time:1.,value:0.78},Node{time:3.,value:0.}];
+        let mut curve=GlobalBrightness{interpolation:CurveKind::Septic,keyframes:reference.clone(),reference_keyframes:reference};
+        apply_global_curve(&mut frames,60.,&curve,6).unwrap();assert_eq!(frames,original);
+        curve.keyframes.insert(1,Node{time:2.,value:0.5});apply_global_curve(&mut frames,60.,&curve,6).unwrap();
+        assert_ne!(frames[120][6],original[120][6]);assert_eq!(frames[120][7],original[120][7]);
+        assert_eq!(frames[59],original[59]);assert_eq!(frames[180],original[180]);
     }
 }

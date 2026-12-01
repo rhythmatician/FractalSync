@@ -76,12 +76,13 @@
         "type": "object", "additionalProperties": false,
         "required": ["interpolation", "keyframes", "reference_keyframes"],
         "properties": {
-          "interpolation": {"enum": ["quintic", "quadratic_out"]},
+          "interpolation": {"enum": ["quintic", "quadratic_out", "septic"]},
           "keyframes": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/global_brightness_node"}},
           "reference_keyframes": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/global_brightness_node"}}
         }
       }
     },
+    "global_saturation": {"$ref": "#/properties/global_brightness", "description": "Cross-scene stored saturation differences."},
     "crossovers": {
       "type": [
         "object",

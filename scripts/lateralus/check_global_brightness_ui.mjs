@@ -4,8 +4,8 @@ const base=process.argv[2]??'http://127.0.0.1:3235',browser=await chromium.launc
 try{
  const page=await browser.newPage({viewport:{width:1600,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base+'/choreography');await page.waitForSelector('td[data-row="9"][data-scene="14"]',{state:'attached'});
- assert.equal(await page.locator('.global-locked-node').count(),4,'two endpoints per shared segment');
- assert.equal(await page.locator('.global-automation-node').count(),0,'no artificial cue nodes');
+ assert.equal(await page.locator('td[data-row="9"] .global-locked-node').count(),4,'two endpoints per brightness segment');
+ assert.equal(await page.locator('td[data-row="9"] .global-automation-node').count(),0,'no artificial cue nodes');
  const legacyTimes=await page.locator('.automation-node').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.time)));assert.ok(legacyTimes.every(t=>!(t>=289.5&&t<=371.7)&&!(t>=398&&t<=400)),'untouched legacy cue nodes are hidden within shared curves');
  const reference=await page.evaluate(()=>fetch('/__rehearsal.json').then(r=>r.json()));
  await page.locator('td[data-row="9"][data-scene="14"]').click();
