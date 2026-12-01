@@ -107,7 +107,7 @@
     "outro_seed_gains": {
       "type":"object","additionalProperties":false,"required":["cyan","magenta","reference_cyan","reference_magenta"],
       "description":"Source-bound held-chord seed gains; cyan uses low RMS and magenta uses inverse low RMS.",
-      "properties":{"cyan":{"type":"number"},"magenta":{"type":"number"},"reference_cyan":{"const":0.013},"reference_magenta":{"const":0.008}}
+      "properties":{"cyan":{"type":"number"},"magenta":{"type":"number"},"reference_cyan":{"const":0.013},"reference_magenta":{"const":0.008},"interpolation":{"enum":["linear","quintic","smooth"]},"cyan_keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}},"magenta_keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}
     },
     "outro_zoom_kick": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],

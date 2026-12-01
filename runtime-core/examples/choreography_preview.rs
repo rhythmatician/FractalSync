@@ -428,7 +428,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(setting)=solo2_phase_cycles { apply_solo2_phase(&mut output,fps,setting,solo2_phase_response.as_deref().ok_or("Missing Solo 2 source response")?)?; }
     if let Some(setting)=outro_zoom_kick { apply_outro_zoom_kick(&mut output,fps,setting,outro_zoom_kick_trace.as_ref().ok_or("Missing outro kick source trace")?)?; }
     if let Some(g)=outro_seed_gains {
-        if g.cyan!=g.reference_cyan||g.magenta!=g.reference_magenta {
+        if (g.cyan_keyframes.is_empty()&&g.cyan!=g.reference_cyan)||g.cyan_keyframes.iter().any(|k|k.value!=g.reference_cyan)||(g.magenta_keyframes.is_empty()&&g.magenta!=g.reference_magenta)||g.magenta_keyframes.iter().any(|k|k.value!=g.reference_magenta) {
             let low_changed=retuned.as_ref().is_some_and(|replacement| bands.as_ref().map_or(true,|original| replacement.iter().zip(original).skip(531*60).any(|(a,b)|a[0]!=b[0])));
             if low_changed || automation.crossovers.as_ref().is_some_and(|x|gain_changes_between(&x.low_gain,531.0,(frames.len()-1) as f64/fps)) {
                 return Err("Held-chord seed gains require the original studio low-band crossover".into());
