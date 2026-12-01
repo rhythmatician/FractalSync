@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "chorus2_radial": {
+      "type":"object","additionalProperties":false,"required":["scale","reference_scale"],
+      "description":"Recorded studio low-RMS Chorus 2 radial gain scale, with cyan and camera dependencies.",
+      "properties":{"scale":{"type":"number"},"reference_scale":{"const":1}}
+    },
     "pinch_phase_mid": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
       "description":"Recorded studio mid-RMS pinch palette phase gain through both source transitions.",

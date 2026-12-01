@@ -105,6 +105,12 @@ try {
 }catch(error){if(error.code!=='ENOENT')throw error}
 let chorus1TraceBytes=null,chorus1Available=false;
 let finalePhaseSweepBytes=null;
+let chorus2RadialBytes=null;
+try {
+ const bytes=await readFile(resolve('docs/research/lateralus/chorus2-composite-inputs.json'));
+ const evidence=JSON.parse(bytes);
+ if(createHash('sha256').update(bytes).digest('hex')==='8e3613147b84ac140076ec572d8e982433d7aa30abb0eef96554875c65768621' && evidence.reference_sha256===referenceHash && trackingAvailable)chorus2RadialBytes=bytes;
+}catch(error){if(error.code!=='ENOENT')throw error}
 let pinchPhaseMidBytes=null;
 try {
  const bytes=await readFile(resolve('docs/research/lateralus/pinch-phase-inputs.json'));
@@ -284,6 +290,7 @@ const files={
  '/__intro-seed-radial-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'intro-seed-radial-lane.mjs')],
  '/__pitstop-gains-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'pitstop-gains-lane.mjs')],
  '/__pinch-phase-mid-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'pinch-phase-mid-lane.mjs')],
+ '/__chorus2-radial-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'chorus2-radial-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
   '/__offline-boundary-inspector.css':['text/css; charset=utf-8',resolve(work,'offline-boundary-inspector.css')],
@@ -372,6 +379,10 @@ if(url==='/__global-rotation-splines.json'){
  if(!globalRotationEvidence){res.writeHead(409);return res.end('Global rotation evidence does not match the score.');}
  res.setHeader('Content-Type','application/json');return res.end(globalRotationBytes);
 }
+ if(url==='/__chorus2-radial.json'){
+  if(!chorus2RadialBytes){res.writeHead(409);return res.end('Chorus 2 radial or tracking evidence does not match the score.');}
+  res.setHeader('Content-Type','application/json');return res.end(chorus2RadialBytes);
+ }
  if(url==='/__pinch-phase-mid.json'){
   if(!pinchPhaseMidBytes){res.writeHead(409);return res.end('Pinch phase evidence does not match the score.');}
   res.setHeader('Content-Type','application/json');return res.end(pinchPhaseMidBytes);
@@ -560,6 +571,10 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       }
     }
   }
+ const chorus2Radial=document.chorus2_radial;
+ if(chorus2Radial!==undefined && (!chorus2RadialBytes || chorus2Radial?.reference_scale!==1)){
+  res.writeHead(409);return res.end('Chorus 2 radial reference does not match the recovered score.');
+ }
  const pinchPhaseMid=document.pinch_phase_mid;
  if(pinchPhaseMid!==undefined && (!pinchPhaseMidBytes || pinchPhaseMid?.reference_gain!==0.15)){
   res.writeHead(409);return res.end('Pinch phase reference does not match the recovered score.');
@@ -611,7 +626,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       if(match<=previous){res.writeHead(409);return res.end(`Global ${label} reference nodes do not match recovered evidence.`);} previous=match;
     }
   }
-  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;delete automation.outro_seed_gains;delete automation.post1_orbit_gain;delete automation.intro_seed_radial;delete automation.pitstop_gains;delete automation.pinch_phase_mid;
+  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;delete automation.outro_seed_gains;delete automation.post1_orbit_gain;delete automation.intro_seed_radial;delete automation.pitstop_gains;delete automation.pinch_phase_mid;delete automation.chorus2_radial;
   const changedBridge=Array.isArray(document.bridge_breathing)&&document.bridge_breathing.some(edit=>edit.gain!==edit.reference_gain);
     const changedSaw=Array.isArray(document.finale_sawtooth)&&document.finale_sawtooth.some(edit=>edit.gain!==edit.reference_gain);
     if(changedSaw&&!sawtoothAvailable){res.writeHead(409);return res.end('The recovered sawtooth belongs to a different reference score.');}
@@ -658,6 +673,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(introSeedRadial!==undefined){child.stdin.write(',"intro_seed_radial":'+JSON.stringify(introSeedRadial));child.stdin.write(',"intro_seed_radial_source":'+introSeedRadialBytes.toString('utf8'));}
   if(pitstopGains!==undefined){child.stdin.write(',"pitstop_gains":'+JSON.stringify(pitstopGains));child.stdin.write(',"pitstop_source":'+pitstopBytes.toString('utf8'));}
   if(pinchPhaseMid!==undefined){child.stdin.write(',"pinch_phase_mid":'+JSON.stringify(pinchPhaseMid));child.stdin.write(',"pinch_phase_mid_source":'+pinchPhaseMidBytes.toString('utf8'));}
+  if(chorus2Radial!==undefined){child.stdin.write(',"chorus2_radial":'+JSON.stringify(chorus2Radial));child.stdin.write(',"chorus2_radial_source":'+chorus2RadialBytes.toString('utf8'));}
   if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));
   if(chorus1Gains!==undefined){child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));}
   child.stdin.write(',"score":');

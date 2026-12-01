@@ -101,6 +101,7 @@ pub mod choreography_post1_gain;
 pub mod choreography_intro_radial;
 pub mod choreography_pitstop_gains;
 pub mod choreography_pinch_phase_mid;
+pub mod choreography_chorus2_radial;
 pub mod choreography_gradient_width;
 pub mod choreography_palette_choice;
 pub mod choreography_path;
