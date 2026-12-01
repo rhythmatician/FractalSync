@@ -1,4 +1,5 @@
 //! Compile an immutable recorded rehearsal and explicit automation into a preview.
+use runtime_core::choreography_bridge_brightness_base::{apply_bridge_brightness_base,Source as BridgeBrightnessBaseSource};
 use runtime_core::choreography_held_brightness_fade::{apply_held_brightness_fade,Source as HeldBrightnessFadeSource};
 use runtime_core::choreography_instrumental_swell::{apply_instrumental_swell_mid,Source as InstrumentalSwellSource};
 use runtime_core::choreography_swing_brightness::{apply_swing_brightness_with_target,bridge_target_drive_trace,BridgeTarget as SwingBridgeBrightnessTarget,Source as SwingBrightnessSource};
@@ -157,6 +158,10 @@ struct PreviewInput {
     #[serde(default)]
     solo2_zoom_curve: Option<Solo2PhaseCurvePlan>,
     #[serde(default)]
+bridge_brightness_base: Option<BrightnessGain>,
+#[serde(default)]
+bridge_brightness_base_source: Option<BridgeBrightnessBaseSource>,
+#[serde(default)]
 held_brightness_fade: Option<BrightnessGain>,
 #[serde(default)]
 held_brightness_fade_source: Option<HeldBrightnessFadeSource>,
@@ -559,6 +564,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         solo2_phase_curve,
         solo2_rotation_curve,
         solo2_zoom_curve,
+bridge_brightness_base,
+bridge_brightness_base_source,
 held_brightness_fade,
 held_brightness_fade_source,
 instrumental_swell_mid,
@@ -1495,7 +1502,12 @@ let source=held_brightness_fade_source.as_ref().ok_or("Missing held brightness f
 let (automation,drive)=apply_held_brightness_fade(&mut output,fps,plan,held_brightness_low.as_ref(),source,automation.reference_sha256.as_deref().unwrap_or(""),automation.bands_sha256.as_deref().unwrap_or(""))?;
 Some((source.first_frame,automation,drive))
 }else{None};
+let bridge_base_trace=if let Some(plan)=&bridge_brightness_base {
+let source=bridge_brightness_base_source.as_ref().ok_or("Missing bridge brightness base source")?;
+Some((source.first_frame,apply_bridge_brightness_base(&mut output,fps,plan,source,automation.reference_sha256.as_deref().unwrap_or(""),automation.bands_sha256.as_deref().unwrap_or(""))?))
+}else{None};
 score["frames"] = serde_json::to_value(output)?;
+if let Some((first_frame,values))=bridge_base_trace{score["studio_automation_traces"]["bridge_brightness_base"]=serde_json::json!({"first_frame":first_frame,"values":values});}
 if let Some((first_frame,automation,drive))=held_fade_trace{score["studio_automation_traces"]["held_brightness_fade"]=serde_json::json!({"first_frame":first_frame,"values":automation});score["studio_drive_traces"]["held_brightness_fade"]=serde_json::json!({"first_frame":first_frame,"values":drive});}
 if let Some((first_frame,values))=instrumental_swell_trace{score["studio_drive_traces"]["instrumental_swell_mid"]=serde_json::json!({"first_frame":first_frame,"values":values});}
 if let (Some(plan),Some(target))=(&swing_brightness_low,&swing_bridge_brightness_target){
