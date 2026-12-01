@@ -44,6 +44,7 @@ use runtime_core::choreography_chorus1_kick_zoom::{apply_chorus1_kick_zoom,KickZ
 use runtime_core::choreography_chorus1_leadin_kick::{apply_chorus1_leadin_kick,Kick as Chorus1LeadinKick,Source as Chorus1LeadinKickSource};
 use runtime_core::choreography_verse1_cyan::{apply_verse1_cyan,Cyan as Verse1Cyan,Source as Verse1CyanSource};
 use runtime_core::choreography_verse1_magenta::{apply_verse1_magenta,Magenta as Verse1Magenta,Source as Verse1MagentaSource};
+use runtime_core::choreography_verse1_wander::{apply_verse1_wander,Wander as Verse1Wander,Source as Verse1WanderSource};
 use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,OutroPhaseGains};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -216,6 +217,10 @@ struct PreviewInput {
     #[serde(default)]
     verse1_magenta_source: Option<Verse1MagentaSource>,
     #[serde(default)]
+    verse1_wander: Option<Verse1Wander>,
+    #[serde(default)]
+    verse1_wander_source: Option<Verse1WanderSource>,
+    #[serde(default)]
     chorus1_kick_zoom_source: Option<Chorus1KickZoomSource>,
 }
 #[derive(Deserialize)]
@@ -352,6 +357,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         verse1_cyan_source,
         verse1_magenta,
         verse1_magenta_source,
+        verse1_wander,
+        verse1_wander_source,
         chorus1_kick_zoom_source,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
@@ -572,6 +579,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if automation.scenes.iter().any(|scene| (scene.end>531.0 || scene.lanes.iter().any(|l|l.carry_after)) && scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset) && (lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {return Err("Held-chord seed gains cannot combine with overlapping seed edits".into());}
         }
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
+    }
+    if let Some(g)=verse1_wander.as_ref() {
+        if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
+            let changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(13862).any(|(a,b)|a!=b)));
+            if changed||automation.crossovers.as_ref().is_some_and(|x|[&x.low_gain,&x.mid_gain,&x.high_gain].iter().any(|lane|gain_changes_before(lane,13862.0/60.0))){return Err("Verse 1 wander replay requires original studio band history".into());}
+            if automation.scenes.iter().any(|scene|scene.start<13862.0/60.0&&(scene.end>5931.0/60.0||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Verse 1 wander cannot combine with overlapping seed edits".into());}
+            if chorus2_radial.as_ref().is_some_and(|x|x.scale!=x.reference_scale){return Err("Verse 1 wander cannot yet combine with Chorus 2 radial edits at their shared boundary".into());}
+        }
+        apply_verse1_wander(&mut output,fps,g.clone(),verse1_wander_source.as_ref().ok_or("Missing Verse 1 wander source")?)?;
     }
     if let Some(g)=verse1_magenta.as_ref() {
         if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
