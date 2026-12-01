@@ -1,4 +1,5 @@
 //! Compile an immutable recorded rehearsal and explicit automation into a preview.
+use runtime_core::choreography_chorus1_post1_brightness_base::{apply_chorus1_post1_brightness_base,Source as Chorus1Post1BrightnessBaseSource};
 use runtime_core::choreography_bridge_brightness_base::{apply_bridge_brightness_base,Source as BridgeBrightnessBaseSource};
 use runtime_core::choreography_held_brightness_fade::{apply_held_brightness_fade,Source as HeldBrightnessFadeSource};
 use runtime_core::choreography_instrumental_swell::{apply_instrumental_swell_mid,Source as InstrumentalSwellSource};
@@ -158,6 +159,10 @@ struct PreviewInput {
     #[serde(default)]
     solo2_zoom_curve: Option<Solo2PhaseCurvePlan>,
     #[serde(default)]
+chorus1_post1_brightness_base: Option<BrightnessGain>,
+#[serde(default)]
+chorus1_post1_brightness_base_source: Option<Chorus1Post1BrightnessBaseSource>,
+#[serde(default)]
 bridge_brightness_base: Option<BrightnessGain>,
 #[serde(default)]
 bridge_brightness_base_source: Option<BridgeBrightnessBaseSource>,
@@ -564,6 +569,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         solo2_phase_curve,
         solo2_rotation_curve,
         solo2_zoom_curve,
+chorus1_post1_brightness_base,
+chorus1_post1_brightness_base_source,
 bridge_brightness_base,
 bridge_brightness_base_source,
 held_brightness_fade,
@@ -1506,7 +1513,12 @@ let bridge_base_trace=if let Some(plan)=&bridge_brightness_base {
 let source=bridge_brightness_base_source.as_ref().ok_or("Missing bridge brightness base source")?;
 Some((source.first_frame,apply_bridge_brightness_base(&mut output,fps,plan,source,automation.reference_sha256.as_deref().unwrap_or(""),automation.bands_sha256.as_deref().unwrap_or(""))?))
 }else{None};
+let chorus1_base_trace=if let Some(plan)=&chorus1_post1_brightness_base {
+let source=chorus1_post1_brightness_base_source.as_ref().ok_or("Missing Chorus1/Post1 brightness base source")?;
+Some((source.first_frame,apply_chorus1_post1_brightness_base(&mut output,fps,plan,source,automation.reference_sha256.as_deref().unwrap_or(""),automation.bands_sha256.as_deref().unwrap_or(""))?))
+}else{None};
 score["frames"] = serde_json::to_value(output)?;
+if let Some((first_frame,values))=chorus1_base_trace{score["studio_automation_traces"]["chorus1_post1_brightness_base"]=serde_json::json!({"first_frame":first_frame,"values":values});}
 if let Some((first_frame,values))=bridge_base_trace{score["studio_automation_traces"]["bridge_brightness_base"]=serde_json::json!({"first_frame":first_frame,"values":values});}
 if let Some((first_frame,automation,drive))=held_fade_trace{score["studio_automation_traces"]["held_brightness_fade"]=serde_json::json!({"first_frame":first_frame,"values":automation});score["studio_drive_traces"]["held_brightness_fade"]=serde_json::json!({"first_frame":first_frame,"values":drive});}
 if let Some((first_frame,values))=instrumental_swell_trace{score["studio_drive_traces"]["instrumental_swell_mid"]=serde_json::json!({"first_frame":first_frame,"values":values});}
