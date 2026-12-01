@@ -69,9 +69,9 @@ def main():
            "zoom_first_frame":first_zoom, "zoom_frames":zoom_values,
            "rotation_first_frame":first_rotation, "rotation":rotation_values,
            "center":[0.,0.], "center_first_frame":first_rotation,
-           "zoom_transition":{"start_seconds":531.,"duration_seconds":.7,"prior_zoom":11.,"shape":"cubic_smoothstep_geometric"},
+           "zoom_transition":{"start_seconds":531.,"duration_seconds":.7,"prior_zoom":11.,"shape":"quintic_smoothstep_geometric"},
            "rotation_alignment":{"start_seconds":527.,"duration_seconds":4.,"start_radians":start_rotation,
-                                 "target_radians":final_rotation,"shape":"cubic_smoothstep"},
+                                 "target_radians":final_rotation,"shape":"quintic_smoothstep"},
            "source":"studio_features_and_generator_rotation_state", "verification":errors}
     output_path.write_text(json.dumps(out,separators=(",", ":"))+"\n",encoding="utf-8")
     print(json.dumps({"zoom_frames":len(zoom_values),"rotation_frames":len(rotation_values),**errors}))

@@ -51,11 +51,21 @@ def main():
     a=read("pre2-post2-camera.json")
     for key in ("prechorus2","postchorus2"):
         v=a[key]
-        for ch in channels: cover(ch,v["first_frame"],v["end_frame_exclusive"],"operation" if key=="prechorus2" or ch!="rotation" else "recorded_state", "pre2-post2-camera.json")
+        for ch in channels: cover(ch,v["first_frame"],v["end_frame_exclusive"],"operation" if key=="prechorus2" or ch!="rotation" else "hybrid", "pre2-post2-camera.json")
     a=read("chorus2-solo-camera.json")
     for key in ("chorus","handoff","solo"):
         v=a[key]
-        for ch in channels: cover(ch,v["first_frame"],v["end_frame_exclusive"],"recorded_state" if key=="handoff" and ch=="rotation" else ("derived_tracking" if ch=="center" and key!="solo" else "operation"), "chorus2-solo-camera.json")
+        for ch in channels: cover(ch,v["first_frame"],v["end_frame_exclusive"],"recorded_state" if key in ("handoff","solo") and ch=="rotation" else ("derived_tracking" if ch=="center" and key!="solo" else "operation"), "chorus2-solo-camera.json")
+    a=read("bridge-zoom-baseline.json")
+    if len(a["final_zoom"])!=a["end_frame_exclusive"]-a["first_frame"]:
+        raise ValueError("bridge baseline frame range differs")
+    for k,value in enumerate(a["final_zoom"]):
+        if abs(value-score["frames"][a["first_frame"]+k][4])>1e-12:
+            raise ValueError("bridge baseline zoom mismatch")
+    cover("zoom",a["first_frame"],a["end_frame_exclusive"],"hybrid","bridge-zoom-baseline.json")
+    a=read("swing-camera-target.json")
+    cover("center",a["bridge_first_frame"],a["end_frame_exclusive"],"operation","swing-camera-target.json")
+    cover("rotation",a["bridge_first_frame"],a["end_frame_exclusive"],"hybrid","swing-camera-target.json")
     a=read("bridge-swing-camera.json")
     f=a["center_rotation_first_frame"]
     for ch in ("center","rotation"): cover(ch,f,f+len(a["center_rotation"]),"generator_output", "bridge-swing-camera.json")

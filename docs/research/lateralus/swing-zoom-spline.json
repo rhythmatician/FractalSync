@@ -29,6 +29,17 @@
       4
     ],
     "sample_count": 9,
+    "pre_edit_log_zoom_samples": [
+      1.2248147461751533,
+      1.2262942150584424,
+      1.2277840656655576,
+      1.2292843160814748,
+      1.2307949842014434,
+      1.2323160877313477,
+      1.2338476441880262,
+      1.2353896708995844,
+      1.23694218500576
+    ],
     "polynomial_degree": 3,
     "time_coordinate": "(frame_index - round(end_seconds * fps)) / fps, in seconds",
     "fit": "numpy.polynomial.polynomial.polyfit least squares; increasing-power coefficients",

@@ -73,12 +73,14 @@ def main():
          "input_sha256":{name:hashlib.sha256(value).hexdigest() for name,value in zip(["before","shallow","moving","bands"],raw[:4])},
          "fps":fps,"first_frame":first,"end_frame_exclusive":math_ceil(170.8*fps),
          "camera":[[float(r[k]) for k in camera] for r in approved[first:math_ceil(170.8*fps)]],
-         "approach":{"start":152.66,"land":land,"depth":32.,"target_rotation":float(turn),"center":"prior camera center","interpolation":"septic log-zoom and linear-angle blend"},
+         "approach":{"start":152.66,"land":land,"depth":32.,"target_rotation":float(turn),"center":"prior camera center","interpolation":"septic log-zoom and linear-angle blend",
+                     "first_frame":int(approach[0]),"prior_camera":base[approach][:,camera].tolist()},
          "settled":{"first_frame":int(settled[0]),"reference_c":[candidate.real,candidate.imag],"orbit_derivative_steps":10,
-                    "baseline_zoom":intro[settled,4].tolist(),"tracking_scale_factor":scale_factor.tolist(),
+                    "seed":moving[settled,:2].tolist(),"baseline_zoom":intro[settled,4].tolist(),"tracking_scale_factor":scale_factor.tolist(),
                     "kick_attack":attack[settled].tolist(),"kick_multiplier":kick_factor.tolist(),
                     "baseline_rotation":intro[settled,9].tolist(),"tracking_rotation_offset":turn_offset.tolist()},
-         "tail_clock":{"start":166.2,"end":170.8,"delay_seconds":1.,"shape":"septic_smoothstep","interpolation":"linear full camera samples"},
+         "tail_clock":{"start":166.2,"end":170.8,"delay_seconds":1.,"shape":"septic_smoothstep","interpolation":"linear full camera samples",
+                       "source_first_frame":int(lo.min()),"source_camera":moving[lo.min():lo.max()+2][:,camera].tolist()},
          "verification":{"approach_errors_zoom_rotation_center":approach_errors,"settled_errors_zoom_rotation":settled_errors,"tail_camera_error":tail_error,"direct_camera_error":direct_error},
          "limitations":"Settled compensation is computed from the pre-retiming seed. The final tail interpolates complete camera frames; do not independently retime multiplicative factors. Center is inherited, not a tracked mini-Julia landmark."}
     output_path.write_text(json.dumps(out,separators=(",", ":"))+"\n",encoding="utf-8")

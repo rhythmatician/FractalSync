@@ -2,6 +2,7 @@
 use runtime_core::choreography::{apply_automation_with_sources, crossover_targets, Automation};
 use runtime_core::choreography_bridge::BridgeTrace;
 use runtime_core::choreography_sawtooth::{apply_sawtooth, SawtoothTrace};
+use runtime_core::choreography_tracking::{apply_recorded_tracking, TrackingTrace};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
 use serde_json::Value;
@@ -24,6 +25,8 @@ struct PreviewInput {
     bridge_trace: Option<BridgeTrace>,
     #[serde(default)]
     sawtooth_trace: Option<SawtoothTrace>,
+    #[serde(default)]
+    tracking_trace: Option<TrackingTrace>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -45,6 +48,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         sample_rate,
         bridge_trace,
         sawtooth_trace,
+        tracking_trace,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -105,6 +109,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             &output, fps, path, &runtime_core::manifold::ManifoldConfig::default(),
         )?;
     }
+    apply_recorded_tracking(&frames,&mut output,fps,tracking_trace.as_ref(),automation.reference_sha256.as_deref().unwrap_or(""))?;
     score["frames"] = serde_json::to_value(output)?;
     println!("{}", serde_json::to_string(&score)?);
     Ok(())

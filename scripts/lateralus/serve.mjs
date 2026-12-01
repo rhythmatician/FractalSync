@@ -29,6 +29,9 @@ const bridgeAvailable=bridgeTrace.reference_sha256===referenceHash && bridgeTrac
 const sawtoothTraceBytes=await readFile(resolve('docs/research/lateralus/finale-sawtooth-recovered.json'));
 const sawtoothTrace=JSON.parse(sawtoothTraceBytes.toString('utf8'));
 const sawtoothAvailable=sawtoothTrace.reference_sha256===referenceHash;
+const trackingTraceBytes=await readFile(resolve('docs/research/lateralus/poi-tracking-weights.json'));
+const trackingTrace=JSON.parse(trackingTraceBytes.toString('utf8'));
+const trackingAvailable=trackingTrace.reference_sha256===referenceHash;
 const bandText=bands ? await readFile(bands,'utf8') : null;
 const bandHash=bandText === null ? null : createHash('sha256').update(bandText).digest('hex');
 const scoreInfo=JSON.parse(referenceBytes.toString('utf8'));
@@ -104,6 +107,7 @@ const server=await createServer({root,configFile:false,appType:'custom',server:{
 const files={
   '/rehearsal':['text/html; charset=utf-8',resolve(work,'rehearsal.html')],
   '/choreography':['text/html; charset=utf-8',resolve(work,'editor.html')],
+  '/verse2-ab':['text/html; charset=utf-8',resolve(work,'verse2-ab.html')],
   '/__rehearsal-palette.js':['text/javascript; charset=utf-8',resolve(work,'rehearsal-palette.js')],
   '/__choreography-recovery.json':['application/json',resolve(work,'choreography-recovery.json')],
   '/__recovered-seed-mappings.json':['application/json',resolve('docs/research/lateralus/recovered-seed-mappings.json')],
@@ -115,6 +119,14 @@ const files={
 server.middlewares.use(async(req,res,next)=>{
   try {
     const url=req.url?.split('?')[0];
+if(url==='/__verse2-ab.json'){
+  let comparison;try{comparison=JSON.parse(await readFile(resolve('tmp/verse2-fit-ab.json'),'utf8'))}catch(error){if(error.code==='ENOENT'){res.writeHead(404);return res.end('Comparison has not been generated.')}throw error}
+  const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+  const trace=await readFile(resolve('docs/research/lateralus/choreography-verse2-c-components.json'));
+  const fit=await readFile(resolve('docs/research/lateralus/choreography-verse2-path.json'));
+  if(comparison.reference_sha256!==referenceHash||comparison.trace_sha256!==hash(trace)||comparison.fit_sha256!==hash(fit)){res.writeHead(409);return res.end('Comparison evidence does not match the active reference.');}
+  res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({...comparison,expected_reference_sha256:referenceHash}));
+}
 if (url === '/__camera-history.json') {
   const directory=resolve('docs/research/lateralus'),artifacts=[];
   for(const name of ['human-solo-camera.json','pinch-camera.json','chorus1-camera-components.json','chorus2-solo-camera.json','opening-camera-components.json','bridge-swing-camera.json','bridge-zoom-baseline.json','pre2-post2-camera.json','human-held-camera.json','finale-camera-drives.json','camera-evidence-coverage.json'])try{const artifact=JSON.parse(await readFile(join(directory,name),'utf8'));if(artifact.cyclebank_sha256&&artifact.cyclebank_sha256!==createHash('sha256').update(bridgeTraceBytes).digest('hex'))continue;if(artifact.trace_sha256&&artifact.trace_sha256!==createHash('sha256').update(bridgeTraceBytes).digest('hex'))continue;if(artifact.spline_sha256&&artifact.spline_sha256!==createHash('sha256').update(await readFile(join(directory,'swing-zoom-spline.json'))).digest('hex'))continue;if(artifact.reference_sha256===referenceHash&&(!artifact.bands_sha256||artifact.bands_sha256==='7a5b3a9c8fd6bbb297d824ef3782f237aa195b028fbd15c02b6f4da80e204884')&&(!artifact.input_sha256?.bands||artifact.input_sha256.bands==='7a5b3a9c8fd6bbb297d824ef3782f237aa195b028fbd15c02b6f4da80e204884'))artifacts.push({...artifact,kind:name==='camera-evidence-coverage.json'?'coverage':name==='human-solo-camera.json'?'human_solo':name==='human-held-camera.json'?'human_held':name.startsWith('pinch')?'pinch':name.startsWith('chorus2')?'chorus2':name.startsWith('opening')?'opening':name.startsWith('bridge-zoom')?'bridge_baseline':name.startsWith('bridge')?'bridge_swing':name.startsWith('pre2')?'pre2_post2':name.startsWith('finale')?'finale_camera':'chorus1'});}catch(error){if(error.code!=='ENOENT')throw error;}
@@ -138,7 +150,18 @@ if (url === '/__seed-components.json') {
   const artifacts=await Promise.all(names.map(name=>readFile(join(directory,name),'utf8').then(JSON.parse)));
   let spiralHash=null;try{spiralHash=createHash('sha256').update(await readFile(join(directory,'choreography-live-spiral-c-components.json'))).digest('hex')}catch(error){if(error.code!=='ENOENT')throw error;}
   for(let i=artifacts.length-1;i>=0;i--)if(artifacts[i].spiral_evidence_sha256&&artifacts[i].spiral_evidence_sha256!==spiralHash)artifacts.splice(i,1);
+  const originalVerseHash=createHash('sha256').update(await readFile(join(directory,'choreography-verse2-c-components.json'))).digest('hex');
+  for(let i=artifacts.length-1;i>=0;i--)if(artifacts[i].original_evidence_sha256&&artifacts[i].original_evidence_sha256!==originalVerseHash)artifacts.splice(i,1);
+  const partialChorusHash=createHash('sha256').update(await readFile(join(directory,'choreography-chorus1-c-components.json'))).digest('hex');
+  for(let i=artifacts.length-1;i>=0;i--)if(artifacts[i].partial_evidence_sha256&&artifacts[i].partial_evidence_sha256!==partialChorusHash)artifacts.splice(i,1);
+  const priorNames=['choreography-verse2-detail-c-components.json','choreography-verse1-prechorus-c-components.json','choreography-chorus2-c-components.json','choreography-solo1-c-components.json','choreography-solo2-c-components.json'];
+  const priorHashes=new Set(await Promise.all(priorNames.map(async name=>createHash('sha256').update(await readFile(join(directory,name))).digest('hex'))));
+  for(let i=artifacts.length-1;i>=0;i--)if(artifacts[i].prior_evidence_sha256&&!priorHashes.has(artifacts[i].prior_evidence_sha256))artifacts.splice(i,1);
+  const preferred=['choreography-verse2-full-c-components.json','choreography-verse2-detail-c-components.json','choreography-human-full-c-components.json','choreography-postchorus2-full-c-components.json','choreography-pitstop-full-c-components.json','choreography-fixed-spiral-c-components.json','choreography-chorus1-full-c-components.json','choreography-verse1-full-c-components.json','choreography-chorus2-full-c-components.json','choreography-solo1-full-c-components.json','choreography-solo2-full-c-components.json'];
+  for(const name of preferred){const index=names.indexOf(name);if(index<0)continue;const item=JSON.parse(await readFile(join(directory,name),'utf8')),encoded=JSON.stringify(item);if(item.reference_sha256!==referenceHash||(item.bands_sha256??null)!==bandHash||!artifacts.some(a=>JSON.stringify(a)===encoded))continue;for(let i=artifacts.length-1;i>=0;i--){const old=artifacts[i];if(old.start_seconds===item.start_seconds&&old.end_seconds===item.end_seconds&&JSON.stringify(old)!==encoded)artifacts.splice(i,1)}}
+  const hasFixed=artifacts.some(a=>a.start_seconds===499.68333333333334&&a.signals.some(s=>s.id==='spiral_re')),hasWind=artifacts.some(a=>a.start_seconds===483.21666666666664&&a.signals.some(s=>s.id==='saw_re')),hasPinch=artifacts.some(a=>a.start_seconds===517.05&&a.signals.some(s=>s.id==='exit_re'));if(hasFixed&&hasWind&&hasPinch){const index=artifacts.findIndex(a=>a.signals.some(s=>s.id==='spiral_overlay_re'));if(index>=0)artifacts.splice(index,1)}
   for(const filename of ['pitstop-components.json','finale-components.json']) try { const p=JSON.parse(await readFile(join(directory,filename),'utf8'));const signals=[];for(const [source,id,label] of [['authored','seed_base','Recorded automation'],['cyan_request','cyan','Cyan contribution'],['magenta_request','magenta','Magenta contribution'],['constraint_correction','limiter','Constraint correction']])for(const [axis,index] of [['re',0],['im',1]])signals.push({id:id+'_'+axis,label:label+' '+axis,source:p.source+' recorded studio contribution',units:'complex c',values:p.frames.map(f=>f[source][index])});for(const [id,key,label] of [['cyan_request','cyan_scalar','Cyan request'],['magenta_request','magenta_scalar','Magenta request']])if(p.frames.every(f=>typeof f[key]==='number'))signals.push({id,label,source:p.source+' recorded studio scalar',units:p.scalar_units,values:p.frames.map(f=>f[key])});artifacts.push({reference_sha256:p.reference_sha256,bands_sha256:p.bands_sha256,source:p.source,start_seconds:p.first_frame/p.fps,end_seconds:(p.first_frame+p.frames.length)/p.fps,sample_rate_hz:p.fps,signals}) } catch(error){if(error.code!=='ENOENT')throw error;}
+  if(artifacts.some(a=>a.start_seconds===432&&a.signals.some(s=>s.id==='timed_baseline_re')))for(const a of artifacts)if(a.start_seconds===432&&a.source==='recorded_studio_gaussian_noncausal')a.signals=a.signals.filter(s=>s.id==='cyan_request'||s.id==='magenta_request');
   res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({artifacts}));
 }
 if (url === '/__brightness-components.json') {
@@ -173,7 +196,7 @@ if (url === '/__rehearsal.json') {
 }
 if (url === '/__choreography-metadata') {
   res.setHeader('Content-Type','application/json');
-    return res.end(JSON.stringify({reference_sha256:referenceHash,bands_sha256:bandHash,bands_available:bandText !== null,audio_sha256:audioHash,crossover_available:!crossoverError,crossover_error:crossoverError,bridge_available:bridgeAvailable,finale_sawtooth_available:sawtoothAvailable}));
+    return res.end(JSON.stringify({reference_sha256:referenceHash,bands_sha256:bandHash,bands_available:bandText !== null,audio_sha256:audioHash,crossover_available:!crossoverError,crossover_error:crossoverError,bridge_available:bridgeAvailable,finale_sawtooth_available:sawtoothAvailable,poi_tracking_available:trackingAvailable,poi_tracking_scope:trackingAvailable?'chorus2_and_human_only':'none'}));
 }
 if (url === '/__choreography-preview' && req.method === 'POST') {
   let data='';
@@ -213,6 +236,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   child.stdin.write(JSON.stringify(bandText));
   if(changedBridge)child.stdin.write(',"bridge_trace":'+bridgeTraceBytes.toString('utf8'));
     if(changedSaw)child.stdin.write(',"sawtooth_trace":'+sawtoothTraceBytes.toString('utf8'));
+    if(trackingAvailable)child.stdin.write(',"tracking_trace":'+trackingTraceBytes.toString('utf8'));
   if(retuned)child.stdin.write(',"retuned_bands":'+retuned.json+',"sample_rate":'+retuned.sampleRate);
   child.stdin.end('}');
   return;

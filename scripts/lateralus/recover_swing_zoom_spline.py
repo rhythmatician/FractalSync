@@ -56,6 +56,7 @@ def main() -> None:
         "endpoint_estimator": {
             "source": "pre-edit log zoom", "center_seconds": end,
             "frame_offsets_inclusive": [-4, 4], "sample_count": 9,
+            "pre_edit_log_zoom_samples": [float(x) for x in q[neighborhood]],
             "polynomial_degree": 3,
             "time_coordinate": "(frame_index - round(end_seconds * fps)) / fps, in seconds",
             "fit": "numpy.polynomial.polynomial.polyfit least squares; increasing-power coefficients",

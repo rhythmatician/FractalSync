@@ -44,7 +44,7 @@ def main():
            "first_frame":first,"end_frame_exclusive":last,"release_end_frame_exclusive":release_end,
            "release_camera":release,"after_release":{"center":[0.,0.],"zoom":11.,
                "rotation_hold":rotation_start,"alignment_start_seconds":527.,"alignment_duration_seconds":4.,
-               "rotation_target":target,"shape":"cubic_smoothstep"},
+               "rotation_target":target,"shape":"quintic_smoothstep"},
            "audio_drive":"none directly on these camera channels in the verified interval",
            "verification":{"frames":last-first,"max_errors_center_zoom_rotation":errors},
            "provenance":"First frames are derived from verified live inverse-branch release; remaining camera follows original generator and stateful incoming rotation."}

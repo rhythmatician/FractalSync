@@ -5,7 +5,7 @@
   "frame_count": 33856,
   "channels": {
     "center": {
-      "uncovered_frames": 150,
+      "uncovered_frames": 0,
       "runs": [
         {
           "first_frame": 0,
@@ -67,8 +67,8 @@
           "first_frame": 17340,
           "end_frame_exclusive": 23940,
           "evidence": {
-            "kind": "generator_output",
-            "artifact": "bridge-swing-camera.json"
+            "kind": "operation",
+            "artifact": "swing-camera-target.json"
           }
         },
         {
@@ -106,7 +106,10 @@
         {
           "first_frame": 26250,
           "end_frame_exclusive": 26400,
-          "evidence": null
+          "evidence": {
+            "kind": "generator_output",
+            "artifact": "finale-entrance-center.json"
+          }
         },
         {
           "first_frame": 26400,
@@ -195,18 +198,10 @@
         },
         {
           "first_frame": 17340,
-          "end_frame_exclusive": 22200,
-          "evidence": {
-            "kind": "hybrid",
-            "artifact": "bridge-swing-camera.json"
-          }
-        },
-        {
-          "first_frame": 22200,
           "end_frame_exclusive": 22272,
           "evidence": {
-            "kind": "recorded",
-            "artifact": "bridge-swing-camera.json"
+            "kind": "hybrid",
+            "artifact": "bridge-zoom-baseline.json"
           }
         },
         {
@@ -344,17 +339,9 @@
         },
         {
           "first_frame": 14819,
-          "end_frame_exclusive": 15005,
-          "evidence": {
-            "kind": "recorded_state",
-            "artifact": "chorus2-solo-camera.json"
-          }
-        },
-        {
-          "first_frame": 15005,
           "end_frame_exclusive": 16303,
           "evidence": {
-            "kind": "operation",
+            "kind": "recorded_state",
             "artifact": "chorus2-solo-camera.json"
           }
         },
@@ -362,7 +349,7 @@
           "first_frame": 16303,
           "end_frame_exclusive": 17340,
           "evidence": {
-            "kind": "recorded_state",
+            "kind": "hybrid",
             "artifact": "pre2-post2-camera.json"
           }
         },
@@ -370,8 +357,8 @@
           "first_frame": 17340,
           "end_frame_exclusive": 23940,
           "evidence": {
-            "kind": "generator_output",
-            "artifact": "bridge-swing-camera.json"
+            "kind": "hybrid",
+            "artifact": "swing-camera-target.json"
           }
         },
         {

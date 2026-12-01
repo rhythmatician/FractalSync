@@ -79,7 +79,7 @@
     "alignment_start_seconds": 527.0,
     "alignment_duration_seconds": 4.0,
     "rotation_target": 29.845130209103033,
-    "shape": "cubic_smoothstep"
+    "shape": "quintic_smoothstep"
   },
   "audio_drive": "none directly on these camera channels in the verified interval",
   "verification": {

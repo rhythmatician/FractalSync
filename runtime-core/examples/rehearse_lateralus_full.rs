@@ -153,6 +153,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !matches!(solo2_trace_mode.as_str(), "" | "base" | "cyan" | "magenta" | "radial") {
         return Err("invalid Guitar solo 2 trace mode".into());
     }
+    let post1_trace_base = std::env::var("FRACTALSYNC_POST1_TRACE").unwrap_or_default();
+    if !matches!(post1_trace_base.as_str(), "" | "base") {
+        return Err("invalid post-chorus 1 trace mode".into());
+    }
+    let detail_trace_mode = std::env::var("FRACTALSYNC_DETAIL_TRACE").unwrap_or_default();
+    if !matches!(detail_trace_mode.as_str(), "" | "base" | "bass" | "rest" | "articulation") {
+        return Err("invalid verse detail trace mode".into());
+    }
+    let post2_trace_mode = std::env::var("FRACTALSYNC_POST2_TRACE").unwrap_or_default();
+    if !matches!(post2_trace_mode.as_str(), "" | "base" | "cyan" | "magenta" | "radial" | "low") {
+        return Err("invalid post-chorus 2 trace mode".into());
+    }
+    let pitstop_trace_mode = std::env::var("FRACTALSYNC_PITSTOP_TRACE").unwrap_or_default();
+    if !matches!(pitstop_trace_mode.as_str(), "" | "base" | "cyan" | "magenta" | "radial") {
+        return Err("invalid pitstop trace mode".into());
+    }
+    let human_trace_mode = std::env::var("FRACTALSYNC_HUMAN_TRACE").unwrap_or_default();
+    if !matches!(human_trace_mode.as_str(), "" | "base" | "low" | "high") {
+        return Err("invalid Human trace mode".into());
+    }
+    let human_enabled = |source: &str| human_trace_mode.is_empty() || human_trace_mode == source;
     let finale: Value = serde_json::from_slice(&std::fs::read(finale_path)?)?;
     let saw = finale["finale"]["frames"]
         .as_array()
@@ -623,7 +644,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             let duration = next_onset - start;
                             let progress = smooth((t - start) / duration);
                             let amplitude = (0.06 * duration).min(0.65);
-                            let bend = C::from_polar(amplitude, -1.15 + 0.16 * muted_mid);
+                            let bend = if matches!(detail_trace_mode.as_str(), "" | "rest") {
+                                C::from_polar(amplitude, -1.15 + 0.16 * muted_mid)
+                            } else {
+                                C::new(0., 0.)
+                            };
                             let current = in_lobe(target);
                             v.seed = current
                                 + (in_lobe(next_target) - current) * progress
@@ -676,12 +701,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             // The other fixed point has multiplier 2 - multiplier.
                             // Keep its argument fixed while increasing its inverse scale.
                             let repelling = C::new(2., 0.) - multiplier;
-                            let bass = if section == 7 { chorus_low[index] } else { low };
+                            let bass = if matches!(detail_trace_mode.as_str(), "" | "bass") {
+                                if section == 7 { chorus_low[index] } else { low }
+                            } else { 0. };
                             let pulse = 0.50 * (1. - multiplier.norm()) * bass / 1.5;
                             let phrase_seed = cardioid_seed(
                                 multiplier
                                     + repelling / repelling.norm()
-                                        * C::new(pulse, 0.82 * (1. - multiplier.norm()) * motion),
+                                        * C::new(pulse, 0.82 * (1. - multiplier.norm()) * if matches!(detail_trace_mode.as_str(), "" | "articulation") { motion } else { 0. }),
                             );
                             let handoff = if section == 7 {
                                 smooth(release_age / 0.64)
@@ -724,7 +751,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
             5 | 10 => {
-                v.seed = C::new(-1.0, 0.0) + C::from_polar(0.05 + 0.09 * low, age * 0.80);
+                let radius_audio = if (section == 5 && post1_trace_base == "base")
+                    || (section == 10 && !matches!(post2_trace_mode.as_str(), "" | "low")) {
+                    0.
+                } else { 0.09 * low };
+                v.seed = C::new(-1.0, 0.0) + C::from_polar(0.05 + radius_audio, age * 0.80);
                 v.hue = (0.05 + 0.18 * age + 0.30 * muted_mid).fract();
                 v.sat = 1.0;
                 v.palette = 4;
@@ -742,6 +773,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     solo_seed_decomposition(anchor, rotation_phase, low, high, cyan, magenta);
                 v.seed = if section == 9 && (cues[9].0..cues[10].0).contains(&playback_time.get()) {
                     match solo1_trace_mode.as_str() {
+                        "base" => parts.authored,
+                        "cyan" => parts.authored + parts.cyan,
+                        "magenta" => parts.authored + parts.magenta,
+                        "radial" => parts.authored + parts.low_radial,
+                        _ => parts.final_seed,
+                    }
+                } else if section == 9 && (cues[10].0..cues[10].0 + 0.7).contains(&playback_time.get()) && !post2_trace_mode.is_empty() {
+                    match post2_trace_mode.as_str() {
+                        "cyan" => parts.authored + parts.cyan,
+                        "magenta" => parts.authored + parts.magenta,
+                        "radial" => parts.authored + parts.low_radial,
+                        _ => parts.authored,
+                    }
+                } else if section == 19 && (cues[19].0..cues[20].0 + 0.7).contains(&playback_time.get()) && !pitstop_trace_mode.is_empty() {
+                    match pitstop_trace_mode.as_str() {
                         "base" => parts.authored,
                         "cyan" => parts.authored + parts.cyan,
                         "magenta" => parts.authored + parts.magenta,
@@ -826,8 +872,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 v.seed = first_spiral
                     + smooth(release / 0.18)
                         * C::new(
-                            0.055 * (release * 13.).sin() + 0.018 * low,
-                            -0.04 - 0.045 * (release * 9.).cos() - 0.013 * high,
+                            0.055 * (release * 13.).sin() + if human_enabled("low") { 0.018 * low } else { 0. },
+                            -0.04 - 0.045 * (release * 9.).cos() - if human_enabled("high") { 0.013 * high } else { 0. },
                         );
                 v.center = first_center * (1. - spread);
                 v.zoom = 512_f64 * (2.0_f64 / 512.).powf(spread);

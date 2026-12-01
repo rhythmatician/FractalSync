@@ -41,6 +41,17 @@ frame_phase(396) = 12.394799727691964
 
 This reproduces every approved frame in that interval exactly in a double-precision check. The numeric frame phase jumps by an integer at the fill: phase is wrapped by the renderer, so an integer difference does not by itself imply a color discontinuity. The recorded saturation and brightness were also changed in that event; their final values remain separate from the later page overlay.
 
+The earlier unknown phase baseline has since been recovered. The bridge
+phase at 289–372 seconds is reconstructed from the original smoothed studio
+mid band, cue joins, and 7.5 carried chorus cycles, then frozen toward its
+300-second anchor with a late ramp. `recover_bridge_phase.py` verifies all
+4,980 frames within `8.89e-16`. This freeze uses the 300-second value before
+it has occurred and is therefore noncausal until that time. At 372–396
+seconds the later edit cancels the old ramp and adds a five-second timed
+phase cycle to that anchor. `recover_swing_phase.py` verifies all 1,440
+absolute phase frames within `1.78e-15`. These formulas explain stored score
+phase; the page's saturation and wavelength overlays remain separate.
+
 The user then tried silver and gold, rejected a complete gold takeover, and asked instead for the existing gradient to widen and “come into alignment,” first blue and then orange. Events 40270, 40309, 40366 and 40387 show successive implementations; event 40424 moves the alignment approximately 0.3 seconds earlier and the orange phase approximately 0.4 seconds earlier. The final page computes, in continuous audio time, `S7(x)=u⁴(35−84u+70u²−20u³)` for `u=clamp(x,0,1)`:
 
 ```text
@@ -84,8 +95,18 @@ The original rehearsal generator specifies the held-chord hue as `0.03 + 0.18 ×
 
 Over that same verified interval, the stored saturation is 0.78 and preset index is zero. The renderer still applies its normal Julia palette and shader lighting, and the page-side Human overlay is inactive. The outro brightness fade and kick zoom are distinct controls and should not be inferred from the hue formula. These are verified studio features and gains, not evidence of a live instrument-separated signal.
 
+## Human treatment in the offline composite
+
+The archived `final cardioid run` full-song export uses `export-lateralus-snapshot.mjs` to render the archived rehearsal page and shader frame by frame. Its separately rendered 10-million× spiral insert occurs later than Human, so Human is rendered by the full-song page, not the high-precision insert. The archived page has the same Human saturation, phase and `ncycle` formulas as the current rehearsal. All 60 Hz score fields from 395 to 402 seconds are identical between that archived score (SHA-256 `555b71e5a38143094b5fee693aa46ff7c127335f8833cea6c64f7327e82ee405`) and the approved current score.
+
+`node scripts/lateralus/check_human_export_parity.mjs` runs both archived page/shader and current page/shader in the same headless browser using the archived score and the exporter's `(index + 0.01) / fps` clock. At 396, 397.5, 398.5, 399, 400, 400.9 and 401.5 seconds their canvas screenshots matched byte-for-byte at a 960 × 600 browser viewport. This verifies sampled browser renders before video encoding, not every frame, the final MP4 compression, a 1920 × 1080 render, or the separate high-precision spiral. The archived shader has a 1500-iteration cap and an additional offline-style control, whereas the current shader caps at 1024; the archived score's offline-style field is absent during Human and the renderer uses its normal 500-iteration setting. Those differences were inactive for the seven checked images, not a general proof of shader equivalence.
+
 ## Ranked remaining work
 
 1. **Make the verified page-side presentation editable without changing playback.** Human hue, saturation and stretch and the verse color transfers are applied after the stored score. Preserve their composition order and continuous audio clock when moving them to a shared runtime contract; the historical traces are read-only evidence, not editable drivers.
 2. **Check the color representation and export.** Verse tables are sRGB component transfers applied after grayscale, not editable OKLCH gradient stops. A replacement needs image comparison across intermediate values, not just matching endpoints. The independent deep-zoom composite and exports need separate parity checks.
-3. **Recover unresolved sources before exposing more gains.** The underlying 372–396 phase includes a prior recorded curve; its verified delta is not the entire original route or proof of a live musical drive. Other song-wide phase changes and preset filters also remain to be audited. A saved frame establishes an output reference, not its source.
+3. **Recover unresolved sources before exposing more gains.** The 372–396
+phase's timed ramp and studio anchor are now source-backed, but the anchor's
+earlier bridge use is noncausal. Other song-wide phase changes and preset
+filters remain to be audited. A saved frame establishes an output reference,
+not its source.

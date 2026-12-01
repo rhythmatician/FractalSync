@@ -11,8 +11,11 @@ boundaries.
    velocity and acceleration are zero; final velocity is
    `0.09095297337022241` and acceleration `0.03756660074998019`. The endpoint
    derivatives came from a cubic fit to neighboring pre-edit samples; once
-   recorded they are authored curve parameters. `check_swing_recovery.py`
-   reproduces all 288 approved frames exactly. Best first spline lane.
+   recorded they are authored curve parameters. The nine original endpoint-fit
+   samples now travel with `swing-zoom-spline.json`;
+   `verify_swing_fit_portable.py` reproduces the fit exactly and
+   `test_swing_zoom_spline.py` verifies all 288 approved frames without the
+   original temporary score. Best first spline lane.
 2. **Swing c journey, 371–377 s.** A quintic smoothstep between two complex
    endpoints exactly reproduces all 360 frames. It is a time-authored route,
    but changing c may affect the visual target and its camera, so retain

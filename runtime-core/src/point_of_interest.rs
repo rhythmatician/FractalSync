@@ -17,6 +17,8 @@ pub enum Landmark {
 pub enum InvalidLandmark {
     NonFinite,
     InvalidWeight,
+    /// The straight edit crosses the principal square-root branch cut.
+    BranchCutCrossing,
     /// The two algebraic branches coalesce and continuation is ill-conditioned.
     BranchPoint,
 }
@@ -97,6 +99,14 @@ pub fn apply_tracking_edit(
     let conditioning=reference.radicand_magnitude.min(edited.radicand_magnitude);
     if reference_c==edited_c || weight==0. {
         return Ok(TrackingEdit {center:recorded_center,tracking_delta:C::new(0.,0.),minimum_radicand_magnitude:conditioning});
+    }
+    let d0=radicand(reference_c,landmark);
+    let d1=radicand(edited_c,landmark);
+    if (d0.im<0. && d1.im>=0.) || (d0.im>0. && d1.im<=0.) || (d0.im==0. && d1.im!=0.) {
+        let fraction=if d0.im==d1.im { 0. } else { -d0.im/(d1.im-d0.im) };
+        if (0.0..=1.0).contains(&fraction) && d0.re+(d1.re-d0.re)*fraction<=0. {
+            return Err(InvalidLandmark::BranchCutCrossing);
+        }
     }
     let tracking_delta=(edited.position-reference.position)*weight;
     let center=recorded_center+tracking_delta;

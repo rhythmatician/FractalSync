@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "input_sha256": "e76feb127adbad430dbfc2b445adff47b0b4bc206012037c8b6bea88d4355f67",
+  "initial_values": "already-rounded binary64 seed and landmark; converted exactly into each working precision",
+  "comparison": "offline oracle; uses future trajectory",
+  "results": [
+    {
+      "digits": 17,
+      "first_error_over_1e-6": 27,
+      "first_escape_radius_16": 104,
+      "levels_attempted": 110
+    },
+    {
+      "digits": 30,
+      "first_error_over_1e-6": 27,
+      "first_escape_radius_16": 160,
+      "levels_attempted": 166
+    },
+    {
+      "digits": 60,
+      "first_error_over_1e-6": 27,
+      "first_escape_radius_16": 160,
+      "levels_attempted": 166
+    },
+    {
+      "digits": 100,
+      "first_error_over_1e-6": 27,
+      "first_escape_radius_16": 160,
+      "levels_attempted": 166
+    },
+    {
+      "digits": 200,
+      "first_error_over_1e-6": 27,
+      "first_escape_radius_16": 160,
+      "levels_attempted": 166
+    }
+  ],
+  "limitations": "Tests precision after rounding only. It does not test computing the original landmark from an exact high-precision representation or recovering branch information from video."
+}

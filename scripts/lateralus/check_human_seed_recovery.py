@@ -14,6 +14,7 @@ def main() -> None:
     if before["fps"] != after["fps"]:
         raise ValueError("different frame clocks")
     a = np.array(before["frames"], dtype=np.float64)
+    original = a.copy()
     expected = np.array(after["frames"], dtype=np.float64)
     if a.shape != expected.shape:
         raise ValueError("different score dimensions")
@@ -52,9 +53,13 @@ def main() -> None:
         source_bytes=Path(sys.argv[1]).read_bytes()
         artifact={"version":1,"reference_sha256":hashlib.sha256(score_bytes).hexdigest(),
                   "source_sha256":hashlib.sha256(source_bytes).hexdigest(),"fps":fps,"first_frame":int(i[0]),
-                  "seed_center":a[i,:4].tolist(),"zoom":float(expected[i[0],4]),"rotation":float(expected[i[0],9]),
+                  "seed_center":a[i,:4].tolist(),"reference_seed_center":original[i,:4].tolist(),"zoom":float(expected[i[0],4]),"rotation":float(expected[i[0],9]),
                   "tracked_center":"repelling fixed point derived from the edited seed",
                   "seed_curve":{"hold_until":start,"end":end,"start_position":[initial.real,initial.imag],
+                                "end_position":[z[-1].real,z[-1].imag],
+                                "end_fit_frame_offsets":[int(v-k) for v in inds],
+                                "end_fit_seed_samples":original[inds,:2].tolist(),
+                                "end_fit_degree":3,
                                 "end_velocity":[coef[1].real,coef[1].imag],"end_acceleration":[(2*coef[2]).real,(2*coef[2]).imag]},
                   "verification":{"seed_center_errors":errors.tolist(),"zoom_range":zoom_error,"rotation_range":rotation_error}}
         Path(sys.argv[3]).write_text(json.dumps(artifact,separators=(",", ":"))+"\n",encoding="utf-8")

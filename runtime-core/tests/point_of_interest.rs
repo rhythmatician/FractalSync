@@ -30,4 +30,5 @@ fn branch_cut_continuation_and_invalid_inputs_are_explicit() {
     assert_eq!(principal_landmark(C::new(f64::NAN,0.),Landmark::FixedPointMinus,1e-9).unwrap_err(),InvalidLandmark::NonFinite);
     assert_eq!(apply_tracking_edit(C::new(0.,0.),C::new(0.,0.),C::new(0.,0.),Landmark::FixedPointMinus,1.1,1e-9).unwrap_err(),InvalidLandmark::InvalidWeight);
     assert_eq!(apply_tracking_edit(C::new(0.25,0.),C::new(0.25,0.),C::new(0.,0.),Landmark::FixedPointMinus,1.,1e-9).unwrap_err(),InvalidLandmark::BranchPoint);
+    assert_eq!(apply_tracking_edit(C::new(0.5,-1e-5),C::new(0.5,1e-5),C::new(0.,0.),Landmark::FixedPointMinus,1.,1e-9).unwrap_err(),InvalidLandmark::BranchCutCrossing);
 }

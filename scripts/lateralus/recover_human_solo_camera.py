@@ -66,13 +66,22 @@ def main():
         raise ValueError(f"camera does not match approved: {errors}, {solo_errors}")
     pairs = [[float(r[2]),float(r[3]),float(r[4]),float(r[9])] for r in replay]
     intro = gen[round(405.3*fps):406*fps][:,[2,3,4,9]].tolist()
+    source_first=int(np.floor(np.min(clock)))-1
+    source_end=int(indices[-1])+2
     out = {"version":1,"reference_sha256":hashlib.sha256(inputs[3]).hexdigest(),
            "before_sha256":hashlib.sha256(inputs[0]).hexdigest(),"runaway_sha256":hashlib.sha256(inputs[1]).hexdigest(),
            "generator_sha256":hashlib.sha256(inputs[2]).hexdigest(),"fps":fps,
            "fill_first_frame":int(indices[0]),"fill_camera":pairs,
+           "fill_source_first_frame":source_first,
+           "fill_source_camera":old[source_first:source_end][:,[2,3,4,9]].tolist(),
            "fill_clock":{"old_cue_seconds":old_fill,"new_cue_seconds":fill,"shift_seconds":shift,
                          "restore_start":404.,"restore_end":405.3,"shape":"septic_smoothstep"},
-           "tracked_release":{"start":fill,"end":401.35,"landmark":"repelling_fixed_point","source":"session command 39988"},
+           "tracked_release":{"start":fill,"end":401.35,"landmark":"repelling_fixed_point","source":"session command 39988",
+                              "anchor_seed":[float(seed[-1].real),float(seed[-1].imag)],
+                              "anchor_center":[float(held_center[-1].real),float(held_center[-1].imag)],
+                              "seed":[[float(z.real),float(z.imag)] for z in new_seed],
+                              "prior_center":[[float(z.real),float(z.imag)] for z in old_center],
+                              "release_weight":w.tolist()},
            "solo_intro_first_frame":round(405.3*fps),"solo_intro_camera":intro,
            "solo_hold":{"start":406.,"end":437.5,"center":[0.,0.],"zoom":3.7,
                         "rotation_state_at_start":float(gen[406*fps,9]),"age_origin":405.3,

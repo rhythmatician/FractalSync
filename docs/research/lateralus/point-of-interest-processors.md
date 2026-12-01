@@ -1,8 +1,10 @@
 # Recovered point-of-interest processors
 
 `runtime-core/src/point_of_interest.rs` provides algebraic landmark evaluation
-and anchored camera displacement. It is an isolated processor; merely adding
-it does not alter the rehearsal or replace the recorded reference.
+and anchored camera displacement. Preview compilation applies its verified
+weighted correction after c edits in Chorus 2 and Human only; an unchanged
+reference score is preserved exactly. Other passages do not silently claim
+automatic landmark tracking.
 
 The historical Chorus 2 camera follows the principal-root fixed point
 `(1 - sqrt(1 - 4c))/2`, blended with the authored camera using the original
@@ -38,8 +40,9 @@ returns the recorded center exactly. Invalid weights, nonfinite values and
 branch-point conditioning failures return errors; no output is silently
 substituted. The test suite checks unchanged and perturbed c across all 957
 Chorus 2, 117 Human held-vocal and 24 Human release frames. The processor
-uses the historical principal-root branch; it does not automatically switch
-to the optional continuation strategy across a branch cut.
+uses the historical principal-root branch and rejects an edit crossing its
+branch cut; it does not automatically switch to the optional continuation
+strategy.
 
 The spiral reveal follows a much deeper sequence of inverse branches. The
 separate `inverse_branch.rs` batch takes a forward-time seed trajectory, a
@@ -56,3 +59,42 @@ backward, so it requires future seed samples. It does not establish that the
 same 250-branch landmark can be selected, followed, or kept visible causally
 during a new live performance. A causal tracker and visual confidence remain
 separate research problems.
+
+`assess_causal_spiral_tracking.py` tests forward nearest-root continuation on
+this recorded path. Initializing from the fixed final-seed branch diverged;
+four straight anchor-to-first-seed initialization paths also diverged. An
+oracle state taken from the backward batch followed the recorded landmark
+within `6.09e-16`, but the oracle uses future frames. At the first frame the
+naive and oracle endpoints differ by only `1.11e-16` despite substantial
+differences at intermediate branch levels. Forward-iterating the stored
+double-precision endpoint exceeds `1e-6` error after 27 levels and becomes
+nonfinite after 129. This is evidence of finite-precision conditioning on one
+trajectory, not a mathematical proof that an exact endpoint is ambiguous:
+with exact arithmetic, forward iteration determines its ancestors. No tested
+general causal initialization is suitable to enable yet.
+
+For a preselected shot, `seeded_inverse_branch.rs` experimentally supports
+forward continuation from a supplied complete cached branch state. The
+recorded cache was generated offline using the original future trajectory.
+Initialization requires the actual first c to equal the cached seed exactly
+and checks the algebraic chain. Each forward step rejects excessive c jumps,
+small radicands, and ambiguous nearest-root choices using caller-specified
+thresholds; rejection leaves the previous state intact. Reset requires the
+same cached seed. The caller must bind the cache to its selected shot and
+reference; algebraic validity alone cannot identify the intended branch.
+
+Rust tests reproduce the original 2,031-frame trajectory within `6.01e-16`
+and one smooth synthetic perturbation of amplitude `1e-4` within `6.72e-16`.
+`assess_seeded_causal_spiral.py` also compares several perturbation sizes with
+their offline references. These are limited numerical trials, not proof of
+safe tracking across arbitrary musical motion, seeks, performances or
+rendered images. The processor is not connected to preview or live control.
+
+A depth-based cache is one possible design, not a selected implementation.
+For the current experiment, c and depth alone do not identify the cached
+landmark state: it also depends on the chosen branch and how it was obtained.
+The experimental processor requires an exactly matching starting seed and
+complete branch state, and its recorded cache used future frames. If a cache
+is pursued, its identity, precision, provenance, seek behavior and resource
+limits need evaluation for that design. The existing processor does not
+provide a general cache manager or guarantee visible tracking.

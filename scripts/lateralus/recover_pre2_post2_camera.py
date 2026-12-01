@@ -51,7 +51,26 @@ def main():
     j=np.flatnonzero((time>=271.71)&(time<289.))
     blend=smooth((time[j]-271.71)/.7)
     post_zoom=3.4*(1.35/3.4)**blend
-    post_errors=[float(np.max(abs(post_zoom-frames[j,4]))),float(np.max(abs(frames[j,2:4]))),float(np.max(abs(original[j,9]-frames[j,9])))]
+    period=4*3*.705881
+    def solo_rotation(t):
+        age=t-247.93
+        return .2*np.sin(2*np.pi*age/period)+.46*age
+    previous_rotation=solo_rotation(time[j[0]-1])
+    old_rotation=solo_rotation(271.71-1e-7)
+    desired=old_rotation*(1-blend)
+    initial_state=float(original[j[0]-1,9])
+    state=initial_state
+    previous_zoom=original[j[0]-1,4]
+    post_rotation=[]
+    for k,target in zip(j,desired):
+        zoom=original[k,4]
+        if zoom>=2.5 and previous_zoom>=2.5:
+            state+=np.clip(target-previous_rotation,-.032,.032)*smooth((zoom-2.5)/.25)
+        previous_rotation=target
+        previous_zoom=zoom
+        post_rotation.append(state)
+    post_rotation=np.asarray(post_rotation)
+    post_errors=[float(np.max(abs(post_zoom-frames[j,4]))),float(np.max(abs(frames[j,2:4]))),float(np.max(abs(post_rotation-frames[j,9])))]
     if max(*pre_errors,*post_errors)>1e-12:
         raise ValueError(f"camera replay mismatch: {pre_errors} {post_errors}")
     out={"version":1,"fps":fps,"reference_sha256":hashlib.sha256(raw[2]).hexdigest(),
@@ -61,8 +80,11 @@ def main():
             "kick_attack":attacks[i].tolist(),"kick_gain":(.24*lead*release).tolist(),"kick_multiplier":kick_multiplier.tolist(),"final_zoom":zoom.tolist(),
             "source":"pinned studio guitar stem envelope and mixed low-band attack; causal filters carry earlier history"},
          "postchorus2":{"first_frame":int(j[0]),"end_frame_exclusive":int(j[-1]+1),"center":[0.,0.],"zoom":post_zoom.tolist(),
-            "zoom_transition":{"from":3.4,"to":1.35,"start":271.71,"duration":.7,"shape":"cubic_smoothstep_geometric"},
-            "rotation":original[j,9].tolist(),"rotation_source":"generator state; zoom-dependent rotation gate holds angle once below threshold",
+            "zoom_transition":{"from":3.4,"to":1.35,"start":271.71,"duration":.7,"shape":"quintic_smoothstep_geometric"},
+            "rotation":post_rotation.tolist(),"rotation_source":"timed prior-solo target plus stateful zoom-dependent rotation gate",
+            "rotation_desired":desired.tolist(),"rotation_gate_zoom":original[j,4].tolist(),
+            "rotation_gate":{"initial_state":initial_state,"initial_desired":float(solo_rotation(time[j[0]-1])),
+                "initial_zoom":float(original[j[0]-1,4]),"minimum_zoom":2.5,"full_gain_zoom":2.75,"max_radians_per_frame":.032},
             "audio_drive":"no direct audio contribution to these camera channels; c and visual effects are separate"},
          "verification":{"pre2_zoom_center_rotation":pre_errors,"post2_zoom_center_rotation":post_errors}}
     output_path.write_text(json.dumps(out,separators=(",", ":"))+"\n",encoding="utf-8")
