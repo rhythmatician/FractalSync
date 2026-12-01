@@ -7,6 +7,7 @@ try {
   const row=page.locator('.verse1-cyan-row'),input=page.getByRole('spinbutton',{name:'Verse cyan gain'});assert.equal(await input.inputValue(),'0.48');assert.match(await row.locator('th').getAttribute('title'),/Pre-chorus 2/);
   const before=await page.locator('#position').innerText();await input.fill('0.6');await row.getByRole('button',{name:'Set gain'}).click();await page.waitForTimeout(1200);
   assert.equal(await page.getByRole('spinbutton',{name:'Verse cyan gain'}).inputValue(),'0.6');assert.equal(await page.locator('#error').innerText(),'');assert.equal(await page.locator('#position').innerText(),before);
-  await page.keyboard.press('Control+z');await page.waitForTimeout(1000);assert.equal(await page.getByRole('spinbutton',{name:'Verse cyan gain'}).inputValue(),'0.48');assert.deepEqual(errors,[]);
+  await page.keyboard.press('Control+z');await page.waitForTimeout(1000);assert.equal(await page.getByRole('spinbutton',{name:'Verse cyan gain'}).inputValue(),'0.48');
+  await page.getByRole('spinbutton',{name:'Verse cyan gain'}).fill('0.6');await row.getByRole('button',{name:'Key at playhead'}).click();await page.waitForTimeout(1200);assert.equal(await row.locator('circle').count(),1);assert.equal(await page.locator('#error').innerText(),'');assert.equal(await page.locator('#position').innerText(),before);await page.keyboard.press('Control+z');await page.waitForTimeout(1000);assert.equal(await row.locator('circle').count(),0);assert.deepEqual(errors,[]);
 } finally {await browser.close()}
 console.log('Verse cyan fixed gain: edit and undo passed without seeking.');

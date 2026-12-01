@@ -108,6 +108,11 @@ let finalePhaseSweepBytes=null;
 let chorus1KickZoomBytes=null;
 let chorus1LeadinKickBytes=null;
 let verse1CyanBytes=null;
+let verse1CyanClockValid=false;
+try {
+ const proof=await readFile(resolve('docs/research/lateralus/verse1-cyan-clock-proof.json'));
+ verse1CyanClockValid=createHash('sha256').update(proof).digest('hex')==='754dcbf4ae206c7de2d3145a2948d1b5d9201c8fef1d151b5c922d5cb1c9bcbb';
+}catch(error){if(error.code!=='ENOENT')throw error}
 try {
  const bytes=await readFile(resolve('docs/research/lateralus/verse1-cyan-gain-inputs.json'));
  if(createHash('sha256').update(bytes).digest('hex')==='1b934dc7de48cdd8614681e378312a62c935272393bfe1b097b9df0bd8b3c14a' && JSON.parse(bytes).reference_sha256===referenceHash)verse1CyanBytes=bytes;
@@ -804,6 +809,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
  const chorus1KickZoom=document.chorus1_kick_zoom;
  const chorus1LeadinKick=document.chorus1_leadin_kick;
  const verse1Cyan=document.verse1_cyan;
+ if(verse1Cyan?.keyframes?.length && !verse1CyanClockValid){res.writeHead(409);return res.end('Verse 1 cyan source-clock proof is unavailable.');}
  if(verse1Cyan!==undefined && (!verse1CyanBytes||!chorus1Available||verse1Cyan?.reference_gain!==0.48)){
   res.writeHead(409);return res.end('Verse 1 cyan evidence does not match the score and studio bands.');
  }

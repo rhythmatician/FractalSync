@@ -567,7 +567,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
     }
     if let Some(g)=verse1_cyan {
-        if g.gain!=g.reference_gain {
+        if (g.keyframes.is_empty()&&g.gain!=g.reference_gain)||g.keyframes.iter().any(|k|k.value!=g.reference_gain) {
             let changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(13862).any(|(a,b)|a!=b)));
             if changed||automation.crossovers.as_ref().is_some_and(|x|[&x.low_gain,&x.mid_gain,&x.high_gain].iter().any(|lane|gain_changes_before(lane,13862.0/60.0))){return Err("Verse 1 cyan replay requires original studio band history".into());}
             if automation.scenes.iter().any(|scene|scene.start<13862.0/60.0&&(scene.end>5931.0/60.0||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Verse 1 cyan cannot combine with overlapping seed edits".into());}
