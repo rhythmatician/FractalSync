@@ -80,6 +80,7 @@ pub mod choreography_sawtooth;
 pub mod historical_crossover;
 pub mod choreography_verse2;
 pub mod choreography_verse2_relocate;
+pub mod point_of_interest;
 pub mod choreography_fit;
 pub mod choreography_solo1;
 pub mod choreography_path;
