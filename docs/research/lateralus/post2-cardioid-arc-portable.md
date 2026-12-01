@@ -31,3 +31,14 @@ The source SHA-256 is
 Caller must verify the source and score bytes and guard overlapping seed
 changes: the captured radius depends nonlinearly on the preceding c path.
 The Gaussian uses future studio samples and is not a causal live controller.
+
+The original radius controls are a base of 1.012 and a noise gain of 0.004.
+`apply_post2_joint` evaluates one pair of radius settings across the approach
+and arc, together with join timing, arc power and endpoint, and updates the
+first snap frame while preserving the bridge target. It rejects nonpositive
+exterior radius or an arc point inside the cardioid, and applies both pieces
+atomically. An independent NumPy probe changing all five parameters matches
+216 join frames, 443 arc frames and the snap within 2e-12. Its SHA-256 is
+`dc4b7c0bce1647f8533992cf9c1c4c452e0fa3c1eb6a6ae3585acf5eb1ca7348`.
+The original radius samples are fixed studio evidence: changing their
+upstream seed or replacing the audio still requires a new source replay.

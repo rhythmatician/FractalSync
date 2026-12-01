@@ -7,6 +7,9 @@ const SCORE:&str="adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b46871085
 const PRIOR:&str="2ae8444f1246945b8ba7098357696cead345f547e3accb2387fc5e903a9760c0";
 #[derive(Clone,Debug,Deserialize)]#[serde(deny_unknown_fields)]pub struct ArcPower{pub power:f64,pub reference_power:f64,#[serde(default)]pub interpolation:Interpolation,#[serde(default)]pub keyframes:Vec<Keyframe>,#[serde(default="default_end_angle")]pub end_angle:f64,#[serde(default="default_end_angle")]pub reference_end_angle:f64}
 fn default_end_angle()->f64{0.18}
+#[derive(Clone,Copy,Debug,Deserialize)]#[serde(deny_unknown_fields)]pub struct Radius{pub base:f64,pub reference_base:f64,pub noise_gain:f64,pub reference_noise_gain:f64}
+impl Default for Radius{fn default()->Self{Self{base:1.012,reference_base:1.012,noise_gain:0.004,reference_noise_gain:0.004}}}
+impl Radius{pub(crate) fn validate(self)->Result<(),&'static str>{if self.reference_base!=1.012||self.reference_noise_gain!=0.004||!self.base.is_finite()||!(1.001..=1.03).contains(&self.base)||!self.noise_gain.is_finite()||!(0.0..=0.01).contains(&self.noise_gain){Err("Invalid Post 2 radius controls")}else{Ok(())}} pub(crate) fn at(self,original:f64)->Result<f64,&'static str>{let value=if self.unchanged(){original}else{self.base+self.noise_gain*((original-1.012)/0.004)};if !value.is_finite()||value<=1.0{Err("Post 2 radius reaches the cardioid boundary")}else{Ok(value)}} pub(crate) fn unchanged(self)->bool{self.base==1.012&&self.noise_gain==0.004}}
 #[derive(Debug,Deserialize)]pub struct Source{pub fps:f64,pub reference_sha256:String,pub prior_sha256:String,pub first_frame:usize,pub finish_frame:usize,pub cue_frame:usize,pub reference_power:f64,pub grid:Vec<f64>,pub distance:Vec<f64>,pub radius:Vec<f64>}
 pub(crate) fn boundary(theta:f64,radius:f64)->C{let l=C::from_polar(1.0,theta);let deriv=C::new(0.0,0.5)*(l-l*l);let normal=C::new(0.0,-1.0)*deriv/deriv.norm();l/2.0-l*l/4.0+normal*(radius-1.0).min(0.04*theta*theta)}
 fn interpolate(grid:&[f64],distance:&[f64],x:f64)->f64{let r=distance.partition_point(|v|*v<x);if r==0{return grid[0]}if r>=grid.len(){return grid[grid.len()-1]}let lo=r-1;let w=(x-distance[lo])/(distance[r]-distance[lo]);grid[lo]+(grid[r]-grid[lo])*w}
@@ -16,13 +19,17 @@ fn edited_grid(end_angle:f64)->(Vec<f64>,Vec<f64>){let start=std::f64::consts::P
 /// Caller authenticates source/score and guards edits to the upstream
 /// recorded wobble. This route uses a noncausal studio radius trace.
 pub fn apply_post2_arc(frames:&mut [[f64;10]],fps:f64,c:&ArcPower,s:&Source)->Result<(), &'static str>{
+ apply_post2_arc_with_radius(frames,fps,c,s,Radius::default())
+}
+/// Jointly replay the arc with the original progression and radius controls.
+pub fn apply_post2_arc_with_radius(frames:&mut [[f64;10]],fps:f64,c:&ArcPower,s:&Source,radius_control:Radius)->Result<(), &'static str>{
  if fps!=60.0||frames.len()!=33856||s.fps!=fps||s.reference_sha256!=SCORE||s.prior_sha256!=PRIOR||s.first_frame!=16896||s.finish_frame!=17338||s.cue_frame!=17340||s.reference_power!=2.1||c.reference_power!=2.1||c.reference_end_angle!=0.18||!c.end_angle.is_finite()||!(0.05..=1.0).contains(&c.end_angle)||!c.power.is_finite()||!(1.0..=8.0).contains(&c.power)||c.keyframes.iter().any(|k|!k.value.is_finite()||!(1.0..=8.0).contains(&k.value))||s.grid.len()!=10000||s.distance.len()!=10000||s.radius.len()!=443||s.grid.iter().chain(&s.distance).chain(&s.radius).any(|x|!x.is_finite())||s.distance[0]!=0.0||s.distance.windows(2).any(|w|w[0]>=w[1])||s.radius.iter().any(|x|*x<=1.0){return Err("Invalid Post 2 cardioid source, power or endpoint")}
- validate(&c.keyframes)?;if c.end_angle==0.18&&((c.keyframes.is_empty()&&c.power==2.1)||(!c.keyframes.is_empty()&&c.keyframes.iter().all(|k|k.value==2.1))){return Ok(())}
+ validate(&c.keyframes)?;radius_control.validate()?;if radius_control.unchanged()&&c.end_angle==0.18&&((c.keyframes.is_empty()&&c.power==2.1)||(!c.keyframes.is_empty()&&c.keyframes.iter().all(|k|k.value==2.1))){return Ok(())}
  let edited=if c.end_angle==0.18{None}else{Some(edited_grid(c.end_angle))};let (grid,distance)=edited.as_ref().map_or((&s.grid[..],&s.distance[..]),|(g,d)|(&g[..],&d[..]));
  let mut values=Vec::with_capacity(443);let start=281.6;let end=17338.0/60.0;let mut previous=0.0;
  for i in s.first_frame..=s.finish_frame{let t=i as f64/fps;let u=((t-start)/(end-start)).clamp(0.0,1.0);let power=sample(&c.keyframes,c.interpolation,c.power,t);let progress=u.powf(power);if progress+1e-12<previous{return Err("Post 2 cardioid progression reverses")};previous=progress;
- let old=route(&s.grid,&s.distance,u,2.1,s.radius[i-s.first_frame]);let new=route(grid,distance,u,power,s.radius[i-s.first_frame]);let z=C::new(frames[i][0],frames[i][1])+(new-old);let q=(z.re-0.25).powi(2)+z.im*z.im;let exterior=q*(q+z.re-0.25)-z.im*z.im/4.0;
- if !z.re.is_finite()||!z.im.is_finite()||exterior<=0.0{return Err("Post 2 cardioid route left the exterior")};values.push(if i==s.first_frame||(i==s.finish_frame&&c.end_angle==0.18){[frames[i][0],frames[i][1]]}else{[z.re,z.im]});}
+ let old=route(&s.grid,&s.distance,u,2.1,s.radius[i-s.first_frame]);let new=route(grid,distance,u,power,radius_control.at(s.radius[i-s.first_frame])?);let z=C::new(frames[i][0],frames[i][1])+(new-old);let q=(z.re-0.25).powi(2)+z.im*z.im;let exterior=q*(q+z.re-0.25)-z.im*z.im/4.0;
+ if !z.re.is_finite()||!z.im.is_finite()||exterior<=0.0{return Err("Post 2 cardioid route left the exterior")};values.push(if radius_control.unchanged()&&(i==s.first_frame||(i==s.finish_frame&&c.end_angle==0.18)){[frames[i][0],frames[i][1]]}else{[z.re,z.im]});}
  let end_delta=C::new(values[442][0]-frames[s.finish_frame][0],values[442][1]-frames[s.finish_frame][1]);let snap=C::new(frames[17339][0],frames[17339][1])+0.5*end_delta;if !snap.re.is_finite()||!snap.im.is_finite(){return Err("Invalid Post 2 snap")}
  for (f,z) in frames[s.first_frame..=s.finish_frame].iter_mut().zip(values){f[0]=z[0];f[1]=z[1]}frames[17339][0]=snap.re;frames[17339][1]=snap.im;Ok(())
 }

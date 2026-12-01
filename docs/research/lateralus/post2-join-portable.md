@@ -17,3 +17,7 @@ until the separately guarded exterior arc begins.
 Caller must authenticate source and score bytes and guard edits to the prior
 seed or its wobble until jointly recomputed. The wobble is a noncausal
 studio capture, not a live signal.
+
+The atomic `apply_post2_joint` entry point also accepts the same original
+radius base and noise gain for both join and arc; see
+`post2-cardioid-arc-portable.md` for its validation and independent probe.
