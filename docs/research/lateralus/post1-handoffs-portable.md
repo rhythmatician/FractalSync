@@ -10,6 +10,14 @@ output-time gain fade to the stored final frames is a different operation.
 The already captured counterfactuals include an interaction term with the
 outgoing chorus; recompute their ordered source operations for general edits.
 
+`post1-entry-source.json` now retains the 51 neighboring historical source
+frame differences needed by that entry, bound to the original `base` and
+`low` diagnostic SHA-256 values. `verify_post1_entry_source.py` interpolates
+those source differences using the captured clock and reproduces all 50 saved
+incoming-low terms within 9.1e-17. This checks this studio counterfactual;
+it does not prove that the full coupled composite can be edited by scaling
+the term alone.
+
 The outgoing Verse 2 transition uses a different construction. During the
 42 frames beginning at 178.6833 seconds, the Post 1 orbit angle is frozen
 at `0.8 × (178.68 − 1e−7 − 168.97)` while the orbit radius still uses the
