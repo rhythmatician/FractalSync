@@ -44,6 +44,7 @@ impl Chorus2BrightnessFixture{
   let reference=additive::evaluate(&self.document,"color.brightness",t,&signals)?;let mut projection=additive::evaluate(edited,"color.brightness",t,&signals)?;
   let resolved=additive::resolve_pinned(&reference,&projection,self.score.frames[frame][7],&edited.parameters[0].bounds)?;projection.resolved_physical=Some(resolved);Ok((resolved,projection))
  }
+ pub fn signals(&self,frame:usize)->Option<BTreeMap<String,SignalSample>>{if !(13862..14918).contains(&frame){return None}let j=frame-13862;Some(BTreeMap::from([("studio.high.brightness_response".into(),SignalSample::Valid{value:self.drive.drive[j]}),("studio.held_low.brightness_response".into(),SignalSample::Valid{value:self.held_low[j]})]))}
 }
 #[cfg(test)]mod tests{
  use super::*;use crate::choreography::Interpolation as LegacyInterpolation;use crate::choreography_chorus2_brightness::{apply_chorus2_brightness_high,Source as LegacySource};use crate::choreography_finale_brightness::Gain;

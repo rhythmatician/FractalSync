@@ -1,3 +1,4 @@
+import {traceAtTime} from '/__parameter-contribution-canvas.mjs';
 // The view stores no route state; every edit goes through the persistent document.
 export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,getTime,commit,onViewChange,getAutomationVisible,onAutomationVisibility,getGraphMin,onGraphMin,getGraphMax,onGraphMax}) {
  const open=new Map();
@@ -10,7 +11,7 @@ export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,
  const projections=new Map();
  function updateTime(time){
   for(const [parameterId,entries] of projections){
-   const trace=getPreview()?.routing_projection?.find(item=>item.parameter_id===parameterId);
+   const trace=traceAtTime(getPreview()?.routing_projection,parameterId,time);
    const frame=trace?Math.floor(time*trace.clock.fps):NaN;
    const item=trace&&frame>=trace.clock.first_frame&&frame<trace.clock.end_frame_exclusive?trace.frames[frame-trace.clock.first_frame]:undefined;
    for(const {routeId,coordinate,output} of entries){

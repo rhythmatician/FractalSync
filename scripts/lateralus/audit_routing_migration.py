@@ -123,7 +123,7 @@ def main() -> None:
     if args.verify:
         tests = {
             "chorus2_high_brightness": ("choreography_chorus2_brightness_routing", "typed_adapter"),
-            "finale_brightness": ("choreography_finale_brightness", "legacy_only"),
+            "finale_brightness": ("choreography_finale_brightness_routing", "typed_adapter"),
             "verse1_articulation": ("choreography_verse1_articulation", "legacy_only"),
             "pre2_camera": ("choreography_pre2_routing_fixture", "typed_adapter"),
         }
@@ -135,6 +135,9 @@ def main() -> None:
             completed = subprocess.run(["cargo", "test", "--manifest-path", str(args.root / "runtime-core" / "Cargo.toml"), "--lib", test], cwd=args.root, capture_output=True, text=True, check=False)
             count = re.search(r"test result: ok\. (\d+) passed", completed.stdout)
             entry["parity_gate"] = {"kind": kind, "test_filter": test, "passed": completed.returncode == 0 and count is not None and int(count.group(1)) > 0, "tests_passed": int(count.group(1)) if count else 0}
+        completed = subprocess.run(["cargo", "test", "--manifest-path", str(args.root / "runtime-core" / "Cargo.toml"), "--lib", "choreography_routing_batch"], cwd=args.root, capture_output=True, text=True, check=False)
+        count = re.search(r"test result: ok\. (\d+) passed", completed.stdout)
+        result["batch_gate"] = {"test_filter": "choreography_routing_batch", "passed": completed.returncode == 0 and count is not None and int(count.group(1)) > 0, "tests_passed": int(count.group(1)) if count else 0}
     print(json.dumps(result, indent=2, allow_nan=False))
 
 

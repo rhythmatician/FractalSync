@@ -1,4 +1,6 @@
 // Render evaluated stack bounds in the destination's declared display coordinate.
+export function tracesForParameter(projection,parameterId){return (projection??[]).filter(trace=>trace.parameter_id===parameterId)}
+export function traceAtTime(projection,parameterId,time){return tracesForParameter(projection,parameterId).find(trace=>trace.clock?.fps>0&&time>=trace.clock.first_frame/trace.clock.fps&&time<trace.clock.end_frame_exclusive/trace.clock.fps)}
 export function drawEvaluatedContributions(ctx, {trace, start, end, width, height, min, max, showRoute=()=>true}) {
  if(!trace?.clock || !Array.isArray(trace.frames) || !(end>start) || !(max>min))return [];
  const {fps,first_frame,end_frame_exclusive}=trace.clock;

@@ -25,7 +25,14 @@ The Rust batch executor accepts explicitly registered adapters and stages all
 requested provider documents transactionally. Each adapter supplies source
 hashes, coverage and frame-by-frame neutral/edited parity evidence. Unknown,
 duplicate, already-present, invalid and failed candidates are reported; any
-failure leaves the input graph unchanged. The first actual adapter covers the
-Chorus 2 high-band provider. Finale is not yet an adapter: its disjoint source
-coverage and baseline cannot be merged into the same brightness parameter by
-the current contiguous-coverage model.
+failure leaves the input graph unchanged. Actual adapters cover the Chorus 2
+high-band and finale low/kick providers. Their disjoint 60 Hz baseline segments
+and source coverage share one brightness parameter; the uncovered gap remains
+unavailable. Each adapter checks authenticated source components and reruns
+neutral and changed legacy parity before a batch can commit. The explicit
+`/__routing-batch-providers` operation accepts a graph and selected provider
+IDs; it returns the candidate graph, per-item results and parity evidence.
+Project preview emits separate traces for each covered span. Applying the
+returned graph is a host action, and no saved project is silently migrated.
+The recorded deep-zoom export remains a separate asset and is not regenerated
+by these live preview controls.

@@ -6,6 +6,11 @@ cross-provider routes rather than silently dropping them. Optional edit-policy
 descriptors tell the UI which controls are editable; the authenticated provider
 remains authoritative when validating a changed graph.
 
+An additive destination may contain non-overlapping recorded baseline segments
+and multiple half-open evidence ranges. Segments are sorted by frame, validated
+against the same clock and never extrapolate through a gap. Only constant and
+sampled-envelope values are supported inside segments in this version.
+
 The shared routing document accepts a `brightness` parameter with `add`
 composition and a `linear` edit coordinate. New providers can declare the
 canonical timeline row with `timeline_parameter`; existing documents may omit

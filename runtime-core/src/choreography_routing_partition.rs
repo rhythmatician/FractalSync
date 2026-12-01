@@ -1,6 +1,6 @@
 //! Safe composition and provider-scoped validation of one persistent graph.
 use std::collections::BTreeSet;
-use crate::choreography_routing::{Document,EvidenceScope};
+use crate::choreography_routing::{Authored,AuthoredSegment,Composition,Document,EvidenceScope};
 
 #[derive(Clone,Debug)]pub struct ProviderSpec<'a>{pub parameters:&'a [&'a str],pub sources:&'a [&'a str]}
 
@@ -14,6 +14,27 @@ pub fn merge(documents:&[Document])->Result<Document,String>{
   result.parameters.extend(document.parameters.clone());result.sources.extend(document.sources.clone());result.routes.extend(document.routes.clone());
  }
  result.evidence_scope=scope;result.validate()?;Ok(result)
+}
+/// Merge a disjoint additive source segment into an existing destination.
+/// Baselines and evidence remain explicitly segmented; gaps are not filled.
+pub fn merge_additive_segment(original:&Document,provider:&Document)->Result<Document,String>{
+ original.validate()?;provider.validate()?;if provider.parameters.len()!=1{return Err("segment provider must have one parameter".into())}
+ let src=&provider.parameters[0];if src.composition!=Composition::Add{return Err("segment provider is not additive".into())}
+ let existing=original.parameters.iter().position(|p|p.id==src.id).ok_or("missing additive destination")?;
+ let mut normalized=src.clone();normalized.authored=original.parameters[existing].authored.clone();if normalized!=original.parameters[existing]{return Err("additive destination descriptor mismatch".into())}
+ let a=original.evidence_scope.as_ref().ok_or("missing original evidence scope")?;let b=provider.evidence_scope.as_ref().ok_or("missing provider evidence scope")?;if a.fps!=b.fps{return Err("provider clock mismatch".into())}
+ let segment_for=|document:&Document,authored:&Authored|->Result<Vec<AuthoredSegment>,String>{if let Authored::Segmented{segments}=authored{return Ok(segments.clone())}let scope=document.evidence_scope.as_ref().ok_or("missing evidence scope")?;let ranges:Vec<_>=scope.parameters.iter().filter(|r|r.id==src.id).collect();if ranges.len()!=1{return Err("ambiguous additive baseline coverage".into())}let r=ranges[0];Ok(vec![AuthoredSegment{fps:scope.fps,first_frame:r.first_frame,end_frame_exclusive:r.end_frame_exclusive,value:Box::new(authored.clone())}])};
+ let mut segments=segment_for(original,&original.parameters[existing].authored)?;segments.extend(segment_for(provider,&src.authored)?);segments.sort_by_key(|x|x.first_frame);
+ let mut result=original.clone();result.parameters[existing].authored=Authored::Segmented{segments};result.sources.extend(provider.sources.clone());result.routes.extend(provider.routes.clone());let scope=result.evidence_scope.as_mut().ok_or("missing evidence scope")?;scope.parameters.extend(b.parameters.clone());scope.sources.extend(b.sources.clone());result.validate()?;Ok(result)
+}
+/// Extract one exact authenticated segment for its provider validator. The
+/// caller must first partition and account for every source in the full graph.
+pub fn extract_additive_segment(document:&Document,parameter_id:&str,first:usize,end:usize,sources:&[&str])->Result<Document,String>{
+ document.validate()?;let scope=document.evidence_scope.as_ref().ok_or("missing evidence scope")?;if document.parameters.len()!=1||document.parameters[0].id!=parameter_id{return Err("expected one additive destination".into())}
+ let range=scope.parameters.iter().find(|r|r.id==parameter_id&&r.first_frame==first&&r.end_frame_exclusive==end).ok_or("missing exact segment coverage")?;
+ let mut parameter=document.parameters[0].clone();parameter.authored=match &parameter.authored{Authored::Segmented{segments}=>*segments.iter().find(|s|s.fps==scope.fps&&s.first_frame==first&&s.end_frame_exclusive==end).ok_or("missing exact baseline segment")?.value.clone(),other=>{if scope.parameters.len()!=1{return Err("unsegmented multi-range baseline".into())}other.clone()}};
+ let contains=|id:&str|sources.contains(&id);let subset=Document{version:document.version,evidence_scope:Some(EvidenceScope{fps:scope.fps,parameters:vec![range.clone()],sources:scope.sources.iter().filter(|r|contains(&r.id)).cloned().collect()}),parameters:vec![parameter],sources:document.sources.iter().filter(|s|contains(&s.id)).cloned().collect(),routes:document.routes.iter().filter(|r|contains(&r.source_id)).cloned().collect()};
+ if subset.sources.len()!=sources.len(){return Err("missing provider source".into())}subset.validate()?;Ok(subset)
 }
 /// Partition every parameter and source into exactly one known provider. A
 /// route crossing providers is rejected, not silently removed. Empty or

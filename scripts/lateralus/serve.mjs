@@ -615,6 +615,7 @@ const files={
   '/__routing-parameter-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'routing-parameter-inspector.mjs')],
   '/__regionless-envelope-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'regionless-envelope-lane.mjs')],
   '/__typed-route-envelope-lanes.mjs':['text/javascript; charset=utf-8',resolve(work,'typed-route-envelope-lanes.mjs')],
+  '/__lane-side-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'lane-side-inspector.mjs')],
   '/rehearsal':['text/html; charset=utf-8',resolve(work,'rehearsal.html')],
   '/__patchbay-prototype.mjs':['text/javascript; charset=utf-8',resolve(work,'patchbay-prototype.mjs')],
   '/__brightness-offset-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'brightness-offset-lane.mjs')],
@@ -979,12 +980,18 @@ if(url==='/__routing-document.json'){
  value.migrations.push({id:'chorus2_depth_range_v1',label:'Enable nonnegative source depth range',endpoint:'/__routing-upgrade-chorus2-depths',fps:60,from_end_frame_exclusive:17340,to_end_frame_exclusive:17340,requires_depth_range_upgrade:true,depth_max_after:Number.MAX_VALUE,source_ids:value.document.sources.map(source=>source.id),description:'Widens authenticated route depth bounds while preserving values. Physical zoom and rotation constraints still apply.'});
  if(chorus2BrightnessHighBytes)for(const end of [13862,17340])value.migrations.push({id:`chorus2_brightness_provider_${end}`,label:'Add verified brightness source',endpoint:'/__routing-add-chorus2-brightness',fps:60,from_end_frame_exclusive:end,to_end_frame_exclusive:end,requires_absent_parameter:'color.brightness',description:'Adds the sampled reference base and separate held-low and high-band contributions to the shared graph. Only the high-band depth is editable.'});
  value.imports=[{id:'legacy_zoom_routes_v1',label:'Import existing guitar and kick controls',endpoint:'/__routing-import-legacy-zoom',fields:['pre2_guitar_zoom','chorus2_kick_zoom'],fps:60,required_end_frame_exclusive:17340,description:'Preserves gain, interpolation and keys. Existing target-route edits are rejected; preview and replace imported controls atomically.'}];
+ if(chorus2BrightnessHighBytes&&finaleBrightnessDrivesBytes)value.provider_batches=[{id:'verified_brightness_sources_v1',label:'Add verified brightness sources',endpoint:'/__routing-batch-providers',atomic:true,providers:[{id:'chorus2_high_brightness',first_frame:13862,end_frame_exclusive:14918},{id:'finale_brightness',first_frame:26340,end_frame_exclusive:30047}],fps:60,description:'Adds verified Chorus 2 and finale source segments; the intervening gap remains unavailable. The batch applies only if every requested source passes provenance and parity checks.'}];
  res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(value));
 }
 if(url==='/__routing-import-legacy-zoom' && req.method==='POST'){
  if(!pre2GuitarZoomBytes||!chorus2ZoomSourceBytes||!routingBandsAvailable){res.writeHead(409);return res.end('Typed routing fixture requires the authenticated studio score and sources.');}
  let data='';for await(const chunk of req){data+=chunk;if(data.length>1_000_000){res.writeHead(413);return res.end('Routing document too large');}}
  try{const value=await capture('cargo',['run','--quiet','-p','runtime_core','--example','import_legacy_zoom_routing'],data);res.setHeader('Content-Type','application/json');return res.end(value);}catch(error){res.writeHead(400);return res.end(String(error.message));}
+}
+if(url==='/__routing-batch-providers' && req.method==='POST'){
+ if(!pre2GuitarZoomBytes||!chorus2ZoomSourceBytes||!routingBandsAvailable||!chorus2BrightnessHighBytes||!finaleBrightnessDrivesBytes){res.writeHead(409);return res.end('Batch requires authenticated score and studio sources.');}
+ let data='';for await(const chunk of req){data+=chunk;if(data.length>1_000_000){res.writeHead(413);return res.end('Routing document too large');}}
+ try{const value=await capture('cargo',['run','--quiet','-p','runtime_core','--example','batch_migrate_routing'],data,180000);res.setHeader('Content-Type','application/json');return res.end(value);}catch(error){res.writeHead(400);return res.end(String(error.message));}
 }
 if(url==='/__routing-add-chorus2-brightness' && req.method==='POST'){
  if(!pre2GuitarZoomBytes||!chorus2ZoomSourceBytes||!routingBandsAvailable||!chorus2BrightnessHighBytes){res.writeHead(409);return res.end('Typed brightness fixture requires authenticated score and studio sources.');}
@@ -1196,7 +1203,8 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   const chorus1Timeline=document.chorus1_timeline;
   const routingDocument=document.routing_document;
   if(routingDocument!==undefined&&(!pre2GuitarZoomBytes||!chorus2ZoomSourceBytes||!routingBandsAvailable)){res.writeHead(409);return res.end('Typed routing fixture requires the authenticated studio score and sources.');}
-  if(routingDocument?.parameters?.some(p=>p.id==='color.brightness')&&!chorus2BrightnessHighBytes){res.writeHead(409);return res.end('Typed brightness fixture requires authenticated studio source.');}
+  if(routingDocument?.sources?.some(s=>s.id==='studio.high.brightness_response')&&!chorus2BrightnessHighBytes){res.writeHead(409);return res.end('Typed brightness fixture requires authenticated studio source.');}
+  if(routingDocument?.sources?.some(s=>s.id==='studio.finale.low.brightness_response')&&!finaleBrightnessDrivesBytes){res.writeHead(409);return res.end('Typed finale fixture requires authenticated studio source.');}
   const imported=document.routing_imported_fields;
   if(imported!==undefined){
     const targets={pre2_guitar_zoom:['camera.zoom.guitar','studio.guitar.zoom_response'],chorus2_kick_zoom:['camera.zoom.kick','studio.kick.zoom_response']};

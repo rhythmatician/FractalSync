@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {drawEvaluatedContributions} from './parameter-contribution-canvas.mjs';
+import {drawEvaluatedContributions,tracesForParameter,traceAtTime} from './parameter-contribution-canvas.mjs';
 
 const paths=[],ctx={beginPath(){this.path=[]},moveTo(...p){this.path.push(p)},lineTo(...p){this.path.push(p)},closePath(){},fill(){paths.push(this.path)}};
 const value=(frame,valid=true)=>({frame,value:{valid,authored_log:1,routes:[{route_id:'low',stack_before_log:1,stack_after_log:1.2},{route_id:'high',stack_before_log:1.2,stack_after_log:1.1}]}});
@@ -17,4 +17,6 @@ paths.length=0;assert.deepEqual(drawEvaluatedContributions(ctx,{trace:additive,s
 const signed={...additive,frames:additive.frames.map(item=>({...item,value:{...item.value,routes:[{route_id:'signed',stack_before:-.2,stack_after:.2}]}}))};
 paths.length=0;assert.deepEqual(drawEvaluatedContributions(ctx,{trace:signed,start:0,end:3,width:4,height:108,min:-1,max:1}),['signed']);assert.deepEqual(paths[0][0],[0,64]);
 const invalid={...signed,frames:signed.frames.map(item=>({...item,value:{...item.value,valid:false}}))};assert.deepEqual(drawEvaluatedContributions(ctx,{trace:invalid,start:0,end:3,width:4,height:108,min:-1,max:1}),[]);
-console.log('Evaluated log contribution stacking and invalid-coverage gaps passed.');
+const later={...trace,parameter_id:'p',clock:{fps:1,first_frame:10,end_frame_exclusive:12}},first={...trace,parameter_id:'p'},projection=[first,later];
+assert.equal(tracesForParameter(projection,'p').length,2);assert.equal(traceAtTime(projection,'p',2),first);assert.equal(traceAtTime(projection,'p',5),undefined);assert.equal(traceAtTime(projection,'p',10),later);assert.equal(traceAtTime(projection,'p',12),undefined);
+console.log('Evaluated contribution stacking, disjoint coverage and gaps passed.');
