@@ -21,3 +21,12 @@ evidence identities are checked. Original source is
 is a studio-dependent offline trajectory, not a live tracker. A timed drift
 edit should preserve the other source during the overlap and recompute the
 release/exit weights when their parameters change.
+
+`runtime-core/src/choreography_pinch_held_drift.rs` implements the four
+original amplitudes as independently keyed source controls. The outgoing
+pinch gains are sampled at the frozen pinch source time, while incoming held
+gains use current time. Tests verify all 2,833 original source frames,
+source-time key behavior, neutral/invalid edits, and composition with the
+separate pinch-high and held-low audio edits. The caller must verify the
+actual `pinch-drift-inputs.json` bytes and reject conflicting seed
+replacements. This module does not itself supply live tracking or an editor.
