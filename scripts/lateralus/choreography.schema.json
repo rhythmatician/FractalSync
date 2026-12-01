@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "outro_phase_gains": {
+      "type":"object","additionalProperties":false,"required":["low","mid","reference_low","reference_mid"],
+      "description":"Recorded studio low/mid held-chord palette-phase gains and entrance blend.",
+      "properties":{"low":{"type":"number"},"mid":{"type":"number"},"reference_low":{"const":0.18},"reference_mid":{"const":0.36}}
+    },
     "pinch_seed_high": {
       "type":"object","additionalProperties":false,"required":["gain","reference_gain"],
       "description":"Recorded studio high-RMS pinch magenta seed gain through its held-chord handoff.",
