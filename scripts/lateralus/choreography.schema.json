@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "pinch_held_drift": {
+      "type":"object","additionalProperties":false,"required":["pinch_re","pinch_im","held_re","held_im"],
+      "description":"Original studio-timed pinch and held-chord Cartesian seed drift, including overlap and recorded spiral release.",
+      "properties":{"pinch_re":{"$ref":"#/$defs/pinch_drift_re"},"pinch_im":{"$ref":"#/$defs/pinch_drift_im"},"held_re":{"$ref":"#/$defs/held_drift_re"},"held_im":{"$ref":"#/$defs/held_drift_im"}}
+    },
     "swing_start": {
       "type":"object","additionalProperties":false,"required":["offset","reference_offset"],
       "description":"Additive complex offset to the recovered Swing start, faded through the source journey. Camera remains recorded.",
@@ -438,6 +443,10 @@
     }
   },
   "$defs": {
+    "pinch_drift_re":{"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number"},"reference_gain":{"const":0.007},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
+    "pinch_drift_im":{"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number"},"reference_gain":{"const":0.008},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
+    "held_drift_re":{"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number"},"reference_gain":{"const":0.005},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
+    "held_drift_im":{"type":"object","additionalProperties":false,"required":["gain","reference_gain"],"properties":{"gain":{"type":"number"},"reference_gain":{"const":0.009},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
     "bridge_anchor_start":{"type":"object","additionalProperties":false,"required":["value","reference_value"],"properties":{"value":{"type":"number"},"reference_value":{"const":-1.95},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
     "bridge_anchor_span":{"type":"object","additionalProperties":false,"required":["value","reference_value"],"properties":{"value":{"type":"number"},"reference_value":{"const":1.07},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},
     "bridge_anchor_kick":{"type":"object","additionalProperties":false,"required":["value","reference_value"],"properties":{"value":{"type":"number"},"reference_value":{"const":-1.425922026},"interpolation":{"enum":["linear","quintic","smooth"]},"keyframes":{"type":"array","items":{"$ref":"#/$defs/global_brightness_node"}}}},

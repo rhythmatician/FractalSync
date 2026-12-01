@@ -27,6 +27,7 @@ use runtime_core::choreography_bridge_low::{apply_bridge_low,BridgeLow,Source as
 use runtime_core::choreography_bridge_thump::{apply_bridge_thump,BridgeThump,Source as BridgeThumpSource};
 use runtime_core::choreography_bridge_anchor::{apply_bridge_anchor,BridgeAnchor};
 use runtime_core::choreography_swing_start::{apply_swing_start,SwingStart};
+use runtime_core::choreography_pinch_held_drift::{apply_pinch_held_drift,PinchHeldDrift,Source as PinchHeldDriftSource};
 use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,OutroPhaseGains};
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
@@ -138,6 +139,10 @@ struct PreviewInput {
     bridge_anchor: Option<BridgeAnchor>,
     #[serde(default)]
     swing_start: Option<SwingStart>,
+    #[serde(default)]
+    pinch_held_drift: Option<PinchHeldDrift>,
+    #[serde(default)]
+    pinch_held_drift_source: Option<PinchHeldDriftSource>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -243,6 +248,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         bridge_thump_source,
         bridge_anchor,
         swing_start,
+        pinch_held_drift,
+        pinch_held_drift_source,
     } = serde_json::from_str(&raw)?;
     let fps = score["fps"].as_f64().ok_or("missing score fps")?;
     let mut frames: Vec<[f64; 10]> = serde_json::from_value(score["frames"].take())?;
@@ -462,6 +469,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if automation.scenes.iter().any(|scene| (scene.end>531.0 || scene.lanes.iter().any(|l|l.carry_after)) && scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset) && (lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))) {return Err("Held-chord seed gains cannot combine with overlapping seed edits".into());}
         }
         apply_outro_seed(&mut output,fps,g,outro_seed_source.as_ref().ok_or("Missing held-chord seed source")?)?;
+    }
+    if let Some(g)=pinch_held_drift {
+        let changed=|lane:&runtime_core::choreography_pinch_held_drift::Lane| (lane.keyframes.is_empty()&&lane.gain!=lane.reference_gain)||lane.keyframes.iter().any(|k|k.value!=lane.reference_gain);
+        if changed(&g.pinch_re)||changed(&g.pinch_im)||changed(&g.held_re)||changed(&g.held_im) {
+            if automation.scenes.iter().any(|scene|scene.start<frames.len() as f64/fps&&(scene.end>517.05||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Pinch/held drift cannot combine with overlapping seed edits".into());}
+        }
+        apply_pinch_held_drift(&mut output,fps,&g,pinch_held_drift_source.as_ref().ok_or("Missing pinch drift source")?)?;
     }
     if let Some(g)=swing_start {
         if g.offset!=g.reference_offset && automation.scenes.iter().any(|scene|scene.start<377.0&&(scene.end>370.5||scene.lanes.iter().any(|l|l.carry_after))&&scene.lanes.iter().any(|lane|matches!(lane.parameter,runtime_core::choreography::Parameter::SeedReal|runtime_core::choreography::Parameter::SeedImag|runtime_core::choreography::Parameter::CyanOffset|runtime_core::choreography::Parameter::MagentaOffset)&&(lane.routes.iter().any(|r|r.gain!=r.reference_gain)||lane.keyframes.len()!=lane.reference_keyframes.len()||lane.keyframes.iter().zip(&lane.reference_keyframes).any(|(a,b)|a.time!=b.time||a.value!=b.value)))){return Err("Swing start offset cannot combine with overlapping seed edits".into());}

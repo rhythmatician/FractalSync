@@ -105,6 +105,13 @@ try {
 }catch(error){if(error.code!=='ENOENT')throw error}
 let chorus1TraceBytes=null,chorus1Available=false;
 let finalePhaseSweepBytes=null;
+let pinchHeldDriftBytes=null;
+try {
+ const bytes=await readFile(resolve('docs/research/lateralus/pinch-drift-inputs.json'));
+ const spiral=await readFile(resolve('docs/research/lateralus/choreography-live-spiral-c-components.json'));
+ const evidence=JSON.parse(bytes);
+ if(createHash('sha256').update(bytes).digest('hex')==='ddb8b0a94adb6631a4a5f99282baa434f19b839cdd96edc7fa0fdace3a1db1ec' && evidence.reference_sha256===referenceHash && evidence.spiral_evidence_sha256===createHash('sha256').update(spiral).digest('hex'))pinchHeldDriftBytes=bytes;
+}catch(error){if(error.code!=='ENOENT')throw error}
 let bridgeSixBytes=null;
 let swingStartBytes=null;
 try {
@@ -328,6 +335,7 @@ const files={
  '/__bridge-thump-seed-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'bridge-thump-seed-lane.mjs')],
  '/__bridge-anchor-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'bridge-anchor-lane.mjs')],
  '/__swing-start-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'swing-start-lane.mjs')],
+ '/__pinch-held-drift-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'pinch-held-drift-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
   '/__offline-boundary-inspector.css':['text/css; charset=utf-8',resolve(work,'offline-boundary-inspector.css')],
@@ -416,6 +424,10 @@ if(url==='/__global-rotation-splines.json'){
  if(!globalRotationEvidence){res.writeHead(409);return res.end('Global rotation evidence does not match the score.');}
  res.setHeader('Content-Type','application/json');return res.end(globalRotationBytes);
 }
+ if(url==='/__pinch-held-drift.json'){
+  if(!pinchHeldDriftBytes||!outroSeedBytes){res.writeHead(409);return res.end('Pinch/held drift evidence does not match the score.');}
+  res.setHeader('Content-Type','application/json');return res.end(outroSeedBytes);
+ }
  if(url==='/__swing-start.json'){
   if(!swingStartBytes){res.writeHead(409);return res.end('Swing start evidence does not match the score.');}
   res.setHeader('Content-Type','application/json');return res.end(swingStartBytes);
@@ -632,6 +644,10 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       }
     }
   }
+ const pinchHeldDrift=document.pinch_held_drift;
+ if(pinchHeldDrift!==undefined && (!pinchHeldDriftBytes || !outroSeedBytes || pinchHeldDrift?.pinch_re?.reference_gain!==0.007 || pinchHeldDrift?.pinch_im?.reference_gain!==0.008 || pinchHeldDrift?.held_re?.reference_gain!==0.005 || pinchHeldDrift?.held_im?.reference_gain!==0.009)){
+  res.writeHead(409);return res.end('Pinch/held drift references do not match the recovered score.');
+ }
  const swingStart=document.swing_start;
  if(swingStart!==undefined && (!swingStartBytes || !Array.isArray(swingStart?.reference_offset) || swingStart.reference_offset.length!==2 || swingStart.reference_offset.some(v=>v!==0))){
   res.writeHead(409);return res.end('Swing start reference does not match the recovered score.');
@@ -715,7 +731,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
       if(match<=previous){res.writeHead(409);return res.end(`Global ${label} reference nodes do not match recovered evidence.`);} previous=match;
     }
   }
-  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;delete automation.outro_seed_gains;delete automation.post1_orbit_gain;delete automation.intro_seed_radial;delete automation.pitstop_gains;delete automation.pinch_phase_mid;delete automation.chorus2_radial;delete automation.pinch_seed_high;delete automation.outro_phase_gains;delete automation.bridge_six_seed;delete automation.bridge_low_seed;delete automation.bridge_thump_seed;delete automation.bridge_anchor;delete automation.swing_start;
+  const automation={...document};delete automation.chorus1_gains;delete automation.verse2_routing;delete automation.global_brightness;delete automation.global_saturation;delete automation.global_rotation;delete automation.global_palette_phase;delete automation.brightness_offset;delete automation.swing_zoom;delete automation.swing_center;delete automation.intro_zoom;delete automation.human_phase;delete automation.palette_mode;delete automation.gradient_width;delete automation.finale_phase_sweep;delete automation.solo2_phase_cycles;delete automation.outro_zoom_kick;delete automation.outro_seed_gains;delete automation.post1_orbit_gain;delete automation.intro_seed_radial;delete automation.pitstop_gains;delete automation.pinch_phase_mid;delete automation.chorus2_radial;delete automation.pinch_seed_high;delete automation.outro_phase_gains;delete automation.bridge_six_seed;delete automation.bridge_low_seed;delete automation.bridge_thump_seed;delete automation.bridge_anchor;delete automation.swing_start;delete automation.pinch_held_drift;
   const changedBridge=Array.isArray(document.bridge_breathing)&&document.bridge_breathing.some(edit=>edit.gain!==edit.reference_gain);
     const changedSaw=Array.isArray(document.finale_sawtooth)&&document.finale_sawtooth.some(edit=>edit.gain!==edit.reference_gain);
     if(changedSaw&&!sawtoothAvailable){res.writeHead(409);return res.end('The recovered sawtooth belongs to a different reference score.');}
@@ -770,6 +786,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(bridgeThumpSeed!==undefined){child.stdin.write(',"bridge_thump_seed":'+JSON.stringify(bridgeThumpSeed));child.stdin.write(',"bridge_thump_source":'+bridgeThumpBytes.toString('utf8'));}
   if(bridgeAnchor!==undefined)child.stdin.write(',"bridge_anchor":'+JSON.stringify(bridgeAnchor));
   if(swingStart!==undefined)child.stdin.write(',"swing_start":'+JSON.stringify(swingStart));
+  if(pinchHeldDrift!==undefined){child.stdin.write(',"pinch_held_drift":'+JSON.stringify(pinchHeldDrift));child.stdin.write(',"pinch_held_drift_source":'+pinchHeldDriftBytes.toString('utf8'));}
   if(replays)child.stdin.write(',"verse2_replays":'+JSON.stringify(replays));
   if(chorus1Gains!==undefined){child.stdin.write(',"chorus1_gains":'+JSON.stringify(chorus1Gains));child.stdin.write(',"chorus1_source_trace":'+chorus1TraceBytes.toString('utf8'));}
   child.stdin.write(',"score":');
