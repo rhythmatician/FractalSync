@@ -1,5 +1,5 @@
 // The view stores no route state; every edit goes through the persistent document.
-export function createRoutingParameterInspector({getPlan,getEvidence,commit,onViewChange}) {
+export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,getTime,commit,onViewChange}) {
  let open=false;
  const preferenceKey='fractal-routing-view-v1';
  let shown=new Set();
@@ -7,7 +7,20 @@ export function createRoutingParameterInspector({getPlan,getEvidence,commit,onVi
  const hiddenKey='fractal-routing-hidden-contributions-v1';
  let hiddenRoutes=new Set();
  try{const value=JSON.parse(localStorage.getItem(hiddenKey)??'[]');if(Array.isArray(value))hiddenRoutes=new Set(value.filter(item=>typeof item==='string'))}catch{}
- return {showContributions(parameterId){return shown.has(parameterId)},showRoute(routeId){return !hiddenRoutes.has(routeId)},mount(grid,parameterId,rowIndex) {
+ const projections=new Map();
+ function updateTime(time){
+  for(const [parameterId,entries] of projections){
+   const trace=getPreview()?.routing_projection?.find(item=>item.parameter_id===parameterId);
+   const frame=trace?Math.floor(time*trace.clock.fps):NaN;
+   const item=trace&&frame>=trace.clock.first_frame&&frame<trace.clock.end_frame_exclusive?trace.frames[frame-trace.clock.first_frame]:undefined;
+   for(const {routeId,output} of entries){
+    const route=item?.frame===frame?item.value?.routes?.find(value=>value.route_id===routeId):undefined;
+    output.textContent=route?`At playhead: ${route.route_status}, source ${route.source_status}, depth ${route.depth}, log contribution ${route.log_contribution??'unavailable'}`:'At playhead: not evaluated in this coverage';
+   }
+  }
+ }
+ return {showContributions(parameterId){return shown.has(parameterId)},showRoute(routeId){return !hiddenRoutes.has(routeId)},updateTime,mount(grid,parameterId,rowIndex) {
+  const entries=[];projections.set(parameterId,entries);
   const row=grid.querySelector(`td[data-row="${rowIndex}"]`)?.parentElement;
   const evidence=getEvidence();
   if(!row || !evidence?.document)return;
@@ -40,9 +53,12 @@ export function createRoutingParameterInspector({getPlan,getEvidence,commit,onVi
     bypassLabel.append(bypass,document.createTextNode(' Bypass'));
     const contributionLabel=document.createElement('label'),contribution=document.createElement('input');contribution.type='checkbox';contribution.checked=!hiddenRoutes.has(route.id);contribution.setAttribute('aria-label','Show '+route.label+' contribution');
     contribution.addEventListener('change',()=>{if(contribution.checked)hiddenRoutes.delete(route.id);else hiddenRoutes.add(route.id);try{localStorage.setItem(hiddenKey,JSON.stringify([...hiddenRoutes]))}catch{}onViewChange()});
-    contributionLabel.append(contribution,document.createTextNode(' Show contribution'));section.append(label,bypassLabel,contributionLabel);details.append(section);
+    contributionLabel.append(contribution,document.createTextNode(' Show contribution'));
+    const output=document.createElement('output');output.setAttribute('aria-label',route.label+' route status');entries.push({routeId:route.id,output});
+    section.append(label,bypassLabel,contributionLabel,output);details.append(section);
    }
   }
   row.querySelector('th')?.append(details);
+  updateTime(getTime());
  }};
 }

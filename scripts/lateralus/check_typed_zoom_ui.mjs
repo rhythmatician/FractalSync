@@ -30,10 +30,14 @@ try {
  assert.deepEqual(scopes[1],scopes[0]);
  assert.equal(await page.locator('#error').innerText(),'');
  assert.equal(await page.locator('#position').innerText(),position);
+ assert.match(await page.getByLabel('Kick route status').innerText(),/not evaluated in this coverage/);
  await page.reload();await page.getByText('Typed routing',{exact:true}).waitFor();
  await page.getByText('Typed routing',{exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('input[aria-label="Kick route depth"]')?.value==='0.3',null,{timeout:30000});
  assert.equal(await page.getByRole('checkbox',{name:'Show evaluated contributions for Camera zoom'}).isChecked(),true);
  assert.equal(await page.getByRole('checkbox',{name:'Show Guitar contribution'}).isChecked(),false);
+ const frame=await (await page.locator('#preview').elementHandle()).contentFrame();
+ await frame.evaluate(()=>window.parent.postMessage({type:'rehearsal-time',time:220},location.origin));
+ await page.waitForFunction(()=>document.querySelector('output[aria-label="Kick route status"]')?.textContent?.includes('source valid'),null,{timeout:30000});
  assert.deepEqual(errors,[]);console.log('Typed zoom: explicit enable, route edit, preview and reload passed without seeking.');
 }finally{await browser.close()}
