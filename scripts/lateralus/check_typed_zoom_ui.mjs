@@ -82,5 +82,8 @@ try {
  await page.keyboard.press('Control+z');await page.waitForFunction(before=>{const items=[...document.querySelectorAll('tr[class^="typed-route-envelope-"] circle')];return items.length===2&&items.every((item,index)=>Number(item.getAttribute('cy'))===before[index])},original,{timeout:90000});
  await page.waitForFunction(before=>Array.from({length:localStorage.length},(_,i)=>localStorage.getItem(localStorage.key(i))).some(value=>{try{return JSON.stringify(JSON.parse(value).routing_document?.routes.find(route=>route.id==='camera.zoom.kick')?.depth.authored.keys)===JSON.stringify(before)}catch{return false}}),keysBeforeNudge,{timeout:90000});
  const maximum=page.getByRole('spinbutton',{name:'Kick depth graph maximum'});await maximum.fill('5');await maximum.dispatchEvent('change');assert.equal(await page.getByRole('spinbutton',{name:'Kick depth graph maximum'}).inputValue(),'5');
+ await page.getByRole('combobox',{name:'Kick depth interpolation'}).selectOption('septic');
+ nodes=lane.locator('circle');await nodes.first().focus();await page.keyboard.press('Space');await nodes.last().focus();await page.keyboard.press('Shift+Space');await page.keyboard.press('Delete');
+ await page.waitForFunction(()=>Array.from({length:localStorage.length},(_,i)=>localStorage.getItem(localStorage.key(i))).some(value=>{try{const authored=JSON.parse(value).routing_document?.routes.find(route=>route.id==='camera.zoom.kick')?.depth.authored;return authored?.kind==='envelope'&&authored.keys.length===0&&authored.fallback===.3&&authored.interpolation==='septic'}catch{return false}}),null,{timeout:90000});
  assert.deepEqual(errors,[]);console.log('Typed zoom: explicit enable, route edit, preview and reload passed without seeking.');
 }finally{await browser.close()}

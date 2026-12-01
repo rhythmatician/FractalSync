@@ -977,7 +977,13 @@ if(url==='/__routing-document.json'){
  value.migrations=[{id:'chorus2_zoom_v1',label:'Extend verified camera zoom coverage',endpoint:'/__routing-migrate-chorus2',from_end_frame_exclusive:13862,to_end_frame_exclusive:17340,fps:60,description:'Preserves route identities, depths and bypass; clips activation to verified source coverage.',source_coverage:[{source_id:'studio.guitar.zoom_response',first_frame:12213,end_frame_exclusive:13862},{source_id:'studio.kick.zoom_response',first_frame:12213,end_frame_exclusive:14073}]}];
  value.migrations.push({id:'chorus2_zoom_bindings_v1',label:'Enable verified zoom source controls',endpoint:'/__routing-upgrade-chorus2-baseline',fps:60,from_end_frame_exclusive:17340,to_end_frame_exclusive:17340,from_authored_kind:'analytic',to_authored_kind:'bound_analytic',description:'Preserves routes and exposes six coupled original source controls as constant values. The timing constraints and zoom floor remain enforced.'});
  value.migrations.push({id:'chorus2_depth_range_v1',label:'Enable nonnegative source depth range',endpoint:'/__routing-upgrade-chorus2-depths',fps:60,from_end_frame_exclusive:17340,to_end_frame_exclusive:17340,requires_depth_range_upgrade:true,depth_max_after:Number.MAX_VALUE,source_ids:value.document.sources.map(source=>source.id),description:'Widens authenticated route depth bounds while preserving values. Physical zoom and rotation constraints still apply.'});
+ value.imports=[{id:'legacy_zoom_routes_v1',label:'Import existing guitar and kick controls',endpoint:'/__routing-import-legacy-zoom',fields:['pre2_guitar_zoom','chorus2_kick_zoom'],fps:60,required_end_frame_exclusive:17340,description:'Preserves gain, interpolation and keys. Existing target-route edits are rejected; preview and replace imported controls atomically.'}];
  res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(value));
+}
+if(url==='/__routing-import-legacy-zoom' && req.method==='POST'){
+ if(!pre2GuitarZoomBytes||!chorus2ZoomSourceBytes||!routingBandsAvailable){res.writeHead(409);return res.end('Typed routing fixture requires the authenticated studio score and sources.');}
+ let data='';for await(const chunk of req){data+=chunk;if(data.length>1_000_000){res.writeHead(413);return res.end('Routing document too large');}}
+ try{const value=await capture('cargo',['run','--quiet','-p','runtime_core','--example','import_legacy_zoom_routing'],data);res.setHeader('Content-Type','application/json');return res.end(value);}catch(error){res.writeHead(400);return res.end(String(error.message));}
 }
 if(url==='/__routing-migrate-chorus2' && req.method==='POST'){
  if(!pre2GuitarZoomBytes||!chorus2ZoomSourceBytes||!routingBandsAvailable){res.writeHead(409);return res.end('Typed routing fixture requires the authenticated studio score and sources.');}
@@ -1184,6 +1190,12 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   const chorus1Timeline=document.chorus1_timeline;
   const routingDocument=document.routing_document;
   if(routingDocument!==undefined&&(!pre2GuitarZoomBytes||!chorus2ZoomSourceBytes||!routingBandsAvailable)){res.writeHead(409);return res.end('Typed routing fixture requires the authenticated studio score and sources.');}
+  const imported=document.routing_imported_fields;
+  if(imported!==undefined){
+    const targets={pre2_guitar_zoom:['camera.zoom.guitar','studio.guitar.zoom_response'],chorus2_kick_zoom:['camera.zoom.kick','studio.kick.zoom_response']};
+    if(!Array.isArray(imported)||new Set(imported).size!==imported.length||!routingDocument||!Array.isArray(routingDocument.routes)){res.writeHead(400);return res.end('Invalid routing import manifest');}
+    for(const field of imported){const target=targets[field],route=target&&routingDocument.routes.find(r=>r.id===target[0]&&r.source_id===target[1]);if(!target||document[field]!==undefined||route?.depth?.authored?.kind!=='envelope'||!Number.isFinite(route.depth.authored.fallback)){res.writeHead(400);return res.end('Routing import manifest does not match typed route ownership');}}
+  }
   const saturationBase=document.saturation_base;
   const humanHue=document.human_hue;
   if(humanHue!==undefined&&(referenceHash!=='adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565'||humanHue?.reference_blue!==0.5||humanHue?.reference_orange!==0.4)){res.writeHead(409);return res.end('Human hue overlay belongs to a different score.');}
@@ -1526,7 +1538,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   // the source file changes after this server starts.
   child.stdin.on('error',()=>{});
   child.stdin.write('{"automation":');
-  delete automation.intro_angle;delete automation.chorus1_leadin_kick;delete automation.verse1_cyan;delete automation.verse1_magenta;delete automation.verse1_wander;delete automation.verse1_articulation;delete automation.verse1_rest;delete automation.verse_palette;delete automation.post2_arc;delete automation.post2_join;delete automation.post2_radius;delete automation.post2_reactive;delete automation.solo1_gains;delete automation.solo2_gains;delete automation.chorus1_timeline;delete automation.saturation_base;delete automation.human_hue;delete automation.routing_document;
+  delete automation.intro_angle;delete automation.chorus1_leadin_kick;delete automation.verse1_cyan;delete automation.verse1_magenta;delete automation.verse1_wander;delete automation.verse1_articulation;delete automation.verse1_rest;delete automation.verse_palette;delete automation.post2_arc;delete automation.post2_join;delete automation.post2_radius;delete automation.post2_reactive;delete automation.solo1_gains;delete automation.solo2_gains;delete automation.chorus1_timeline;delete automation.saturation_base;delete automation.human_hue;delete automation.routing_document;delete automation.routing_imported_fields;
   child.stdin.write(JSON.stringify(automation));
   if(document.brightness_offset!==undefined)child.stdin.write(',"brightness_offset":'+JSON.stringify(document.brightness_offset));
   if(globalBrightness!==undefined)child.stdin.write(',"global_brightness":'+JSON.stringify(globalBrightness));
