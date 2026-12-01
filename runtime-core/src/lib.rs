@@ -121,6 +121,7 @@ pub mod choreography_outro_phase_gains;
 pub mod choreography_gain_curve;
 pub mod choreography_gradient_width;
 pub mod choreography_palette_choice;
+pub mod choreography_pre2_guitar_zoom;
 pub mod choreography_path;
 pub mod choreography_palette_modes;
 pub mod choreography_video_echo;
