@@ -121,6 +121,7 @@ pub mod choreography_outro_zoom_kick;
 pub mod choreography_outro_pullback;
 pub mod choreography_outro_seed;
 pub mod choreography_post1_gain;
+pub mod choreography_post2_arc;
 pub mod choreography_intro_radial;
 pub mod choreography_intro_angle;
 pub mod choreography_pitstop_gains;
