@@ -52,12 +52,12 @@ export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,
    }
    for(const importer of evidence.imports??[]){
     const fields=(importer.fields??[]).filter(field=>Object.hasOwn(getPlan(),field));
-    if(!fields.length||!scope||documentModel.evidence_scope.fps!==importer.fps||scope.end_frame_exclusive!==importer.required_end_frame_exclusive)continue;
+    if(!fields.length||!scope||(importer.parameter_id&&importer.parameter_id!==parameterId)||documentModel.evidence_scope.fps!==importer.fps||scope.end_frame_exclusive!==importer.required_end_frame_exclusive)continue;
     const section=document.createElement('section'),description=document.createElement('p'),button=document.createElement('button'),result=document.createElement('output');
     description.textContent=importer.description;button.type='button';button.textContent=importer.label;result.setAttribute('role','status');
     button.addEventListener('click',async event=>{event.stopPropagation();button.disabled=true;const originalPlan=JSON.stringify(getPlan()),candidate=JSON.parse(originalPlan),controls=Object.fromEntries(fields.map(field=>[field,candidate[field]]));try{
      const response=await fetch(importer.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({document:candidate.routing_document,controls})});if(!response.ok)throw Error(await response.text());const imported=await response.json(),consumed=imported.consumed_fields;
-     if(!Array.isArray(consumed)||!consumed.length||new Set(consumed).size!==consumed.length||consumed.some(field=>!fields.includes(field)))throw Error('Import returned an invalid consumed-field list.');
+     if(!Array.isArray(consumed)||!consumed.length||new Set(consumed).size!==consumed.length||consumed.some(field=>!fields.includes(field))||(importer.atomic&&consumed.length!==fields.length))throw Error('Import returned an invalid consumed-field list.');
      candidate.routing_document=imported.document;for(const field of consumed)delete candidate[field];candidate.routing_imported_fields=[...new Set([...(candidate.routing_imported_fields??[]),...consumed])];
      const validation=await fetch('/__choreography-preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(candidate)});if(!validation.ok)throw Error(await validation.text());await validation.json();if(JSON.stringify(getPlan())!==originalPlan)throw Error('The plan changed while import was running; no import was applied.');
      getPlan().routing_document=candidate.routing_document;for(const field of consumed)delete getPlan()[field];getPlan().routing_imported_fields=candidate.routing_imported_fields;commit();
