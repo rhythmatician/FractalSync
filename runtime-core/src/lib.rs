@@ -150,3 +150,4 @@ pub mod choreography_swing_rotation;
 pub mod choreography_bridge_phase_anchor;
 pub mod choreography_bridge_zoom;
 pub mod choreography_solo2_zoom;
+pub mod choreography_solo2_rotation;
