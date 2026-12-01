@@ -134,6 +134,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let verse1_trace_mode = std::env::var("FRACTALSYNC_VERSE1_TRACE").unwrap_or_default();
     let verse1_cyan_gain = std::env::var("FRACTALSYNC_VERSE1_CYAN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(0.48);
     if !verse1_cyan_gain.is_finite() { return Err("invalid Verse 1 cyan gain".into()); }
+    let verse1_cyan_frozen_gain = std::env::var("FRACTALSYNC_VERSE1_CYAN_FROZEN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(verse1_cyan_gain);
+    if !verse1_cyan_frozen_gain.is_finite() { return Err("invalid frozen Verse 1 cyan gain".into()); }
+    let verse1_cyan_probe_curve = std::env::var("FRACTALSYNC_VERSE1_CYAN_PROBE_CURVE").ok().as_deref()==Some("1");
     if !matches!(verse1_trace_mode.as_str(), "" | "base" | "cyan" | "magenta" | "articulation") {
         return Err("invalid Verse 1 trace mode".into());
     }
@@ -490,6 +493,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let playback_time = Cell::new(0.0_f64);
     let view = |section: usize, t: f64, [low, mid, high]: [f64; 3]| -> View {
+        let verse1_cyan_gain=if verse1_cyan_probe_curve {0.24+0.24*(0.2*t).sin()} else if t!=playback_time.get(){verse1_cyan_frozen_gain}else{verse1_cyan_gain};
         let index = round_frame(t).min(slow.len() - 1);
         let color = slow[index];
         let muted_mid = color[1];

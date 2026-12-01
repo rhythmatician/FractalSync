@@ -16,7 +16,7 @@ and frames outside the two captured windows do not change beyond 1e-12.
 `recover_verse1_cyan_gain.py` stores those replay identities and a
 per-frame gain derivative without storing the private recording.
 
-The fixed gain affects frames 5931–9159 and 12213–13861: it controls part of
+The gain affects frames 5931–9159 and 12213–13861: it controls part of
 Pre-chorus 2 as well as Verse 1 and Pre-chorus 1. The runtime seam accepts
 0–0.96, the range tested against source replays, with an exact no-op at
 0.48. Its source SHA-256 is
@@ -25,7 +25,17 @@ The caller must authenticate source and score bytes and guard concurrent
 seed changes until their composition is explicitly verified. The feature
 input and paths are recorded studio data, not a live detector.
 
-This control is constant across both windows. Some original transitions
-evaluate source views at frozen cue times, so output-time keyframes are not
-an equivalent replay. Changing the gain is also not a guarantee that c
-remains in the intended attracting lobe; verify that separately.
+The original transitions can evaluate previous views at frozen cue times.
+For this pinned studio path, independent current-time/frozen-time probes
+found the frozen contribution below 1.11e-16, and a sinusoidally varying
+source-time gain reproduced the saved derivative to 2.22e-16. The separate
+`verse1-cyan-clock-proof.json` records the source and probe identities.
+This supports keyed gains for these exact captured inputs; edited routes or
+other performances require fresh verification.
+
+Changing the gain is not certified to keep c in its intended attracting
+lobe. A preliminary Newton audit of candidate vocal-interior annotations
+recognized the requested period in 156 of 270 sampled frames at all three
+gains 0, 0.48 and 0.96, with no classification disagreements. Newton failure
+is inconclusive, and the sampled annotations do not establish the actual
+hold/transfer intervals. This is not a lobe-containment guarantee.
