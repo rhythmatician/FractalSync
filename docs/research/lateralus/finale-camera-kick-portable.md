@@ -21,3 +21,13 @@ zoom without any kick is at least 2.8038579× through 483.21 seconds. Thus,
 with nonnegative gain, the original gate is saturated and the recorded
 rotation remains valid, provided other zoom inputs remain unchanged. This
 does not justify applying the feature when another edit changes that gate.
+
+The isolated Rust evaluator applies keyed gain at source time, carries it
+through the original geometric handoff and recorded clock interpolation,
+and then uses the nine-tap log smoother. The caller must verify both source
+file hashes and the score hash and reject overlapping camera edits until
+their ordered composition is implemented. It rejects negative gains and
+rejects edits that introduce or worsen a rotating frame below 2.5×. The
+approved clock-warped entrance already includes such frames; unchanged
+legacy frames are retained rather than silently altered. The separate
+offline deep-zoom footage is unaffected.
