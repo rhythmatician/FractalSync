@@ -170,3 +170,5 @@ pub mod choreography_bridge_brightness_base;
 pub mod choreography_chorus1_post1_brightness_base;
 pub mod choreography_routing;
 pub mod choreography_pre2_routing_fixture;
+
+pub mod choreography_expression;

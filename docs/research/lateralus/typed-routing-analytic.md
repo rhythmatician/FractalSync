@@ -1,0 +1,20 @@
+# Typed routing: analytic automation and activation
+
+The routing document accepts an `analytic` authored value containing a typed
+expression over song time in seconds. Constants, arithmetic, powers, clamps,
+quintic and septic easing, and piecewise half-open time intervals can be
+composed. Expressions have a depth limit of 32 and a node limit of 1,024;
+nonfinite constants, invalid intervals, division by zero, nonfinite results,
+and values outside the destination's bounds are rejected. This is a general
+authored model; these operations do not assert evidence for any song.
+
+Routes optionally contain `active_intervals`, each a half-open song-time
+interval. Omission preserves the previous always-active behavior. An inactive
+route is reported separately from bypass, zero depth, missing and silent input,
+and does not require source evidence for that time. Intervals control route
+activation; they do not constrain destination automation or impose scenes.
+
+The existing authenticated Pre2 provider remains unchanged. Chorus 2 source
+coverage is not widened by this model change: its original analytic baseline
+and the continued kick route still require a source-bound provider and
+frame-by-frame replay before the editor can claim complete coverage there.
