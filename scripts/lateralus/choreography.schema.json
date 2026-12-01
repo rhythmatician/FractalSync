@@ -69,6 +69,11 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of frozen audio; required when crossover thresholds differ from the original."
     },
+    "finale_phase_sweep": {
+      "type":"object","additionalProperties":false,"required":["cycles","reference_cycles"],
+      "description":"Source-bound additive finale sweep in cycles. Frozen offline footage does not reflect edits.",
+      "properties":{"cycles":{"type":"number"},"reference_cycles":{"const":1}}
+    },
     "gradient_width": {
       "type":"object","additionalProperties":false,"required":["keyframes","reference_keyframes","handoff_seconds"],
       "description":"Human gradient ncycle edit for rehearsal presentation; not yet an offline export control.",
