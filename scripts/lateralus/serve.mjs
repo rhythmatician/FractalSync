@@ -118,6 +118,11 @@ let verse1WanderBytes=null;
 let verse1ArticulationBytes=null;
 let verse1RestBytes=null;
 let post2ArcBytes=null;
+let post2ReactiveBytes=null;
+try {
+ const bytes=await readFile(resolve('docs/research/lateralus/post2-reactive-source.json'));
+ if(createHash('sha256').update(bytes).digest('hex')==='8152e4782a13b34f2530a18ca4c63865395bdb764d54311798fe8bfe5c41e1b1' && JSON.parse(bytes).reference_sha256===referenceHash)post2ReactiveBytes=bytes;
+}catch(error){if(error.code!=='ENOENT')throw error}
 let post2JoinBytes=null;
 try {
  const bytes=await readFile(resolve('docs/research/lateralus/post2-join-source.json'));
@@ -485,6 +490,7 @@ const files={
  '/__post2-arc-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post2-arc-lane.mjs')],
  '/__post2-join-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post2-join-lane.mjs')],
  '/__post2-radius-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post2-radius-lane.mjs')],
+ '/__post2-reactive-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post2-reactive-lane.mjs')],
  '/__post2-fade-timing-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'post2-fade-timing-lane.mjs')],
   '/__patchbay-prototype.css':['text/css; charset=utf-8',resolve(work,'patchbay-prototype.css')],
   '/__offline-boundary-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'offline-boundary-inspector.mjs')],
@@ -561,6 +567,10 @@ if(url==='/__post2-arc.json'){
 if(url==='/__post2-join.json'){
  if(!post2JoinBytes||!chorus1Available){res.writeHead(409);return res.end('Post 2 join source does not match the score and studio bands.');}
  res.setHeader('Content-Type','application/json');return res.end(post2JoinBytes);
+}
+if(url==='/__post2-reactive.json'){
+ if(!post2ReactiveBytes||!post2ArcBytes||!post2JoinBytes||!chorus1Available){res.writeHead(409);return res.end('Post 2 reactive evidence does not match the score and studio bands.');}
+ res.setHeader('Content-Type','application/json');return res.end(post2ReactiveBytes);
 }
 if(url==='/__swing-center-envelopes.json'){
  if(!swingCenterEvidence){res.writeHead(409);return res.end('Swing center source evidence does not match the score.');}
@@ -1030,6 +1040,8 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
  const post2Arc=document.post2_arc;
  const post2Join=document.post2_join;
  const post2Radius=document.post2_radius;
+ const post2Reactive=document.post2_reactive;
+ if(post2Reactive!==undefined&&(!post2ReactiveBytes||!post2ArcBytes||!post2JoinBytes||!chorus1Available||post2Reactive?.low?.reference_gain!==1||post2Reactive?.high?.reference_gain!==1)){res.writeHead(409);return res.end('Post 2 reactive evidence does not match the score and studio bands.');}
  if(post2Radius!==undefined&&(!post2ArcBytes||!post2JoinBytes||!chorus1Available||post2Radius?.reference_base!==1.012||post2Radius?.reference_noise_gain!==0.004)){res.writeHead(409);return res.end('Post 2 radius evidence does not match the score and studio bands.');}
  if(post2Join!==undefined && (!post2JoinBytes||!chorus1Available||post2Join?.reference_start_seconds!==280)){
   res.writeHead(409);return res.end('Post 2 join evidence does not match the score and studio bands.');
@@ -1083,7 +1095,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   // the source file changes after this server starts.
   child.stdin.on('error',()=>{});
   child.stdin.write('{"automation":');
-  delete automation.intro_angle;delete automation.chorus1_leadin_kick;delete automation.verse1_cyan;delete automation.verse1_magenta;delete automation.verse1_wander;delete automation.verse1_articulation;delete automation.verse1_rest;delete automation.verse_palette;delete automation.post2_arc;delete automation.post2_join;delete automation.post2_radius;
+  delete automation.intro_angle;delete automation.chorus1_leadin_kick;delete automation.verse1_cyan;delete automation.verse1_magenta;delete automation.verse1_wander;delete automation.verse1_articulation;delete automation.verse1_rest;delete automation.verse_palette;delete automation.post2_arc;delete automation.post2_join;delete automation.post2_radius;delete automation.post2_reactive;
   child.stdin.write(JSON.stringify(automation));
   if(document.brightness_offset!==undefined)child.stdin.write(',"brightness_offset":'+JSON.stringify(document.brightness_offset));
   if(globalBrightness!==undefined)child.stdin.write(',"global_brightness":'+JSON.stringify(globalBrightness));
@@ -1100,6 +1112,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   if(post2Arc!==undefined){child.stdin.write(',"post2_arc":'+JSON.stringify(post2Arc));child.stdin.write(',"post2_arc_source":'+post2ArcBytes.toString('utf8'));}
   if(post2Join!==undefined){child.stdin.write(',"post2_join":'+JSON.stringify(post2Join));child.stdin.write(',"post2_join_source":'+post2JoinBytes.toString('utf8'));}
   if(post2Radius!==undefined){child.stdin.write(',"post2_radius":'+JSON.stringify(post2Radius));if(post2Join===undefined)child.stdin.write(',"post2_join_source":'+post2JoinBytes.toString('utf8'));if(post2Arc===undefined)child.stdin.write(',"post2_arc_source":'+post2ArcBytes.toString('utf8'));}
+  if(post2Reactive!==undefined){child.stdin.write(',"post2_reactive":'+JSON.stringify(post2Reactive));child.stdin.write(',"post2_reactive_source":'+post2ReactiveBytes.toString('utf8'));if(post2Join===undefined&&post2Radius===undefined)child.stdin.write(',"post2_join_source":'+post2JoinBytes.toString('utf8'));if(post2Arc===undefined&&post2Radius===undefined)child.stdin.write(',"post2_arc_source":'+post2ArcBytes.toString('utf8'));}
   if(finalePhaseSweep!==undefined)child.stdin.write(',"finale_phase_sweep":'+JSON.stringify(finalePhaseSweep));
   if(solo2PhaseCycles!==undefined){child.stdin.write(',"solo2_phase_cycles":'+JSON.stringify(solo2PhaseCycles));child.stdin.write(',"solo2_phase_response":'+JSON.stringify(solo2PhaseEvidence.unit_response));}
   if(outroZoomKick!==undefined){child.stdin.write(',"outro_zoom_kick":'+JSON.stringify(outroZoomKick));child.stdin.write(',"outro_zoom_kick_trace":'+outroZoomKickBytes.toString('utf8'));}
