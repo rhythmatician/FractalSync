@@ -32,7 +32,18 @@ source SHA-256 is
 `4f4bdc742f84e56e6e9ae3ab9ad4ef603092292794609737154e6116f61273d5` and
 the fingerprint artifact SHA-256 is
 `e1b90114eb9abbd8f3b49fc3d3debd0760a353dbd379b0dc32f580028a6b82f6`.
-The Rust seam is not yet wired into the browser: the adapter must still
-apply sRGB desaturation before the returned per-channel tables, format each
-entry to four decimals, and use the actual verse-cue activation boundaries.
-Table parity is not pixel or GPU parity.
+The rehearsal adapter uses Rust/WASM for edited timing at actual playback
+time. It retains cue activation, sRGB desaturation and four-decimal table
+formatting; unchanged timing follows the original page path. Rebuild the
+ignored browser WASM package after checkout:
+
+```powershell
+wasm-pack build wasm-orbit --target web --out-dir ../frontend/src/wasm --release
+```
+
+`check_verse_palette_renderer.mjs` checks edited timing and cue exit in the
+actual rehearsal. For the independent pixel comparison, first run
+`cargo run --quiet --manifest-path runtime-core/Cargo.toml --example check_verse_palette_pixels > tmp/verse-palette-rust-tables.json`, then run
+`node scripts/lateralus/check_verse_palette_pixels.mjs`. This Chromium test
+compares a 256-color strip at sampled boundary and interior times, including
+times between score frames; it does not establish cross-browser or GPU parity.

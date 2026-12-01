@@ -11,6 +11,7 @@ use runtime_core::choreography_swing_center::{apply_swing_center,SwingCenter};
 use runtime_core::choreography_intro_zoom::{apply_intro_zoom,IntroZoom};
 use runtime_core::choreography_human_phase::{apply_human_phase,HumanPhase};
 use runtime_core::choreography_gradient_width::{gradient_width_stream,GradientWidth};
+use runtime_core::choreography_verse_palette::{verse_palette_tables,Source as VersePaletteSource,Verse as PaletteVerse};
 use runtime_core::choreography_palette_choice::{apply_palette_choice,PaletteChoice};
 use runtime_core::choreography_finale_phase_sweep::{apply_finale_phase_sweep,FinalePhaseSweep};
 use runtime_core::choreography_solo2_phase::{apply_solo2_phase,Solo2PhaseCycles};
@@ -51,6 +52,9 @@ use runtime_core::choreography_outro_phase_gains::{apply_outro_phase_gains,Outro
 use runtime_core::historical_crossover::{analyze_pcm, normalize_historical};
 use serde::Deserialize;
 use serde_json::Value;
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct VersePalettePlan { verse1:[f64;5], verse2:[f64;5] }
 use std::fs;
 use std::io::{self, Read};
 
@@ -98,6 +102,10 @@ struct PreviewInput {
     human_phase: Option<HumanPhase>,
     #[serde(default)]
     gradient_width: Option<GradientWidth>,
+    #[serde(default)]
+    verse_palette: Option<VersePalettePlan>,
+    #[serde(default)]
+    verse_palette_source: Option<VersePaletteSource>,
     #[serde(default)]
     palette_mode: Option<PaletteChoice>,
     #[serde(default)]
@@ -309,6 +317,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         intro_zoom,
         human_phase,
         gradient_width,
+        verse_palette,
+        verse_palette_source,
         palette_mode,
         finale_phase_sweep,
         solo2_phase_cycles,
@@ -882,6 +892,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     apply_recorded_tracking(&approved_frames,&mut output,fps,tracking_trace.as_ref(),automation.reference_sha256.as_deref().unwrap_or(""))?;
     score["frames"] = serde_json::to_value(output)?;
+    if let Some(plan)=verse_palette {
+        let source=verse_palette_source.as_ref().ok_or("Missing verse palette source")?;
+        verse_palette_tables(source,PaletteVerse::One,source.timing.verse1[0],Some(plan.verse1))?;
+        verse_palette_tables(source,PaletteVerse::Two,source.timing.verse2[0],Some(plan.verse2))?;
+        if plan.verse1!=source.timing.verse1||plan.verse2!=source.timing.verse2 {
+            if score.get("presentation").is_some_and(|v|!v.is_object()){return Err("Invalid presentation metadata".into());}
+            if score.get("presentation").is_none(){score["presentation"]=serde_json::json!({});}
+            score["presentation"]["verse_palette"]=serde_json::json!({"verse1":plan.verse1,"verse2":plan.verse2});
+        }
+    }
     if let Some(curve)=&gradient_width {
         if let Some(stream)=gradient_width_stream(frames.len() as f64/fps,curve)? {
             if score.get("presentation").is_some_and(|v|!v.is_object()){return Err("Invalid presentation metadata".into());}
