@@ -155,6 +155,11 @@ resampling, hop timing, the existing three-band crossover and causal RMS. Its
 50 ms. Persisted gain maps RMS with `1 - exp(-gain × RMS)`. There is no whole-file
 min/max or percentile normalization.
 
+Use PCM/WAV fixtures for sample-aligned comparisons across hosts. Compressed
+media can have decoder-specific priming/alignment; this follows the decoding
+boundary in [ADR 0001](adr/0001-rust-first-parity.md). Cache identity includes the
+FFmpeg/FFprobe build identity and the native-rate mono decoding recipe.
+
 Each observed RMS level becomes a target only after the samples required for it
 are available. Septic reconstruction reaches it over the following canonical hop,
 with a conservative two-native-sample resampling allowance. At 48 kHz the hop is
@@ -195,7 +200,8 @@ through relative traversal or symlinks. Required media is authenticated again
 before export, including when an in-memory analysis cache already exists.
 
 Analysis caches are keyed by source content, provider settings, engine version
-and audio-provider version. Invalid or stale caches rebuild from the source.
+and audio-provider version, plus the host decoder identity. Invalid or stale
+caches rebuild from the source.
 Constant/envelope/route/workspace edits retain prepared audio when source
 configuration is unchanged. Source configuration or media changes invalidate the
 affected provider keys. Each RMS trajectory retains about one value per canonical
@@ -255,6 +261,8 @@ cargo test -p runtime_core --test project_document --test project_audio
 cargo test -p runtime_core --lib project::regularity_tests
 node --test scripts/project/project-files.test.mjs scripts/project/workflow.test.mjs
 node scripts/project/check-editor.mjs
+node scripts/project/check-video.mjs
+node scripts/project/benchmark-load.mjs 20000
 ```
 
 The example has an authored source and persistent routes and opens without any
@@ -265,6 +273,26 @@ Video is an offline use of the preview adapter, not a different curve evaluator.
 
 Native project creation/export does not certify historical recovery fixtures.
 Their authenticated evidence and tests remain in the existing recovery modules.
+
+### Initial measurement and validation boundary
+
+The included load harness was run in the Linux x86_64 development environment
+with an unoptimized Rust build. A document with 20,000 envelope nodes occupied
+1,217,055 JSON bytes. It also declared an unavailable 512 MiB asset, which was
+not needed to open the authored state. The first measured request took 421 ms;
+the median of eight subsequent requests was 310 ms (range 290–327 ms). This
+measurement includes Node serialization, IPC, Rust deserialization/validation/
+compilation and the normalized document response. It excludes media preparation
+and is not a GUI startup or real-time deadline guarantee. The harness prints its
+configuration and timings so those claims can be checked on another machine.
+
+The focused native suites, existing scalar routing tests and real browser
+workflow pass in this implementation. Broader base-branch gates are not green:
+two historical routing adapter tests stop at `Pre2 fixture source hash mismatch`,
+and the architecture guardrail reports existing inline cardioid calculations in
+17 unchanged Lateralus recovery scripts. These checks have not been weakened or
+added to an exception list by the native-project work. The PR records them so a
+passing native slice is not mistaken for full recovery-suite validation.
 
 ## Next extensions
 

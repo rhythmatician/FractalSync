@@ -163,6 +163,8 @@ export class ProjectWorkspace {
   async frame(input) { this.assertRevision(input.revision); return this.engine.request({op:'frame',time_seconds:input.time_seconds}); }
   async trace(input) { this.assertRevision(input.revision); return {...await this.engine.request({op:'trace',start_seconds:input.start_seconds,end_seconds:input.end_seconds,points:input.points}),revision:this.revision}; }
   async export(kind,{fps=60,width=1280,height=720,origin}={}) {
+    if (!['portable','performance','video'].includes(kind)) throw Error('Unknown export type.');
+    if (!Number.isInteger(fps) || fps<1 || fps>120) throw Error('Export fps must be an integer from 1 to 120.');
     const temporary=await managedDirectory(this.directory,'.tmp');
     const path=join(temporary,`${randomUUID()}${kind==='portable'?'.fractalsync.zip':kind==='video'?'.mp4':'.performance.json'}`);
     if (kind==='portable') { await this.materialize(); await this.engine.request({op:'pack',root:this.directory,path}); }

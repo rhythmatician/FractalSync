@@ -146,6 +146,11 @@ export async function safeAssetPath(root,asset,{verify=true}={}) {
 
 export async function prepareAudio(engine,project,root) {
   const cacheRoot=await managedDirectory(root,'.cache');
+  // Media decoding is a host capability, but its version and channel/downmix
+  // recipe still affect the PCM consumed by the Rust provider. Do not reuse a
+  // cache produced by a different decoder build.
+  const hasAudio=project.source_bindings.some(b=>b.provider.kind==='audio_rms');
+  const decoder=hasAudio?createHash('sha256').update('native-decode/1:mono:f32le:native-rate\n'+(await Promise.all(['ffmpeg','ffprobe'].map(command=>runProcess(command,['-version'])))).join('\n')).digest('hex'):'';
   const decoded=new Map();
   const verified=new Map();
   const results=[];
@@ -160,7 +165,8 @@ export async function prepareAudio(engine,project,root) {
       let audioPath=verified.get(asset.id);
       if (!audioPath) { audioPath=await safeAssetPath(root,asset); verified.set(asset.id,audioPath); }
       const {key}=await engine.request({op:'audio_key',source_id:binding.source_id});
-      const cache_path=join(cacheRoot,`${key}.json`);
+      const cacheKey=createHash('sha256').update(`${key}:${decoder}`).digest('hex');
+      const cache_path=join(cacheRoot,`${cacheKey}.json`);
       if (await stat(cache_path).then(s=>s.size<=maxDocumentBytes).catch(()=>false)) {
         try {
           results.push(await engine.request({op:'audio',source_id:binding.source_id,cache_path,pcm_path:'',sample_rate:0}));
