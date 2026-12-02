@@ -170,4 +170,5 @@ import FractalSync.SampledAction
 import FractalSync.ApparentRotation
 import FractalSync.ApparentScaling
 import FractalSync.JuliaEyeDynamics
+import FractalSync.JuliaEffectSpectrum
 /-! Development-time mathematical research for FractalSync. -/
