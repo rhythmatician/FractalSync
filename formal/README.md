@@ -8,7 +8,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**2,147 explicit proved theorem/lemma declarations** across 187 result modules
+**2,263 explicit proved theorem/lemma declarations** across 200 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -281,9 +281,22 @@ by the separate transitive audit.
 | `JuliaMotionTransport` | 5 | Complex-to-real path chain rule, actual derivative bounds, supremum-gain and graph-length Hausdorff estimates, and grid image control |
 | `JuliaMorphologyObstruction` | 2 | Separated output sequences obstruct finite Lipschitz control for vanishing or locally dominated parameter distances |
 | `JuliaRealMotion` | 6 | Actual-Julia supremum response bound and exact real-arc Hausdorff equality from bounded infinitesimal conjugacy and AC onto-motion hypotheses |
-| **Result-module subtotal** | **2,092** | Includes supporting lemmas |
+| `QuadraticJuliaEscape` | 9 | Actual radius-two escape, forward bounded-orbit invariance, closed filled set and compactness |
+| `ContractingAddress` | 11 | Constructed infinite coherent branch orbits, uniqueness, finite pullback convergence, geometric error and parameter perturbation |
+| `JuliaCantorRegion` | 4 | Explicit parameter and inverse rectangles, playable-disk containment and a complete bounded branch domain |
+| `JuliaCantorRectangle` | 13 | Literal principal inverse branches, domain preservation, strip separation, all-preimage coverage and joint contraction bound |
+| `JuliaCantorEnclosure` | 7 | Every actual bounded orbit lies in the inverse rectangle; uniform and parameter-dependent radial expansion bounds |
+| `JuliaCantorFrontier` | 4 | Actual derivative growth and Cauchy obstruction, empty filled-set interior and equality with the Julia frontier |
+| `JuliaCantorCoding` | 16 | Exhaustive and injective actual bounded-orbit coding, finite literal prefixes, geometric approximation and parameter sensitivity |
+| `JuliaCantorMotion` | 10 | Constructed normalized transport, inverse/composition laws, onto Julia images, exact quadratic conjugacy and displacement |
+| `JuliaCantorHolomorphic` | 11 | Finite branch holomorphy, uniform parameter convergence, actual limit derivatives and differentiated shift relation |
+| `JuliaCantorResponse` | 7 | Actual motion derivative equals inverse-orbit series, geometric truncation and varying positive dynamical ruler envelope |
+| `JuliaCantorMorphology` | 13 | Unconditional whole-Julia Hausdorff and image bounds; exhaustive finite Boolean-word clouds with cardinality and whole-set error |
+| `JuliaCantorTopology` | 6 | Continuous coding and actual Cantor/Julia homeomorphisms, spatial continuity and holomorphic parameter transport |
+| `JuliaCantorGeometry` | 5 | Derived AC point transport, actual path derivatives, automatic length integrability and whole-Julia conformal/graph length bounds |
+| **Result-module subtotal** | **2,208** | Includes supporting lemmas |
 | `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
-| **Total** | **2,147** | Explicit theorem and lemma declarations |
+| **Total** | **2,263** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -301,6 +314,49 @@ the pinned bounded-continuous-function Arzelà–Ascoli and compact sequential
 extraction APIs. It upgrades the existing bounded-speed endpoint family to
 uniform subsequence convergence. It is project support, not an upstream
 backport or a new compactness assumption.
+
+### Constructed Cantor Julia motion
+
+[The contraction research note](../docs/research/cantor-julia-contraction.md)
+records the constructed instance, exact constants, and external-library
+compatibility assessment. On the closed patch
+`3/2 ≤ Re c ≤ 13/8`, `|Im c| ≤ 1/8`, Lean proves:
+
+- The literal bounded-orbit set is compact, has empty interior, and equals
+  its actual Julia frontier. Every bounded orbit lies in the certified
+  inverse rectangle, and the critical point has an unbounded orbit.
+- The explicit square-root branches form a complete contracting system.
+  Infinite binary addresses are constructed, exhaust the Julia set, and
+  are unique. Continuous coding supplies a Cantor-space homeomorphism.
+- Address-preserving parameter motion is an actual onto homeomorphism,
+  with inverse/composition laws and quadratic conjugacy. Its displacement
+  gives `hausdorffDist (julia c) (julia d) ≤ 3 * dist c d`.
+- The finite cloud contains every length-`N` word, has at most `2^N` points,
+  and approximates the whole Julia set with Hausdorff error `6*(3/4)^N`.
+  Explicit distance-field and finite-grid image bounds follow.
+
+On the open interior of that patch, the constructed motion is holomorphic
+in the parameter. Its actual derivative is the inverse-orbit series, with
+truncation error `3*(3/4)^N`. The positive ruler
+`rho(c) = 2*sqrt(Re c - 1) - 1` bounds point response by `1/rho(c)`.
+For any absolutely continuous parameter path remaining in the open patch,
+the actual Julia endpoints satisfy the Hausdorff bound by the integral of
+`norm (deriv path) / rho(path)`. Both labelled-trajectory AC and the
+integrability of this length are derived.
+
+The concrete results assume patch membership and, for path transport, the
+input path's AC and containment. They do not assume motion existence,
+convergence, Julia coverage, response boundedness, or a supplied endpoint
+displacement bound. The chosen patch does not cover the Shore or imply a
+global ruler, a near-boundary certificate, an efficient renderer, or
+floating-point correctness. The separate real-cusp results below retain
+their original motion-existence boundary.
+
+This increment adds 116 explicit theorem/lemma declarations across thirteen
+modules. After synchronizing with main's effect-rhythm proofs, the full
+`lake build --wfail` passed with 2,966 jobs and `lake env lean Audit.lean`
+passed for 4,872 project declarations. The transitive axiom set remained
+`[propext, Classical.choice, Quot.sound]`.
 
 ### Intrinsic Julia morphology geometry
 
@@ -1623,7 +1679,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 2,147 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 2,263 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify

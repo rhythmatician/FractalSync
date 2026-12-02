@@ -11,6 +11,11 @@ conjugacy for a hyperbolic Julia family is a further analytic theorem. The Lean
 results below prove the transport implications and several actual Julia-set
 facts; they do not introduce the classical existence theorem as an axiom.
 
+The follow-up [Cantor Julia construction](cantor-julia-contraction.md) now
+discharges motion existence, actual Julia coverage, and parameter regularity
+on one explicit disconnected parameter patch. The real-cusp and general-family
+statements in this note keep their stated hypotheses.
+
 The current escape-time renderer and its floating-point implementation are not
 instances supplied by this increment. Its explicit image theorem applies to a
 Lipschitz function of distance to a set.
