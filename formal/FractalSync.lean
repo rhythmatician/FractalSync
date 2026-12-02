@@ -187,4 +187,17 @@ import FractalSync.JuliaMorphologyTransport
 import FractalSync.JuliaMotionTransport
 import FractalSync.JuliaMorphologyObstruction
 import FractalSync.JuliaRealMotion
+import FractalSync.QuadraticJuliaEscape
+import FractalSync.ContractingAddress
+import FractalSync.JuliaCantorRegion
+import FractalSync.JuliaCantorRectangle
+import FractalSync.JuliaCantorEnclosure
+import FractalSync.JuliaCantorFrontier
+import FractalSync.JuliaCantorCoding
+import FractalSync.JuliaCantorMotion
+import FractalSync.JuliaCantorHolomorphic
+import FractalSync.JuliaCantorResponse
+import FractalSync.JuliaCantorMorphology
+import FractalSync.JuliaCantorTopology
+import FractalSync.JuliaCantorGeometry
 /-! Development-time mathematical research for FractalSync. -/
