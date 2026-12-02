@@ -10,6 +10,7 @@ import {cpus} from 'node:os';
 import {join, resolve} from 'node:path';
 import {performance} from 'node:perf_hooks';
 import {ProjectEngine, repositoryRoot} from './project-files.mjs';
+import {legacyMapFixture} from './legacy-map-fixture.mjs';
 
 const count = Number(process.argv[2] || 32);
 const repeats = Number(process.argv[3] || 5);
@@ -45,8 +46,12 @@ const start = performance.now();
 const engine = new ProjectEngine(binary);
 let coldEngine;
 try {
-  const constant = await engine.request(create);
+  const created = await engine.request(create);
   const newConstantMs = performance.now() - start;
+  // New projects use Scale/Twist. Keep this harness explicitly on its original
+  // c-coordinate model; fixture preparation is outside the timed samples.
+  const constant = created.instrument.c_path ? created
+    : await engine.request({op:'load',project:legacyMapFixture(created)});
   assert(constant.instrument.c_path, 'Rebuild the Rust binary: native Map paths are unavailable.');
   const project = structuredClone(constant);
   // Retain the original stopped-geodesic benchmark as an explicit old-provider

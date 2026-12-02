@@ -5,11 +5,14 @@ author its controls, and reopen it without a recorded Lateralus score or recover
 evidence. The existing Lateralus editor remains available for reconstructing that
 performance. Its overlay JSON is a different document and is not silently imported.
 
-Native v4 stores one authored complex path for c on the Map Surface. Real and
-Imaginary timeline lanes project that path and display signed Scale/Turn signal
-contributions as stacked areas above its editable baseline. Crossover RMS can
-drive either local direction, with automation on the route depth. Selecting a c
-node opens a persistent Mandelbrot editing view of the actual compiled path.
+New native v5 projects store one authored Map Surface path in **Scale and Twist** coordinates.
+The timeline edits those two projections and displays signed signal contributions
+as stacked areas above the editable baseline. Crossover RMS can drive either
+coordinate, with automation on the route depth. Selecting a node opens a persistent
+Mandelbrot editing view of the actual compiled path. The intrinsic Map metric and
+spline construction are retained; changing the authoring chart does not replace
+them with a flat Scale/Twist spline. Older projects retain their saved coordinate
+and modulation semantics.
 
 Seven other scalar instrument controls, authored control sources, low/mid/high
 crossover RMS, persistent routes, and an authored tempo/meter map remain
@@ -68,7 +71,7 @@ debug build, so choosing a release binary is explicit.
 
 | Operation | Behavior |
 | --- | --- |
-| New | Creates a fresh project ID, seven constant scalar controls, one constant complex Map position, a 120-quarter-note/minute 4/4 reference map, empty route/source/asset/marker lists and an explicit duration. |
+| New | Creates a fresh project ID, seven constant scalar controls, one constant Scale/Twist Map position, a 120-quarter-note/minute 4/4 reference map, empty route/source/asset/marker lists and an explicit duration. |
 | Open | Opens a saved project, a selected `.fractalsync` file, or a portable ZIP. Rust validates and compiles a candidate before replacing the current document. |
 | Save | Writes the complete authored document to the chosen project directory. The dirty flag clears after the atomic file replacement succeeds. |
 | Save as | Writes another named file, preserving object identities. A conflicting filename requires explicit replacement or a different name. |
@@ -100,9 +103,10 @@ and tangent velocities but reconstructs higher derivatives and the intervening
 curve. Existing Hermite numeric fields remain under **Legacy Hermite values**
 for compatibility. They are not the normal Bézier authoring interface.
 
-For c, **Constant** stores one shared complex anchor and **Automate** creates
-two endpoint anchors. The Real and Imaginary inspectors edit the coordinates of
-the same node IDs and times. Moving either timeline projection recalculates the
+For the Map, **Constant** stores one shared anchor and **Automate** creates
+two endpoint anchors. The Scale and Twist inspectors edit the coordinates of
+the same node IDs and times. Retained `c_path` projects instead show their original
+Real and Imaginary projections. Moving either timeline projection recalculates the
 geometric path and its signal contributions. A Map control point is a point on
 the same surface, with a saved time. The paired controls share an intrinsic
 tangent velocity, determined by their geodesic displacements and time reaches;
@@ -174,11 +178,11 @@ small document efficiently.
 
 | Field | Meaning |
 | --- | --- |
-| `format`, `version` | `"fractalsync"`, `4`: document syntax and schema. |
-| `engine_version` | `"fractalsync-project/4"`: interpretation and supported runtime behavior. |
+| `format`, `version` | `"fractalsync"`, `5`: document syntax and schema. |
+| `engine_version` | `"fractalsync-project/5"`: interpretation and supported runtime behavior. |
 | `id`, `title` | Persistent project identity and display name. |
 | `duration_seconds` | Positive finite playback extent in song seconds. It also bounds curve continuation and validation. |
-| `instrument` | `{"kind":"julia","c_path":{...}}` in new projects. One versioned complex path owns c. Omitted `c_path` explicitly retains the legacy Cartesian lanes on migration. |
+| `instrument` | `{"kind":"julia","scale_twist_path":{...}}` in new projects. This and retained `c_path` are mutually exclusive. With neither path, the instrument uses the original Cartesian scalar lanes. |
 | `routing` | `choreography_routing::Document` with `version: 2`, including parameters, source descriptors, persistent routes and route-depth parameters. |
 | `transport` | Versioned reference tempo/meter events. It maps song seconds to fractional quarter notes without changing the audio sample clock. |
 | `source_bindings` | Executable provider definition for each source ID. Every source has exactly one provider. |
@@ -192,8 +196,8 @@ Node owns local files, uploads, decoding and process lifecycle. Browser JavaScri
 owns interaction, timeline geometry and shader bindings. There is no JavaScript
 spline or modulation evaluator.
 
-The three version fields have different jobs: native document schema `4`,
-native engine interpretation `fractalsync-project/4`, and routing contract `2`.
+The three version fields have different jobs: native document schema `5`,
+native engine interpretation `fractalsync-project/5`, and routing contract `2`.
 The embedded reference map separately declares `project-transport/1`. Unknown
 source types, dangling identities, duplicate persistent IDs, unsupported
 units/clocks and invalid bounds are rejected before a candidate replaces the
@@ -204,7 +208,7 @@ evaluate without their source.
 ### Executable parameter registry
 
 `runtime-core/src/project_registry.rs` defines the native capabilities under
-`native-parameters/3`. The session returns descriptors, including stable IDs,
+`native-parameters/5`. The session returns descriptors, including stable IDs,
 units, physical limits, preferred editor ranges, defaults, supported authoring
 forms, evaluation rate and the actual renderer or processor target. The
 surface instrument requires these seven stored scalar parameters:
@@ -235,21 +239,109 @@ remain unwrapped, preserving multiple turns. This registry covers the native
 preset's implemented scalar inputs, not every uniform or feature of the full
 Julia shader.
 
-The registry also exposes `julia.seed_real` and `julia.seed_imag` as
-`map_projection` targets, and `julia.scale`/`julia.turn` as `map_drive` input
-ports. In surface mode these four entries do not occur in
-`routing.parameters`: neither the two path projections nor the two drive ports
-may store separate scalar baselines. New paths start at `[-0.745, 0.186]`.
-Real/Imaginary are editable projections but are ineligible for incoming signal
-routes. Scale/Turn are eligible signal destinations but have no authored curve.
-The runtime uses derived zero-baseline adapters to execute these two ports
-through the shared typed routing engine; those adapters are never persisted.
+New projects also expose `julia.scale` and `julia.twist` as `map_projection`
+targets. Both permit automation and signal modulation, but neither appears in
+`routing.parameters`: the shared surface path owns their only authored baseline.
+The routing engine uses derived zero-baseline adapters to evaluate signed offsets;
+those adapters are never saved. Scale depth is `unitless` natural-log scale, and
+Twist depth is `radians`. New projects start at the chart image of
+`c = [-0.745, 0.186]`.
 
-### Map Surface path and Scale/Turn
+Retained `c_path` projects expose their original four entries: Real/Imaginary
+`map_projection` targets and signal-only Scale/Turn `map_drive` targets. Their
+route depths remain `complex_coordinate`. The document representation determines
+which contract is active; a route cannot acquire new semantics merely by keeping
+the same `julia.scale` spelling with the wrong unit.
 
-`instrument.c_path` stores `version: "map-path/3"` in new projects, a seconds or
-score-quarter-note clock, explicit geometry configuration, and shared nodes with
-incoming/outgoing surface control points. An interior node has this shape:
+### Scale/Twist chart and finite signal composition
+
+`instrument.scale_twist_path` has version `scale-twist-map-path/1`, chart
+`julia-scale-twist/1`, a seconds or quarter-note clock, the same `geometry`
+configuration used by the Map solver, and shared nodes. An interior node is:
+
+```json
+{
+  "id": "anchor",
+  "time": 2,
+  "scale_twist": [-0.1, -3.1],
+  "incoming": {"time": 1.5, "scale_twist": [-0.1, -3.1]},
+  "outgoing": {"time": 2.5, "scale_twist": [-0.1, -3.1]}
+}
+```
+
+No duplicate complex node, independently authored scalar curve, sampled trace,
+or compiled coefficient cache is persisted. The runtime converts these controls
+to the existing `map-path/3` solver chart and uses the same intrinsic construction
+below. A geometry change therefore remains separate from a coordinate change.
+
+The chart follows the marked fixed-point research in
+[PR #331](https://github.com/rhythmatician/FractalSync/pull/331):
+
+\[
+m(c)=1-\sqrt{1-4c},\qquad S=-\log|m|,\qquad T=-\arg m,
+\]
+
+with principal square root, `Re(m) < 1`, and `|m| > 1`. On this marked repelling
+domain the positive real multiplier ray is absent. Version 1 uses its continuous
+real angle lift `-2π < T < 0`, centered at `T = -π` for negative real multipliers.
+A path crossing the negative real multiplier axis therefore has no principal-angle
+jump. Inputs are never wrapped into this interval or switched to another branch.
+Scale is a natural logarithm, not a positive scale factor or camera zoom.
+
+The inverse is
+
+\[
+m=e^{-S-iT},\qquad c=\frac{m(2-m)}4.
+\]
+
+The checks `S < 0` and `-2π < T < 0` are necessary but not sufficient. The inverse
+also checks the multiplier half-plane, finite numerical support, and whether the
+rounded c remains on the marked repelling chart. Authored points and controls
+retain the Map solver's `|c| < 2` limit. Whole-span c hulls must conservatively
+certify the baseline's marked repelling domain even when there are no routes.
+This remains a numerical certificate with the limitations described below.
+
+Let `G(c)` be the Map metric. Expressing it in these coordinates would give
+
+\[
+H(w)=D c(w)^{\mathsf T}G(c(w))D c(w),\qquad w=(S,T).
+\]
+
+The implementation evaluates the same geometry in its existing c chart instead
+of introducing a second connection or treating `H` as the identity. Controls
+become points on that same surface; their intrinsic displacements and transported
+tangents define the spline. A regression compares both representations and
+also checks that the flat-c limit differs from a flat Scale/Twist cubic. This
+preserves the intended Map construction around lobes without promising that a
+soft metric is a hard exclusion boundary.
+
+Signal composition is `scale-twist-additive/1`. At each requested frame, the
+compiled intrinsic path supplies `(S₀,T₀)`. Normalized sources times signed route
+depths add to the appropriate coordinate, in stable route-ID order. Each cumulative
+position is mapped to c by the inverse above. These are finite changes of the
+analytic inverse-return observables, not finite Euclidean displacements along
+unit response headings. They do not assert equivalent screen-space image changes.
+
+Every cumulative layer must retain the declared chart, including a layer canceled
+by a later route. An invalid layer produces a route-specific error instead of
+clipping, wrapping, changing sheets, or displaying an invented resolved frame.
+This is an instantaneous signal-domain check. Whole-time validity of arbitrary
+audio modulation is not inferred from sparse preview samples. Missing active
+sources remain unresolved; bypassed and zero amounts preserve the authored c.
+
+`scale_twist_projection` returns authored/resolved `(S,T)`, authored/resolved c,
+and contributions containing `axis`, `amount`, `lower`, `upper`, `lower_c`, and
+`upper_c`. `parameter_stacks` also returns the two coordinate-specific signed
+stacks. The retained `c_projection` preview payload contains the actual nonlinear
+images of those cumulative endpoints, whose differences telescope to the resolved
+c. Its zero correction does not claim a linear c-space effect model. Playback,
+preview, performance export, and video use these same native frame values.
+
+### Intrinsic Map control construction
+
+New Scale/Twist paths derive `map-path/3` controls in memory. Retained
+`instrument.c_path` documents store those complex controls directly. In that
+solver chart an interior node has this shape:
 
 ```json
 {
@@ -262,11 +354,12 @@ incoming/outgoing surface control points. An interior node has this shape:
 ```
 
 These control points are ordinary authored positions on the Map Surface.
-Real and Imaginary project the same controls, node identities and clock. They
-never become separately compiled Cartesian curves. The example has spatially
-collapsed controls and zero tangent velocity; neighboring controls still
-determine its acceleration and jerk. A first node has no incoming control, a
-last node has no outgoing control, and a single constant node has neither.
+Both timeline coordinates and the Mandelbrot view project the same controls,
+node identities and clock; they never become independently compiled curves.
+The example has spatially collapsed controls and zero tangent velocity;
+neighboring controls still determine its acceleration and jerk. A first node
+has no incoming control, a last node has no outgoing control, and a single
+constant node has neither.
 
 Each span uses a monotone cubic clock with
 `t_start < t_outgoing <= t_incoming < t_end`. Its geometric control polygon has
@@ -365,13 +458,17 @@ intrinsic Hermite evaluator uses those supplied endpoint jets directly. The
 compatibility API still supports explicit jet edits and diagnostic vector
 handles, but these are separate from the normal `/3` control-point UI.
 
-Native schema v4 admits all three path models. A v3 document rejects `/2`, `/3`,
+Native schema v4 admits all three complex path models. V5 retains them and adds
+the mutually exclusive Scale/Twist representation. A v3 document rejects `/2`, `/3`,
 and future node fields, including `jets`, `incoming` or `outgoing` with a null
 value. The path schemas also reject mixtures of explicit jets and control
 points. Older documents cannot acquire new interpolation behavior by adding a
 field their declared version never supported.
 
-`map-drive/1` uses the existing marked repelling fixed-point response headings.
+#### Retained local Scale/Turn modulation
+
+For `c_path` projects, `map-drive/1` uses the existing marked repelling fixed-point
+response headings.
 Scale points along its local apparent Julia scaling direction; Turn is the
 associated rotation direction. They are Euclidean unit headings in c
 coordinates, recalculated at the **authored position**. A route depth therefore
@@ -848,10 +945,26 @@ V3 files retain their `map-path/1` nodes and exact previous solver. The migratio
 does not add derivative fields or select a new path model. A separate fixture
 records outputs from the prior v3 binary so migration is checked against the
 previous evaluator, not only against a round trip through the new code.
-Scalar `kind: "bezier"` is admitted only by native v4. Older document versions
+Scalar `kind: "bezier"` requires native v4 or later. Older document versions
 reject it even inside authored sources or DSP controls. V3 likewise rejects
 future Map versions and node fields before deserialization can discard them.
-Opening leaves the original bytes untouched; the next explicit save writes v4.
+V4 migration preserves its c controls, interpolation versions, signal routes,
+and c-coordinate depth units. `native_v4_map_reference.json` records 13 authored
+and driven frames from the pre-v5 executable. As with the v3 reference, the tests
+require bit identity on the original Linux x64 platform and a stated tolerance
+elsewhere. Legacy IDs are not rejected merely because a new coordinate mode
+introduces another identifier.
+
+No load automatically converts a path to Scale/Twist. The explicit **Use Scale /
+Twist coordinates** command accepts a `/3` path and rejects any legacy Scale/Turn
+route, even if bypassed. It retains the surface construction and changes the
+saved coordinate representation, with ordinary floating-point conversion error.
+The operation is undoable. Historical route-depth units have no exact general
+conversion to finite log/radian offsets and are not silently relabeled. An invalid
+chart or path rejects the entire candidate. Native v2/v3/v4 reject the future
+`scale_twist_path` field, including null.
+
+Opening leaves the original bytes untouched; the next explicit save writes v5.
 Future schema changes likewise require explicit migrations and fixtures that
 prove saved intent survives.
 
@@ -880,6 +993,7 @@ cargo test -p runtime_core --test project_transport --test project_spline --test
 cargo test -p runtime_core --test project_bezier --test project_bezier_authoring --test project_geometry_precision
 cargo test -p runtime_core --test project_map_path --test project_map_drive --test project_v3
 cargo test -p runtime_core --test project_map_bezier --test project_map_jets --test project_v4
+cargo test -p runtime_core --test project_scale_twist --test project_scale_twist_path --test project_scale_twist_authoring --test project_v5
 cargo test -p runtime_core --lib project_map_spline::tests
 cargo test -p runtime_core --lib project::regularity_tests
 node --test scripts/project/project-files.test.mjs scripts/project/workflow.test.mjs scripts/project/advanced-workflow.test.mjs scripts/project/map-workflow.test.mjs scripts/project/map-jets-workflow.test.mjs scripts/project/bezier-workflow.test.mjs
@@ -888,11 +1002,13 @@ node scripts/project/check-advanced-editor.mjs
 node scripts/project/check-bezier-editor.mjs
 node scripts/project/check-map-editor.mjs
 node scripts/project/check-map-handles.mjs
+node scripts/project/check-scale-twist-editor.mjs
 node scripts/project/check-video.mjs
 node scripts/project/benchmark-load.mjs 20000
 node scripts/project/benchmark-map.mjs 32 5
 node scripts/project/benchmark-map.mjs 32 5 --free-jets
 node scripts/project/benchmark-map.mjs 8 3 --control-points
+node scripts/project/benchmark-scale-twist.mjs 8 3
 ```
 
 The original [native project example](../examples/native-project.fractalsync)
@@ -922,6 +1038,26 @@ spatial components at its saved time. The opposite side follows the shared
 intrinsic tangent and keeps its own reach. Fit and Zoom make small motions
 visible without changing the project. Alt-drag a selected Map anchor to pull
 out a spatially collapsed control point.
+
+The v5 [Scale and Twist study](../examples/native-scale-twist-project.fractalsync)
+opens on the Scale lane with three shared anchors, noncollapsed control points,
+two authored signal gestures, and an automated Scale route depth. Scale adds
+natural-log offsets; Twist has a negative radian depth. This is a deliberately
+authored new example, not a relabeling performed during old-project migration.
+It needs no media. Select a node, switch between the two lanes, or drag it on
+the Mandelbrot preview to edit the same saved controls. Import audio and connect
+Low/Mid/High RMS to either coordinate to use the same workflow with prepared audio analysis.
+
+The v5 suites check the marked chart and its continuous angle lift, finite
+observable laws, typed depth units, whole-baseline chart certification, signed
+stacks in both views, exact constant/no-op identity, intrinsic geometry
+invariance, invalid-edit rollback, and pre-v5 evaluated reference frames. The
+new Chromium check includes actual WAV/RMS preparation, both timeline and Map
+control gestures, cancellation/stale responses, coordinate conversion, undo/redo,
+and Save/Open. The complete current native run passes 180 integration tests;
+the six filesystem/HTTP files pass 28 tests. All six browser checks and an actual
+H.264/AAC export check passed locally on Linux. Windows execution is not yet part
+of this local validation record.
 
 Tests cover identity/evaluation round trips, v1 migration,
 malformed input, failed/conflicting saves, missing/altered media, cache reuse and
@@ -953,15 +1089,19 @@ handles, and optionally evaluated trace frames. `/api/authoring` retains the
 older Hermite conversion, numeric editing and analytic insertion contract.
 
 `/api/map-authoring` provides `inspect`, `constant`, `convert`, `convert_handles`,
-`move`, `move_point`, `control`, `insert` and `delete`. `convert_handles` is the
-explicit transition from a retained path to `/3`. A `control` edit supplies
-`node_id`, `side`, an optional `time_seconds`, and either `physical_value` for
-the chosen Real/Imaginary axis or a full complex `c` point, never both. Rust
+`convert_coordinates`, `move`, `move_point`, `control`, `insert` and `delete`.
+`convert_handles` is the explicit transition from a retained path to `/3`;
+`convert_coordinates` changes an eligible retained `/3` path to Scale/Twist.
+A `control` edit supplies `node_id`, `side`, an optional `time_seconds`, and either
+`physical_value` for the chosen `scale`/`twist` axis (retained paths use
+`real`/`imag`) or a full complex `c` point, never both. Rust
 updates the paired intrinsic tangent and validates the candidate. The separate
 `jet`, `handle` and `stop` actions remain for the `/2` compatibility model;
 their derivative-vector displays are not `/3` control points.
 
-`/api/map-preview` uses the same compiled
+`/api/map-preview` accepts one candidate `scale_twist_path` or retained `c_path`,
+never both. New-mode drafts send the saved Scale/Twist data directly, avoiding an
+extra round trip through the derived solver chart. It uses the same compiled
 candidate, prepared source samples and frame evaluator; it returns local path
 samples, signed stacks and a Rust-rendered Mandelbrot raster. It never installs
 the draft. The browser coalesces pointer updates and discards responses from a
@@ -975,7 +1115,48 @@ Their authenticated evidence and tests remain in the existing recovery modules.
 
 ### Load measurement and validation boundary
 
-The new `map-path/3` benchmark was run with an optimized release build on the
+#### Scale/Twist v5 measurement
+
+The optimized v5 benchmark used Linux x64 / AMD EPYC 9V74 / Node 24.22.3, after
+other build and validation processes had finished. Its eight nearby anchors and
+seven intrinsic spans occupy 5,054 bytes as compact JSON or 8,757 bytes in the
+editor's pretty saved format. There are no audio sources. Three repetitions
+per operation gave:
+
+| Operation | Median | Compiled spans reused |
+| --- | ---: | ---: |
+| Load constant project | 0.342 ms | 0 |
+| Fresh path compile in an existing process | 122.196 ms | 0/7 |
+| Load unchanged path | 0.624 ms | 7/7 |
+| Interior anchor retime draft | 67.920 ms | 3/7 |
+| Scale control-point draft | 77.774 ms | 3/7 |
+
+Separate single observations were 145.883 ms for a new process plus fresh path
+load, and 42.640 ms for a new process plus New constant project. These are separate
+observations, not cold/warm or cross-version speed claims. The
+[complete record](benchmarks/native-scale-twist-linux-release.json) includes every
+sample, file and binary hashes, the stored chart/geometry versions, and diagnostics.
+Reproduce with the release binary selected and
+`node scripts/project/benchmark-scale-twist.mjs 8 3`.
+
+The measured requests include JSON, local IPC, parsing, validation, compilation,
+and the normalized response. Draft requests also return native control projections
+and diagnostics. Setup conversion, disk file creation/read, audio preparation,
+Mandelbrot raster generation, rendered frames, and browser drawing are excluded.
+The benchmark verifies the saved-file round trip, exact retained coordinates on
+retiming, unchanged companion coordinates on control edits, and non-installation
+of drafts. All seven spans report resolution-limited geometry. The initial
+controls are spatially collapsed, so this local example establishes no worst-case
+or realtime bound.
+
+Loading converts each saved node and control independently.
+Unchanged controls reconstruct identical c content keys; all seven spans were
+reused. Shared higher derivatives still make one interior edit invalidate four
+spans. Fresh processes solve again; compiled geometry is not stored in the file.
+
+#### Retained c-coordinate measurements
+
+The earlier `map-path/3` benchmark was run with an optimized release build on the
 Linux x64 development host (AMD EPYC 9V74, Node 24.22.3). Its 4,124-byte document
 contains eight nearby alternating anchors, seven spans, and no audio sources.
 Three requests were measured for each repeated operation:

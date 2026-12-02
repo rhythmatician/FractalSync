@@ -25,17 +25,19 @@ node scripts/project/serve.mjs --project-dir ./native-projects
 Open `http://127.0.0.1:3192`. The workspace includes New/Open/Save/Save As,
 a typed instrument/DSP registry, reference musical transport, Bézier control-point
 automation with compiler-owned C³ joins, persistent routing, causal audio
-RMS sources, recovery, and portable/performance/video export. Native v4 projects
-store one Map Surface path for c: Real and Imaginary edit its shared nodes,
-while signal inputs drive Scale and Turn. The timeline stacks the evaluated
-drive contributions on the authored path. Selecting a c node opens a persistent
+RMS sources, recovery, and portable/performance/video export. New native v5 projects
+store one Map Surface path in Scale and Twist coordinates. Both timeline lanes
+edit shared nodes and accept signal offsets in natural-log scale and radians.
+The intrinsic Map metric and spline solver are retained; authoring coordinates
+do not turn the path into a flat Scale/Twist spline. The timeline stacks the
+evaluated signed contributions on the authored path. Selecting a c node opens a persistent
 Mandelbrot view with draggable nodes and control points. Timeline handles move
 in both time and value; paired handles share a tangent while retaining independent
 reaches. Brightness uses linear coordinates, zoom uses logarithmic coordinates,
 rotation stays unwrapped, and c uses intrinsic Map geometry. Acceleration and
 jerk follow from the control polygon and C³ reconciliation. Existing v1/v2
-Cartesian trajectories and v3 Map paths remain intact on load; conversion to
-the new controls is an explicit edit. See [the native project format and workflow](docs/project-format.md)
+Cartesian trajectories, v3 Map paths and v4 control paths retain their original
+coordinates and modulation units on load. Conversion is an explicit edit. See [the native project format and workflow](docs/project-format.md)
 for supported instrument parameters, media dependencies, headless commands and
 validation. This authoring workspace is separate from the live React visualizer
 and from the Lateralus recovery editor.
