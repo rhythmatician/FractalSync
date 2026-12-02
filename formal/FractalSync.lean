@@ -175,4 +175,5 @@ import FractalSync.JuliaMarkedBranch
 import FractalSync.JuliaEffectContours
 import FractalSync.JuliaEffectMetric
 import FractalSync.JuliaBranchMonodromy
+import FractalSync.JuliaEffectRhythm
 /-! Development-time mathematical research for FractalSync. -/
