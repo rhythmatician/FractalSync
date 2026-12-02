@@ -369,6 +369,23 @@ impl MotionControls {
         Ok((scale * g_dir[0], scale * g_dir[1]))
     }
 
+    pub(crate) fn motion_drive_covector(
+        &self,
+        c: Complex64,
+        velocity: (f64, f64),
+        config: &crate::manifold::ManifoldConfig,
+    ) -> Result<(f64, f64), String> {
+        let drive = self.drive_covector(c, config)?;
+        if !config.uses_exterior_bowl() || drive == (0.0, 0.0) {
+            return Ok(drive);
+        }
+        // Add low-speed thrust without continuing to accelerate at the same rate
+        // into the steep raster transition. Coasting uses the original physics.
+        let speed = (2.0 * crate::manifold::kinetic_energy(velocity, c, config)?).sqrt();
+        let gain = 2.0 * (1.0 - speed / 1.8).clamp(0.0, 1.0);
+        Ok((gain * drive.0, gain * drive.1))
+    }
+
     /// Effective friction coefficient `beta` (PSD scalar multiplier on `G`).
     ///
     /// `beta = GRIP_BASE + grip * GRIP_COEFF + brake * BRAKE_COEFF`.
@@ -762,7 +779,7 @@ pub fn integrate_motion_controls(
 ) -> Result<(Complex64, (f64, f64), crate::manifold::EnergyInfo), String> {
     let raster_start = crate::distance_field::raster_stamp();
     let m = controls.clamped();
-    let q_drive = m.drive_covector(c, config)?;
+    let q_drive = m.motion_drive_covector(c, v, config)?;
     // Reuse manifold's single G^{-1} path for the summed covector:
     // compute Q_total = Q_drive + Q_potential + Q_wall + Q_drag, then
     // a = G^{-1} Q_total - Γ.

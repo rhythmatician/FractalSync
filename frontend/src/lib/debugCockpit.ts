@@ -195,10 +195,11 @@ export function sampleTerrainPatch(
   cx: number,
   cy: number,
   half: number = DEFAULT_TERRAIN_HALF,
-  n: number = DEFAULT_TERRAIN_GRID
+  n: number = DEFAULT_TERRAIN_GRID,
+  manualFlightBowl = false
 ): TerrainPatch {
   const m = getWasmModule() as unknown as {
-    ManifoldConfig: { defaults: () => { free: () => void } };
+    ManifoldConfig: { defaults: () => { free: () => void }; manualFlightBowl: () => { free: () => void } };
     debugTerrainPatch: (
       cx: number,
       cy: number,
@@ -212,7 +213,7 @@ export function sampleTerrainPatch(
       '[debugCockpit] wasm build has no debugTerrainPatch binding; rebuild wasm-orbit'
     );
   }
-  const config = m.ManifoldConfig.defaults();
+  const config = manualFlightBowl ? m.ManifoldConfig.manualFlightBowl() : m.ManifoldConfig.defaults();
   try {
     return m.debugTerrainPatch(cx, cy, half, n, config);
   } finally {

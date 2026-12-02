@@ -1,7 +1,7 @@
 # Lean research contracts
 
 This is a development-time mathematical proof package. It currently contains
-**1,877 explicit proved theorem/lemma declarations** across 164 result modules
+**1,906 explicit proved theorem/lemma declarations** across 170 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -253,7 +253,13 @@ by the separate transitive audit.
 | `KeplerAreaDensity` | 7 | Radial pullback-density averaging, bounds, and the signed fan-area rate |
 | `KeplerAreaClock` | 14 | Normalized integral clock, exact inverse existence and uniqueness, stability, and distortion |
 | `KeplerEllipseClock` | 9 | Elliptical fan specialization, flat reduction, and phase and anomaly bounds |
-| **Total** | **1,877** | Explicit theorem and lemma declarations |
+| `ApparentRotation` | 3 | Local angle derivative at a nonzero relative landmark and sensitivity to velocity error |
+| `ApparentScaling` | 7 | Log-radius and aperture-ratio derivatives and common-scale cancellation |
+| `JuliaEyeDynamics` | 6 | Quadratic branch derivative, logarithmic multiplier derivative and opposite preimage identity |
+| `JuliaEffectDirections` | 7 | Exact constrained response, determinant criterion and cost |
+| `JuliaEffectPersistence` | 3 | Uniform drift, unwanted response ceiling and intended response floor |
+| `JuliaRouteRates` | 3 | Clocked route derivative, intrinsic rate and finite change bounds |
+| **Total** | **1,906** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -1502,7 +1508,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The current audit covers 4,092 declarations, including the 1,877 stated theorem/lemma declarations,
+The current audit covers 4,231 declarations, including the 1,906 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify

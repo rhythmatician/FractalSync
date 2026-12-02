@@ -183,15 +183,17 @@ export function transportUpperHalfDirectionToCameraOrigin(
 
 export function computeHyperbolicCameraFrame(
   snap: DebugSnapshot,
-  smoothedHeading: number | null
+  smoothedHeading: number | null,
+  showBowlSlope = false
 ): HyperbolicCameraFrame {
   const [cx, cy] = snap.physics.c;
   const { a, z: riderZ, gradient } = upperHalfGeometry(snap);
   // This angle is in c-space, in every camera mode.
   const heading = smoothedHeading ?? 0;
   const backC = 0.48 * snap.physics.rho;
-  const camUpperX = cx - Math.cos(heading) * backC;
-  const camUpperY = cy - Math.sin(heading) * backC;
+  const sideC = showBowlSlope ? 0.24 * snap.physics.rho : 0;
+  const camUpperX = cx - Math.cos(heading) * backC + Math.sin(heading) * sideC;
+  const camUpperY = cy - Math.sin(heading) * backC - Math.cos(heading) * sideC;
   // Extrapolate log(z) from the authoritative derivative. This preserves the
   // existing slope-aware clearance without reconstructing rho from sigma.
   const deltaLogZ = (gradient[0] * (camUpperX - cx) + gradient[1] * (camUpperY - cy)) / riderZ;
@@ -205,7 +207,7 @@ export function computeHyperbolicCameraFrame(
   const riderPoint = { x: cx, y: cy, z: riderZ };
   const cameraUp = transportUpperHalfDirectionToCameraOrigin(
     riderPoint,
-    riderSurfaceNormalUpperHalf(gradient),
+    riderSurfaceNormalUpperHalf(showBowlSlope ? [0, 0] : gradient),
     cameraUpperHalf
   );
   const target = poincareToSceneVector(projectPointToCameraPoincare(targetUpperHalf, cameraUpperHalf));
@@ -238,9 +240,11 @@ export function projectUpperHalfTangent(
 export function transformMeshToHyperbolic(
   mesh: THREE.Mesh, patch: TerrainPatch, snap: DebugSnapshot,
   smoothedHeading: number | null,
-  frame = computeHyperbolicCameraFrame(snap, smoothedHeading)
+  frame = computeHyperbolicCameraFrame(snap, smoothedHeading),
+  showBowlContours = false
 ): void {
   const uniforms = terrainProjectionUniforms(mesh, patch);
+  uniforms.bowlContours.value = showBowlContours ? 1 : 0;
   uniforms.hyperbolicCamera.value.set(
     frame.cameraUpperHalf.x - patch.center[0],
     frame.cameraUpperHalf.y - patch.center[1],

@@ -33,6 +33,8 @@ import {
 } from '../lib/manualDriving';
 import { baselineVariants, explorationVariants } from '../lib/shoreCrossingVariants';
 import { initOrbitSynth } from '../lib/orbitSynthesizer';
+import { drawSpiralTexturePreview, setSpiralTexture, spiralTextureAnchor, type SpiralBand, type SpiralLayer } from '../lib/juliaSpiralTexture';
+import { setJuliaContours } from '../lib/juliaDirectionOverlay';
 import { JuliaRenderer } from '../lib/juliaRenderer';
 import { JuliaSensitivityBookmark } from './JuliaSensitivityBookmark';
 import { MapReplayNavigation } from './MapReplayNavigation';
@@ -72,10 +74,12 @@ export function EnergyLedgerPanel({ frame }: { frame: DebugSnapshot }) {
       <Row label="friction work" value={frame.energyLedger.frictionWork} kind="DIAG" />
       <Row label="impulse work" value={frame.energyLedger.impulseWork} kind="DIAG" />
       <Row label="step residual" value={frame.energyLedger.residual} kind="DIAG" />
-      <Row label="provider" value={`${frame.energyLedger.endGeometry.provider_version} / ${frame.energyLedger.endGeometry.validity}`} kind="DIAG" />
+      <Row label="provider" value={frame.energyLedger.endGeometry.provider_version} kind="DIAG" />
+      <Row label="step geometry" value={`${frame.energyLedger.startGeometry.validity} to ${frame.energyLedger.endGeometry.validity}`} kind="DIAG" />
     </> : <Row label="step ledger" value="unavailable" kind="DIAG" />}
     {frame.accumulatedEnergyLedger && <>
-      <Row label="run validity" value={frame.accumulatedEnergyLedger.valid ? 'valid' : 'INVALID'} kind="DIAG" />
+      <Row label="run ledger validity" value={frame.accumulatedEnergyLedger.valid ? 'valid' : 'INVALID earlier or current step'} kind="DIAG" />
+      <Row label="run provider / config" value={frame.accumulatedEnergyLedger.provenanceConsistent ? 'consistent' : 'changed'} kind="DIAG" />
       <Row label="run steps" value={frame.accumulatedEnergyLedger.steps} kind="DIAG" />
       <Row label="run drive work" value={frame.accumulatedEnergyLedger.controlWork} kind="DIAG" />
       <Row label="run friction work" value={frame.accumulatedEnergyLedger.frictionWork} kind="DIAG" />
@@ -222,6 +226,14 @@ export function DebugCockpit(): JSX.Element {
   cockpitModeRef.current = cockpitMode;
   const [playerView, setPlayerView] = useState(false);
   const [overlays, setOverlays] = useState<TerrainOverlays>(DEFAULT_OVERLAYS);
+  const [spiralLayer, setSpiralLayer] = useState<SpiralLayer>('off');
+  const [scaleContours, setScaleContours] = useState(false);
+  const [turnContours, setTurnContours] = useState(false);
+  const [spiralBand, setSpiralBand] = useState<SpiralBand>('broad');
+  const [manualStart, setManualStart] = useState<{ c: [number, number]; velocity?: [number, number] }>();
+  const spiralInspectRef = useRef(false);
+  const spiralPreviewRef = useRef<HTMLCanvasElement>(null);
+  const [spiralReading, setSpiralReading] = useState('');
   const [runs, setRuns] = useState<CockpitTrajectory[] | null>(null);
   const [manualRun, setManualRun] = useState<CockpitTrajectory | null>(null);
 
@@ -248,6 +260,7 @@ export function DebugCockpit(): JSX.Element {
     trail?: THREE.Line;
     terrainCenter?: [number, number];
     terrainPatch?: ReturnType<typeof sampleTerrainPatch>;
+    terrainUsesBowl?: boolean;
     /** Latest authoritative metric speed, consumed by the rAF loop. */
     lastMetricSpeed?: number;
     /** Latest effective throttle (0..1), consumed by the rAF loop to drive PushOff blending. */
@@ -326,7 +339,7 @@ export function DebugCockpit(): JSX.Element {
 
       // In MANUAL mode, advance the authoritative driver on canonical ticks
       const driver = manualDriverRef.current;
-      if (cockpitModeRef.current === 'MANUAL' && driver) {
+      if (cockpitModeRef.current === 'MANUAL' && driver && !spiralInspectRef.current) {
         const steps = driver.update(dt, keysRef.current);
         if (steps > 0) {
           const snaps = driver.trajectory.snapshots;
@@ -404,8 +417,8 @@ export function DebugCockpit(): JSX.Element {
     if (cockpitMode === 'MANUAL') {
       // Use selected variant start or [0, 0] as seed
       const currentSelectedRun = runs?.[selected];
-      const startC = currentSelectedRun?.spec.initialC ?? [0, 0];
-      const startV = currentSelectedRun?.spec.initialV ?? [0, 0];
+      const startC = manualStart?.c ?? currentSelectedRun?.spec.initialC ?? [0, 0];
+      const startV: [number, number] = manualStart ? (manualStart.velocity ?? [0, 0]) : (currentSelectedRun?.spec.initialV ?? [0, 0]);
       const driver = new ManualDriver(startC, startV);
       manualDriverRef.current = driver;
       setManualRun({ ...driver.trajectory });
@@ -414,7 +427,7 @@ export function DebugCockpit(): JSX.Element {
     } else {
       manualDriverRef.current = null;
     }
-  }, [cockpitMode, runs, selected]);
+  }, [cockpitMode, runs, selected, manualStart]);
 
   // Rebuild terrain when the selected frame's patch center moves far from
   // the current mesh center (terrain follows the rider), and when the LOD
@@ -433,11 +446,14 @@ export function DebugCockpit(): JSX.Element {
       refs.lodHalf === undefined || Math.abs(refs.lodHalf - lod.half) > lod.half * 0.35;
     const moved =
       !current || Math.hypot(cx - current[0], cy - current[1]) > lod.half * 0.6;
-    if (!moved && !lodChanged && refs.terrain && refs.terrainPatch) {
+    const usesBowl = cockpitMode === 'MANUAL';
+    if (!moved && !lodChanged && refs.terrainUsesBowl === usesBowl && refs.terrain && refs.terrainPatch) {
       if (refs.terrainOverlays !== overlays) {
         applyOverlays(refs.terrain, refs.terrainPatch, overlays);
         refs.terrainOverlays = overlays;
       }
+      setSpiralTexture(refs.terrain, refs.terrainPatch, spiralLayer, spiralBand);
+      setJuliaContours(refs.terrain, refs.terrainPatch, scaleContours, turnContours);
       return;
     }
     if (refs.terrain) {
@@ -446,13 +462,16 @@ export function DebugCockpit(): JSX.Element {
       const materials = Array.isArray(refs.terrain.material) ? refs.terrain.material : [refs.terrain.material];
       materials.forEach(material => material.dispose());
     }
-    const patch = sampleTerrainPatch(cx, cy, lod.half, lod.grid);
+    const patch = sampleTerrainPatch(cx, cy, lod.half, lod.grid, usesBowl);
+    refs.terrainUsesBowl = usesBowl;
     // Build the terrain mesh. The static CPU position attribute carries
     // the fallback embedding; the hyperbolic renderer projects the
     // authoritative upperHalfPosition attribute on the GPU (see
     // terrainProjectionUniforms).
     const mesh = buildTerrainMesh(patch);
     applyOverlays(mesh, patch, overlays);
+    setSpiralTexture(mesh, patch, spiralLayer, spiralBand);
+    setJuliaContours(mesh, patch, scaleContours, turnContours);
     refs.terrainOverlays = overlays;
     refs.scene.add(mesh);
     refs.terrain = mesh;
@@ -464,7 +483,16 @@ export function DebugCockpit(): JSX.Element {
     if (refs.camera) {
       applyRenderDistance(refs.camera, refs.scene);
     }
-  }, [frame, overlays]);
+  }, [cockpitMode, frame, overlays, spiralLayer, spiralBand, scaleContours, turnContours]);
+  useEffect(() => {
+    if (!ready || playerView || spiralLayer === 'off' || !spiralPreviewRef.current) return;
+    const center = drawSpiralTexturePreview(spiralPreviewRef.current, spiralLayer, spiralBand);
+    setSpiralReading(!center ? 'Center sample unavailable' : {
+      scale: `${center[0].toFixed(2)} log radius / unit c`,
+      rotation: `${center[1].toFixed(2)} radians / unit c`,
+      residual: `${(100 * center[2]).toFixed(1)}% unexplained`,
+    }[spiralLayer]);
+  }, [ready, playerView, spiralLayer, spiralBand]);
 
   // Per-frame updates: rider, trail, camera.
   useEffect(() => {
@@ -509,9 +537,10 @@ export function DebugCockpit(): JSX.Element {
     // into the Poincaré ball centered at the camera in H^3 with orientation
     // applied.
     const smoothedHeading = getSmoothedCamHeading();
-    const hyperbolicFrame = computeHyperbolicCameraFrame(frame, smoothedHeading);
+    const showBowl = cockpitMode === 'MANUAL';
+    const hyperbolicFrame = computeHyperbolicCameraFrame(frame, smoothedHeading, showBowl);
     if (refs.terrain && refs.terrainPatch) {
-      transformMeshToHyperbolic(refs.terrain, refs.terrainPatch, frame, smoothedHeading, hyperbolicFrame);
+      transformMeshToHyperbolic(refs.terrain, refs.terrainPatch, frame, smoothedHeading, hyperbolicFrame, showBowl);
     }
     transformTrailToHyperbolic(refs.trail, windowTraj.snapshots, frame, smoothedHeading, hyperbolicFrame);
     transformRiderToHyperbolic(refs.rider, frame, smoothedHeading, hyperbolicFrame);
@@ -691,7 +720,8 @@ export function DebugCockpit(): JSX.Element {
             <Row label="sigma_dot" value={physics.sigmaDot} kind="STATE" digits={5} />
             <Row label="|grad sigma|" value={Math.hypot(physics.scaleGradient[0], physics.scaleGradient[1])} kind="STATE" />
             <Row label="metric speed" value={physics.metricSpeed} kind="STATE" />
-            <Row label="K kinetic" value={physics.kinetic} kind="STATE" />
+            <Row label="Map radius |c|" value={Math.hypot(...physics.c)} kind="STATE" />
+                <Row label="K kinetic" value={physics.kinetic} kind="STATE" />
             <Row label="U potential" value={physics.potential} kind="STATE" />
             <Row label="E total" value={physics.total} kind="STATE" />
             <Row label="geodesic |a|" value={Math.hypot(physics.geodesicAccel[0], physics.geodesicAccel[1])} kind="STATE" />
@@ -709,7 +739,7 @@ export function DebugCockpit(): JSX.Element {
             <Row label="Intrinsic Shore distance (raster estimate)" value={diag.geometry?.shoreDistanceEstimate?.value} kind="DIAG" />
             <Row label="last dE" value={diag.lastDeltaTotal} kind="DIAG" />
             <Row label="crest U (ceiling)" value={diag.crestPotential} kind="STATE" />
-            <Row label="integrator" value={diag.valid ? 'ok' : `FAIL: ${diag.lastError ?? ''}`} kind="DIAG" />
+            <Row label="latest integrator step" value={diag.valid ? 'ok' : `FAIL: ${diag.lastError ?? ''}`} kind="DIAG" />
           </Panel>
         )}
 
@@ -733,6 +763,53 @@ export function DebugCockpit(): JSX.Element {
                 {label}
               </label>
             ))}
+            <label style={{ display: 'block', fontSize: 11 }}>
+              <input type="checkbox" checked={scaleContours} onChange={event => setScaleContours(event.target.checked)} />
+              Julia constant scale · cyan
+            </label>
+            <label style={{ display: 'block', fontSize: 11 }}>
+              <input type="checkbox" checked={turnContours} onChange={event => setTurnContours(event.target.checked)} />
+              Julia constant turn · magenta
+            </label>
+            {(scaleContours || turnContours) && <p style={{ fontSize: 11 }}>
+              Deep fixed-point response per inverse return. Close views show finer scale and turn levels.
+            </p>}
+            {([
+              ['scale', 'Spiral scaling differential'],
+              ['rotation', 'Spiral rotation differential'],
+              ['residual', 'Spiral residual differential'],
+            ] as const).map(([layer, label]) => (
+              <label key={layer} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, lineHeight: 1.7, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={spiralLayer === layer}
+                  onChange={event => setSpiralLayer(event.target.checked ? layer : 'off')}
+                />
+                {label}
+              </label>
+            ))}
+            <label style={{ display: 'block' }}>Landmark band
+              <select value={spiralBand} onChange={event => setSpiralBand(event.target.value as SpiralBand)}>
+                <option value="broad">Broad · depths 128–1024</option>
+                <option value="inner">Inner · depths 768–1024</option>
+              </select>
+            </label>
+            {spiralLayer !== 'off' && <>
+              <button disabled={!ready} onClick={() => {
+                spiralInspectRef.current = true;
+                setManualStart({ c: spiralTextureAnchor() });
+                setCockpitMode('MANUAL');
+              }}>Inspect spiral patch</button>
+              <canvas ref={spiralPreviewRef} aria-label="Spiral patch top view, north up"
+                style={{ display: 'block', width: 116, height: 116, imageRendering: 'pixelated', background: '#181828', marginTop: 6 }} />
+              <div>Patch center · {spiralReading}</div>
+              <p style={{ fontSize: 11 }}>
+                {spiralLayer === 'residual'
+                  ? 'Violet intensity shows the share of squared motion left after fitting turn and scale (0–100%).'
+                  : 'For positive real motion in c, orange is positive and blue is negative. Color strength uses the same range in both bands.'}
+                {' '}Finite marked branch samples near −0.7269 + 0.1889i, in Cartesian units.
+              </p>
+            </>}
           </Panel>
         )}
 
@@ -771,6 +848,9 @@ export function DebugCockpit(): JSX.Element {
             <span style={{ color: physics.realm < 0 ? '#6af' : physics.realm > 0 ? '#7f7' : '#ff4' }}>
               {realmName(physics.realm)}
             </span>
+            {cockpitMode === 'MANUAL' && (
+              <span> · |c| = {Math.hypot(...physics.c).toFixed(3)}</span>
+            )}
             <span style={{ color: '#889' }}> · step {frameIdx} · t={((frame?.timeSeconds ?? 0)).toFixed(3)}s</span>
           </div>
         )}
@@ -779,7 +859,7 @@ export function DebugCockpit(): JSX.Element {
         <div style={{ position: 'absolute', top: 10, right: 12, display: 'flex', gap: 8 }}>
           <div style={{ display: 'flex', borderRadius: 6, overflow: 'hidden', border: '1px solid #2c2c48' }}>
             <button
-              onClick={() => setCockpitMode('REPLAY')}
+              onClick={() => { spiralInspectRef.current = false; setCockpitMode('REPLAY'); }}
               style={{
                 background: cockpitMode === 'REPLAY' ? '#3d3d6b' : '#141424',
                 color: '#dde',
@@ -793,7 +873,7 @@ export function DebugCockpit(): JSX.Element {
               REPLAY
             </button>
             <button
-              onClick={() => setCockpitMode('MANUAL')}
+              onClick={() => { spiralInspectRef.current = false; setManualStart(undefined); setCockpitMode('MANUAL'); }}
               style={{
                 background: cockpitMode === 'MANUAL' ? '#2e6b3e' : '#141424',
                 color: '#dde',
@@ -806,6 +886,18 @@ export function DebugCockpit(): JSX.Element {
             >
               MANUAL (WASD)
             </button>
+          <button
+            disabled={!ready}
+            onClick={() => {
+              spiralInspectRef.current = false;
+              setManualStart({ c: [-1.85, 0], velocity: [-0.65, 0] });
+              setCockpitMode('MANUAL');
+            }}
+            style={{ background: '#243b48', color: '#dde', border: 'none', padding: '6px 12px', cursor: 'pointer', fontSize: 11 }}
+            title="Start a fresh run near the exterior with outward momentum"
+          >
+            Launch at |c| = 1.85
+          </button>
           </div>
 
           <button

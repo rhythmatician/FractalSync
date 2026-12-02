@@ -15,6 +15,8 @@ interface ProjectionUniforms {
   hyperbolicCamera: THREE.IUniform<THREE.Vector3>;
   hyperbolicRotation: THREE.IUniform<THREE.Matrix3>;
   hyperbolicScale: THREE.IUniform<number>;
+  patchCenter: THREE.IUniform<THREE.Vector2>;
+  bowlContours: THREE.IUniform<number>;
 }
 
 const projections = new WeakMap<THREE.Mesh, ProjectionUniforms>();
@@ -42,18 +44,25 @@ export function terrainProjectionUniforms(mesh: THREE.Mesh, patch: TerrainPatch)
     hyperbolicCamera: { value: new THREE.Vector3() },
     hyperbolicRotation: { value: new THREE.Matrix3() },
     hyperbolicScale: { value: 20 },
+    patchCenter: { value: new THREE.Vector2(...patch.center) },
+    bowlContours: { value: 0 },
   };
   const material = mesh.material;
   // Fragment derivatives compute normals from the projected triangle. No
   // camera-dependent CPU normal rebuild and no stale Euclidean lighting.
   material.flatShading = true;
-  material.onBeforeCompile = shader => {
+  const previous = material.onBeforeCompile.bind(material);
+  const cacheKey = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    previous(shader, renderer);
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = `
 attribute vec3 upperHalfPosition;
 uniform vec3 hyperbolicCamera;
 uniform mat3 hyperbolicRotation;
 uniform float hyperbolicScale;
+uniform vec2 patchCenter;
+varying vec2 vTerrainC;
 varying float vHyperbolicRadius;
 varying vec2 vPatchUv;
 ${HYPERBOLIC_VERTEX_PROJECTION}
@@ -61,9 +70,20 @@ ${shader.vertexShader}`.replace('#include <begin_vertex>', `
 vec3 transformed = hyperbolicRotation * hyperbolicProject(upperHalfPosition, hyperbolicCamera) * hyperbolicScale;
 vHyperbolicRadius = length(transformed);
 vPatchUv = uv;
+vTerrainC = upperHalfPosition.xy + patchCenter;
 `);
-    shader.fragmentShader = `varying float vHyperbolicRadius;\nvarying vec2 vPatchUv;\n${shader.fragmentShader}`
+    shader.fragmentShader = `varying float vHyperbolicRadius;\nvarying vec2 vPatchUv;\nvarying vec2 vTerrainC;\nuniform float bowlContours;\n${shader.fragmentShader}`
       .replace('#include <fog_fragment>', `
+if (bowlContours > 0.5) {
+  // Highlight the lip and show quarter-unit bands across the rising ground.
+  float r = length(vTerrainC);
+  float width = max(fwidth(r), 0.002);
+  float lipLine = 1.0 - smoothstep(width, 3.0 * width, abs(r - 2.0));
+  float bandDistance = abs(fract(r * 4.0 + 0.5) - 0.5) * 0.25;
+  float bands = smoothstep(2.02, 2.18, r) * (1.0 - smoothstep(width, 2.0 * width, bandDistance));
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.17, 0.12, 0.07), bands * 0.36);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.38, 0.83, 0.90), lipLine * 0.72);
+}
 #ifdef USE_FOG
   float radialFog = smoothstep(fogNear, fogFar, vHyperbolicRadius);
   vec2 edge = min(vPatchUv, 1.0 - vPatchUv);
@@ -72,7 +92,7 @@ vPatchUv = uv;
 #endif
 `);
   };
-  material.customProgramCacheKey = () => 'hyperbolic-terrain/1';
+  material.customProgramCacheKey = () => cacheKey + ':hyperbolic-terrain/2';
   material.needsUpdate = true;
   // The CPU bounding sphere describes the source mesh, not the GPU projection.
   mesh.frustumCulled = false;

@@ -164,4 +164,10 @@ import FractalSync.KeplerAreaClock
 import FractalSync.KeplerAreaDensity
 import FractalSync.KeplerKinematics
 import FractalSync.KeplerEllipseClock
+import FractalSync.ApparentRotation
+import FractalSync.ApparentScaling
+import FractalSync.JuliaEyeDynamics
+import FractalSync.JuliaEffectDirections
+import FractalSync.JuliaEffectPersistence
+import FractalSync.JuliaRouteRates
 /-! Development-time mathematical research for FractalSync. -/

@@ -189,6 +189,15 @@ impl FrozenRollout {
             return Ok(report);
         }
 
+        // The regional bound applies to every route in the window, including
+        // the admitted graph. No edge certificates are needed to exclude a
+        // budget strictly below it.
+        if request.length_budget.is_some_and(|budget| ambient_lower > budget) {
+            report.status = OperationalRouteStatus::GraphBudgetExcluded;
+            report.graph_length_lower = Some(ambient_lower);
+            return Ok(report);
+        }
+
         let graph = RouteGraph::new(self, &region, &x, &y, start, target, request.length_budget)?;
         report.certified_edges = graph.certified;
         report.refused_edges = graph.refused;
