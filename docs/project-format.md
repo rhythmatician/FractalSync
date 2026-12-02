@@ -1265,3 +1265,77 @@ revisions. Bounds-certified C³ control curves are not a proof of pixel-level
 regularity or completion of #308. Patchbay, matrix and richer timeline layouts
 should remain projections of the saved graph. None requires ordinary projects
 to depend on the recovery archive.
+
+
+## Landmark-relative camera (draft extension)
+
+The optional native v5 root field **landmark_camera** is independently versioned
+as **landmark-camera/1**. It is authored state, not a workspace preference.
+Omitting it retains the previous camera evaluator and frame serialization.
+The field is not accepted by the v1–v4 migrations. This is an additive
+extension of the as-yet unmerged v5 format in #330; pre-extension v5 binaries
+reject the unfamiliar field rather than silently discarding it.
+
+At a paused resolved Julia preview, choose **Choose landmark**, select one of
+the visible highlighted points, set a positive transition duration, and choose
+**Latch** or **Retarget**. The first supported catalog contains both repelling
+fixed-point branches and their opposite preimages on the marked repelling
+chart, and the existing #291 period-two tracker within its rehearsal disk.
+This is explicit analytic landmark picking, not arbitrary feature discovery.
+The marker projection is computed by Rust against the same resolved c and
+camera snapshot used for rendering. The browser only places the controls in
+CSS pixels. A marker is not proof of perceptually recognizable spiral structure.
+
+The reference event track has stable IDs and nonoverlapping transition intervals
+in song seconds. At a latch or retarget the destination is a named landmark,
+not a pixel or a rounded point used to infer a branch. For source and destination
+references a(t), b(t), the resolved center is the independent routed camera
+center plus (1-w(u)) a(t) + w(u) b(t), where u is normalized transition time
+and w(u)=35u^4-84u^5+70u^6-20u^7. The first three endpoint derivatives of w
+vanish. Under smooth valid reference and framing inputs this preserves pose and
+derivatives at both joins, without introducing tick-history dependence or
+assuming that arbitrary external audio is C³.
+
+Camera center Real/Imaginary controls become Julia-plane framing offsets relative
+to the reference. Zoom and rotation remain independent. A zero framing offset
+centers the landmark after the transition; nonzero offsets retain intentional
+composition. Release records the current reference displacement as a fixed
+offset and smoothly transitions to it. That retains the current reference
+position instead of jumping to the origin. A moving landmark can move slightly
+during release. Later edits can change the path into the stored fixed reference.
+There is no overlap of reference transitions; remove an event or seek outside a
+transition before adding another. Events are shown on the timeline and in a
+seekable/removable list, and changes use the normal revision/undo/save mechanism.
+
+The resolved center lives in the optional frame.camera_tracking snapshot,
+separate from the parameter stacks for the framing channels. Preview and
+performance/video export consume that same center; the old parameter binding
+is retained when the optional snapshot is absent. Seeking directly to any time
+does not require replaying earlier frames. This is a native authored-camera
+adapter using the same period-two tracker, not a port of the discrete cockpit
+command replay in #306.
+
+The revision-checked **/api/landmark-authoring** endpoint supports candidates,
+latch and release. Drafts validate identity and interval structure plus resolved
+frames at both transition endpoints, including prepared audio. They never
+install a candidate; /api/update is the normal transaction boundary. Subsequent
+frames check that all needed landmarks remain available. If a needed landmark
+becomes invalid, frame evaluation fails explicitly, the preview retains the
+last completed render and pauses, and export fails. The user can remove the
+offending event or author an earlier release. This is not a whole-path
+landmark-validity proof or a confidence-aware automatic recovery policy.
+Fixed-point residuals and the existing period-two numerical estimate do not
+certify shader pixel accuracy. Arbitrary deep preimage discovery, causal
+initialization and live tracker loss/reacquisition remain #323/#309 work.
+
+Focused verification commands (not executed in the draft-authoring environment):
+
+```sh
+cargo test -p runtime_core --test project_landmark_camera
+cargo build -p runtime_core --release --bin fractalsync_project
+FRACTALSYNC_PROJECT_BIN=target/release/fractalsync_project node --test scripts/project/landmark-workflow.test.mjs
+FRACTALSYNC_PROJECT_BIN=target/release/fractalsync_project node scripts/project/check-landmark-editor.mjs
+```
+
+The browser regression requires frontend dependencies and Chromium as described
+above. The runtime and renderer changes are still draft until those checks pass.
