@@ -38,7 +38,7 @@ try {
   const parameter = (session, id) => session.project.routing.parameters.find(item => item.id === id);
   const chooseParameter = async id => {
     const session = await state();
-    const label = parameter(session, id).label;
+    const label = session.registry.find(item => item.id === id).label;
     await page.locator('#lane-list button').filter({ hasText: label }).click();
   };
   const frame = async time => {
@@ -65,7 +65,7 @@ try {
   // appear in metadata and exported frames. Capture only the WebGL canvas.
   await chooseParameter('julia.seed_real');
   const initialPixels = await page.locator('#preview').evaluate(canvas => canvas.toDataURL());
-  await editNumber('Value', -0.4);
+  await editNumber('Real value', -0.4);
   near((await frame(0)).parameters['julia.seed_real'], -0.4);
   await page.waitForFunction(before => document.querySelector('#preview').toDataURL() !== before, initialPixels);
 

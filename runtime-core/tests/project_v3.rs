@@ -230,6 +230,71 @@ fn native_frames_reproject_signed_drives_when_authored_c_moves() {
 }
 
 #[test]
+fn moving_map_span_certifies_drives_and_retimed_cache_matches_fresh_execution() {
+    let mut project = Project::new("moving-drive", "Moving Scale/Turn frame", 8.0).unwrap();
+    project
+        .instrument
+        .c_path
+        .as_mut()
+        .unwrap()
+        .nodes
+        .push(MapNode {
+            id: "moving-drive.end".into(),
+            time: 4.0,
+            c: [-0.746, 0.187],
+        });
+    authored_source(&mut project, "gesture", 0.5);
+    project.routing.routes.extend([
+        route("scale", "gesture", "julia.scale", 0.02),
+        route("turn", "gesture", "julia.turn", -0.01),
+    ]);
+    // This must certify every Bernstein hull of the solved curve, rather than
+    // checking just its authored endpoints or a sampled preview.
+    let original = CompiledProject::compile(project.clone()).unwrap();
+    project.instrument.c_path.as_mut().unwrap().nodes[1].time = 6.0;
+    let reused = CompiledProject::compile_reusing(project.clone(), Some(&original)).unwrap();
+    assert!(reused.map_path().unwrap().diagnostics()[0].reused);
+    let fresh = CompiledProject::compile(project).unwrap();
+    let hulls = reused.map_path().unwrap().coordinate_hulls();
+    let samples = [
+        DriveSample {
+            route_id: "scale".into(),
+            source_id: "gesture".into(),
+            axis: DriveAxis::Scale,
+            amount: 0.01,
+        },
+        DriveSample {
+            route_id: "turn".into(),
+            source_id: "gesture".into(),
+            axis: DriveAxis::Turn,
+            amount: -0.005,
+        },
+    ];
+    for time in [0.0, 0.5, 1.3, 3.0, 5.0, 6.0, 7.8, 8.0] {
+        let frame = reused.evaluate(time, &BTreeMap::new()).unwrap();
+        assert_eq!(frame, fresh.evaluate(time, &BTreeMap::new()).unwrap());
+        let c = reused.authored_c(time).unwrap();
+        assert!(hulls.iter().any(
+            |hull| (0..2).all(|axis| { hull[axis][0] <= c[axis] && c[axis] <= hull[axis][1] })
+        ));
+        assert_eq!(frame.c_projection.unwrap(), resolve(c, &samples).unwrap());
+    }
+    let before = original
+        .evaluate(1.0, &BTreeMap::new())
+        .unwrap()
+        .c_projection
+        .unwrap();
+    let after = original
+        .evaluate(3.0, &BTreeMap::new())
+        .unwrap()
+        .c_projection
+        .unwrap();
+    assert_ne!(before.authored, after.authored);
+    assert_ne!(before.scale_direction, after.scale_direction);
+    assert_ne!(before.contributions[0].delta, after.contributions[0].delta);
+}
+
+#[test]
 fn crossover_rms_can_drive_scale_and_turn_with_automated_signed_depth() {
     let mut project = Project::new("rms-map", "RMS map drive", 8.0).unwrap();
     add_asset(&mut project);

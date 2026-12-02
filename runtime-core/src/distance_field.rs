@@ -44,9 +44,28 @@ fn read_or_load_default() -> Result<RwLockReadGuard<'static, DistanceFieldSlot>,
         return Ok(guard);
     }
     drop(guard);
-    load_builtin_distance_field("mandelbrot_default")
-        .map_err(|e| format!("could not auto-load builtin: {}", e))?;
+    // Another cold reader or an explicit installer may win between the read
+    // and write locks. Only the reader that still sees an empty slot installs
+    // the default; a lazy read must never replace an existing field.
+    {
+        let mut guard = DIST_FIELD.write().map_err(|e| format!("lock error: {}", e))?;
+        if guard.field.is_none() {
+            let field = decode_builtin_distance_field("mandelbrot_default")
+                .map_err(|e| format!("could not auto-load builtin: {}", e))?;
+            guard.generation = guard.generation.checked_add(1)
+                .ok_or("raster generation exhausted")?;
+            guard.field = Some(field);
+        }
+    }
     read()
+}
+
+/// Ensure one field is installed without replacing an existing one or hashing
+/// its contents. Geometry's lazy metadata lookup uses the same initialization
+/// path as samplers and project compilation.
+pub(crate) fn ensure_distance_field_loaded() -> Result<(), String> {
+    drop(read_or_load_default()?);
+    Ok(())
 }
 
 #[derive(Clone, Copy)]
@@ -93,6 +112,32 @@ fn raster_stamp_allows_initial_load_but_detects_replacement_during_reads() {
     assert_eq!(raster_generation_since(empty), None);
 }
 
+#[cfg(test)]
+#[test]
+fn concurrent_cold_reads_install_the_builtin_raster_only_once() {
+    use std::sync::{Arc, Barrier};
+    let _guard = global_test_mutex().lock().unwrap_or_else(|error| error.into_inner());
+    clear_distance_field();
+    let before = raster_stamp();
+    let barrier = Arc::new(Barrier::new(12));
+    let handles: Vec<_> = (0..12).map(|index| {
+        let barrier = Arc::clone(&barrier);
+        std::thread::spawn(move || {
+            barrier.wait();
+            if index % 2 == 0 {
+                crate::geometry_provider::query_geometry(num_complex::Complex64::new(-0.745, 0.186), 1e-4).unwrap();
+            }
+            let identity = distance_field_identity().unwrap();
+            let sample = sample_signed_distance_field(&[num_complex::Complex64::new(-0.745, 0.186)]).unwrap();
+            (identity, sample[0])
+        })
+    }).collect();
+    let samples: Vec<_> = handles.into_iter().map(|handle| handle.join().unwrap()).collect();
+    assert!(samples.iter().all(|sample| sample == &samples[0]));
+    assert_eq!(samples[0].0, builtin_distance_field_identity());
+    assert!(raster_generation_since(before).is_some(), "concurrent cold readers replaced a raster that another reader was already using");
+}
+
 /// Clear the in-memory distance field (test helper)
 ///
 /// Public so integration tests can reset state; callers outside tests should
@@ -137,6 +182,15 @@ pub fn set_distance_field_from_vec(data: Vec<f32>, rows: usize, cols: usize, xmi
 ///   for native builds
 /// - Loading the field dynamically at runtime instead of embedding it at compile time
 pub fn load_builtin_distance_field(name: &str) -> Result<(usize, usize, f64, f64, f64, f64), String> {
+    let field = decode_builtin_distance_field(name)?;
+    let metadata = (field.data.nrows(), field.data.ncols(), field.xmin, field.xmax, field.ymin, field.ymax);
+    let mut guard = DIST_FIELD.write().map_err(|e| format!("lock error: {}", e))?;
+    guard.generation = guard.generation.checked_add(1).ok_or("raster generation exhausted")?;
+    guard.field = Some(field);
+    Ok(metadata)
+}
+
+fn decode_builtin_distance_field(name: &str) -> Result<DistanceField, String> {
     match name {
         "mandelbrot_1024" | "mandelbrot_default" | "default" => {
             // Use raw embedded binary (.bin) with little-endian float32 values for fast compile-time embedding.
@@ -162,10 +216,9 @@ pub fn load_builtin_distance_field(name: &str) -> Result<(usize, usize, f64, f64
             let ymin = meta["ymin"].as_f64().unwrap_or(-2.0);
             let ymax = meta["ymax"].as_f64().unwrap_or(2.0);
 
-            // Set into in-memory field. If this fails return a descriptive error.
-            set_distance_field_from_vec(flat, rows, cols, xmin, xmax, ymin, ymax)
-                .map_err(|e| format!("failed to set builtin distance field: {}", e))?;
-            Ok((rows, cols, xmin, xmax, ymin, ymax))
+            let data = Array2::from_shape_vec((rows, cols), flat)
+                .map_err(|e| format!("failed to decode builtin distance field: {}", e))?;
+            Ok(DistanceField { data, xmin, xmax, ymin, ymax, identity: OnceLock::new() })
         }
         other => Err(format!("unknown builtin distance field: {}", other)),
     }

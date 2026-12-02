@@ -5,12 +5,17 @@ author its controls, and reopen it without a recorded Lateralus score or recover
 evidence. The existing Lateralus editor remains available for reconstructing that
 performance. Its overlay JSON is a different document and is not silently imported.
 
-Native v2 exposes nine executable Julia-instrument controls, authored control
-sources, low/mid/high crossover RMS sources, persistent routes, an authored
-tempo/meter map, and C³ Hermite curves with editable velocity, acceleration and
-jerk. The same authoring representation covers instrument baselines, source
-gestures, route depths and eligible RMS processor settings. Preview and exports
-use the same compiled Rust controls.
+Native v3 stores one authored complex path for c on the Map Surface. Real and
+Imaginary timeline lanes project that path and display signed Scale/Turn signal
+contributions as stacked areas above its editable baseline. Crossover RMS can
+drive either local direction, with automation on the route depth. Holding a c
+node opens a local Mandelbrot preview of the actual compiled path.
+
+Seven other scalar instrument controls, authored control sources, low/mid/high
+crossover RMS, persistent routes, and an authored tempo/meter map remain
+available. Their C³ Hermite curves support editable velocity, acceleration and
+jerk. Map path anchors currently use zero temporal jets and a separate geometric
+construction described below. Preview and exports execute the same Rust plan.
 
 This implements a reference-playback authoring workflow. Live score following,
 confidence and cue progression, a general processor graph, and the full shader
@@ -49,7 +54,7 @@ available. `FRACTALSYNC_PROJECT_BIN` can select a release or relocated Rust bina
 
 | Operation | Behavior |
 | --- | --- |
-| New | Creates a fresh project ID, nine constant instrument controls, a 120-quarter-note/minute 4/4 reference map, empty route/source/asset/marker lists and an explicit duration. |
+| New | Creates a fresh project ID, seven constant scalar controls, one constant complex Map position, a 120-quarter-note/minute 4/4 reference map, empty route/source/asset/marker lists and an explicit duration. |
 | Open | Opens a saved project, a selected `.fractalsync` file, or a portable ZIP. Rust validates and compiles a candidate before replacing the current document. |
 | Save | Writes the complete authored document to the chosen project directory. The dirty flag clears after the atomic file replacement succeeds. |
 | Save as | Writes another named file, preserving object identities. A conflicting filename requires explicit replacement or a different name. |
@@ -70,6 +75,22 @@ constant or envelope to Hermite authoring, then exposes clock, interpolation
 coordinate, endpoint continuation, and each selected node's velocity,
 acceleration and jerk. Source and route selection refer to the saved control;
 they do not create another copy of its curve.
+
+For c, **Constant** stores one shared complex anchor and **Automate** creates
+two endpoint anchors. The Real and Imaginary inspectors edit the coordinates of
+the same node IDs and times. Moving either timeline projection recalculates the
+geometric path and its signal contributions. Adding an anchor introduces a
+zero-velocity/acceleration/jerk stop; unlike analytic insertion in a scalar
+Hermite curve, it can change the intervening trajectory and timing.
+
+Press a c node to show its neighboring path segments on a Mandelbrot raster.
+The preview viewport stays fixed for that gesture. Pointer movement asks Rust
+to compile a draft and return both path projections and stack boundaries. The
+solid path is authored; the dashed overlay is the resolved driven position.
+Release commits a valid edit as one undo operation and dismisses the preview.
+Escape or pointer cancellation discards the draft. Failed geometry edits leave
+the installed project unchanged. Missing audio leaves the authored path visible
+and does not invent a driven overlay.
 
 Nodes have stable identities. Numeric edits, individual/group dragging,
 undo/redo, deletion and double-click insertion modify the document. For a Hermite
@@ -108,11 +129,11 @@ small document efficiently.
 
 | Field | Meaning |
 | --- | --- |
-| `format`, `version` | `"fractalsync"`, `2`: document syntax and schema. |
-| `engine_version` | `"fractalsync-project/2"`: interpretation and supported runtime behavior. |
+| `format`, `version` | `"fractalsync"`, `3`: document syntax and schema. |
+| `engine_version` | `"fractalsync-project/3"`: interpretation and supported runtime behavior. |
 | `id`, `title` | Persistent project identity and display name. |
 | `duration_seconds` | Positive finite playback extent in song seconds. It also bounds curve continuation and validation. |
-| `instrument` | `{"kind":"julia"}`. The seed is authored through registered `julia.seed_real` and `julia.seed_imag` parameters. |
+| `instrument` | `{"kind":"julia","c_path":{...}}` in new projects. One versioned complex path owns c. Omitted `c_path` explicitly retains the legacy Cartesian lanes on migration. |
 | `routing` | `choreography_routing::Document` with `version: 2`, including parameters, source descriptors, persistent routes and route-depth parameters. |
 | `transport` | Versioned reference tempo/meter events. It maps song seconds to fractional quarter notes without changing the audio sample clock. |
 | `source_bindings` | Executable provider definition for each source ID. Every source has exactly one provider. |
@@ -126,8 +147,8 @@ Node owns local files, uploads, decoding and process lifecycle. Browser JavaScri
 owns interaction, timeline geometry and shader bindings. There is no JavaScript
 spline or modulation evaluator.
 
-The three version fields have different jobs: native document schema `2`,
-native engine interpretation `fractalsync-project/2`, and routing contract `2`.
+The three version fields have different jobs: native document schema `3`,
+native engine interpretation `fractalsync-project/3`, and routing contract `2`.
 The embedded reference map separately declares `project-transport/1`. Unknown
 source types, dangling identities, duplicate persistent IDs, unsupported
 units/clocks and invalid bounds are rejected before a candidate replaces the
@@ -138,10 +159,10 @@ evaluate without their source.
 ### Executable parameter registry
 
 `runtime-core/src/project_registry.rs` defines the native capabilities under
-`native-parameters/2`. The session returns descriptors, including stable IDs,
+`native-parameters/3`. The session returns descriptors, including stable IDs,
 units, physical limits, preferred editor ranges, defaults, supported authoring
 forms, evaluation rate and the actual renderer or processor target. The
-instrument currently requires these nine parameters:
+surface instrument requires these seven stored scalar parameters:
 
 | Parameter ID | Stored unit | Route composition | New-project default |
 | --- | --- | --- | --- |
@@ -150,8 +171,6 @@ instrument currently requires these nine parameters:
 | `camera.center_real` | `complex_coordinate` | `add` | `0` |
 | `camera.center_imag` | `complex_coordinate` | `add` | `0` |
 | `camera.rotation` | `radians` | `add` | `0` |
-| `julia.seed_real` | `complex_coordinate` | `add` | `-0.745` |
-| `julia.seed_imag` | `complex_coordinate` | `add` | `0.186` |
 | `color.palette_phase` | `turns` | `add` | `0` |
 | `color.saturation` | `normalized_scalar` | `add` | `1` |
 
@@ -170,6 +189,80 @@ coordinate to acquire different runtime semantics. Rotation and palette phase
 remain unwrapped, preserving multiple turns. This registry covers the native
 preset's implemented scalar inputs, not every uniform or feature of the full
 Julia shader.
+
+The registry also exposes `julia.seed_real` and `julia.seed_imag` as
+`map_projection` targets, and `julia.scale`/`julia.turn` as `map_drive` input
+ports. In surface mode these four entries do not occur in
+`routing.parameters`: neither the two path projections nor the two drive ports
+may store separate scalar baselines. New paths start at `[-0.745, 0.186]`.
+Real/Imaginary are editable projections but are ineligible for incoming signal
+routes. Scale/Turn are eligible signal destinations but have no authored curve.
+The runtime uses derived zero-baseline adapters to execute these two ports
+through the shared typed routing engine; those adapters are never persisted.
+
+### Map Surface path and Scale/Turn
+
+`instrument.c_path` stores `version: "map-path/1"`, a seconds or score-quarter-note
+clock, explicit geometry configuration, and shared nodes of the form
+`{"id":"anchor","time":0,"c":[-0.745,0.186]}`. Geometry records the provider
+version, raster SHA-256 identity, `d_ref`, `epsilon`, `lambda_sq`, and quality
+policy. Default values come from the current canonical Map configuration, not
+the Manual Flight bowl. Solver coefficients, sampled curves, rasters and chart
+layers are derived data and are absent from the project file.
+
+Each pair of distinct anchors is connected by a **local numerical geodesic of
+the induced Map metric**. Rust solves the geodesic boundary-value problem with
+RK4 shooting, checks step doubling and dense-output position error, and compiles
+the result to shared C³ Hermite dense output. A septic time law brings velocity,
+acceleration and jerk to zero at each authored anchor. Both planar projections
+come from this one solved path. It is not an ambient hyperbolic geodesic, the
+older cornered metric-grid prototype, a global shortest-path guarantee, or a
+minimum-snap solver with arbitrary covariant endpoint jets.
+
+The solver is local. Distant or ill-conditioned anchors may require an
+intermediate anchor, and failures do not substitute a Cartesian segment. New
+Map nodes must lie within the current provider domain `|c| < 2`. The default
+`raster_bridge` quality policy permits resolution-limited provider samples and
+reports them explicitly. `regular_only` rejects those samples. Both reject
+singular, outside-domain and failed queries. The current raster is an
+approximation: sampled checks and numerical error estimates do not prove true
+Mandelbrot distance accuracy or smoothness between every queried point.
+Compiled polynomial seams and authored anchor joins are structurally C³ in c
+coordinates; their interpretation as a smooth intrinsic curve is conditional on
+the geometry provider. The saved raster identity prevents substituting a
+different field under the same provider contract version.
+
+`map-drive/1` uses the existing marked repelling fixed-point response headings.
+Scale points along its local apparent Julia scaling direction; Turn is the
+associated rotation direction. They are Euclidean unit headings in c
+coordinates, recalculated at the **authored position**. A route depth therefore
+has `complex_coordinate` units. It is not an exact finite scale factor, an angle,
+camera zoom/rotation, or distance measured in the Map metric.
+
+For example, Low crossover RMS → Scale and High crossover RMS → Turn can act
+simultaneously while the authored path moves. Each signed amount is source
+value times its evaluated route depth. Rust applies the coordinate offsets in
+stable route-ID order, then returns each actual before/after complex position.
+The final position is another c value with its derived Map embedding. This
+explicit local chart policy preserves the directional technique without
+importing the historical lobe limiter or asserting an exact scale/turn flow.
+There is no hard clamp or silent fallback to Cartesian axes.
+
+When any enabled drive can be nonzero, the compiler uses outward-rounded
+Bernstein hulls to certify that the complete authored path remains on the
+smooth principal repelling chart. An inconclusive certificate rejects the edit.
+This numeric certificate includes a documented one-ULP guard for platform square
+root; it is not a machine-checked transcendental proof. Bypassed and identically
+zero drives remain neutral even where the frame is unavailable. Active missing
+sources remain unresolved.
+
+Frame `c_projection` contains authored/resolved positions and signed route
+contributions with cumulative `lower`/`upper` endpoints. `correction` is zero in
+the current chart-offset policy; a future nonlinear composition must account
+for any correction explicitly. Scalar `parameter_stacks` provide the same
+before/after presentation contract, including physical values for multiplicative
+zoom. The GUI draws those boundaries directly. No display layer becomes an
+independent saved authority.
 
 ### Reference musical transport
 
@@ -314,7 +407,7 @@ Native evaluation bounds negligible endpoint roundoff before composition. It
 does not clamp an out-of-range modulated output into a discontinuity; invalid
 combinations fail explicitly. Legacy linear/quintic envelopes, segmented historical
 baselines, activation windows, evidence scopes and weighted historical routes are
-rejected by native v2. Keep those documents in the recovery workflow until an
+rejected by native projects. Keep those documents in the recovery workflow until an
 explicit, equivalence-tested migration exists.
 
 ### Source providers
@@ -471,7 +564,7 @@ Unknown fields outside the intentionally open workspace object and unsupported
 versions are rejected before replacing the session. There is no native v0
 migration and no lossy Lateralus-overlay import.
 
-The explicit v1-to-v2 migration requires `version: 1`,
+The explicit v1 migration requires `version: 1`,
 `engine_version: "fractalsync-project/1"`, routing version `1`, the original zoom
 and brightness descriptors, and supported native v1 authoring. It preserves
 physical septic keys without resampling or converting them to logarithmic
@@ -481,12 +574,20 @@ as do asset references and workspace preferences. The old
 `julia.seed_imag` controls; the other new controls receive their neutral defaults.
 A default 120-quarter-note/minute 4/4 reference map is added.
 
+V2 files retain their original scalar c curves, derivative jets, routes, clocks,
+IDs and sampled behavior. Both v1 and v2 migration use explicit **Legacy
+Cartesian** mode, with no `instrument.c_path`. Opening does not reinterpret a
+Cartesian spline as an intrinsic spline. The GUI offers deliberate conversion
+for a constant legacy position with no incoming Cartesian c routes. Automated
+legacy trajectories and existing Cartesian routes require an authored
+replacement; automatic lossy conversion is refused.
+
 Migration validates the complete result. It refuses identities that collide with
 new parameter or DSP-control IDs rather than silently renaming saved objects.
 Julia seed components outside the implemented renderer's `[-1e6, 1e6]` range are
 also refused. Unknown v1 fields, incompatible descriptors, unsupported old
 authoring or malformed data do not get discarded to force a migration through.
-Opening leaves the original bytes untouched; the next explicit save writes v2.
+Opening leaves the original bytes untouched; the next explicit save writes v3.
 Future schema changes likewise require explicit migrations and fixtures that
 prove saved intent survives.
 
@@ -512,12 +613,15 @@ node scripts/project/cli.mjs video MyProject.fractalsync performance.mp4 --fps 3
 
 cargo test -p runtime_core --test project_document --test project_audio --test project_v2 --test project_registry
 cargo test -p runtime_core --test project_transport --test project_spline --test project_authoring --test project_spline_insert
+cargo test -p runtime_core --test project_map_path --test project_map_drive --test project_v3
 cargo test -p runtime_core --lib project::regularity_tests
-node --test scripts/project/project-files.test.mjs scripts/project/workflow.test.mjs scripts/project/advanced-workflow.test.mjs
+node --test scripts/project/project-files.test.mjs scripts/project/workflow.test.mjs scripts/project/advanced-workflow.test.mjs scripts/project/map-workflow.test.mjs
 node scripts/project/check-editor.mjs
 node scripts/project/check-advanced-editor.mjs
+node scripts/project/check-map-editor.mjs
 node scripts/project/check-video.mjs
 node scripts/project/benchmark-load.mjs 20000
+node scripts/project/benchmark-map.mjs 32 5
 ```
 
 The original [native project example](../examples/native-project.fractalsync)
@@ -529,6 +633,14 @@ opens with score-clock logarithmic zoom selected, an explicit 120-to-90 BPM and
 through two complete turns. Its zoom nodes demonstrate both nonzero through
 velocity and a zero-jet tempo boundary. Both examples open without audio or
 recovery evidence.
+
+The v3 [Map Surface and stacked drive study](../examples/native-map-project.fractalsync)
+opens on the Real lane. It contains three shared complex anchors, two authored
+signal gestures driving Scale and Turn, and an automated Scale route depth.
+The Turn route uses negative depth. It needs no recording, so the geometric
+path, signed stacks, popup and Save/Open behavior are immediately reviewable.
+To use crossover RMS instead, import audio and connect an RMS source to the
+same Scale or Turn ports; this path is exercised by the browser integration test.
 
 Tests cover identity/evaluation round trips, v1 migration,
 malformed input, failed/conflicting saves, missing/altered media, cache reuse and
@@ -545,10 +657,49 @@ revision. `/api/update` compiles and installs an accepted candidate. Browser
 checks exercise the corresponding controls and persistence. Video is an offline
 use of the preview adapter, not a different curve evaluator.
 
+`/api/map-authoring` similarly returns inspected nodes or validated constant,
+convert, move, insert and delete drafts. `/api/map-preview` uses the same compiled
+candidate, prepared source samples and frame evaluator; it returns local path
+samples, signed stacks and a Rust-rendered Mandelbrot raster. It never installs
+the draft. The browser coalesces pointer updates and discards responses from a
+canceled or superseded gesture. The most recent valid compiled draft is reused
+for its preview, avoiding a second solve for the same candidate.
+Constant-position previews sample the visible timeline to include audio-driven
+excursions even though their authored path has only one node.
+
 Native project creation/export does not certify historical recovery fixtures.
 Their authenticated evidence and tests remain in the existing recovery modules.
 
 ### Load measurement and validation boundary
+
+The v3 Map-path harness is reproducible with
+`node scripts/project/benchmark-map.mjs 32 5`. An unoptimized debug build on the
+Linux x64 development host (AMD EPYC 9V74, Node 24.22.3) produced these observations
+for a 4,451-byte document with 32 nearby alternating anchors and 31 spatial spans:
+
+| Operation | Median over five requests | Spatial spans reused |
+| --- | ---: | ---: |
+| Load constant project | 1.01 ms | 0 |
+| Fresh path compile in a warm process | 1,121 ms; range 1,116–1,186 ms | 0/31 |
+| Load unchanged path | 4.67 ms | 31/31 |
+| Retime an anchor | 4.33 ms | 31/31 |
+| Move an interior anchor in c | 78.15 ms | 29/31 |
+| Same coordinate edit through authoring-draft API | 85.10 ms | 29/31 |
+
+Process startup plus creating a constant project took 249.5 ms in one
+measurement; startup plus loading the moving path took 1,442 ms in one
+measurement. The request timings include JSON, local IPC, Rust compilation and
+the normalized response, with prerequisite resets and diagnostic reads outside
+the timed interval. Audio, preview raster generation, browser rendering and
+export are excluded. The fixture uses 64 solver steps per span and reports
+resolution-limited bridge geometry. It is a favorable local case, not a worst
+case or a real-time guarantee. The harness records binary and raster identities.
+
+Compiled spatial spans are immutable shared objects. Equal geometry and paired
+endpoint coordinates permit reuse after retiming; moving one node changes its
+two neighboring spans. Clock checks, branch certificates and raster identity
+checks still run. A fresh process solves the path again; this version does not
+persist solver caches or hide that first-load cost.
 
 The v2 load harness was run in the Linux x86_64 development environment with an
 unoptimized Rust build while other verification was running:

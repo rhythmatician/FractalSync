@@ -28,7 +28,7 @@
         <label for="project-title">Title</label><input id="project-title" maxlength="160" autocomplete="off" value="" placeholder="Untitled project">
         <div class="field-pair"><label>Duration <span class="unit">s</span><input id="duration" type="number" min="0.1" step="0.1"></label><label>Playhead <span class="unit">s</span><input id="time" type="number" min="0" step="0.01" value="0"></label></div>
         <label>Score position <span class="unit">quarter notes</span><input id="score-position" type="number" min="0" step="0.25" value="0" aria-label="Seek to quarter-note position"></label>
-        <details class="instrument-settings"><summary>Julia instrument</summary><p class="hint">Camera, Julia seed, and color controls share the parameter lanes below.</p><div class="field-pair"><button id="seed-real" type="button">Edit seed · real</button><button id="seed-imag" type="button">Edit seed · imaginary</button></div></details>
+        <details class="instrument-settings"><summary>Julia instrument</summary><p class="hint">Real and Imaginary edit one Map Surface path. Use Scale and Turn inputs for signal-driven c motion.</p><div class="field-pair"><button id="seed-real" type="button">Edit c · real</button><button id="seed-imag" type="button">Edit c · imaginary</button></div></details>
       </section>
 
       <section id="reference-transport" aria-label="Musical time map"></section>
@@ -67,7 +67,7 @@
       </section>
 
       <section class="automation-panel" aria-label="Automation timeline">
-        <div class="section-heading timeline-heading"><div><h2>Automation</h2><span class="muted" id="lane-caption">Select a lane</span></div><div class="legend"><span class="key authored-key"></span>Authored <span class="key resolved-key"></span>Resolved</div></div>
+        <div class="section-heading timeline-heading"><div><h2>Automation</h2><span class="muted" id="lane-caption">Select a lane</span></div><div class="legend" id="timeline-legend"><span class="key authored-key"></span>Authored <span class="key resolved-key"></span>Resolved</div></div>
         <div class="timeline-body"><div id="lane-list" class="lane-list" aria-label="Parameter and route lanes"></div><div class="timeline-view"><svg id="timeline" viewBox="0 0 900 240" preserveAspectRatio="none" tabindex="0" role="img" aria-label="Automation curve. Select a node to edit; double click to add. Use the top ruler to seek."></svg><div class="timeline-footer"><span id="timeline-help">Select a lane. Double-click to add a node; drag a node to move it.</span><button class="small" id="fit-view">Fit song</button></div></div></div>
       </section>
 
@@ -85,7 +85,13 @@
     </aside>
   </div>
 
-  <footer class="app-footer"><span><span class="status-dot ready"></span><span id="status" role="status">Opening project…</span></span><span id="document-stats"></span><span class="footer-version">FractalSync project / 2</span></footer>
+  <footer class="app-footer"><span><span class="status-dot ready"></span><span id="status" role="status">Opening project…</span></span><span id="document-stats"></span><span class="footer-version">FractalSync project / 3</span></footer>
+
+  <aside id="map-preview" class="map-preview" aria-label="Local Mandelbrot path preview" hidden>
+    <div class="map-preview-heading"><span class="eyebrow">MANDELBROT PREVIEW</span><span class="tag">c PATH</span></div>
+    <canvas width="320" height="200" aria-label="Evaluated Map Surface path projected onto the Mandelbrot set"></canvas>
+    <div class="map-preview-copy"><strong data-map-caption>Evaluating local Map path…</strong><p data-map-notice>Release to commit · Escape to cancel</p></div>
+  </aside>
 
   <input hidden id="project-file" type="file" accept=".fractalsync,.json,.zip,application/json,application/zip">
   <input hidden id="audio-file" type="file" accept="audio/*,.wav">

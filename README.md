@@ -24,8 +24,13 @@ node scripts/project/serve.mjs --project-dir ./native-projects
 
 Open `http://127.0.0.1:3192`. The workspace includes New/Open/Save/Save As,
 a typed instrument/DSP registry, reference musical transport, C³ Hermite
-automation with editable derivatives, persistent routing, causal audio RMS
-sources, recovery, and portable/performance/video export. See [the native project format and workflow](docs/project-format.md)
+scalar automation with editable derivatives, persistent routing, causal audio
+RMS sources, recovery, and portable/performance/video export. Native v3 projects
+store one Map Surface path for c: Real and Imaginary edit its shared nodes,
+while signal inputs drive Scale and Turn. The timeline stacks the evaluated
+drive contributions on the authored path, and holding a c node opens a local
+Mandelbrot preview of the candidate path. Existing v1/v2 Cartesian trajectories
+remain intact on load. See [the native project format and workflow](docs/project-format.md)
 for supported instrument parameters, media dependencies, headless commands and
 validation. This authoring workspace is separate from the live React visualizer
 and from the Lateralus recovery editor.

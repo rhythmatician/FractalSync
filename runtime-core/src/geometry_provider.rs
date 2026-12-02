@@ -314,7 +314,7 @@ pub fn query_bridge_geometry_with_alpha(
     // Ensure distance field is available to derive resolved_scale
     let resolved = resolved_scale_from_field().unwrap_or_else(|| {
         // Attempt to auto-load builtin if not loaded
-        let _ = crate::distance_field::load_builtin_distance_field("mandelbrot_default");
+        let _ = crate::distance_field::ensure_distance_field_loaded();
         resolved_scale_from_field().unwrap_or(GEOMETRY_MAX_STEP)
     });
 

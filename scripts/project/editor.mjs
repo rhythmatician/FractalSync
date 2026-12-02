@@ -1,6 +1,7 @@
 import { createProjectRenderer } from './render.mjs';
 import { renderTransportEditor } from './editor-transport.mjs';
 import { renderSplineInspector } from './editor-spline.mjs';
+import { createMapPreview, mapAxis, mapLayerColor, renderMapStack, stackAreaPath } from './editor-map.mjs';
 
 const $ = selector => document.querySelector(selector);
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -54,6 +55,7 @@ let startupRecovery = false;
 let activeAudioId = null;
 let viewStart = 0;
 let viewEnd = 60;
+let mapPreview;
 
 function errorMessage(error) { return error instanceof Error ? error.message : String(error); }
 function showError(error) { $('#error-message').textContent = errorMessage(error); $('#error').hidden = false; }
@@ -84,6 +86,10 @@ async function request(path, data, extra = {}) {
 function project() { return session.project; }
 function binding(id, p = project()) { return p.source_bindings.find(item => item.source_id === id); }
 function descriptor(id) { return session.registry?.find(item => item.id === id); }
+function mapPath(p = project()) { return p.instrument.c_path; }
+function mapSelection(p = project()) { return selection.kind === 'parameter' && mapAxis(selection.id) !== null && !!mapPath(p); }
+function mapAxisName(axis = mapAxis(selection.id)) { return axis === 0 ? 'real' : 'imag'; }
+function destinationLabel(id) { return descriptor(id)?.label ?? project().routing.parameters.find(item => item.id === id)?.label ?? id; }
 function dspBounds(provider, key, entry) {
   if (provider.automation?.[key]) return provider.automation[key].bounds;
   if (!entry.automation_eligible) return entry.bounds;
@@ -101,8 +107,12 @@ function dspBounds(provider, key, entry) {
 }
 function selected(p = project()) {
   if (selection.kind === 'parameter') {
+    if (mapSelection(p)) {
+      const entry = descriptor(selection.id), path = mapPath(p);
+      return { owner: entry, descriptor: entry, map: true, axis: mapAxis(selection.id), path, authored: { kind: 'map_path', path }, bounds: entry.bounds, label: entry.label, unit: entry.unit, coordinate: 'linear', authoredId: entry.id, editable: true, kindLabel: 'MAP PATH' };
+    }
     const value = p.routing.parameters.find(item => item.id === selection.id);
-    return value && { owner: value, authored: value.authored, bounds: value.bounds, label: value.label, unit: value.unit, descriptor: descriptor(value.id), coordinate: value.edit_coordinate, authoredId: value.id, editable: value.authored_editable !== false, kindLabel: 'PARAMETER' };
+    return value && { owner: value, authored: value.authored, bounds: value.bounds, label: value.label, unit: value.unit, descriptor: descriptor(value.id), coordinate: value.edit_coordinate, authoredId: value.id, editable: value.authored_editable !== false, legacyMap: mapAxis(value.id) !== null, kindLabel: mapAxis(value.id) !== null ? 'LEGACY CARTESIAN' : 'PARAMETER' };
   }
   if (selection.kind === 'route') {
     const route = p.routing.routes.find(item => item.id === selection.id);
@@ -143,6 +153,7 @@ function sourceSample(value) {
 }
 function authoredAt(frame, item = selected()) {
   if (!item) return undefined;
+  if (item.map) return frame?.c_projection?.authored?.[item.axis] ?? frame?.authored?.[item.authoredId] ?? (item.path.nodes.length === 1 ? item.path.nodes[0].c[item.axis] : undefined);
   if (Number.isFinite(frame?.authored?.[item.authoredId])) return frame.authored[item.authoredId];
   if (selection.kind === 'source') return sourceSample(frame?.sources?.[item.authoredId]);
   if (item.authored?.kind === 'constant') return item.authored.value;
@@ -150,6 +161,7 @@ function authoredAt(frame, item = selected()) {
 }
 function selectedResolved(frame, item = selected()) {
   if (!item) return undefined;
+  if (item.map) return frame?.c_projection?.resolved?.[item.axis];
   if (selection.kind === 'parameter') return frame?.parameters?.[item.owner.id];
   if (selection.kind === 'source') return sourceSample(frame?.sources?.[item.source.id]);
   return undefined;
@@ -197,7 +209,7 @@ async function accept(next, message, { reset = false } = {}) {
   void refreshFrame();
 }
 async function transact(change, message = 'Project updated', { history = true } = {}) {
-  if (!session || busy) return false;
+  if (!session || busy || drag) return false;
   pause();
   const previous = clone(project());
   const candidate = clone(project());
@@ -229,8 +241,9 @@ async function travelHistory(from, to) {
   finally { setBusy(false); }
 }
 function choose(kind, id) {
-  if (busy) return;
-  selection = { kind, id }; selectedKeys.clear(); projectedNodes = [];
+  if (busy || drag) return;
+  const sameMap = kind === 'parameter' && selection.kind === 'parameter' && mapAxis(id) !== null && mapAxis(selection.id) !== null && !!mapPath();
+  selection = { kind, id }; if (!sameMap) selectedKeys.clear(); projectedNodes = [];
   renderSources(); renderLanes(); renderRoutes(); renderInspector(); renderTimeline();
   void loadTrace();
 }
@@ -306,10 +319,16 @@ function renderMarkers() {
 }
 function renderLanes() {
   const container = $('#lane-list'); container.replaceChildren();
-  const add = (kind, id, label, authored, extra = '') => container.append(el('button', { className: `lane-button ${extra}${selection.kind === kind && selection.id === id ? ' selected' : ''}`, onClick: () => choose(kind, id), title: label }, [el('span', { className: 'lane-icon', text: ['envelope', 'spline'].includes(authored?.kind) ? '∿' : '━' }), document.createTextNode(label), el('span', { className: 'lane-sub', text: authored?.kind === 'constant' ? `Constant · ${number(authored.value)}` : authored?.kind === 'envelope' ? `${authored.keys.length} nodes` : authored?.kind === 'spline' ? `${authored.spline.nodes.length} nodes · ${authored.spline.time_coordinate === 'score_quarter_notes' ? 'score' : 'seconds'}` : authored ? 'Authored expression' : 'Audio signal' })]));
+  const add = (kind, id, label, authored, extra = '') => container.append(el('button', { className: `lane-button ${extra}${selection.kind === kind && selection.id === id ? ' selected' : ''}`, 'data-lane-id': id, onClick: () => choose(kind, id), title: label }, [el('span', { className: 'lane-icon', text: ['envelope', 'spline', 'map_path'].includes(authored?.kind) ? '∿' : '━' }), document.createTextNode(label), el('span', { className: 'lane-sub', text: authored?.kind === 'map_path' ? `${authored.path.nodes.length === 1 ? 'Constant' : `${authored.path.nodes.length} shared nodes`} · Map Surface` : authored?.kind === 'constant' ? `Constant · ${number(authored.value)}` : authored?.kind === 'envelope' ? `${authored.keys.length} nodes` : authored?.kind === 'spline' ? `${authored.spline.nodes.length} nodes · ${authored.spline.time_coordinate === 'score_quarter_notes' ? 'score' : 'seconds'}` : authored ? 'Authored expression' : 'Audio signal' })]));
   for (const parameter of project().routing.parameters) {
     add('parameter', parameter.id, parameter.label, parameter.authored);
     for (const route of project().routing.routes.filter(item => item.parameter_id === parameter.id)) add('route', route.id, route.label, route.depth.authored, 'route-lane');
+  }
+  if (mapPath()) for (const id of ['julia.seed_real', 'julia.seed_imag']) add('parameter', id, descriptor(id).label, { kind: 'map_path', path: mapPath() }, 'map-lane');
+  const driveRoutes = project().routing.routes.filter(route => descriptor(route.parameter_id)?.target.kind === 'map_drive');
+  if (driveRoutes.length) {
+    container.append(el('div', { className: 'lane-group-title', text: 'c drive depths' }));
+    for (const route of driveRoutes) add('route', route.id, `${destinationLabel(route.parameter_id)} · ${route.label}`, route.depth.authored, 'route-lane');
   }
   if (selection.kind === 'source' || selection.kind === 'dsp') { const item = selected(); if (item) add(selection.kind, selection.id, item.label, item.authored); }
 }
@@ -318,13 +337,12 @@ function renderRoutes() {
   $('#routes-empty').hidden = !!project().routing.routes.length;
   for (const route of project().routing.routes) {
     const source = project().routing.sources.find(item => item.id === route.source_id);
-    const destination = project().routing.parameters.find(item => item.id === route.parameter_id);
     const authored = route.depth.authored;
     const depth = Number.isFinite(lastFrame?.authored?.[route.depth.parameter_id]) ? lastFrame.authored[route.depth.parameter_id] : authored.kind === 'constant' ? authored.value : undefined;
     const state = route.bypassed ? 'Bypassed' : depth === 0 ? 'Zero depth' : 'Connected';
     const row = el('tr', { className: selection.kind === 'route' && selection.id === route.id ? 'selected' : '', tabIndex: 0, onClick: () => choose('route', route.id), onKeydown: event => { if (event.key === 'Enter') choose('route', route.id); } }, [
       el('td', {}, [document.createTextNode(source?.label ?? route.source_id), el('span', { className: 'route-label', text: route.label })]),
-      el('td', { text: destination?.label ?? route.parameter_id }),
+      el('td', { text: destinationLabel(route.parameter_id) }),
       el('td', { text: `${number(depth)}${['envelope', 'spline'].includes(authored.kind) ? ' ∿' : ''}`, 'data-route-depth': route.depth.parameter_id, 'data-automated': ['envelope', 'spline'].includes(authored.kind) }),
       el('td', {}, [el('span', { className: `route-state${route.bypassed ? ' bypassed' : ''}`, text: state, 'data-route-state': route.id })]),
       el('td', {}, [el('button', { text: route.bypassed ? 'Enable' : 'Bypass', disabled: route.edit_policy?.bypass_editable === false, onClick: event => { event.stopPropagation(); void transact(p => { p.routing.routes.find(item => item.id === route.id).bypassed = !route.bypassed; }, route.bypassed ? 'Route enabled' : 'Route bypassed'); } })]),
@@ -343,14 +361,18 @@ function renderInspector() {
   $('#lane-caption').textContent = selection.kind === 'route' ? `${item.label} · depth` : item.label;
   if (item.route) {
     const source = project().routing.sources.find(value => value.id === item.route.source_id);
-    const parameter = project().routing.parameters.find(value => value.id === item.route.parameter_id);
-    container.append(el('div', { className: 'connection-summary' }, [el('span', { text: source?.label ?? item.route.source_id }), document.createTextNode(' → '), el('span', { text: parameter?.label ?? item.route.parameter_id })]));
+    container.append(el('div', { className: 'connection-summary' }, [el('span', { text: source?.label ?? item.route.source_id }), document.createTextNode(' → '), el('span', { text: destinationLabel(item.route.parameter_id) })]));
     container.append(field('Connection name', el('input', { value: item.route.label, maxLength: 160, onChange: event => transact(p => { selected(p).route.label = event.target.value; }, 'Connection renamed') })));
     container.append(el('label', { className: 'inline-check' }, [el('input', { type: 'checkbox', checked: item.route.bypassed, disabled: item.route.edit_policy?.bypass_editable === false, onChange: event => transact(p => { selected(p).route.bypassed = event.target.checked; }, event.target.checked ? 'Route bypassed' : 'Route enabled') }), document.createTextNode('Bypass connection')]));
   }
   if (item.source) container.append(field('Source name', el('input', { value: item.source.label, maxLength: 160, onChange: event => transact(p => { selected(p).source.label = event.target.value; }, 'Source renamed') })));
-  if (selection.kind === 'source' && item.sourceBinding?.provider.kind === 'audio_rms') renderAudioInspector(container, item);
+  if (item.map) renderMapInspector(container, item);
+  else if (selection.kind === 'source' && item.sourceBinding?.provider.kind === 'audio_rms') renderAudioInspector(container, item);
   else renderAuthoredInspector(container, item);
+  if (item.legacyMap) container.append(inspectorSection('Legacy Cartesian path', [
+    el('p', { className: 'hint', text: 'This project keeps its original Cartesian automation. Converting a constant c position creates one shared Map Surface path. Existing animated paths and Cartesian input routes require an explicit migration.' }),
+    el('button', { text: 'Use Map Surface path', className: 'wide secondary', onClick: () => mapEdit('convert', { id_prefix: uid('map-node') }, 'Map Surface path enabled') }),
+  ]));
   if (item.descriptor) container.append(el('p', { className: 'hint', text: `${item.descriptor.description} Unit: ${item.unit.replaceAll('_', ' ')}.` }));
   if (selection.kind === 'dsp') {
     if (item.authored.kind !== 'constant') container.append(inspectorSection('Certified control range', [
@@ -363,7 +385,7 @@ function renderInspector() {
     container.append(inspectorSection('Resolution', [
       el('div', { className: 'value-summary' }, [el('span', { text: 'Authored value' }), el('output', { id: 'inspector-authored', text: number(authoredAt(lastFrame, item)) })]),
       el('div', { className: 'value-summary' }, [el('span', { text: 'Resolved value' }), el('output', { id: 'inspector-resolved', text: number(selectedResolved(lastFrame, item)) })]),
-      el('p', { className: 'hint', text: item.owner.composition === 'add' ? 'The runtime adds incoming contributions to this authored baseline.' : 'The runtime composes positive zoom factors. The vertical display uses logarithmic coordinates.' }),
+      el('p', { className: 'hint', text: item.map ? 'The authored path is the bottom layer. Scale and Turn inputs are projected into this lane in the local response frame at each authored c position.' : item.owner.composition === 'add' ? 'The runtime adds incoming contributions to this authored baseline.' : 'The runtime composes positive zoom factors. The vertical display uses logarithmic coordinates.' }),
     ]));
   }
   if (item.route) container.append(inspectorSection('Connection', [el('p', { className: 'hint', text: 'A zero depth keeps this connection in the project. Bypass preserves its curve.' }), el('button', { className: 'danger wide', text: 'Remove connection', disabled: item.route.edit_policy?.removable === false, onClick: () => transact(p => { p.routing.routes = p.routing.routes.filter(route => route.id !== selection.id); }, 'Connection removed') })]));
@@ -387,6 +409,59 @@ function renderAudioInspector(container, item) {
     }),
     el('p', { className: 'hint', text: 'Crossover, RMS and normalization are evaluated by the Rust runtime. These settings affect every connection from this source.' }),
     el('div', { className: 'value-summary' }, [el('span', { text: 'Current source' }), el('output', { id: 'inspector-source', text: number(sourceSample(lastFrame?.sources?.[item.source.id])) })]),
+  ]));
+}
+function installMapDraft(candidate, result) {
+  if (!result.project?.instrument?.c_path) throw new Error('The runtime did not return an editable Map path.');
+  Object.assign(candidate, result.project);
+}
+function mapEdit(action, values, message) {
+  return transact(async p => {
+    const result = await request('/api/map-authoring', { revision: session.revision, axis: mapAxisName(), action, ...values });
+    installMapDraft(p, result);
+  }, message);
+}
+async function moveMapNode(id, property, value, axis = mapAxis(selection.id)) {
+  const nodes = projectedNodes;
+  if (!nodes.some(node => node.id === id)) { showError('The Map node is still being loaded.'); return false; }
+  return mapEdit('move', {
+    axis: mapAxisName(axis),
+    nodes: nodes.map(node => ({ id: node.id, time_seconds: property === 'time' && node.id === id ? value : node.time_seconds, physical_value: property === 'value' && node.id === id ? value : node.c[axis] })),
+  }, 'Shared Map node updated');
+}
+function renderMapInspector(container, item) {
+  const path = item.path, constant = path.nodes.length === 1;
+  container.append(el('div', { className: 'mode-controls' }, [
+    el('button', { className: constant ? 'active' : '', text: 'Constant', disabled: constant, onClick: () => {
+      const value = authoredAt(lastFrame, item);
+      if (!Number.isFinite(value)) { showError('Seek to an evaluated frame before removing the Map path automation.'); return; }
+      void mapEdit('constant', { value, time_seconds: playhead }, 'Map path held at the playhead');
+    } }),
+    el('button', { className: constant ? '' : 'active', text: 'Automate', disabled: !constant, onClick: () => mapEdit('convert', { id_prefix: uid('map-node') }, 'Map Surface automation enabled') }),
+  ]));
+  container.append(el('p', { className: 'hint', text: 'Real and Imaginary edit the same c nodes. Hold a timeline node to see the neighboring path on the Mandelbrot set.' }));
+  if (constant) {
+    container.append(field(item.axis === 0 ? 'Real value' : 'Imaginary value', numericInput(path.nodes[0].c[item.axis], value => mapEdit('constant', { value }, 'Map position updated'), { min: item.bounds.min, max: item.bounds.max })));
+    container.append(el('p', { className: 'hint', text: 'Scale and Turn remain signal inputs. Connect a crossover RMS source, then automate its route depth to control the amount.' }));
+    return;
+  }
+  container.append(field('Time coordinate', selectInput([['song_seconds', 'Song seconds'], ['score_quarter_notes', 'Score quarter notes']], path.time_coordinate, clock => mapEdit('convert', { clock, id_prefix: uid('map-node') }, 'Map path clock updated'), { 'aria-label': 'Map path clock' })));
+  container.append(el('p', { className: 'hint', text: 'Each Map Surface segment settles at its anchors with zero velocity, acceleration, and jerk. The timeline shows the evaluated Real or Imaginary projection of that geometric path.' }));
+  const table = el('table', { className: 'node-table map-node-table' });
+  table.append(el('thead', {}, [el('tr', {}, [el('th', { text: '#' }), el('th', { text: 'Time · s' }), el('th', { text: 'Real' }), el('th', { text: 'Imaginary' })])]));
+  const body = el('tbody');
+  for (const [index, node] of path.nodes.entries()) {
+    const projection = projectedNodes.find(value => value.id === node.id);
+    body.append(el('tr', { className: selectedKeys.has(node.id) ? 'selected' : '' }, [
+      el('td', {}, [el('button', { text: index + 1, title: node.id, 'aria-label': `Select Map node ${index + 1}`, onClick: event => selectKey(node.id, { extend: event.shiftKey }) })]),
+      el('td', {}, [numericInput(projection?.time_seconds ?? '', value => moveMapNode(node.id, 'time', value), { min: 0, max: project().duration_seconds, disabled: !projection, 'aria-label': `Map node ${index + 1} time` })]),
+      ...[0, 1].map(axis => el('td', {}, [numericInput(node.c[axis], value => moveMapNode(node.id, 'value', value, axis), { disabled: !projection, 'aria-label': `Map node ${index + 1} ${axis === 0 ? 'real' : 'imaginary'}` })])),
+    ]));
+  }
+  table.append(body);
+  container.append(table, el('div', { className: 'node-controls' }, [
+    el('button', { className: 'small', text: 'Add at playhead', onClick: () => addKey(playhead) }),
+    el('button', { className: 'small', text: 'Delete selected', disabled: !selectedKeys.size || selectedKeys.size >= path.nodes.length, onClick: () => deleteKeys(selectedKeys) }),
   ]));
 }
 function renderAuthoredInspector(container, item) {
@@ -431,6 +506,7 @@ function renderAuthoredInspector(container, item) {
   container.append(table, el('div', { className: 'node-controls' }, [el('button', { className: 'small', text: 'Add at playhead', onClick: () => addKey(playhead) }), el('button', { className: 'small', text: 'Delete selected', disabled: !selectedKeys.size || selectedKeys.size >= authored.keys.length, onClick: () => deleteKeys(selectedKeys) })]));
 }
 function editKey(id, property, value) {
+  if (mapSelection()) return moveMapNode(id, property, value);
   return transact(p => { const authored = selected(p).authored; const keys = authored.kind === 'spline' ? authored.spline.nodes : authored.keys; const key = keys.find(item => item.id === id); key[property] = value; keys.sort((a, b) => a.time - b.time); }, 'Automation node updated');
 }
 function selectKey(id, { extend = false } = {}) {
@@ -452,9 +528,13 @@ function convertSpline({ clock, coordinate, continuation }) {
 function addKey(time, value) {
   const item = selected();
   if (!item?.editable || (selection.kind === 'source' && item.sourceBinding?.provider.kind === 'audio_rms') || item.descriptor?.automation_eligible === false) return;
-  if (!['constant', 'envelope', 'spline'].includes(item.authored?.kind)) return;
   const id = uid('node');
   const selectAdded = ok => { if (ok) { selectedKeys = new Set([id]); renderInspector(); renderTimeline(); } };
+  if (item.map) {
+    void mapEdit('insert', { node_id: id, time_seconds: time, ...(value === undefined ? {} : { physical_value: value }) }, 'Shared Map node added').then(selectAdded);
+    return;
+  }
+  if (!['constant', 'envelope', 'spline'].includes(item.authored?.kind)) return;
   if (item.authored.kind === 'spline') {
     void transact(async p => {
       const result = await request('/api/authoring', { revision: session.revision, authored_id: item.authoredId, action: 'insert', node_id: id, time_seconds: time, ...(value === undefined ? {} : { physical_value: value }) });
@@ -473,16 +553,34 @@ function addKey(time, value) {
   }, 'Automation node added').then(selectAdded);
 }
 function deleteKeys(ids) {
+  if (mapSelection()) {
+    void mapEdit('delete', { node_ids: [...ids] }, 'Shared Map nodes removed').then(ok => { if (ok) { selectedKeys.clear(); renderInspector(); renderTimeline(); } });
+    return;
+  }
   void transact(p => { const authored = selected(p).authored; if (!['envelope', 'spline'].includes(authored.kind)) return; const owner = authored.kind === 'spline' ? authored.spline : authored; const field = authored.kind === 'spline' ? 'nodes' : 'keys'; const keys = owner[field].filter(key => !ids.has(key.id)); if (!keys.length) throw new Error('Keep at least one node, or switch to Constant to remove automation.'); owner[field] = keys; }, 'Automation nodes removed').then(ok => { if (ok) { selectedKeys.clear(); renderInspector(); renderTimeline(); } });
 }
 
 const plot = { left: 50, right: 884, top: 46, bottom: 216, rulerBottom: 27 };
 function scales(item = selected()) {
+  if (drag?.scale) return drag.scale;
   const supported = item?.bounds ?? { min: 0, max: 1 };
   const preferred = item?.descriptor?.preferred_bounds ?? supported;
   const bounds = { min: Math.max(supported.min, preferred.min), max: Math.min(supported.max, preferred.max) };
-  const values = traceFrames.map(frame => authoredAt(frame, item)).concat(projectedNodes.map(node => node.physical_value));
+  const values = traceFrames.flatMap(frame => {
+    if (item?.map) return [authoredAt(frame, item), frame.c_projection?.resolved?.[item.axis], ...(frame.c_projection?.contributions ?? []).flatMap(layer => [layer.lower[item.axis], layer.upper[item.axis]])];
+    const stack = frame.parameter_stacks?.[item?.authoredId];
+    return [authoredAt(frame, item), selectedResolved(frame, item), ...(stack?.layers ?? []).flatMap(layer => [layer.before, layer.after])];
+  }).concat(projectedNodes.map(node => item?.map ? node.c?.[item.axis] : node.physical_value));
   if (item?.authored?.kind === 'constant') values.push(item.authored.value);
+  if (item?.map) {
+    values.push(...item.path.nodes.map(node => node.c[item.axis]));
+    const finiteValues = values.filter(Number.isFinite);
+    if (finiteValues.length) {
+      bounds.min = Math.min(...finiteValues); bounds.max = Math.max(...finiteValues);
+      const padding = Math.max(.005, (bounds.max - bounds.min) * .15);
+      bounds.min = Math.max(supported.min, bounds.min - padding); bounds.max = Math.min(supported.max, bounds.max + padding);
+    }
+  }
   for (const value of values) if (Number.isFinite(value)) { bounds.min = Math.min(bounds.min, value); bounds.max = Math.max(bounds.max, value); }
   if (bounds.min >= bounds.max) { bounds.min = supported.min; bounds.max = supported.max; }
   const log = item?.coordinate === 'natural_log';
@@ -509,10 +607,38 @@ function tracePath(frames, readValue, scale) {
   }
   return path;
 }
+function renderScalarStack(group, item, scale) {
+  if (selection.kind !== 'parameter') return;
+  group.append(svgEl('path', { class: 'authored-area', 'fill-rule': 'evenodd', d: stackAreaPath(traceFrames, frame => [item.coordinate === 'natural_log' ? scale.value(plot.bottom) : 0, authoredAt(frame, item)], scale, viewStart, viewEnd) }));
+  const layers = new Map();
+  for (const frame of traceFrames) for (const layer of frame.parameter_stacks?.[item.authoredId]?.layers ?? []) if (!layers.has(layer.route_id)) layers.set(layer.route_id, layer);
+  for (const [index, layer] of [...layers.values()].entries()) {
+    const area = svgEl('path', { class: 'drive-area', 'data-layer': layer.route_id, fill: mapLayerColor(layer, index), 'fill-rule': 'evenodd', d: stackAreaPath(traceFrames, frame => {
+      const value = frame.parameter_stacks?.[item.authoredId]?.layers.find(entry => entry.route_id === layer.route_id);
+      return [value?.before, value?.after];
+    }, scale, viewStart, viewEnd) });
+    area.append(svgEl('title', {}, project().routing.routes.find(route => route.id === layer.route_id)?.label ?? layer.route_id));
+    group.append(area);
+  }
+}
+function renderTimelineLegend(item) {
+  const legend = $('#timeline-legend');
+  legend.replaceChildren();
+  const add = (text, color, line = false) => legend.append(el('span', { className: `key${line ? ' line-key' : ' area-key'}`, style: `background:${color}` }), document.createTextNode(text));
+  add('Authored', item?.map ? '#77a9d3' : '#b9a3ff');
+  if (item?.map) {
+    const axes = new Set(traceFrames.flatMap(frame => (frame.c_projection?.contributions ?? []).map(layer => layer.axis)));
+    if (axes.has('scale')) add('Scale', '#cc745b');
+    if (axes.has('turn')) add('Turn', '#81b977');
+  } else if (selection.kind === 'parameter' && project().routing.routes.some(route => route.parameter_id === item?.authoredId)) add('Drive', '#d8b66a');
+  add('Resolved', '#f3c080', true);
+}
 function renderTimeline() {
   const svg = $('#timeline'); svg.replaceChildren();
   if (!session) return;
   const item = selected(), scale = scales(item);
+  svg.classList.toggle('map-projection', !!item?.map);
+  renderTimelineLegend(item);
   svg.append(svgEl('rect', { class: 'plot-bg', x: 0, y: 0, width: 900, height: 240 }), svgEl('rect', { class: 'ruler-bg', x: plot.left, y: 0, width: plot.right - plot.left, height: plot.rulerBottom }));
   for (let tick = 0; tick <= 6; tick++) {
     const time = viewStart + (viewEnd - viewStart) * tick / 6;
@@ -531,6 +657,8 @@ function renderTimeline() {
   if (item) {
     const defs = svgEl('defs'); const clip = svgEl('clipPath', { id: 'plot-clip' }); clip.append(svgEl('rect', { x: plot.left, y: plot.top, width: plot.right - plot.left, height: plot.bottom - plot.top })); defs.append(clip); svg.append(defs);
     const paths = svgEl('g', { 'clip-path': 'url(#plot-clip)' });
+    if (item.map) renderMapStack(paths, { frames: traceFrames, axis: item.axis, scale, start: viewStart, end: viewEnd, svgEl, routes: project().routing.routes });
+    else renderScalarStack(paths, item, scale);
     paths.append(svgEl('path', { class: 'resolved-trace', d: tracePath(traceFrames, frame => selectedResolved(frame, item), scale) }), svgEl('path', { class: 'authored-trace', d: tracePath(traceFrames, frame => authoredAt(frame, item), scale) }));
     svg.append(paths);
     const keys = drag?.keys ?? timelineNodes(item);
@@ -538,7 +666,7 @@ function renderTimeline() {
       svg.append(svgEl('circle', { class: `node${selectedKeys.has(key.id) ? ' selected' : ''}${drag ? ' dragging' : ''}`, 'data-key': key.id, cx: scale.x(key.time), cy: scale.y(key.value), r: selectedKeys.has(key.id) ? 5 : 4.5, tabindex: 0, role: 'button', 'aria-label': `Node at ${number(key.time)} seconds, value ${number(key.value)}` }));
     }
     if (!traceFrames.length) svg.append(svgEl('text', { class: 'grid-label', x: (plot.left + plot.right) / 2, y: (plot.top + plot.bottom) / 2, 'text-anchor': 'middle' }, 'Evaluated curve will appear here'));
-    $('#timeline-help').textContent = item.authored ? 'Ruler: seek · double-click: add · drag nodes · Shift: select several' : 'Read-only source signal. Prepare audio to view its trace.';
+    $('#timeline-help').textContent = item.map ? 'Hold a c node: Map preview · drag: edit shared path · Escape: cancel' : item.authored ? 'Ruler: seek · double-click: add · drag nodes · Shift: select several' : 'Read-only source signal. Prepare audio to view its trace.';
   }
   svg.append(svgEl('line', { class: 'playhead', x1: scale.x(playhead), x2: scale.x(playhead), y1: 0, y2: 240 }));
 }
@@ -549,11 +677,12 @@ async function loadTrace() {
     const item = selected();
     const [response, nodes] = await Promise.all([
       request('/api/trace', { start_seconds: viewStart, end_seconds: viewEnd, points: 420, revision }),
-      item?.authored ? request('/api/authoring', { authored_id: item.authoredId, revision }) : Promise.resolve({ nodes: [] }),
+      item?.map ? request('/api/map-authoring', { revision, action: 'inspect', axis: mapAxisName(item.axis) }) : item?.authored ? request('/api/authoring', { authored_id: item.authoredId, revision }) : Promise.resolve({ nodes: [] }),
     ]);
     if (serial !== traceRequest || revision !== session.revision) return;
     traceFrames = Array.isArray(response) ? response : response.frames;
     projectedNodes = nodes.nodes;
+    if (item?.map) renderInspector();
     renderTimeline();
   } catch (error) {
     if (serial !== traceRequest || revision !== session.revision) return;
@@ -605,6 +734,7 @@ function showMusicalPosition(position) {
   if (document.activeElement !== $('#score-position')) $('#score-position').value = Number(position.quarter_notes.toFixed(6));
 }
 function timelineNodes(item = selected()) {
+  if (item?.map) return projectedNodes.map(node => ({ id: node.id, time: node.time_seconds, value: node.c[item.axis] }));
   if (item?.authored?.kind === 'envelope') return item.authored.keys;
   if (item?.authored?.kind === 'spline') return projectedNodes.map(node => ({ id: node.id, time: node.time_seconds, value: node.physical_value }));
   return [];
@@ -648,14 +778,59 @@ function startDrag(event) {
   const point = eventPoint(event), item = selected();
   if (point.y <= plot.rulerBottom) { seek(scales().time(point.x)); return; }
   const id = event.target.dataset.key;
-  if (!id || !item?.editable || !['envelope', 'spline'].includes(item.authored?.kind)) return;
+  if (!id || !item?.editable || !['envelope', 'spline', 'map_path'].includes(item.authored?.kind)) return;
   event.preventDefault(); pause();
   if (event.shiftKey) { if (selectedKeys.has(id)) selectedKeys.delete(id); else selectedKeys.add(id); }
   else if (!selectedKeys.has(id)) selectedKeys = new Set([id]);
   if (!selectedKeys.size) { renderInspector(); renderTimeline(); return; }
   const nodes = timelineNodes(item);
-  drag = { pointerId: event.pointerId, point, original: clone(nodes), keys: clone(nodes), moved: false, selection: clone(selection) };
+  const scale = scales(item);
+  drag = { pointerId: event.pointerId, point, original: clone(nodes), keys: clone(nodes), moved: false, selection: clone(selection), scale, revision: session.revision, map: !!item.map, axis: item.axis, originalFrames: traceFrames, selectedIds: [...selectedKeys], requested: 0, previewPending: false };
+  if (item.map) {
+    traceRequest++;
+    mapPreview.show(drag.selectedIds, { x: event.clientX, y: event.clientY });
+    void updateMapDragPreview(drag);
+  }
   $('#timeline').setPointerCapture(event.pointerId); renderInspector(); renderTimeline();
+}
+async function updateMapDragPreview(gesture) {
+  if (gesture.previewPending || drag !== gesture) return;
+  gesture.previewPending = true;
+  try {
+    do {
+      const requested = gesture.requested, keys = clone(gesture.keys);
+      mapPreview.pending();
+      try {
+        const draft = gesture.moved ? await request('/api/map-authoring', {
+          revision: gesture.revision, action: 'move', axis: mapAxisName(gesture.axis),
+          nodes: keys.map(key => ({ id: key.id, time_seconds: key.time, physical_value: key.value })),
+        }) : { c_path: mapPath() };
+        if (drag !== gesture || gesture.revision !== session.revision) return;
+        const preview = await request('/api/map-preview', {
+          revision: gesture.revision, c_path: draft.c_path, selected_node_ids: gesture.selectedIds,
+          start_seconds: viewStart, end_seconds: viewEnd, points: 420,
+          ...(gesture.viewport ? { viewport: gesture.viewport, include_image: false } : {}),
+        });
+        if (drag !== gesture || gesture.revision !== session.revision) return;
+        // The first view is retained for the complete gesture, including when
+        // another pointer update arrived while the first raster was loading.
+        gesture.viewport ??= preview.viewport;
+        mapPreview.update(preview);
+        if (requested === gesture.requested) {
+          traceFrames = preview.frames;
+          gesture.applied = requested; gesture.lastDraft = draft;
+          renderTimeline();
+        }
+      } catch (error) {
+        if (drag !== gesture) return;
+        if (requested === gesture.requested) {
+          mapPreview.error(error); traceFrames = []; renderTimeline();
+          $('#timeline-help').textContent = `Invalid Map edit: ${errorMessage(error)}`;
+        }
+      }
+      if (requested === gesture.requested) break;
+    } while (drag === gesture);
+  } finally { gesture.previewPending = false; }
 }
 function moveDrag(event) {
   if (!drag || event.pointerId !== drag.pointerId) return;
@@ -677,20 +852,34 @@ function moveDrag(event) {
   let limitedDy = dy;
   for (const key of chosen) limitedDy = Math.max(plot.top - scale.y(key.value), Math.min(plot.bottom - scale.y(key.value), limitedDy));
   drag.keys = drag.original.map(key => selectedKeys.has(key.id) ? { ...key, time: key.time + dt, value: Math.max(item.bounds.min, Math.min(item.bounds.max, scale.value(scale.y(key.value) + limitedDy))) } : key);
+  if (drag.map) { drag.requested++; void updateMapDragPreview(drag); }
   renderTimeline();
 }
 function endDrag(event, cancel = false) {
   if (!drag || event.pointerId !== drag.pointerId) return;
   const previous = drag; drag = null;
+  if (previous.map) { mapPreview.hide(); traceFrames = previous.originalFrames; }
   if ($('#timeline').hasPointerCapture(event.pointerId)) $('#timeline').releasePointerCapture(event.pointerId);
   if (cancel || !previous.moved) { renderTimeline(); return; }
   void transact(async p => {
     const item = selected(p);
-    if (item.authored.kind === 'spline') {
+    if (previous.map) {
+      const verified = previous.applied === previous.requested && previous.lastDraft?.project;
+      const result = verified ? previous.lastDraft : await request('/api/map-authoring', {
+        revision: previous.revision, action: 'move', axis: mapAxisName(previous.axis),
+        nodes: previous.keys.map(key => ({ id: key.id, time_seconds: key.time, physical_value: key.value })),
+      });
+      if (!verified) await request('/api/map-preview', {
+        revision: previous.revision, c_path: result.c_path, selected_node_ids: previous.selectedIds,
+        start_seconds: viewStart, end_seconds: viewEnd, points: 420, include_image: false,
+        ...(previous.viewport ? { viewport: previous.viewport } : {}),
+      });
+      installMapDraft(p, result);
+    } else if (item.authored.kind === 'spline') {
       const authored = await request('/api/authoring', { revision: session.revision, authored_id: item.authoredId, action: 'move', nodes: previous.keys.map(key => ({ id: key.id, time_seconds: key.time, physical_value: key.value })) });
       setAuthored(p, authored);
     } else item.authored.keys = previous.keys.sort((a, b) => a.time - b.time);
-  }, 'Automation nodes moved');
+  }, previous.map ? 'Shared Map nodes moved' : 'Automation nodes moved');
 }
 
 function confirmReplace() { return !session?.dirty || window.confirm('This project has unsaved changes. Replace it without saving?'); }
@@ -819,14 +1008,16 @@ function sourceTypeChanged() {
 function openRouteDialog() {
   if (!project().routing.sources.length) { openSourceDialog(); status('Add a source first, then connect it'); return; }
   $('#route-source').replaceChildren(...optionList(project().routing.sources.map(item => [item.id, item.label])));
-  $('#route-destination').replaceChildren(...optionList(project().routing.parameters.filter(item => item.modulation_eligible).map(item => [item.id, item.label])));
+  $('#route-destination').replaceChildren(...optionList(session.registry.filter(item => item.modulation_eligible).map(item => [item.id, item.label])));
   if (selection.kind === 'source') $('#route-source').value = selection.id;
-  if (selection.kind === 'parameter') $('#route-destination').value = selection.id;
+  if (selection.kind === 'parameter' && descriptor(selection.id)?.modulation_eligible) $('#route-destination').value = selection.id;
+  else if (mapSelection()) $('#route-destination').value = 'julia.scale';
   $('#route-dialog').showModal();
 }
 
 async function initialize() {
   $('#dismiss-error').onclick = clearError;
+  mapPreview = createMapPreview($('#map-preview'));
   try { renderer = await createProjectRenderer($('#preview'), { fixedSize: exportMode }); }
   catch (error) { if (exportMode) throw error; showError(error); }
   window.projectCanvas = $('#preview');
@@ -891,9 +1082,8 @@ async function initialize() {
     event.preventDefault(); const id = uid('route');
     const result = await transact(p => {
       const source = p.routing.sources.find(item => item.id === $('#route-source').value);
-      const parameter = p.routing.parameters.find(item => item.id === $('#route-destination').value);
-      const descriptor = session.registry.find(d => d.id === parameter.id);
-      p.routing.routes.push({ id, label: source.label, source_id: source.id, parameter_id: parameter.id, depth: { parameter_id: `${id}.depth`, label: 'Depth', unit: descriptor.route_depth_unit, bounds: descriptor.preferred_depth_bounds, authored: { kind: 'constant', value: 0 } }, bypassed: false });
+      const descriptor = session.registry.find(d => d.id === $('#route-destination').value);
+      p.routing.routes.push({ id, label: source.label, source_id: source.id, parameter_id: descriptor.id, depth: { parameter_id: `${id}.depth`, label: 'Depth', unit: descriptor.route_depth_unit, bounds: descriptor.preferred_depth_bounds, authored: { kind: 'constant', value: 0 } }, bypassed: false });
     }, 'Connection added at zero depth · set its depth to introduce modulation');
     if (result) { $('#route-dialog').close(); choose('route', id); }
   };
@@ -907,7 +1097,8 @@ async function initialize() {
   $('#timeline').addEventListener('dblclick', event => { const point = eventPoint(event); if (!event.target.dataset.key && point.y >= plot.top && point.y <= plot.bottom && point.x >= plot.left && point.x <= plot.right) { const scale = scales(); addKey(scale.time(point.x), scale.value(point.y)); } });
   $('#timeline').addEventListener('wheel', event => {
     if (!event.ctrlKey && !event.metaKey) return;
-    event.preventDefault(); const point = eventPoint(event), scale = scales(); const center = scale.time(point.x);
+    event.preventDefault(); if (drag) return;
+    const point = eventPoint(event), scale = scales(); const center = scale.time(point.x);
     const factor = event.deltaY > 0 ? 1.2 : 1 / 1.2;
     const span = Math.min(project().duration_seconds, Math.max(.1, (viewEnd - viewStart) * factor));
     const ratio = Math.max(0, Math.min(1, (point.x - plot.left) / (plot.right - plot.left)));
@@ -918,6 +1109,7 @@ async function initialize() {
     const typing = event.target.matches('input,select,textarea,[contenteditable=true]');
     const modifier = event.ctrlKey || event.metaKey;
     if (event.key === 'Escape' && drag) { endDrag({ pointerId: drag.pointerId }, true); return; }
+    if (drag) return;
     if (modifier && event.key.toLowerCase() === 's') { event.preventDefault(); if (event.shiftKey) showSaveAs(); else void save(); return; }
     if (typing || document.querySelector('dialog[open]')) return;
     if (modifier && event.key.toLowerCase() === 'o') { event.preventDefault(); void openDialog(); }
@@ -928,6 +1120,7 @@ async function initialize() {
     else if (event.key === 'Delete' && selectedKeys.size) { event.preventDefault(); deleteKeys(selectedKeys); }
   });
   window.addEventListener('beforeunload', event => { if (session?.dirty || busy) { event.preventDefault(); event.returnValue = ''; } });
+  window.addEventListener('blur', () => { if (drag) endDrag({ pointerId: drag.pointerId }, true); });
   window.addEventListener('resize', () => { if (lastFrame) renderer?.draw(lastFrame, project()); });
   try { const initial = await request('/api/session'); startupRecovery = !!initial.recovery_available; await accept(initial, startupRecovery ? 'An unsaved project is available to recover' : 'Project ready', { reset: true }); }
   catch (error) { showError(error); status('Project could not be opened'); }

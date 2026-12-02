@@ -119,7 +119,7 @@ test('session registry exposes executable instrument and per-source DSP capabili
   const installed = await ws.update({project:candidate,revision:ws.revision});
   const registry = new Map(installed.registry.map(descriptor=>[descriptor.id,descriptor]));
   assert.equal(registry.size,installed.registry.length);
-  assert.equal(registry.size,13);
+  assert.equal(registry.size,15);
   assert.deepEqual([...registry.values()].filter(d=>d.target.kind==='instrument').map(d=>d.id),ws.project.routing.parameters.map(p=>p.id));
   const zoom = registry.get('camera.zoom');
   assert.equal(zoom.unit,'zoom_factor');
@@ -131,6 +131,15 @@ test('session registry exposes executable instrument and per-source DSP capabili
   assert.equal(registry.get('camera.rotation').unit,'radians');
   assert.equal(registry.get('color.palette_phase').unit,'turns');
   assert.equal(registry.get('camera.center_real').unit,'complex_coordinate');
+  assert.equal(registry.get('julia.seed_real').target.kind,'map_projection');
+  assert.equal(registry.get('julia.seed_imag').modulation_eligible,false);
+  for (const id of ['julia.scale','julia.turn']) {
+    assert.equal(registry.get(id).target.kind,'map_drive');
+    assert.equal(registry.get(id).automation_eligible,false);
+    assert.equal(registry.get(id).modulation_eligible,true);
+    assert.deepEqual(registry.get(id).authoring_forms,[]);
+    assert.equal(installed.project.routing.parameters.some(p=>p.id===id),false);
+  }
   for (const setting of ['low_hz','high_hz']) {
     const descriptor = registry.get(`low-rms.dsp.${setting}`);
     assert.equal(descriptor.unit,'hertz');
@@ -151,7 +160,7 @@ test('session registry exposes executable instrument and per-source DSP capabili
   assert.deepEqual(await ws.query('authoring',{revision:ws.revision,authored_id:gain.id,action:'inspect'}),{nodes:[]});
 });
 
-test('v1 files migrate to v2 without resampling legacy curves and save/reopen with their persistent identities', async t => {
+test('v1 files migrate to v3 without resampling legacy curves and save/reopen with their persistent identities', async t => {
   const ws = await workspace(t);
   const legacy = structuredClone(ws.project);
   legacy.version = 1;
@@ -174,8 +183,9 @@ test('v1 files migrate to v2 without resampling legacy curves and save/reopen wi
   const originalBytes = `${JSON.stringify(legacy,null,2)}\n`;
   await writeFile(originalPath,originalBytes);
   const opened = await ws.openSaved('Legacy original');
-  assert.equal(opened.project.version,2);
-  assert.equal(opened.project.engine_version,'fractalsync-project/2');
+  assert.equal(opened.project.version,3);
+  assert.equal(opened.project.engine_version,'fractalsync-project/3');
+  assert.equal(opened.project.instrument.c_path,undefined);
   assert.equal(opened.project.routing.version,2);
   assert.equal(opened.project.id,legacy.id);
   assert.deepEqual(opened.project.routing.parameters.slice(0,2),legacy.routing.parameters);

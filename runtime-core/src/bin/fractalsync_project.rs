@@ -417,8 +417,18 @@ impl Session {
             .collect();
         let first = indices.first().copied().unwrap_or(0).saturating_sub(1);
         let last = (indices.last().copied().unwrap_or(nodes.len() - 1) + 1).min(nodes.len() - 1);
-        let local_start = nodes[first].time_seconds;
-        let local_end = nodes[last].time_seconds;
+        // A held position still moves under audio. Its popup covers the
+        // visible timeline so a constant anchor does not hide later excursions.
+        let local_start = if nodes.len() == 1 {
+            start
+        } else {
+            nodes[first].time_seconds
+        };
+        let local_end = if nodes.len() == 1 {
+            end
+        } else {
+            nodes[last].time_seconds
+        };
         let local_frames = self.trace_for(compiled, local_start, local_end, 129)?;
         let mut samples = Vec::with_capacity(local_frames.len());
         let mut positions = Vec::with_capacity(local_frames.len() * 2);
