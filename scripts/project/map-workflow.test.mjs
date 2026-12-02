@@ -20,6 +20,7 @@ async function workspace(t) {
 async function addPath(ws) {
   const draft = await ws.query('map_authoring',{revision:ws.revision,action:'convert',axis:'real',id_prefix:'path'});
   draft.project.instrument.c_path.nodes[1].c=[-.746,.187];
+  draft.project.instrument.c_path.nodes[1].incoming.c=[-.746,.187];
   return ws.update({revision:ws.revision,project:draft.project});
 }
 
@@ -38,6 +39,7 @@ test('HTTP Map drafts share nodes, preview actual Rust frames, and preserve the 
   assert.equal(heldPreview.samples.at(-1).time_seconds,3);
   const converted=await post('map-authoring',{revision:session.revision,axis:'real',action:'convert',id_prefix:'map'});
   converted.project.instrument.c_path.nodes[1].c=[-.746,.187];
+  converted.project.instrument.c_path.nodes[1].incoming.c=[-.746,.187];
   converted.project.routing.sources.push(source('gesture'));
   converted.project.source_bindings.push({source_id:'gesture',provider:{kind:'authored',value:{kind:'constant',value:.5}}});
   converted.project.routing.routes.push(route('a-scale','scale',.02),route('b-turn','turn',-.01));
@@ -104,6 +106,10 @@ test('Map clock edits enforce hard-tempo zero jets and invalid candidates never 
   assert.deepEqual(ws.project,prior);
   const inserted=await ws.query('map_authoring',{revision:ws.revision,action:'insert',axis:'real',node_id:'tempo.anchor',time_seconds:2});
   await ws.update({revision:ws.revision,project:inserted.project});
+  // Free-jet insertion samples the moving path; the hard tempo boundary needs
+  // an explicit authored stop before switching the path into score time.
+  const stopped=await ws.query('map_authoring',{revision:ws.revision,action:'stop',axis:'real',node_id:'tempo.anchor'});
+  await ws.update({revision:ws.revision,project:stopped.project});
   const score=await ws.query('map_authoring',{revision:ws.revision,action:'convert',axis:'real',clock:'score_quarter_notes',id_prefix:'score'});
   assert.deepEqual(score.c_path.nodes.map(n=>n.time),[0,4,7]);
   await ws.update({revision:ws.revision,project:score.project});

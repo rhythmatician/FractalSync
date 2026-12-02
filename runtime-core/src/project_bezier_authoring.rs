@@ -255,16 +255,30 @@ pub fn edit(
                     .iter_mut()
                     .find(|n| n.id == change.id)
                     .ok_or("unknown Bézier node")?;
-                let time = transport.clock_position(curve.time_coordinate, change.time_seconds)?;
-                let value = authored(change.physical_value, curve.coordinate)?;
+                let time = if change.time_seconds
+                    == seconds(transport, curve.time_coordinate, node.time)?
+                {
+                    node.time
+                } else {
+                    transport.clock_position(curve.time_coordinate, change.time_seconds)?
+                };
+                let value = if change.physical_value == physical(node.value, curve.coordinate)? {
+                    node.value
+                } else {
+                    authored(change.physical_value, curve.coordinate)?
+                };
                 let dt = time - node.time;
                 let dv = value - node.value;
                 for h in [&mut node.incoming, &mut node.outgoing]
                     .into_iter()
                     .flatten()
                 {
-                    h.time += dt;
-                    h.value += dv;
+                    if dt != 0.0 {
+                        h.time += dt;
+                    }
+                    if dv != 0.0 {
+                        h.value += dv;
+                    }
                 }
                 node.time = time;
                 node.value = value;
@@ -284,8 +298,24 @@ pub fn edit(
                 .iter_mut()
                 .find(|n| n.id == *node_id)
                 .ok_or("unknown Bézier node")?;
-            let time = transport.clock_position(curve.time_coordinate, *time_seconds)?;
-            let value = authored(*physical_value, curve.coordinate)?;
+            let current = match side {
+                HandleSide::Incoming => &node.incoming,
+                HandleSide::Outgoing => &node.outgoing,
+            }
+            .as_ref()
+            .ok_or("No Bézier handle exists on this side")?
+            .clone();
+            let time = if *time_seconds == seconds(transport, curve.time_coordinate, current.time)?
+            {
+                current.time
+            } else {
+                transport.clock_position(curve.time_coordinate, *time_seconds)?
+            };
+            let value = if *physical_value == physical(current.value, curve.coordinate)? {
+                current.value
+            } else {
+                authored(*physical_value, curve.coordinate)?
+            };
             if time == node.time {
                 return Err("A timeline handle needs a nonzero time reach".into());
             }
@@ -297,7 +327,10 @@ pub fn edit(
             *selected
                 .as_mut()
                 .ok_or("No Bézier handle exists on this side")? = BezierHandle { time, value };
-            if let Some(other) = opposite {
+            if let Some(other) = opposite
+                .as_mut()
+                .filter(|_| current.time != time || current.value != value)
+            {
                 other.value = node.value + (other.time - node.time) * slope;
             }
         }

@@ -41,11 +41,12 @@ try {
   await page.locator('#lane-list button').filter({ hasText: 'Camera zoom' }).click();
   session = await update(() => page.getByRole('button', { name: 'Automate', exact: true }).click());
   const zoom = session.project.routing.parameters.find(parameter => parameter.id === 'camera.zoom');
-  assert.equal(zoom.authored.interpolation, 'septic');
-  const nodeIds = zoom.authored.keys.map(key => key.id);
+  assert.equal(zoom.authored.kind, 'bezier');
+  assert.equal(zoom.authored.bezier.coordinate, 'natural_log');
+  const nodeIds = zoom.authored.bezier.nodes.map(key => key.id);
   await update(async () => { await page.getByRole('spinbutton', { name: 'Node 2 value' }).fill('2'); await page.getByRole('spinbutton', { name: 'Node 2 value' }).press('Tab'); });
-  assert.deepEqual((await state()).project.routing.parameters[0].authored.keys.map(key => key.id), nodeIds);
-  const beforeDrag = (await state()).project.routing.parameters[0].authored.keys;
+  assert.deepEqual((await state()).project.routing.parameters[0].authored.bezier.nodes.map(key => key.id), nodeIds);
+  const beforeDrag = (await state()).project.routing.parameters[0].authored.bezier.nodes;
   await page.locator('#timeline .node').nth(0).click();
   await page.locator('#timeline .node').nth(1).click({ modifiers: ['Shift'] });
   const point = await page.locator('#timeline .node').nth(0).boundingBox();
@@ -55,11 +56,11 @@ try {
     await page.mouse.move(point.x + point.width / 2, point.y + point.height / 2 + 18, { steps: 4 });
     await page.mouse.up();
   });
-  const afterDrag = (await state()).project.routing.parameters[0].authored.keys;
+  const afterDrag = (await state()).project.routing.parameters[0].authored.bezier.nodes;
   assert.deepEqual(afterDrag.map(key => key.id), nodeIds);
   assert.ok(afterDrag.every((key, index) => key.value !== beforeDrag[index].value));
   await update(() => page.locator('#undo').click());
-  assert.deepEqual((await state()).project.routing.parameters[0].authored.keys, beforeDrag, 'one undo reverses the entire group gesture');
+  assert.deepEqual((await state()).project.routing.parameters[0].authored.bezier.nodes, beforeDrag, 'one undo reverses the entire group gesture');
 
   await page.locator('#add-source').click();
   await page.locator('#source-name').fill('Musical gesture');
@@ -109,7 +110,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#save-state').textContent.startsWith('Saved'));
   const saved = JSON.parse(await readFile(join(directory, 'native-workflow.fractalsync'), 'utf8'));
   assert.equal(saved.routing.routes[0].id, routeId);
-  assert.deepEqual(saved.routing.parameters[0].authored.keys.map(key => key.id), nodeIds);
+  assert.deepEqual(saved.routing.parameters[0].authored.bezier.nodes.map(key => key.id), nodeIds);
 
   await page.locator('#open-project').click();
   await page.locator('.saved-file').filter({ hasText: 'native-workflow.fractalsync' }).click();
@@ -135,7 +136,7 @@ try {
   await page.locator('#lane-list button').filter({ hasText: 'Camera zoom' }).click();
   assert.deepEqual(errors, []);
   if (process.env.FRACTALSYNC_UI_SCREENSHOT) await page.screenshot({ path: process.env.FRACTALSYNC_UI_SCREENSHOT, fullPage: true });
-  console.log('Native editor passed: empty New, stable envelope and route IDs, zero depth/bypass, undo/redo, Save/Open, failed-open preservation, and Rust performance export.');
+  console.log('Native editor passed: empty New, stable Bézier and route IDs, zero depth/bypass, undo/redo, Save/Open, failed-open preservation, and Rust performance export.');
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));

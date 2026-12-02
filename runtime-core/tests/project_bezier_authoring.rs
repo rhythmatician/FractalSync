@@ -218,3 +218,169 @@ fn invalid_drag_candidates_are_atomic_and_legacy_versions_cannot_smuggle_control
         assert!(parse_value(old).is_err());
     }
 }
+
+#[test]
+fn explicit_map_compatibility_edit_preserves_the_unedited_vector_component() {
+    use runtime_core::project_map_authoring::{self, MapDerivative, MapEdit};
+    use runtime_core::project_registry::MapComponent;
+    let compiled =
+        CompiledProject::compile(Project::new("map-compat", "Compatibility", 2.0).unwrap())
+            .unwrap();
+    let authored = project_map_authoring::edit(
+        &compiled,
+        &MapEdit::Convert {
+            axis: MapComponent::Real,
+            id_prefix: "map".into(),
+            clock: None,
+        },
+    )
+    .unwrap();
+    let id = authored.project().instrument.c_path.as_ref().unwrap().nodes[0]
+        .id
+        .clone();
+    let shaped = project_map_authoring::edit(
+        &authored,
+        &MapEdit::Control {
+            axis: MapComponent::Real,
+            node_id: id.clone(),
+            side: HandleSide::Outgoing,
+            time_seconds: None,
+            physical_value: None,
+            c: Some([-0.74499, 0.18602]),
+        },
+    )
+    .unwrap();
+    let previous = shaped.map_path().unwrap().covariant_jet(0.0).unwrap();
+    assert!(previous.velocity[1].abs() > 1e-6);
+    let changed = project_map_authoring::edit(
+        &shaped,
+        &MapEdit::Handle {
+            axis: MapComponent::Real,
+            node_id: id,
+            derivative: MapDerivative::Velocity,
+            side: HandleSide::Outgoing,
+            physical_value: Some(-0.745 + 1e-5),
+            c: None,
+        },
+    )
+    .unwrap();
+    let path = changed.project().instrument.c_path.as_ref().unwrap();
+    assert_eq!(path.version, "map-path/2");
+    assert_eq!(
+        path.nodes[0].jets.unwrap().velocity[1],
+        previous.velocity[1]
+    );
+    let inspection = project_map_authoring::view(&shaped, MapComponent::Real).unwrap();
+    assert!(
+        inspection["nodes"][0].get("jets").is_none(),
+        "control-point projections must not advertise invented zero jets"
+    );
+}
+
+#[test]
+fn unchanged_physical_and_clock_projections_preserve_exact_authored_controls() {
+    let id = "camera.zoom";
+    let mut project = start(id, SplineCoordinate::NaturalLog).project().clone();
+    project.transport.tempo_changes[0].quarter_notes_per_minute = 137.0;
+    let Authored::Bezier { bezier } = &mut project
+        .routing
+        .parameters
+        .iter_mut()
+        .find(|p| p.id == id)
+        .unwrap()
+        .authored
+    else {
+        unreachable!()
+    };
+    bezier.time_coordinate = AutomationClock::ScoreQuarterNotes;
+    bezier.nodes[0].time = 0.123456789;
+    bezier.nodes[1].time = 8.23456789;
+    for node in &mut bezier.nodes {
+        node.value = 0.123456789;
+        for handle in [&mut node.incoming, &mut node.outgoing]
+            .into_iter()
+            .flatten()
+        {
+            handle.value = node.value;
+        }
+    }
+    bezier.nodes[0].outgoing.as_mut().unwrap().time = 2.123456789;
+    bezier.nodes[1].incoming.as_mut().unwrap().time = 6.123456789;
+    let compiled = CompiledProject::compile(project).unwrap();
+    let before = curve(&compiled, id);
+    let projected = view(&compiled, id).unwrap();
+    let nodes = projected["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|n| ProjectedNodeEdit {
+            id: n["id"].as_str().unwrap().into(),
+            time_seconds: n["time_seconds"].as_f64().unwrap(),
+            physical_value: n["physical_value"].as_f64().unwrap(),
+        })
+        .collect();
+    let moved = edit(&compiled, id, &BezierEdit::Move { nodes }, None).unwrap();
+    assert_eq!(curve(&moved, id), before);
+    let handle = &projected["handles"][0];
+    let unchanged = edit(
+        &compiled,
+        id,
+        &BezierEdit::Handle {
+            node_id: handle["node_id"].as_str().unwrap().into(),
+            side: HandleSide::Outgoing,
+            time_seconds: handle["time_seconds"].as_f64().unwrap(),
+            physical_value: handle["physical_value"].as_f64().unwrap(),
+        },
+        None,
+    )
+    .unwrap();
+    assert_eq!(curve(&unchanged, id), before);
+}
+
+#[test]
+fn unchanged_map_projections_do_not_resolve_controls_again() {
+    use runtime_core::project_map_authoring::{self, MapEdit, ProjectedEdit};
+    use runtime_core::project_registry::MapComponent;
+    let project = parse_json(include_str!(
+        "../../examples/native-map-handles-project.fractalsync"
+    ))
+    .unwrap();
+    let compiled = CompiledProject::compile(project).unwrap();
+    let nodes = project_map_authoring::project_nodes(
+        compiled.project(),
+        compiled.transport(),
+        MapComponent::Real,
+    )
+    .unwrap();
+    let moved = project_map_authoring::edit(
+        &compiled,
+        &MapEdit::Move {
+            axis: MapComponent::Real,
+            nodes: nodes
+                .into_iter()
+                .map(|n| ProjectedEdit {
+                    id: n.id,
+                    time_seconds: n.time_seconds,
+                    physical_value: n.physical_value,
+                })
+                .collect(),
+        },
+    )
+    .unwrap();
+    assert_eq!(moved.project(), compiled.project());
+    let node = &compiled.project().instrument.c_path.as_ref().unwrap().nodes[1];
+    let handle = node.outgoing.as_ref().unwrap();
+    let unchanged = project_map_authoring::edit(
+        &compiled,
+        &MapEdit::Control {
+            axis: MapComponent::Real,
+            node_id: node.id.clone(),
+            side: HandleSide::Outgoing,
+            time_seconds: Some(handle.time),
+            physical_value: None,
+            c: Some(handle.c),
+        },
+    )
+    .unwrap();
+    assert_eq!(unchanged.project(), compiled.project());
+}

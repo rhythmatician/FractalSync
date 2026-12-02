@@ -54,11 +54,18 @@
     </aside>
 
     <main>
+      <div class="preview-deck">
       <section class="preview-panel" aria-label="Julia preview">
         <div class="preview-head"><span class="eyebrow">JULIA PREVIEW</span><span id="preview-state" class="tag">EDITOR READY</span></div>
         <canvas id="preview" aria-label="Julia set preview"></canvas>
         <div class="preview-values"><span>Zoom <output id="zoom-value">—</output></span><span>Brightness <output id="brightness-value">—</output></span><span id="preview-caption">Select a parameter to edit its automation</span></div>
       </section>
+      <aside id="map-preview" class="map-preview" aria-label="Local Mandelbrot path preview" hidden>
+        <div class="map-preview-heading"><span class="eyebrow">MANDELBROT EDITOR</span><div class="map-preview-actions"><button type="button" class="small" data-map-zoom-out aria-label="Zoom out on Map" title="Zoom out">−</button><button type="button" class="small" data-map-zoom-in aria-label="Zoom in on Map" title="Zoom in">+</button><button type="button" class="small" data-map-fit hidden aria-label="Fit Map path">Fit</button><button type="button" class="small" data-map-close hidden aria-label="Close Map editor">×</button></div></div>
+        <div class="map-preview-surface"><canvas width="320" height="200" aria-label="Evaluated Map Surface path projected onto the Mandelbrot set"></canvas><svg data-map-overlay viewBox="0 0 320 200" aria-label="Map Surface Bézier control points" aria-hidden="true"></svg></div>
+        <div class="map-preview-copy"><strong data-map-caption>Evaluating local Map path…</strong><p data-map-notice>Release to commit · Escape to cancel</p></div>
+      </aside>
+      </div>
 
       <section class="transport" aria-label="Transport">
         <div class="transport-buttons"><button id="rewind" aria-label="Return to start" title="Return to start"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2h2v12H2zm11 0v12L5 8z"/></svg></button><button id="play" aria-label="Play" title="Play / pause · Space"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2l10 6-10 6z"/></svg></button><button id="stop" aria-label="Stop" title="Stop"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 3h10v10H3z"/></svg></button></div>
@@ -85,13 +92,9 @@
     </aside>
   </div>
 
-  <footer class="app-footer"><span><span class="status-dot ready"></span><span id="status" role="status">Opening project…</span></span><span id="document-stats"></span><span class="footer-version">FractalSync project / 3</span></footer>
+  <footer class="app-footer"><span><span class="status-dot ready"></span><span id="status" role="status">Opening project…</span></span><span id="document-stats"></span><span class="footer-version">FractalSync project</span></footer>
 
-  <aside id="map-preview" class="map-preview" aria-label="Local Mandelbrot path preview" hidden>
-    <div class="map-preview-heading"><span class="eyebrow">MANDELBROT PREVIEW</span><span class="tag">c PATH</span></div>
-    <canvas width="320" height="200" aria-label="Evaluated Map Surface path projected onto the Mandelbrot set"></canvas>
-    <div class="map-preview-copy"><strong data-map-caption>Evaluating local Map path…</strong><p data-map-notice>Release to commit · Escape to cancel</p></div>
-  </aside>
+
 
   <input hidden id="project-file" type="file" accept=".fractalsync,.json,.zip,application/json,application/zip">
   <input hidden id="audio-file" type="file" accept="audio/*,.wav">

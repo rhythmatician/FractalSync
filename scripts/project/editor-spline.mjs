@@ -1,6 +1,49 @@
 // Browser-only controls for native spline data. Rust owns curve evaluation,
 // coordinate/clock conversion, derivative interpretation and bounds validation.
 // The logarithms below transform input limits for their displayed coordinate.
+export function renderBezierInspector(container, item, context) {
+  const { project, nodes, handles, selectedKeys, el, field, numericInput, selectInput,
+    editKey, editHandle, deleteKeys, addKey, convertBezier, selectKey } = context;
+  const curve = item.authored.bezier;
+  container.append(field('Automation clock', selectInput([
+    ['song_seconds', 'Song seconds'], ['score_quarter_notes', 'Score quarter notes'],
+  ], curve.time_coordinate, clock => convertBezier({ clock }), { 'aria-label': 'Bézier clock' })));
+  container.append(el('p', { className: 'hint', text: curve.coordinate === 'natural_log'
+    ? 'Bézier control points shape ln(value). The chart uses a logarithmic scale; fields show physical values.'
+    : curve.coordinate === 'unwrapped_radians'
+      ? 'Bézier control points use unwrapped radians, so rotations can continue through complete turns.'
+      : 'Select a node to reveal its Bézier control points. Drag a square freely in time and value to shape the curve.' }));
+  const table = el('table', { className: 'node-table' }, [el('thead', {}, [el('tr', {}, [
+    el('th', { text: '#' }), el('th', { text: 'Time · s' }), el('th', { text: 'Value' }), el('th', { 'aria-label': 'Remove' }),
+  ])])]);
+  const body = el('tbody');
+  for (const [index, node] of curve.nodes.entries()) {
+    const projection = nodes.find(value => value.id === node.id);
+    body.append(el('tr', { className: selectedKeys.has(node.id) ? 'selected' : '' }, [
+      el('td', {}, [el('button', { text: index + 1, title: node.id, 'aria-label': `Select node ${index + 1}`, 'aria-pressed': String(selectedKeys.has(node.id)), onClick: event => selectKey(node.id, { extend: event.shiftKey || event.ctrlKey || event.metaKey }) })]),
+      el('td', {}, [numericInput(projection?.time_seconds ?? '', value => editKey(node.id, 'time', value), { disabled: !projection, min: 0, max: project.duration_seconds, 'aria-label': `Node ${index + 1} time` })]),
+      el('td', {}, [numericInput(projection?.physical_value ?? '', value => editKey(node.id, 'value', value), { disabled: !projection, min: item.bounds.min, max: item.bounds.max, 'aria-label': `Node ${index + 1} value` })]),
+      el('td', {}, [el('button', { text: '×', title: 'Remove node', disabled: curve.nodes.length <= 1, 'aria-label': `Remove node ${index + 1}`, onClick: () => deleteKeys(new Set([node.id])) })]),
+    ]));
+  }
+  table.append(body);
+  container.append(table, el('div', { className: 'node-controls' }, [
+    el('button', { className: 'small', text: 'Add at playhead', onClick: addKey }),
+    el('button', { className: 'small', text: 'Delete selected', disabled: !selectedKeys.size || selectedKeys.size >= curve.nodes.length, onClick: () => deleteKeys(selectedKeys) }),
+  ]));
+  const controls = el('section', { className: 'bezier-controls', 'aria-label': 'Bézier control points' }, [el('h3', { text: 'Selected node handles' })]);
+  if (!selectedKeys.size) controls.append(el('p', { className: 'hint', text: 'Select a node number or a timeline node. Shift-click selects several nodes.' }));
+  for (const handle of handles.filter(value => selectedKeys.has(value.node_id))) {
+    const index = curve.nodes.findIndex(node => node.id === handle.node_id);
+    controls.append(el('h4', { text: `Node ${index + 1} · ${handle.side}` }), el('div', { className: 'field-pair' }, [
+      field('Control time · s', numericInput(handle.time_seconds, time_seconds => editHandle(handle, { time_seconds }), { 'aria-label': `Node ${index + 1} ${handle.side} time` })),
+      field('Control value', numericInput(handle.physical_value, physical_value => editHandle(handle, { physical_value }), { 'aria-label': `Node ${index + 1} ${handle.side} value` })),
+    ]));
+  }
+  if (selectedKeys.size) controls.append(el('p', { className: 'hint', text: 'The two sides share a tangent direction and keep independent lengths. Neighboring controls shape the curve; smooth motion through the nodes is compiled automatically.' }));
+  container.append(controls);
+}
+
 export function renderSplineInspector(container, item, context) {
   const {
     project, selectedKeys, el, field, numericInput, selectInput,

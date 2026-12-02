@@ -1,7 +1,7 @@
 import { createProjectRenderer } from './render.mjs';
 import { renderTransportEditor } from './editor-transport.mjs';
-import { renderSplineInspector } from './editor-spline.mjs';
-import { createMapPreview, mapAxis, mapLayerColor, renderMapStack, stackAreaPath } from './editor-map.mjs';
+import { renderBezierInspector, renderSplineInspector } from './editor-spline.mjs';
+import { createMapPreview, mapAxis, mapHandleKey, mapLayerColor, renderMapHandles, renderMapStack, stackAreaPath } from './editor-map.mjs';
 
 const $ = selector => document.querySelector(selector);
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -45,6 +45,8 @@ let framePending = false;
 let lastFrame = null;
 let traceFrames = [];
 let projectedNodes = [];
+let projectedHandles = [];
+let mapPreviewRequest = 0;
 let renderer = null;
 let drag = null;
 let undoStack = [];
@@ -56,6 +58,7 @@ let activeAudioId = null;
 let viewStart = 0;
 let viewEnd = 60;
 let mapPreview;
+let legacySplineOpen = false;
 
 function errorMessage(error) { return error instanceof Error ? error.message : String(error); }
 function showError(error) { $('#error-message').textContent = errorMessage(error); $('#error').hidden = false; }
@@ -87,6 +90,11 @@ function project() { return session.project; }
 function binding(id, p = project()) { return p.source_bindings.find(item => item.source_id === id); }
 function descriptor(id) { return session.registry?.find(item => item.id === id); }
 function mapPath(p = project()) { return p.instrument.c_path; }
+function mapIsConstant(path) {
+  if (path.nodes.length !== 1) return false;
+  const node = path.nodes[0];
+  return Object.values(node.jets ?? {}).every(vector => vector.every(value => value === 0)) && ['incoming', 'outgoing'].every(side => !node[side] || node[side].c.every((value, axis) => value === node.c[axis]));
+}
 function mapSelection(p = project()) { return selection.kind === 'parameter' && mapAxis(selection.id) !== null && !!mapPath(p); }
 function mapAxisName(axis = mapAxis(selection.id)) { return axis === 0 ? 'real' : 'imag'; }
 function destinationLabel(id) { return descriptor(id)?.label ?? project().routing.parameters.find(item => item.id === id)?.label ?? id; }
@@ -153,7 +161,7 @@ function sourceSample(value) {
 }
 function authoredAt(frame, item = selected()) {
   if (!item) return undefined;
-  if (item.map) return frame?.c_projection?.authored?.[item.axis] ?? frame?.authored?.[item.authoredId] ?? (item.path.nodes.length === 1 ? item.path.nodes[0].c[item.axis] : undefined);
+  if (item.map) return frame?.c_projection?.authored?.[item.axis] ?? frame?.authored?.[item.authoredId] ?? (mapIsConstant(item.path) ? item.path.nodes[0].c[item.axis] : undefined);
   if (Number.isFinite(frame?.authored?.[item.authoredId])) return frame.authored[item.authoredId];
   if (selection.kind === 'source') return sourceSample(frame?.sources?.[item.authoredId]);
   if (item.authored?.kind === 'constant') return item.authored.value;
@@ -184,10 +192,11 @@ function pause() {
 async function accept(next, message, { reset = false } = {}) {
   if (!next?.project) throw new Error('The server returned an invalid project session.');
   if (session) startupRecovery = false;
-  if (next.revision !== session?.revision) { lastFrame = null; traceFrames = []; projectedNodes = []; frameRequest++; }
+  if (next.revision !== session?.revision) { lastFrame = null; traceFrames = []; projectedNodes = []; projectedHandles = []; frameRequest++; mapPreviewRequest++; mapPreview.pending(); }
   session = next;
   if (!next.recovery_available) startupRecovery = false;
   if (reset) {
+    mapPreview.hide(true);
     playhead = 0; lastFrame = null; traceFrames = []; selectedKeys.clear();
     undoStack = []; redoStack = [];
     selection = next.project.workspace?.selected ?? { kind: 'parameter', id: next.project.routing.parameters[0]?.id };
@@ -243,7 +252,9 @@ async function travelHistory(from, to) {
 function choose(kind, id) {
   if (busy || drag) return;
   const sameMap = kind === 'parameter' && selection.kind === 'parameter' && mapAxis(id) !== null && mapAxis(selection.id) !== null && !!mapPath();
-  selection = { kind, id }; if (!sameMap) selectedKeys.clear(); projectedNodes = [];
+  selection = { kind, id }; if (!sameMap) { selectedKeys.clear(); mapPreview.hide(true); }
+  projectedNodes = []; projectedHandles = []; mapPreviewRequest++;
+  if (lastFrame) renderer?.draw(lastFrame, project());
   renderSources(); renderLanes(); renderRoutes(); renderInspector(); renderTimeline();
   void loadTrace();
 }
@@ -253,6 +264,7 @@ function empty(text) { return el('p', { className: 'empty-state', text }); }
 function render() {
   const p = project();
   document.title = `${session.dirty ? '• ' : ''}${p.title} · FractalSync`;
+  $('.footer-version').textContent = `FractalSync project / ${p.version}`;
   $('#project-title').value = p.title;
   $('#duration').value = p.duration_seconds;
   $('#time').max = p.duration_seconds;
@@ -319,7 +331,7 @@ function renderMarkers() {
 }
 function renderLanes() {
   const container = $('#lane-list'); container.replaceChildren();
-  const add = (kind, id, label, authored, extra = '') => container.append(el('button', { className: `lane-button ${extra}${selection.kind === kind && selection.id === id ? ' selected' : ''}`, 'data-lane-id': id, onClick: () => choose(kind, id), title: label }, [el('span', { className: 'lane-icon', text: ['envelope', 'spline', 'map_path'].includes(authored?.kind) ? '∿' : '━' }), document.createTextNode(label), el('span', { className: 'lane-sub', text: authored?.kind === 'map_path' ? `${authored.path.nodes.length === 1 ? 'Constant' : `${authored.path.nodes.length} shared nodes`} · Map Surface` : authored?.kind === 'constant' ? `Constant · ${number(authored.value)}` : authored?.kind === 'envelope' ? `${authored.keys.length} nodes` : authored?.kind === 'spline' ? `${authored.spline.nodes.length} nodes · ${authored.spline.time_coordinate === 'score_quarter_notes' ? 'score' : 'seconds'}` : authored ? 'Authored expression' : 'Audio signal' })]));
+  const add = (kind, id, label, authored, extra = '') => container.append(el('button', { className: `lane-button ${extra}${selection.kind === kind && selection.id === id ? ' selected' : ''}`, 'data-lane-id': id, onClick: () => choose(kind, id), title: label }, [el('span', { className: 'lane-icon', text: ['envelope', 'spline', 'bezier', 'map_path'].includes(authored?.kind) ? '∿' : '━' }), document.createTextNode(label), el('span', { className: 'lane-sub', text: authored?.kind === 'map_path' ? `${mapIsConstant(authored.path) ? 'Constant' : `${authored.path.nodes.length} shared node${authored.path.nodes.length === 1 ? '' : 's'}`} · Map Surface` : authored?.kind === 'constant' ? `Constant · ${number(authored.value)}` : authored?.kind === 'envelope' ? `${authored.keys.length} nodes` : authored?.kind === 'spline' ? `${authored.spline.nodes.length} nodes · ${authored.spline.time_coordinate === 'score_quarter_notes' ? 'score' : 'seconds'}` : authored?.kind === 'bezier' ? authored.bezier.nodes.length + ' nodes · Bézier' : authored ? 'Authored expression' : 'Audio signal' })]));
   for (const parameter of project().routing.parameters) {
     add('parameter', parameter.id, parameter.label, parameter.authored);
     for (const route of project().routing.routes.filter(item => item.parameter_id === parameter.id)) add('route', route.id, route.label, route.depth.authored, 'route-lane');
@@ -343,7 +355,7 @@ function renderRoutes() {
     const row = el('tr', { className: selection.kind === 'route' && selection.id === route.id ? 'selected' : '', tabIndex: 0, onClick: () => choose('route', route.id), onKeydown: event => { if (event.key === 'Enter') choose('route', route.id); } }, [
       el('td', {}, [document.createTextNode(source?.label ?? route.source_id), el('span', { className: 'route-label', text: route.label })]),
       el('td', { text: destinationLabel(route.parameter_id) }),
-      el('td', { text: `${number(depth)}${['envelope', 'spline'].includes(authored.kind) ? ' ∿' : ''}`, 'data-route-depth': route.depth.parameter_id, 'data-automated': ['envelope', 'spline'].includes(authored.kind) }),
+      el('td', { text: `${number(depth)}${['envelope', 'spline', 'bezier'].includes(authored.kind) ? ' ∿' : ''}`, 'data-route-depth': route.depth.parameter_id, 'data-automated': ['envelope', 'spline', 'bezier'].includes(authored.kind) }),
       el('td', {}, [el('span', { className: `route-state${route.bypassed ? ' bypassed' : ''}`, text: state, 'data-route-state': route.id })]),
       el('td', {}, [el('button', { text: route.bypassed ? 'Enable' : 'Bypass', disabled: route.edit_policy?.bypass_editable === false, onClick: event => { event.stopPropagation(); void transact(p => { p.routing.routes.find(item => item.id === route.id).bypassed = !route.bypassed; }, route.bypassed ? 'Route enabled' : 'Route bypassed'); } })]),
     ]);
@@ -421,6 +433,24 @@ function mapEdit(action, values, message) {
     installMapDraft(p, result);
   }, message);
 }
+function bezierRequest(action, values = {}, item = selected(), revision = session.revision) {
+  return { revision, authored_id: item.authoredId, action,
+    ...(selection.kind === 'dsp' ? { bounds: item.bounds } : {}), ...values };
+}
+function installBezierDraft(candidate, result) {
+  if (!result.project || result.authored?.kind !== 'bezier') throw new Error('The runtime did not return editable Bézier automation.');
+  Object.assign(candidate, result.project);
+}
+function bezierEdit(action, values, message) {
+  return transact(async p => installBezierDraft(p, await request('/api/bezier-authoring', bezierRequest(action, values))), message);
+}
+function convertBezier(values = {}) {
+  const item = selected();
+  return bezierEdit('convert', { clock: item.authored.bezier?.time_coordinate ?? item.authored.spline?.time_coordinate ?? 'song_seconds', coordinate: item.authored.bezier?.coordinate ?? (item.unit === 'radians' ? 'unwrapped_radians' : item.coordinate ?? 'linear'), id_prefix: uid('node'), ...values }, 'Bézier automation enabled');
+}
+function editBezierHandle(handle, values) {
+  return bezierEdit('handle', { node_id: handle.node_id, side: handle.side, time_seconds: handle.time_seconds, physical_value: handle.physical_value, ...values }, 'Bézier control point updated');
+}
 async function moveMapNode(id, property, value, axis = mapAxis(selection.id)) {
   const nodes = projectedNodes;
   if (!nodes.some(node => node.id === id)) { showError('The Map node is still being loaded.'); return false; }
@@ -430,7 +460,8 @@ async function moveMapNode(id, property, value, axis = mapAxis(selection.id)) {
   }, 'Shared Map node updated');
 }
 function renderMapInspector(container, item) {
-  const path = item.path, constant = path.nodes.length === 1;
+  const path = item.path;
+  const constant = mapIsConstant(path);
   container.append(el('div', { className: 'mode-controls' }, [
     el('button', { className: constant ? 'active' : '', text: 'Constant', disabled: constant, onClick: () => {
       const value = authoredAt(lastFrame, item);
@@ -439,14 +470,14 @@ function renderMapInspector(container, item) {
     } }),
     el('button', { className: constant ? '' : 'active', text: 'Automate', disabled: !constant, onClick: () => mapEdit('convert', { id_prefix: uid('map-node') }, 'Map Surface automation enabled') }),
   ]));
-  container.append(el('p', { className: 'hint', text: 'Real and Imaginary edit the same c nodes. Hold a timeline node to see the neighboring path on the Mandelbrot set.' }));
+  container.append(el('p', { className: 'hint', text: 'Real and Imaginary edit the same c nodes. Select a node to edit its neighboring path on the Mandelbrot set.' }));
   if (constant) {
     container.append(field(item.axis === 0 ? 'Real value' : 'Imaginary value', numericInput(path.nodes[0].c[item.axis], value => mapEdit('constant', { value }, 'Map position updated'), { min: item.bounds.min, max: item.bounds.max })));
     container.append(el('p', { className: 'hint', text: 'Scale and Turn remain signal inputs. Connect a crossover RMS source, then automate its route depth to control the amount.' }));
-    return;
+    if (!selectedKeys.size) return;
   }
   container.append(field('Time coordinate', selectInput([['song_seconds', 'Song seconds'], ['score_quarter_notes', 'Score quarter notes']], path.time_coordinate, clock => mapEdit('convert', { clock, id_prefix: uid('map-node') }, 'Map path clock updated'), { 'aria-label': 'Map path clock' })));
-  container.append(el('p', { className: 'hint', text: 'Each Map Surface segment settles at its anchors with zero velocity, acceleration, and jerk. The timeline shows the evaluated Real or Imaginary projection of that geometric path.' }));
+  container.append(el('p', { className: 'hint', text: 'Select a c node to reveal its control points. Real, Imaginary and the Map editor are projections of the same intrinsic path.' }));
   const table = el('table', { className: 'node-table map-node-table' });
   table.append(el('thead', {}, [el('tr', {}, [el('th', { text: '#' }), el('th', { text: 'Time · s' }), el('th', { text: 'Real' }), el('th', { text: 'Imaginary' })])]));
   const body = el('tbody');
@@ -463,20 +494,89 @@ function renderMapInspector(container, item) {
     el('button', { className: 'small', text: 'Add at playhead', onClick: () => addKey(playhead) }),
     el('button', { className: 'small', text: 'Delete selected', disabled: !selectedKeys.size || selectedKeys.size >= path.nodes.length, onClick: () => deleteKeys(selectedKeys) }),
   ]));
+  if (path.version !== 'map-path/3') {
+    container.append(inspectorSection('Bézier controls', [
+      el('p', { className: 'hint', text: 'This path retains its original interpolation. Convert explicitly to shape it with Bézier control points. Smoothing changes the path between nodes; Undo restores the original.' }),
+      el('button', { className: 'wide secondary', text: 'Convert to Bézier handles', onClick: () => mapEdit('convert_handles', {}, 'Map path converted to Bézier handles') }),
+    ]));
+    return;
+  }
+  const controls = el('section', { className: 'bezier-controls', 'aria-label': 'Map Bézier control points' }, [el('h3', { text: 'Selected node handles' })]);
+  if (!selectedKeys.size) controls.append(el('p', { className: 'hint', text: 'Select a node number or a timeline node. Shift-click selects several; click the empty chart to hide the handles.' }));
+  else controls.append(el('button', { className: 'wide secondary', text: 'Fit selected path on Map', onClick: () => openMapEditor() }));
+  for (const handle of projectedHandles.filter(value => selectedKeys.has(value.node_id))) {
+    const index = path.nodes.findIndex(node => node.id === handle.node_id);
+    const update = values => mapEdit('control', { node_id: handle.node_id, side: handle.side, ...values }, 'Shared Map control point updated');
+    controls.append(el('h4', { text: 'Node ' + (index + 1) + ' · ' + handle.side }),
+      field('Control time · s', numericInput(handle.time_seconds, time_seconds => update({ time_seconds, physical_value: handle.c[item.axis] }), { 'aria-label': 'Map node ' + (index + 1) + ' ' + handle.side + ' time' })),
+      el('div', { className: 'field-pair' }, [0, 1].map(axis => field(axis === 0 ? 'Real' : 'Imaginary', numericInput(handle.c[axis], value => {
+        const c = [...handle.c]; c[axis] = value; return update({ c });
+      }, { 'aria-label': 'Map node ' + (index + 1) + ' ' + handle.side + ' ' + (axis === 0 ? 'real' : 'imaginary') })))));
+  }
+  if (selectedKeys.size) controls.append(el('p', { className: 'map-handle-help', text: 'Drag a square in the timeline to change its time and one component. Drag it on the Map to change its position with time fixed. The opposite handle follows the tangent direction while keeping its own time reach.' }));
+  container.append(controls);
+}
+
+function openMapEditor() {
+  if (busy || drag || !mapSelection()) return;
+  syncMapSelection();
+  void refreshPinnedMap({ fit: true });
+}
+
+function syncMapSelection() {
+  const wasActive = mapPreview.active;
+  if (!mapSelection() || !selectedKeys.size) {
+    mapPreviewRequest++; mapPreview.hide(true);
+    if (wasActive && lastFrame) renderer?.draw(lastFrame, project());
+    return;
+  }
+  mapPreview.show(selectedKeys, { pinned: true });
+  mapPreview.pin();
+  if (!wasActive && lastFrame) renderer?.draw(lastFrame, project());
+}
+
+async function refreshPinnedMap({ fit = false, viewport: requestedViewport } = {}) {
+  if (!mapPreview.pinned || !mapSelection() || drag) return;
+  const serial = ++mapPreviewRequest, revision = session.revision;
+  const viewport = requestedViewport ?? (fit ? null : mapPreview.viewport);
+  mapPreview.select(selectedKeys); mapPreview.pending();
+  try {
+    const response = await request('/api/map-preview', {
+      revision, selected_node_ids: [...selectedKeys], start_seconds: viewStart, end_seconds: viewEnd, points: 420,
+      ...(viewport ? { viewport, include_image: !!requestedViewport } : {}),
+    });
+    if (serial !== mapPreviewRequest || revision !== session.revision || drag || !mapPreview.pinned) return;
+    // This response describes the installed revision, so it can also restore
+    // the timeline if a gesture invalidated an in-flight trace after Undo.
+    traceFrames = response.frames;
+    projectedNodes = response.nodes;
+    projectedHandles = response.handles ?? [];
+    mapPreview.update({ ...response, revision });
+    renderTimeline();
+  } catch (error) {
+    if (serial === mapPreviewRequest && revision === session.revision && !drag) mapPreview.error(error);
+  }
+}
+
+function zoomMapView(factor) {
+  if (busy || drag || !mapPreview.pinned || !mapPreview.viewport) return;
+  const view = mapPreview.viewport;
+  const centerRe = (view.min_re + view.max_re) / 2, centerIm = (view.min_im + view.max_im) / 2;
+  const halfWidth = (view.max_re - view.min_re) * factor / 2, halfHeight = (view.max_im - view.min_im) * factor / 2;
+  void refreshPinnedMap({ viewport: { min_re: centerRe - halfWidth, max_re: centerRe + halfWidth, min_im: centerIm - halfHeight, max_im: centerIm + halfHeight } });
 }
 function renderAuthoredInspector(container, item) {
   const authored = item.authored;
   if (!authored) return;
-  const supported = ['constant', 'envelope', 'spline'].includes(authored.kind);
+  const supported = ['constant', 'envelope', 'spline', 'bezier'].includes(authored.kind);
   if (!supported || !item.editable) {
-    container.append(el('p', { className: 'readonly', text: !item.editable ? 'This authored value is read-only in its descriptor.' : 'This project uses an authored expression. It is preserved in the file; this editor exposes constants and septic envelopes.' }));
+    container.append(el('p', { className: 'readonly', text: !item.editable ? 'This authored value is read-only in its descriptor.' : 'This project uses an authored expression. It is preserved in the file; this editor exposes constants and node-based curves.' }));
     return;
   }
   const allowAutomation = item.route ? item.route.edit_policy?.depth_automatable !== false : item.source ? true : item.owner.automation_eligible;
   container.append(el('div', { className: 'mode-controls' }, [
     el('button', { className: authored.kind === 'constant' ? 'active' : '', text: 'Constant', disabled: authored.kind === 'constant', onClick: () => { const value = authoredAt(lastFrame, item); if (!Number.isFinite(value)) { showError('Seek to a valid evaluated frame before removing automation.'); return; } void transact(p => setAuthored(p, { kind: 'constant', value }), 'Automation removed · retained value at playhead'); } }),
-    el('button', { className: authored.kind === 'envelope' ? 'active' : '', text: 'Automate', disabled: !allowAutomation || authored.kind !== 'constant', onClick: () => transact(p => setAuthored(p, { kind: 'envelope', interpolation: 'septic', keys: [{ id: uid('node'), time: 0, value: authored.value }, { id: uid('node'), time: p.duration_seconds, value: authored.value }] }), 'Automation enabled') }),
-    el('button', { className: authored.kind === 'spline' ? 'active' : '', text: 'Derivatives…', disabled: !allowAutomation || authored.kind === 'spline', onClick: () => convertSpline({ clock: 'song_seconds', coordinate: 'linear', continuation: 'hold' }) }),
+    el('button', { className: authored.kind !== 'constant' ? 'active' : '', text: 'Automate', disabled: !allowAutomation || authored.kind !== 'constant', onClick: () => convertBezier() }),
   ]));
   container.append(el('p', { className: 'bounded', text: `${selection.kind === 'dsp' && item.owner.automation_eligible && authored.kind === 'constant' ? 'Suggested automation range · ' : ''}${number(item.bounds.min)} to ${number(item.bounds.max)}${item.coordinate === 'natural_log' ? ' · logarithmic display' : ''}` }));
   if (authored.kind === 'constant') {
@@ -485,8 +585,18 @@ function renderAuthoredInspector(container, item) {
     container.append(el('p', { className: 'hint', text: 'A constant has no automation nodes. Incoming modulation remains independent of this value.' }));
     return;
   }
+  if (authored.kind === 'bezier') {
+    renderBezierInspector(container, item, { project: project(), nodes: projectedNodes, handles: projectedHandles, selectedKeys, el, field, numericInput, selectInput, editKey, editHandle: editBezierHandle, deleteKeys, addKey: () => addKey(playhead), convertBezier, selectKey });
+    return;
+  }
+  container.append(inspectorSection('Bézier controls', [
+    el('p', { className: 'hint', text: 'This curve retains its original interpolation. Convert explicitly to shape it with Bézier control points. Smoothing changes the curve between nodes; Undo restores the original.' }),
+    el('button', { className: 'wide secondary', text: 'Convert to Bézier handles', disabled: !allowAutomation, onClick: () => convertBezier() }),
+  ]));
   if (authored.kind === 'spline') {
-    renderSplineInspector(container, item, { project: project(), selectedKeys, el, field, numericInput, selectInput, transact, editKey, deleteKeys, addKey: () => addKey(playhead), convertSpline, selectKey, setJet });
+    const legacy = el('details', { className: 'legacy-spline-controls', open: legacySplineOpen, onToggle: event => { if (event.target.isConnected) legacySplineOpen = event.target.open; } }, [el('summary', { text: 'Legacy Hermite values' })]);
+    renderSplineInspector(legacy, item, { project: project(), selectedKeys, el, field, numericInput, selectInput, transact, editKey, deleteKeys, addKey: () => addKey(playhead), convertSpline, selectKey, setJet });
+    container.append(legacy);
     return;
   }
   container.append(el('p', { className: 'hint', text: 'Septic segments join with zero first, second and third derivatives. Add or move nodes on the timeline or enter precise values below.' }));
@@ -507,13 +617,17 @@ function renderAuthoredInspector(container, item) {
 }
 function editKey(id, property, value) {
   if (mapSelection()) return moveMapNode(id, property, value);
+  if (selected()?.authored?.kind === 'bezier') return bezierEdit('move', {
+    nodes: projectedNodes.map(node => ({ id: node.id, time_seconds: property === 'time' && node.id === id ? value : node.time_seconds, physical_value: property === 'value' && node.id === id ? value : node.physical_value })),
+  }, 'Automation node updated');
   return transact(p => { const authored = selected(p).authored; const keys = authored.kind === 'spline' ? authored.spline.nodes : authored.keys; const key = keys.find(item => item.id === id); key[property] = value; keys.sort((a, b) => a.time - b.time); }, 'Automation node updated');
 }
 function selectKey(id, { extend = false } = {}) {
-  if (busy) return;
+  if (busy || drag) return;
   if (extend) { if (selectedKeys.has(id)) selectedKeys.delete(id); else selectedKeys.add(id); }
   else selectedKeys = new Set([id]);
-  renderInspector(); renderTimeline();
+  syncMapSelection(); renderInspector(); renderTimeline();
+  void refreshPinnedMap({ fit: true });
 }
 function setJet(id, jet) {
   return transact(p => { const node = selected(p).authored.spline.nodes.find(n => n.id === id); [node.velocity, node.acceleration, node.jerk] = jet; }, 'Node derivatives updated');
@@ -529,12 +643,16 @@ function addKey(time, value) {
   const item = selected();
   if (!item?.editable || (selection.kind === 'source' && item.sourceBinding?.provider.kind === 'audio_rms') || item.descriptor?.automation_eligible === false) return;
   const id = uid('node');
-  const selectAdded = ok => { if (ok) { selectedKeys = new Set([id]); renderInspector(); renderTimeline(); } };
+  const selectAdded = ok => { if (ok) { selectedKeys = new Set([id]); syncMapSelection(); renderInspector(); renderTimeline(); void refreshPinnedMap({ fit: true }); } };
   if (item.map) {
     void mapEdit('insert', { node_id: id, time_seconds: time, ...(value === undefined ? {} : { physical_value: value }) }, 'Shared Map node added').then(selectAdded);
     return;
   }
-  if (!['constant', 'envelope', 'spline'].includes(item.authored?.kind)) return;
+  if (!['constant', 'envelope', 'spline', 'bezier'].includes(item.authored?.kind)) return;
+  if (['constant', 'bezier'].includes(item.authored.kind)) {
+    void bezierEdit('insert', { node_id: id, time_seconds: time, ...(value === undefined ? {} : { physical_value: value }) }, 'Automation node added').then(selectAdded);
+    return;
+  }
   if (item.authored.kind === 'spline') {
     void transact(async p => {
       const result = await request('/api/authoring', { revision: session.revision, authored_id: item.authoredId, action: 'insert', node_id: id, time_seconds: time, ...(value === undefined ? {} : { physical_value: value }) });
@@ -554,10 +672,14 @@ function addKey(time, value) {
 }
 function deleteKeys(ids) {
   if (mapSelection()) {
-    void mapEdit('delete', { node_ids: [...ids] }, 'Shared Map nodes removed').then(ok => { if (ok) { selectedKeys.clear(); renderInspector(); renderTimeline(); } });
+    void mapEdit('delete', { node_ids: [...ids] }, 'Shared Map nodes removed').then(ok => { if (ok) { selectedKeys.clear(); syncMapSelection(); renderInspector(); renderTimeline(); } });
     return;
   }
-  void transact(p => { const authored = selected(p).authored; if (!['envelope', 'spline'].includes(authored.kind)) return; const owner = authored.kind === 'spline' ? authored.spline : authored; const field = authored.kind === 'spline' ? 'nodes' : 'keys'; const keys = owner[field].filter(key => !ids.has(key.id)); if (!keys.length) throw new Error('Keep at least one node, or switch to Constant to remove automation.'); owner[field] = keys; }, 'Automation nodes removed').then(ok => { if (ok) { selectedKeys.clear(); renderInspector(); renderTimeline(); } });
+  if (selected()?.authored?.kind === 'bezier') {
+    void bezierEdit('delete', { node_ids: [...ids] }, 'Automation nodes removed').then(ok => { if (ok) { selectedKeys.clear(); renderInspector(); renderTimeline(); } });
+    return;
+  }
+  void transact(p => { const authored = selected(p).authored; if (!['envelope', 'spline', 'bezier'].includes(authored.kind)) return; const owner = authored.kind === 'spline' ? authored.spline : authored; const field = authored.kind === 'spline' ? 'nodes' : 'keys'; const keys = owner[field].filter(key => !ids.has(key.id)); if (!keys.length) throw new Error('Keep at least one node, or switch to Constant to remove automation.'); owner[field] = keys; }, 'Automation nodes removed').then(ok => { if (ok) { selectedKeys.clear(); renderInspector(); renderTimeline(); } });
 }
 
 const plot = { left: 50, right: 884, top: 46, bottom: 216, rulerBottom: 27 };
@@ -572,8 +694,10 @@ function scales(item = selected()) {
     return [authoredAt(frame, item), selectedResolved(frame, item), ...(stack?.layers ?? []).flatMap(layer => [layer.before, layer.after])];
   }).concat(projectedNodes.map(node => item?.map ? node.c?.[item.axis] : node.physical_value));
   if (item?.authored?.kind === 'constant') values.push(item.authored.value);
+  if (item?.authored?.kind === 'bezier') values.push(...projectedHandles.filter(handle => selectedKeys.has(handle.node_id)).map(handle => handle.physical_value));
   if (item?.map) {
     values.push(...item.path.nodes.map(node => node.c[item.axis]));
+    if (item.path.version === 'map-path/3') values.push(...projectedHandles.filter(handle => selectedKeys.has(handle.node_id)).map(handle => handle.c[item.axis]));
     const finiteValues = values.filter(Number.isFinite);
     if (finiteValues.length) {
       bounds.min = Math.min(...finiteValues); bounds.max = Math.max(...finiteValues);
@@ -583,7 +707,7 @@ function scales(item = selected()) {
   }
   for (const value of values) if (Number.isFinite(value)) { bounds.min = Math.min(bounds.min, value); bounds.max = Math.max(bounds.max, value); }
   if (bounds.min >= bounds.max) { bounds.min = supported.min; bounds.max = supported.max; }
-  const log = item?.coordinate === 'natural_log';
+  const log = (item?.authored?.bezier?.coordinate ?? item?.coordinate) === 'natural_log';
   const forward = value => log ? Math.log(value) : value;
   const inverse = value => log ? Math.exp(value) : value;
   const low = forward(bounds.min), high = forward(bounds.max);
@@ -661,12 +785,22 @@ function renderTimeline() {
     else renderScalarStack(paths, item, scale);
     paths.append(svgEl('path', { class: 'resolved-trace', d: tracePath(traceFrames, frame => selectedResolved(frame, item), scale) }), svgEl('path', { class: 'authored-trace', d: tracePath(traceFrames, frame => authoredAt(frame, item), scale) }));
     svg.append(paths);
+    if ((item.map && item.path.version === 'map-path/3') || item.authored?.kind === 'bezier') {
+      const handles = svgEl('g', { class: 'map-timeline-handles', 'clip-path': 'url(#plot-clip)' });
+      renderMapHandles(handles, {
+        handles: drag?.handles ?? projectedHandles, nodes: drag?.mapNodes ?? projectedNodes,
+        selectedIds: selectedKeys, scalar: !item.map,
+        point: handle => [scale.x(handle.time_seconds), scale.y(item.map ? handle.c[item.axis] : handle.physical_value)],
+        anchorPoint: node => [scale.x(node.time_seconds), scale.y(item.map ? node.c[item.axis] : node.physical_value)], svgEl,
+      });
+      svg.append(handles);
+    }
     const keys = drag?.keys ?? timelineNodes(item);
     for (const key of keys.filter(value => value.time >= viewStart && value.time <= viewEnd)) {
       svg.append(svgEl('circle', { class: `node${selectedKeys.has(key.id) ? ' selected' : ''}${drag ? ' dragging' : ''}`, 'data-key': key.id, cx: scale.x(key.time), cy: scale.y(key.value), r: selectedKeys.has(key.id) ? 5 : 4.5, tabindex: 0, role: 'button', 'aria-label': `Node at ${number(key.time)} seconds, value ${number(key.value)}` }));
     }
     if (!traceFrames.length) svg.append(svgEl('text', { class: 'grid-label', x: (plot.left + plot.right) / 2, y: (plot.top + plot.bottom) / 2, 'text-anchor': 'middle' }, 'Evaluated curve will appear here'));
-    $('#timeline-help').textContent = item.map ? 'Hold a c node: Map preview · drag: edit shared path · Escape: cancel' : item.authored ? 'Ruler: seek · double-click: add · drag nodes · Shift: select several' : 'Read-only source signal. Prepare audio to view its trace.';
+    $('#timeline-help').textContent = item.map ? 'Circle: position / time · square: Bézier control · selected node opens Map editor · Escape: cancel' : item.authored?.kind === 'bezier' ? 'Circle: node · square: Bézier control · drag in time and value · Shift: select several · Escape: cancel' : item.authored ? 'Ruler: seek · double-click: add · drag nodes · Shift: select several' : 'Read-only source signal. Prepare audio to view its trace.';
   }
   svg.append(svgEl('line', { class: 'playhead', x1: scale.x(playhead), x2: scale.x(playhead), y1: 0, y2: 240 }));
 }
@@ -677,13 +811,18 @@ async function loadTrace() {
     const item = selected();
     const [response, nodes] = await Promise.all([
       request('/api/trace', { start_seconds: viewStart, end_seconds: viewEnd, points: 420, revision }),
-      item?.map ? request('/api/map-authoring', { revision, action: 'inspect', axis: mapAxisName(item.axis) }) : item?.authored ? request('/api/authoring', { authored_id: item.authoredId, revision }) : Promise.resolve({ nodes: [] }),
+      item?.map ? request('/api/map-authoring', { revision, action: 'inspect', axis: mapAxisName(item.axis) }) : item?.authored?.kind === 'bezier' ? request('/api/bezier-authoring', bezierRequest('inspect', {}, item, revision)) : item?.authored ? request('/api/authoring', { authored_id: item.authoredId, revision }) : Promise.resolve({ nodes: [] }),
     ]);
     if (serial !== traceRequest || revision !== session.revision) return;
     traceFrames = Array.isArray(response) ? response : response.frames;
     projectedNodes = nodes.nodes;
-    if (item?.map) renderInspector();
+    projectedHandles = nodes.handles ?? [];
+    if (item?.map || item?.authored?.kind === 'bezier') {
+      selectedKeys = new Set([...selectedKeys].filter(id => projectedNodes.some(node => node.id === id)));
+      syncMapSelection(); renderInspector();
+    }
     renderTimeline();
+    void refreshPinnedMap();
   } catch (error) {
     if (serial !== traceRequest || revision !== session.revision) return;
     traceFrames = []; renderTimeline();
@@ -736,7 +875,7 @@ function showMusicalPosition(position) {
 function timelineNodes(item = selected()) {
   if (item?.map) return projectedNodes.map(node => ({ id: node.id, time: node.time_seconds, value: node.c[item.axis] }));
   if (item?.authored?.kind === 'envelope') return item.authored.keys;
-  if (item?.authored?.kind === 'spline') return projectedNodes.map(node => ({ id: node.id, time: node.time_seconds, value: node.physical_value }));
+  if (['spline', 'bezier'].includes(item?.authored?.kind)) return projectedNodes.map(node => ({ id: node.id, time: node.time_seconds, value: node.physical_value }));
   return [];
 }
 function seek(time) {
@@ -774,37 +913,115 @@ function eventPoint(event) {
   return { x: (event.clientX - bounds.left) / bounds.width * 900, y: (event.clientY - bounds.top) / bounds.height * 240 };
 }
 function startDrag(event) {
-  if (busy || event.button !== 0) return;
+  if (busy || drag || event.button !== 0) return;
   const point = eventPoint(event), item = selected();
   if (point.y <= plot.rulerBottom) { seek(scales().time(point.x)); return; }
+  const handleTarget = event.target.closest('[data-map-handle], [data-bezier-handle]');
+  if (handleTarget) { startHandleDrag(event, handleTarget.dataset.mapHandle ?? handleTarget.dataset.bezierHandle, 'timeline'); return; }
   const id = event.target.dataset.key;
-  if (!id || !item?.editable || !['envelope', 'spline', 'map_path'].includes(item.authored?.kind)) return;
+  if (!id || !item?.editable || !['envelope', 'spline', 'bezier', 'map_path'].includes(item.authored?.kind)) {
+    if (!id && selectedKeys.size) {
+      selectedKeys.clear(); syncMapSelection(); renderInspector(); renderTimeline();
+    }
+    return;
+  }
   event.preventDefault(); pause();
   if (event.shiftKey) { if (selectedKeys.has(id)) selectedKeys.delete(id); else selectedKeys.add(id); }
   else if (!selectedKeys.has(id)) selectedKeys = new Set([id]);
-  if (!selectedKeys.size) { renderInspector(); renderTimeline(); return; }
+  if (!selectedKeys.size) { syncMapSelection(); renderInspector(); renderTimeline(); return; }
   const nodes = timelineNodes(item);
   const scale = scales(item);
-  drag = { pointerId: event.pointerId, point, original: clone(nodes), keys: clone(nodes), moved: false, selection: clone(selection), scale, revision: session.revision, map: !!item.map, axis: item.axis, originalFrames: traceFrames, selectedIds: [...selectedKeys], requested: 0, previewPending: false };
+  drag = { pointerId: event.pointerId, point, original: clone(nodes), keys: clone(nodes), moved: false, selection: clone(selection), scale, revision: session.revision, map: !!item.map, bezier: item.authored.kind === 'bezier', axis: item.axis, originalFrames: traceFrames, originalPreview: mapPreview.response, selectedIds: [...selectedKeys], requested: 0, previewPending: false, captureTarget: $('#timeline'), surface: 'timeline' };
   if (item.map) {
-    traceRequest++;
-    mapPreview.show(drag.selectedIds, { x: event.clientX, y: event.clientY });
+    traceRequest++; mapPreviewRequest++;
+    syncMapSelection();
+    drag.point = eventPoint(event);
+    if (mapPreview.pinned) drag.viewport = mapPreview.viewport;
     void updateMapDragPreview(drag);
-  }
+  } else if (drag.bezier) traceRequest++;
   $('#timeline').setPointerCapture(event.pointerId); renderInspector(); renderTimeline();
 }
+
+function startHandleDrag(event, key, surface) {
+  const item = selected();
+  if (busy || drag || event.button !== 0 || !(item?.map && item.path.version === 'map-path/3') && item?.authored?.kind !== 'bezier') return;
+  if (surface === 'map' && mapPreview.response?.revision !== session.revision) return;
+  const handles = surface === 'map' ? mapPreview.response?.handles : projectedHandles;
+  const handle = handles?.find(value => mapHandleKey(value) === key);
+  if (!handle) return;
+  event.preventDefault(); event.stopPropagation(); pause();
+  selectedKeys = new Set([handle.node_id]);
+  const captureTarget = surface === 'map' ? $('[data-map-overlay]') : $('#timeline');
+  const nodes = timelineNodes(), point = surface === 'map' ? { x: event.clientX, y: event.clientY } : eventPoint(event);
+  drag = {
+    pointerId: event.pointerId, point, original: clone(nodes), keys: clone(nodes), moved: false,
+    selection: clone(selection), scale: scales(), revision: session.revision, map: !!item.map, bezier: !item.map,
+    axis: item.axis, originalFrames: traceFrames, originalPreview: mapPreview.response,
+    selectedIds: [...selectedKeys], requested: 0, previewPending: false,
+    captureTarget, surface, handle: clone(handle), handleValue: item.map ? handle.c[item.axis] : handle.physical_value, handleTime: handle.time_seconds,
+    handleC: item.map ? clone(handle.c) : null, mapPoint: surface === 'map' ? mapPreview.coordinateAt(event) : null,
+    handles: clone(handles), mapNodes: surface === 'map' ? mapPreview.response.nodes : projectedNodes,
+  };
+  traceRequest++; mapPreviewRequest++;
+  syncMapSelection();
+  if (mapPreview.pinned) drag.viewport = mapPreview.viewport;
+  captureTarget.setPointerCapture(event.pointerId);
+  if (item.map) void updateMapDragPreview(drag);
+  renderInspector(); renderTimeline();
+}
+
+function mapGestureRequest(gesture) {
+  if (gesture.mapNode) return {
+    revision: gesture.revision, action: 'move_point', axis: mapAxisName(gesture.axis),
+    node_id: gesture.mapNode.id, c: clone(gesture.handleC),
+  };
+  if (gesture.handle) return {
+    revision: gesture.revision, action: 'control', axis: mapAxisName(gesture.axis),
+    node_id: gesture.handle.node_id, side: gesture.handle.side,
+    ...(gesture.surface === 'map' ? { c: clone(gesture.handleC) } : { time_seconds: gesture.handleTime, physical_value: gesture.handleValue }),
+  };
+  return {
+    revision: gesture.revision, action: 'move', axis: mapAxisName(gesture.axis),
+    nodes: gesture.keys.map(key => ({ id: key.id, time_seconds: key.time, physical_value: key.value })),
+  };
+}
+
+function startMapNodeDrag(event, id) {
+  if (busy || drag || event.button !== 0 || !mapSelection() || mapPreview.response?.revision !== session.revision) return;
+  const node = mapPreview.response?.nodes.find(value => value.id === id);
+  if (!node) return;
+  if (event.altKey && selectedKeys.has(id)) {
+    const handles = mapPreview.response.c_path?.version === 'map-path/3' ? mapPreview.response.handles?.filter(handle => handle.node_id === id) : [];
+    const handle = handles?.find(value => value.side === 'outgoing') ?? handles?.[0];
+    if (handle) { startHandleDrag(event, mapHandleKey(handle), 'map'); return; }
+  }
+  event.preventDefault(); event.stopPropagation();
+  if (event.shiftKey) { selectKey(id, { extend: true }); return; }
+  pause(); selectedKeys = new Set([id]);
+  const nodes = timelineNodes(), captureTarget = $('[data-map-overlay]');
+  drag = {
+    pointerId: event.pointerId, point: { x: event.clientX, y: event.clientY },
+    original: clone(nodes), keys: clone(nodes), moved: false, selection: clone(selection),
+    scale: scales(), revision: session.revision, map: true, axis: selected().axis,
+    originalFrames: traceFrames, originalPreview: mapPreview.response, selectedIds: [id],
+    requested: 0, previewPending: false, captureTarget, surface: 'map', mapNode: clone(node),
+    handleC: clone(node.c), mapPoint: mapPreview.coordinateAt(event), viewport: mapPreview.viewport,
+    handles: mapPreview.response.handles, mapNodes: mapPreview.response.nodes,
+  };
+  traceRequest++; mapPreviewRequest++; syncMapSelection();
+  captureTarget.setPointerCapture(event.pointerId);
+  void updateMapDragPreview(drag); renderInspector(); renderTimeline();
+}
+
 async function updateMapDragPreview(gesture) {
   if (gesture.previewPending || drag !== gesture) return;
   gesture.previewPending = true;
   try {
     do {
-      const requested = gesture.requested, keys = clone(gesture.keys);
+      const requested = gesture.requested, edit = mapGestureRequest(gesture);
       mapPreview.pending();
       try {
-        const draft = gesture.moved ? await request('/api/map-authoring', {
-          revision: gesture.revision, action: 'move', axis: mapAxisName(gesture.axis),
-          nodes: keys.map(key => ({ id: key.id, time_seconds: key.time, physical_value: key.value })),
-        }) : { c_path: mapPath() };
+        const draft = gesture.moved ? await request('/api/map-authoring', edit) : { c_path: mapPath() };
         if (drag !== gesture || gesture.revision !== session.revision) return;
         const preview = await request('/api/map-preview', {
           revision: gesture.revision, c_path: draft.c_path, selected_node_ids: gesture.selectedIds,
@@ -815,9 +1032,13 @@ async function updateMapDragPreview(gesture) {
         // The first view is retained for the complete gesture, including when
         // another pointer update arrived while the first raster was loading.
         gesture.viewport ??= preview.viewport;
-        mapPreview.update(preview);
+        gesture.image ??= preview.image;
         if (requested === gesture.requested) {
+          mapPreview.update({ ...preview, revision: gesture.revision, ...(!mapPreview.response && gesture.image && !preview.image ? { image: gesture.image } : {}) });
           traceFrames = preview.frames;
+          gesture.handles = preview.handles ?? draft.handles ?? [];
+          gesture.mapNodes = preview.nodes ?? draft.nodes ?? projectedNodes;
+          if (gesture.mapNode) gesture.keys = gesture.mapNodes.map(node => ({ id: node.id, time: node.time_seconds, value: node.c[gesture.axis] }));
           gesture.applied = requested; gesture.lastDraft = draft;
           renderTimeline();
         }
@@ -832,8 +1053,63 @@ async function updateMapDragPreview(gesture) {
     } while (drag === gesture);
   } finally { gesture.previewPending = false; }
 }
+function bezierGestureRequest(gesture) {
+  const values = gesture.handle
+    ? { node_id: gesture.handle.node_id, side: gesture.handle.side, time_seconds: gesture.handleTime, physical_value: gesture.handleValue }
+    : { nodes: gesture.keys.map(key => ({ id: key.id, time_seconds: key.time, physical_value: key.value })) };
+  return bezierRequest(gesture.handle ? 'handle' : 'move', {
+    ...values, start_seconds: viewStart, end_seconds: viewEnd, points: 420,
+  }, selected(), gesture.revision);
+}
+async function updateBezierDragPreview(gesture) {
+  if (gesture.previewPending || drag !== gesture) return;
+  gesture.previewPending = true;
+  try {
+    do {
+      const requested = gesture.requested;
+      try {
+        const draft = await request('/api/bezier-authoring', bezierGestureRequest(gesture));
+        if (drag !== gesture || gesture.revision !== session.revision) return;
+        if (requested === gesture.requested) {
+          traceFrames = draft.frames;
+          gesture.handles = draft.handles;
+          gesture.mapNodes = draft.nodes;
+          gesture.keys = draft.nodes.map(node => ({ id: node.id, time: node.time_seconds, value: node.physical_value }));
+          gesture.applied = requested; gesture.lastDraft = draft;
+          renderTimeline();
+        }
+      } catch (error) {
+        if (drag !== gesture) return;
+        if (requested === gesture.requested) {
+          traceFrames = []; renderTimeline();
+          $('#timeline-help').textContent = `Invalid Bézier edit: ${errorMessage(error)}`;
+        }
+      }
+      if (requested === gesture.requested) break;
+    } while (drag === gesture);
+  } finally { gesture.previewPending = false; }
+}
 function moveDrag(event) {
   if (!drag || event.pointerId !== drag.pointerId) return;
+  if (drag.handle || drag.mapNode) {
+    const point = drag.surface === 'map' ? { x: event.clientX, y: event.clientY } : eventPoint(event);
+    const dy = point.y - drag.point.y;
+    const dx = point.x - drag.point.x;
+    if (Math.abs(dx) + Math.abs(dy) < 2 && !drag.moved) return;
+    drag.moved = true;
+    if (drag.surface === 'map') {
+      const c = mapPreview.coordinateAt(event);
+      if (!c || !drag.mapPoint) return;
+      drag.handleC = (drag.handle ?? drag.mapNode).c.map((value, axis) => value + c[axis] - drag.mapPoint[axis]);
+    } else {
+      const originalValue = drag.map ? drag.handle.c[drag.axis] : drag.handle.physical_value;
+      drag.handleValue = drag.scale.value(drag.scale.y(originalValue) + dy);
+      drag.handleTime = drag.handle.time_seconds + drag.scale.time(point.x) - drag.scale.time(drag.point.x);
+    }
+    drag.requested++;
+    if (drag.map) void updateMapDragPreview(drag); else void updateBezierDragPreview(drag);
+    return;
+  }
   const point = eventPoint(event), scale = scales(), item = selected();
   if (Math.abs(point.x - drag.point.x) + Math.abs(point.y - drag.point.y) < 2 && !drag.moved) return;
   drag.moved = true;
@@ -853,33 +1129,45 @@ function moveDrag(event) {
   for (const key of chosen) limitedDy = Math.max(plot.top - scale.y(key.value), Math.min(plot.bottom - scale.y(key.value), limitedDy));
   drag.keys = drag.original.map(key => selectedKeys.has(key.id) ? { ...key, time: key.time + dt, value: Math.max(item.bounds.min, Math.min(item.bounds.max, scale.value(scale.y(key.value) + limitedDy))) } : key);
   if (drag.map) { drag.requested++; void updateMapDragPreview(drag); }
+  else if (drag.bezier) { drag.requested++; void updateBezierDragPreview(drag); }
   renderTimeline();
 }
 function endDrag(event, cancel = false) {
   if (!drag || event.pointerId !== drag.pointerId) return;
   const previous = drag; drag = null;
-  if (previous.map) { mapPreview.hide(); traceFrames = previous.originalFrames; }
-  if ($('#timeline').hasPointerCapture(event.pointerId)) $('#timeline').releasePointerCapture(event.pointerId);
-  if (cancel || !previous.moved) { renderTimeline(); return; }
+  if (previous.bezier) traceFrames = previous.originalFrames;
+  if (previous.map) {
+    mapPreview.hide(); traceFrames = previous.originalFrames;
+    if (mapPreview.pinned && previous.originalPreview) mapPreview.update(previous.originalPreview);
+  }
+  if (previous.captureTarget.hasPointerCapture(event.pointerId)) previous.captureTarget.releasePointerCapture(event.pointerId);
+  if (cancel || !previous.moved) {
+    renderTimeline();
+    if (previous.map && !projectedNodes.length) void loadTrace();
+    else if (previous.map && mapPreview.pinned) void refreshPinnedMap();
+    else if (previous.bezier && !projectedNodes.length) void loadTrace();
+    return;
+  }
   void transact(async p => {
     const item = selected(p);
     if (previous.map) {
       const verified = previous.applied === previous.requested && previous.lastDraft?.project;
-      const result = verified ? previous.lastDraft : await request('/api/map-authoring', {
-        revision: previous.revision, action: 'move', axis: mapAxisName(previous.axis),
-        nodes: previous.keys.map(key => ({ id: key.id, time_seconds: key.time, physical_value: key.value })),
-      });
+      const result = verified ? previous.lastDraft : await request('/api/map-authoring', mapGestureRequest(previous));
       if (!verified) await request('/api/map-preview', {
         revision: previous.revision, c_path: result.c_path, selected_node_ids: previous.selectedIds,
         start_seconds: viewStart, end_seconds: viewEnd, points: 420, include_image: false,
         ...(previous.viewport ? { viewport: previous.viewport } : {}),
       });
       installMapDraft(p, result);
+    } else if (previous.bezier) {
+      const verified = previous.applied === previous.requested && previous.lastDraft?.project;
+      const result = verified ? previous.lastDraft : await request('/api/bezier-authoring', bezierGestureRequest(previous));
+      installBezierDraft(p, result);
     } else if (item.authored.kind === 'spline') {
       const authored = await request('/api/authoring', { revision: session.revision, authored_id: item.authoredId, action: 'move', nodes: previous.keys.map(key => ({ id: key.id, time_seconds: key.time, physical_value: key.value })) });
       setAuthored(p, authored);
     } else item.authored.keys = previous.keys.sort((a, b) => a.time - b.time);
-  }, previous.map ? 'Shared Map nodes moved' : 'Automation nodes moved');
+  }, previous.handle ? 'Bézier control point updated' : previous.map ? 'Shared Map nodes moved' : 'Automation nodes moved').then(() => { if (mapPreview.pinned) void refreshPinnedMap(); });
 }
 
 function confirmReplace() { return !session?.dirty || window.confirm('This project has unsaved changes. Replace it without saving?'); }
@@ -1003,7 +1291,7 @@ function openSourceDialog(kind = 'authored') {
 function sourceTypeChanged() {
   const audio = $('#source-type').value === 'audio_rms';
   $('#source-audio-fields').hidden = !audio;
-  $('#source-hint').textContent = audio ? 'Causal crossover and RMS analysis of a linked recording. Prepare analysis before auditioning.' : 'A normalized 0–1 control with a constant or an editable envelope.';
+  $('#source-hint').textContent = audio ? 'Causal crossover and RMS analysis of a linked recording. Prepare analysis before auditioning.' : 'A normalized 0–1 control with a constant value or an editable Bézier curve.';
 }
 function openRouteDialog() {
   if (!project().routing.sources.length) { openSourceDialog(); status('Add a source first, then connect it'); return; }
@@ -1018,6 +1306,40 @@ function openRouteDialog() {
 async function initialize() {
   $('#dismiss-error').onclick = clearError;
   mapPreview = createMapPreview($('#map-preview'));
+  $('[data-map-close]').onclick = () => {
+    if (drag?.map) endDrag({ pointerId: drag.pointerId }, true);
+    selectedKeys.clear(); syncMapSelection(); renderInspector(); renderTimeline();
+  };
+  $('[data-map-fit]').onclick = () => { if (!drag) void refreshPinnedMap({ fit: true }); };
+  $('[data-map-zoom-in]').onclick = () => zoomMapView(.5);
+  $('[data-map-zoom-out]').onclick = () => zoomMapView(2);
+  const mapOverlay = $('[data-map-overlay]');
+  mapOverlay.addEventListener('pointerdown', event => {
+    if (!mapPreview.pinned || busy || drag || event.button !== 0) return;
+    const handle = event.target.closest('[data-map-handle]');
+    if (handle) { startHandleDrag(event, handle.dataset.mapHandle, 'map'); return; }
+    const id = event.target.dataset.mapNode;
+    if (id) startMapNodeDrag(event, id);
+    else { selectedKeys.clear(); syncMapSelection(); renderInspector(); renderTimeline(); }
+  });
+  mapOverlay.addEventListener('pointermove', moveDrag);
+  mapOverlay.addEventListener('pointerup', event => endDrag(event));
+  mapOverlay.addEventListener('pointercancel', event => endDrag(event, true));
+  mapOverlay.addEventListener('lostpointercapture', event => { if (drag) endDrag(event, true); });
+  const activateControl = event => {
+    if (!['Enter', ' '].includes(event.key) || busy || drag) return;
+    const handle = event.target.closest('[data-map-handle], [data-bezier-handle]');
+    const id = handle?.dataset.nodeId ?? event.target.dataset.mapNode ?? event.target.dataset.key;
+    if (!id) return;
+    event.preventDefault(); event.stopPropagation();
+    selectKey(id, { extend: event.shiftKey });
+    if (handle) {
+      const map = mapSelection(), index = projectedNodes.findIndex(node => node.id === id);
+      $(`[aria-label="${map ? 'Map node' : 'Node'} ${index + 1} ${handle.dataset.side} ${map ? selected().axis === 0 ? 'real' : 'imaginary' : 'value'}"]`)?.focus();
+    }
+  };
+  mapOverlay.addEventListener('keydown', activateControl);
+  $('#timeline').addEventListener('keydown', activateControl);
   try { renderer = await createProjectRenderer($('#preview'), { fixedSize: exportMode }); }
   catch (error) { if (exportMode) throw error; showError(error); }
   window.projectCanvas = $('#preview');
@@ -1094,7 +1416,7 @@ async function initialize() {
   $('#timeline').addEventListener('pointerup', event => endDrag(event));
   $('#timeline').addEventListener('pointercancel', event => endDrag(event, true));
   $('#timeline').addEventListener('lostpointercapture', event => { if (drag) endDrag(event, true); });
-  $('#timeline').addEventListener('dblclick', event => { const point = eventPoint(event); if (!event.target.dataset.key && point.y >= plot.top && point.y <= plot.bottom && point.x >= plot.left && point.x <= plot.right) { const scale = scales(); addKey(scale.time(point.x), scale.value(point.y)); } });
+  $('#timeline').addEventListener('dblclick', event => { const point = eventPoint(event); if (!event.target.dataset.key && !event.target.closest('[data-map-handle], [data-bezier-handle]') && point.y >= plot.top && point.y <= plot.bottom && point.x >= plot.left && point.x <= plot.right) { const scale = scales(); addKey(scale.time(point.x), scale.value(point.y)); } });
   $('#timeline').addEventListener('wheel', event => {
     if (!event.ctrlKey && !event.metaKey) return;
     event.preventDefault(); if (drag) return;
@@ -1110,6 +1432,7 @@ async function initialize() {
     const modifier = event.ctrlKey || event.metaKey;
     if (event.key === 'Escape' && drag) { endDrag({ pointerId: drag.pointerId }, true); return; }
     if (drag) return;
+    if (event.key === 'Escape' && mapPreview.pinned && !typing) { selectedKeys.clear(); syncMapSelection(); renderInspector(); renderTimeline(); return; }
     if (modifier && event.key.toLowerCase() === 's') { event.preventDefault(); if (event.shiftKey) showSaveAs(); else void save(); return; }
     if (typing || document.querySelector('dialog[open]')) return;
     if (modifier && event.key.toLowerCase() === 'o') { event.preventDefault(); void openDialog(); }

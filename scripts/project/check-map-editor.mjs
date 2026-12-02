@@ -19,7 +19,7 @@ try {
   const idle = () => page.waitForFunction(() => document.querySelector('#workspace')?.getAttribute('aria-busy') === 'false');
   const state = () => page.evaluate(() => fetch('/api/session').then(response => response.json()));
   const update = async action => {
-    const response = page.waitForResponse(response => response.url().endsWith('/api/update') && response.request().method() === 'POST');
+    const response = page.waitForResponse(response => response.url().endsWith('/api/update') && response.request().method() === 'POST' || response.url().endsWith('/api/map-authoring') && response.status() >= 400);
     await action();
     const result = await response;
     assert.equal(result.status(), 200, await result.text());
@@ -30,7 +30,11 @@ try {
     const input = page.getByRole('spinbutton', { name, exact: true });
     await input.fill(String(value)); await input.press('Tab');
   });
-  const chooseMap = axis => page.locator(`#lane-list [data-lane-id="julia.seed_${axis}"]`).click();
+  const chooseMap = async axis => {
+    const count = (await state()).project.instrument.c_path.nodes.length;
+    await page.locator(`#lane-list [data-lane-id="julia.seed_${axis}"]`).click();
+    await page.waitForFunction(count => document.querySelectorAll('#timeline .node').length === count, count);
+  };
   const frame = async time => {
     const { revision } = await state();
     return page.evaluate(async ({ revision, time_seconds }) => {
@@ -39,7 +43,17 @@ try {
       return response.json();
     }, { revision, time_seconds: time });
   };
-  const readyMapPreview = () => page.waitForFunction(() => !document.querySelector('#map-preview').hidden && document.querySelector('#map-preview').dataset.state === 'ready');
+  const readyMapPreview = async () => {
+    try {
+      await page.waitForFunction(() => !document.querySelector('#map-preview').hidden && ['ready', 'invalid'].includes(document.querySelector('#map-preview').dataset.state));
+      assert.equal(await page.locator('#map-preview').getAttribute('data-state'), 'ready', await page.locator('[data-map-notice]').textContent());
+    }
+    catch (error) {
+      await page.screenshot({ path: '/workspace/scratch/e7456c58d7a3/map-editor-failure.png', fullPage: true });
+      console.error(await page.evaluate(() => ({ state: document.querySelector('#map-preview').dataset.state, hidden: document.querySelector('#map-preview').hidden, notice: document.querySelector('[data-map-notice]').textContent, error: document.querySelector('#error-message').textContent })));
+      throw error;
+    }
+  };
   const mapNode = () => page.locator('#timeline .node').last();
   const beginDrag = async () => {
     const box = await mapNode().boundingBox();
@@ -56,7 +70,7 @@ try {
   await page.locator('#new-form button[type=submit]').click();
   await page.waitForFunction(() => document.querySelector('#project-title').value === 'Map stack fixture'); await idle();
   let session = await state();
-  assert.equal(session.project.version, 3);
+  assert.equal(session.project.version, 4);
   assert.equal(session.project.instrument.c_path.nodes.length, 1);
   assert(!session.project.routing.parameters.some(parameter => parameter.id.startsWith('julia.seed_')));
   await chooseMap('real');
@@ -64,6 +78,11 @@ try {
   await update(() => page.getByRole('button', { name: 'Automate', exact: true }).click());
   session = await editNumber('Map node 2 real', -.746);
   session = await editNumber('Map node 2 imaginary', .187);
+  await page.getByRole('button', { name: 'Select Map node 2', exact: true }).click();
+  await readyMapPreview();
+  assert.equal(session.project.instrument.c_path.version, 'map-path/3');
+  assert.equal(await page.getByRole('combobox', { name: 'Map handle family', exact: true }).count(), 0);
+  assert.equal(await page.getByRole('spinbutton', { name: 'Map node 2 incoming real', exact: true }).count(), 1);
   const sharedIds = session.project.instrument.c_path.nodes.map(node => node.id);
   await chooseMap('imag');
   await page.waitForFunction(() => document.querySelectorAll('#timeline .node').length === 2);
@@ -127,7 +146,7 @@ try {
   assert.equal(await page.locator('#map-preview').getAttribute('data-viewport'), viewport, 'viewport remains fixed during the drag');
   assert.deepEqual((await state()).project.instrument.c_path, beforeDrag.project.instrument.c_path, 'a preview never installs the draft');
   session = await update(() => page.mouse.up());
-  assert(await page.locator('#map-preview').isHidden());
+  assert(await page.locator('#map-preview').isVisible(), 'the selected-node Map editor stays open after release');
   assert.deepEqual(session.project.instrument.c_path.nodes.map(node => node.id), sharedIds);
   assert.notEqual(session.project.instrument.c_path.nodes[1].c[0], beforeDrag.project.instrument.c_path.nodes[1].c[0]);
   assert.equal(session.project.instrument.c_path.nodes[1].c[1], beforeDrag.project.instrument.c_path.nodes[1].c[1]);
@@ -144,7 +163,7 @@ try {
   await page.mouse.move(point.x, point.y + 3);
   await cancelPreview; await readyMapPreview();
   await page.keyboard.press('Escape'); await page.mouse.up();
-  assert(await page.locator('#map-preview').isHidden());
+  assert(await page.locator('#map-preview').isVisible(), 'Escape cancels the gesture and retains the selected-node editor');
   assert.equal((await state()).revision, beforeCancel.revision);
   assert.deepEqual((await state()).project.instrument.c_path, beforeCancel.project.instrument.c_path);
 
@@ -154,7 +173,7 @@ try {
   await pointerCancelPreview; await readyMapPreview();
   await page.locator('#timeline').dispatchEvent('pointercancel', { pointerId: 1, pointerType: 'mouse' });
   await page.mouse.up();
-  assert(await page.locator('#map-preview').isHidden());
+  assert(await page.locator('#map-preview').isVisible());
   assert.equal((await state()).revision, beforeCancel.revision, 'pointer cancellation discards the complete candidate');
 
   let releasePreview;
@@ -166,6 +185,7 @@ try {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
   await entered;
   await page.keyboard.press('Escape'); await page.mouse.up();
+  await page.keyboard.press('Escape');
   const lateResponse = page.waitForResponse(response => response.url().endsWith('/api/map-preview'));
   releasePreview(); await lateResponse;
   await page.unroute('**/api/map-preview');
@@ -198,7 +218,7 @@ try {
     await page.screenshot({ path: process.env.FRACTALSYNC_MAP_UI_SCREENSHOT, fullPage: true });
     await page.keyboard.press('Escape'); await page.mouse.up();
   }
-  console.log('Map editor passed: shared c nodes, missing-audio authored trace, RMS→Scale, signed Turn stack, preview recomputation, stable viewport, one-gesture undo, Escape/pointercancel/stale-response cancellation, invalid-edit rollback, Save/Open parity.');
+  console.log('Map editor passed: shared c nodes, missing-audio authored trace, RMS→Scale, signed Turn stack, persistent selected-node Map view, Bézier controls, preview recomputation, stable viewport, one-gesture undo, Escape/pointercancel/stale-response cancellation, invalid-edit rollback, Save/Open parity.');
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));

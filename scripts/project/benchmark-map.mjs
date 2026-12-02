@@ -1,7 +1,7 @@
 // Reproducible Map path loading/editing measurement, not a realtime SLA.
 // Build the selected Rust binary before running. No audio, preview raster or
 // render frames are prepared, and there is no performance pass/fail threshold.
-// Usage: node scripts/project/benchmark-map.mjs [anchors=32] [repeats=5]
+// Usage: node scripts/project/benchmark-map.mjs [anchors=32] [repeats=5] [--free-jets|--control-points]
 // FRACTALSYNC_PROJECT_BIN selects another binary, including a release build.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -13,11 +13,14 @@ import {ProjectEngine, repositoryRoot} from './project-files.mjs';
 
 const count = Number(process.argv[2] || 32);
 const repeats = Number(process.argv[3] || 5);
+const freeJets = process.argv.includes('--free-jets');
+const controlPoints = process.argv.includes('--control-points');
+if (freeJets && controlPoints) throw Error('Select either --free-jets or --control-points.');
 if (!Number.isInteger(count) || count < 4 || count > 512) throw Error('Use 4..512 anchors.');
 if (!Number.isInteger(repeats) || repeats < 1 || repeats > 30) throw Error('Use 1..30 repeats.');
 const binary = resolve(process.env.FRACTALSYNC_PROJECT_BIN || join(repositoryRoot, 'target', 'debug', `fractalsync_project${process.platform === 'win32' ? '.exe' : ''}`));
 const binaryHash = createHash('sha256').update(await readFile(binary)).digest('hex');
-const duration = count;
+const duration = freeJets || controlPoints ? count - 1 : count;
 const create = {op:'new', id:'map-benchmark', title:'Map benchmark', duration_seconds:duration};
 const elapsed = async operation => {
   const start = performance.now();
@@ -46,8 +49,16 @@ try {
   const newConstantMs = performance.now() - start;
   assert(constant.instrument.c_path, 'Rebuild the Rust binary: native Map paths are unavailable.');
   const project = structuredClone(constant);
+  // Retain the original stopped-geodesic benchmark as an explicit old-provider
+  // fixture. Current /3 control polygons also invalidate neighboring spans
+  // whose inferred shared acceleration/jerk changed.
+  project.instrument.c_path.version = controlPoints ? 'map-path/3' : freeJets ? 'map-path/2' : 'map-path/1';
+  if (!freeJets && !controlPoints) project.instrument.c_path.geometry.provider_version = 'geometry-provider/1';
   project.instrument.c_path.nodes = Array.from({length:count}, (_,i) => ({id:`c.node.${i}`, time:i,
-    c:i % 2 ? [-0.746,0.187] : [-0.745,0.186]}));
+    c:i % 2 ? [-0.746,0.187] : [-0.745,0.186],
+    ...(freeJets ? {jets:{velocity:i===0||i===count-1 ? [0,0] : [.00001,-.000005],acceleration:[0,0],jerk:[0,0]}} : {}),
+    ...(controlPoints && i > 0 ? {incoming:{time:i-1/3,c:i%2 ? [-0.746,0.187] : [-0.745,0.186]}} : {}),
+    ...(controlPoints && i < count-1 ? {outgoing:{time:i+1/3,c:i%2 ? [-0.746,0.187] : [-0.745,0.186]}} : {})}));
 
   const constantLoads = [];
   for (let i=0; i<repeats; i++) constantLoads.push((await elapsed(() => engine.request({op:'load',project:constant}))).ms);
@@ -79,22 +90,29 @@ try {
   }
 
   const middle = Math.floor(count / 2);
+  const influencedSpans = [middle-2,middle-1,middle,middle+1].filter(i => i>=0 && i<count-1).length;
+  const coordinateReuse = controlPoints ? count-1-influencedSpans : count-3;
+  const timeReuse = controlPoints ? coordinateReuse : freeJets ? count-3 : count-1;
   const retimed = structuredClone(project);
   retimed.instrument.c_path.nodes[middle].time += 0.125;
+  if (controlPoints) for (const side of ['incoming','outgoing']) retimed.instrument.c_path.nodes[middle][side].time += 0.125;
   const timeEdits = [];
   for (let i=0; i<repeats; i++) {
     await engine.request({op:'load',project});
     timeEdits.push((await elapsed(() => engine.request({op:'load',project:retimed}))).ms);
-    assert.equal(reused(await diagnostics(engine)), count - 1);
+    assert.equal(reused(await diagnostics(engine)), timeReuse);
   }
 
   const moved = structuredClone(project);
   moved.instrument.c_path.nodes[middle].c[0] -= 0.00002;
+  // The fixture starts with collapsed spatial controls, so transporting each
+  // zero tangent to the new anchor leaves the control at that new anchor.
+  if (controlPoints) for (const side of ['incoming','outgoing']) moved.instrument.c_path.nodes[middle][side].c = [...moved.instrument.c_path.nodes[middle].c];
   const coordinateEdits = [];
   for (let i=0; i<repeats; i++) {
     await engine.request({op:'load',project});
     coordinateEdits.push((await elapsed(() => engine.request({op:'load',project:moved}))).ms);
-    assert.equal(reused(await diagnostics(engine)), count - 3);
+    assert.equal(reused(await diagnostics(engine)), coordinateReuse);
   }
 
   // The ordinary authoring request returns a validated draft and its diagnostic
@@ -105,13 +123,30 @@ try {
     const measured = await elapsed(() => engine.request({op:'map_authoring',action:'move',axis:'real',
       nodes:[{id:project.instrument.c_path.nodes[middle].id,time_seconds:middle,physical_value:moved.instrument.c_path.nodes[middle].c[0]}]}));
     draftEdits.push(measured.ms);
+    assert.equal(reused(measured.result.diagnostics), coordinateReuse);
+  }
+
+  const jetEdits = [];
+  if (freeJets) for (let i=0; i<repeats; i++) {
+    const measured = await elapsed(() => engine.request({op:'map_authoring',action:'jet',axis:'real',
+      node_id:project.instrument.c_path.nodes[middle].id,derivative:'velocity',value:[.000012,-.000005]}));
+    jetEdits.push(measured.ms);
     assert.equal(reused(measured.result.diagnostics), count - 3);
+  }
+
+  const controlEdits = [];
+  if (controlPoints) for (let i=0; i<repeats; i++) {
+    const node = project.instrument.c_path.nodes[middle];
+    const measured = await elapsed(() => engine.request({op:'map_authoring',action:'control',axis:'real',
+      node_id:node.id,side:'outgoing',c:[node.c[0]+0.00001,node.c[1]-0.000005]}));
+    controlEdits.push(measured.ms);
+    assert.equal(reused(measured.result.diagnostics), coordinateReuse);
   }
 
   console.log(JSON.stringify({
     environment:{platform:process.platform,arch:process.arch,cpu:cpus()[0]?.model,node:process.version,binary,
       binary_sha256:binaryHash,build_profile:binary.includes('/target/debug/') ? 'debug (unoptimized)' : 'custom binary; see build command'},
-    fixture:{engine_version:project.engine_version,anchors:count,spans:count-1,duration_seconds:duration,
+    fixture:{engine_version:project.engine_version,path_version:project.instrument.c_path.version,anchors:count,spans:count-1,duration_seconds:duration,
       document_bytes:Buffer.byteLength(JSON.stringify(project)),audio_sources:0,geometry:project.instrument.c_path.geometry,
       solver_versions:[...new Set(freshDetails.map(d => d.solver_version))],
       solved_steps:freshDetails.reduce((n,d) => n + d.steps,0),
@@ -121,10 +156,12 @@ try {
     constant_load:summarize(constantLoads),
     warm_process_fresh_path_load:{...summarize(freshLoads),reused_spans:0},
     unchanged_path_load:{...summarize(unchangedLoads),reused_spans:count-1},
-    node_time_edit:{...summarize(timeEdits),reused_spans:count-1},
-    node_coordinate_edit:{...summarize(coordinateEdits),reused_spans:count-3},
-    node_coordinate_authoring_draft:{...summarize(draftEdits),reused_spans:count-3},
+    node_time_edit:{...summarize(timeEdits),reused_spans:timeReuse},
+    node_coordinate_edit:{...summarize(coordinateEdits),reused_spans:coordinateReuse},
+    node_coordinate_authoring_draft:{...summarize(draftEdits),reused_spans:coordinateReuse},
+    ...(freeJets ? {node_velocity_authoring_draft:{...summarize(jetEdits),reused_spans:count-3}} : {}),
+    ...(controlPoints ? {node_control_authoring_draft:{...summarize(controlEdits),reused_spans:coordinateReuse}} : {}),
     measurement:'Node JSON serialization + local IPC + Rust deserialize/validate/compile + normalized JSON response. Diagnostics inspections and reset loads are outside each timed sample. No audio, raster preview, render frames, browser or file reads beyond binary identity.',
-    limitation:'Alternating nearby anchors exercise a well-conditioned local path, not worst-case geodesic solving. No performance threshold or realtime guarantee.'
+    limitation:'Alternating nearby anchors exercise a local path, not worst-case geodesic solving. The /3 fixture has collapsed spatial controls before its measured control edit. Inferred shared jets can invalidate four spans for one interior edit. No performance threshold or realtime guarantee.'
   },null,2));
 } finally { coldEngine?.close(); engine.close(); }

@@ -154,7 +154,8 @@ pub struct ProjectedNode {
     pub time_seconds: f64,
     pub c: [f64; 2],
     pub physical_value: f64,
-    pub jets: MapJets,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub jets: Option<MapJets>,
 }
 
 /// A display control for a tangent vector, not a point constrained to the
@@ -190,7 +191,7 @@ pub fn project_nodes(
                 time_seconds: seconds(transport, path.time_coordinate, n.time)?,
                 c: n.c,
                 physical_value: n.c[axis.index()],
-                jets: n.jets.unwrap_or_default(),
+                jets: n.jets,
             })
         })
         .collect()
@@ -400,19 +401,23 @@ fn move_control_node(
         .into_iter()
         .flatten()
     {
-        let tangent = log_map(node.c, handle.c, geometry)?;
-        let transported = parallel_transport_jets(
-            node.c,
-            c,
-            MapJets {
-                velocity: tangent,
-                ..MapJets::default()
-            },
-            geometry,
-        )?
-        .velocity;
-        handle.c = exp_map(c, transported, geometry)?;
-        handle.time += time - node.time;
+        if node.c != c {
+            let tangent = log_map(node.c, handle.c, geometry)?;
+            let transported = parallel_transport_jets(
+                node.c,
+                c,
+                MapJets {
+                    velocity: tangent,
+                    ..MapJets::default()
+                },
+                geometry,
+            )?
+            .velocity;
+            handle.c = exp_map(c, transported, geometry)?;
+        }
+        if time != node.time {
+            handle.time += time - node.time;
+        }
     }
     if let Some(jets) = node.jets {
         node.jets = Some(parallel_transport_jets(node.c, c, jets, geometry)?);
@@ -631,8 +636,11 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
             let selected = selected
                 .as_mut()
                 .ok_or("No Map control exists on this side of the node")?;
+            let original = selected.clone();
             if let Some(time) = time_seconds {
-                selected.time = transport.clock_position(path.time_coordinate, *time)?;
+                if *time != seconds(transport, path.time_coordinate, selected.time)? {
+                    selected.time = transport.clock_position(path.time_coordinate, *time)?;
+                }
             }
             if selected.time == node.time {
                 return Err("A timeline handle needs a nonzero time reach".into());
@@ -643,10 +651,12 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
             if let Some(value) = physical_value {
                 selected.c[axis.index()] = *value;
             }
-            let tangent = log_map(node.c, selected.c, &path.geometry)?;
-            if let Some(other) = opposite {
-                let factor = (other.time - node.time) / (selected.time - node.time);
-                other.c = exp_map(node.c, tangent.map(|v| v * factor), &path.geometry)?;
+            if *selected != original {
+                let tangent = log_map(node.c, selected.c, &path.geometry)?;
+                if let Some(other) = opposite {
+                    let factor = (other.time - node.time) / (selected.time - node.time);
+                    other.c = exp_map(node.c, tangent.map(|v| v * factor), &path.geometry)?;
+                }
             }
         }
         MapEdit::Move { nodes, .. } => {
@@ -666,12 +676,14 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
                     .ok_or("unknown Map node ID")?;
                 let mut c = node.c;
                 c[axis.index()] = change.physical_value;
-                move_control_node(
-                    node,
-                    c,
-                    transport.clock_position(path.time_coordinate, change.time_seconds)?,
-                    &path.geometry,
-                )?;
+                let time = if change.time_seconds
+                    == seconds(transport, path.time_coordinate, node.time)?
+                {
+                    node.time
+                } else {
+                    transport.clock_position(path.time_coordinate, change.time_seconds)?
+                };
+                move_control_node(node, c, time, &path.geometry)?;
             }
             if path.version != VERSION_V3 {
                 path.nodes.sort_by(|a, b| a.time.total_cmp(&b.time));
@@ -865,6 +877,9 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
                         .into(),
                 );
             }
+            // A compatibility edit from /3 begins with its actual compiled
+            // vectors, so editing one projection preserves the other axis.
+            to_jets(path, compiled)?;
             let node = &path.nodes[index];
             let mut vector = derivative.vector(node.jets.unwrap_or_default());
             if let Some(value) = physical_value {
@@ -876,7 +891,6 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
             if vector.iter().any(|v| !v.is_finite()) {
                 return Err("Map derivatives must be finite".into());
             }
-            to_jets(path, compiled)?;
             derivative.set(
                 path.nodes[index].jets.as_mut().expect("converted jets"),
                 vector,

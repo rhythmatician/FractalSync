@@ -308,3 +308,66 @@ fn invalid_controls_and_uncoupled_velocity_are_rejected_before_publication() {
     assert!(exp_map(C, [f64::NAN, 0.0], &path.geometry).is_err());
     assert!(log_map(C, [2.1, 0.0], &path.geometry).is_err());
 }
+
+#[test]
+fn ordinary_map_preview_control_drag_meets_the_same_strict_dense_jet_gate() {
+    let _lock = global_test_mutex()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner());
+    load_builtin_distance_field("mandelbrot_default").unwrap();
+    for (out_time, outgoing) in [
+        (1.0 + 2.0 / 3.0, [-0.7448579881656806, 0.18609467455621304]),
+        (1.7646462905337774, [-0.7442063158544313, 0.1863]),
+    ] {
+        let mut path = MapPath::constant_bezier(C);
+        path.nodes[0].outgoing = Some(MapControlPoint {
+            time: 1.0 / 3.0,
+            c: C,
+        });
+        let in_time = 1.0 - 1.0 / 3.0;
+        let tangent = log_map(C, outgoing, &path.geometry).unwrap();
+        let incoming = exp_map(
+            C,
+            tangent.map(|v| v * (in_time - 1.0) / (out_time - 1.0)),
+            &path.geometry,
+        )
+        .unwrap();
+        path.nodes.push(MapNode {
+            id: "middle".into(),
+            time: 1.0,
+            c: C,
+            jets: None,
+            incoming: Some(MapControlPoint {
+                time: in_time,
+                c: incoming,
+            }),
+            outgoing: Some(MapControlPoint {
+                time: out_time,
+                c: outgoing,
+            }),
+        });
+        path.nodes.push(MapNode {
+            id: "end".into(),
+            time: 3.0,
+            c: C,
+            jets: None,
+            incoming: Some(MapControlPoint {
+                time: 3.0 - 2.0 / 3.0,
+                c: C,
+            }),
+            outgoing: None,
+        });
+        let curve = CompiledMapPath::compile(&path, 3.0).unwrap();
+        assert_ne!(curve.evaluate(1.5).unwrap(), C);
+        for d in curve.diagnostics() {
+            for (error, tolerance) in d
+                .dense_output_jet_error
+                .unwrap()
+                .into_iter()
+                .zip(d.jet_tolerance.unwrap())
+            {
+                assert!(error <= tolerance);
+            }
+        }
+    }
+}

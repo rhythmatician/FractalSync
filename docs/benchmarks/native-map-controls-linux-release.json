@@ -1,0 +1,120 @@
+{
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "node": "v24.22.3",
+    "binary": "/tmp/fractalsync-release/release/fractalsync_project",
+    "binary_sha256": "1e0b6ac4d42da2cf7e5cec458307523dfd84925eb4568b3336431b2018cf0b69",
+    "build_profile": "custom binary; see build command"
+  },
+  "fixture": {
+    "engine_version": "fractalsync-project/4",
+    "path_version": "map-path/3",
+    "anchors": 8,
+    "spans": 7,
+    "duration_seconds": 7,
+    "document_bytes": 4124,
+    "audio_sources": 0,
+    "geometry": {
+      "d_ref": 0.1,
+      "epsilon": 0.0001,
+      "lambda_sq": 1,
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "quality": "raster_bridge",
+      "raster_sha256": "d9ca3119d809950d235bdf4ba683f1040ceab1bb3546e9abe9e350aaadf15ac7"
+    },
+    "solver_versions": [
+      "map-control-polygon-hermite/1"
+    ],
+    "solved_steps": 512,
+    "resolution_limited_spans": 7
+  },
+  "process_start_and_new_constant_ms": 14.704261999999993,
+  "process_start_and_fresh_path_load_ms": 135.358552,
+  "constant_load": {
+    "runs": 3,
+    "median_ms": 0.42897299999999916,
+    "min_ms": 0.41892799999999397,
+    "max_ms": 1.3667669999999958,
+    "samples_ms": [
+      0.42897299999999916,
+      0.41892799999999397,
+      1.3667669999999958
+    ]
+  },
+  "warm_process_fresh_path_load": {
+    "runs": 3,
+    "median_ms": 180.671023,
+    "min_ms": 135.677694,
+    "max_ms": 183.61594500000007,
+    "samples_ms": [
+      135.677694,
+      183.61594500000007,
+      180.671023
+    ],
+    "reused_spans": 0
+  },
+  "unchanged_path_load": {
+    "runs": 3,
+    "median_ms": 0.8793779999999742,
+    "min_ms": 0.6650809999999865,
+    "max_ms": 3.1551470000000563,
+    "samples_ms": [
+      3.1551470000000563,
+      0.8793779999999742,
+      0.6650809999999865
+    ],
+    "reused_spans": 7
+  },
+  "node_time_edit": {
+    "runs": 3,
+    "median_ms": 75.62209900000005,
+    "min_ms": 74.17473200000018,
+    "max_ms": 94.12903200000005,
+    "samples_ms": [
+      94.12903200000005,
+      75.62209900000005,
+      74.17473200000018
+    ],
+    "reused_spans": 3
+  },
+  "node_coordinate_edit": {
+    "runs": 3,
+    "median_ms": 102.00543799999991,
+    "min_ms": 75.97656099999995,
+    "max_ms": 103.07112499999994,
+    "samples_ms": [
+      103.07112499999994,
+      102.00543799999991,
+      75.97656099999995
+    ],
+    "reused_spans": 3
+  },
+  "node_coordinate_authoring_draft": {
+    "runs": 3,
+    "median_ms": 77.33477700000003,
+    "min_ms": 76.59423300000003,
+    "max_ms": 95.16675400000008,
+    "samples_ms": [
+      95.16675400000008,
+      76.59423300000003,
+      77.33477700000003
+    ],
+    "reused_spans": 3
+  },
+  "node_control_authoring_draft": {
+    "runs": 3,
+    "median_ms": 73.2133429999999,
+    "min_ms": 70.50056999999993,
+    "max_ms": 73.79181800000015,
+    "samples_ms": [
+      70.50056999999993,
+      73.79181800000015,
+      73.2133429999999
+    ],
+    "reused_spans": 3
+  },
+  "measurement": "Node JSON serialization + local IPC + Rust deserialize/validate/compile + normalized JSON response. Diagnostics inspections and reset loads are outside each timed sample. No audio, raster preview, render frames, browser or file reads beyond binary identity.",
+  "limitation": "Alternating nearby anchors exercise a local path, not worst-case geodesic solving. The /3 fixture has collapsed spatial controls before its measured control edit. Inferred shared jets can invalidate four spans for one interior edit. No performance threshold or realtime guarantee."
+}

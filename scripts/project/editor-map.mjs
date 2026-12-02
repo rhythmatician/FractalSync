@@ -6,6 +6,32 @@ const finitePair = pair => Array.isArray(pair) && pair.length === 2 && pair.ever
 
 export const mapAxis = id => id === 'julia.seed_real' ? 0 : id === 'julia.seed_imag' ? 1 : null;
 export const mapLayerColor = (layer, index = 0) => COLORS[layer.axis] ?? FALLBACK_COLORS[index % FALLBACK_COLORS.length];
+export const mapHandleKey = handle => `${handle.node_id}:${handle.side}`;
+
+// All views render the actual control points projected by Rust. The callbacks
+// only turn their coordinates into pixels; curve geometry stays in the compiler.
+export function renderMapHandles(group, { handles, nodes, selectedIds, point, anchorPoint, svgEl, interactive = true, scalar = false }) {
+  for (const handle of handles ?? []) {
+    if (!selectedIds.has(handle.node_id)) continue;
+    const node = nodes.find(value => value.id === handle.node_id);
+    if (!node || (scalar ? !Number.isFinite(handle.physical_value) : !finitePair(handle.c))) continue;
+    const anchor = anchorPoint(node), grip = point(handle);
+    if (![...anchor, ...grip].every(Number.isFinite)) continue;
+    const collapsed = Math.abs(anchor[0] - grip[0]) + Math.abs(anchor[1] - grip[1]) < .01;
+    const gripSize = collapsed ? 14 : 7;
+    const control = svgEl('g', {
+      class: 'bezier-handle', [scalar ? 'data-bezier-handle' : 'data-map-handle']: mapHandleKey(handle),
+      'data-node-id': handle.node_id, 'data-side': handle.side,
+      role: 'button', tabindex: interactive ? 0 : -1,
+      'aria-label': `${handle.side === 'incoming' ? 'Incoming' : 'Outgoing'} Bézier handle for ${scalar ? '' : 'Map '}node ${nodes.indexOf(node) + 1}`,
+    });
+    control.append(svgEl('line', { class: 'map-handle-line', x1: anchor[0], y1: anchor[1], x2: grip[0], y2: grip[1] }));
+    control.append(svgEl('rect', { class: 'map-handle-hit', x: grip[0] - 9, y: grip[1] - 9, width: 18, height: 18 }));
+    control.append(svgEl('rect', { class: `map-handle-grip${collapsed ? ' collapsed' : ''}`, x: grip[0] - gripSize / 2, y: grip[1] - gripSize / 2, width: gripSize, height: gripSize }));
+    control.append(svgEl('title', {}, `${handle.side === 'incoming' ? 'Incoming' : 'Outgoing'} control point · drag to shape the path`));
+    group.append(control);
+  }
+}
 
 // Each outline comes directly from the evaluator's before/after coordinates.
 // Even-odd filling handles a band's sign crossing without inventing a positive
@@ -60,12 +86,29 @@ export function renderMapStack(group, { frames, axis, scale, start, end, svgEl, 
 
 export function createMapPreview(container) {
   const canvas = container.querySelector('canvas');
+  const overlay = container.querySelector('[data-map-overlay]');
   const caption = container.querySelector('[data-map-caption]');
   const notice = container.querySelector('[data-map-notice]');
+  const close = container.querySelector('[data-map-close]');
+  const fit = container.querySelector('[data-map-fit]');
+  const svgEl = (tag, attrs = {}, text = '') => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    if (text) node.textContent = text;
+    return node;
+  };
   let baseImage = null;
   let lastResponse = null;
   let selected = new Set();
   let active = false;
+  let pinned = false;
+
+  function reflectPinned() {
+    container.dataset.pinned = String(pinned);
+    close.hidden = !pinned;
+    fit.hidden = !pinned;
+    overlay.setAttribute('aria-hidden', String(!pinned));
+  }
 
   function draw(response) {
     if (!active || !response?.viewport) return;
@@ -80,6 +123,8 @@ export function createMapPreview(container) {
     ctx.putImageData(baseImage, 0, 0);
     const { min_re, max_re, min_im, max_im } = response.viewport;
     const point = c => [(c[0] - min_re) / (max_re - min_re) * canvas.width, (max_im - c[1]) / (max_im - min_im) * canvas.height];
+    overlay.replaceChildren();
+    overlay.setAttribute('viewBox', `0 0 ${canvas.width} ${canvas.height}`);
     const samples = response.samples ?? [];
     const line = (key, color, width, dash) => {
       ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
@@ -101,43 +146,82 @@ export function createMapPreview(container) {
       if (!finitePair(samples[index].authored)) continue;
       ctx.beginPath(); ctx.arc(...point(samples[index].authored), 1.5, 0, Math.PI * 2); ctx.fillStyle = '#d1e7fa'; ctx.fill();
     }
-    for (const node of response.nodes ?? []) {
+    const orderedNodes = [...(response.nodes ?? [])].sort((a, b) => Number(selected.has(a.id)) - Number(selected.has(b.id)));
+    for (const node of orderedNodes) {
       if (!finitePair(node.c)) continue;
       ctx.beginPath(); ctx.arc(...point(node.c), selected.has(node.id) ? 5 : 3, 0, Math.PI * 2);
       ctx.fillStyle = selected.has(node.id) ? '#fff' : '#77a9d3'; ctx.fill();
       ctx.lineWidth = 1.5; ctx.strokeStyle = '#101a29'; ctx.stroke();
+    }
+    renderMapHandles(overlay, {
+      handles: response.c_path?.version === 'map-path/3' ? response.handles : [], nodes: response.nodes ?? [], selectedIds: selected,
+      point: handle => point(handle.c), anchorPoint: node => point(node.c), svgEl, interactive: pinned,
+    });
+    if (pinned) for (const node of orderedNodes) {
+      if (!finitePair(node.c)) continue;
+      overlay.append(svgEl('circle', {
+        class: 'map-anchor-hit', 'data-map-node': node.id,
+        cx: point(node.c)[0], cy: point(node.c)[1], r: selected.has(node.id) ? 5 : 7,
+        tabindex: 0, role: 'button', 'aria-label': `Move Map node ${(response.nodes ?? []).indexOf(node) + 1} on Map`,
+        'aria-pressed': String(selected.has(node.id)),
+      }));
+      overlay.lastChild.append(svgEl('title', {}, selected.has(node.id) ? 'Drag: move c · Alt-drag: pull a collapsed control point' : 'Drag to select and move c; time stays fixed'));
     }
     caption.textContent = 'Map Surface path · projected onto the Mandelbrot set';
     const limited = (response.diagnostics ?? []).filter(value => typeof value === 'object' && value.unresolved_samples > 0).length;
     const warnings = (response.diagnostics ?? []).filter(value => typeof value === 'string');
     if (limited) warnings.push(`Raster approximation · ${limited} span${limited === 1 ? '' : 's'} with resolution-limited geometry`);
     if (samples.some(sample => !finitePair(sample.resolved))) warnings.push('Authored path shown · driven preview unavailable');
-    notice.textContent = warnings.length ? warnings.join(' · ') : 'Blue: authored path · dashed: driven result · dots: sampled time';
+    const help = pinned
+      ? 'Circle: position · square: Bézier control point · time stays fixed in this view'
+      : 'Blue: authored path · dashed: driven result · dots: sampled time';
+    notice.textContent = [...warnings, help].join(' · ');
     container.dataset.state = 'ready';
     container.dataset.viewport = JSON.stringify(response.viewport);
   }
 
   return {
-    show(nodeIds, anchor) {
-      active = true; selected = new Set(nodeIds); baseImage = null; lastResponse = null;
+    show(nodeIds, options = {}) {
+      selected = new Set(nodeIds);
+      if (active && pinned) { if (lastResponse) draw(lastResponse); return; }
+      active = true; pinned = !!options.pinned; baseImage = null; lastResponse = null;
+      reflectPinned();
       container.hidden = false; container.dataset.state = 'pending';
-      caption.textContent = 'Evaluating local Map path…'; notice.textContent = 'Release to commit · Escape to cancel';
-      const width = container.offsetWidth, height = container.offsetHeight;
-      // Position once for the gesture. The view never chases the pointer.
-      const left = Math.min(window.innerWidth - width - 12, Math.max(12, anchor.x - width / 2));
-      const top = anchor.y - height - 18 >= 68 ? anchor.y - height - 18 : Math.min(window.innerHeight - height - 12, anchor.y + 22);
-      container.style.left = `${left}px`; container.style.top = `${Math.max(12, top)}px`;
+      caption.textContent = 'Evaluating local Map path…'; notice.textContent = 'Selected nodes remain editable here · release a drag to commit · Escape cancels';
       canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+      overlay.replaceChildren();
     },
     update(response) { lastResponse = response; draw(response); },
+    select(nodeIds) {
+      selected = new Set(nodeIds);
+      if (active && lastResponse) draw(lastResponse);
+    },
+    pin() {
+      if (!active) return;
+      pinned = true; reflectPinned();
+      if (lastResponse) draw(lastResponse);
+    },
     pending() { if (active) { container.dataset.state = 'pending'; notice.textContent = 'Updating path and driven contributions…'; } },
     error(error) {
       if (!active) return;
       container.dataset.state = 'invalid';
-      caption.textContent = 'This position cannot be applied';
+      caption.textContent = 'This Map edit cannot be applied';
       notice.textContent = error instanceof Error ? error.message : String(error);
     },
-    hide() { active = false; container.hidden = true; baseImage = null; lastResponse = null; delete container.dataset.viewport; },
+    hide(force = false) {
+      if (pinned && !force) return;
+      active = false; pinned = false; reflectPinned(); container.hidden = true;
+      baseImage = null; lastResponse = null; overlay.replaceChildren(); delete container.dataset.viewport;
+    },
+    coordinateAt(event) {
+      if (!lastResponse?.viewport) return null;
+      const bounds = canvas.getBoundingClientRect(), view = lastResponse.viewport;
+      return [view.min_re + (event.clientX - bounds.left) / bounds.width * (view.max_re - view.min_re),
+        view.max_im - (event.clientY - bounds.top) / bounds.height * (view.max_im - view.min_im)];
+    },
     get viewport() { return lastResponse?.viewport; },
+    get response() { return lastResponse; },
+    get pinned() { return pinned; },
+    get active() { return active; },
   };
 }

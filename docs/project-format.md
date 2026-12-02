@@ -5,17 +5,20 @@ author its controls, and reopen it without a recorded Lateralus score or recover
 evidence. The existing Lateralus editor remains available for reconstructing that
 performance. Its overlay JSON is a different document and is not silently imported.
 
-Native v3 stores one authored complex path for c on the Map Surface. Real and
+Native v4 stores one authored complex path for c on the Map Surface. Real and
 Imaginary timeline lanes project that path and display signed Scale/Turn signal
 contributions as stacked areas above its editable baseline. Crossover RMS can
-drive either local direction, with automation on the route depth. Holding a c
-node opens a local Mandelbrot preview of the actual compiled path.
+drive either local direction, with automation on the route depth. Selecting a c
+node opens a persistent Mandelbrot editing view of the actual compiled path.
 
 Seven other scalar instrument controls, authored control sources, low/mid/high
 crossover RMS, persistent routes, and an authored tempo/meter map remain
-available. Their C³ Hermite curves support editable velocity, acceleration and
-jerk. Map path anchors currently use zero temporal jets and a separate geometric
-construction described below. Preview and exports execute the same Rust plan.
+available. Automation uses nodes and freely movable Bézier control points in
+each parameter's natural geometry: linear values, logarithmic zoom, unwrapped
+rotation or the intrinsic Map Surface. The compiler derives acceleration and
+jerk from neighboring controls and reconciles C³ joins. Ordinary editing does
+not require derivative-family selectors or saved jerk settings. Preview and
+exports execute the same Rust plan.
 
 This implements a reference-playback authoring workflow. Live score following,
 confidence and cue progression, a general processor graph, and the full shader
@@ -50,6 +53,17 @@ On Windows, invoke `frontend\node_modules\.bin\playwright.cmd install chromium`.
 The host advertises video export only when a browser executable and FFmpeg are
 available. `FRACTALSYNC_PROJECT_BIN` can select a release or relocated Rust binary.
 
+For interactive Map editing, use an optimized build:
+
+```sh
+cargo build -p runtime_core --release --bin fractalsync_project
+FRACTALSYNC_PROJECT_BIN=target/release/fractalsync_project node scripts/project/serve.mjs --project-dir ./native-projects
+```
+
+In PowerShell, set `$env:FRACTALSYNC_PROJECT_BIN = "target/release/fractalsync_project.exe"`
+before running the same Node command. The default binary selection remains the
+debug build, so choosing a release binary is explicit.
+
 ## File menu and editing
 
 | Operation | Behavior |
@@ -70,46 +84,77 @@ keeps both versions. Browser navigation warns while the document is dirty.
 
 Select a destination, an authored source, a route depth or an eligible DSP
 control to use the shared inspector. **Constant** has no nodes. **Automate**
-creates a physical-value septic envelope. **Derivatives…** converts the selected
-constant or envelope to Hermite authoring, then exposes clock, interpolation
-coordinate, endpoint continuation, and each selected node's velocity,
-acceleration and jerk. Source and route selection refer to the saved control;
+creates Bézier automation in the parameter's natural coordinate. Selecting a
+node reveals thin handle lines with square control points. Drag a square in
+both time and value, or edit its time and physical value numerically. The
+incoming and outgoing handles share a tangent slope; moving one changes the
+other's slope without changing its time reach. The two reaches remain
+independent. Curvature depends on the neighboring controls, so extending a
+handle at the same slope can change acceleration without changing the node's
+instantaneous velocity. Source and route selection refer to the saved control;
 they do not create another copy of its curve.
+
+Existing envelopes and explicit Hermite curves retain their original evaluator.
+**Convert to Bézier handles** is an explicit, undoable edit that preserves nodes
+and tangent velocities but reconstructs higher derivatives and the intervening
+curve. Existing Hermite numeric fields remain under **Legacy Hermite values**
+for compatibility. They are not the normal Bézier authoring interface.
 
 For c, **Constant** stores one shared complex anchor and **Automate** creates
 two endpoint anchors. The Real and Imaginary inspectors edit the coordinates of
 the same node IDs and times. Moving either timeline projection recalculates the
-geometric path and its signal contributions. Adding an anchor introduces a
-zero-velocity/acceleration/jerk stop; unlike analytic insertion in a scalar
-Hermite curve, it can change the intervening trajectory and timing.
+geometric path and its signal contributions. A Map control point is a point on
+the same surface, with a saved time. The paired controls share an intrinsic
+tangent velocity, determined by their geodesic displacements and time reaches;
+they need not form a straight line in the flat Mandelbrot projection.
 
-Press a c node to show its neighboring path segments on a Mandelbrot raster.
-The preview viewport stays fixed for that gesture. Pointer movement asks Rust
+Select a c node to show its neighboring path segments on a Mandelbrot raster.
+The view stays open while a node remains selected. Thin lines and square grips
+show the node's incoming and outgoing control points. The view displays the
+actual compiled path, so the projection of an intrinsic curve is visible while
+editing either timeline component. Fit and Zoom change the viewport without
+changing the project.
+
+The Map view supports dragging a node's Real/Imaginary position together at
+fixed time. Timeline
+node dragging changes time and one position component; timeline handle dragging
+changes its saved time and one component of its surface position. Dragging a Map
+square moves both spatial components while keeping that control's time fixed.
+The other handle is coupled through the intrinsic tangent and retains its own
+time reach. Alt-dragging a selected Map node pulls out a spatially collapsed
+control whose square initially coincides with the node. Control points shape
+the curve; the curve is not required to pass through them.
+
+The preview viewport stays fixed for a gesture. Pointer movement asks Rust
 to compile a draft and return both path projections and stack boundaries. The
 solid path is authored; the dashed overlay is the resolved driven position.
-Release commits a valid edit as one undo operation and dismisses the preview.
-Escape or pointer cancellation discards the draft. Failed geometry edits leave
+Release commits a valid edit as one undo operation and keeps the selected-node
+view open. Escape or pointer cancellation discards the draft. Failed geometry edits leave
 the installed project unchanged. Missing audio leaves the authored path visible
 and does not invent a driven overlay.
 
 Nodes have stable identities. Numeric edits, individual/group dragging,
-undo/redo, deletion and double-click insertion modify the document. For a Hermite
-curve, **Add at playhead** splits the existing curve using its analytic jet;
-double-clicking a specific value deliberately inserts a zero-derivative node at
-that value. The timeline ruler seeks independently of node selection. Markers
-label structure and do not truncate or own envelopes.
+undo/redo, deletion and double-click insertion modify the document. For Bézier
+automation, **Add at playhead** samples the current position and tangent, then
+rebuilds the adjoining controls and their C³ reconciliation. A clicked value
+replaces the sampled position. This insertion is an authored reshape, not an
+exact de Casteljau split of the compiled curve. Retained Hermite curves have
+their separate analytic split operation, described below. The timeline ruler
+seeks independently of node selection. Markers label structure and do not
+truncate or own automation.
 
 The **Musical time map** section edits tempo and meter event lists. Transport
 shows seconds, bar/beat, meter and tempo, and accepts a quarter-note seek position.
-The timeline remains a seconds/physical-value projection. A score-clock spline's
-numeric inspector uses its stored quarter-note positions and per-quarter-note
-derivatives. Rust supplies the mappings, node projections and evaluated traces;
+The timeline remains a seconds/physical-value projection, with logarithmic
+vertical display for zoom. The Bézier inspector shows projected seconds and
+physical values even when the saved clock is quarter notes or values are stored
+as logarithms. Rust supplies mappings, node/control projections and evaluated traces;
 the browser does not implement another clock or spline evaluator.
 
 New connections start at zero depth so adding a route preserves the current
 output, including parameters already at a bound. Set its depth to introduce
 modulation. Routes remain configured at zero depth and while bypassed. Their
-depth parameter can itself have an envelope or Hermite spline. Route changes
+depth parameter can itself have Bézier automation or a retained older curve. Route changes
 and all other document edits pause playback. This version does not claim
 continuous live retargeting while editing.
 
@@ -129,8 +174,8 @@ small document efficiently.
 
 | Field | Meaning |
 | --- | --- |
-| `format`, `version` | `"fractalsync"`, `3`: document syntax and schema. |
-| `engine_version` | `"fractalsync-project/3"`: interpretation and supported runtime behavior. |
+| `format`, `version` | `"fractalsync"`, `4`: document syntax and schema. |
+| `engine_version` | `"fractalsync-project/4"`: interpretation and supported runtime behavior. |
 | `id`, `title` | Persistent project identity and display name. |
 | `duration_seconds` | Positive finite playback extent in song seconds. It also bounds curve continuation and validation. |
 | `instrument` | `{"kind":"julia","c_path":{...}}` in new projects. One versioned complex path owns c. Omitted `c_path` explicitly retains the legacy Cartesian lanes on migration. |
@@ -147,8 +192,8 @@ Node owns local files, uploads, decoding and process lifecycle. Browser JavaScri
 owns interaction, timeline geometry and shader bindings. There is no JavaScript
 spline or modulation evaluator.
 
-The three version fields have different jobs: native document schema `3`,
-native engine interpretation `fractalsync-project/3`, and routing contract `2`.
+The three version fields have different jobs: native document schema `4`,
+native engine interpretation `fractalsync-project/4`, and routing contract `2`.
 The embedded reference map separately declares `project-transport/1`. Unknown
 source types, dangling identities, duplicate persistent IDs, unsupported
 units/clocks and invalid bounds are rejected before a candidate replaces the
@@ -202,26 +247,98 @@ through the shared typed routing engine; those adapters are never persisted.
 
 ### Map Surface path and Scale/Turn
 
-`instrument.c_path` stores `version: "map-path/1"`, a seconds or score-quarter-note
-clock, explicit geometry configuration, and shared nodes of the form
-`{"id":"anchor","time":0,"c":[-0.745,0.186]}`. Geometry records the provider
+`instrument.c_path` stores `version: "map-path/3"` in new projects, a seconds or
+score-quarter-note clock, explicit geometry configuration, and shared nodes with
+incoming/outgoing surface control points. An interior node has this shape:
+
+```json
+{
+  "id": "anchor",
+  "time": 2,
+  "c": [-0.745, 0.186],
+  "incoming": {"time": 1.5, "c": [-0.745, 0.186]},
+  "outgoing": {"time": 2.5, "c": [-0.745, 0.186]}
+}
+```
+
+These control points are ordinary authored positions on the Map Surface.
+Real and Imaginary project the same controls, node identities and clock. They
+never become separately compiled Cartesian curves. The example has spatially
+collapsed controls and zero tangent velocity; neighboring controls still
+determine its acceleration and jerk. A first node has no incoming control, a
+last node has no outgoing control, and a single constant node has neither.
+
+Each span uses a monotone cubic clock with
+`t_start < t_outgoing <= t_incoming < t_end`. Its geometric control polygon has
+four points: the first node, its outgoing control, the next node's incoming
+control, and that next node. Geodesic logarithms give the polygon's three edge
+vectors. Parallel transport puts those vectors in each endpoint's tangent
+space; first and second edge differences give the reference acceleration and
+jerk, with the ordinary cubic factors 3, 6 and 6. Chain rules through the cubic
+clock express these reference jets in the saved clock.
+
+At a shared node the controls must specify one compatible tangent velocity.
+The compiler reconciles acceleration and jerk with the same local inverse-span
+weighting used by scalar Bézier automation below. It then solves a degree-seven
+intrinsic Hermite span in the normalized parameter, using the shared jets
+composed with that span's clock. The flat-metric limit reproduces an isolated
+ordinary cubic. On the curved surface this is a versioned **intrinsic
+control-polygon Hermite construction**, not exact recursive geodesic de
+Casteljau. It is also not a minimum-snap variational spline. The choice preserves
+meaningful control-point reach and compiler-owned C³ joins without exposing
+acceleration or jerk as authoring knobs.
+
+Geometry records the provider
 version, raster SHA-256 identity, `d_ref`, `epsilon`, `lambda_sq`, and quality
 policy. Default values come from the current canonical Map configuration, not
 the Manual Flight bowl. Solver coefficients, sampled curves, rasters and chart
 layers are derived data and are absent from the project file.
 
-Each pair of distinct anchors is connected by a **local numerical geodesic of
-the induced Map metric**. Rust solves the geodesic boundary-value problem with
-RK4 shooting, checks step doubling and dense-output position error, and compiles
-the result to shared C³ Hermite dense output. A septic time law brings velocity,
-acceleration and jerk to zero at each authored anchor. Both planar projections
-come from this one solved path. It is not an ambient hyperbolic geodesic, the
-older cornered metric-grid prototype, a global shortest-path guarantee, or a
-minimum-snap solver with arbitrary covariant endpoint jets.
+New `/3` paths pin `geometry-provider/1;authoring-f64/1`. This authoring provider
+retains the raster's interpolated values in `f64` through numerical derivative
+stencils; rounding those intermediate values to `f32` produced spurious jerk
+and rejected otherwise ordinary handle gestures. It uses the same raster
+coefficients, resolution, stencil policy and quality classifications. It does
+not claim greater underlying Mandelbrot accuracy or provider smoothness. New
+`/2` paths and explicit conversion also select this provider; retained `/1`
+projects keep `geometry-provider/1` and its previous sampling behavior. The
+canonical realtime physics provider is unchanged.
+
+The intrinsic solver uses a degree-seven **Riemannian polynomial** for the
+induced Map metric, with position, covariant velocity, acceleration and jerk
+prescribed at both ends. This is the polynomial definition in
+[Hinkle et al., *Polynomial Regression on Riemannian Manifolds*, §2.2](https://www.sci.utah.edu/~jacob/pubs/eccv2012.pdf),
+applied to endpoint interpolation. Rust solves eight scalar endpoint equations
+by damped numerical shooting. A parallel frame carries the vector polynomial
+along the surface; both Cartesian projections are outputs of the same solve.
+
+The intrinsic integrator uses the fifth-order Dormand–Prince accepted step.
+Fourth-order integration was insufficient for some ordinary control edits:
+differentiating its local position error three times reduced dense jerk
+convergence to second order. The fifth-order step and a bounded refinement
+budget resolve those cases without relaxing position or derivative tolerances.
+The retained `/1` solver is unchanged.
+
+Compilation checks endpoint derivatives, integration step doubling, and dense-output
+error. A node's Cartesian endpoint jets are computed once and shared by both
+adjoining spans. The connection's directional derivative needed for Cartesian
+jerk is estimated numerically under the pinned geometry policy. Finite tails
+outside the first and last anchors use intrinsic cubic continuation with the
+same endpoint jets; zero jets produce a hold.
+
+Changing a node's position parallel-transports its control displacements along
+the deterministic local old-to-new geodesic before reconstructing their surface
+positions. Changing its time shifts its attached control times. Every drag
+candidate starts from the installed project, so pointer-event history does not
+become geometry. Editing one control couples the other through the shared
+intrinsic velocity while preserving the other control's time reach. Changing a
+control can alter derived jets at both ends of its span and therefore its
+immediate neighbors; no global smoothing solve propagates the edit through the
+entire path. Cache keys include geometry, duration and derived endpoint data.
 
 The solver is local. Distant or ill-conditioned anchors may require an
-intermediate anchor, and failures do not substitute a Cartesian segment. New
-Map nodes must lie within the current provider domain `|c| < 2`. The default
+intermediate anchor, and failures do not substitute a Cartesian segment. Map
+nodes and controls must lie within the current provider domain `|c| < 2`. The default
 `raster_bridge` quality policy permits resolution-limited provider samples and
 reports them explicitly. `regular_only` rejects those samples. Both reject
 singular, outside-domain and failed queries. The current raster is an
@@ -231,6 +348,28 @@ Compiled polynomial seams and authored anchor joins are structurally C³ in c
 coordinates; their interpretation as a smooth intrinsic curve is conditional on
 the geometry provider. The saved raster identity prevents substituting a
 different field under the same provider contract version.
+
+#### Retained Map interpolation versions
+
+Native v3 files retain `map-path/1`, with nodes containing only `id`, `time`, and
+`c`. Its original stopped-geodesic solver and septic timing remain unchanged,
+including the existing raster query behavior. Loading or saving does not select
+the new solver. The GUI offers an explicit conversion to `/3` controls; it
+preserves node positions and tangent velocities, then reconstructs higher jets
+and the path between nodes. This is an undoable authored change, not a migration.
+
+`map-path/2` retains the explicit-jet compatibility model. Each node stores
+`jets: {"velocity":[...], "acceleration":[...], "jerk":[...]}` in its tangent
+space and saved clock, with no incoming/outgoing controls. Its degree-seven
+intrinsic Hermite evaluator uses those supplied endpoint jets directly. The
+compatibility API still supports explicit jet edits and diagnostic vector
+handles, but these are separate from the normal `/3` control-point UI.
+
+Native schema v4 admits all three path models. A v3 document rejects `/2`, `/3`,
+and future node fields, including `jets`, `incoming` or `outgoing` with a null
+value. The path schemas also reject mixtures of explicit jets and control
+points. Older documents cannot acquire new interpolation behavior by adding a
+field their declared version never supported.
 
 `map-drive/1` uses the existing marked repelling fixed-point response headings.
 Scale points along its local apparent Julia scaling direction; Turn is the
@@ -306,7 +445,137 @@ or duplicate those live belief types. It does not implement tempo ramps,
 score-following inference, confidence decay, occurrence/repeat progression,
 one-shot cue scheduling or an external DAW clock adapter.
 
-### Curves, coordinates and regularity
+### Scalar Bézier automation
+
+New scalar automation stores `kind: "bezier"`. Nodes and control points use the
+selected authoring coordinate and saved clock. This brightness example defines
+one cubic control polygon:
+
+```json
+{
+  "kind": "bezier",
+  "bezier": {
+    "time_coordinate": "song_seconds",
+    "coordinate": "linear",
+    "nodes": [
+      {
+        "id": "brightness.a",
+        "time": 0,
+        "value": 0.4,
+        "outgoing": {"time": 1, "value": 0.5}
+      },
+      {
+        "id": "brightness.b",
+        "time": 4,
+        "value": 0.6,
+        "incoming": {"time": 3, "value": 0.6}
+      }
+    ]
+  }
+}
+```
+
+`time_coordinate` is `song_seconds` or `score_quarter_notes`. Values and control
+points are stored in the same natural coordinate:
+
+| Coordinate | Stored node and control values | Evaluated physical value |
+| --- | --- | --- |
+| `linear` | Physical value. Used for brightness, additive controls and route depth. | Stored coordinate. |
+| `natural_log` | `ln(physical value)`. Used for positive zoom. | `exp(coordinate)`. |
+| `unwrapped_radians` | Angle with complete turns retained. | Stored angle without wrapping at ±π. |
+
+The inspector displays physical values; a zoom handle shown at 4 is stored as
+`ln(4)`. Handle motion and interpolation occur in the selected coordinate, so a
+straight logarithmic path from zoom 1 to 16 passes through 4 halfway through.
+This is an authoring choice recorded in the file, not just an axis display style.
+
+For each segment, the four time coordinates define a cubic Bézier clock `T(u)`
+and the four value coordinates define a reference cubic `Q_ref(u)`, with
+`0 <= u <= 1`. Control times must satisfy
+`t_start < t_outgoing <= t_incoming < t_end`; positive endpoint reaches and
+monotonicity prevent time reversal or a singular velocity. Times must also be
+distinguishable and derivatives representable in finite arithmetic. The first
+node has no incoming control, the last has no outgoing control, and a singleton
+has neither. Every adjoining side has exactly one control.
+
+The compiler derives saved-clock velocity, acceleration and jerk from each
+reference cubic by the chain rule through `T`. Incoming and outgoing handles
+at a shared node must specify a compatible velocity. For acceleration and jerk,
+the two adjacent estimates are reconciled locally. If the left and right spans
+have durations `h_L` and `h_R`, the shared derivative is
+
+\[
+d = \frac{h_R d_L + h_L d_R}{h_L+h_R},\qquad d\in\{a,j\}.
+\]
+
+These are inverse-duration weights: the nearer neighboring node contributes
+more strongly. The compiler composes the shared saved-clock jets back through
+each span's `T` and constructs a degree-seven Hermite value polynomial `Q(u)`.
+Playback solves the monotone clock and evaluates `Q(T^{-1}(t))`. This yields
+shared C³ endpoint jets while preserving the authored node positions and the
+first tangent direction and reach represented by the cubic controls. An
+isolated span, or a chain whose reference cubics already agree through jerk,
+reproduces the original cubic to numerical precision. Otherwise hidden
+higher-degree coefficients change around joins. This is a local C³ policy,
+not a minimum-snap optimization or a collection of independently authored jets.
+
+The reference curvature depends on both controls of a segment. Changing one
+handle's reach while holding its slope fixed can therefore change the curve
+and its acceleration. A changed control can also alter the neighboring span's
+shared jets; distant spans remain independent. The file stores only authored
+nodes, controls, clock and coordinate. It stores no velocity/acceleration/jerk
+fields, numerical solver coefficients or sampled traces.
+
+Outside the first and last nodes, a finite cubic Taylor continuation of the
+derived outer jet extends to the project edges. A singleton holds its value.
+The compiler validates these tails with the same bounds as the main spans;
+moving an endpoint inward does not silently replace its motion with a hold.
+No evaluation is permitted beyond the project's finite duration.
+
+Conversion from an existing envelope or Hermite curve is explicit. It preserves
+node identities, positions and tangent velocities, then constructs new controls
+and derives their higher jets. Clock or coordinate conversion of an existing
+Bézier curve likewise preserves the node tangent under the appropriate chain
+rule and reconstructs the curve; it does not promise identical motion between
+nodes. Insertion samples the compiled position and velocity, creates controls
+for the adjoining spans, and reconciles them again. It is not an exact split of
+the degree-seven compiled curve. Deletion rebuilds controls for newly adjoining
+nodes. Every edit passes complete validation before installation.
+
+### Bounds, clocks and C³ continuity
+
+Scalar compilers bounds-check complete polynomial spans and finite continuation
+intervals using Bernstein convex hulls with adaptive subdivision. Basic
+coefficient and subdivision arithmetic uses outward-rounded enclosures. The
+Bézier clock is monotone, so certifying its value polynomial over all
+`u in [0,1]` covers every saved-clock position. Control points may lie outside a
+destination's allowed value range when the entire compiled curve stays inside;
+the controls themselves must still be finite and representable in the selected
+coordinate. An inconclusive certificate rejects the candidate. Overshooting
+curves are not clipped into their bounds.
+
+Log-coordinate certificates additionally use monotonic `f64::exp` with a
+one-ULP outward guard, and evaluation checks the physical result. This guard is
+not a formal proof of the platform transcendental library's accuracy. Finite
+clock-derivative checks also reject controls too close in time for stable
+evaluation. Map paths have their additional geometry and branch checks above.
+
+The reference map is piecewise affine in time. A hard tempo change can break
+C³ after composing a moving score-clock curve with that map. At every nontrivial
+tempo change strictly inside the project interval, such a curve must therefore
+have an exact compiled node with zero velocity, acceleration and jerk, or be
+on a structurally constant span/held extension. An approximately stationary
+sample does not qualify. A horizontal or spatially collapsed Bézier handle
+only guarantees zero velocity; its neighboring controls can still imply
+nonzero acceleration or jerk. The compiler rejects that moving boundary even
+though the GUI has no jerk selector. Use a seconds-clock curve, a valid constant
+region, or author a curve whose derived boundary jet passes the check.
+
+Invalid tempo or curve edits leave the current document unchanged. Compiled
+authored controls retain the transport used for validation; evaluation cannot
+substitute a different map afterward. Smooth tempo ramps are separate work.
+
+### Retained scalar representations
 
 Constants use `{"kind":"constant","value":...}` and create no nodes. Existing
 physical envelopes remain valid with `kind: "envelope"` and
@@ -368,26 +637,11 @@ the corresponding project edge, allowing nonzero endpoint jets. Neither policy
 permits evaluation outside the finite project interval. A single node is allowed
 when its continuation defines that interval.
 
-The compiler bounds-checks complete spans and continuation intervals using
-Bernstein convex hulls with adaptive subdivision, not a fixed collection of
-frame samples. Basic coefficient and subdivision arithmetic uses outward-rounded
-enclosures. An inconclusive certificate is an error; derivatives are not changed
-and overshooting curves are not clipped into their bounds. Log-coordinate
-certificates additionally use monotonic `f64::exp` with a one-ULP outward guard,
-and evaluation checks the physical result. This guard is not a formal proof of
-the platform transcendental library's accuracy.
+Bounds and tempo requirements above apply to these retained representations
+without changing their evaluator. Their stored jets remain explicit.
 
-The reference map is piecewise affine in time. A hard tempo change can break
-C³ after composing a moving score curve with that map. At every nontrivial tempo
-change strictly inside the project interval, a score-clock spline must therefore
-have an explicit node with zero velocity, acceleration and jerk, or be on a
-structurally constant span/held extension. An approximately stationary sampled
-point does not qualify. Invalid tempo or curve edits leave the current document
-unchanged. Compiled authored controls retain the transport used for validation;
-evaluation cannot substitute a different map afterward.
-
-Rust owns GUI clock/coordinate conversion and physical node projection.
-Conversions retain IDs and apply the derivative chain rule through jerk at each
+For retained Hermite curves, Rust owns clock/coordinate conversion and physical
+node projection. Conversions retain IDs and apply the derivative chain rule through jerk at each
 node. Changing between seconds and quarter notes scales derivatives by the
 appropriate power of the local tempo and validates the result. Changing between
 physical and logarithmic coordinates preserves physical jets at the knots but
@@ -412,8 +666,9 @@ explicit, equivalence-tested migration exists.
 
 ### Source providers
 
-`authored` stores a constant, septic envelope or Hermite spline as `value`. It is useful both for
-musical control gestures and as an independent test of the whole routing workflow.
+`authored` stores a constant, Bézier curve, retained septic envelope or Hermite
+spline as `value`. It is useful both for musical control gestures and as an
+independent test of the whole routing workflow.
 
 `audio_rms` stores `asset_id`, `band`, `low_hz`, `high_hz`,
 `rms_window_seconds` and `normalization_gain`. Its optional `automation` object
@@ -508,10 +763,12 @@ generate frame traces for the whole song, load Lateralus evidence or render vide
 The editor requests a bounded trace for its visible time range separately.
 
 The persistent Rust process indexes and orders the graph for each accepted
-document revision. Frame requests reuse the compiled plan. Envelope and Hermite
-spans use ordered nodes and binary search on seeks; frame evaluation does not
-rebuild Hermite coefficients or repeat bounds certification. Parsing, explicit
-validation and installation can repeat checks, so document-open cost includes
+document revision. Frame requests reuse the compiled plan. Envelope, Hermite
+and Bézier spans use ordered nodes and binary search on seeks. Bézier playback
+also inverts its monotone cubic clock; it does not rebuild polynomial
+coefficients, solve intrinsic endpoints or repeat bounds certification for
+each frame. Parsing, explicit validation and installation can repeat checks,
+so document-open cost includes
 those paths. The transport caches tempo integrals and bar offsets. The current
 IPC projection still allocates inspectable output maps; it is not a hard
 real-time audio-thread API.
@@ -587,7 +844,14 @@ new parameter or DSP-control IDs rather than silently renaming saved objects.
 Julia seed components outside the implemented renderer's `[-1e6, 1e6]` range are
 also refused. Unknown v1 fields, incompatible descriptors, unsupported old
 authoring or malformed data do not get discarded to force a migration through.
-Opening leaves the original bytes untouched; the next explicit save writes v3.
+V3 files retain their `map-path/1` nodes and exact previous solver. The migration
+does not add derivative fields or select a new path model. A separate fixture
+records outputs from the prior v3 binary so migration is checked against the
+previous evaluator, not only against a round trip through the new code.
+Scalar `kind: "bezier"` is admitted only by native v4. Older document versions
+reject it even inside authored sources or DSP controls. V3 likewise rejects
+future Map versions and node fields before deserialization can discard them.
+Opening leaves the original bytes untouched; the next explicit save writes v4.
 Future schema changes likewise require explicit migrations and fixtures that
 prove saved intent survives.
 
@@ -613,15 +877,22 @@ node scripts/project/cli.mjs video MyProject.fractalsync performance.mp4 --fps 3
 
 cargo test -p runtime_core --test project_document --test project_audio --test project_v2 --test project_registry
 cargo test -p runtime_core --test project_transport --test project_spline --test project_authoring --test project_spline_insert
+cargo test -p runtime_core --test project_bezier --test project_bezier_authoring --test project_geometry_precision
 cargo test -p runtime_core --test project_map_path --test project_map_drive --test project_v3
+cargo test -p runtime_core --test project_map_bezier --test project_map_jets --test project_v4
+cargo test -p runtime_core --lib project_map_spline::tests
 cargo test -p runtime_core --lib project::regularity_tests
-node --test scripts/project/project-files.test.mjs scripts/project/workflow.test.mjs scripts/project/advanced-workflow.test.mjs scripts/project/map-workflow.test.mjs
+node --test scripts/project/project-files.test.mjs scripts/project/workflow.test.mjs scripts/project/advanced-workflow.test.mjs scripts/project/map-workflow.test.mjs scripts/project/map-jets-workflow.test.mjs scripts/project/bezier-workflow.test.mjs
 node scripts/project/check-editor.mjs
 node scripts/project/check-advanced-editor.mjs
+node scripts/project/check-bezier-editor.mjs
 node scripts/project/check-map-editor.mjs
+node scripts/project/check-map-handles.mjs
 node scripts/project/check-video.mjs
 node scripts/project/benchmark-load.mjs 20000
 node scripts/project/benchmark-map.mjs 32 5
+node scripts/project/benchmark-map.mjs 32 5 --free-jets
+node scripts/project/benchmark-map.mjs 8 3 --control-points
 ```
 
 The original [native project example](../examples/native-project.fractalsync)
@@ -642,14 +913,29 @@ path, signed stacks, popup and Save/Open behavior are immediately reviewable.
 To use crossover RMS instead, import audio and connect an RMS source to the
 same Scale or Turn ports; this path is exercised by the browser integration test.
 
+The v4 [Map Surface Bézier handles study](../examples/native-map-handles-project.fractalsync)
+uses the same signed signal gestures with `/3` control points. Select an anchor
+to expose its incoming/outgoing squares in both the timeline and persistent
+Map view. Move a timeline square horizontally and vertically to change its
+time reach and one spatial component; move it in the Map view to edit both
+spatial components at its saved time. The opposite side follows the shared
+intrinsic tangent and keeps its own reach. Fit and Zoom make small motions
+visible without changing the project. Alt-drag a selected Map anchor to pull
+out a spatially collapsed control point.
+
 Tests cover identity/evaluation round trips, v1 migration,
 malformed input, failed/conflicting saves, missing/altered media, cache reuse and
 invalidation, causal prefix invariance, portable recovery and source status
 distinctions. Focused v2 suites additionally cover analytic endpoint jets, bounds
 between nodes, finite continuation, score/seconds conversion, tempo/meter
 boundaries, derivative-preserving coordinate conversion and analytic insertion.
+The Bézier suites cover actual parametric cubic reproduction, nonuniform clocks,
+reach-dependent curvature at fixed tangent slope, two-sided C³ joins,
+logarithmic positivity, unwrapped rotation, whole-span bounds, finite tails and
+save/recompile determinism. Map control tests also use a known hyperbolic
+geodesic and the flat-metric limit; numerical provider limits remain explicit.
 
-The advanced host checks exercise actual `/api/transport` and `/api/authoring`
+The advanced host checks exercise actual `/api/transport` and authoring
 requests, registry metadata, migration/save/reopen, atomic rejection of unsafe
 tempo edits, and audio cache dependencies. Authoring inspect/convert/move/insert
 operations return projections or validated drafts; they do not modify the active
@@ -657,8 +943,25 @@ revision. `/api/update` compiles and installs an accepted candidate. Browser
 checks exercise the corresponding controls and persistence. Video is an offline
 use of the preview adapter, not a different curve evaluator.
 
-`/api/map-authoring` similarly returns inspected nodes or validated constant,
-convert, move, insert and delete drafts. `/api/map-preview` uses the same compiled
+`/api/bezier-authoring` maps to Rust's `bezier_authoring` operation, with actions
+`inspect`, `convert`, `move`, `handle`, `insert` and `delete`. Requests identify
+the selected control through `authored_id`. Handle edits specify `node_id`,
+`side`, `time_seconds` and `physical_value`; Rust converts the display values
+into the saved clock/coordinate, couples the opposite tangent and compiles a
+validated draft. Responses return the authored object, projected nodes and
+handles, and optionally evaluated trace frames. `/api/authoring` retains the
+older Hermite conversion, numeric editing and analytic insertion contract.
+
+`/api/map-authoring` provides `inspect`, `constant`, `convert`, `convert_handles`,
+`move`, `move_point`, `control`, `insert` and `delete`. `convert_handles` is the
+explicit transition from a retained path to `/3`. A `control` edit supplies
+`node_id`, `side`, an optional `time_seconds`, and either `physical_value` for
+the chosen Real/Imaginary axis or a full complex `c` point, never both. Rust
+updates the paired intrinsic tangent and validates the candidate. The separate
+`jet`, `handle` and `stop` actions remain for the `/2` compatibility model;
+their derivative-vector displays are not `/3` control points.
+
+`/api/map-preview` uses the same compiled
 candidate, prepared source samples and frame evaluator; it returns local path
 samples, signed stacks and a Rust-rendered Mandelbrot raster. It never installs
 the draft. The browser coalesces pointer updates and discards responses from a
@@ -672,7 +975,42 @@ Their authenticated evidence and tests remain in the existing recovery modules.
 
 ### Load measurement and validation boundary
 
-The v3 Map-path harness is reproducible with
+The new `map-path/3` benchmark was run with an optimized release build on the
+Linux x64 development host (AMD EPYC 9V74, Node 24.22.3). Its 4,124-byte document
+contains eight nearby alternating anchors, seven spans, and no audio sources.
+Three requests were measured for each repeated operation:
+
+| Operation | Median | Compiled spans reused |
+| --- | ---: | ---: |
+| Load constant project | 0.43 ms | 0 |
+| Fresh path compile in an existing process | 180.67 ms | 0/7 |
+| Load unchanged path | 0.88 ms | 7/7 |
+| Retime an interior anchor | 75.62 ms | 3/7 |
+| Move an interior anchor | 102.01 ms | 3/7 |
+| Coordinate edit through authoring-draft API | 77.33 ms | 3/7 |
+| Control edit through authoring-draft API | 73.21 ms | 3/7 |
+
+One process-start-plus-path-load observation was 135.36 ms. These are separate
+observations, not a claim that cold loading is faster than warm loading.
+The [complete measurement record](benchmarks/native-map-controls-linux-release.json)
+includes every sample, binary/raster identities, and solver metadata. Reproduce
+it by selecting the release binary with `FRACTALSYNC_PROJECT_BIN` and running
+`node scripts/project/benchmark-map.mjs 8 3 --control-points`.
+
+These requests include JSON serialization, local IPC, parsing, validation,
+compilation, and the normalized response. Audio preparation, preview raster
+generation, browser drawing and video encoding are excluded. All seven spans
+reported resolution-limited raster geometry. The fixture starts with collapsed
+spatial controls before the measured handle edit; this is a local example, not
+a worst-case or realtime guarantee. The corresponding debug run took 2,182.67 ms
+for fresh compilation and 1,138.83 ms for a control draft. Build optimization
+therefore matters for this editor.
+
+One edited interior node/control can invalidate four spans: each neighboring
+polygon contributes to shared acceleration and jerk at its endpoints. Reuse is
+based on complete immutable content keys, and the remaining spans stay cached.
+
+The retained `map-path/1` harness is reproducible with
 `node scripts/project/benchmark-map.mjs 32 5`. An unoptimized debug build on the
 Linux x64 development host (AMD EPYC 9V74, Node 24.22.3) produced these observations
 for a 4,451-byte document with 32 nearby alternating anchors and 31 spatial spans:
@@ -695,11 +1033,17 @@ export are excluded. The fixture uses 64 solver steps per span and reports
 resolution-limited bridge geometry. It is a favorable local case, not a worst
 case or a real-time guarantee. The harness records binary and raster identities.
 
-Compiled spatial spans are immutable shared objects. Equal geometry and paired
-endpoint coordinates permit reuse after retiming; moving one node changes its
+For this retained `/1` model, compiled spatial spans are immutable shared
+objects. Equal geometry and paired endpoint coordinates permit reuse after
+retiming; moving one node changes its
 two neighboring spans. Clock checks, branch certificates and raster identity
 checks still run. A fresh process solves the path again; this version does not
 persist solver caches or hide that first-load cost.
+
+These observations do not measure `/2` endpoint-jet or `/3` control-point
+compilation. The `--free-jets` switch measures `/2` separately; `/3` introduces
+clock-dependent endpoint reconciliation and can invalidate adjacent spans when
+a control changes. No `/3` timing guarantee is inferred from the `/1` table.
 
 The v2 load harness was run in the Linux x86_64 development environment with an
 unoptimized Rust build while other verification was running:

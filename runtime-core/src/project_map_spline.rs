@@ -31,7 +31,10 @@ type Gamma = [[[f64; 2]; 2]; 2];
 type Coefficients = [Vector; 7];
 type CartesianJet = [[f64; 4]; 2];
 const INITIAL_STEPS: usize = 32;
-const MAX_STEPS: usize = 512;
+// A local raster/stencil transition can need one more refinement than a
+// smooth-cell path. This increases the finite work budget, never the position
+// or derivative tolerance required to accept the compiled curve.
+const MAX_STEPS: usize = 1024;
 const MAX_NEWTON: usize = 16;
 const ABS_TOL: f64 = 2e-8;
 const REL_TOL: f64 = 2e-5;
@@ -264,17 +267,56 @@ fn integrate_with(
             e: std::array::from_fn(|i| std::array::from_fn(|j| columns[j][i])),
         })
     };
+    // Dormand--Prince fifth-order accepted step (six stages). The embedded
+    // fourth-order formula and its seventh FSAL stage are unnecessary here:
+    // independent step doubling and dense value/jet checks remain the gate.
+    // A fourth-order position integrator gives only O(h^2) dense jerk after
+    // its local O(h^5) position defect is divided by a cell width cubed.
+    // Reference tableau: Dormand & Prince (1980), also SciPy RK45:
+    // https://github.com/scipy/scipy/blob/v1.18.0/scipy/integrate/_ivp/rk.py
+    const C: [f64; 6] = [0.0, 1.0 / 5.0, 3.0 / 10.0, 4.0 / 5.0, 8.0 / 9.0, 1.0];
+    const A: [[f64; 5]; 6] = [
+        [0.0; 5],
+        [1.0 / 5.0, 0.0, 0.0, 0.0, 0.0],
+        [3.0 / 40.0, 9.0 / 40.0, 0.0, 0.0, 0.0],
+        [44.0 / 45.0, -56.0 / 15.0, 32.0 / 9.0, 0.0, 0.0],
+        [
+            19372.0 / 6561.0,
+            -25360.0 / 2187.0,
+            64448.0 / 6561.0,
+            -212.0 / 729.0,
+            0.0,
+        ],
+        [
+            9017.0 / 3168.0,
+            -355.0 / 33.0,
+            46732.0 / 5247.0,
+            49.0 / 176.0,
+            -5103.0 / 18656.0,
+        ],
+    ];
+    const B: [f64; 6] = [
+        35.0 / 384.0,
+        0.0,
+        500.0 / 1113.0,
+        125.0 / 192.0,
+        -2187.0 / 6784.0,
+        11.0 / 84.0,
+    ];
+    let zero = FrameState {
+        p: [0.0; 2],
+        origin: [0.0; 2],
+        e: [[0.0; 2]; 2],
+    };
     for index in 0..steps {
         let s = index as f64 / steps as f64;
-        let k1 = derivative(state, s)?;
-        let k2 = derivative(state.add(k1, h / 2.0), s + h / 2.0)?;
-        let k3 = derivative(state.add(k2, h / 2.0), s + h / 2.0)?;
-        let k4 = derivative(state.add(k3, h), s + h)?;
-        state = state
-            .add(k1, h / 6.0)
-            .add(k2, h / 3.0)
-            .add(k3, h / 3.0)
-            .add(k4, h / 6.0);
+        let mut stages = [zero; 6];
+        for i in 0..6 {
+            let increment = (0..i).fold(zero, |sum, j| sum.add(stages[j], A[i][j]));
+            stages[i] = derivative(state.add(increment, h), s + C[i] * h)?;
+        }
+        let increment = (0..6).fold(zero, |sum, i| sum.add(stages[i], B[i]));
+        state = state.add(increment, h);
         states.push(state);
     }
     Ok(states)
@@ -1275,9 +1317,8 @@ mod tests {
         for (a, b) in reconstructed.iter().flatten().zip(q.iter().flatten()) {
             assert!((a - b).abs() < 2e-13);
         }
-        let states =
-            integrate_with(start, &reconstructed, 128, |_| Ok([[[0.0; 2]; 2]; 2])).unwrap();
-        assert!(norm(sub(states.last().unwrap().point(), target)) < 1e-11);
+        let states = integrate_with(start, &reconstructed, 32, |_| Ok([[[0.0; 2]; 2]; 2])).unwrap();
+        assert!(norm(sub(states.last().unwrap().point(), target)) < 1e-12);
         assert!(
             error_norm(&residual(
                 *states.last().unwrap(),

@@ -50,6 +50,28 @@ try {
     }, { revision: session.revision, time_seconds: time });
   };
   const near = (actual, expected) => assert(Math.abs(actual - expected) < 2e-10 * Math.max(1, Math.abs(expected)), `${actual} != ${expected}`);
+  // Legacy Hermite authoring stays available on explicitly loaded legacy data.
+  // Ordinary Automate now creates Bézier controls in the natural coordinate.
+  const loadLegacySpline = async (id, kind = 'parameter') => {
+    await page.evaluate(async ({ id, kind }) => {
+      const current = await fetch('/api/session').then(response => response.json());
+      const response = await fetch('/api/authoring', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ revision: current.revision, authored_id: id, action: 'convert', clock: 'song_seconds', coordinate: 'linear', continuation: 'hold', id_prefix: `${id}.legacy-fixture` }) });
+      if (!response.ok) throw new Error(await response.text());
+      const authored = await response.json(), project = current.project;
+      if (kind === 'parameter') project.routing.parameters.find(value => value.id === id).authored = authored;
+      else {
+        const entry = current.registry.find(value => value.id === id), provider = project.source_bindings.find(value => value.source_id === entry.owner).provider;
+        provider.automation ??= {};
+        provider.automation[entry.target.setting] = { bounds: entry.preferred_bounds, authored };
+      }
+      project.workspace.selected = { kind, id };
+      const installed = await fetch('/api/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ revision: current.revision, project }) });
+      if (!installed.ok) throw new Error(await installed.text());
+    }, { id, kind });
+    await page.reload(); await idle();
+    await page.locator('.legacy-spline-controls summary').click();
+    return state();
+  };
 
   await page.goto(origin);
   await idle();
@@ -70,7 +92,7 @@ try {
   await page.waitForFunction(before => document.querySelector('#preview').toDataURL() !== before, initialPixels);
 
   await chooseParameter('camera.zoom');
-  let session = await update(() => page.getByRole('button', { name: 'Derivatives…', exact: true }).click());
+  let session = await loadLegacySpline('camera.zoom');
   let spline = parameter(session, 'camera.zoom').authored.spline;
   const originalIds = spline.nodes.map(node => node.id);
   assert.equal(spline.continuation, 'hold');
@@ -148,7 +170,7 @@ try {
     const sourceId = session.project.source_bindings.find(item => item.provider.kind === 'audio_rms').source_id;
     const gainDescriptor = session.registry.find(item => item.owner === sourceId && item.target.setting === 'normalization_gain');
     await page.getByRole('button', { name: `Edit ${gainDescriptor.label}`, exact: true }).click();
-    await update(() => page.getByRole('button', { name: 'Derivatives…', exact: true }).click());
+    await loadLegacySpline(gainDescriptor.id, 'dsp');
     session = await editNumber('Node 2 value', 8);
     const automation = session.project.source_bindings.find(item => item.source_id === sourceId).provider.automation.normalization_gain;
     assert.equal(automation.authored.kind, 'spline');
@@ -162,7 +184,7 @@ try {
     await page.getByRole('button', { name: 'Back to RMS source', exact: true }).click();
     const windowDescriptor = session.registry.find(item => item.owner === sourceId && item.target.setting === 'rms_window_seconds');
     await page.getByRole('button', { name: `Edit ${windowDescriptor.label}`, exact: true }).click();
-    assert(await page.getByRole('button', { name: 'Derivatives…', exact: true }).isDisabled());
+    assert.equal(await page.getByRole('button', { name: 'Derivatives…', exact: true }).count(), 0);
     assert(await page.getByRole('button', { name: 'Automate', exact: true }).isDisabled());
     checkedDsp = true;
   }
