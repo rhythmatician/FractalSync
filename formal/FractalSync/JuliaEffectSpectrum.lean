@@ -15,14 +15,14 @@ one complex number. The real response is consequently a scaled rotation, not
 a matrix whose two real effect headings are generally eigenvectors.
 
 All the matrices and headings below use Euclidean Cartesian coordinates.
-The pullback of the mechanical Map Surface metric is a separate question.
+`JuliaEffectMetric` handles the pullback of the mechanical Map Surface metric.
 These are exact analytic observables, not statements about finite rendered
 landmarks, pixel motion, or floating-point execution.
 -/
 
 namespace FractalSync.JuliaEffectSpectrum
 
-open Filter Topology
+open Filter Topology ComplexConjugate
 open FractalSync.PeriodTwoAttachment (quadratic)
 open FractalSync.JuliaEyeDynamics (fixedPoint_branch_derivative)
 
@@ -31,15 +31,15 @@ noncomputable section
 /-- The fixed-point multiplier is the complex derivative of the Julia map. -/
 theorem fixedPoint_linearization (c p : ℂ) :
     HasDerivAt (quadratic c) (2 * p) p := by
-  simpa [quadratic] using ((hasDerivAt_id p).pow 2).add_const c
+  change HasDerivAt (fun z : ℂ => z ^ 2 + c) (2 * p) p
+  simpa using ((hasDerivAt_id p).pow 2).add_const c
 
-/-- The multiplier determines the parameter on a chosen fixed-point branch. -/
-def parameterFromMultiplier (m : ℂ) : ℂ := m * (2 - m) / 4
+/-- The multiplier parameter polynomial already used for the main cardioid. -/
+def parameterFromMultiplier (m : ℂ) : ℂ := MainCardioidRuler.parameter m
 
 theorem parameterFromMultiplier_fixed (m : ℂ) :
-    quadratic (parameterFromMultiplier m) (m / 2) = m / 2 := by
-  unfold quadratic parameterFromMultiplier
-  ring
+    quadratic (parameterFromMultiplier m) (m / 2) = m / 2 :=
+  MainCardioidRuler.fixedPoint m
 
 /-- The derivative of the negative logarithm of the marked multiplier. -/
 def inverseLogResponse (m : ℂ) : ℂ := -2 / (m * (1 - m))
@@ -66,7 +66,7 @@ theorem centered_inverseLog_derivative {p : ℂ → ℂ} {c d : ℂ}
   have hd := fixedPoint_branch_derivative hp hfixed hsimple
   convert hlog using 1
   rw [hone, inv_one, one_mul, hd, inverseLogResponse]
-  field_simp [hn, hsimple] <;> ring
+  field_simp [hn, hsimple]
 
 /-- Squared Euclidean gain of complex multiplication. -/
 def gainSq (g : ℂ) : ℝ := g.re ^ 2 + g.im ^ 2
@@ -102,9 +102,11 @@ theorem responseMatrix_mulVec (g h : ℂ) :
   funext i
   fin_cases i
   · simp [responseMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
-      Complex.mul_re] <;> ring
+      Complex.mul_re]
+    ring
   · simp [responseMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
-      Complex.mul_im] <;> ring
+      Complex.mul_im]
+    ring
 
 theorem scaleAxis_ne_zero {g : ℂ} (hg : g ≠ 0) : scaleAxis g ≠ 0 := by
   intro h
@@ -121,18 +123,22 @@ theorem turnAxis_ne_zero {g : ℂ} (hg : g ≠ 0) : turnAxis g ≠ 0 := by
   · simpa [turnAxis] using congrFun h (0 : Fin 2)
 
 theorem axes_orthogonal (g : ℂ) : dotProduct (scaleAxis g) (turnAxis g) = 0 := by
-  simp [scaleAxis, turnAxis, dotProduct, Fin.sum_univ_two] <;> ring
+  simp [scaleAxis, turnAxis, dotProduct, Fin.sum_univ_two]
+  ring
 
 theorem scaleAxis_sq_length (g : ℂ) :
     dotProduct (scaleAxis g) (scaleAxis g) = gainSq g := by
-  simp [scaleAxis, gainSq, dotProduct, Fin.sum_univ_two] <;> ring
+  simp [scaleAxis, gainSq, dotProduct, Fin.sum_univ_two]
+  ring
 
 theorem turnAxis_sq_length (g : ℂ) :
     dotProduct (turnAxis g) (turnAxis g) = gainSq g := by
-  simp [turnAxis, gainSq, dotProduct, Fin.sum_univ_two] <;> ring
+  simp [turnAxis, gainSq, dotProduct, Fin.sum_univ_two]
+  ring
 
 theorem response_det (g : ℂ) : (responseMatrix g).det = gainSq g := by
-  simp [responseMatrix, gainSq, Matrix.det_fin_two] <;> ring
+  simp [responseMatrix, gainSq, Matrix.det_fin_two]
+  ring
 
 theorem response_scaleAxis (g : ℂ) :
     (responseMatrix g).mulVec (scaleAxis g) = ![gainSq g, 0] := by
@@ -148,7 +154,7 @@ theorem response_turnAxis (g : ℂ) :
     simp [responseMatrix, turnAxis, gainSq, Matrix.mulVec, dotProduct,
       Fin.sum_univ_two] <;> ring
 
-/-- Each rank-one tensor has its own effect direction as a positive
+/-- For `g ≠ 0`, each rank-one tensor has its own effect direction as a positive
 eigendirection, and the other effect direction in its kernel. -/
 theorem scaleSensitivity_scaleAxis (g : ℂ) :
     (scaleSensitivity g).mulVec (scaleAxis g) = gainSq g • scaleAxis g := by
@@ -184,7 +190,7 @@ theorem gram_decomposition (g : ℂ) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [responseMatrix, scaleSensitivity, turnSensitivity, scaleAxis, turnAxis,
-      Matrix.vecMulVec, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+      Matrix.vecMulVec, Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- Equal singular gains: AᵀA = |g|² I, including the degenerate g=0 case. -/
 theorem response_gram (g : ℂ) :
@@ -192,8 +198,7 @@ theorem response_gram (g : ℂ) :
       gainSq g • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [responseMatrix, gainSq, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.one_apply] <;> ring
+    simp [responseMatrix, gainSq, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
 
 /-- Exact Euclidean norm gain in every direction, with no preferred axis. -/
 theorem response_norm (g h : ℂ) : ‖g * h‖ = ‖g‖ * ‖h‖ :=
@@ -215,6 +220,37 @@ theorem response_eq_iff {g : ℂ} (hg : g ≠ 0) (h r : ℂ) :
 Thus perfect conditioning does not bound the required speed as gain tends to zero. -/
 theorem inverse_response_norm (g r : ℂ) : ‖r / g‖ = ‖r‖ / ‖g‖ :=
   norm_div r g
+
+/-- Seam-free positive scale-only unit heading, for a nonzero response. -/
+def scaleHeading (g : ℂ) : ℂ := conj g / (‖g‖ : ℂ)
+
+/-- Positive turn-only heading is a Cartesian quarter turn of scale-only. -/
+def turnHeading (g : ℂ) : ℂ := Complex.I * scaleHeading g
+
+theorem response_scaleHeading (g : ℂ) :
+    g * scaleHeading g = (‖g‖ : ℂ) := by
+  rw [scaleHeading, ← mul_div_assoc, Complex.mul_conj']
+  field_simp
+
+theorem norm_scaleHeading {g : ℂ} (hg : g ≠ 0) : ‖scaleHeading g‖ = 1 := by
+  simp [scaleHeading, norm_ne_zero_iff.mpr hg]
+
+theorem response_turnHeading (g : ℂ) :
+    g * turnHeading g = Complex.I * (‖g‖ : ℂ) := by
+  rw [turnHeading, mul_left_comm, response_scaleHeading]
+
+theorem norm_turnHeading {g : ℂ} (hg : g ≠ 0) : ‖turnHeading g‖ = 1 := by
+  simp [turnHeading, norm_scaleHeading hg]
+
+/-- For a nonzero vector, the real eigenvector equation forces the complex
+response itself to be the real eigenvalue. -/
+theorem real_eigenvector_iff {g h : ℂ} (hh : h ≠ 0) (μ : ℝ) :
+    g * h = (μ : ℂ) * h ↔ g = (μ : ℂ) := by
+  exact mul_left_inj' hh
+
+theorem no_real_eigenvector {g h : ℂ} (hg : g.im ≠ 0) (hh : h ≠ 0) (μ : ℝ) :
+    g * h ≠ (μ : ℂ) * h := by
+  exact fun he => hg (by simpa using congrArg Complex.im ((real_eigenvector_iff hh μ).mp he))
 
 end
 

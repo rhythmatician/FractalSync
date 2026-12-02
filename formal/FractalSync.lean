@@ -171,4 +171,8 @@ import FractalSync.ApparentRotation
 import FractalSync.ApparentScaling
 import FractalSync.JuliaEyeDynamics
 import FractalSync.JuliaEffectSpectrum
+import FractalSync.JuliaMarkedBranch
+import FractalSync.JuliaEffectContours
+import FractalSync.JuliaEffectMetric
+import FractalSync.JuliaBranchMonodromy
 /-! Development-time mathematical research for FractalSync. -/

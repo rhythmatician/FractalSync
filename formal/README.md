@@ -8,7 +8,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**1,899 explicit proved theorem/lemma declarations** across 169 result modules
+**2,037 explicit proved theorem/lemma declarations** across 175 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -254,8 +254,6 @@ by the separate transitive audit.
 | `ShoreCrossingWorkBound` | 8 | Force and path-length work caps, crest energy deficits, and impulse-adjusted travel |
 | `StableRadialProfile` | 10 | Exact positive-sum radial formula, zero cases, and scaled second argument |
 | `TwoEndedDisplacement` | 8 | Stronger displacement bound, compatible ruler enclosures, and fixed-goal consistency |
-| **Result-module subtotal** | **1,766** | Includes supporting lemmas |
-| `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
 | `KeplerKinematics` | 11 | Focus-relative ellipse identities, classical mean-anomaly derivative and period integral |
 | `KeplerAreaDensity` | 7 | Radial pullback-density averaging, bounds, and the signed fan-area rate |
 | `KeplerAreaClock` | 14 | Normalized integral clock, exact inverse existence and uniqueness, stability, and distortion |
@@ -265,7 +263,15 @@ by the separate transitive audit.
 | `ApparentRotation` | 3 | Local angle derivative and velocity-error sensitivity |
 | `ApparentScaling` | 7 | Log-radius and aperture-ratio derivatives and common-scale cancellation |
 | `JuliaEyeDynamics` | 6 | Quadratic branch derivative, logarithmic multiplier derivative and opposite preimage identity |
-| **Total** | **1,899** | Explicit theorem and lemma declarations |
+| `GestureExecution` | 2 | Actual derivative of a time-varying linear map applied to a moving vector, and parameterized-curve specialization |
+| `JuliaEffectSpectrum` | 31 | Centered inverse-log differential, sensitivity eigendirections, isotropic Gram matrix, unit headings and real-eigenvector obstruction |
+| `JuliaMarkedBranch` | 37 | Principal-square-root domain and inverse, actual scale/turn differentials, circle-valued turn and competing branch |
+| `JuliaEffectContours` | 20 | Exact constant-rate multiplier/parameter paths, finite scale/turn laws, level sets and local repelling-domain persistence |
+| `JuliaEffectMetric` | 35 | Metric-independent contour kernels, raised gradients, steepest headings, principal-direction criterion and intrinsic rate budgets |
+| `JuliaBranchMonodromy` | 13 | Explicit branch-exchanging loop and nonexistence of a continuous global multiplier or fixed-point selection |
+| **Result-module subtotal** | **1,982** | Includes supporting lemmas |
+| `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
+| **Total** | **2,037** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -283,6 +289,42 @@ the pinned bounded-continuous-function Arzelà–Ascoli and compact sequential
 extraction APIs. It upgrades the existing bounded-speed endpoint family to
 uniform subsequence convergence. It is project support, not an upstream
 backport or a new compactness assumption.
+
+### #271: marked Julia scale/turn geometry
+
+The [research note](../docs/research/271-julia-scale-turn-contours.md) records
+the exact branch, finite-path and mechanical-metric hypotheses for the five
+`JuliaEffect*`, `JuliaMarkedBranch` and `JuliaBranchMonodromy` modules above
+(136 explicit theorem declarations). The inventory also includes the two
+existing `GestureExecution` declarations that were missing from the previous
+table and headline count.
+
+The principal branch is valid off the real ray `[1/4, ∞)` and corresponds
+exactly to multipliers with real part below one. Its repelling subdomain adds
+`1 < ‖markedMultiplier c‖`. The actual inverse-return observables are
+`S = -log ‖m‖` and `U = conj m / ‖m‖`; a centered local turn lifts `U` and has
+the same differential as the imaginary part of the centered negative logarithm.
+
+The response is complex multiplication by `g = -2 / (m * (1-m))`.
+The two pure-effect axes are eigendirections of their individual rank-one
+sensitivity tensors. Their combined Gram matrix is `‖g‖² I`. Complex
+multiplication by a nonreal `g` has no nonzero real eigenvector.
+
+For `m₀ ≠ 0`, the exact finite path `m(τ) = m₀ * exp (-r * τ)` has scale increment `r.re * τ`
+and circle-valued turn factor `exp (i * r.im * τ)`, wherever its multiplier
+remains in the marked half-plane. Repelling interpretation additionally
+requires `1 < ‖m(τ)‖`; local admissibility follows from openness at every
+repelling starting point. An explicit closed discriminant loop proves that
+no continuous multiplier or fixed-point selection exists over the entire
+parameter plane with `1/4` removed.
+
+For a positive-definite mechanical matrix `G`, the contour kernels remain
+the same lines, while steepest increase uses `G⁻¹` to raise each covector.
+The effect pair stays `G`-orthogonal exactly when both axes are principal
+directions of `G`. The rate cost is the actual quadratic form
+`A⁻ᵀ G A⁻¹`, with a circular rate budget for positive conformal `G`.
+These exact-real statements do not certify rendered landmarks, screen-space
+angles, floating-point execution, or numerical validity masks.
 
 ### #157/#159: ruler and local metric foundations
 
@@ -1514,7 +1556,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 1,899 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 2,037 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify
