@@ -26,7 +26,7 @@ The disk and circle images are the classical main cardioid interior and boundary
 
 For \(\omega>0\), a chart-valid path \(T(\tau)=T_0+\omega\tau\) at fixed \(S\) reaches a grid position \(2\pi k/q\) at \(\tau=(2\pi k/q-T_0)/\omega\). A phase offset can be added. The uniform grid contains all \(k\); the exact primary period-\(q\) attachment angles select coprime numerators only. Consequently they need not themselves constitute a uniform beat (e.g., period 4 has two primary roots, not four). For negative \(S\) a full turn is inadmissible, and matching a root angle at \(S<0\) does not imply entering the corresponding component.
 
-Hosted [Lean CI run 111's successful replacement](https://github.com/rhythmatician/FractalSync/actions/runs/46878208005) on commit def7e0baa3553ab8d0ad4d1a1cec4018d7fec916 checked the complete pinned Lean 4.24.0 package with warnings as errors (2,941 build jobs). The project's transitive audit passed all 4,507 declarations with exactly propext, Classical.choice, Quot.sound. All five CI workflows on that commit passed. No local toolchain survived the earlier interrupted session; the hosted build is the verification evidence, not a claim of a local Lean run.
+Hosted [Lean CI](https://github.com/rhythmatician/FractalSync/actions/runs/46878208005) on commit def7e0baa3553ab8d0ad4d1a1cec4018d7fec916 checked the complete pinned Lean 4.24.0 package with warnings as errors (2,941 build jobs). The project's transitive audit passed all 4,507 declarations with exactly propext, Classical.choice, Quot.sound. All five CI workflows on that commit passed. No local toolchain survived the earlier interrupted session; the hosted build is the verification evidence, not a claim of a local Lean run.
 
 ## Reproducing the numerical study
 
