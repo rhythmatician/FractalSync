@@ -64,7 +64,7 @@ theorem turn_effectParameter {S T : ℝ} (h : admissible S T) :
 
 theorem repelling_effectParameter_iff {S T : ℝ} (h : admissible S T) :
     repellingDomain (effectParameter S T) ↔ S < 0 := by
-  rw [repellingDomain_parameter ((admissible_iff S T).mp h), effectMultiplier_norm]
+  rw [effectParameter, repellingDomain_parameter ((admissible_iff S T).mp h), effectMultiplier_norm]
   rw [← Real.exp_zero, Real.exp_lt_exp]
   linarith
 
