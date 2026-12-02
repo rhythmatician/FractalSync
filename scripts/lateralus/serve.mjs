@@ -616,6 +616,7 @@ const files={
   '/__regionless-envelope-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'regionless-envelope-lane.mjs')],
   '/__typed-route-envelope-lanes.mjs':['text/javascript; charset=utf-8',resolve(work,'typed-route-envelope-lanes.mjs')],
   '/__lane-side-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'lane-side-inspector.mjs')],
+  '/__timeline-lane-sizing.mjs':['text/javascript; charset=utf-8',resolve(work,'timeline-lane-sizing.mjs')],
   '/rehearsal':['text/html; charset=utf-8',resolve(work,'rehearsal.html')],
   '/__patchbay-prototype.mjs':['text/javascript; charset=utf-8',resolve(work,'patchbay-prototype.mjs')],
   '/__brightness-offset-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'brightness-offset-lane.mjs')],
