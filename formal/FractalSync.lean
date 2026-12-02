@@ -176,4 +176,7 @@ import FractalSync.JuliaEffectContours
 import FractalSync.JuliaEffectMetric
 import FractalSync.JuliaBranchMonodromy
 import FractalSync.JuliaEffectRhythm
+import FractalSync.RamanujanPhase
+import FractalSync.JuliaRamanujanPhase
+import FractalSync.RamanujanSummatory
 /-! Development-time mathematical research for FractalSync. -/

@@ -8,7 +8,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**2,057 explicit proved theorem/lemma declarations** across 176 result modules
+**2,088 explicit proved theorem/lemma declarations** across 179 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -270,9 +270,12 @@ by the separate transitive audit.
 | `JuliaEffectMetric` | 35 | Metric-independent contour kernels, raised gradients, steepest headings, principal-direction criterion and intrinsic rate budgets |
 | `JuliaBranchMonodromy` | 13 | Explicit branch-exchanging loop and nonexistence of a continuous global multiplier or fixed-point selection |
 | `JuliaEffectRhythm` | 20 | Absolute effect coordinates, cardioid disk/circle images, primitive rational resonances, chart guards and uniform-grid timing |
-| **Result-module subtotal** | **2,002** | Includes supporting lemmas |
+| `RamanujanPhase` | 14 | Actual primitive-root moments, Möbius divisor formula, totient/first harmonic, conjugation, periodicity and cusp correction |
+| `JuliaRamanujanPhase` | 12 | Distinct chart-valid rational resonance catalogs, cardinality/disjointness, actual inverse-turn moments, completeness and excluded cusp |
+| `RamanujanSummatory` | 5 | Finite divisor/quotient reindexing and all nonzero natural-harmonic Mertens formulas, including the actual satellite-order chart catalog |
+| **Result-module subtotal** | **2,033** | Includes supporting lemmas |
 | `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
-| **Total** | **2,057** | Explicit theorem and lemma declarations |
+| **Total** | **2,088** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -338,6 +341,31 @@ records the numerical recurrence and radial-period sweeps and their limitations.
 The disk/circle image statements do not formalize a new topological-frontier or
 satellite bifurcation theorem. No perceptual rhythm result follows from the
 coordinate identities alone.
+
+### #339: primitive rational phases and Ramanujan sums
+
+[RamanujanPhase.lean](FractalSync/RamanujanPhase.lean) defines a Fourier moment
+as a sum over actual primitive complex roots, partitions the full root set by
+exact order, and derives the integer divisor formula through Möbius inversion.
+It checks the totient count, first-harmonic Möbius value, conjugation invariance,
+harmonic periodicity, cumulative first harmonic and denominator-one correction.
+[JuliaRamanujanPhase.lean](FractalSync/JuliaRamanujanPhase.lean) transfers this
+to the existing `inverseTurn` observable on distinct actual resonance
+parameters. Proper orders give disjoint, chart-valid catalogs of size `φ(q)`
+with `inverseScale = 0`; the reduced rational representatives are complete,
+and denominator one is exactly the excluded cusp.
+[RamanujanSummatory.lean](FractalSync/RamanujanSummatory.lean) proves the finite
+formula at every nonzero natural harmonic: summing denominator orders through
+`N` gives `∑ d ∣ k, d M(N/d)`. Removing denominator one subtracts 1 for `N ≥ 1`;
+the final theorem applies this directly to the actual inverse-turn moments
+of all proper-order parameter catalogs.
+
+The [research note](../docs/research/339-ramanujan-phase.md) gives the exact
+theorem boundary and the synthetic signal checks. Harmonic indices in these
+Lean statements are natural numbers. Classical satellite identification,
+general signal-projector theorems, negative-harmonic extensions, RH and its
+asymptotic consequences, runtime floating-point correspondence, and perceptual
+interpretations remain distinct from these checked finite statements.
 
 ### #157/#159: ruler and local metric foundations
 
@@ -1569,7 +1597,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 2,057 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 2,088 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify
