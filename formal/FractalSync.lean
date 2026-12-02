@@ -175,6 +175,7 @@ import FractalSync.JuliaMarkedBranch
 import FractalSync.JuliaEffectContours
 import FractalSync.JuliaEffectMetric
 import FractalSync.JuliaBranchMonodromy
+import FractalSync.JuliaEffectRhythm
 import FractalSync.QuadraticJuliaSet
 import FractalSync.QuadraticJuliaInvariance
 import FractalSync.JuliaCuspGeometry

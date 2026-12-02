@@ -8,7 +8,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**2,127 explicit proved theorem/lemma declarations** across 186 result modules
+**2,147 explicit proved theorem/lemma declarations** across 187 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -269,6 +269,7 @@ by the separate transitive audit.
 | `JuliaEffectContours` | 20 | Exact constant-rate multiplier/parameter paths, finite scale/turn laws, level sets and local repelling-domain persistence |
 | `JuliaEffectMetric` | 35 | Metric-independent contour kernels, raised gradients, steepest headings, principal-direction criterion and intrinsic rate budgets |
 | `JuliaBranchMonodromy` | 13 | Explicit branch-exchanging loop and nonexistence of a continuous global multiplier or fixed-point selection |
+| `JuliaEffectRhythm` | 20 | Absolute effect coordinates, cardioid disk/circle images, primitive rational resonances, chart guards and uniform-grid timing |
 | `QuadraticJuliaSet` | 13 | Actual bounded-orbit set/frontier, invariant disk, real escape, Julia radial witness and distance, conditional Hausdorff sharpness |
 | `QuadraticJuliaInvariance` | 5 | Filled-set preimage identity, forward Julia invariance, and radial exclusion at every actual Julia orbit point |
 | `JuliaCuspGeometry` | 18 | Actual cusp coordinate/inverse, derivatives, density, interval integral, finite endpoint length, divergent density and scheduled parameter path |
@@ -280,9 +281,9 @@ by the separate transitive audit.
 | `JuliaMotionTransport` | 5 | Complex-to-real path chain rule, actual derivative bounds, supremum-gain and graph-length Hausdorff estimates, and grid image control |
 | `JuliaMorphologyObstruction` | 2 | Separated output sequences obstruct finite Lipschitz control for vanishing or locally dominated parameter distances |
 | `JuliaRealMotion` | 6 | Actual-Julia supremum response bound and exact real-arc Hausdorff equality from bounded infinitesimal conjugacy and AC onto-motion hypotheses |
-| **Result-module subtotal** | **2,072** | Includes supporting lemmas |
+| **Result-module subtotal** | **2,092** | Includes supporting lemmas |
 | `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
-| **Total** | **2,127** | Explicit theorem and lemma declarations |
+| **Total** | **2,147** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -379,6 +380,18 @@ directions of `G`. The rate cost is the actual quadratic form
 `A⁻ᵀ G A⁻¹`, with a circular rate budget for positive conformal `G`.
 These exact-real statements do not certify rendered landmarks, screen-space
 angles, floating-point execution, or numerical validity masks.
+
+### #264/#279: absolute effect coordinates and rational resonances
+
+[JuliaEffectRhythm.lean](FractalSync/JuliaEffectRhythm.lean) checks the marked
+absolute exponential coordinate chart, the open-disk and unit-circle image
+correspondences for the main cardioid, the admissibility condition, primitive
+root-of-unity order and signed turn of rational multipliers, and equal angular
+grid-crossing time differences. The [research note](../docs/research/264-effect-coordinate-rhythm.md)
+records the numerical recurrence and radial-period sweeps and their limitations.
+The disk/circle image statements do not formalize a new topological-frontier or
+satellite bifurcation theorem. No perceptual rhythm result follows from the
+coordinate identities alone.
 
 ### #157/#159: ruler and local metric foundations
 
@@ -1610,7 +1623,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 2,127 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 2,147 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify
@@ -1635,6 +1648,7 @@ python formal/checks/check_exterior_ruler_jets.py
 python formal/checks/check_trap_steering_budget.py
 python formal/checks/check_navigation_fields.py --images tmp/navigation-185
 python formal/checks/check_exterior_navigation.py
+python formal/checks/check_effect_rhythm.py --out tmp/effect-rhythm --stimuli
 ```
 
 Activate the repository's environment or replace `python` with its explicit
