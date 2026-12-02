@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from '../../frontend/node_modules/playwright/index.mjs';
 import { startServer } from './serve.mjs';
+import { legacyMapFixture } from './legacy-map-fixture.mjs';
 
 const directory = await mkdtemp(join(tmpdir(), 'fractalsync-map-editor-'));
 const { server, origin } = await startServer({ directory, port: 0 });
@@ -56,7 +57,11 @@ try {
   };
   const mapNode = () => page.locator('#timeline .node').last();
   const beginDrag = async () => {
+    // Undo installs the project before its asynchronous native projections
+    // redraw. Start the next gesture only after the actual node is visible.
+    await mapNode().waitFor({ state: 'visible' });
     const box = await mapNode().boundingBox();
+    assert(box, 'The projected Map node must be visible before dragging.');
     const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     await page.mouse.move(point.x, point.y); await page.mouse.down();
     await readyMapPreview();
@@ -69,8 +74,13 @@ try {
   await page.locator('#new-duration').fill('2');
   await page.locator('#new-form button[type=submit]').click();
   await page.waitForFunction(() => document.querySelector('#project-title').value === 'Map stack fixture'); await idle();
+  // Exercise retained Real/Imag controls with an explicit historical file.
+  const fresh = await state();
+  const legacyResponse = await page.request.post(`${origin}/api/update`, { data: { revision: fresh.revision, project: legacyMapFixture(fresh.project) } });
+  assert.equal(legacyResponse.status(), 200, await legacyResponse.text());
+  await page.reload(); await idle();
   let session = await state();
-  assert.equal(session.project.version, 4);
+  assert.equal(session.project.version, 5);
   assert.equal(session.project.instrument.c_path.nodes.length, 1);
   assert(!session.project.routing.parameters.some(parameter => parameter.id.startsWith('julia.seed_')));
   await chooseMap('real');
@@ -181,6 +191,7 @@ try {
   let previewStarted;
   const entered = new Promise(resolve => { previewStarted = resolve; });
   await page.route('**/api/map-preview', async route => { previewStarted(); await blocked; await route.continue(); });
+  await mapNode().waitFor({ state: 'visible' });
   const box = await mapNode().boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
   await entered;

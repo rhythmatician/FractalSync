@@ -1,3 +1,7 @@
+#[path = "support/legacy_map.rs"]
+mod legacy_map;
+use legacy_map::legacy_map_project;
+
 use runtime_core::project::{parse_json, CompiledProject, Project};
 use runtime_core::project_map_authoring::{
     edit, project_handles, project_nodes, HandleSide, MapDerivative, MapEdit, ProjectedEdit,
@@ -19,7 +23,7 @@ fn free_jets() -> MapJets {
 }
 
 fn project_with_shared_node() -> Project {
-    let mut project = Project::new("shared-jets", "Shared Map derivatives", 6.0).unwrap();
+    let mut project = legacy_map_project("shared-jets", "Shared Map derivatives", 6.0).unwrap();
     project.instrument.c_path = Some(MapPath::constant_free(C));
     project.instrument.c_path.as_mut().unwrap().nodes = vec![
         MapNode {
@@ -308,7 +312,7 @@ fn unequal_duration_spans_have_one_shared_cartesian_c3_boundary() {
 
 #[test]
 fn nonzero_outer_jets_continue_to_both_finite_project_boundaries() {
-    let mut project = Project::new("tails", "Finite intrinsic continuation", 5.0).unwrap();
+    let mut project = legacy_map_project("tails", "Finite intrinsic continuation", 5.0).unwrap();
     project.instrument.c_path = Some(MapPath::constant_free(C));
     let node = &mut project.instrument.c_path.as_mut().unwrap().nodes[0];
     node.time = 2.0;

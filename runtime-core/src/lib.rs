@@ -189,6 +189,8 @@ pub mod project_map_path;
 pub mod project_map_bezier;
 pub mod project_map_spline;
 pub mod project_map_drive;
+pub mod project_scale_twist;
+pub mod project_scale_twist_path;
 pub mod project_map_authoring;
 pub mod project_registry;
 pub mod project_spline;

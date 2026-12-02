@@ -153,6 +153,7 @@ fn native_instrument_registry_rejects_missing_renamed_and_extra_parameters() {
         let mut original = Project::new("registry", "Registry", 10.0).unwrap();
         if !surface {
             original.instrument.c_path = None;
+            original.instrument.scale_twist_path = None;
             original.routing.parameters =
                 runtime_core::project_registry::instrument_parameters([-0.745, 0.186]);
         }

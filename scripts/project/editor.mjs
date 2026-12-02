@@ -89,14 +89,23 @@ async function request(path, data, extra = {}) {
 function project() { return session.project; }
 function binding(id, p = project()) { return p.source_bindings.find(item => item.source_id === id); }
 function descriptor(id) { return session.registry?.find(item => item.id === id); }
-function mapPath(p = project()) { return p.instrument.c_path; }
+function scaleTwistMode(p = project()) { return !!p.instrument.scale_twist_path; }
+function mapPath(p = project()) { return p.instrument.scale_twist_path ?? p.instrument.c_path; }
+function mapLaneIds(p = project()) { return scaleTwistMode(p) ? ['julia.scale', 'julia.twist'] : ['julia.seed_real', 'julia.seed_imag']; }
+function mapCoordinates(point, spectral = scaleTwistMode()) { return spectral ? point?.scale_twist : point?.c; }
+function mapHasControls(path) { return ['map-path/3', 'scale-twist-map-path/1'].includes(path?.version); }
+function mapFrame(frame, item = selected()) { return item?.spectral ? frame?.scale_twist_projection : frame?.c_projection; }
+function mapPreviewCandidate(draft) {
+  return draft.scale_twist_path ? { scale_twist_path: draft.scale_twist_path } : draft.c_path ? { c_path: draft.c_path } : {};
+}
+function mapCoordinateLabel(axis) { return scaleTwistMode() ? axis === 0 ? 'Scale' : 'Twist' : axis === 0 ? 'Real' : 'Imaginary'; }
 function mapIsConstant(path) {
   if (path.nodes.length !== 1) return false;
   const node = path.nodes[0];
-  return Object.values(node.jets ?? {}).every(vector => vector.every(value => value === 0)) && ['incoming', 'outgoing'].every(side => !node[side] || node[side].c.every((value, axis) => value === node.c[axis]));
+  return Object.values(node.jets ?? {}).every(vector => vector.every(value => value === 0)) && ['incoming', 'outgoing'].every(side => !node[side] || mapCoordinates(node[side], !!node.scale_twist).every((value, axis) => value === mapCoordinates(node, !!node.scale_twist)[axis]));
 }
-function mapSelection(p = project()) { return selection.kind === 'parameter' && mapAxis(selection.id) !== null && !!mapPath(p); }
-function mapAxisName(axis = mapAxis(selection.id)) { return axis === 0 ? 'real' : 'imag'; }
+function mapSelection(p = project()) { return selection.kind === 'parameter' && mapLaneIds(p).includes(selection.id) && !!mapPath(p); }
+function mapAxisName(axis = mapAxis(selection.id)) { return scaleTwistMode() ? axis === 0 ? 'scale' : 'twist' : axis === 0 ? 'real' : 'imag'; }
 function destinationLabel(id) { return descriptor(id)?.label ?? project().routing.parameters.find(item => item.id === id)?.label ?? id; }
 function dspBounds(provider, key, entry) {
   if (provider.automation?.[key]) return provider.automation[key].bounds;
@@ -117,7 +126,7 @@ function selected(p = project()) {
   if (selection.kind === 'parameter') {
     if (mapSelection(p)) {
       const entry = descriptor(selection.id), path = mapPath(p);
-      return { owner: entry, descriptor: entry, map: true, axis: mapAxis(selection.id), path, authored: { kind: 'map_path', path }, bounds: entry.bounds, label: entry.label, unit: entry.unit, coordinate: 'linear', authoredId: entry.id, editable: true, kindLabel: 'MAP PATH' };
+      return { owner: entry, descriptor: entry, map: true, spectral: scaleTwistMode(p), axis: mapAxis(selection.id), path, authored: { kind: 'map_path', path }, bounds: entry.bounds, label: entry.label, unit: entry.unit, coordinate: 'linear', authoredId: entry.id, editable: true, kindLabel: 'MAP PATH' };
     }
     const value = p.routing.parameters.find(item => item.id === selection.id);
     return value && { owner: value, authored: value.authored, bounds: value.bounds, label: value.label, unit: value.unit, descriptor: descriptor(value.id), coordinate: value.edit_coordinate, authoredId: value.id, editable: value.authored_editable !== false, legacyMap: mapAxis(value.id) !== null, kindLabel: mapAxis(value.id) !== null ? 'LEGACY CARTESIAN' : 'PARAMETER' };
@@ -161,7 +170,7 @@ function sourceSample(value) {
 }
 function authoredAt(frame, item = selected()) {
   if (!item) return undefined;
-  if (item.map) return frame?.c_projection?.authored?.[item.axis] ?? frame?.authored?.[item.authoredId] ?? (mapIsConstant(item.path) ? item.path.nodes[0].c[item.axis] : undefined);
+  if (item.map) return mapFrame(frame, item)?.authored?.[item.axis] ?? frame?.authored?.[item.authoredId] ?? (mapIsConstant(item.path) ? mapCoordinates(item.path.nodes[0], item.spectral)[item.axis] : undefined);
   if (Number.isFinite(frame?.authored?.[item.authoredId])) return frame.authored[item.authoredId];
   if (selection.kind === 'source') return sourceSample(frame?.sources?.[item.authoredId]);
   if (item.authored?.kind === 'constant') return item.authored.value;
@@ -169,7 +178,7 @@ function authoredAt(frame, item = selected()) {
 }
 function selectedResolved(frame, item = selected()) {
   if (!item) return undefined;
-  if (item.map) return frame?.c_projection?.resolved?.[item.axis];
+  if (item.map) return mapFrame(frame, item)?.resolved?.[item.axis];
   if (selection.kind === 'parameter') return frame?.parameters?.[item.owner.id];
   if (selection.kind === 'source') return sourceSample(frame?.sources?.[item.source.id]);
   return undefined;
@@ -251,7 +260,7 @@ async function travelHistory(from, to) {
 }
 function choose(kind, id) {
   if (busy || drag) return;
-  const sameMap = kind === 'parameter' && selection.kind === 'parameter' && mapAxis(id) !== null && mapAxis(selection.id) !== null && !!mapPath();
+  const sameMap = kind === 'parameter' && selection.kind === 'parameter' && mapLaneIds().includes(id) && mapLaneIds().includes(selection.id) && !!mapPath();
   selection = { kind, id }; if (!sameMap) { selectedKeys.clear(); mapPreview.hide(true); }
   projectedNodes = []; projectedHandles = []; mapPreviewRequest++;
   if (lastFrame) renderer?.draw(lastFrame, project());
@@ -276,6 +285,12 @@ function render() {
   $('#save-state').textContent = session.dirty ? 'Unsaved changes' : session.file_name ? `Saved · ${session.file_name}` : 'Not saved to this workspace';
   $('#dirty-indicator').classList.toggle('dirty', !!session.dirty);
   $('#document-stats').textContent = `${p.routing.parameters.length} parameters · ${p.routing.sources.length} sources · ${p.routing.routes.length} routes`;
+  $('#instrument-hint').textContent = scaleTwistMode(p)
+    ? 'Scale and Twist author one intrinsic Map Surface path. Incoming signals add to those coordinates.'
+    : mapPath(p) ? 'Legacy Map coordinates retain Real / Imaginary authoring and local Scale / Turn signal depths.'
+      : 'Legacy Cartesian automation retains its original Real and Imaginary curves.';
+  $('#seed-real').textContent = scaleTwistMode(p) ? 'Edit Scale' : 'Edit c · real';
+  $('#seed-imag').textContent = scaleTwistMode(p) ? 'Edit Twist' : 'Edit c · imaginary';
   if (session.capabilities?.video_export && !$('#export').querySelector('[value=video]')) $('#export').append(el('option', { value: 'video', text: 'Video · MP4' }));
   $('#import-audio').disabled = session.capabilities?.audio_decode === false;
   renderTransportEditor($('#reference-transport'), { project: p, transact, el, field, numericInput, selectInput });
@@ -336,10 +351,10 @@ function renderLanes() {
     add('parameter', parameter.id, parameter.label, parameter.authored);
     for (const route of project().routing.routes.filter(item => item.parameter_id === parameter.id)) add('route', route.id, route.label, route.depth.authored, 'route-lane');
   }
-  if (mapPath()) for (const id of ['julia.seed_real', 'julia.seed_imag']) add('parameter', id, descriptor(id).label, { kind: 'map_path', path: mapPath() }, 'map-lane');
-  const driveRoutes = project().routing.routes.filter(route => descriptor(route.parameter_id)?.target.kind === 'map_drive');
+  if (mapPath()) for (const id of mapLaneIds()) add('parameter', id, descriptor(id).label, { kind: 'map_path', path: mapPath() }, 'map-lane');
+  const driveRoutes = project().routing.routes.filter(route => ['map_drive', 'map_projection'].includes(descriptor(route.parameter_id)?.target.kind));
   if (driveRoutes.length) {
-    container.append(el('div', { className: 'lane-group-title', text: 'c drive depths' }));
+    container.append(el('div', { className: 'lane-group-title', text: scaleTwistMode() ? 'Scale / Twist drive depths' : 'c drive depths' }));
     for (const route of driveRoutes) add('route', route.id, `${destinationLabel(route.parameter_id)} · ${route.label}`, route.depth.authored, 'route-lane');
   }
   if (selection.kind === 'source' || selection.kind === 'dsp') { const item = selected(); if (item) add(selection.kind, selection.id, item.label, item.authored); }
@@ -397,7 +412,7 @@ function renderInspector() {
     container.append(inspectorSection('Resolution', [
       el('div', { className: 'value-summary' }, [el('span', { text: 'Authored value' }), el('output', { id: 'inspector-authored', text: number(authoredAt(lastFrame, item)) })]),
       el('div', { className: 'value-summary' }, [el('span', { text: 'Resolved value' }), el('output', { id: 'inspector-resolved', text: number(selectedResolved(lastFrame, item)) })]),
-      el('p', { className: 'hint', text: item.map ? 'The authored path is the bottom layer. Scale and Turn inputs are projected into this lane in the local response frame at each authored c position.' : item.owner.composition === 'add' ? 'The runtime adds incoming contributions to this authored baseline.' : 'The runtime composes positive zoom factors. The vertical display uses logarithmic coordinates.' }),
+      el('p', { className: 'hint', text: item.spectral ? 'The authored path is the base layer. Signed signal contributions add in this coordinate; the resolved line shows their total.' : item.map ? 'The authored path is the bottom layer. Scale and Turn inputs are projected into this lane in the local response frame at each authored c position.' : item.owner.composition === 'add' ? 'The runtime adds incoming contributions to this authored baseline.' : 'The runtime composes positive zoom factors. The vertical display uses logarithmic coordinates.' }),
     ]));
   }
   if (item.route) container.append(inspectorSection('Connection', [el('p', { className: 'hint', text: 'A zero depth keeps this connection in the project. Bypass preserves its curve.' }), el('button', { className: 'danger wide', text: 'Remove connection', disabled: item.route.edit_policy?.removable === false, onClick: () => transact(p => { p.routing.routes = p.routing.routes.filter(route => route.id !== selection.id); }, 'Connection removed') })]));
@@ -424,7 +439,7 @@ function renderAudioInspector(container, item) {
   ]));
 }
 function installMapDraft(candidate, result) {
-  if (!result.project?.instrument?.c_path) throw new Error('The runtime did not return an editable Map path.');
+  if (!result.project?.instrument?.c_path && !result.project?.instrument?.scale_twist_path) throw new Error('The runtime did not return an editable Map path.');
   Object.assign(candidate, result.project);
 }
 function mapEdit(action, values, message) {
@@ -456,7 +471,7 @@ async function moveMapNode(id, property, value, axis = mapAxis(selection.id)) {
   if (!nodes.some(node => node.id === id)) { showError('The Map node is still being loaded.'); return false; }
   return mapEdit('move', {
     axis: mapAxisName(axis),
-    nodes: nodes.map(node => ({ id: node.id, time_seconds: property === 'time' && node.id === id ? value : node.time_seconds, physical_value: property === 'value' && node.id === id ? value : node.c[axis] })),
+    nodes: nodes.map(node => ({ id: node.id, time_seconds: property === 'time' && node.id === id ? value : node.time_seconds, physical_value: property === 'value' && node.id === id ? value : mapCoordinates(node)[axis] })),
   }, 'Shared Map node updated');
 }
 function renderMapInspector(container, item) {
@@ -470,23 +485,36 @@ function renderMapInspector(container, item) {
     } }),
     el('button', { className: constant ? '' : 'active', text: 'Automate', disabled: !constant, onClick: () => mapEdit('convert', { id_prefix: uid('map-node') }, 'Map Surface automation enabled') }),
   ]));
-  container.append(el('p', { className: 'hint', text: 'Real and Imaginary edit the same c nodes. Select a node to edit its neighboring path on the Mandelbrot set.' }));
+  container.append(el('p', { className: 'hint', text: item.spectral ? 'Scale and Twist edit the same Map Surface nodes. Select a node to shape its neighboring path on the Mandelbrot set.' : 'Real and Imaginary edit the same c nodes. Select a node to edit its neighboring path on the Mandelbrot set.' }));
+  if (!item.spectral) {
+    const hasLegacyDrive = project().routing.routes.some(route => ['julia.scale', 'julia.turn'].includes(route.parameter_id));
+    container.append(inspectorSection('Map authoring coordinates', [
+      el('p', { className: 'hint', text: hasLegacyDrive
+        ? 'This path retains Real / Imaginary coordinates. Its Scale / Turn routes use complex-coordinate depths; remove those connections before converting coordinates.'
+        : mapHasControls(path) ? 'Switch the saved nodes and timeline to Scale / Twist while retaining the intrinsic Map Surface construction.'
+          : 'Convert to Bézier handles first, then switch the authoring coordinates to Scale / Twist.' }),
+      el('button', { className: 'wide secondary', text: 'Use Scale / Twist coordinates', disabled: hasLegacyDrive || !mapHasControls(path), onClick: async () => {
+        const axis = item.axis;
+        if (await mapEdit('convert_coordinates', {}, 'Map coordinates changed to Scale / Twist')) choose('parameter', axis === 0 ? 'julia.scale' : 'julia.twist');
+      } }),
+    ]));
+  }
   if (constant) {
-    container.append(field(item.axis === 0 ? 'Real value' : 'Imaginary value', numericInput(path.nodes[0].c[item.axis], value => mapEdit('constant', { value }, 'Map position updated'), { min: item.bounds.min, max: item.bounds.max })));
-    container.append(el('p', { className: 'hint', text: 'Scale and Turn remain signal inputs. Connect a crossover RMS source, then automate its route depth to control the amount.' }));
+    container.append(field(`${mapCoordinateLabel(item.axis)} value`, numericInput(mapCoordinates(path.nodes[0], item.spectral)[item.axis], value => mapEdit('constant', { value }, 'Map position updated'), { min: item.bounds.min, max: item.bounds.max })));
+    container.append(el('p', { className: 'hint', text: item.spectral ? 'Connect a crossover RMS source to Scale or Twist. Its signed depth adds to the authored coordinate, and the timeline shows the combined result.' : 'Scale and Turn remain signal inputs. Connect a crossover RMS source, then automate its route depth to control the amount.' }));
     if (!selectedKeys.size) return;
   }
   container.append(field('Time coordinate', selectInput([['song_seconds', 'Song seconds'], ['score_quarter_notes', 'Score quarter notes']], path.time_coordinate, clock => mapEdit('convert', { clock, id_prefix: uid('map-node') }, 'Map path clock updated'), { 'aria-label': 'Map path clock' })));
-  container.append(el('p', { className: 'hint', text: 'Select a c node to reveal its control points. Real, Imaginary and the Map editor are projections of the same intrinsic path.' }));
+  container.append(el('p', { className: 'hint', text: item.spectral ? 'Select a node to reveal its control points. Both timeline coordinates and the Mandelbrot editor shape the same intrinsic path.' : 'Select a c node to reveal its control points. Real, Imaginary and the Map editor are projections of the same intrinsic path.' }));
   const table = el('table', { className: 'node-table map-node-table' });
-  table.append(el('thead', {}, [el('tr', {}, [el('th', { text: '#' }), el('th', { text: 'Time · s' }), el('th', { text: 'Real' }), el('th', { text: 'Imaginary' })])]));
+  table.append(el('thead', {}, [el('tr', {}, [el('th', { text: '#' }), el('th', { text: 'Time · s' }), el('th', { text: mapCoordinateLabel(0) }), el('th', { text: mapCoordinateLabel(1) })])]));
   const body = el('tbody');
   for (const [index, node] of path.nodes.entries()) {
     const projection = projectedNodes.find(value => value.id === node.id);
     body.append(el('tr', { className: selectedKeys.has(node.id) ? 'selected' : '' }, [
       el('td', {}, [el('button', { text: index + 1, title: node.id, 'aria-label': `Select Map node ${index + 1}`, onClick: event => selectKey(node.id, { extend: event.shiftKey }) })]),
       el('td', {}, [numericInput(projection?.time_seconds ?? '', value => moveMapNode(node.id, 'time', value), { min: 0, max: project().duration_seconds, disabled: !projection, 'aria-label': `Map node ${index + 1} time` })]),
-      ...[0, 1].map(axis => el('td', {}, [numericInput(node.c[axis], value => moveMapNode(node.id, 'value', value, axis), { disabled: !projection, 'aria-label': `Map node ${index + 1} ${axis === 0 ? 'real' : 'imaginary'}` })])),
+      ...[0, 1].map(axis => el('td', {}, [numericInput(mapCoordinates(node, item.spectral)[axis], value => moveMapNode(node.id, 'value', value, axis), { disabled: !projection, 'aria-label': `Map node ${index + 1} ${mapCoordinateLabel(axis).toLowerCase()}` })])),
     ]));
   }
   table.append(body);
@@ -494,7 +522,7 @@ function renderMapInspector(container, item) {
     el('button', { className: 'small', text: 'Add at playhead', onClick: () => addKey(playhead) }),
     el('button', { className: 'small', text: 'Delete selected', disabled: !selectedKeys.size || selectedKeys.size >= path.nodes.length, onClick: () => deleteKeys(selectedKeys) }),
   ]));
-  if (path.version !== 'map-path/3') {
+  if (!mapHasControls(path)) {
     container.append(inspectorSection('Bézier controls', [
       el('p', { className: 'hint', text: 'This path retains its original interpolation. Convert explicitly to shape it with Bézier control points. Smoothing changes the path between nodes; Undo restores the original.' }),
       el('button', { className: 'wide secondary', text: 'Convert to Bézier handles', onClick: () => mapEdit('convert_handles', {}, 'Map path converted to Bézier handles') }),
@@ -508,10 +536,8 @@ function renderMapInspector(container, item) {
     const index = path.nodes.findIndex(node => node.id === handle.node_id);
     const update = values => mapEdit('control', { node_id: handle.node_id, side: handle.side, ...values }, 'Shared Map control point updated');
     controls.append(el('h4', { text: 'Node ' + (index + 1) + ' · ' + handle.side }),
-      field('Control time · s', numericInput(handle.time_seconds, time_seconds => update({ time_seconds, physical_value: handle.c[item.axis] }), { 'aria-label': 'Map node ' + (index + 1) + ' ' + handle.side + ' time' })),
-      el('div', { className: 'field-pair' }, [0, 1].map(axis => field(axis === 0 ? 'Real' : 'Imaginary', numericInput(handle.c[axis], value => {
-        const c = [...handle.c]; c[axis] = value; return update({ c });
-      }, { 'aria-label': 'Map node ' + (index + 1) + ' ' + handle.side + ' ' + (axis === 0 ? 'real' : 'imaginary') })))));
+      field('Control time · s', numericInput(handle.time_seconds, time_seconds => update({ time_seconds, physical_value: mapCoordinates(handle, item.spectral)[item.axis] }), { 'aria-label': 'Map node ' + (index + 1) + ' ' + handle.side + ' time' })),
+      el('div', { className: 'field-pair' }, [0, 1].map(axis => field(mapCoordinateLabel(axis), numericInput(mapCoordinates(handle, item.spectral)[axis], value => update({ axis: mapAxisName(axis), physical_value: value }), { 'aria-label': 'Map node ' + (index + 1) + ' ' + handle.side + ' ' + mapCoordinateLabel(axis).toLowerCase() })))));
   }
   if (selectedKeys.size) controls.append(el('p', { className: 'map-handle-help', text: 'Drag a square in the timeline to change its time and one component. Drag it on the Map to change its position with time fixed. The opposite handle follows the tangent direction while keeping its own time reach.' }));
   container.append(controls);
@@ -542,7 +568,7 @@ async function refreshPinnedMap({ fit = false, viewport: requestedViewport } = {
   mapPreview.select(selectedKeys); mapPreview.pending();
   try {
     const response = await request('/api/map-preview', {
-      revision, selected_node_ids: [...selectedKeys], start_seconds: viewStart, end_seconds: viewEnd, points: 420,
+      revision, axis: mapAxisName(), selected_node_ids: [...selectedKeys], start_seconds: viewStart, end_seconds: viewEnd, points: 420,
       ...(viewport ? { viewport, include_image: !!requestedViewport } : {}),
     });
     if (serial !== mapPreviewRequest || revision !== session.revision || drag || !mapPreview.pinned) return;
@@ -689,15 +715,15 @@ function scales(item = selected()) {
   const preferred = item?.descriptor?.preferred_bounds ?? supported;
   const bounds = { min: Math.max(supported.min, preferred.min), max: Math.min(supported.max, preferred.max) };
   const values = traceFrames.flatMap(frame => {
-    if (item?.map) return [authoredAt(frame, item), frame.c_projection?.resolved?.[item.axis], ...(frame.c_projection?.contributions ?? []).flatMap(layer => [layer.lower[item.axis], layer.upper[item.axis]])];
+    if (item?.map) { const projection = mapFrame(frame, item); return [authoredAt(frame, item), projection?.resolved?.[item.axis], ...(projection?.contributions ?? []).flatMap(layer => [layer.lower[item.axis], layer.upper[item.axis]])]; }
     const stack = frame.parameter_stacks?.[item?.authoredId];
     return [authoredAt(frame, item), selectedResolved(frame, item), ...(stack?.layers ?? []).flatMap(layer => [layer.before, layer.after])];
-  }).concat(projectedNodes.map(node => item?.map ? node.c?.[item.axis] : node.physical_value));
+  }).concat(projectedNodes.map(node => item?.map ? mapCoordinates(node, item.spectral)?.[item.axis] : node.physical_value));
   if (item?.authored?.kind === 'constant') values.push(item.authored.value);
   if (item?.authored?.kind === 'bezier') values.push(...projectedHandles.filter(handle => selectedKeys.has(handle.node_id)).map(handle => handle.physical_value));
   if (item?.map) {
-    values.push(...item.path.nodes.map(node => node.c[item.axis]));
-    if (item.path.version === 'map-path/3') values.push(...projectedHandles.filter(handle => selectedKeys.has(handle.node_id)).map(handle => handle.c[item.axis]));
+    values.push(...item.path.nodes.map(node => mapCoordinates(node, item.spectral)[item.axis]));
+    if (mapHasControls(item.path)) values.push(...projectedHandles.filter(handle => selectedKeys.has(handle.node_id)).map(handle => mapCoordinates(handle, item.spectral)[item.axis]));
     const finiteValues = values.filter(Number.isFinite);
     if (finiteValues.length) {
       bounds.min = Math.min(...finiteValues); bounds.max = Math.max(...finiteValues);
@@ -751,9 +777,10 @@ function renderTimelineLegend(item) {
   const add = (text, color, line = false) => legend.append(el('span', { className: `key${line ? ' line-key' : ' area-key'}`, style: `background:${color}` }), document.createTextNode(text));
   add('Authored', item?.map ? '#77a9d3' : '#b9a3ff');
   if (item?.map) {
-    const axes = new Set(traceFrames.flatMap(frame => (frame.c_projection?.contributions ?? []).map(layer => layer.axis)));
+    const axes = new Set(traceFrames.flatMap(frame => (mapFrame(frame, item)?.contributions ?? []).filter(layer => !item.spectral || layer.axis === mapAxisName(item.axis)).map(layer => layer.axis)));
     if (axes.has('scale')) add('Scale', '#cc745b');
     if (axes.has('turn')) add('Turn', '#81b977');
+    if (axes.has('twist')) add('Twist', '#81b977');
   } else if (selection.kind === 'parameter' && project().routing.routes.some(route => route.parameter_id === item?.authoredId)) add('Drive', '#d8b66a');
   add('Resolved', '#f3c080', true);
 }
@@ -781,17 +808,17 @@ function renderTimeline() {
   if (item) {
     const defs = svgEl('defs'); const clip = svgEl('clipPath', { id: 'plot-clip' }); clip.append(svgEl('rect', { x: plot.left, y: plot.top, width: plot.right - plot.left, height: plot.bottom - plot.top })); defs.append(clip); svg.append(defs);
     const paths = svgEl('g', { 'clip-path': 'url(#plot-clip)' });
-    if (item.map) renderMapStack(paths, { frames: traceFrames, axis: item.axis, scale, start: viewStart, end: viewEnd, svgEl, routes: project().routing.routes });
+    if (item.map) renderMapStack(paths, { frames: traceFrames, axis: item.axis, spectral: item.spectral, scale, start: viewStart, end: viewEnd, svgEl, routes: project().routing.routes });
     else renderScalarStack(paths, item, scale);
     paths.append(svgEl('path', { class: 'resolved-trace', d: tracePath(traceFrames, frame => selectedResolved(frame, item), scale) }), svgEl('path', { class: 'authored-trace', d: tracePath(traceFrames, frame => authoredAt(frame, item), scale) }));
     svg.append(paths);
-    if ((item.map && item.path.version === 'map-path/3') || item.authored?.kind === 'bezier') {
+    if ((item.map && mapHasControls(item.path)) || item.authored?.kind === 'bezier') {
       const handles = svgEl('g', { class: 'map-timeline-handles', 'clip-path': 'url(#plot-clip)' });
       renderMapHandles(handles, {
         handles: drag?.handles ?? projectedHandles, nodes: drag?.mapNodes ?? projectedNodes,
         selectedIds: selectedKeys, scalar: !item.map,
-        point: handle => [scale.x(handle.time_seconds), scale.y(item.map ? handle.c[item.axis] : handle.physical_value)],
-        anchorPoint: node => [scale.x(node.time_seconds), scale.y(item.map ? node.c[item.axis] : node.physical_value)], svgEl,
+        point: handle => [scale.x(handle.time_seconds), scale.y(item.map ? mapCoordinates(handle, item.spectral)[item.axis] : handle.physical_value)],
+        anchorPoint: node => [scale.x(node.time_seconds), scale.y(item.map ? mapCoordinates(node, item.spectral)[item.axis] : node.physical_value)], svgEl,
       });
       svg.append(handles);
     }
@@ -873,7 +900,7 @@ function showMusicalPosition(position) {
   if (document.activeElement !== $('#score-position')) $('#score-position').value = Number(position.quarter_notes.toFixed(6));
 }
 function timelineNodes(item = selected()) {
-  if (item?.map) return projectedNodes.map(node => ({ id: node.id, time: node.time_seconds, value: node.c[item.axis] }));
+  if (item?.map) return projectedNodes.map(node => ({ id: node.id, time: node.time_seconds, value: mapCoordinates(node, item.spectral)[item.axis] }));
   if (item?.authored?.kind === 'envelope') return item.authored.keys;
   if (['spline', 'bezier'].includes(item?.authored?.kind)) return projectedNodes.map(node => ({ id: node.id, time: node.time_seconds, value: node.physical_value }));
   return [];
@@ -931,7 +958,7 @@ function startDrag(event) {
   if (!selectedKeys.size) { syncMapSelection(); renderInspector(); renderTimeline(); return; }
   const nodes = timelineNodes(item);
   const scale = scales(item);
-  drag = { pointerId: event.pointerId, point, original: clone(nodes), keys: clone(nodes), moved: false, selection: clone(selection), scale, revision: session.revision, map: !!item.map, bezier: item.authored.kind === 'bezier', axis: item.axis, originalFrames: traceFrames, originalPreview: mapPreview.response, selectedIds: [...selectedKeys], requested: 0, previewPending: false, captureTarget: $('#timeline'), surface: 'timeline' };
+  drag = { pointerId: event.pointerId, point, original: clone(nodes), keys: clone(nodes), moved: false, selection: clone(selection), scale, revision: session.revision, map: !!item.map, bezier: item.authored.kind === 'bezier', axis: item.axis, spectral: item.spectral, originalFrames: traceFrames, originalPreview: mapPreview.response, selectedIds: [...selectedKeys], requested: 0, previewPending: false, captureTarget: $('#timeline'), surface: 'timeline' };
   if (item.map) {
     traceRequest++; mapPreviewRequest++;
     syncMapSelection();
@@ -944,7 +971,7 @@ function startDrag(event) {
 
 function startHandleDrag(event, key, surface) {
   const item = selected();
-  if (busy || drag || event.button !== 0 || !(item?.map && item.path.version === 'map-path/3') && item?.authored?.kind !== 'bezier') return;
+  if (busy || drag || event.button !== 0 || !(item?.map && mapHasControls(item.path)) && item?.authored?.kind !== 'bezier') return;
   if (surface === 'map' && mapPreview.response?.revision !== session.revision) return;
   const handles = surface === 'map' ? mapPreview.response?.handles : projectedHandles;
   const handle = handles?.find(value => mapHandleKey(value) === key);
@@ -956,9 +983,9 @@ function startHandleDrag(event, key, surface) {
   drag = {
     pointerId: event.pointerId, point, original: clone(nodes), keys: clone(nodes), moved: false,
     selection: clone(selection), scale: scales(), revision: session.revision, map: !!item.map, bezier: !item.map,
-    axis: item.axis, originalFrames: traceFrames, originalPreview: mapPreview.response,
+    axis: item.axis, spectral: item.spectral, originalFrames: traceFrames, originalPreview: mapPreview.response,
     selectedIds: [...selectedKeys], requested: 0, previewPending: false,
-    captureTarget, surface, handle: clone(handle), handleValue: item.map ? handle.c[item.axis] : handle.physical_value, handleTime: handle.time_seconds,
+    captureTarget, surface, handle: clone(handle), handleValue: item.map ? mapCoordinates(handle, item.spectral)[item.axis] : handle.physical_value, handleTime: handle.time_seconds,
     handleC: item.map ? clone(handle.c) : null, mapPoint: surface === 'map' ? mapPreview.coordinateAt(event) : null,
     handles: clone(handles), mapNodes: surface === 'map' ? mapPreview.response.nodes : projectedNodes,
   };
@@ -1002,7 +1029,7 @@ function startMapNodeDrag(event, id) {
   drag = {
     pointerId: event.pointerId, point: { x: event.clientX, y: event.clientY },
     original: clone(nodes), keys: clone(nodes), moved: false, selection: clone(selection),
-    scale: scales(), revision: session.revision, map: true, axis: selected().axis,
+    scale: scales(), revision: session.revision, map: true, axis: selected().axis, spectral: selected().spectral,
     originalFrames: traceFrames, originalPreview: mapPreview.response, selectedIds: [id],
     requested: 0, previewPending: false, captureTarget, surface: 'map', mapNode: clone(node),
     handleC: clone(node.c), mapPoint: mapPreview.coordinateAt(event), viewport: mapPreview.viewport,
@@ -1021,10 +1048,10 @@ async function updateMapDragPreview(gesture) {
       const requested = gesture.requested, edit = mapGestureRequest(gesture);
       mapPreview.pending();
       try {
-        const draft = gesture.moved ? await request('/api/map-authoring', edit) : { c_path: mapPath() };
+        const draft = gesture.moved ? await request('/api/map-authoring', edit) : {};
         if (drag !== gesture || gesture.revision !== session.revision) return;
         const preview = await request('/api/map-preview', {
-          revision: gesture.revision, c_path: draft.c_path, selected_node_ids: gesture.selectedIds,
+          revision: gesture.revision, axis: mapAxisName(gesture.axis), ...mapPreviewCandidate(draft), selected_node_ids: gesture.selectedIds,
           start_seconds: viewStart, end_seconds: viewEnd, points: 420,
           ...(gesture.viewport ? { viewport: gesture.viewport, include_image: false } : {}),
         });
@@ -1038,7 +1065,7 @@ async function updateMapDragPreview(gesture) {
           traceFrames = preview.frames;
           gesture.handles = preview.handles ?? draft.handles ?? [];
           gesture.mapNodes = preview.nodes ?? draft.nodes ?? projectedNodes;
-          if (gesture.mapNode) gesture.keys = gesture.mapNodes.map(node => ({ id: node.id, time: node.time_seconds, value: node.c[gesture.axis] }));
+          if (gesture.mapNode) gesture.keys = gesture.mapNodes.map(node => ({ id: node.id, time: node.time_seconds, value: mapCoordinates(node, gesture.spectral)[gesture.axis] }));
           gesture.applied = requested; gesture.lastDraft = draft;
           renderTimeline();
         }
@@ -1102,7 +1129,7 @@ function moveDrag(event) {
       if (!c || !drag.mapPoint) return;
       drag.handleC = (drag.handle ?? drag.mapNode).c.map((value, axis) => value + c[axis] - drag.mapPoint[axis]);
     } else {
-      const originalValue = drag.map ? drag.handle.c[drag.axis] : drag.handle.physical_value;
+      const originalValue = drag.map ? mapCoordinates(drag.handle, drag.spectral)[drag.axis] : drag.handle.physical_value;
       drag.handleValue = drag.scale.value(drag.scale.y(originalValue) + dy);
       drag.handleTime = drag.handle.time_seconds + drag.scale.time(point.x) - drag.scale.time(drag.point.x);
     }
@@ -1154,7 +1181,7 @@ function endDrag(event, cancel = false) {
       const verified = previous.applied === previous.requested && previous.lastDraft?.project;
       const result = verified ? previous.lastDraft : await request('/api/map-authoring', mapGestureRequest(previous));
       if (!verified) await request('/api/map-preview', {
-        revision: previous.revision, c_path: result.c_path, selected_node_ids: previous.selectedIds,
+        revision: previous.revision, axis: mapAxisName(previous.axis), ...mapPreviewCandidate(result), selected_node_ids: previous.selectedIds,
         start_seconds: viewStart, end_seconds: viewEnd, points: 420, include_image: false,
         ...(previous.viewport ? { viewport: previous.viewport } : {}),
       });
@@ -1335,7 +1362,7 @@ async function initialize() {
     selectKey(id, { extend: event.shiftKey });
     if (handle) {
       const map = mapSelection(), index = projectedNodes.findIndex(node => node.id === id);
-      $(`[aria-label="${map ? 'Map node' : 'Node'} ${index + 1} ${handle.dataset.side} ${map ? selected().axis === 0 ? 'real' : 'imaginary' : 'value'}"]`)?.focus();
+      $(`[aria-label="${map ? 'Map node' : 'Node'} ${index + 1} ${handle.dataset.side} ${map ? mapCoordinateLabel(selected().axis).toLowerCase() : 'value'}"]`)?.focus();
     }
   };
   mapOverlay.addEventListener('keydown', activateControl);
@@ -1375,8 +1402,8 @@ async function initialize() {
       if (revision === session.revision) { seek(position.seconds); showMusicalPosition(position); }
     } catch (error) { showError(error); }
   };
-  $('#seed-real').onclick = () => choose('parameter', 'julia.seed_real');
-  $('#seed-imag').onclick = () => choose('parameter', 'julia.seed_imag');
+  $('#seed-real').onclick = () => choose('parameter', mapLaneIds()[0]);
+  $('#seed-imag').onclick = () => choose('parameter', mapLaneIds()[1]);
   $('#time').onchange = event => seek(Number(event.target.value));
   $('#scrub').oninput = event => seek(Number(event.target.value));
   $('#rewind').onclick = () => seek(0);

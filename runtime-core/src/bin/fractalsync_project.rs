@@ -359,28 +359,36 @@ impl Session {
         if let Some(viewport) = &requested_viewport {
             viewport.validate()?;
         }
-        if let Some(value) = input.get("c_path") {
-            let path = serde_json::from_value(value.clone())
+        if input.get("c_path").is_some() && input.get("scale_twist_path").is_some() {
+            return Err("preview must supply only one Map path representation".into());
+        }
+        let has_draft = input.get("c_path").is_some() || input.get("scale_twist_path").is_some();
+        if let Some(value) = input.get("scale_twist_path") {
+            let path: runtime_core::project_scale_twist_path::ScaleTwistPath =
+                serde_json::from_value(value.clone()).map_err(|e| format!("invalid Scale/Twist path: {e}"))?;
+            if self.map_draft.as_ref().is_none_or(|d| d.project().instrument.scale_twist_path.as_ref() != Some(&path)) {
+                let mut candidate = self.project()?.project().clone();
+                candidate.instrument.scale_twist_path = Some(path);
+                candidate.instrument.c_path = None;
+                self.map_draft = Some(CompiledProject::compile_reusing(
+                    candidate, self.map_draft.as_ref().or(self.compiled.as_ref()),
+                )?);
+            }
+        } else if let Some(value) = input.get("c_path") {
+            let path: runtime_core::project_map_path::MapPath = serde_json::from_value(value.clone())
                 .map_err(|e| format!("invalid Map path: {e}"))?;
-            if self
-                .map_draft
-                .as_ref()
-                .is_none_or(|d| d.project().instrument.c_path.as_ref() != Some(&path))
-            {
+            if self.map_draft.as_ref().is_none_or(|d| d.project().instrument.c_path.as_ref() != Some(&path)) {
                 let mut candidate = self.project()?.project().clone();
                 if candidate.instrument.c_path.is_none() {
-                    return Err(
-                        "Convert the legacy Cartesian project before previewing a Map path".into(),
-                    );
+                    return Err("preview a Scale/Twist project using its saved scale_twist_path".into());
                 }
                 candidate.instrument.c_path = Some(path);
                 self.map_draft = Some(CompiledProject::compile_reusing(
-                    candidate,
-                    self.map_draft.as_ref().or(self.compiled.as_ref()),
+                    candidate, self.map_draft.as_ref().or(self.compiled.as_ref()),
                 )?);
             }
         }
-        let compiled = if input.get("c_path").is_some() {
+        let compiled = if has_draft {
             self.map_draft.as_ref().ok_or("missing Map draft")?
         } else {
             self.project()?
@@ -390,12 +398,8 @@ impl Session {
             .map(|a| serde_json::from_value(a.clone()))
             .transpose()
             .map_err(|e| e.to_string())?
-            .unwrap_or(MapComponent::Real);
-        let path = compiled
-            .project()
-            .instrument
-            .c_path
-            .as_ref()
+            .unwrap_or(if compiled.project().instrument.is_scale_twist() { MapComponent::Scale } else { MapComponent::Real });
+        let path = compiled.project().instrument.map_path()?
             .ok_or("project uses legacy Cartesian c authoring")?;
         let nodes = project_nodes(compiled.project(), compiled.transport(), axis)?;
         let handles = project_handles(compiled.project(), compiled.transport())?;
@@ -467,7 +471,7 @@ impl Session {
         };
         let frames = self.trace_for(compiled, start, end, points as usize)?;
         Ok(
-            json!({"c_path":path,"nodes":nodes,"handles":handles,"frames":frames,"viewport":viewport,"image":image,
+            json!({"c_path":path,"scale_twist_path":compiled.project().instrument.scale_twist_path,"nodes":nodes,"handles":handles,"frames":frames,"viewport":viewport,"image":image,
             "samples":samples,"diagnostics":compiled.map_path().map(|p|p.diagnostics())}),
         )
     }

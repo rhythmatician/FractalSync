@@ -18,6 +18,8 @@ use crate::choreography_routing::{
 };
 use crate::project_map_drive::{self, DriveAxis, DriveSample, MapDriveFrame};
 use crate::project_map_path::{CompiledMapPath, MapPath};
+use crate::project_scale_twist::{self, ScaleTwistFrame};
+use crate::project_scale_twist_path::ScaleTwistPath;
 use crate::project_registry;
 use crate::project_bezier::CompiledBezier;
 use crate::project_spline::{CompiledSpline, SplineCoordinate};
@@ -26,8 +28,8 @@ use crate::project_transport::{
 };
 
 pub const FORMAT: &str = "fractalsync";
-pub const VERSION: u32 = 4;
-pub const ENGINE_VERSION: &str = "fractalsync-project/4";
+pub const VERSION: u32 = 5;
+pub const ENGINE_VERSION: &str = "fractalsync-project/5";
 
 fn empty_workspace() -> Value {
     Value::Object(Default::default())
@@ -80,6 +82,48 @@ pub struct Instrument {
     /// A surface path is the sole authority for both displayed c coordinates.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub c_path: Option<MapPath>,
+    /// Native v5 stores the shared surface controls in the marked multiplier
+    /// chart. Exactly one spatial representation may own the authored path.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scale_twist_path: Option<ScaleTwistPath>,
+}
+
+impl Instrument {
+    pub fn is_surface(&self) -> bool {
+        self.c_path.is_some() || self.scale_twist_path.is_some()
+    }
+
+    pub fn is_scale_twist(&self) -> bool {
+        self.scale_twist_path.is_some()
+    }
+
+    /// The metric solver works in c coordinates. This is a derived chart
+    /// conversion, not a second authored path or a flat Scale/Twist spline.
+    pub fn map_path(&self) -> Result<Option<MapPath>, String> {
+        match (&self.c_path, &self.scale_twist_path) {
+            (Some(_), Some(_)) => Err("an instrument may own only one Map path representation".into()),
+            (Some(path), None) => Ok(Some(path.clone())),
+            (None, Some(path)) => path.to_map_path().map(Some),
+            (None, None) => Ok(None),
+        }
+    }
+
+    pub fn map_clock(&self) -> Option<AutomationClock> {
+        self.scale_twist_path.as_ref().map(|p| p.time_coordinate)
+            .or_else(|| self.c_path.as_ref().map(|p| p.time_coordinate))
+    }
+
+    pub fn set_map_path(&mut self, path: MapPath) -> Result<(), String> {
+        if self.is_scale_twist() {
+            self.scale_twist_path = Some(ScaleTwistPath::from_map_path_preserving(
+                &path, self.scale_twist_path.as_ref(),
+            )?);
+            self.c_path = None;
+        } else {
+            self.c_path = Some(path);
+        }
+        Ok(())
+    }
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -157,7 +201,8 @@ impl Project {
             workspace: empty_workspace(),
             instrument: Instrument {
                 kind: InstrumentKind::Julia,
-                c_path: Some(MapPath::constant_bezier([-0.745, 0.186])),
+                c_path: None,
+                scale_twist_path: Some(ScaleTwistPath::constant([-0.745, 0.186])?),
             },
             transport: ProjectTransport::default(),
         };
@@ -192,15 +237,19 @@ impl Project {
         if self.routing.evidence_scope.is_some() {
             return Err("native projects do not support recorded evidence scopes; retain the legacy document".into());
         }
+        let map_path = self.instrument.map_path()?;
+        if let Some(path) = &self.instrument.scale_twist_path {
+            path.validate_shape(transport.clock_position(path.time_coordinate, self.duration_seconds)?)?;
+        }
         self.execution_routing().validate()?;
-        if self.instrument.c_path.is_some() {
+        if self.instrument.is_surface() {
             project_registry::validate_surface_parameters(&self.routing.parameters)?;
         } else {
             project_registry::validate_parameters(&self.routing.parameters)?;
         }
 
         let mut ids = BTreeSet::new();
-        if let Some(path) = &self.instrument.c_path {
+        if let Some(path) = &map_path {
             path.validate_shape(
                 transport.clock_position(path.time_coordinate, self.duration_seconds)?,
             )?;
@@ -211,6 +260,9 @@ impl Project {
                 "julia.turn",
             ] {
                 register_id(&mut ids, id)?;
+            }
+            if self.instrument.is_scale_twist() {
+                register_id(&mut ids, "julia.twist")?;
             }
             for node in &path.nodes {
                 register_id(&mut ids, &node.id)?;
@@ -443,8 +495,11 @@ impl Project {
     }
 
     pub fn registry(&self) -> Vec<project_registry::ParameterDescriptor> {
-        let mut descriptors =
-            project_registry::project_instrument_descriptors(self.instrument.c_path.is_some());
+        let mut descriptors = if self.instrument.is_scale_twist() {
+            project_registry::scale_twist_instrument_descriptors()
+        } else {
+            project_registry::project_instrument_descriptors(self.instrument.is_surface())
+        };
         for binding in &self.source_bindings {
             if matches!(binding.provider, SourceProvider::AudioRms { .. }) {
                 descriptors.extend(project_registry::audio_rms_descriptors(&binding.source_id));
@@ -489,7 +544,9 @@ impl Project {
     /// execute signal ports. Their zero baselines are never saved or editable.
     fn execution_routing(&self) -> Document {
         let mut routing = self.routing.clone();
-        if self.instrument.c_path.is_some() {
+        if self.instrument.is_scale_twist() {
+            routing.parameters.extend(project_registry::scale_twist_drive_parameters());
+        } else if self.instrument.c_path.is_some() {
             routing.parameters.extend(
                 project_registry::map_drive_descriptors()
                     .iter()
@@ -520,13 +577,35 @@ pub fn parse_value(value: Value) -> Result<Project, String> {
         Some(1) => migrate_v1(value)?,
         Some(2) => migrate_v2(value)?,
         Some(3) => migrate_v3(value)?,
+        Some(4) => migrate_v4(value)?,
         _ => serde_json::from_value(value).map_err(|e| format!("invalid project JSON: {e}"))?,
     };
     project.validate()?;
     Ok(project)
 }
 
+fn reject_legacy_scale_twist(value: &Value) -> Result<(), String> {
+    if value.get("instrument").and_then(|i| i.get("scale_twist_path")).is_some() {
+        return Err("Scale/Twist path coordinates require native project v5".into());
+    }
+    Ok(())
+}
+
+fn migrate_v4(value: Value) -> Result<Project, String> {
+    reject_legacy_scale_twist(&value)?;
+    if value.get("engine_version").and_then(Value::as_str) != Some("fractalsync-project/4") {
+        return Err("unsupported native v4 engine".into());
+    }
+    let mut project: Project = serde_json::from_value(value)
+        .map_err(|e| format!("invalid native v4 project: {e}"))?;
+    // Retain the authored c coordinates, solver and local-direction depth units.
+    project.version = VERSION;
+    project.engine_version = ENGINE_VERSION.into();
+    Ok(project)
+}
+
 fn migrate_v3(value: Value) -> Result<Project, String> {
+    reject_legacy_scale_twist(&value)?;
     if value.get("engine_version").and_then(Value::as_str) != Some("fractalsync-project/3") {
         return Err("unsupported native v3 engine".into());
     }
@@ -555,6 +634,7 @@ fn migrate_v3(value: Value) -> Result<Project, String> {
 }
 
 fn migrate_v2(value: Value) -> Result<Project, String> {
+    reject_legacy_scale_twist(&value)?;
     if value.get("engine_version").and_then(Value::as_str) != Some("fractalsync-project/2")
         || value
             .get("instrument")
@@ -698,6 +778,7 @@ fn migrate_v1(value: Value) -> Result<Project, String> {
         instrument: Instrument {
             kind: InstrumentKind::Julia,
             c_path: None,
+            scale_twist_path: None,
         },
         transport: ProjectTransport::default(),
     })
@@ -999,6 +1080,8 @@ pub struct ProjectFrame {
     pub parameter_stacks: BTreeMap<String, ParameterStack>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub c_projection: Option<MapDriveFrame>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scale_twist_projection: Option<ScaleTwistFrame>,
 }
 
 /// Structural zero detection keeps a neutral route neutral when its depth is
@@ -1042,11 +1125,8 @@ impl CompiledProject {
         let execution_routing = project.execution_routing();
         let parameter_plans = routing::compile_parameter_plans(&execution_routing)?;
         let transport = CompiledTransport::compile(&project.transport)?;
-        let map_path = project
-            .instrument
-            .c_path
-            .as_ref()
-            .map(|path| {
+        let map_definition = project.instrument.map_path()?;
+        let map_path = map_definition.as_ref().map(|path| {
                 let duration =
                     transport.clock_position(path.time_coordinate, project.duration_seconds)?;
                 let compiled = CompiledMapPath::compile_reusing(
@@ -1064,7 +1144,7 @@ impl CompiledProject {
                         }
                     }
                 }
-                if project.routing.routes.iter().any(|r| {
+                if project.instrument.is_scale_twist() || project.routing.routes.iter().any(|r| {
                     project_registry::is_map_drive(&r.parameter_id)
                         && !r.bypassed
                         && !authored_is_identically_zero(&r.depth.authored)
@@ -1077,7 +1157,7 @@ impl CompiledProject {
                         )
                         .map_err(|e| {
                             format!(
-                                "Scale/Turn frame cannot be certified over the authored path: {e}"
+                                "marked multiplier chart cannot be certified over the authored Map path: {e}"
                             )
                         })?;
                     }
@@ -1207,8 +1287,8 @@ impl CompiledProject {
         if !self.project.contains_time(time) {
             return Err("sample time must be within the project duration".into());
         }
-        if let (Some(path), Some(compiled)) = (&self.project.instrument.c_path, &self.map_path) {
-            compiled.evaluate(self.transport.clock_position(path.time_coordinate, time)?)
+        if let (Some(clock), Some(compiled)) = (self.project.instrument.map_clock(), &self.map_path) {
+            compiled.evaluate(self.transport.clock_position(clock, time)?)
         } else {
             Ok([
                 self.authored["julia.seed_real"].evaluate(time)?,
@@ -1232,6 +1312,11 @@ impl CompiledProject {
             let c = self.authored_c(time)?;
             values.insert("julia.seed_real".into(), c[0]);
             values.insert("julia.seed_imag".into(), c[1]);
+            if self.project.instrument.is_scale_twist() {
+                let w = project_scale_twist::to_coordinates(c)?;
+                values.insert("julia.scale".into(), w[0]);
+                values.insert("julia.twist".into(), w[1]);
+            }
         }
         Ok(values)
     }
@@ -1244,7 +1329,7 @@ impl CompiledProject {
         let mut authored = self.authored(time)?;
         if self.map_path.is_some() {
             authored.insert("julia.scale".into(), 0.0);
-            authored.insert("julia.turn".into(), 0.0);
+            authored.insert(if self.project.instrument.is_scale_twist() { "julia.twist" } else { "julia.turn" }.into(), 0.0);
         }
         let mut sources = BTreeMap::new();
         for (source, &index) in self
@@ -1362,7 +1447,30 @@ impl CompiledProject {
                 parameters.insert(parameter.id.clone(), value);
             }
         }
-        let c_projection = if self.map_path.is_some() {
+        let scale_twist_projection = if self.project.instrument.is_scale_twist() {
+            let resolved = project_scale_twist::resolve(self.authored_c(time)?, &drive_samples)?;
+            for (axis, id) in ["julia.scale", "julia.twist"].into_iter().enumerate() {
+                authored.insert(id.into(), resolved.authored[axis]);
+                parameters.insert(id.into(), resolved.resolved[axis]);
+                let layers = resolved.contributions.iter().filter(|r| match r.axis {
+                    project_scale_twist::ScaleTwistAxis::Scale => axis == 0,
+                    project_scale_twist::ScaleTwistAxis::Twist => axis == 1,
+                }).map(|r| StackLayer {
+                    route_id: r.route_id.clone(), source_id: r.source_id.clone(),
+                    before: r.lower[axis], after: r.upper[axis],
+                }).collect();
+                parameter_stacks.insert(id.into(), ParameterStack {
+                    authored: resolved.authored[axis], resolved: resolved.resolved[axis], layers,
+                });
+            }
+            Some(resolved)
+        } else { None };
+        let c_projection = if let Some(resolved) = &scale_twist_projection {
+            let projection = resolved.complex_projection();
+            parameters.insert("julia.seed_real".into(), projection.resolved[0]);
+            parameters.insert("julia.seed_imag".into(), projection.resolved[1]);
+            Some(projection)
+        } else if self.map_path.is_some() {
             let resolved = project_map_drive::resolve(self.authored_c(time)?, &drive_samples)?;
             parameters.insert("julia.seed_real".into(), resolved.resolved[0]);
             parameters.insert("julia.seed_imag".into(), resolved.resolved[1]);
@@ -1380,6 +1488,7 @@ impl CompiledProject {
             sources,
             parameter_stacks,
             c_projection,
+            scale_twist_projection,
         })
     }
 }

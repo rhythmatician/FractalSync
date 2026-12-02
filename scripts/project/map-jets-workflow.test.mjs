@@ -4,6 +4,7 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {ProjectWorkspace,startServer} from './serve.mjs';
+import {legacyMapFixture} from './legacy-map-fixture.mjs';
 
 test('HTTP derivative and Map point drafts preview the same compiled result they install',async t=>{
   const directory=await mkdtemp(join(tmpdir(),'fractalsync-map-jets-http-'));
@@ -14,7 +15,8 @@ test('HTTP derivative and Map point drafts preview the same compiled result they
     const result=await response.json();assert.equal(response.status,status,JSON.stringify(result));return result;
   };
   let session=await post('new',{title:'Intrinsic handles',duration_seconds:4});
-  assert.equal(session.project.version,4);
+  session=await post('update',{revision:session.revision,project:legacyMapFixture(session.project)});
+  assert.equal(session.project.version,5);
   const converted=await post('map-authoring',{revision:session.revision,axis:'real',action:'convert',id_prefix:'free'});
   session=await post('update',{revision:session.revision,project:converted.project});
   const first=session.project.instrument.c_path.nodes[0],last=session.project.instrument.c_path.nodes[1];
@@ -49,6 +51,7 @@ test('free covariant jets survive save, reopen and performance export without sa
   const ws=await new ProjectWorkspace(directory).initialize();
   t.after(async()=>{ws.close();await rm(directory,{recursive:true,force:true});});
   await ws.create({title:'Free endpoint',duration_seconds:1});
+  await ws.update({revision:ws.revision,project:legacyMapFixture(ws.project)});
   const id=ws.project.instrument.c_path.nodes[0].id;
   const draft=await ws.query('map_authoring',{revision:ws.revision,axis:'real',action:'jet',node_id:id,derivative:'velocity',value:[.00001,.00002]});
   await ws.update({revision:ws.revision,project:draft.project});

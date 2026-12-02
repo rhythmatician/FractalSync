@@ -1,8 +1,12 @@
+#[path = "support/legacy_map.rs"]
+mod legacy_map;
+use legacy_map::legacy_map_project;
+
 use std::collections::BTreeMap;
 
 use runtime_core::choreography_routing::Document;
 use runtime_core::project::{
-    parse_json, parse_value, CompiledProject, Project, SourceBinding, ENGINE_VERSION, VERSION,
+    parse_json, parse_value, CompiledProject, SourceBinding, ENGINE_VERSION, VERSION,
 };
 use runtime_core::project_map_path::{MapJets, MapPath};
 use serde_json::{json, Value};
@@ -12,9 +16,9 @@ fn v3_reference() -> Value {
 }
 
 #[test]
-fn new_v4_project_owns_control_point_authoring_without_saved_derivative_controls() {
-    let project = Project::new("free-jets", "Free Map derivatives", 1.0).unwrap();
-    assert_eq!(VERSION, 4);
+fn retained_v4_map_representation_owns_control_points_without_saved_derivative_controls() {
+    let project = legacy_map_project("free-jets", "Free Map derivatives", 1.0).unwrap();
+    assert_eq!(VERSION, 5);
     assert_eq!(project.version, VERSION);
     assert_eq!(project.engine_version, ENGINE_VERSION);
     let path = project.instrument.c_path.as_ref().unwrap();
@@ -150,9 +154,12 @@ fn v3_cannot_smuggle_new_jet_semantics_through_migration() {
 
 #[test]
 fn v4_jet_schema_requires_complete_finite_vectors_and_matching_path_version() {
-    let mut project = Project::new("shape", "Jet shape", 1.0).unwrap();
+    let mut project = legacy_map_project("shape", "Jet shape", 1.0).unwrap();
     project.instrument.c_path = Some(MapPath::constant_free([-0.745, 0.186]));
-    let original = serde_json::to_value(project).unwrap();
+    let mut original = serde_json::to_value(project).unwrap();
+    original["version"] = json!(4);
+    original["engine_version"] = json!("fractalsync-project/4");
+    parse_value(original.clone()).expect("the unchanged v4 free-jet fixture remains valid");
     let mut missing = original.clone();
     missing["instrument"]["c_path"]["nodes"][0]
         .as_object_mut()
@@ -169,7 +176,7 @@ fn v4_jet_schema_requires_complete_finite_vectors_and_matching_path_version() {
     let mut wrong_path = original;
     wrong_path["instrument"]["c_path"]["version"] = json!("map-path/1");
     assert!(parse_value(wrong_path).is_err());
-    let mut nonfinite = Project::new("nonfinite", "Nonfinite jet", 1.0).unwrap();
+    let mut nonfinite = legacy_map_project("nonfinite", "Nonfinite jet", 1.0).unwrap();
     nonfinite.instrument.c_path = Some(MapPath::constant_free([-0.745, 0.186]));
     nonfinite.instrument.c_path.as_mut().unwrap().nodes[0]
         .jets

@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from '../../frontend/node_modules/playwright/index.mjs';
 import { startServer } from './serve.mjs';
+import { legacyMapFixture } from './legacy-map-fixture.mjs';
 
 const directory = await mkdtemp(join(tmpdir(), 'fractalsync-advanced-editor-'));
 const { server, origin } = await startServer({ directory, port: 0 });
@@ -82,6 +83,15 @@ try {
   await page.locator('#new-form button[type=submit]').click();
   await page.waitForFunction(() => document.querySelector('#project-title').value === 'Advanced authoring fixture');
   await idle();
+
+  // This check retains the historical Cartesian projection and Hermite UX.
+  // New-project Scale/Twist behavior has its own actual-browser regression.
+  const legacyState = await state();
+  await page.evaluate(async ({ revision, project }) => {
+    const response = await fetch('/api/update', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ revision, project }) });
+    if (!response.ok) throw Error(await response.text());
+  }, { revision:legacyState.revision, project:legacyMapFixture(legacyState.project) });
+  await page.reload(); await idle();
 
   // A newly registered renderer control must reach the actual shader, not just
   // appear in metadata and exported frames. Capture only the WebGL canvas.

@@ -4,6 +4,7 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {ProjectWorkspace,startServer} from './serve.mjs';
+import {legacyMapFixture} from './legacy-map-fixture.mjs';
 
 const source = id => ({id,label:id,port:{kind:'control',semantic:'normalized_level',unit:'normalized_amplitude',bounds:{min:0,max:1}},clock:{kind:'song_seconds'},provenance:{kind:'unknown'}});
 const route = (id,axis,amount) => ({id,label:id,source_id:'gesture',parameter_id:`julia.${axis}`,depth:{parameter_id:`${id}.depth`,label:'Depth',unit:'complex_coordinate',bounds:{min:-.1,max:.1},authored:{kind:'constant',value:amount}},bypassed:false});
@@ -14,6 +15,7 @@ async function workspace(t) {
   const ws = await new ProjectWorkspace(directory).initialize();
   t.after(async()=>{ws.close();await rm(directory,{recursive:true,force:true});});
   await ws.create({title:'Map study',duration_seconds:4});
+  await ws.update({revision:ws.revision,project:legacyMapFixture(ws.project)});
   return ws;
 }
 
@@ -33,6 +35,7 @@ test('HTTP Map drafts share nodes, preview actual Rust frames, and preserve the 
     const result=await response.json();assert.equal(response.status,status,JSON.stringify(result));return result;
   };
   let session=await post('new',{title:'Shared c',duration_seconds:4});
+  session=await post('update',{revision:session.revision,project:legacyMapFixture(session.project)});
   assert.equal((await fetch(`${origin}/editor-map.mjs`)).status,200);
   const heldPreview=await post('map-preview',{revision:session.revision,start_seconds:2,end_seconds:3,points:3,include_image:false});
   assert.equal(heldPreview.samples[0].time_seconds,2);

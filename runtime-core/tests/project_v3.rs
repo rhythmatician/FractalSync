@@ -1,3 +1,7 @@
+#[path = "support/legacy_map.rs"]
+mod legacy_map;
+use legacy_map::legacy_map_project;
+
 use std::collections::BTreeMap;
 
 use runtime_core::choreography_routing::{
@@ -107,9 +111,9 @@ fn envelope(prefix: &str, values: &[(f64, f64)]) -> Authored {
 }
 
 #[test]
-fn new_document_owns_one_complex_path_and_signal_ports_have_no_authored_lanes() {
-    let project = Project::new("surface", "Map Surface authoring", 8.0).unwrap();
-    assert_eq!(VERSION, 4);
+fn legacy_map_document_owns_one_complex_path_and_signal_ports_have_no_authored_lanes() {
+    let project = legacy_map_project("surface", "Map Surface authoring", 8.0).unwrap();
+    assert_eq!(VERSION, 5);
     assert_eq!(project.version, VERSION);
     assert_eq!(project.engine_version, ENGINE_VERSION);
     assert_eq!(project.routing.parameters.len(), 7);
@@ -155,7 +159,7 @@ fn new_document_owns_one_complex_path_and_signal_ports_have_no_authored_lanes() 
 
 #[test]
 fn scalar_seed_routes_or_authored_signal_ports_cannot_bypass_surface_ownership() {
-    let mut project = Project::new("surface", "Ownership", 8.0).unwrap();
+    let mut project = legacy_map_project("surface", "Ownership", 8.0).unwrap();
     authored_source(&mut project, "gesture", 0.5);
     project
         .routing
@@ -180,7 +184,7 @@ fn scalar_seed_routes_or_authored_signal_ports_cannot_bypass_surface_ownership()
 
 #[test]
 fn native_frames_reproject_signed_drives_when_authored_c_moves() {
-    let mut project = Project::new("driven", "Driven c", 8.0).unwrap();
+    let mut project = legacy_map_project("driven", "Driven c", 8.0).unwrap();
     authored_source(&mut project, "gesture", 0.5);
     project.routing.routes.extend([
         route("z.scale", "gesture", "julia.scale", 0.04),
@@ -231,7 +235,7 @@ fn native_frames_reproject_signed_drives_when_authored_c_moves() {
 
 #[test]
 fn moving_map_span_certifies_drives_and_retimed_cache_matches_fresh_execution() {
-    let mut project = Project::new("moving-drive", "Moving Scale/Turn frame", 8.0).unwrap();
+    let mut project = legacy_map_project("moving-drive", "Moving Scale/Turn frame", 8.0).unwrap();
     // This regression retains the original v1 spatial-cache contract. Free
     // endpoint jets use a duration-aware cache, covered by the v4 tests.
     project.instrument.c_path = Some(runtime_core::project_map_path::MapPath::constant([
@@ -304,7 +308,7 @@ fn moving_map_span_certifies_drives_and_retimed_cache_matches_fresh_execution() 
 
 #[test]
 fn crossover_rms_can_drive_scale_and_turn_with_automated_signed_depth() {
-    let mut project = Project::new("rms-map", "RMS map drive", 8.0).unwrap();
+    let mut project = legacy_map_project("rms-map", "RMS map drive", 8.0).unwrap();
     add_asset(&mut project);
     audio_source(&mut project, "low-rms", Band::Low);
     audio_source(&mut project, "high-rms", Band::High);
@@ -331,7 +335,7 @@ fn crossover_rms_can_drive_scale_and_turn_with_automated_signed_depth() {
 
 #[test]
 fn zero_and_bypassed_missing_audio_routes_stay_neutral_even_with_no_scale_turn_chart() {
-    let mut project = Project::new("neutral-map", "Neutral map drive", 8.0).unwrap();
+    let mut project = legacy_map_project("neutral-map", "Neutral map drive", 8.0).unwrap();
     project.instrument.c_path.as_mut().unwrap().nodes[0].c = [-0.12, 0.12];
     add_asset(&mut project);
     audio_source(&mut project, "low-rms", Band::Low);
@@ -390,11 +394,11 @@ fn zero_and_bypassed_missing_audio_routes_stay_neutral_even_with_no_scale_turn_c
     }
     assert!(CompiledProject::compile(log_depth)
         .unwrap_err()
-        .contains("frame cannot be certified"));
+        .contains("marked multiplier chart cannot be certified"));
     project.routing.routes[0].depth.authored = Authored::Constant { value: 0.01 };
     assert!(CompiledProject::compile(project.clone())
         .unwrap_err()
-        .contains("frame cannot be certified"));
+        .contains("marked multiplier chart cannot be certified"));
     project.routing.routes[0].bypassed = true;
     let compiled = CompiledProject::compile(project).unwrap();
     assert_eq!(
@@ -410,7 +414,7 @@ fn zero_and_bypassed_missing_audio_routes_stay_neutral_even_with_no_scale_turn_c
 
 #[test]
 fn real_and_imaginary_edits_share_nodes_and_roundtrip_without_projected_authorities() {
-    let project = Project::new("shared-nodes", "Shared c nodes", 8.0).unwrap();
+    let project = legacy_map_project("shared-nodes", "Shared c nodes", 8.0).unwrap();
     let compiled = CompiledProject::compile(project).unwrap();
     let id = compiled.project().instrument.c_path.as_ref().unwrap().nodes[0]
         .id
@@ -465,7 +469,7 @@ fn real_and_imaginary_edits_share_nodes_and_roundtrip_without_projected_authorit
 
 #[test]
 fn surface_node_ids_share_global_identity_and_failed_edits_leave_original_untouched() {
-    let project = Project::new("ids", "Node identities", 8.0).unwrap();
+    let project = legacy_map_project("ids", "Node identities", 8.0).unwrap();
     let compiled = CompiledProject::compile(project.clone()).unwrap();
     let id = project.instrument.c_path.as_ref().unwrap().nodes[0]
         .id
@@ -512,7 +516,7 @@ fn surface_node_ids_share_global_identity_and_failed_edits_leave_original_untouc
 
 #[test]
 fn v2_migration_preserves_cartesian_curves_routes_and_exact_frame_values() {
-    let mut legacy = Project::new("v2-project", "Preserve Cartesian history", 8.0).unwrap();
+    let mut legacy = legacy_map_project("v2-project", "Preserve Cartesian history", 8.0).unwrap();
     legacy.instrument.c_path = None;
     legacy.routing.parameters = instrument_parameters([-0.745, 0.186]);
     legacy
@@ -571,7 +575,7 @@ fn v2_migration_preserves_cartesian_curves_routes_and_exact_frame_values() {
 
 #[test]
 fn legacy_curve_conversion_refuses_to_reinterpret_a_cartesian_trajectory() {
-    let mut legacy = Project::new("legacy-curve", "Keep trajectory", 8.0).unwrap();
+    let mut legacy = legacy_map_project("legacy-curve", "Keep trajectory", 8.0).unwrap();
     legacy.instrument.c_path = None;
     legacy.routing.parameters = instrument_parameters([-0.745, 0.186]);
     legacy

@@ -1,10 +1,10 @@
 // Presentation only. Rust supplies the evaluated stack bounds, Map path, and
 // Mandelbrot raster. No curve, response-frame, or fractal evaluator lives here.
-const COLORS = { authored: '#77a9d3', scale: '#cc745b', turn: '#81b977', correction: '#bd88c8' };
+const COLORS = { authored: '#77a9d3', scale: '#cc745b', turn: '#81b977', twist: '#81b977', correction: '#bd88c8' };
 const FALLBACK_COLORS = ['#d8b66a', '#72b7b4', '#d08bac', '#a3a9dc'];
 const finitePair = pair => Array.isArray(pair) && pair.length === 2 && pair.every(Number.isFinite);
 
-export const mapAxis = id => id === 'julia.seed_real' ? 0 : id === 'julia.seed_imag' ? 1 : null;
+export const mapAxis = id => ['julia.seed_real', 'julia.scale'].includes(id) ? 0 : ['julia.seed_imag', 'julia.twist'].includes(id) ? 1 : null;
 export const mapLayerColor = (layer, index = 0) => COLORS[layer.axis] ?? FALLBACK_COLORS[index % FALLBACK_COLORS.length];
 export const mapHandleKey = handle => `${handle.node_id}:${handle.side}`;
 
@@ -54,26 +54,28 @@ export function stackAreaPath(frames, readBounds, scale, start, end) {
   return result;
 }
 
-export function renderMapStack(group, { frames, axis, scale, start, end, svgEl, routes = [] }) {
+export function renderMapStack(group, { frames, axis, spectral = false, scale, start, end, svgEl, routes = [] }) {
+  const projection = frame => spectral ? frame.scale_twist_projection : frame.c_projection;
+  const parameterId = spectral ? axis === 0 ? 'julia.scale' : 'julia.twist' : axis === 0 ? 'julia.seed_real' : 'julia.seed_imag';
   group.append(svgEl('path', {
     class: 'authored-area', 'fill-rule': 'evenodd',
-    d: stackAreaPath(frames, frame => [0, frame.c_projection?.authored?.[axis] ?? frame.authored?.[axis === 0 ? 'julia.seed_real' : 'julia.seed_imag']], scale, start, end),
+    d: stackAreaPath(frames, frame => [0, projection(frame)?.authored?.[axis] ?? frame.authored?.[parameterId]], scale, start, end),
   }));
   const layers = new Map();
-  for (const frame of frames) for (const layer of frame.c_projection?.contributions ?? []) if (!layers.has(layer.route_id)) layers.set(layer.route_id, layer);
+  for (const frame of frames) for (const layer of projection(frame)?.contributions ?? []) if ((!spectral || layer.axis === (axis === 0 ? 'scale' : 'twist')) && !layers.has(layer.route_id)) layers.set(layer.route_id, layer);
   for (const [index, layer] of [...layers.values()].entries()) {
     const path = svgEl('path', {
       class: 'drive-area',
       'data-layer': layer.route_id, 'data-port': layer.axis, fill: mapLayerColor(layer, index), 'fill-rule': 'evenodd',
       d: stackAreaPath(frames, frame => {
-        const evaluated = frame.c_projection?.contributions?.find(value => value.route_id === layer.route_id);
+        const evaluated = projection(frame)?.contributions?.find(value => value.route_id === layer.route_id);
         return [evaluated?.lower?.[axis], evaluated?.upper?.[axis]];
       }, scale, start, end),
     });
-    path.append(svgEl('title', {}, `${routes.find(route => route.id === layer.route_id)?.label ?? layer.route_id} · ${layer.axis === 'scale' ? 'Scale' : 'Turn'}`));
+    path.append(svgEl('title', {}, `${routes.find(route => route.id === layer.route_id)?.label ?? layer.route_id} · ${layer.axis === 'scale' ? 'Scale' : layer.axis === 'twist' ? 'Twist' : 'Turn'}`));
     group.append(path);
   }
-  if (frames.some(frame => frame.c_projection?.correction?.some(value => value !== 0))) {
+  if (!spectral && frames.some(frame => frame.c_projection?.correction?.some(value => value !== 0))) {
     const correction = svgEl('path', { class: 'drive-area correction-area', 'data-layer': 'geometric-correction', fill: COLORS.correction, 'fill-rule': 'evenodd', d: stackAreaPath(frames, frame => {
       const result = frame.c_projection;
       return [result?.contributions?.at(-1)?.upper?.[axis] ?? result?.authored?.[axis], result?.resolved?.[axis]];
@@ -167,7 +169,7 @@ export function createMapPreview(container) {
       }));
       overlay.lastChild.append(svgEl('title', {}, selected.has(node.id) ? 'Drag: move c · Alt-drag: pull a collapsed control point' : 'Drag to select and move c; time stays fixed'));
     }
-    caption.textContent = 'Map Surface path · projected onto the Mandelbrot set';
+    caption.textContent = response.scale_twist_path ? 'Scale / Twist path · intrinsic Map Surface' : 'Map Surface path · projected onto the Mandelbrot set';
     const limited = (response.diagnostics ?? []).filter(value => typeof value === 'object' && value.unresolved_samples > 0).length;
     const warnings = (response.diagnostics ?? []).filter(value => typeof value === 'string');
     if (limited) warnings.push(`Raster approximation · ${limited} span${limited === 1 ? '' : 's'} with resolution-limited geometry`);

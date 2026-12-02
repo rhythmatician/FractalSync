@@ -260,6 +260,7 @@ fn legacy_cartesian_instrument_controls_keep_typed_routes_and_unwrapped_values()
     // Map path and expose signal-only Scale/Turn ports; migration must retain
     // these independently authored Cartesian lanes and routes without changes.
     project.instrument.c_path = None;
+    project.instrument.scale_twist_path = None;
     project.routing.parameters =
         runtime_core::project_registry::instrument_parameters([-0.745, 0.186]);
     project.routing.sources.push(source("gesture"));

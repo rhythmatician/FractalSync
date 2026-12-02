@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from '../../frontend/node_modules/playwright/index.mjs';
 import { startServer } from './serve.mjs';
+import { legacyMapFixture } from './legacy-map-fixture.mjs';
 
 const directory = await mkdtemp(join(tmpdir(), 'fractalsync-map-handles-'));
 const { server, origin } = await startServer({ directory, port: 0 });
@@ -84,11 +85,16 @@ try {
   await page.locator('#new-duration').fill('3');
   await page.locator('#new-form button[type=submit]').click();
   await page.waitForFunction(() => document.querySelector('#project-title').value === 'Intrinsic handles fixture'); await idle();
+  // Exercise retained Real/Imag controls with an explicit historical file.
+  const fresh = await state();
+  const legacyResponse = await page.request.post(`${origin}/api/update`, { data: { revision: fresh.revision, project: legacyMapFixture(fresh.project) } });
+  assert.equal(legacyResponse.status(), 200, await legacyResponse.text());
+  await page.reload(); await idle();
   await chooseMap('real');
   await update(() => page.getByRole('button', { name: 'Automate', exact: true }).click());
   await page.locator('#time').fill('1'); await page.locator('#time').press('Tab');
   let session = await update(() => page.getByRole('button', { name: 'Add at playhead', exact: true }).click());
-  assert.equal(session.project.version, 4);
+  assert.equal(session.project.version, 5);
   assert.equal(session.project.instrument.c_path.version, 'map-path/3');
   const nodeId = session.project.instrument.c_path.nodes[1].id;
   await page.getByRole('button', { name: 'Select Map node 2', exact: true }).click(); await readyMap();

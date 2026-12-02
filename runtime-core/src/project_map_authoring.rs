@@ -8,6 +8,8 @@ use crate::project_map_path::{
 };
 use crate::project_map_spline::parallel_transport_jets;
 use crate::project_registry::{is_seed_projection, MapComponent};
+use crate::project_scale_twist;
+use crate::project_scale_twist_path::ScaleTwistPath;
 use crate::project_transport::{AutomationClock, CompiledTransport};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -81,6 +83,9 @@ pub enum MapEdit {
     ConvertHandles {
         axis: MapComponent,
     },
+    ConvertCoordinates {
+        axis: MapComponent,
+    },
     Control {
         axis: MapComponent,
         node_id: String,
@@ -135,6 +140,7 @@ impl MapEdit {
             | Self::Constant { axis, .. }
             | Self::Convert { axis, .. }
             | Self::ConvertHandles { axis }
+            | Self::ConvertCoordinates { axis }
             | Self::Control { axis, .. }
             | Self::Move { axis, .. }
             | Self::MovePoint { axis, .. }
@@ -153,6 +159,8 @@ pub struct ProjectedNode {
     pub time: f64,
     pub time_seconds: f64,
     pub c: [f64; 2],
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scale_twist: Option<[f64; 2]>,
     pub physical_value: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jets: Option<MapJets>,
@@ -169,7 +177,108 @@ pub struct ProjectedHandle {
     pub side: HandleSide,
     pub time_seconds: f64,
     pub c: [f64; 2],
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scale_twist: Option<[f64; 2]>,
     pub clock_offset: f64,
+}
+
+fn spectral_coordinates(
+    project: &Project,
+    node_id: &str,
+    side: Option<HandleSide>,
+    c: [f64; 2],
+) -> Result<Option<[f64; 2]>, String> {
+    let Some(path) = project.instrument.scale_twist_path.as_ref() else {
+        return Ok(None);
+    };
+    let old = path
+        .nodes
+        .iter()
+        .find(|n| n.id == node_id)
+        .and_then(|node| match side {
+            None => Some(node.scale_twist),
+            Some(HandleSide::Incoming) => node.incoming.as_ref().map(|h| h.scale_twist),
+            Some(HandleSide::Outgoing) => node.outgoing.as_ref().map(|h| h.scale_twist),
+        });
+    if let Some(old) = old {
+        if project_scale_twist::to_complex(old)? == c {
+            return Ok(Some(old));
+        }
+    }
+    // New anchors on a held point have no previous ID. Reuse the saved chart
+    // value of that point instead of injecting log/exp roundoff into a constant.
+    for node in &path.nodes {
+        for w in std::iter::once(node.scale_twist).chain(
+            [&node.incoming, &node.outgoing]
+                .into_iter()
+                .flatten()
+                .map(|h| h.scale_twist),
+        ) {
+            if project_scale_twist::to_complex(w)? == c {
+                return Ok(Some(w));
+            }
+        }
+    }
+    project_scale_twist::to_coordinates(c).map(Some)
+}
+
+fn projected_value(
+    c: [f64; 2],
+    scale_twist: Option<[f64; 2]>,
+    axis: MapComponent,
+) -> Result<f64, String> {
+    match axis {
+        MapComponent::Real | MapComponent::Imag => Ok(c[axis.index()]),
+        MapComponent::Scale | MapComponent::Twist => {
+            scale_twist.map(|w| w[axis.index()]).ok_or_else(|| {
+                "Select Scale/Twist coordinates before editing their projections".into()
+            })
+        }
+    }
+}
+
+struct SpectralHint {
+    node_id: String,
+    side: Option<HandleSide>,
+    value: [f64; 2],
+}
+
+/// A single-coordinate edit retains the other saved coordinate bit for bit.
+/// A no-op bypasses the nonlinear round trip and keeps the same solver point.
+fn replace_component(
+    project: &Project,
+    node_id: &str,
+    side: Option<HandleSide>,
+    c: [f64; 2],
+    axis: MapComponent,
+    value: f64,
+    hints: &mut Vec<SpectralHint>,
+) -> Result<[f64; 2], String> {
+    if !value.is_finite() {
+        return Err("Map coordinate must be finite".into());
+    }
+    match axis {
+        MapComponent::Real | MapComponent::Imag => {
+            let mut point = c;
+            point[axis.index()] = value;
+            Ok(point)
+        }
+        MapComponent::Scale | MapComponent::Twist => {
+            let mut w = spectral_coordinates(project, node_id, side, c)?
+                .ok_or("Select Scale/Twist coordinates before editing their projections")?;
+            if value == w[axis.index()] {
+                return Ok(c);
+            }
+            w[axis.index()] = value;
+            let point = project_scale_twist::to_complex(w)?;
+            hints.push(SpectralHint {
+                node_id: node_id.into(),
+                side,
+                value: w,
+            });
+            Ok(point)
+        }
+    }
 }
 
 pub fn project_nodes(
@@ -179,18 +288,19 @@ pub fn project_nodes(
 ) -> Result<Vec<ProjectedNode>, String> {
     let path = project
         .instrument
-        .c_path
-        .as_ref()
+        .map_path()?
         .ok_or("This project retains legacy Cartesian c authoring")?;
     path.nodes
         .iter()
         .map(|n| {
+            let scale_twist = spectral_coordinates(project, &n.id, None, n.c)?;
             Ok(ProjectedNode {
                 id: n.id.clone(),
                 time: n.time,
                 time_seconds: seconds(transport, path.time_coordinate, n.time)?,
                 c: n.c,
-                physical_value: n.c[axis.index()],
+                scale_twist,
+                physical_value: projected_value(n.c, scale_twist, axis)?,
                 jets: n.jets,
             })
         })
@@ -220,8 +330,7 @@ pub fn project_handles(
 ) -> Result<Vec<ProjectedHandle>, String> {
     let path = project
         .instrument
-        .c_path
-        .as_ref()
+        .map_path()?
         .ok_or("This project retains legacy Cartesian c authoring")?;
     let duration = transport.clock_position(path.time_coordinate, project.duration_seconds)?;
     let mut handles = Vec::with_capacity(path.nodes.len() * 6);
@@ -238,6 +347,7 @@ pub fn project_handles(
                         side,
                         time_seconds: seconds(transport, path.time_coordinate, handle.time)?,
                         c: handle.c,
+                        scale_twist: spectral_coordinates(project, &node.id, Some(side), handle.c)?,
                         clock_offset: handle.time - node.time,
                     });
                 }
@@ -247,7 +357,7 @@ pub fn project_handles(
     }
     for (index, node) in path.nodes.iter().enumerate() {
         for side in [HandleSide::Incoming, HandleSide::Outgoing] {
-            let Some(h) = handle_offset(path, duration, index, side) else {
+            let Some(h) = handle_offset(&path, duration, index, side) else {
                 continue;
             };
             for derivative in [
@@ -270,6 +380,7 @@ pub fn project_handles(
                     side,
                     time_seconds: seconds(transport, path.time_coordinate, node.time + h)?,
                     c,
+                    scale_twist: None,
                     clock_offset: h,
                 });
             }
@@ -299,7 +410,7 @@ fn sampled_jets(
     time_seconds: f64,
     target_clock: AutomationClock,
 ) -> Result<MapJets, String> {
-    let Some(path) = compiled.project().instrument.c_path.as_ref() else {
+    let Some(path) = compiled.project().instrument.map_path()? else {
         return Ok(MapJets::default());
     };
     let transport = compiled.transport();
@@ -475,7 +586,42 @@ fn to_jets(path: &mut MapPath, compiled: &CompiledProject) -> Result<(), String>
 pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProject, String> {
     let axis = action.axis();
     let mut project = compiled.project().clone();
-    if project.instrument.c_path.is_none() {
+    if matches!(action, MapEdit::ConvertCoordinates { .. }) {
+        if project.instrument.is_scale_twist() {
+            return Ok(compiled.clone());
+        }
+        let path = project.instrument.c_path.as_ref().ok_or(
+            "Convert legacy Cartesian c to an intrinsic Map path before choosing Scale/Twist coordinates",
+        )?;
+        if path.version != VERSION_V3 {
+            return Err("Select Bézier handles before choosing Scale/Twist coordinates".into());
+        }
+        if project
+            .routing
+            .routes
+            .iter()
+            .any(|r| matches!(r.parameter_id.as_str(), "julia.scale" | "julia.turn"))
+        {
+            return Err("This project has legacy Scale/Turn routes with complex-coordinate depths. Retain this project or explicitly remove those routes before choosing Scale/Twist coordinates; their units cannot be silently reinterpreted".into());
+        }
+        project.instrument.scale_twist_path = Some(ScaleTwistPath::from_map_path(path)?);
+        project.instrument.c_path = None;
+        return CompiledProject::compile_reusing(project, Some(compiled));
+    }
+    if project.instrument.is_scale_twist()
+        && matches!(
+            action,
+            MapEdit::Jet { .. } | MapEdit::Handle { .. } | MapEdit::Stop { .. }
+        )
+    {
+        return Err("Scale/Twist authoring uses intrinsic control points; explicit Cartesian derivative editing is retained only for legacy paths".into());
+    }
+    if !project.instrument.is_scale_twist()
+        && matches!(axis, MapComponent::Scale | MapComponent::Twist)
+    {
+        return Err("Select Scale/Twist coordinates before editing their projections".into());
+    }
+    if !project.instrument.is_surface() {
         if !matches!(action, MapEdit::Convert { .. }) {
             return Err("Convert the legacy Cartesian c to a Map Surface path before editing its shared nodes".into());
         }
@@ -508,13 +654,15 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
     }
     let duration_seconds = project.duration_seconds;
     let transport = compiled.transport();
-    let path = project
+    let mut owned_path = project
         .instrument
-        .c_path
-        .as_mut()
+        .map_path()?
         .expect("path established above");
+    let path = &mut owned_path;
+    let mut hints = Vec::new();
     match action {
         MapEdit::Inspect { .. } => return Ok(compiled.clone()),
+        MapEdit::ConvertCoordinates { .. } => unreachable!("coordinate conversion returned above"),
         MapEdit::Constant {
             value,
             time_seconds,
@@ -524,14 +672,21 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
             if !value.is_finite() {
                 return Err("Map coordinate must be finite".into());
             }
-            let mut c = compiled.authored_c(*time_seconds)?;
-            c[axis.index()] = *value;
             let id = path
                 .nodes
                 .first()
                 .ok_or("Map path has no nodes")?
                 .id
                 .clone();
+            let c = replace_component(
+                &project,
+                &id,
+                None,
+                compiled.authored_c(*time_seconds)?,
+                axis,
+                *value,
+                &mut hints,
+            )?;
             path.nodes = vec![MapNode {
                 id,
                 time: 0.0,
@@ -649,7 +804,15 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
                 selected.c = *c;
             }
             if let Some(value) = physical_value {
-                selected.c[axis.index()] = *value;
+                selected.c = replace_component(
+                    &project,
+                    node_id,
+                    Some(*side),
+                    selected.c,
+                    axis,
+                    *value,
+                    &mut hints,
+                )?;
             }
             if *selected != original {
                 let tangent = log_map(node.c, selected.c, &path.geometry)?;
@@ -674,8 +837,15 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
                     .iter_mut()
                     .find(|n| n.id == change.id)
                     .ok_or("unknown Map node ID")?;
-                let mut c = node.c;
-                c[axis.index()] = change.physical_value;
+                let c = replace_component(
+                    &project,
+                    &change.id,
+                    None,
+                    node.c,
+                    axis,
+                    change.physical_value,
+                    &mut hints,
+                )?;
                 let time = if change.time_seconds
                     == seconds(transport, path.time_coordinate, node.time)?
                 {
@@ -729,7 +899,7 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
                 if !value.is_finite() {
                     return Err("Map coordinate must be finite".into());
                 }
-                c[axis.index()] = *value;
+                c = replace_component(&project, node_id, None, c, axis, *value, &mut hints)?;
             }
             path.nodes.push(MapNode {
                 id: node_id.clone(),
@@ -906,13 +1076,47 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
             node.jets = Some(MapJets::default());
         }
     }
+    if let Some(previous) = project.instrument.scale_twist_path.as_ref() {
+        project.instrument.scale_twist_path = Some(ScaleTwistPath::from_map_path_with_hints(
+            &owned_path,
+            Some(previous),
+            &hints.iter().map(|h| h.value).collect::<Vec<_>>(),
+        )?);
+    } else {
+        project.instrument.set_map_path(owned_path)?;
+    }
+    if let Some(path) = &mut project.instrument.scale_twist_path {
+        for hint in hints {
+            let node = path
+                .nodes
+                .iter_mut()
+                .find(|n| n.id == hint.node_id)
+                .ok_or("missing Scale/Twist node after edit")?;
+            match hint.side {
+                None => node.scale_twist = hint.value,
+                Some(HandleSide::Incoming) => {
+                    node.incoming
+                        .as_mut()
+                        .ok_or("missing incoming Scale/Twist control after edit")?
+                        .scale_twist = hint.value
+                }
+                Some(HandleSide::Outgoing) => {
+                    node.outgoing
+                        .as_mut()
+                        .ok_or("missing outgoing Scale/Twist control after edit")?
+                        .scale_twist = hint.value
+                }
+            }
+        }
+    }
     CompiledProject::compile_reusing(project, Some(compiled))
 }
 
 pub fn view(compiled: &CompiledProject, axis: MapComponent) -> Result<serde_json::Value, String> {
     Ok(serde_json::json!({
         "project":compiled.project(),
-        "c_path":compiled.project().instrument.c_path,
+        "c_path":compiled.project().instrument.map_path()?,
+        "scale_twist_path":compiled.project().instrument.scale_twist_path,
         "nodes":project_nodes(compiled.project(),compiled.transport(),axis)?,
         "handles":project_handles(compiled.project(),compiled.transport())?,
         "diagnostics":compiled.map_path().map(|p| p.diagnostics()),

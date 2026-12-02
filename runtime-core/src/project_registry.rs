@@ -11,7 +11,7 @@ use serde::Serialize;
 
 use crate::choreography_routing::{Authored, Bounds, Composition, Coordinate, Parameter, Unit};
 
-pub const REGISTRY_VERSION: &str = "native-parameters/4";
+pub const REGISTRY_VERSION: &str = "native-parameters/5";
 
 /// Sampling a continuous instrument trajectory is distinct from consuming
 /// canonical audio samples or publishing a completed causal RMS observation.
@@ -39,13 +39,15 @@ pub enum AuthoringForm {
 pub enum MapComponent {
     Real,
     Imag,
+    Scale,
+    Twist,
 }
 
 impl MapComponent {
     pub fn index(self) -> usize {
         match self {
-            Self::Real => 0,
-            Self::Imag => 1,
+            Self::Real | Self::Scale => 0,
+            Self::Imag | Self::Twist => 1,
         }
     }
 }
@@ -293,7 +295,7 @@ pub fn is_seed_projection(id: &str) -> bool {
 }
 
 pub fn is_map_drive(id: &str) -> bool {
-    matches!(id, "julia.scale" | "julia.turn")
+    matches!(id, "julia.scale" | "julia.turn" | "julia.twist")
 }
 
 /// Native surface authoring has one complex path. The two visible lanes are
@@ -319,6 +321,49 @@ pub fn map_drive_descriptors() -> Vec<ParameterDescriptor> {
             rate: EvaluationRate::RenderTime, target: ParameterTarget::MapDrive { axis },
             description: "Signal-only local Julia effect direction, evaluated at the authored Map position. Signed route depth is in complex-coordinate units; automate the route depth to shape its influence.",
         }).collect()
+}
+
+/// Native v5 projects expose two projections of the same intrinsic path.
+/// Values are inverse-return natural-log scale and a continuous radian twist.
+/// Bounds describe the editor's supported numerical range; the coupled chart
+/// domain is checked by the path compiler and final modulation evaluator.
+pub fn scale_twist_descriptors() -> Vec<ParameterDescriptor> {
+    let initial = crate::project_scale_twist::to_coordinates([-0.745, 0.186])
+        .expect("the native default pose belongs to the marked repelling chart");
+    [
+        ("julia.scale", "Scale", Unit::Unitless, MapComponent::Scale, bounds(-2.0, 0.0), initial[0]),
+        ("julia.twist", "Twist", Unit::Radians, MapComponent::Twist, bounds(-std::f64::consts::TAU, 0.0), initial[1]),
+    ].into_iter().map(|(id, label, unit, component, preferred, default)| ParameterDescriptor {
+        id: id.into(), owner: "julia".into(), label: label.into(), unit,
+        composition: Composition::Add, edit_coordinate: Coordinate::Linear,
+        bounds: if component == MapComponent::Scale { bounds(-1.0e6, 0.0) } else { bounds(-std::f64::consts::TAU, 0.0) },
+        preferred_bounds: preferred, default,
+        automation_eligible: true, modulation_eligible: true,
+        route_depth_unit: Some(unit), preferred_depth_bounds: Some(bounds(-0.1, 0.1)),
+        authoring_forms: vec![AuthoringForm::Constant, AuthoringForm::MapPath],
+        rate: EvaluationRate::RenderTime, target: ParameterTarget::MapProjection { component },
+        description: "Projection of one intrinsic Map Surface path in the marked multiplier chart. Scale is negative log multiplier magnitude; Twist is continuous radians in (-2π,0). Signal depths add in these coordinates before conversion to c.",
+    }).collect()
+}
+
+pub fn scale_twist_instrument_descriptors() -> Vec<ParameterDescriptor> {
+    let mut descriptors: Vec<_> = instrument_descriptors([-0.745, 0.186])
+        .into_iter().filter(|d| !is_seed_projection(&d.id)).collect();
+    descriptors.extend(scale_twist_descriptors());
+    descriptors
+}
+
+/// Routing executes offsets with neutral zero adapters. Their values are not
+/// authoring state: the actual baseline belongs only to scale_twist_path.
+pub fn scale_twist_drive_parameters() -> Vec<Parameter> {
+    scale_twist_descriptors().into_iter().map(|descriptor| {
+        let mut parameter = descriptor.parameter();
+        parameter.authored = Authored::Constant { value: 0.0 };
+        // These are signed offsets, not the domain of the authored position.
+        parameter.bounds = bounds(-1.0e6, 1.0e6);
+        parameter.automation_eligible = false;
+        parameter
+    }).collect()
 }
 
 pub fn project_instrument_descriptors(surface: bool) -> Vec<ParameterDescriptor> {

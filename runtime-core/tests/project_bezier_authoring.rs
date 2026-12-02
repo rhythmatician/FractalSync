@@ -1,3 +1,7 @@
+#[path = "support/legacy_map.rs"]
+mod legacy_map;
+use legacy_map::legacy_map_project;
+
 use runtime_core::choreography_routing::Authored;
 use runtime_core::project::{parse_json, parse_value, CompiledProject, Project};
 use runtime_core::project_authoring::ProjectedNodeEdit;
@@ -202,6 +206,10 @@ fn invalid_drag_candidates_are_atomic_and_legacy_versions_cannot_smuggle_control
     let mut old = serde_json::to_value(&original).unwrap();
     old["version"] = json!(3);
     old["engine_version"] = json!("fractalsync-project/3");
+    old["instrument"]
+        .as_object_mut()
+        .unwrap()
+        .remove("scale_twist_path");
     old["instrument"]["c_path"] =
         serde_json::to_value(runtime_core::project_map_path::MapPath::constant([
             -0.745, 0.186,
@@ -224,7 +232,7 @@ fn explicit_map_compatibility_edit_preserves_the_unedited_vector_component() {
     use runtime_core::project_map_authoring::{self, MapDerivative, MapEdit};
     use runtime_core::project_registry::MapComponent;
     let compiled =
-        CompiledProject::compile(Project::new("map-compat", "Compatibility", 2.0).unwrap())
+        CompiledProject::compile(legacy_map_project("map-compat", "Compatibility", 2.0).unwrap())
             .unwrap();
     let authored = project_map_authoring::edit(
         &compiled,
