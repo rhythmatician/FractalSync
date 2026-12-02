@@ -381,6 +381,18 @@ impl Session {
                             .map_err(|e| e.to_string())?,
                         text("id_prefix")?,
                     )?,
+                    "insert" => runtime_core::project_authoring::insert_node(
+                        &authored,
+                        &bounds,
+                        compiled.project().duration_seconds,
+                        compiled.transport(),
+                        text("node_id")?,
+                        number("time_seconds")?,
+                        input
+                            .get("physical_value")
+                            .map(|_| number("physical_value"))
+                            .transpose()?,
+                    )?,
                     "move" => runtime_core::project_authoring::edit_projected_nodes(
                         &authored,
                         serde_json::from_value(input["nodes"].clone())

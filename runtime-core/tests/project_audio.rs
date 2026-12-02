@@ -226,7 +226,7 @@ fn calibration_uses_observation_time_before_causal_reconstruction() {
         let observed_at = observation as f64 * hop;
         let target_reached_at = observed_at + allowance + hop;
         let calibrated_once = value(reference.evaluate(target_reached_at));
-        let g = authored.evaluate(observed_at, &clock).unwrap();
+        let g = authored.evaluate(observed_at).unwrap();
         // Invert the gain-1 bounded response, then apply the expected gain.
         let expected = 1.0 - (1.0 - calibrated_once).powf(g);
         let actual = value(prepared.evaluate(target_reached_at));

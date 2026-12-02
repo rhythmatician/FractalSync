@@ -97,8 +97,12 @@ impl Spline {
         let mut ids = BTreeSet::new();
         let mut previous_time = None;
         for node in &self.nodes {
-            if node.id.trim().is_empty() || !ids.insert(node.id.as_str()) {
-                return Err("spline node IDs must be nonempty and unique".into());
+            if node.id.trim().is_empty()
+                || node.id.trim() != node.id
+                || node.id.chars().any(char::is_control)
+                || !ids.insert(node.id.as_str())
+            {
+                return Err("spline node IDs must be valid, nonempty and unique".into());
             }
             if !node.time.is_finite() || node.time < 0.0 {
                 return Err(format!(

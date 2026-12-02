@@ -272,7 +272,7 @@ pub fn prepare_for_project(
     let gain_control = compile_control("normalization_gain")?;
     let control_value = |control: &Option<CompiledAuthored>, fallback: f64, time: f64| match control
     {
-        Some(control) => control.evaluate(time.min(duration_seconds), transport),
+        Some(control) => control.evaluate(time.min(duration_seconds)),
         None => Ok(fallback),
     };
     let channel = match band {

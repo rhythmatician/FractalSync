@@ -17,7 +17,7 @@ export class ProjectWorkspace {
   constructor(directory,{engine=new ProjectEngine()}={}) {
     this.directory=resolve(directory); this.engine=engine;
     this.revision=0; this.dirty=false; this.file_name=null; this.savedHash=null;
-    this.archive=null; this.preparedRevision=null; this.warning=null;
+    this.archive=null; this.preparedRevision=null; this.warning=null; this.registry=[];
     this.tail=Promise.resolve();
   }
   transaction(work) { const pending=this.tail.then(work); this.tail=pending.catch(()=>{}); return pending; }
@@ -26,6 +26,7 @@ export class ProjectWorkspace {
     await mkdir(this.directory,{recursive:true});
     await managedDirectory(this.directory,'.tmp');
     this.project=await this.engine.request({op:'new',id:randomUUID(),title:'Untitled',duration_seconds:60});
+    this.registry=await this.engine.request({op:'registry'});
     this.preparedRevision=this.revision;
     this.capabilities={audio_decode:await toolAvailable('ffmpeg') && await toolAvailable('ffprobe'),video_export:false};
     try { const {chromium}=await import('../../frontend/node_modules/playwright/index.mjs'); this.capabilities.video_export=this.capabilities.audio_decode && await stat(process.env.PLAYWRIGHT_EXECUTABLE_PATH || chromium.executablePath()).then(()=>true).catch(()=>false); } catch { /* Optional export dependency. */ }
@@ -38,16 +39,19 @@ export class ProjectWorkspace {
     catch (error) { this.warning=`The operation completed, but temporary/recovery cleanup failed: ${error.message}`; }
   }
   async session() {
-    const assets=await Promise.all(this.project.assets.map(async asset=>({id:asset.id,status:this.archive?'bundled':await safeAssetPath(this.directory,asset,{verify:false}).then(()=>this.preparedRevision===this.revision?'ready':'available').catch(()=>'missing')})));
+    // Snapshot immutable document/capability state before filesystem awaits.
+    // Session metadata stays available while Rust is preparing long media.
+    const {project,registry,revision,dirty,file_name,archive,preparedRevision,warning}=this;
+    const assets=await Promise.all(project.assets.map(async asset=>({id:asset.id,status:archive?'bundled':await safeAssetPath(this.directory,asset,{verify:false}).then(()=>preparedRevision===revision?'ready':'available').catch(()=>'missing')})));
     const recovery=await stat(join(this.directory,'.recovery.json')).then(()=>true).catch(()=>false);
-    const registry=await this.engine.request({op:'registry'});
-    return {project:this.project,registry,revision:this.revision,dirty:this.dirty,file_name:this.file_name,assets,capabilities:this.capabilities,prepared:this.preparedRevision===this.revision,recovery_available:recovery,warning:this.warning};
+    return {project,registry,revision,dirty,file_name,assets,capabilities:this.capabilities,prepared:preparedRevision===revision,recovery_available:recovery,warning};
   }
   async install(project,{file_name=null,savedHash=null,archive=null,dirty=false}={}) {
     // The Rust process installs only after a candidate has parsed and compiled.
     const candidate=await this.engine.request({op:'load',project});
+    const registry=await this.engine.request({op:'registry'});
     const previousArchive=this.archive;
-    this.project=candidate; this.revision++; this.dirty=dirty; this.file_name=file_name;
+    this.project=candidate; this.registry=registry; this.revision++; this.dirty=dirty; this.file_name=file_name;
     this.savedHash=savedHash; this.archive=archive; this.preparedRevision=null; this.warning=null;
     if (previousArchive && previousArchive!==archive) await this.cleanup(previousArchive);
     return this.session();
@@ -60,8 +64,9 @@ export class ProjectWorkspace {
   }
   async create({title='Untitled',duration_seconds=60}={}) {
     const project=await this.engine.request({op:'new',id:randomUUID(),title,duration_seconds});
+    const registry=await this.engine.request({op:'registry'});
     const previousArchive=this.archive;
-    this.project=project; this.revision++; this.dirty=true; this.file_name=null; this.savedHash=null; this.archive=null; this.preparedRevision=null;
+    this.project=project; this.registry=registry; this.revision++; this.dirty=true; this.file_name=null; this.savedHash=null; this.archive=null; this.preparedRevision=null;
     if (previousArchive) await this.cleanup(previousArchive);
     await this.autosave(); return this.session();
   }
@@ -69,7 +74,8 @@ export class ProjectWorkspace {
     this.assertRevision(revision);
     const retainPrepared=this.preparedRevision===this.revision && audioConfiguration(project)===audioConfiguration(this.project);
     const candidate=await this.engine.request({op:'load',project});
-    this.project=candidate; this.revision++; this.dirty=true; this.preparedRevision=retainPrepared?this.revision:null;
+    const registry=await this.engine.request({op:'registry'});
+    this.project=candidate; this.registry=registry; this.revision++; this.dirty=true; this.preparedRevision=retainPrepared?this.revision:null;
     await this.autosave(); return this.session();
   }
   async openSaved(name) {
@@ -247,7 +253,7 @@ export async function startServer({directory=join(repositoryRoot,'native-project
         response.writeHead(range?206:200,headers);
         await pipeline(createReadStream(path,{start,end}),response); return;
       }
-      const staticFiles={'/':'editor.html','/editor.mjs':'editor.mjs','/editor.css':'editor.css','/render.mjs':'render.mjs'};
+      const staticFiles={'/':'editor.html','/editor.mjs':'editor.mjs','/editor.css':'editor.css','/render.mjs':'render.mjs','/editor-spline.mjs':'editor-spline.mjs','/editor-transport.mjs':'editor-transport.mjs'};
       const path=url.pathname==='/shader'?join(repositoryRoot,'shared/shaders/julia.frag'):staticFiles[url.pathname]?join(staticRoot,staticFiles[url.pathname]):null;
       if (request.method!=='GET' || !path) { response.writeHead(404); response.end('Not found'); return; }
       response.writeHead(200,{'Content-Type':contentTypes[extname(path)],'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});

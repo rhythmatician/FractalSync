@@ -68,6 +68,8 @@ try {
   await page.locator('#route-destination').selectOption('camera.zoom');
   session = await update(() => page.locator('#route-form button[type=submit]').click());
   const routeId = session.project.routing.routes[0].id;
+  assert.equal(session.project.routing.routes[0].depth.authored.value, 0, 'new connections preserve the current output until their depth is set');
+  await update(async () => { const input = page.getByLabel('Depth', { exact: true }); await input.fill('0.25'); await input.press('Tab'); });
   await update(async () => { const input = page.getByLabel('Depth', { exact: true }); await input.fill('0'); await input.press('Tab'); });
   assert.equal((await state()).project.routing.routes[0].id, routeId);
   assert.match(await page.locator('#route-list').innerText(), /Zero depth/);

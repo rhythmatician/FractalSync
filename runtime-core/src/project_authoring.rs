@@ -11,7 +11,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::choreography_routing::{Authored, Bounds, Interpolation};
 use crate::project::CompiledAuthored;
-use crate::project_spline::{EndpointContinuation, JetNode, Spline, SplineCoordinate};
+use crate::project_spline::{
+    CompiledSpline, EndpointContinuation, JetNode, Spline, SplineCoordinate,
+};
 use crate::project_transport::{AutomationClock, CompiledTransport};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -35,6 +37,61 @@ pub struct ProjectedNodeEdit {
     pub id: String,
     pub time_seconds: f64,
     pub physical_value: f64,
+}
+
+/// Insert a knot at a physical playback time. With no explicit value, use the
+/// analytic jet of the existing segment, so subdivision preserves its curve.
+/// A clicked value deliberately creates a zero-jet knot in the same clock.
+#[allow(clippy::too_many_arguments)]
+pub fn insert_node(
+    authored: &Authored,
+    bounds: &Bounds,
+    duration_seconds: f64,
+    transport: &CompiledTransport,
+    node_id: &str,
+    time_seconds: f64,
+    physical_value: Option<f64>,
+) -> Result<Authored, String> {
+    CompiledAuthored::compile(authored, bounds, duration_seconds, transport)?;
+    if node_id.trim().is_empty()
+        || node_id.trim() != node_id
+        || node_id.chars().any(char::is_control)
+    {
+        return Err("new spline node requires a valid persistent ID".into());
+    }
+    if !time_seconds.is_finite() || time_seconds < 0.0 || time_seconds > duration_seconds {
+        return Err("new spline node is outside the project duration".into());
+    }
+    let Authored::Spline { spline } = authored else {
+        return Err("analytic knot insertion requires a Hermite spline".into());
+    };
+    let time = transport.clock_position(spline.time_coordinate, time_seconds)?;
+    if spline
+        .nodes
+        .iter()
+        .any(|n| n.id == node_id || n.time == time)
+    {
+        return Err("a spline node already has this ID or time".into());
+    }
+    let duration = transport.clock_position(spline.time_coordinate, duration_seconds)?;
+    let jet = if let Some(value) = physical_value {
+        [from_physical(value, spline.coordinate)?, 0.0, 0.0, 0.0]
+    } else {
+        CompiledSpline::compile(spline, bounds, duration)?.coordinate_jet(time)?
+    };
+    let mut edited = spline.clone();
+    edited.nodes.push(JetNode {
+        id: node_id.into(),
+        time,
+        value: jet[0],
+        velocity: jet[1],
+        acceleration: jet[2],
+        jerk: jet[3],
+    });
+    edited.nodes.sort_by(|a, b| a.time.total_cmp(&b.time));
+    let result = Authored::Spline { spline: edited };
+    CompiledAuthored::compile(&result, bounds, duration_seconds, transport)?;
+    Ok(result)
 }
 
 /// Convert an authored curve to explicit node jets. Coordinate conversion
@@ -76,6 +133,22 @@ pub fn to_spline(
                 SplineCoordinate::Linear,
                 nodes,
             )
+        }
+        Authored::Envelope {
+            interpolation: Interpolation::Septic,
+            keys,
+            fallback: Some(value),
+        } if keys.is_empty() => {
+            return to_spline(
+                &Authored::Constant { value: *value },
+                bounds,
+                duration_seconds,
+                transport,
+                clock,
+                coordinate,
+                continuation,
+                id_prefix,
+            );
         }
         Authored::Envelope {
             interpolation: Interpolation::Septic,

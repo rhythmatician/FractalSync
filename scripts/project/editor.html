@@ -27,8 +27,11 @@
         <button class="wide secondary" id="recover-project" hidden>Recover unsaved project…</button>
         <label for="project-title">Title</label><input id="project-title" maxlength="160" autocomplete="off" value="" placeholder="Untitled project">
         <div class="field-pair"><label>Duration <span class="unit">s</span><input id="duration" type="number" min="0.1" step="0.1"></label><label>Playhead <span class="unit">s</span><input id="time" type="number" min="0" step="0.01" value="0"></label></div>
+        <label>Score position <span class="unit">quarter notes</span><input id="score-position" type="number" min="0" step="0.25" value="0" aria-label="Seek to quarter-note position"></label>
         <details class="instrument-settings"><summary>Julia instrument</summary><p class="hint">Camera, Julia seed, and color controls share the parameter lanes below.</p><div class="field-pair"><button id="seed-real" type="button">Edit seed · real</button><button id="seed-imag" type="button">Edit seed · imaginary</button></div></details>
       </section>
+
+      <section id="reference-transport" aria-label="Musical time map"></section>
 
       <section>
         <div class="section-heading"><h2>Audio</h2><button class="small" id="import-audio">Import…</button></div>
@@ -59,7 +62,7 @@
 
       <section class="transport" aria-label="Transport">
         <div class="transport-buttons"><button id="rewind" aria-label="Return to start" title="Return to start"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2h2v12H2zm11 0v12L5 8z"/></svg></button><button id="play" aria-label="Play" title="Play / pause · Space"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2l10 6-10 6z"/></svg></button><button id="stop" aria-label="Stop" title="Stop"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 3h10v10H3z"/></svg></button></div>
-        <output id="time-display">0:00.00</output><input id="scrub" type="range" min="0" max="60" value="0" step="0.01" aria-label="Playhead"><span id="duration-display">1:00</span>
+        <div class="position-readout"><output id="time-display">0:00.00</output><output id="musical-position">Bar 1 · beat 1 · 4/4 · 120 BPM</output></div><input id="scrub" type="range" min="0" max="60" value="0" step="0.01" aria-label="Playhead"><span id="duration-display">1:00</span>
         <button id="undo" class="small" disabled title="Undo · Ctrl+Z">Undo</button><button id="redo" class="small" disabled title="Redo · Ctrl+Shift+Z">Redo</button>
       </section>
 

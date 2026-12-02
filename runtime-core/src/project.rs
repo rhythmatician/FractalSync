@@ -17,7 +17,7 @@ use crate::choreography_routing::{
     Provenance, Semantic, SignalSample, Unit,
 };
 use crate::project_registry;
-use crate::project_spline::CompiledSpline;
+use crate::project_spline::{CompiledSpline, SplineCoordinate};
 use crate::project_transport::{
     AutomationClock, CompiledTransport, MusicalPosition, ProjectTransport,
 };
@@ -257,6 +257,7 @@ impl Project {
         }
 
         for parameter in &self.routing.parameters {
+            validate_coordinate_unit(&parameter.authored, parameter.unit)?;
             validate_native_authored(
                 &parameter.authored,
                 &parameter.bounds,
@@ -267,6 +268,7 @@ impl Project {
             .map_err(|e| format!("parameter {}: {e}", parameter.id))?;
         }
         for route in &self.routing.routes {
+            validate_coordinate_unit(&route.depth.authored, route.depth.unit)?;
             validate_native_authored(
                 &route.depth.authored,
                 &route.depth.bounds,
@@ -290,6 +292,7 @@ impl Project {
             }
             match &binding.provider {
                 SourceProvider::Authored { value } => {
+                    validate_coordinate_unit(value, Unit::NormalizedAmplitude)?;
                     validate_native_authored(
                         value,
                         &Bounds { min: 0.0, max: 1.0 },
@@ -581,6 +584,16 @@ fn safe_relative_location(path: &str) -> bool {
         })
 }
 
+fn validate_coordinate_unit(authored: &Authored, unit: Unit) -> Result<(), String> {
+    if matches!(authored, Authored::Spline { spline }
+        if spline.coordinate == SplineCoordinate::UnwrappedRadians)
+        && unit != Unit::Radians
+    {
+        return Err("unwrapped-radians interpolation requires a radians-valued control".into());
+    }
+    Ok(())
+}
+
 fn validate_native_authored(
     authored: &Authored,
     bounds: &Bounds,
@@ -623,6 +636,7 @@ pub(crate) fn validate_dsp_automation(
     let mut low_max = low_hz;
     let mut high_min = high_hz;
     for (key, control) in automation {
+        validate_coordinate_unit(&control.authored, Unit::Unitless)?;
         let b = &control.bounds;
         if !b.min.is_finite() || !b.max.is_finite() || b.min > b.max {
             return Err(format!("invalid bounds for DSP control {key}"));
@@ -659,7 +673,9 @@ pub(crate) fn validate_dsp_automation(
 
 /// A single native authored control, compiled once independently of frame rate.
 /// Legacy septic envelopes continue to blend physical endpoint values. Hermite
-/// splines evaluate in their explicitly stored coordinate and clock.
+/// splines retain the immutable transport used to certify their bounds and C³
+/// tempo boundaries. Editing the transport therefore requires recompilation;
+/// evaluation cannot accidentally substitute an uncertified map.
 #[derive(Clone, Debug)]
 pub struct CompiledAuthored {
     bounds: Bounds,
@@ -672,6 +688,7 @@ enum CompiledAuthoredValue {
     Spline {
         clock: AutomationClock,
         spline: CompiledSpline,
+        transport: CompiledTransport,
     },
 }
 impl CompiledAuthored {
@@ -732,6 +749,7 @@ impl CompiledAuthored {
                 CompiledAuthoredValue::Spline {
                     clock: spline.time_coordinate,
                     spline: compiled,
+                    transport: transport.clone(),
                 }
             }
             _ => return Err("unsupported native authored representation".into()),
@@ -742,11 +760,7 @@ impl CompiledAuthored {
             value: compiled,
         })
     }
-    pub fn evaluate(
-        &self,
-        time_seconds: f64,
-        transport: &CompiledTransport,
-    ) -> Result<f64, String> {
+    pub fn evaluate(&self, time_seconds: f64) -> Result<f64, String> {
         if !time_seconds.is_finite() || time_seconds < 0.0 || time_seconds > self.duration_seconds {
             return Err("authored time is outside the project duration".into());
         }
@@ -754,9 +768,11 @@ impl CompiledAuthored {
             CompiledAuthoredValue::Legacy(value) => {
                 native_authored_value(value, &self.bounds, time_seconds)
             }
-            CompiledAuthoredValue::Spline { clock, spline } => {
-                spline.evaluate(transport.clock_position(*clock, time_seconds)?)
-            }
+            CompiledAuthoredValue::Spline {
+                clock,
+                spline,
+                transport,
+            } => spline.evaluate(transport.clock_position(*clock, time_seconds)?),
         }
     }
 }
@@ -925,7 +941,7 @@ impl CompiledProject {
         let values = self
             .authored
             .iter()
-            .map(|(id, value)| Ok((id.clone(), value.evaluate(time, &self.transport)?)))
+            .map(|(id, value)| Ok((id.clone(), value.evaluate(time)?)))
             .collect::<Result<BTreeMap<_, _>, String>>()?;
         Ok(values)
     }

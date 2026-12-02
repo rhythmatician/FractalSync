@@ -12,6 +12,7 @@
 //! change (or the curve is held there). Callers must validate that condition;
 //! choosing a score clock alone is not a continuity guarantee.
 use serde::{Deserialize, Serialize};
+use std::sync::Arc;
 
 pub const VERSION: &str = "project-transport/1";
 
@@ -114,11 +115,13 @@ struct MeterSegment {
 /// Indexed once at project compilation. Mapping queries use binary search and
 /// do not integrate tempo changes again, scan the project graph, or depend on
 /// prior playback, render frame rate, seek order, or mutable clock state.
+/// Clones share the immutable indices so each compiled curve can retain its
+/// certified transport without copying every tempo and meter event.
 #[derive(Clone, Debug)]
 pub struct CompiledTransport {
-    tempos: Vec<TempoSegment>,
-    meters: Vec<MeterSegment>,
-    tempo_discontinuities: Vec<f64>,
+    tempos: Arc<Vec<TempoSegment>>,
+    meters: Arc<Vec<MeterSegment>>,
+    tempo_discontinuities: Arc<Vec<f64>>,
 }
 
 impl CompiledTransport {
@@ -231,9 +234,9 @@ impl CompiledTransport {
         }
 
         Ok(Self {
-            tempos,
-            meters,
-            tempo_discontinuities,
+            tempos: Arc::new(tempos),
+            meters: Arc::new(meters),
+            tempo_discontinuities: Arc::new(tempo_discontinuities),
         })
     }
 

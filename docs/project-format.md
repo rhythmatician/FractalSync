@@ -5,11 +5,17 @@ author its controls, and reopen it without a recorded Lateralus score or recover
 evidence. The existing Lateralus editor remains available for reconstructing that
 performance. Its overlay JSON is a different document and is not silently imported.
 
-The current native instrument exposes camera zoom and brightness. It supports
-authored control sources and low/mid/high crossover RMS sources, persistent routes,
-constant values and C³ septic envelopes. This is the first complete native project
-workflow, not completion of the broader parameter registry, patchbay/matrix,
-musical transport or instrument-regularity work in #326, #327, #320, #300 and #308.
+Native v2 exposes nine executable Julia-instrument controls, authored control
+sources, low/mid/high crossover RMS sources, persistent routes, an authored
+tempo/meter map, and C³ Hermite curves with editable velocity, acceleration and
+jerk. The same authoring representation covers instrument baselines, source
+gestures, route depths and eligible RMS processor settings. Preview and exports
+use the same compiled Rust controls.
+
+This implements a reference-playback authoring workflow. Live score following,
+confidence and cue progression, a general processor graph, and the full shader
+parameter registry remain separate work. It does not complete #300, #308, #320,
+#326 or #327 merely by exposing additional native controls.
 
 ## Run the workspace
 
@@ -43,7 +49,7 @@ available. `FRACTALSYNC_PROJECT_BIN` can select a release or relocated Rust bina
 
 | Operation | Behavior |
 | --- | --- |
-| New | Creates a fresh project ID, two constant instrument parameters, empty routing/source/asset/marker lists and an explicit duration. |
+| New | Creates a fresh project ID, nine constant instrument controls, a 120-quarter-note/minute 4/4 reference map, empty route/source/asset/marker lists and an explicit duration. |
 | Open | Opens a saved project, a selected `.fractalsync` file, or a portable ZIP. Rust validates and compiles a candidate before replacing the current document. |
 | Save | Writes the complete authored document to the chosen project directory. The dirty flag clears after the atomic file replacement succeeds. |
 | Save as | Writes another named file, preserving object identities. A conflicting filename requires explicit replacement or a different name. |
@@ -57,17 +63,34 @@ relinking, canceled dialogs and failed saves preserve the active document. An
 external change to an open saved file is detected before replacement; Save As
 keeps both versions. Browser navigation warns while the document is dirty.
 
-Select a destination, an authored source or a route depth to use the shared
-inspector. Constants do not create automation nodes. **Automate** makes an
-explicit envelope. Nodes have stable identities; numeric edits, individual/group
-dragging, undo/redo, deletion and double-click insertion modify the document.
-The timeline ruler seeks independently of node selection. Markers label structure
-and do not truncate or own envelopes. Source and route selection reveal the same
-underlying values, not another copy of a curve.
+Select a destination, an authored source, a route depth or an eligible DSP
+control to use the shared inspector. **Constant** has no nodes. **Automate**
+creates a physical-value septic envelope. **Derivatives…** converts the selected
+constant or envelope to Hermite authoring, then exposes clock, interpolation
+coordinate, endpoint continuation, and each selected node's velocity,
+acceleration and jerk. Source and route selection refer to the saved control;
+they do not create another copy of its curve.
 
-Routes remain configured at zero depth and while bypassed. Their depth parameter
-can itself have an envelope. Route changes and all other document edits pause
-playback. This version does not claim continuous live retargeting while editing.
+Nodes have stable identities. Numeric edits, individual/group dragging,
+undo/redo, deletion and double-click insertion modify the document. For a Hermite
+curve, **Add at playhead** splits the existing curve using its analytic jet;
+double-clicking a specific value deliberately inserts a zero-derivative node at
+that value. The timeline ruler seeks independently of node selection. Markers
+label structure and do not truncate or own envelopes.
+
+The **Musical time map** section edits tempo and meter event lists. Transport
+shows seconds, bar/beat, meter and tempo, and accepts a quarter-note seek position.
+The timeline remains a seconds/physical-value projection. A score-clock spline's
+numeric inspector uses its stored quarter-note positions and per-quarter-note
+derivatives. Rust supplies the mappings, node projections and evaluated traces;
+the browser does not implement another clock or spline evaluator.
+
+New connections start at zero depth so adding a route preserves the current
+output, including parameters already at a bound. Set its depth to introduce
+modulation. Routes remain configured at zero depth and while bypassed. Their
+depth parameter can itself have an envelope or Hermite spline. Route changes
+and all other document edits pause playback. This version does not claim
+continuous live retargeting while editing.
 
 For audio: import a recording, add one or more RMS sources, choose a band and
 calibration gain, connect them to a parameter, then **Prepare audio analysis**.
@@ -85,12 +108,13 @@ small document efficiently.
 
 | Field | Meaning |
 | --- | --- |
-| `format`, `version` | `"fractalsync"`, `1`: document syntax and schema. |
-| `engine_version` | `"fractalsync-project/1"`: interpretation and supported runtime behavior. |
+| `format`, `version` | `"fractalsync"`, `2`: document syntax and schema. |
+| `engine_version` | `"fractalsync-project/2"`: interpretation and supported runtime behavior. |
 | `id`, `title` | Persistent project identity and display name. |
-| `duration_seconds` | Positive finite extent in song seconds. Musical-position clocks are not inferred from seconds. |
-| `instrument` | Julia seed and the native instrument configuration. |
-| `routing` | The existing `choreography_routing::Document`, including parameters, source descriptors, persistent routes and route-depth parameters. |
+| `duration_seconds` | Positive finite playback extent in song seconds. It also bounds curve continuation and validation. |
+| `instrument` | `{"kind":"julia"}`. The seed is authored through registered `julia.seed_real` and `julia.seed_imag` parameters. |
+| `routing` | `choreography_routing::Document` with `version: 2`, including parameters, source descriptors, persistent routes and route-depth parameters. |
+| `transport` | Versioned reference tempo/meter events. It maps song seconds to fractional quarter notes without changing the audio sample clock. |
 | `source_bindings` | Executable provider definition for each source ID. Every source has exactly one provider. |
 | `assets` | Stable IDs, display names, media types, exact-byte SHA-256 hashes, byte lengths and optional relative locations. |
 | `markers` | Stable marker IDs, labels and times. |
@@ -102,19 +126,100 @@ Node owns local files, uploads, decoding and process lifecycle. Browser JavaScri
 owns interaction, timeline geometry and shader bindings. There is no JavaScript
 spline or modulation evaluator.
 
-The native instrument's zoom uses the existing positive multiplicative route
-composition; brightness uses additive composition. Both use the shared indexed
-evaluators, not recovery's reference-output adjustment functions. Unknown source
-types, dangling identities, duplicate IDs, unsupported units/clocks and invalid
-bounds are rejected. Missing or invalid active sources prevent a resolved frame;
-they are not silently interpreted as silence. Zero-depth and bypassed routes can
-still evaluate without their source.
+The three version fields have different jobs: native document schema `2`,
+native engine interpretation `fractalsync-project/2`, and routing contract `2`.
+The embedded reference map separately declares `project-transport/1`. Unknown
+source types, dangling identities, duplicate persistent IDs, unsupported
+units/clocks and invalid bounds are rejected before a candidate replaces the
+session. Missing or invalid active sources prevent a resolved frame; they are
+not silently interpreted as silence. Zero-depth and bypassed routes can still
+evaluate without their source.
 
-### Curves and regularity
+### Executable parameter registry
 
-Native v1 accepts constants and envelopes with `interpolation: "septic"`. Each
-key stores `{id, time, value}`. Times increase strictly and remain within the
-project duration. A segment between two values uses
+`runtime-core/src/project_registry.rs` defines the native capabilities under
+`native-parameters/2`. The session returns descriptors, including stable IDs,
+units, physical limits, preferred editor ranges, defaults, supported authoring
+forms, evaluation rate and the actual renderer or processor target. The
+instrument currently requires these nine parameters:
+
+| Parameter ID | Stored unit | Route composition | New-project default |
+| --- | --- | --- | --- |
+| `camera.zoom` | `zoom_factor` | `multiply_one_plus` | `1.35` |
+| `color.brightness` | `brightness` | `add` | `0.4` |
+| `camera.center_real` | `complex_coordinate` | `add` | `0` |
+| `camera.center_imag` | `complex_coordinate` | `add` | `0` |
+| `camera.rotation` | `radians` | `add` | `0` |
+| `julia.seed_real` | `complex_coordinate` | `add` | `-0.745` |
+| `julia.seed_imag` | `complex_coordinate` | `add` | `0.186` |
+| `color.palette_phase` | `turns` | `add` | `0` |
+| `color.saturation` | `normalized_scalar` | `add` | `1` |
+
+Zoom composes positive one-plus route contributions using the existing indexed
+multiplicative evaluator. Other controls use the indexed additive evaluator.
+Route-depth units follow the descriptor: additive position, angle and color
+controls use their destination units, while zoom and the legacy brightness
+contract use `unitless` depths. These controls bind to the native Julia shader
+adapter; no inert descriptor is presented as an available instrument input.
+
+Supported `bounds` are validation limits. `preferred_bounds` choose an initial
+editor viewport; they do not clamp, wrap or restrict the saved curve. A project
+may narrow an instrument control's bounds and disable its automation or
+modulation eligibility, but cannot relabel its ID, owner, unit, composition or
+coordinate to acquire different runtime semantics. Rotation and palette phase
+remain unwrapped, preserving multiple turns. This registry covers the native
+preset's implemented scalar inputs, not every uniform or feature of the full
+Julia shader.
+
+### Reference musical transport
+
+The persistent map is authored data, with events positioned in fractional quarter
+notes from project start. For example:
+
+```json
+{
+  "version": "project-transport/1",
+  "tempo_changes": [
+    {"quarter_notes": 0, "quarter_notes_per_minute": 120},
+    {"quarter_notes": 8, "quarter_notes_per_minute": 90}
+  ],
+  "meter_changes": [
+    {"quarter_notes": 0, "beats_per_bar": 4, "beat_note": 4},
+    {"quarter_notes": 8, "beats_per_bar": 7, "beat_note": 8}
+  ]
+}
+```
+
+Both lists start at zero and increase strictly. Tempo is finite and positive.
+Version 1 of the map uses constant tempo between events; the last tempo and meter
+continue after their last events. The compiler stores cumulative seconds and bar
+offsets once, then uses binary search for either mapping direction. Exact event
+boundaries select the new event. Negative/nonfinite positions, overflow and
+numerically indistinguishable positions are errors.
+
+Meter denominators must be powers of two and numerators must be positive.
+A meter change must lie on a complete bar boundary in the preceding meter;
+partial-bar changes are rejected. Bar and beat labels start at one and bar
+numbering continues through meter changes. A displayed beat uses the denominator
+note: 6/8 has six eighth-note beats here. Compound grouping, polymetric phase and
+CycleBank activity do not become a universal quarter-note beat grid.
+
+The units follow the source contract proposed in
+[issue #300](https://github.com/rhythmatician/FractalSync/issues/300) and
+[PR #305](https://github.com/rhythmatician/FractalSync/pull/305). That proposal
+separates timestamped position belief and confidence from committed cue
+progression. This module supplies an authored reference map; it does not import
+or duplicate those live belief types. It does not implement tempo ramps,
+score-following inference, confidence decay, occurrence/repeat progression,
+one-shot cue scheduling or an external DAW clock adapter.
+
+### Curves, coordinates and regularity
+
+Constants use `{"kind":"constant","value":...}` and create no nodes. Existing
+physical envelopes remain valid with `kind: "envelope"` and
+`interpolation: "septic"`. Each key stores `{id, time, value}` in song seconds
+and physical values. Times increase strictly and remain within the project
+duration. A segment between two values uses
 
 \[
 w(u)=35u^4-84u^5+70u^6-20u^7,\qquad
@@ -122,38 +227,159 @@ a(u)=a_0+(a_1-a_0)w(u).
 \]
 
 The first three derivatives of `w` vanish at both endpoints. Adjacent segments
-and held endpoint extensions therefore join C³. This primitive stops through
-third derivative at every node; it does not yet expose freely editable endpoint
-tangent, acceleration and jerk constraints. The coefficient/derivative test
+and held endpoint extensions therefore join C³. This representation intentionally
+stops through third derivative at every node. The coefficient/derivative test
 checks the actual shared polynomial, not a finite collection of sampled frames.
 
 Zoom's editor uses a logarithmic vertical display. The existing routing evaluator
 interpolates the stored **physical values**, not their logarithms. Positive C³
 zoom also gives C³ log zoom, but those are different interpolation speed profiles.
-Native v1 preserves the existing rule instead of changing historical behavior.
+Opening or saving a v1 curve preserves that rule. A logarithmic display alone
+does not convert the curve's interpolation coordinate.
+
+For through-motion and explicit derivative control, `kind: "spline"` stores a
+seventh-degree Hermite interpolation between shared endpoint jets:
+
+```json
+{
+  "kind": "spline",
+  "spline": {
+    "time_coordinate": "score_quarter_notes",
+    "coordinate": "linear",
+    "continuation": "hold",
+    "nodes": [
+      {"id":"zoom.a","time":0,"value":1,"velocity":0,"acceleration":0,"jerk":0},
+      {"id":"zoom.b","time":4,"value":2,"velocity":0.1,"acceleration":0.02,"jerk":-0.01},
+      {"id":"zoom.c","time":8,"value":3,"velocity":0,"acceleration":0,"jerk":0}
+    ]
+  }
+}
+```
+
+`time_coordinate` is `song_seconds` or `score_quarter_notes`. A node's
+`velocity`, `acceleration` and `jerk` are derivatives with respect to that clock,
+not normalized segment progress. In the example they are value per quarter
+note, per quarter note squared, and per quarter note cubed. Adjacent segments
+share all four components of a node's jet, so C³ joins can retain nonzero motion.
+
+| Spline coordinate | Stored values and derivatives | Evaluated physical value |
+| --- | --- | --- |
+| `linear` | Physical value and its derivatives. | Stored coordinate. |
+| `natural_log` | `ln(physical value)` and its derivatives. Requires strictly positive physical bounds. | `exp(coordinate)`. |
+| `unwrapped_radians` | Angular value and its derivatives, preserving every turn. | Stored angle without wrapping at ±π. |
+
+`hold` continuation requires zero velocity, acceleration and jerk at both outer
+nodes, including nodes exactly at project boundaries. Values outside the outer
+knots are held. `taylor` continues each outer node's cubic Taylor polynomial to
+the corresponding project edge, allowing nonzero endpoint jets. Neither policy
+permits evaluation outside the finite project interval. A single node is allowed
+when its continuation defines that interval.
+
+The compiler bounds-checks complete spans and continuation intervals using
+Bernstein convex hulls with adaptive subdivision, not a fixed collection of
+frame samples. Basic coefficient and subdivision arithmetic uses outward-rounded
+enclosures. An inconclusive certificate is an error; derivatives are not changed
+and overshooting curves are not clipped into their bounds. Log-coordinate
+certificates additionally use monotonic `f64::exp` with a one-ULP outward guard,
+and evaluation checks the physical result. This guard is not a formal proof of
+the platform transcendental library's accuracy.
+
+The reference map is piecewise affine in time. A hard tempo change can break
+C³ after composing a moving score curve with that map. At every nontrivial tempo
+change strictly inside the project interval, a score-clock spline must therefore
+have an explicit node with zero velocity, acceleration and jerk, or be on a
+structurally constant span/held extension. An approximately stationary sampled
+point does not qualify. Invalid tempo or curve edits leave the current document
+unchanged. Compiled authored controls retain the transport used for validation;
+evaluation cannot substitute a different map afterward.
+
+Rust owns GUI clock/coordinate conversion and physical node projection.
+Conversions retain IDs and apply the derivative chain rule through jerk at each
+node. Changing between seconds and quarter notes scales derivatives by the
+appropriate power of the local tempo and validates the result. Changing between
+physical and logarithmic coordinates preserves physical jets at the knots but
+changes interpolation between knots; an exponential of a polynomial is generally
+not another seventh-degree polynomial. Timeline dragging updates projected time
+and physical value while retaining the saved native-coordinate derivatives.
+Submitting unchanged projections does not round-trip saved knots unnecessarily.
+
+Inserting at the playhead without supplying a new value evaluates the analytic
+coordinate jet and splits the existing polynomial. That preserves its shape
+and motion, including Taylor continuation, to floating-point accuracy. Supplying
+a clicked physical value instead creates a new zero-jet node in the saved
+coordinate and intentionally changes the curve. Both operations validate the
+resulting bounds and tempo compatibility before installation.
 
 Native evaluation bounds negligible endpoint roundoff before composition. It
 does not clamp an out-of-range modulated output into a discontinuity; invalid
-combinations fail explicitly. Linear/quintic curves, segmented historical
+combinations fail explicitly. Legacy linear/quintic envelopes, segmented historical
 baselines, activation windows, evidence scopes and weighted historical routes are
-rejected by native v1. Keep those documents in the recovery workflow until an
+rejected by native v2. Keep those documents in the recovery workflow until an
 explicit, equivalence-tested migration exists.
 
 ### Source providers
 
-`authored` stores a constant or septic envelope as `value`. It is useful both for
+`authored` stores a constant, septic envelope or Hermite spline as `value`. It is useful both for
 musical control gestures and as an independent test of the whole routing workflow.
 
 `audio_rms` stores `asset_id`, `band`, `low_hz`, `high_hz`,
-`rms_window_seconds` and `normalization_gain`. These are static provider settings
-in this version. They are not advertised as generic automatable processor ports.
+`rms_window_seconds` and `normalization_gain`. Its optional `automation` object
+contains overrides keyed by `low_hz`, `high_hz` or `normalization_gain`. Each
+override stores physical `bounds` and an ordinary `authored` value. Omitted
+overrides use the corresponding static setting. For example, this fragment
+belongs inside an `audio_rms` provider:
+
+```json
+{
+  "automation": {
+    "low_hz": {
+      "bounds": {"min":80,"max":300},
+      "authored": {
+        "kind":"envelope",
+        "interpolation":"septic",
+        "keys":[
+          {"id":"bass-cutoff.start","time":0,"value":120},
+          {"id":"bass-cutoff.end","time":8,"value":240}
+        ]
+      }
+    }
+  }
+}
+```
+
+The runtime registry exposes these controls as
+`<source_id>.dsp.<setting>`. Descriptors are returned as capability metadata;
+the override map is the persistent authority. The source inspector links each
+setting to the same constant/envelope/Hermite editor used by instrument controls.
+
+| RMS setting | Unit | Evaluation rate | Automation |
+| --- | --- | --- | --- |
+| `low_hz` | `hertz` | Before each canonical audio sample. | Constant, septic envelope or Hermite. |
+| `high_hz` | `hertz` | Before each canonical audio sample. | Constant, septic envelope or Hermite. |
+| `normalization_gain` | `linear_gain` | At each completed causal RMS observation. | Constant, septic envelope or Hermite. |
+| `rms_window_seconds` | `seconds` | Preparation configuration. | Static; changing it rebuilds preparation. |
+
+Cutoff bounds must remain strictly inside `(28, 5700)` Hz. The low cutoff's
+certified upper bound must be strictly below the high cutoff's certified lower
+bound; a static cutoff contributes its single value to that comparison. This
+conservative rule rejects overlapping declared ranges even when sampled curves
+appear not to cross. Gain bounds are finite and nonnegative. The RMS window is
+within `[0.001, 1]` seconds and cannot appear in the automation override map.
+These settings belong to a source and affect every consuming route. They are
+not modulation destinations or a general graph of chained processors.
 
 The host decodes/downmixes media at its native sample rate. Rust owns canonical
 resampling, hop timing, the existing three-band crossover and causal RMS. Its
-`project-rms/1` provider starts with zero filter state and the existing crossover's
+`project-rms/2` provider starts with zero filter state and the existing crossover's
 180/1600 Hz initial coefficients, smoothing toward the configured cutoffs over
 50 ms. Persisted gain maps RMS with `1 - exp(-gain × RMS)`. There is no whole-file
-min/max or percentile normalization.
+min/max or percentile normalization. Cutoff automation is evaluated at
+`n / 48000` seconds before each canonical sample, then passed through the existing
+coefficient smoother. Gain is evaluated at the completed observation's time
+before normalization. Score-clock DSP curves query their compiled reference map
+at those times; they do not retime PCM, change the sample rate or follow render
+frames. If media continues beyond project duration, authoring holds its value at
+the project end for the remaining preparation.
 
 Use PCM/WAV fixtures for sample-aligned comparisons across hosts. Compressed
 media can have decoder-specific priming/alignment; this follows the decoding
@@ -188,10 +414,14 @@ asset availability and returns the editor state. It does not decode audio,
 generate frame traces for the whole song, load Lateralus evidence or render video.
 The editor requests a bounded trace for its visible time range separately.
 
-The persistent Rust process validates, indexes and orders the graph once per
-accepted document revision. Frame requests reuse that plan. Envelopes use ordered
-nodes and binary search on seeks. The current IPC projection still allocates
-inspectable output maps; it is not a hard real-time audio-thread API.
+The persistent Rust process indexes and orders the graph for each accepted
+document revision. Frame requests reuse the compiled plan. Envelope and Hermite
+spans use ordered nodes and binary search on seeks; frame evaluation does not
+rebuild Hermite coefficients or repeat bounds certification. Parsing, explicit
+validation and installation can repeat checks, so document-open cost includes
+those paths. The transport caches tempo integrals and bar offsets. The current
+IPC projection still allocates inspectable output maps; it is not a hard
+real-time audio-thread API.
 
 Media preparation runs only when requested or required for export. The saved
 project remains editable with unavailable media. Relinking accepts only the exact
@@ -199,13 +429,18 @@ promised hash and byte length. References cannot escape the project directory
 through relative traversal or symlinks. Required media is authenticated again
 before export, including when an in-memory analysis cache already exists.
 
-Analysis caches are keyed by source content, provider settings, engine version
-and audio-provider version, plus the host decoder identity. Invalid or stale
-caches rebuild from the source.
-Constant/envelope/route/workspace edits retain prepared audio when source
-configuration is unchanged. Source configuration or media changes invalidate the
-affected provider keys. Each RMS trajectory retains about one value per canonical
-hop, not decoded PCM or render-rate samples in the authored file.
+Analysis caches are keyed by source content, provider settings including DSP
+automation and its bounds, the reference transport, project duration, engine
+version and audio-provider version, plus the host decoder identity. Transport
+changes can move score-authored DSP targets; duration changes can move their
+held continuation boundary. Both therefore invalidate prepared audio. Invalid or
+stale caches rebuild from the source.
+
+Instrument-curve, route, title and workspace-only edits retain prepared audio
+when those source dependencies are unchanged. Source configuration, DSP curves,
+transport, duration or media changes invalidate the affected provider keys.
+Each RMS trajectory retains about one value per canonical hop, not decoded PCM
+or render-rate samples in the authored file.
 
 Cold and warm media preparation are distinct from document-open latency. The
 current local service serializes writes and Rust requests. A long preparation
@@ -231,11 +466,29 @@ about optimal future large-project storage.
 
 ### Compatibility and recovery
 
-The native schema and engine version are independently checked. Unknown fields
-outside the intentionally open workspace object and unsupported versions are
-rejected before replacing the session. There is no native v0 migration and no
-lossy Lateralus-overlay import. Future schema changes require explicit migrations
-and fixtures that prove saved intent survives.
+The native schema, routing contract and engine version are independently checked.
+Unknown fields outside the intentionally open workspace object and unsupported
+versions are rejected before replacing the session. There is no native v0
+migration and no lossy Lateralus-overlay import.
+
+The explicit v1-to-v2 migration requires `version: 1`,
+`engine_version: "fractalsync-project/1"`, routing version `1`, the original zoom
+and brightness descriptors, and supported native v1 authoring. It preserves
+physical septic keys without resampling or converting them to logarithmic
+interpolation. Project, source, route, depth, marker and node IDs remain intact,
+as do asset references and workspace preferences. The old
+`instrument.julia_seed` values become constant `julia.seed_real` and
+`julia.seed_imag` controls; the other new controls receive their neutral defaults.
+A default 120-quarter-note/minute 4/4 reference map is added.
+
+Migration validates the complete result. It refuses identities that collide with
+new parameter or DSP-control IDs rather than silently renaming saved objects.
+Julia seed components outside the implemented renderer's `[-1e6, 1e6]` range are
+also refused. Unknown v1 fields, incompatible descriptors, unsupported old
+authoring or malformed data do not get discarded to force a migration through.
+Opening leaves the original bytes untouched; the next explicit save writes v2.
+Future schema changes likewise require explicit migrations and fixtures that
+prove saved intent survives.
 
 Save uses a flushed sibling temporary file followed by rename. It never deletes
 the previous save to make room for replacement. The host also compares the saved
@@ -257,49 +510,82 @@ node scripts/project/cli.mjs performance MyProject.fractalsync performance.json 
 node scripts/project/cli.mjs portable MyProject.fractalsync project.fractalsync.zip
 node scripts/project/cli.mjs video MyProject.fractalsync performance.mp4 --fps 30
 
-cargo test -p runtime_core --test project_document --test project_audio
+cargo test -p runtime_core --test project_document --test project_audio --test project_v2 --test project_registry
+cargo test -p runtime_core --test project_transport --test project_spline --test project_authoring --test project_spline_insert
 cargo test -p runtime_core --lib project::regularity_tests
-node --test scripts/project/project-files.test.mjs scripts/project/workflow.test.mjs
+node --test scripts/project/project-files.test.mjs scripts/project/workflow.test.mjs scripts/project/advanced-workflow.test.mjs
 node scripts/project/check-editor.mjs
+node scripts/project/check-advanced-editor.mjs
 node scripts/project/check-video.mjs
 node scripts/project/benchmark-load.mjs 20000
 ```
 
-The example has an authored source and persistent routes and opens without any
-external media. Tests cover identity/evaluation round trips, malformed input,
-failed/conflicting saves, missing/altered media, cache reuse, causal prefix
-invariance, portable recovery, source status distinctions and real browser edits.
-Video is an offline use of the preview adapter, not a different curve evaluator.
+The original [native project example](../examples/native-project.fractalsync)
+retains its v1 document, authored source and persistent routes, so opening it
+also exercises migration. The v2
+[Musical automation study](../examples/native-musical-project.fractalsync)
+opens with score-clock logarithmic zoom selected, an explicit 120-to-90 BPM and
+4/4-to-7/8 change at four seconds, and a seconds-clock unwrapped camera rotation
+through two complete turns. Its zoom nodes demonstrate both nonzero through
+velocity and a zero-jet tempo boundary. Both examples open without audio or
+recovery evidence.
+
+Tests cover identity/evaluation round trips, v1 migration,
+malformed input, failed/conflicting saves, missing/altered media, cache reuse and
+invalidation, causal prefix invariance, portable recovery and source status
+distinctions. Focused v2 suites additionally cover analytic endpoint jets, bounds
+between nodes, finite continuation, score/seconds conversion, tempo/meter
+boundaries, derivative-preserving coordinate conversion and analytic insertion.
+
+The advanced host checks exercise actual `/api/transport` and `/api/authoring`
+requests, registry metadata, migration/save/reopen, atomic rejection of unsafe
+tempo edits, and audio cache dependencies. Authoring inspect/convert/move/insert
+operations return projections or validated drafts; they do not modify the active
+revision. `/api/update` compiles and installs an accepted candidate. Browser
+checks exercise the corresponding controls and persistence. Video is an offline
+use of the preview adapter, not a different curve evaluator.
 
 Native project creation/export does not certify historical recovery fixtures.
 Their authenticated evidence and tests remain in the existing recovery modules.
 
-### Initial measurement and validation boundary
+### Load measurement and validation boundary
 
-The included load harness was run in the Linux x86_64 development environment
-with an unoptimized Rust build. A document with 20,000 envelope nodes occupied
-1,217,055 JSON bytes. It also declared an unavailable 512 MiB asset, which was
-not needed to open the authored state. The first measured request took 421 ms;
-the median of eight subsequent requests was 310 ms (range 290–327 ms). This
-measurement includes Node serialization, IPC, Rust deserialization/validation/
-compilation and the normalized document response. It excludes media preparation
-and is not a GUI startup or real-time deadline guarantee. The harness prints its
-configuration and timings so those claims can be checked on another machine.
+The v2 load harness was run in the Linux x86_64 development environment with an
+unoptimized Rust build while other verification was running:
 
-The focused native suites, existing scalar routing tests and real browser
-workflow pass in this implementation. Broader base-branch gates are not green:
-two historical routing adapter tests stop at `Pre2 fixture source hash mismatch`,
-and the architecture guardrail reports existing inline cardioid calculations in
-17 unchanged Lateralus recovery scripts. These checks have not been weakened or
-added to an exception list by the native-project work. The PR records them so a
-passing native slice is not mistaken for full recovery-suite validation.
+| Authored curve | Nodes | JSON bytes | First load | Subsequent observations |
+| --- | --- | --- | --- | --- |
+| Physical septic envelope | 20,000 | 1,219,451 | 548 ms | Eight loads: median 422 ms, range 386–570 ms. |
+| Zero-jet Hermite diagnostic | 20,000 | 1,999,512 | 752 ms | Second load 731 ms; only two loads measured. |
+
+Both documents declared an unavailable 512 MiB asset and opened without reading
+or decoding it. The measurements include Node JSON serialization, IPC, Rust
+deserialization/validation/compilation and the normalized document response.
+They exclude media preparation and are not GUI startup or real-time deadline
+guarantees. The envelope harness prints its configuration and timings so it can
+be rerun on another machine; the two-load Hermite diagnostic is a limited size
+and compilation comparison, not a latency distribution.
+
+Focused native verification is distinct from broader base-branch gates. The
+earlier full-branch checks found two historical routing adapter tests stopping at
+`Pre2 fixture source hash mismatch`, and the architecture guardrail reported
+inline cardioid calculations in 17 unchanged Lateralus recovery scripts. These
+checks have not been weakened or added to an exception list by the native-project
+work. The PR records verification results so a passing native slice is not
+mistaken for full recovery-suite validation.
 
 ## Next extensions
 
-The stable seams are document → validated compiled plan → evaluated frame, and
-source binding → prepared provider → timestamped signal. Extend those contracts
-for the full parameter registry and typed processor graph before exposing more
-ports in the GUI. Musical clocks need #300's transport/occurrence semantics.
-General spline jets need #320/#308's endpoint and live retarget rules. Patchbay,
-matrix and richer timeline layouts should remain projections of the saved graph.
-None requires making ordinary projects depend on the recovery archive.
+The stable interfaces are document → validated compiled plan → evaluated frame,
+and source binding → prepared provider → timestamped signal. The current native
+registry, authored time map and spline jets provide concrete implementations at
+those boundaries, with persisted intent and shared Rust evaluation.
+
+Remaining work includes the complete shader/instrument registry; a typed general
+DSP graph with processors, buses and explicit scheduling/feedback semantics;
+tempo ramps and live transport sources with #300's occurrence, confidence and cue
+policies; and continuity rules for live retargeting or switching document
+revisions. Bounds-certified C³ control curves are not a proof of pixel-level
+regularity or completion of #308. Patchbay, matrix and richer timeline layouts
+should remain projections of the saved graph. None requires ordinary projects
+to depend on the recovery archive.

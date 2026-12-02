@@ -63,6 +63,32 @@ fn near(actual: f64, expected: f64) {
 }
 
 #[test]
+fn empty_legacy_envelope_retains_its_fallback_when_enabling_derivatives() {
+    let transport = transport();
+    let old = Authored::Envelope {
+        interpolation: Interpolation::Septic,
+        keys: vec![],
+        fallback: Some(1.5),
+    };
+    let converted = to_spline(
+        &old,
+        &bounds(),
+        4.0,
+        &transport,
+        AutomationClock::ScoreQuarterNotes,
+        SplineCoordinate::NaturalLog,
+        EndpointContinuation::Hold,
+        "fallback",
+    )
+    .unwrap();
+    let curve = CompiledSpline::compile(spline(&converted), &bounds(), 8.0).unwrap();
+    assert_eq!(spline(&converted).nodes.len(), 2);
+    for time in [0.0, 0.125, 4.0, 8.0] {
+        near(curve.evaluate(time).unwrap(), 1.5);
+    }
+}
+
+#[test]
 fn constant_and_legacy_septic_conversion_preserve_ids_values_and_zero_jets() {
     let transport = transport();
     let converted = to_spline(
