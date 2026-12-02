@@ -13,18 +13,22 @@
 //! observation followed by a one-hop septic release to silence. Seeking is an
 //! indexed evaluation of that prepared trajectory, never a filter reset.
 
+use std::collections::BTreeSet;
+
 use serde::{Deserialize, Serialize};
 
 use crate::choreography_routing::{evaluate_authored, Authored, Interpolation, Key, SignalSample};
 use crate::historical_crossover::{
     CrossoverTargets, HistoricalCrossover, HistoricalCrossoverConfig,
 };
-use crate::project::{Band, SourceProvider};
+use crate::project::{validate_dsp_automation, Band, CompiledAuthored, SourceProvider};
+use crate::project_transport::{CompiledTransport, ProjectTransport};
 use crate::timebase::{StreamingResampler, CANONICAL_HOP_LENGTH, CANONICAL_SAMPLE_RATE};
 
-/// Includes resampling, zero-state crossover initialization, fixed calibration,
-/// sample availability, septic reconstruction and EOF release semantics.
-pub const PROJECT_AUDIO_VERSION: &str = "project-rms/1";
+/// Includes resampling, zero-state crossover initialization, sample-clock
+/// recipe automation, observation-time calibration, sample availability,
+/// septic reconstruction and EOF release semantics.
+pub const PROJECT_AUDIO_VERSION: &str = "project-rms/2";
 
 /// These are media-provider limits, not a second analysis sample rate.
 const MIN_SOURCE_RATE: u32 = 8_000;
@@ -154,7 +158,7 @@ fn availability_allowance(source_sample_rate: u32) -> f64 {
     2.0 / source_sample_rate as f64
 }
 
-/// Fixed smooth calibration into [0,1]. The finite gain is authored data;
+/// Smooth calibration into [0,1]. The finite gain is authored data;
 /// adding a louder passage later cannot change earlier source values.
 fn normalize(rms: f64, gain: f64) -> f64 {
     // The nonnegative product may overflow for a finite extreme gain; exp(-∞)
@@ -162,16 +166,48 @@ fn normalize(rms: f64, gain: f64) -> f64 {
     -(-(rms * gain)).exp_m1()
 }
 
-/// Prepare a native audio RMS provider from decoded native-rate mono PCM.
-///
-/// The existing crossover starts with zero filter/RMS state and default
-/// 180/1600 Hz coefficients; its 50 ms coefficient smoother approaches the
-/// persisted targets. This initialization is part of `project-rms/1`.
-/// Non-default cutoffs do not secretly use the historical calibration data.
+/// Prepare a constant native audio RMS provider without a project clock.
+/// Automated recipes require `prepare_for_project`; a beat-authored curve
+/// must never silently acquire a default tempo here.
 pub fn prepare(
     pcm: &[f32],
     sample_rate: u32,
     provider: &SourceProvider,
+) -> Result<PreparedAudio, String> {
+    if matches!(provider, SourceProvider::AudioRms { automation, .. } if !automation.is_empty()) {
+        return Err(
+            "automated audio preparation requires the project's transport and duration".into(),
+        );
+    }
+    let transport = CompiledTransport::compile(&ProjectTransport::default())?;
+    prepare_for_project(
+        pcm,
+        sample_rate,
+        provider,
+        &transport,
+        pcm.len() as f64 / sample_rate as f64,
+    )
+}
+
+/// Prepare a native audio RMS provider from decoded native-rate mono PCM.
+///
+/// The existing crossover starts with zero filter/RMS state and default
+/// 180/1600 Hz coefficients; its 50 ms coefficient smoother approaches the
+/// persisted targets. This initialization is retained from `project-rms/1`.
+/// Non-default cutoffs do not secretly use the historical calibration data.
+///
+/// Cutoff automation is evaluated before each canonical sample at n / 48000
+/// seconds. Calibration gain is evaluated when a completed RMS observation is
+/// available, before that target enters the following reconstruction interval.
+/// Authoring beyond the project end holds its endpoint value for any remaining
+/// media. RMS window length is static. Prepared values retain deterministic
+/// seek/replay semantics and do not depend on a render or UI update clock.
+pub fn prepare_for_project(
+    pcm: &[f32],
+    sample_rate: u32,
+    provider: &SourceProvider,
+    transport: &CompiledTransport,
+    duration_seconds: f64,
 ) -> Result<PreparedAudio, String> {
     let SourceProvider::AudioRms {
         band,
@@ -179,6 +215,7 @@ pub fn prepare(
         high_hz,
         rms_window_seconds,
         normalization_gain,
+        automation,
         ..
     } = provider
     else {
@@ -189,6 +226,9 @@ pub fn prepare(
         || pcm.iter().any(|v| !v.is_finite())
     {
         return Err("audio requires finite mono PCM at 8000..384000 Hz".into());
+    }
+    if !duration_seconds.is_finite() || duration_seconds <= 0.0 {
+        return Err("audio preparation requires a finite positive project duration".into());
     }
     if !low_hz.is_finite()
         || !high_hz.is_finite()
@@ -202,6 +242,39 @@ pub fn prepare(
     {
         return Err("invalid native audio RMS settings".into());
     }
+    // Use the same key, range, spline and cutoff-order validation as project
+    // import. A standalone preparation request cannot bypass the contract.
+    validate_dsp_automation(
+        automation,
+        *low_hz,
+        *high_hz,
+        duration_seconds,
+        transport,
+        &mut BTreeSet::new(),
+    )?;
+    let compile_control = |name: &str| -> Result<Option<CompiledAuthored>, String> {
+        automation
+            .get(name)
+            .map(|control| {
+                CompiledAuthored::compile(
+                    &control.authored,
+                    &control.bounds,
+                    duration_seconds,
+                    transport,
+                )
+            })
+            .transpose()
+    };
+    // Compile each optional curve once. The sample loop does no schema
+    // validation, polynomial construction, allocation or identifier lookup.
+    let low_control = compile_control("low_hz")?;
+    let high_control = compile_control("high_hz")?;
+    let gain_control = compile_control("normalization_gain")?;
+    let control_value = |control: &Option<CompiledAuthored>, fallback: f64, time: f64| match control
+    {
+        Some(control) => control.evaluate(time.min(duration_seconds), transport),
+        None => Ok(fallback),
+    };
     let channel = match band {
         Band::Low => 0,
         Band::Mid => 1,
@@ -213,10 +286,6 @@ pub fn prepare(
         rms_window_seconds: *rms_window_seconds,
     })
     .map_err(str::to_owned)?;
-    let target = CrossoverTargets {
-        low_hz: *low_hz,
-        high_hz: *high_hz,
-    };
     let mut resampler = StreamingResampler::new(sample_rate as usize, CANONICAL_SAMPLE_RATE);
     let allowance = availability_allowance(sample_rate);
     let hop = hop_seconds();
@@ -235,15 +304,22 @@ pub fn prepare(
     let mut canonical_count = 0_u64;
     let mut consume = |samples: &[f32]| -> Result<(), String> {
         for sample in samples {
+            let sample_time = canonical_count as f64 / CANONICAL_SAMPLE_RATE as f64;
+            let target = CrossoverTargets {
+                low_hz: control_value(&low_control, *low_hz, sample_time)?,
+                high_hz: control_value(&high_control, *high_hz, sample_time)?,
+            };
             let observation = crossover
                 .process_sample(*sample as f64, target)
                 .map_err(str::to_owned)?;
             canonical_count += 1;
             if canonical_count % CANONICAL_HOP_LENGTH as u64 == 0 {
+                let observation_time = canonical_count as f64 / CANONICAL_SAMPLE_RATE as f64;
+                let gain = control_value(&gain_control, *normalization_gain, observation_time)?;
                 keys.push(Key {
                     id: format!("hop-{canonical_count}"),
-                    time: canonical_count as f64 / CANONICAL_SAMPLE_RATE as f64 + allowance + hop,
-                    value: normalize(observation.rms[channel], *normalization_gain),
+                    time: observation_time + allowance + hop,
+                    value: normalize(observation.rms[channel], gain),
                 });
             }
         }
@@ -253,16 +329,17 @@ pub fn prepare(
         consume(&resampler.process(chunk))?;
     }
     consume(&resampler.flush())?;
-    let duration_seconds = pcm.len() as f64 / sample_rate as f64;
+    let media_duration_seconds = pcm.len() as f64 / sample_rate as f64;
     if canonical_count % CANONICAL_HOP_LENGTH as u64 != 0 {
         // The terminal partial hop is known only at EOF. Its interpolation
         // starts no earlier than EOF, so a longer take cannot alter its prefix.
+        let observation_time =
+            (canonical_count as f64 / CANONICAL_SAMPLE_RATE as f64).max(media_duration_seconds);
+        let gain = control_value(&gain_control, *normalization_gain, observation_time)?;
         keys.push(Key {
             id: format!("eof-{canonical_count}"),
-            time: (canonical_count as f64 / CANONICAL_SAMPLE_RATE as f64).max(duration_seconds)
-                + allowance
-                + hop,
-            value: normalize(crossover.current_rms()[channel], *normalization_gain),
+            time: observation_time + allowance + hop,
+            value: normalize(crossover.current_rms()[channel], gain),
         });
     }
     let last_time = keys.last().ok_or("missing audio initial state")?.time;

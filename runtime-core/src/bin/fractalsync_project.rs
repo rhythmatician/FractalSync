@@ -272,7 +272,7 @@ impl Session {
             }
             _ => None,
         };
-        Ok(format!("{:x}", Sha256::digest(serde_json::to_vec(&json!({"provider":binding.provider,"asset":asset.map(|a|(&a.sha256,a.byte_length)),"engine":project.engine_version,"analysis":"project-rms/1"})).map_err(|e| e.to_string())?)))
+        Ok(format!("{:x}", Sha256::digest(serde_json::to_vec(&json!({"provider":binding.provider,"asset":asset.map(|a|(&a.sha256,a.byte_length)),"engine":project.engine_version,"analysis":project_audio::PROJECT_AUDIO_VERSION,"transport":project.transport,"duration_seconds":project.duration_seconds})).map_err(|e| e.to_string())?)))
     }
     fn load(&mut self, project: Project) -> Result<Value, String> {
         let compiled = CompiledProject::compile(project)?;
@@ -339,13 +339,64 @@ impl Session {
                 text("title")?,
                 number("duration_seconds")?,
             )?),
-            "load" => self
-                .load(serde_json::from_value(input["project"].clone()).map_err(|e| e.to_string())?),
+            "load" => self.load(runtime_core::project::parse_value(
+                input["project"].clone(),
+            )?),
             "read" => Ok(
                 serde_json::to_value(read_project(Path::new(text("path")?))?)
                     .map_err(|e| e.to_string())?,
             ),
             "frame" => self.frame(number("time_seconds")?),
+            "registry" => serde_json::to_value(self.project()?.project().registry())
+                .map_err(|e| e.to_string()),
+            "transport" => {
+                let transport = self.project()?.transport();
+                let position = if input.get("quarter_notes").is_some() {
+                    transport.position_at_quarter_notes(number("quarter_notes")?)?
+                } else {
+                    transport.position_at_seconds(number("time_seconds")?)?
+                };
+                serde_json::to_value(position).map_err(|e| e.to_string())
+            }
+            "authoring" => {
+                let compiled = self.project()?;
+                let (authored, bounds) =
+                    compiled.project().authored_control(text("authored_id")?)?;
+                let result = match input["action"].as_str().unwrap_or("inspect") {
+                    "inspect" => {
+                        return Ok(
+                            json!({"nodes":runtime_core::project_authoring::project_nodes(&authored,compiled.transport())?}),
+                        )
+                    }
+                    "convert" => runtime_core::project_authoring::to_spline(
+                        &authored,
+                        &bounds,
+                        compiled.project().duration_seconds,
+                        compiled.transport(),
+                        serde_json::from_value(input["clock"].clone())
+                            .map_err(|e| e.to_string())?,
+                        serde_json::from_value(input["coordinate"].clone())
+                            .map_err(|e| e.to_string())?,
+                        serde_json::from_value(input["continuation"].clone())
+                            .map_err(|e| e.to_string())?,
+                        text("id_prefix")?,
+                    )?,
+                    "move" => runtime_core::project_authoring::edit_projected_nodes(
+                        &authored,
+                        serde_json::from_value(input["nodes"].clone())
+                            .map_err(|e| e.to_string())?,
+                        compiled.transport(),
+                    )?,
+                    _ => return Err("unknown authoring operation".into()),
+                };
+                runtime_core::project::CompiledAuthored::compile(
+                    &result,
+                    &bounds,
+                    compiled.project().duration_seconds,
+                    compiled.transport(),
+                )?;
+                serde_json::to_value(result).map_err(|e| e.to_string())
+            }
             "trace" => {
                 let start = number("start_seconds")?;
                 let end = number("end_seconds")?;
@@ -362,7 +413,7 @@ impl Session {
                 let mut frames = Vec::with_capacity(points);
                 for i in 0..points {
                     let time = start + (end - start) * i as f64 / (points - 1) as f64;
-                    frames.push(match self.frame(time) { Ok(frame) => frame, Err(error) => json!({"time_seconds":time,"authored":self.project()?.authored(time)?,"parameters":{},"sources":{},"ready":false,"error":error}) });
+                    frames.push(match self.frame(time) { Ok(frame) => frame, Err(error) => json!({"time_seconds":time,"authored":self.project()?.authored(time)?,"parameters":{},"sources":{},"musical_position":self.project()?.transport().position_at_seconds(time)?,"ready":false,"error":error}) });
                 }
                 Ok(json!({"frames":frames}))
             }
@@ -403,7 +454,13 @@ impl Session {
                         .as_u64()
                         .filter(|v| *v <= u32::MAX as u64)
                         .ok_or("invalid sample_rate")? as u32;
-                    let audio = project_audio::prepare(&pcm, rate, provider)?;
+                    let audio = project_audio::prepare_for_project(
+                        &pcm,
+                        rate,
+                        provider,
+                        self.project()?.transport(),
+                        self.project()?.project().duration_seconds,
+                    )?;
                     if let Some(path) = cache {
                         let bytes = serde_json::to_vec(&json!({"key":key,"audio":audio}))
                             .map_err(|e| e.to_string())?;

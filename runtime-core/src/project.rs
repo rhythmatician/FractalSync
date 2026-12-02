@@ -3,8 +3,9 @@
 //! The persistent graph is the existing typed routing contract. Compilation
 //! validates and indexes that graph once; preview and export then execute the
 //! same Rust evaluators. Media preparation and filesystem IO belong to hosts.
-//! Native v1 supports constant values and C³ septic envelopes in physical
-//! coordinates. It does not reinterpret historical interpolation or imports.
+//! Version 2 adds an executable parameter registry, reference musical transport
+//! and C³ Hermite authoring. Version 1 files migrate without changing their
+//! physical-coordinate septic envelopes or recorded renderer defaults.
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
@@ -12,13 +13,18 @@ use serde_json::Value;
 
 use crate::choreography_additive_routing;
 use crate::choreography_routing::{
-    self as routing, Authored, Bounds, Clock, Composition, Coordinate, Document, Interpolation,
-    Parameter, Port, Provenance, Semantic, SignalSample, Unit,
+    self as routing, Authored, Bounds, Clock, Composition, Document, Interpolation, Port,
+    Provenance, Semantic, SignalSample, Unit,
+};
+use crate::project_registry;
+use crate::project_spline::CompiledSpline;
+use crate::project_transport::{
+    AutomationClock, CompiledTransport, MusicalPosition, ProjectTransport,
 };
 
 pub const FORMAT: &str = "fractalsync";
-pub const VERSION: u32 = 1;
-pub const ENGINE_VERSION: &str = "fractalsync-project/1";
+pub const VERSION: u32 = 2;
+pub const ENGINE_VERSION: &str = "fractalsync-project/2";
 
 fn empty_workspace() -> Value {
     Value::Object(Default::default())
@@ -40,6 +46,7 @@ pub struct Project {
     #[serde(default = "empty_workspace")]
     pub workspace: Value,
     pub instrument: Instrument,
+    pub transport: ProjectTransport,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -65,7 +72,22 @@ pub struct Marker {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Instrument {
-    pub julia_seed: [f64; 2],
+    pub kind: InstrumentKind,
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum InstrumentKind {
+    Julia,
+}
+
+/// Bounds belong to the authored control, not a sampling-based guess of its
+/// extrema. Cutoff bands use disjoint certified ranges to prevent crossings.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct DspAutomation {
+    pub bounds: Bounds,
+    pub authored: Authored,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -88,6 +110,8 @@ pub enum SourceProvider {
         high_hz: f64,
         rms_window_seconds: f64,
         normalization_gain: f64,
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        automation: BTreeMap<String, DspAutomation>,
     },
 }
 
@@ -97,86 +121,6 @@ pub enum Band {
     Low,
     Mid,
     High,
-}
-
-/// The renderer binding registry for native v1. Construction and validation
-/// share these descriptors so accepted documents cannot silently target an
-/// unavailable control. Authored values and display/edit policy remain editable.
-fn instrument_parameters() -> Vec<Parameter> {
-    vec![
-        Parameter {
-            id: "camera.zoom".into(),
-            owner: "camera".into(),
-            label: "Camera zoom".into(),
-            timeline_parameter: Some("zoom".into()),
-            authored_editable: None,
-            unit: Unit::ZoomFactor,
-            composition: Composition::MultiplyOnePlus,
-            edit_coordinate: Coordinate::NaturalLog,
-            bounds: Bounds {
-                min: 0.05,
-                max: 64.0,
-            },
-            automation_eligible: true,
-            modulation_eligible: true,
-            authored: Authored::Constant { value: 1.35 },
-        },
-        Parameter {
-            id: "color.brightness".into(),
-            owner: "color".into(),
-            label: "Brightness".into(),
-            timeline_parameter: Some("brightness".into()),
-            authored_editable: None,
-            unit: Unit::Brightness,
-            composition: Composition::Add,
-            edit_coordinate: Coordinate::Linear,
-            bounds: Bounds { min: 0.0, max: 1.0 },
-            automation_eligible: true,
-            modulation_eligible: true,
-            authored: Authored::Constant { value: 0.4 },
-        },
-    ]
-}
-
-fn validate_instrument_parameters(parameters: &[Parameter]) -> Result<(), String> {
-    let registry = instrument_parameters();
-    for parameter in parameters {
-        let Some(expected) = registry.iter().find(|entry| entry.id == parameter.id) else {
-            return Err(format!(
-                "unsupported native v1 instrument parameter: {}",
-                parameter.id
-            ));
-        };
-        if parameter.owner != expected.owner
-            || parameter.unit != expected.unit
-            || parameter.composition != expected.composition
-            || parameter.edit_coordinate != expected.edit_coordinate
-        {
-            return Err(format!(
-                "native instrument descriptor does not match {}",
-                parameter.id
-            ));
-        }
-        if parameter.bounds.min < expected.bounds.min || parameter.bounds.max > expected.bounds.max
-        {
-            return Err(format!(
-                "native instrument bounds for {} must stay within [{}, {}]",
-                parameter.id, expected.bounds.min, expected.bounds.max
-            ));
-        }
-    }
-    for expected in &registry {
-        if !parameters
-            .iter()
-            .any(|parameter| parameter.id == expected.id)
-        {
-            return Err(format!(
-                "native v1 instrument requires parameter {}",
-                expected.id
-            ));
-        }
-    }
-    Ok(())
 }
 
 /// No asset bytes are read when constructing or parsing a project.
@@ -194,9 +138,9 @@ impl Project {
             title: title.into(),
             duration_seconds,
             routing: Document {
-                version: 1,
+                version: 2,
                 evidence_scope: None,
-                parameters: instrument_parameters(),
+                parameters: project_registry::instrument_parameters([-0.745, 0.186]),
                 sources: Vec::new(),
                 routes: Vec::new(),
             },
@@ -205,8 +149,9 @@ impl Project {
             markers: Vec::new(),
             workspace: empty_workspace(),
             instrument: Instrument {
-                julia_seed: [-0.745, 0.186],
+                kind: InstrumentKind::Julia,
             },
+            transport: ProjectTransport::default(),
         };
         project.validate()?;
         Ok(project)
@@ -231,14 +176,16 @@ impl Project {
         if !self.workspace.is_object() {
             return Err("workspace preferences must be a JSON object".into());
         }
-        if self.instrument.julia_seed.iter().any(|v| !v.is_finite()) {
-            return Err("Julia seed must be finite".into());
+        let transport = CompiledTransport::compile(&self.transport)?;
+        transport.position_at_seconds(self.duration_seconds)?;
+        if self.routing.version != 2 {
+            return Err("native v2 requires routing version 2".into());
         }
         if self.routing.evidence_scope.is_some() {
             return Err("native projects do not support recorded evidence scopes; retain the legacy document".into());
         }
         self.routing.validate()?;
-        validate_instrument_parameters(&self.routing.parameters)?;
+        project_registry::validate_parameters(&self.routing.parameters)?;
 
         let mut ids = BTreeSet::new();
         for parameter in &self.routing.parameters {
@@ -248,7 +195,7 @@ impl Project {
             register_id(&mut ids, &source.id)?;
             if matches!(source.provenance, Provenance::RecordedStudio { .. }) {
                 return Err(format!(
-                    "source {} uses recorded studio evidence, unsupported in native v1",
+                    "source {} uses recorded studio evidence, unsupported in native projects",
                     source.id
                 ));
             }
@@ -314,6 +261,7 @@ impl Project {
                 &parameter.authored,
                 &parameter.bounds,
                 self.duration_seconds,
+                &transport,
                 &mut ids,
             )
             .map_err(|e| format!("parameter {}: {e}", parameter.id))?;
@@ -323,6 +271,7 @@ impl Project {
                 &route.depth.authored,
                 &route.depth.bounds,
                 self.duration_seconds,
+                &transport,
                 &mut ids,
             )
             .map_err(|e| format!("route {} depth: {e}", route.id))?;
@@ -345,6 +294,7 @@ impl Project {
                         value,
                         &Bounds { min: 0.0, max: 1.0 },
                         self.duration_seconds,
+                        &transport,
                         &mut ids,
                     )
                     .map_err(|e| format!("source {}: {e}", binding.source_id))?;
@@ -355,6 +305,7 @@ impl Project {
                     high_hz,
                     rms_window_seconds,
                     normalization_gain,
+                    automation,
                     ..
                 } => {
                     let asset = assets.get(asset_id.as_str()).ok_or_else(|| {
@@ -379,6 +330,18 @@ impl Project {
                             binding.source_id
                         ));
                     }
+                    for descriptor in project_registry::audio_rms_descriptors(&binding.source_id) {
+                        register_id(&mut ids, &descriptor.id)?;
+                    }
+                    validate_dsp_automation(
+                        automation,
+                        *low_hz,
+                        *high_hz,
+                        self.duration_seconds,
+                        &transport,
+                        &mut ids,
+                    )
+                    .map_err(|e| format!("source {}: {e}", binding.source_id))?;
                 }
             }
         }
@@ -386,6 +349,76 @@ impl Project {
             return Err("every native source requires exactly one provider binding".into());
         }
         Ok(())
+    }
+
+    /// Resolve a persistent authored-control ID for generic native editors.
+    /// Returning owned values permits implicit static DSP constants without
+    /// creating redundant keys or a second persisted authority.
+    pub fn authored_control(&self, id: &str) -> Result<(Authored, Bounds), String> {
+        if let Some(p) = self.routing.parameters.iter().find(|p| p.id == id) {
+            return Ok((p.authored.clone(), p.bounds.clone()));
+        }
+        if let Some(r) = self
+            .routing
+            .routes
+            .iter()
+            .find(|r| r.depth.parameter_id == id)
+        {
+            return Ok((r.depth.authored.clone(), r.depth.bounds.clone()));
+        }
+        for binding in &self.source_bindings {
+            match &binding.provider {
+                SourceProvider::Authored { value } if binding.source_id == id => {
+                    return Ok((value.clone(), Bounds { min: 0.0, max: 1.0 }))
+                }
+                SourceProvider::AudioRms {
+                    low_hz,
+                    high_hz,
+                    normalization_gain,
+                    rms_window_seconds,
+                    automation,
+                    ..
+                } => {
+                    if let Some(descriptor) =
+                        project_registry::audio_rms_descriptors(&binding.source_id)
+                            .into_iter()
+                            .find(|d| d.id == id)
+                    {
+                        let project_registry::ParameterTarget::AudioRms { setting } =
+                            descriptor.target
+                        else {
+                            unreachable!()
+                        };
+                        if let Some(control) = automation.get(setting.key()) {
+                            return Ok((control.authored.clone(), control.bounds.clone()));
+                        }
+                        let value = match setting {
+                            project_registry::AudioRmsSetting::LowHz => *low_hz,
+                            project_registry::AudioRmsSetting::HighHz => *high_hz,
+                            project_registry::AudioRmsSetting::NormalizationGain => {
+                                *normalization_gain
+                            }
+                            project_registry::AudioRmsSetting::RmsWindowSeconds => {
+                                *rms_window_seconds
+                            }
+                        };
+                        return Ok((Authored::Constant { value }, descriptor.bounds));
+                    }
+                }
+                _ => (),
+            }
+        }
+        Err(format!("unknown authored control: {id}"))
+    }
+
+    pub fn registry(&self) -> Vec<project_registry::ParameterDescriptor> {
+        let mut descriptors = project_registry::instrument_descriptors([-0.745, 0.186]);
+        for binding in &self.source_bindings {
+            if matches!(binding.provider, SourceProvider::AudioRms { .. }) {
+                descriptors.extend(project_registry::audio_rms_descriptors(&binding.source_id));
+            }
+        }
+        descriptors
     }
 
     fn contains_time(&self, time: f64) -> bool {
@@ -398,11 +431,131 @@ impl Project {
     }
 }
 
+/// The sole file/protocol migration entry point. Unknown future versions fail;
+/// v1 physical septic curves and persistent IDs are copied without resampling.
 pub fn parse_json(json: &str) -> Result<Project, String> {
-    let project: Project =
-        serde_json::from_str(json).map_err(|e| format!("invalid project JSON: {e}"))?;
+    parse_value(serde_json::from_str(json).map_err(|e| format!("invalid project JSON: {e}"))?)
+}
+
+pub fn parse_value(value: Value) -> Result<Project, String> {
+    let project = if value.get("version").and_then(Value::as_u64) == Some(1) {
+        migrate_v1(value)?
+    } else {
+        serde_json::from_value(value).map_err(|e| format!("invalid project JSON: {e}"))?
+    };
     project.validate()?;
     Ok(project)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LegacyInstrumentV1 {
+    julia_seed: [f64; 2],
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LegacyProjectV1 {
+    format: String,
+    version: u32,
+    engine_version: String,
+    id: String,
+    title: String,
+    duration_seconds: f64,
+    routing: Document,
+    source_bindings: Vec<SourceBinding>,
+    assets: Vec<Asset>,
+    markers: Vec<Marker>,
+    #[serde(default = "empty_workspace")]
+    workspace: Value,
+    instrument: LegacyInstrumentV1,
+}
+
+fn migrate_v1(value: Value) -> Result<Project, String> {
+    let old: LegacyProjectV1 =
+        serde_json::from_value(value).map_err(|e| format!("invalid native v1 project: {e}"))?;
+    if old.format != FORMAT
+        || old.version != 1
+        || old.engine_version != "fractalsync-project/1"
+        || old.routing.version != 1
+    {
+        return Err("unsupported native v1 format or engine version".into());
+    }
+    old.routing.validate()?;
+    let seed = old.instrument.julia_seed;
+    if seed.iter().any(|v| !v.is_finite() || v.abs() > 1.0e6) {
+        return Err("v1 Julia seed exceeds the v2 renderer's supported range; the original file is unchanged".into());
+    }
+    let defaults = project_registry::instrument_parameters(seed);
+    if old.routing.parameters.len() != 2 {
+        return Err("native v1 requires exactly zoom and brightness parameters".into());
+    }
+    for expected in defaults.iter().take(2) {
+        let actual = old
+            .routing
+            .parameters
+            .iter()
+            .find(|p| p.id == expected.id)
+            .ok_or_else(|| format!("native v1 requires {}", expected.id))?;
+        if actual.owner != expected.owner
+            || actual.unit != expected.unit
+            || actual.composition != expected.composition
+            || actual.edit_coordinate != expected.edit_coordinate
+            || actual.bounds.min < expected.bounds.min
+            || actual.bounds.max > expected.bounds.max
+        {
+            return Err(format!(
+                "native v1 descriptor does not match {}",
+                expected.id
+            ));
+        }
+    }
+    let legacy_authoring = |a: &Authored| {
+        matches!(
+            a,
+            Authored::Constant { .. }
+                | Authored::Envelope {
+                    interpolation: Interpolation::Septic,
+                    ..
+                }
+        )
+    };
+    if old
+        .routing
+        .parameters
+        .iter()
+        .any(|p| !legacy_authoring(&p.authored))
+        || old
+            .routing
+            .routes
+            .iter()
+            .any(|r| !legacy_authoring(&r.depth.authored))
+        || old.source_bindings.iter().any(|b| match &b.provider {
+            SourceProvider::Authored { value } => !legacy_authoring(value),
+            SourceProvider::AudioRms { automation, .. } => !automation.is_empty(),
+        })
+    {
+        return Err("native v1 authoring must be constant or physical septic; no implicit interpolation conversion is supported".into());
+    }
+    let mut routing = old.routing;
+    routing.version = 2;
+    routing.parameters.extend(defaults.into_iter().skip(2));
+    Ok(Project {
+        format: old.format,
+        version: VERSION,
+        engine_version: ENGINE_VERSION.into(),
+        id: old.id,
+        title: old.title,
+        duration_seconds: old.duration_seconds,
+        routing,
+        source_bindings: old.source_bindings,
+        assets: old.assets,
+        markers: old.markers,
+        workspace: old.workspace,
+        instrument: Instrument {
+            kind: InstrumentKind::Julia,
+        },
+        transport: ProjectTransport::default(),
+    })
 }
 
 fn valid_id(id: &str) -> bool {
@@ -432,24 +585,180 @@ fn validate_native_authored(
     authored: &Authored,
     bounds: &Bounds,
     duration: f64,
+    transport: &CompiledTransport,
     ids: &mut BTreeSet<String>,
 ) -> Result<(), String> {
     match authored {
         Authored::Constant { .. } => (),
-        Authored::Envelope { interpolation: Interpolation::Septic, keys, .. } => {
+        Authored::Envelope {
+            interpolation: Interpolation::Septic,
+            keys,
+            ..
+        } => {
             for key in keys {
                 register_id(ids, &key.id)?;
-                if key.time > duration {
-                    return Err("envelope key is beyond the project duration".into());
-                }
-            }
-            if keys.windows(2).any(|pair| !(pair[1].value - pair[0].value).is_finite()) {
-                return Err("envelope value span exceeds finite interpolation arithmetic".into());
             }
         }
-        _ => return Err("native v1 supports constants and septic envelopes only; legacy interpolation is not converted".into()),
+        Authored::Spline { spline } => {
+            for node in &spline.nodes {
+                register_id(ids, &node.id)?;
+            }
+        }
+        _ => return Err(
+            "native authoring supports constants, physical septic envelopes and C3 Hermite splines"
+                .into(),
+        ),
     }
-    routing::validate_authored(authored, bounds)
+    CompiledAuthored::compile(authored, bounds, duration, transport).map(|_| ())
+}
+
+pub(crate) fn validate_dsp_automation(
+    automation: &BTreeMap<String, DspAutomation>,
+    low_hz: f64,
+    high_hz: f64,
+    duration: f64,
+    transport: &CompiledTransport,
+    ids: &mut BTreeSet<String>,
+) -> Result<(), String> {
+    let mut low_max = low_hz;
+    let mut high_min = high_hz;
+    for (key, control) in automation {
+        let b = &control.bounds;
+        if !b.min.is_finite() || !b.max.is_finite() || b.min > b.max {
+            return Err(format!("invalid bounds for DSP control {key}"));
+        }
+        match key.as_str() {
+            "low_hz" | "high_hz" => {
+                if b.min <= 28.0 || b.max >= 5700.0 {
+                    return Err(
+                        "cutoff automation bounds must stay strictly inside (28, 5700) Hz".into(),
+                    );
+                }
+                if key == "low_hz" {
+                    low_max = b.max;
+                } else {
+                    high_min = b.min;
+                }
+            }
+            "normalization_gain" => {
+                if b.min < 0.0 {
+                    return Err("gain automation must be nonnegative".into());
+                }
+            }
+            _ => return Err(format!("unsupported or static DSP control: {key}")),
+        }
+        validate_native_authored(&control.authored, b, duration, transport, ids)?;
+    }
+    if low_max >= high_min {
+        return Err(
+            "certified low-cutoff upper bound must be below the high-cutoff lower bound".into(),
+        );
+    }
+    Ok(())
+}
+
+/// A single native authored control, compiled once independently of frame rate.
+/// Legacy septic envelopes continue to blend physical endpoint values. Hermite
+/// splines evaluate in their explicitly stored coordinate and clock.
+#[derive(Clone, Debug)]
+pub struct CompiledAuthored {
+    bounds: Bounds,
+    duration_seconds: f64,
+    value: CompiledAuthoredValue,
+}
+#[derive(Clone, Debug)]
+enum CompiledAuthoredValue {
+    Legacy(Authored),
+    Spline {
+        clock: AutomationClock,
+        spline: CompiledSpline,
+    },
+}
+impl CompiledAuthored {
+    pub fn compile(
+        value: &Authored,
+        bounds: &Bounds,
+        duration_seconds: f64,
+        transport: &CompiledTransport,
+    ) -> Result<Self, String> {
+        if !duration_seconds.is_finite()
+            || duration_seconds <= 0.0
+            || !bounds.min.is_finite()
+            || !bounds.max.is_finite()
+            || bounds.min > bounds.max
+        {
+            return Err("invalid authored duration or bounds".into());
+        }
+        let compiled = match value {
+            Authored::Constant { value } => {
+                if !routing::within(*value, bounds) {
+                    return Err("constant outside bounds".into());
+                }
+                CompiledAuthoredValue::Legacy(Authored::Constant { value: *value })
+            }
+            Authored::Envelope {
+                interpolation: Interpolation::Septic,
+                keys,
+                ..
+            } => {
+                routing::validate_authored(value, bounds)?;
+                if keys.iter().any(|k| k.time > duration_seconds) {
+                    return Err("envelope key is beyond the project duration".into());
+                }
+                if keys
+                    .windows(2)
+                    .any(|p| !(p[1].value - p[0].value).is_finite())
+                {
+                    return Err(
+                        "envelope value span exceeds finite interpolation arithmetic".into(),
+                    );
+                }
+                CompiledAuthoredValue::Legacy(value.clone())
+            }
+            Authored::Spline { spline } => {
+                let duration =
+                    transport.clock_position(spline.time_coordinate, duration_seconds)?;
+                let compiled = CompiledSpline::compile(spline, bounds, duration)?;
+                if spline.time_coordinate == AutomationClock::ScoreQuarterNotes {
+                    for &boundary in transport.tempo_discontinuities() {
+                        if boundary <= 0.0 || boundary >= duration {
+                            continue;
+                        }
+                        if !compiled.has_explicit_zero_jet(boundary) {
+                            return Err(format!("score-clock spline needs an explicit zero-velocity/acceleration/jerk node at tempo change {boundary} quarter notes to remain C3"));
+                        }
+                    }
+                }
+                CompiledAuthoredValue::Spline {
+                    clock: spline.time_coordinate,
+                    spline: compiled,
+                }
+            }
+            _ => return Err("unsupported native authored representation".into()),
+        };
+        Ok(Self {
+            bounds: bounds.clone(),
+            duration_seconds,
+            value: compiled,
+        })
+    }
+    pub fn evaluate(
+        &self,
+        time_seconds: f64,
+        transport: &CompiledTransport,
+    ) -> Result<f64, String> {
+        if !time_seconds.is_finite() || time_seconds < 0.0 || time_seconds > self.duration_seconds {
+            return Err("authored time is outside the project duration".into());
+        }
+        match &self.value {
+            CompiledAuthoredValue::Legacy(value) => {
+                native_authored_value(value, &self.bounds, time_seconds)
+            }
+            CompiledAuthoredValue::Spline { clock, spline } => {
+                spline.evaluate(transport.clock_position(*clock, time_seconds)?)
+            }
+        }
+    }
 }
 
 fn native_authored_value(value: &Authored, bounds: &Bounds, time: f64) -> Result<f64, String> {
@@ -458,7 +767,7 @@ fn native_authored_value(value: &Authored, bounds: &Bounds, time: f64) -> Result
     // Horner evaluation near the upper endpoint can overshoot by a few ulps.
     // Remove only that numerical residue, without changing legacy evaluators
     // or introducing a saturation stage into the mathematical trajectory.
-    let tolerance = 1e-12 * bounds.min.abs().max(bounds.max.abs()).max(1.0);
+    let tolerance = 1e-12 * result.abs().max(1.0);
     if !result.is_finite() || result < bounds.min - tolerance || result > bounds.max + tolerance {
         return Err("native authored interpolation exceeded its bounds".into());
     }
@@ -473,12 +782,15 @@ pub struct CompiledProject {
     parameter_plans: Vec<routing::ParameterPlan>,
     /// Binding index for each source in document order.
     source_bindings: Vec<usize>,
+    transport: CompiledTransport,
+    authored: BTreeMap<String, CompiledAuthored>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct ProjectFrame {
     pub time_seconds: f64,
+    pub musical_position: MusicalPosition,
     pub parameters: BTreeMap<String, f64>,
     /// Destination baselines, route depths and authored source values.
     pub authored: BTreeMap<String, f64>,
@@ -491,6 +803,85 @@ impl CompiledProject {
     pub fn compile(project: Project) -> Result<Self, String> {
         project.validate()?;
         let parameter_plans = routing::compile_parameter_plans(&project.routing)?;
+        let transport = CompiledTransport::compile(&project.transport)?;
+        let mut authored = BTreeMap::new();
+        for parameter in &project.routing.parameters {
+            authored.insert(
+                parameter.id.clone(),
+                CompiledAuthored::compile(
+                    &parameter.authored,
+                    &parameter.bounds,
+                    project.duration_seconds,
+                    &transport,
+                )?,
+            );
+        }
+        for route in &project.routing.routes {
+            authored.insert(
+                route.depth.parameter_id.clone(),
+                CompiledAuthored::compile(
+                    &route.depth.authored,
+                    &route.depth.bounds,
+                    project.duration_seconds,
+                    &transport,
+                )?,
+            );
+        }
+        for binding in &project.source_bindings {
+            match &binding.provider {
+                SourceProvider::Authored { value } => {
+                    authored.insert(
+                        binding.source_id.clone(),
+                        CompiledAuthored::compile(
+                            value,
+                            &Bounds { min: 0.0, max: 1.0 },
+                            project.duration_seconds,
+                            &transport,
+                        )?,
+                    );
+                }
+                SourceProvider::AudioRms {
+                    low_hz,
+                    high_hz,
+                    normalization_gain,
+                    rms_window_seconds,
+                    automation,
+                    ..
+                } => {
+                    for descriptor in project_registry::audio_rms_descriptors(&binding.source_id) {
+                        let project_registry::ParameterTarget::AudioRms { setting } =
+                            descriptor.target
+                        else {
+                            unreachable!()
+                        };
+                        let value = match setting {
+                            project_registry::AudioRmsSetting::LowHz => *low_hz,
+                            project_registry::AudioRmsSetting::HighHz => *high_hz,
+                            project_registry::AudioRmsSetting::NormalizationGain => {
+                                *normalization_gain
+                            }
+                            project_registry::AudioRmsSetting::RmsWindowSeconds => {
+                                *rms_window_seconds
+                            }
+                        };
+                        let constant = Authored::Constant { value };
+                        let (value, bounds) = automation
+                            .get(setting.key())
+                            .map(|a| (&a.authored, &a.bounds))
+                            .unwrap_or((&constant, &descriptor.bounds));
+                        authored.insert(
+                            descriptor.id,
+                            CompiledAuthored::compile(
+                                value,
+                                bounds,
+                                project.duration_seconds,
+                                &transport,
+                            )?,
+                        );
+                    }
+                }
+            }
+        }
         let bindings: BTreeMap<&str, usize> = project
             .source_bindings
             .iter()
@@ -512,11 +903,17 @@ impl CompiledProject {
             project,
             parameter_plans,
             source_bindings,
+            transport,
+            authored,
         })
     }
 
     pub fn project(&self) -> &Project {
         &self.project
+    }
+
+    pub fn transport(&self) -> &CompiledTransport {
+        &self.transport
     }
 
     /// Show authored curves immediately, without decoding media or inventing
@@ -525,31 +922,11 @@ impl CompiledProject {
         if !self.project.contains_time(time) {
             return Err("sample time must be within the project duration".into());
         }
-        let mut values = BTreeMap::new();
-        for parameter in &self.project.routing.parameters {
-            values.insert(
-                parameter.id.clone(),
-                native_authored_value(&parameter.authored, &parameter.bounds, time)?,
-            );
-        }
-        for route in &self.project.routing.routes {
-            values.insert(
-                route.depth.parameter_id.clone(),
-                native_authored_value(&route.depth.authored, &route.depth.bounds, time)?,
-            );
-        }
-        for &index in &self.source_bindings {
-            let binding = &self.project.source_bindings[index];
-            if let SourceProvider::Authored { value } = &binding.provider {
-                values.insert(
-                    binding.source_id.clone(),
-                    native_authored_value(value, &Bounds { min: 0.0, max: 1.0 }, time)?,
-                );
-            }
-        }
-        if values.values().any(|value| !value.is_finite()) {
-            return Err("nonfinite authored project value".into());
-        }
+        let values = self
+            .authored
+            .iter()
+            .map(|(id, value)| Ok((id.clone(), value.evaluate(time, &self.transport)?)))
+            .collect::<Result<BTreeMap<_, _>, String>>()?;
         Ok(values)
     }
 
@@ -620,6 +997,7 @@ impl CompiledProject {
         }
         Ok(ProjectFrame {
             time_seconds: time,
+            musical_position: self.transport.position_at_seconds(time)?,
             parameters,
             authored,
             sources,

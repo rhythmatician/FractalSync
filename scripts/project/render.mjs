@@ -66,12 +66,21 @@ export async function createProjectRenderer(canvas, { fixedSize = false } = {}) 
     }
     const zoom = frame.parameters?.['camera.zoom'];
     const brightness = frame.parameters?.['color.brightness'];
-    if (!Number.isFinite(zoom) || !Number.isFinite(brightness)) throw new Error('The evaluated frame is missing its instrument parameters.');
+    const read = id => {
+      const value = frame.parameters?.[id];
+      if (!Number.isFinite(value)) throw new Error(`The evaluated frame is missing instrument parameter ${id}.`);
+      return value;
+    };
+    read('camera.zoom'); read('color.brightness');
     gl.viewport(0, 0, canvas.width, canvas.height);
     v2('u_resolution', canvas.width, canvas.height);
-    v2('u_juliaSeed', project.instrument.julia_seed[0], project.instrument.julia_seed[1]);
+    v2('u_juliaSeed', read('julia.seed_real'), read('julia.seed_imag'));
+    v2('u_viewCenter', read('camera.center_real'), read('camera.center_imag'));
+    f('u_viewRotation', read('camera.rotation'));
+    f('u_hue', read('color.palette_phase'));
+    f('u_sat', read('color.saturation'));
     f('u_time', frame.time_seconds); f('u_zoom', zoom);
-    // Native project renderer preset 1 binds the resolved brightness directly.
+    // Native project renderer preset 2 binds the resolved brightness directly.
     // Preview and offline export share this adapter and apply no smoothing.
     v4('u_light1Params', brightness, .15, .6, .7);
     v4('u_light2Params', brightness, .2, .5, .4);

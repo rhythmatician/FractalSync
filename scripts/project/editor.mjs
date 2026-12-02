@@ -208,8 +208,6 @@ function render() {
   $('#time').max = p.duration_seconds;
   $('#scrub').max = p.duration_seconds;
   $('#duration-display').textContent = timeLabel(p.duration_seconds).replace(/\.00$/, '');
-  $('#seed-real').value = p.instrument.julia_seed[0];
-  $('#seed-imag').value = p.instrument.julia_seed[1];
   $('#file-label').textContent = session.file_name ? 'PROJECT' : 'UNSAVED';
   $('#recover-project').hidden = !startupRecovery;
   $('#file-label').title = session.file_name ?? 'This project has not been saved';
@@ -746,8 +744,8 @@ async function initialize() {
   };
   $('#project-title').onchange = event => transact(p => { p.title = event.target.value; }, 'Project renamed');
   $('#duration').onchange = event => transact(p => { p.duration_seconds = Number(event.target.value); }, 'Duration updated');
-  $('#seed-real').onchange = event => transact(p => { p.instrument.julia_seed[0] = Number(event.target.value); }, 'Julia seed updated');
-  $('#seed-imag').onchange = event => transact(p => { p.instrument.julia_seed[1] = Number(event.target.value); }, 'Julia seed updated');
+  $('#seed-real').onclick = () => choose('parameter', 'julia.seed_real');
+  $('#seed-imag').onclick = () => choose('parameter', 'julia.seed_imag');
   $('#time').onchange = event => seek(Number(event.target.value));
   $('#scrub').oninput = event => seek(Number(event.target.value));
   $('#rewind').onclick = () => seek(0);
@@ -776,7 +774,8 @@ async function initialize() {
     const result = await transact(p => {
       const source = p.routing.sources.find(item => item.id === $('#route-source').value);
       const parameter = p.routing.parameters.find(item => item.id === $('#route-destination').value);
-      p.routing.routes.push({ id, label: source.label, source_id: source.id, parameter_id: parameter.id, depth: { parameter_id: `${id}.depth`, label: 'Depth', unit: 'unitless', bounds: { min: 0, max: 1 }, authored: { kind: 'constant', value: .25 } }, bypassed: false });
+      const descriptor = session.registry.find(d => d.id === parameter.id);
+      p.routing.routes.push({ id, label: source.label, source_id: source.id, parameter_id: parameter.id, depth: { parameter_id: `${id}.depth`, label: 'Depth', unit: descriptor.route_depth_unit, bounds: descriptor.preferred_depth_bounds, authored: { kind: 'constant', value: .25 } }, bypassed: false });
     }, 'Connection added');
     if (result) { $('#route-dialog').close(); choose('route', id); }
   };

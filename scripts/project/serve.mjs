@@ -11,7 +11,7 @@ const staticRoot=dirnameOf(import.meta.url);
 function dirnameOf(url) { return fileURLToPath(new URL('.',url)); }
 const contentTypes={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.frag':'text/plain; charset=utf-8'};
 const mimeFor=name=>({'.wav':'audio/wav','.flac':'audio/flac','.mp3':'audio/mpeg','.m4a':'audio/mp4','.ogg':'audio/ogg','.aac':'audio/aac','.aiff':'audio/aiff'}[extname(name).toLowerCase()] || 'application/octet-stream');
-const audioConfiguration=project=>JSON.stringify({bindings:project.source_bindings.filter(b=>b.provider.kind==='audio_rms'),assets:project.assets.map(a=>[a.id,a.sha256,a.byte_length])});
+const audioConfiguration=project=>JSON.stringify({bindings:project.source_bindings.filter(b=>b.provider.kind==='audio_rms'),assets:project.assets.map(a=>[a.id,a.sha256,a.byte_length]),transport:project.transport,duration_seconds:project.duration_seconds,engine_version:project.engine_version});
 
 export class ProjectWorkspace {
   constructor(directory,{engine=new ProjectEngine()}={}) {
@@ -40,7 +40,8 @@ export class ProjectWorkspace {
   async session() {
     const assets=await Promise.all(this.project.assets.map(async asset=>({id:asset.id,status:this.archive?'bundled':await safeAssetPath(this.directory,asset,{verify:false}).then(()=>this.preparedRevision===this.revision?'ready':'available').catch(()=>'missing')})));
     const recovery=await stat(join(this.directory,'.recovery.json')).then(()=>true).catch(()=>false);
-    return {project:this.project,revision:this.revision,dirty:this.dirty,file_name:this.file_name,assets,capabilities:this.capabilities,prepared:this.preparedRevision===this.revision,recovery_available:recovery,warning:this.warning};
+    const registry=await this.engine.request({op:'registry'});
+    return {project:this.project,registry,revision:this.revision,dirty:this.dirty,file_name:this.file_name,assets,capabilities:this.capabilities,prepared:this.preparedRevision===this.revision,recovery_available:recovery,warning:this.warning};
   }
   async install(project,{file_name=null,savedHash=null,archive=null,dirty=false}={}) {
     // The Rust process installs only after a candidate has parsed and compiled.
@@ -160,6 +161,7 @@ export class ProjectWorkspace {
     this.preparedRevision=this.revision;
     return {session:await this.session(),sources};
   }
+  async query(op,input) { this.assertRevision(input.revision); const {revision,...data}=input; return this.engine.request({...data,op}); }
   async frame(input) { this.assertRevision(input.revision); return this.engine.request({op:'frame',time_seconds:input.time_seconds}); }
   async trace(input) { this.assertRevision(input.revision); return {...await this.engine.request({op:'trace',start_seconds:input.start_seconds,end_seconds:input.end_seconds,points:input.points}),revision:this.revision}; }
   async export(kind,{fps=60,width=1280,height=720,origin}={}) {
@@ -218,6 +220,7 @@ export async function startServer({directory=join(repositoryRoot,'native-project
           '/api/open-saved':()=>workspace.openSaved(body.name),'/api/save':()=>workspace.save(body),
           '/api/recover':()=>workspace.recover(),'/api/prepare':()=>workspace.prepare(body.revision),
           '/api/frame':()=>workspace.frame(body),'/api/trace':()=>workspace.trace(body),
+          '/api/transport':()=>workspace.query('transport',body),'/api/authoring':()=>workspace.query('authoring',body),
         };
         if (!operations[url.pathname]) throw Error('Unknown project operation.');
         return jsonResponse(response,await workspace.transaction(operations[url.pathname]));

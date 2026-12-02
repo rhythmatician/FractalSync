@@ -113,6 +113,7 @@ fn audio_project() -> Project {
             high_hz: 1600.0,
             rms_window_seconds: 0.045,
             normalization_gain: 1.0,
+            automation: BTreeMap::new(),
         },
     });
     project
@@ -148,7 +149,7 @@ fn new_project_roundtrips_without_media_or_dummy_keyframes() {
 
 #[test]
 fn native_instrument_registry_rejects_missing_renamed_and_extra_parameters() {
-    for removed in 0..2 {
+    for removed in 0..9 {
         let mut project = Project::new("registry", "Registry", 10.0).unwrap();
         project.routing.parameters.remove(removed);
         assert!(project
@@ -161,7 +162,7 @@ fn native_instrument_registry_rejects_missing_renamed_and_extra_parameters() {
     assert!(renamed
         .validate()
         .unwrap_err()
-        .contains("unsupported native v1 instrument parameter"));
+        .contains("unsupported native instrument parameter"));
 
     let mut extra = Project::new("registry", "Registry", 10.0).unwrap();
     let mut parameter = extra.routing.parameters[0].clone();
@@ -170,7 +171,7 @@ fn native_instrument_registry_rejects_missing_renamed_and_extra_parameters() {
     assert!(extra
         .validate()
         .unwrap_err()
-        .contains("unsupported native v1 instrument parameter"));
+        .contains("unsupported native instrument parameter"));
 }
 
 #[test]
@@ -401,9 +402,9 @@ fn external_samples_cannot_override_authored_sources() {
 fn invalid_versions_unknown_fields_and_workspace_are_rejected() {
     let baseline = serde_json::to_value(authored_project()).unwrap();
     for (field, value) in [
-        ("version", json!(2)),
+        ("version", json!(999)),
         ("format", json!("other")),
-        ("engine_version", json!("fractalsync-project/2")),
+        ("engine_version", json!("fractalsync-project/999")),
         ("workspace", json!([])),
         ("unexpected", json!(true)),
     ] {

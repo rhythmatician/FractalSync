@@ -184,3 +184,7 @@ pub mod choreography_chorus2_routing_fixture;
 
 pub mod project;
 pub mod project_audio;
+pub mod project_authoring;
+pub mod project_registry;
+pub mod project_spline;
+pub mod project_transport;

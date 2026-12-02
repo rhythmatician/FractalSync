@@ -27,7 +27,7 @@
         <button class="wide secondary" id="recover-project" hidden>Recover unsaved project…</button>
         <label for="project-title">Title</label><input id="project-title" maxlength="160" autocomplete="off" value="" placeholder="Untitled project">
         <div class="field-pair"><label>Duration <span class="unit">s</span><input id="duration" type="number" min="0.1" step="0.1"></label><label>Playhead <span class="unit">s</span><input id="time" type="number" min="0" step="0.01" value="0"></label></div>
-        <details class="instrument-settings"><summary>Julia instrument</summary><div class="field-pair"><label>Seed · real<input id="seed-real" type="number" step="0.001"></label><label>Seed · imaginary<input id="seed-imag" type="number" step="0.001"></label></div></details>
+        <details class="instrument-settings"><summary>Julia instrument</summary><p class="hint">Camera, Julia seed, and color controls share the parameter lanes below.</p><div class="field-pair"><button id="seed-real" type="button">Edit seed · real</button><button id="seed-imag" type="button">Edit seed · imaginary</button></div></details>
       </section>
 
       <section>
@@ -82,12 +82,12 @@
     </aside>
   </div>
 
-  <footer class="app-footer"><span><span class="status-dot ready"></span><span id="status" role="status">Opening project…</span></span><span id="document-stats"></span><span class="footer-version">FractalSync project / 1</span></footer>
+  <footer class="app-footer"><span><span class="status-dot ready"></span><span id="status" role="status">Opening project…</span></span><span id="document-stats"></span><span class="footer-version">FractalSync project / 2</span></footer>
 
   <input hidden id="project-file" type="file" accept=".fractalsync,.json,.zip,application/json,application/zip">
   <input hidden id="audio-file" type="file" accept="audio/*,.wav">
 
-  <dialog id="new-dialog"><form id="new-form"><div class="dialog-heading"><h2>Create a project</h2><button type="button" data-close="new-dialog" aria-label="Close">×</button></div><label>Title<input id="new-title" value="Untitled project" maxlength="160" required></label><label>Duration in seconds<input id="new-duration" type="number" min="0.1" max="86400" step="0.1" value="60" required></label><p class="hint">Starts with constant zoom and brightness, an empty routing graph, and no media dependencies.</p><div class="dialog-actions"><button type="button" data-close="new-dialog">Cancel</button><button type="submit" class="primary">Create project</button></div></form></dialog>
+  <dialog id="new-dialog"><form id="new-form"><div class="dialog-heading"><h2>Create a project</h2><button type="button" data-close="new-dialog" aria-label="Close">×</button></div><label>Title<input id="new-title" value="Untitled project" maxlength="160" required></label><label>Duration in seconds<input id="new-duration" type="number" min="0.1" max="86400" step="0.1" value="60" required></label><p class="hint">Starts with constant camera, Julia, and color controls, a 120 BPM reference transport, and an empty routing graph.</p><div class="dialog-actions"><button type="button" data-close="new-dialog">Cancel</button><button type="submit" class="primary">Create project</button></div></form></dialog>
 
   <dialog id="open-dialog"><div class="dialog-heading"><h2>Open a project</h2><button type="button" data-close="open-dialog" aria-label="Close">×</button></div><button id="browse-project" class="wide primary">Choose a project file…</button><p class="hint">Open a project JSON or portable project archive.</p><h3>Saved in this workspace</h3><div id="saved-files" class="saved-files"></div></dialog>
 
