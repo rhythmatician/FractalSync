@@ -103,6 +103,7 @@ theorem cardioidInterior_effectParameter_iff {S T : ℝ} (h : admissible S T) :
     effectParameter S T ∈ cardioidInterior ↔ 0 < S := by
   constructor
   · rintro ⟨m, hm, he⟩
+    change ‖m‖ < 1 at hm
     have heq := parameter_injective_halfPlane ((admissible_iff S T).mp h)
       ((Complex.re_le_norm m).trans (le_of_lt hm)) he.symm
     rw [← heq, effectMultiplier_norm, ← Real.exp_zero, Real.exp_lt_exp] at hm
@@ -119,6 +120,7 @@ theorem cardioidBoundary_effectParameter_iff {S T : ℝ} (h : admissible S T) :
     effectParameter S T ∈ MainCardioidRuler.boundary ↔ S = 0 := by
   constructor
   · rintro ⟨m, hm, he⟩
+    change ‖m‖ = 1 at hm
     have heq := parameter_injective_halfPlane ((admissible_iff S T).mp h)
       ((Complex.re_le_norm m).trans (le_of_eq hm)) he.symm
     rw [← heq, effectMultiplier_norm, Real.exp_eq_one_iff] at hm
@@ -141,16 +143,16 @@ theorem resonance_primitive (p q : ℕ) (hq : q ≠ 0) (hpq : p.Coprime q) :
     IsPrimitiveRoot (resonanceMultiplier p q) q :=
   Complex.isPrimitiveRoot_exp_of_coprime p q hq hpq
 
-theorem resonance_norm (p q : ℕ) : ‖resonanceMultiplier p q‖ = 1 := by
-  rw [resonanceMultiplier, Complex.norm_exp]
-  simp [Complex.mul_re, Complex.mul_im, Complex.div_re, Complex.div_im]
-
 theorem resonance_effectMultiplier (p q : ℕ) :
     effectMultiplier 0 (-resonanceAngle p q) = resonanceMultiplier p q := by
   unfold effectMultiplier resonanceAngle resonanceMultiplier
   push_cast
   congr 1
   ring
+
+theorem resonance_norm (p q : ℕ) : ‖resonanceMultiplier p q‖ = 1 := by
+  rw [← resonance_effectMultiplier, effectMultiplier_norm]
+  simp
 
 theorem resonance_boundary (p q : ℕ) :
     resonanceParameter p q ∈ MainCardioidRuler.boundary :=
@@ -167,15 +169,13 @@ theorem resonance_coordinates (p q : ℕ) (h : admissible 0 (-resonanceAngle p q
 
 /-- Consecutive equal-angle grid crossings have equal elapsed times.
 The actual route must remain chart-valid over the times used. -/
-theorem grid_time_spacing (T0 phase ω : ℝ) (q k : ℕ) (hω : ω ≠ 0) :
+theorem grid_time_spacing (T0 phase ω : ℝ) (q k : ℕ) :
     ((phase + 2 * Real.pi * ((k + 1 : ℕ) : ℝ) / q - T0) / ω) -
       ((phase + 2 * Real.pi * (k : ℝ) / q - T0) / ω) =
       2 * Real.pi / ((q : ℝ) * ω) := by
   push_cast
-  by_cases hq : (q : ℝ) = 0
-  · simp [hq]
-  · field_simp [hq, hω]
-    <;> ring
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring
 
 end
 end FractalSync.JuliaEffectRhythm
