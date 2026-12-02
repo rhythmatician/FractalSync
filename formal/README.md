@@ -8,7 +8,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**2,037 explicit proved theorem/lemma declarations** across 175 result modules
+**2,057 explicit proved theorem/lemma declarations** across 176 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -269,9 +269,10 @@ by the separate transitive audit.
 | `JuliaEffectContours` | 20 | Exact constant-rate multiplier/parameter paths, finite scale/turn laws, level sets and local repelling-domain persistence |
 | `JuliaEffectMetric` | 35 | Metric-independent contour kernels, raised gradients, steepest headings, principal-direction criterion and intrinsic rate budgets |
 | `JuliaBranchMonodromy` | 13 | Explicit branch-exchanging loop and nonexistence of a continuous global multiplier or fixed-point selection |
-| **Result-module subtotal** | **1,982** | Includes supporting lemmas |
+| `JuliaEffectRhythm` | 20 | Absolute effect coordinates, cardioid disk/circle images, primitive rational resonances, chart guards and uniform-grid timing |
+| **Result-module subtotal** | **2,002** | Includes supporting lemmas |
 | `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
-| **Total** | **2,037** | Explicit theorem and lemma declarations |
+| **Total** | **2,057** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -325,6 +326,18 @@ directions of `G`. The rate cost is the actual quadratic form
 `A⁻ᵀ G A⁻¹`, with a circular rate budget for positive conformal `G`.
 These exact-real statements do not certify rendered landmarks, screen-space
 angles, floating-point execution, or numerical validity masks.
+
+### #264/#279: absolute effect coordinates and rational resonances
+
+[JuliaEffectRhythm.lean](FractalSync/JuliaEffectRhythm.lean) checks the marked
+absolute exponential coordinate chart, the open-disk and unit-circle image
+correspondences for the main cardioid, the admissibility condition, primitive
+root-of-unity order and signed turn of rational multipliers, and equal angular
+grid-crossing time differences. The [research note](../docs/research/264-effect-coordinate-rhythm.md)
+records the numerical recurrence and radial-period sweeps and their limitations.
+The disk/circle image statements do not formalize a new topological-frontier or
+satellite bifurcation theorem. No perceptual rhythm result follows from the
+coordinate identities alone.
 
 ### #157/#159: ruler and local metric foundations
 
@@ -1556,7 +1569,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 2,037 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 2,057 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify
@@ -1581,6 +1594,7 @@ python formal/checks/check_exterior_ruler_jets.py
 python formal/checks/check_trap_steering_budget.py
 python formal/checks/check_navigation_fields.py --images tmp/navigation-185
 python formal/checks/check_exterior_navigation.py
+python formal/checks/check_effect_rhythm.py --out tmp/effect-rhythm --stimuli
 ```
 
 Activate the repository's environment or replace `python` with its explicit
