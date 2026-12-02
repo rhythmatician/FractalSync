@@ -228,6 +228,7 @@ export async function startServer({directory=join(repositoryRoot,'native-project
           '/api/frame':()=>workspace.frame(body),'/api/trace':()=>workspace.trace(body),
           '/api/transport':()=>workspace.query('transport',body),'/api/authoring':()=>workspace.query('authoring',body),
           '/api/bezier-authoring':()=>workspace.query('bezier_authoring',body),
+          '/api/landmark-authoring':()=>workspace.query('landmark_authoring',body),
           '/api/map-authoring':()=>workspace.query('map_authoring',body),'/api/map-preview':()=>workspace.query('map_preview',body),
         };
         if (!operations[url.pathname]) throw Error('Unknown project operation.');

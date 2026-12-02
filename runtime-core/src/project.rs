@@ -17,6 +17,7 @@ use crate::choreography_routing::{
     Provenance, Semantic, SignalSample, Unit,
 };
 use crate::project_map_drive::{self, DriveAxis, DriveSample, MapDriveFrame};
+use crate::project_landmark_camera::{CameraFrame, LandmarkCamera};
 use crate::project_map_path::{CompiledMapPath, MapPath};
 use crate::project_scale_twist::{self, ScaleTwistFrame};
 use crate::project_scale_twist_path::ScaleTwistPath;
@@ -52,6 +53,9 @@ pub struct Project {
     pub workspace: Value,
     pub instrument: Instrument,
     pub transport: ProjectTransport,
+    /// Optional versioned camera reference track; absent retains the old evaluator.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub landmark_camera: Option<LandmarkCamera>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -205,6 +209,7 @@ impl Project {
                 scale_twist_path: Some(ScaleTwistPath::constant([-0.745, 0.186])?),
             },
             transport: ProjectTransport::default(),
+            landmark_camera: None,
         };
         project.validate()?;
         Ok(project)
@@ -249,6 +254,12 @@ impl Project {
         }
 
         let mut ids = BTreeSet::new();
+        if let Some(camera) = &self.landmark_camera {
+            camera.validate(self.duration_seconds)?;
+            for event in &camera.events {
+                register_id(&mut ids, &event.id)?;
+            }
+        }
         if let Some(path) = &map_path {
             path.validate_shape(
                 transport.clock_position(path.time_coordinate, self.duration_seconds)?,
@@ -585,6 +596,9 @@ pub fn parse_value(value: Value) -> Result<Project, String> {
 }
 
 fn reject_legacy_scale_twist(value: &Value) -> Result<(), String> {
+    if value.get("landmark_camera").is_some() {
+        return Err("landmark camera requires native project v5 with the landmark-camera/1 extension".into());
+    }
     if value.get("instrument").and_then(|i| i.get("scale_twist_path")).is_some() {
         return Err("Scale/Twist path coordinates require native project v5".into());
     }
@@ -781,6 +795,7 @@ fn migrate_v1(value: Value) -> Result<Project, String> {
             scale_twist_path: None,
         },
         transport: ProjectTransport::default(),
+            landmark_camera: None,
     })
 }
 
@@ -1082,6 +1097,8 @@ pub struct ProjectFrame {
     pub c_projection: Option<MapDriveFrame>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scale_twist_projection: Option<ScaleTwistFrame>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub camera_tracking: Option<CameraFrame>,
 }
 
 /// Structural zero detection keeps a neutral route neutral when its depth is
@@ -1480,6 +1497,11 @@ impl CompiledProject {
         } else {
             None
         };
+        let camera_tracking = self.project.landmark_camera.as_ref().map(|camera| {
+            camera.evaluate(time,
+                [parameters["julia.seed_real"], parameters["julia.seed_imag"]],
+                [parameters["camera.center_real"], parameters["camera.center_imag"]])
+        }).transpose()?;
         Ok(ProjectFrame {
             time_seconds: time,
             musical_position: self.transport.position_at_seconds(time)?,
@@ -1489,6 +1511,7 @@ impl CompiledProject {
             parameter_stacks,
             c_projection,
             scale_twist_projection,
+            camera_tracking,
         })
     }
 }
