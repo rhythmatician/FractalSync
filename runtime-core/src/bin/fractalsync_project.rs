@@ -252,6 +252,9 @@ fn unpack(path: &Path, root: &Path) -> Result<Project, String> {
 struct Session {
     compiled: Option<CompiledProject>,
     audio: BTreeMap<String, (String, PreparedAudio)>,
+    /// Last valid drag candidate. Reuses its solved path for the next preview;
+    /// it never replaces the installed document until an ordinary load/update.
+    map_draft: Option<CompiledProject>,
 }
 
 impl Session {
@@ -275,21 +278,180 @@ impl Session {
         Ok(format!("{:x}", Sha256::digest(serde_json::to_vec(&json!({"provider":binding.provider,"asset":asset.map(|a|(&a.sha256,a.byte_length)),"engine":project.engine_version,"analysis":project_audio::PROJECT_AUDIO_VERSION,"transport":project.transport,"duration_seconds":project.duration_seconds})).map_err(|e| e.to_string())?)))
     }
     fn load(&mut self, project: Project) -> Result<Value, String> {
-        let compiled = CompiledProject::compile(project)?;
+        let compiled = CompiledProject::compile_reusing(
+            project,
+            self.map_draft.as_ref().or(self.compiled.as_ref()),
+        )?;
         self.audio.retain(|id, (key, _)| {
             Self::binding_key(compiled.project(), id).is_ok_and(|next| &next == key)
         });
         let result = serde_json::to_value(compiled.project()).map_err(|e| e.to_string())?;
         self.compiled = Some(compiled);
+        self.map_draft = None;
         Ok(result)
     }
     fn frame(&self, time: f64) -> Result<Value, String> {
+        self.frame_for(self.project()?, time)
+    }
+    fn frame_for(&self, compiled: &CompiledProject, time: f64) -> Result<Value, String> {
         let signals: BTreeMap<String, SignalSample> = self
             .audio
             .iter()
             .map(|(id, (_, audio))| (id.clone(), audio.evaluate(time)))
             .collect();
-        serde_json::to_value(self.project()?.evaluate(time, &signals)?).map_err(|e| e.to_string())
+        serde_json::to_value(compiled.evaluate(time, &signals)?).map_err(|e| e.to_string())
+    }
+    fn trace_for(
+        &self,
+        compiled: &CompiledProject,
+        start: f64,
+        end: f64,
+        points: usize,
+    ) -> Result<Vec<Value>, String> {
+        if !start.is_finite()
+            || !end.is_finite()
+            || start < 0.0
+            || end < start
+            || end > compiled.project().duration_seconds
+            || !(2..=4096).contains(&points)
+        {
+            return Err("invalid trace range or point count".into());
+        }
+        let mut frames = Vec::with_capacity(points);
+        for i in 0..points {
+            let time = start + (end - start) * i as f64 / (points - 1) as f64;
+            frames.push(match self.frame_for(compiled, time) {
+                Ok(frame) => frame,
+                Err(error) => json!({"time_seconds":time,"authored":compiled.authored(time)?,
+                    "parameters":{},"sources":{},"parameter_stacks":{},
+                    "musical_position":compiled.transport().position_at_seconds(time)?,
+                    "ready":false,"error":error}),
+            });
+        }
+        Ok(frames)
+    }
+    fn map_preview(&mut self, input: &Value) -> Result<Value, String> {
+        use runtime_core::project_map_authoring::project_nodes;
+        use runtime_core::project_map_drive::{
+            render_mandelbrot, viewport_for_points, MandelbrotViewport,
+        };
+        use runtime_core::project_registry::MapComponent;
+        let duration = self.project()?.project().duration_seconds;
+        let start = input["start_seconds"].as_f64().unwrap_or(0.0);
+        let end = input["end_seconds"].as_f64().unwrap_or(duration);
+        let points = input["points"].as_u64().unwrap_or(129);
+        if !start.is_finite()
+            || !end.is_finite()
+            || start < 0.0
+            || end < start
+            || end > duration
+            || !(2..=4096).contains(&points)
+        {
+            return Err("invalid trace range or point count".into());
+        }
+        let requested_viewport: Option<MandelbrotViewport> = input
+            .get("viewport")
+            .filter(|v| !v.is_null())
+            .map(|v| serde_json::from_value(v.clone()))
+            .transpose()
+            .map_err(|e| e.to_string())?;
+        if let Some(viewport) = &requested_viewport {
+            viewport.validate()?;
+        }
+        if let Some(value) = input.get("c_path") {
+            let path = serde_json::from_value(value.clone())
+                .map_err(|e| format!("invalid Map path: {e}"))?;
+            if self
+                .map_draft
+                .as_ref()
+                .is_none_or(|d| d.project().instrument.c_path.as_ref() != Some(&path))
+            {
+                let mut candidate = self.project()?.project().clone();
+                if candidate.instrument.c_path.is_none() {
+                    return Err(
+                        "Convert the legacy Cartesian project before previewing a Map path".into(),
+                    );
+                }
+                candidate.instrument.c_path = Some(path);
+                self.map_draft = Some(CompiledProject::compile_reusing(
+                    candidate,
+                    self.map_draft.as_ref().or(self.compiled.as_ref()),
+                )?);
+            }
+        }
+        let compiled = if input.get("c_path").is_some() {
+            self.map_draft.as_ref().ok_or("missing Map draft")?
+        } else {
+            self.project()?
+        };
+        let axis = input
+            .get("axis")
+            .map(|a| serde_json::from_value(a.clone()))
+            .transpose()
+            .map_err(|e| e.to_string())?
+            .unwrap_or(MapComponent::Real);
+        let path = compiled
+            .project()
+            .instrument
+            .c_path
+            .as_ref()
+            .ok_or("project uses legacy Cartesian c authoring")?;
+        let nodes = project_nodes(compiled.project(), compiled.transport(), axis)?;
+        let selected: Vec<String> = input
+            .get("selected_node_ids")
+            .map(|v| serde_json::from_value(v.clone()))
+            .transpose()
+            .map_err(|e| e.to_string())?
+            .unwrap_or_default();
+        if selected
+            .iter()
+            .any(|id| !path.nodes.iter().any(|n| &n.id == id))
+        {
+            return Err("unknown Map preview node".into());
+        }
+        let indices: Vec<_> = nodes
+            .iter()
+            .enumerate()
+            .filter(|(_, n)| selected.contains(&n.id))
+            .map(|(i, _)| i)
+            .collect();
+        let first = indices.first().copied().unwrap_or(0).saturating_sub(1);
+        let last = (indices.last().copied().unwrap_or(nodes.len() - 1) + 1).min(nodes.len() - 1);
+        let local_start = nodes[first].time_seconds;
+        let local_end = nodes[last].time_seconds;
+        let local_frames = self.trace_for(compiled, local_start, local_end, 129)?;
+        let mut samples = Vec::with_capacity(local_frames.len());
+        let mut positions = Vec::with_capacity(local_frames.len() * 2);
+        for frame in &local_frames {
+            let time = frame["time_seconds"].as_f64().ok_or("invalid frame time")?;
+            let authored = compiled.authored_c(time)?;
+            positions.push(authored);
+            let resolved = match (
+                frame["parameters"]["julia.seed_real"].as_f64(),
+                frame["parameters"]["julia.seed_imag"].as_f64(),
+            ) {
+                (Some(re), Some(im)) => {
+                    positions.push([re, im]);
+                    Some([re, im])
+                }
+                _ => None,
+            };
+            samples.push(json!({"time_seconds":time,"authored":authored,"resolved":resolved}));
+        }
+        let viewport = match requested_viewport {
+            Some(viewport) => viewport,
+            None => viewport_for_points(&positions, 1.6)?,
+        };
+        let image = if input["include_image"].as_bool().unwrap_or(true) {
+            Some(render_mandelbrot(viewport.clone(), 320, 200, 384)?)
+        } else {
+            None
+        };
+        let frames = self.trace_for(compiled, start, end, points as usize)?;
+        Ok(
+            json!({"c_path":path,"nodes":nodes,"frames":frames,"viewport":viewport,"image":image,
+            "samples":samples,"diagnostics":compiled.map_path().map(|p|p.diagnostics())}),
+        )
     }
     fn export(&self, path: &Path, fps: u32) -> Result<Value, String> {
         if fps == 0 || fps > 120 {
@@ -349,6 +511,25 @@ impl Session {
             "frame" => self.frame(number("time_seconds")?),
             "registry" => serde_json::to_value(self.project()?.project().registry())
                 .map_err(|e| e.to_string()),
+            "map_authoring" => {
+                use runtime_core::project_map_authoring::{self, MapEdit};
+                let mut args = input.clone();
+                let object = args
+                    .as_object_mut()
+                    .ok_or("invalid Map authoring request")?;
+                object.remove("op");
+                object.remove("request_id");
+                let edit: MapEdit =
+                    serde_json::from_value(args).map_err(|e| format!("invalid Map edit: {e}"))?;
+                if matches!(edit, MapEdit::Inspect { .. }) {
+                    return project_map_authoring::view(self.project()?, edit.axis());
+                }
+                let candidate = project_map_authoring::edit(self.project()?, &edit)?;
+                let result = project_map_authoring::view(&candidate, edit.axis())?;
+                self.map_draft = Some(candidate);
+                Ok(result)
+            }
+            "map_preview" => self.map_preview(input),
             "transport" => {
                 let transport = self.project()?.transport();
                 let position = if input.get("quarter_notes").is_some() {
@@ -413,20 +594,7 @@ impl Session {
                 let start = number("start_seconds")?;
                 let end = number("end_seconds")?;
                 let points = input["points"].as_u64().ok_or("missing points")? as usize;
-                if !start.is_finite()
-                    || !end.is_finite()
-                    || start < 0.0
-                    || end < start
-                    || end > self.project()?.project().duration_seconds
-                    || !(2..=4096).contains(&points)
-                {
-                    return Err("invalid trace range or point count".into());
-                }
-                let mut frames = Vec::with_capacity(points);
-                for i in 0..points {
-                    let time = start + (end - start) * i as f64 / (points - 1) as f64;
-                    frames.push(match self.frame(time) { Ok(frame) => frame, Err(error) => json!({"time_seconds":time,"authored":self.project()?.authored(time)?,"parameters":{},"sources":{},"musical_position":self.project()?.transport().position_at_seconds(time)?,"ready":false,"error":error}) });
-                }
+                let frames = self.trace_for(self.project()?, start, end, points)?;
                 Ok(json!({"frames":frames}))
             }
             "audio_key" => {
@@ -533,7 +701,7 @@ fn run() -> Result<(), String> {
             }
             Ok(())
         }
-        Some("validate") if args.len()==3 => { let project=read_project(Path::new(&args[2]))?; project.validate()?; println!("{}: valid native project ({})",project.title,project.engine_version); Ok(()) },
+        Some("validate") if args.len()==3 => { let compiled=CompiledProject::compile(read_project(Path::new(&args[2]))?)?; println!("{}: valid native project ({})",compiled.project().title,compiled.project().engine_version); Ok(()) },
         Some("new") if args.len()>=3 => { let p=Project::new(format!("project-{:032x}",rand::random::<u128>()),args.get(3).cloned().unwrap_or_else(||"Untitled".into()),60.0)?; let mut file=File::options().write(true).create_new(true).open(&args[2]).map_err(|e|e.to_string())?; file.write_all(p.to_json()?.as_bytes()).map_err(|e|e.to_string())?; file.sync_all().map_err(|e|e.to_string()) },
         Some("export") if args.len()>=4 => {
             let input=Path::new(&args[2]); let output=Path::new(&args[3]);

@@ -220,6 +220,46 @@ impl CompiledSpline {
         self.piece_at(time)?.jet(time)
     }
 
+    /// Conservative coordinate ranges for every compiled polynomial piece.
+    /// These are Bernstein convex hulls, with the same outward-rounded
+    /// coefficient enclosures used by the bounds certificate. They are useful
+    /// when another typed destination needs to certify a whole trajectory,
+    /// rather than trusting a finite set of sampled values.
+    pub fn coordinate_hulls(&self) -> Vec<[f64; 2]> {
+        self.pieces
+            .iter()
+            .map(|piece| piece.coordinate_hull)
+            .collect()
+    }
+
+    /// Magnitudes of the rounded derivative control coefficients, with a
+    /// one-ULP outward guard. Intended for finite-arithmetic checks when
+    /// composing a spline with a clock map, not as an interval proof of exact
+    /// derivative bounds. These are coordinate derivatives; logarithmic
+    /// splines additionally require their physical-output chain rule.
+    pub fn maximum_coordinate_derivatives(&self) -> Result<[f64; 3], String> {
+        let mut maximum = [0.0_f64; 3];
+        for piece in &self.pieces {
+            let mut controls = piece.controls;
+            for (order, bound) in maximum.iter_mut().enumerate() {
+                controls =
+                    derivative_controls(controls, piece.degree - order, piece.end - piece.start)?;
+                let degree = piece.degree - order - 1;
+                let magnitude = controls[..=degree]
+                    .iter()
+                    .copied()
+                    .map(f64::abs)
+                    .fold(0.0, f64::max);
+                *bound = bound.max(if magnitude == 0.0 {
+                    0.0
+                } else {
+                    magnitude.next_up()
+                });
+            }
+        }
+        Ok(maximum)
+    }
+
     /// A structural sufficient condition for a zero jet: an explicit zero-jet
     /// knot, a held continuation, or an identically constant span. A stationary
     /// point found by approximate derivative sampling does not qualify.
@@ -272,6 +312,7 @@ struct BezierPiece {
     end: f64,
     degree: usize,
     controls: [f64; 8],
+    coordinate_hull: [f64; 2],
     left: [f64; 4],
     right: [f64; 4],
     constant: bool,
@@ -490,6 +531,16 @@ fn make_piece(
         end,
         degree,
         controls: numeric,
+        coordinate_hull: [
+            controls[..=degree]
+                .iter()
+                .map(|x| x.range.lo)
+                .fold(f64::INFINITY, f64::min),
+            controls[..=degree]
+                .iter()
+                .map(|x| x.range.hi)
+                .fold(f64::NEG_INFINITY, f64::max),
+        ],
         left,
         right,
         constant: left[0] == right[0] && zero_derivatives(&left) && zero_derivatives(&right),

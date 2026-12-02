@@ -11,7 +11,7 @@ use serde::Serialize;
 
 use crate::choreography_routing::{Authored, Bounds, Composition, Coordinate, Parameter, Unit};
 
-pub const REGISTRY_VERSION: &str = "native-parameters/2";
+pub const REGISTRY_VERSION: &str = "native-parameters/3";
 
 /// Sampling a continuous instrument trajectory is distinct from consuming
 /// canonical audio samples or publishing a completed causal RMS observation.
@@ -30,6 +30,23 @@ pub enum AuthoringForm {
     Constant,
     SepticEnvelope,
     SepticHermite,
+    MapPath,
+}
+
+#[derive(Clone, Copy, Debug, Serialize, serde::Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum MapComponent {
+    Real,
+    Imag,
+}
+
+impl MapComponent {
+    pub fn index(self) -> usize {
+        match self {
+            Self::Real => 0,
+            Self::Imag => 1,
+        }
+    }
 }
 
 /// Identifies an actual binding in the canonical Julia shader adapter.
@@ -70,8 +87,18 @@ impl AudioRmsSetting {
 #[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ParameterTarget {
-    Instrument { binding: InstrumentBinding },
-    AudioRms { setting: AudioRmsSetting },
+    Instrument {
+        binding: InstrumentBinding,
+    },
+    AudioRms {
+        setting: AudioRmsSetting,
+    },
+    MapProjection {
+        component: MapComponent,
+    },
+    MapDrive {
+        axis: crate::project_map_drive::DriveAxis,
+    },
 }
 
 /// Descriptors are runtime capability metadata, not user-overridable schema.
@@ -257,6 +284,88 @@ pub fn instrument_parameters(seed: [f64; 2]) -> Vec<Parameter> {
     parameters[0].timeline_parameter = Some("zoom".into());
     parameters[1].timeline_parameter = Some("brightness".into());
     parameters
+}
+
+pub fn is_seed_projection(id: &str) -> bool {
+    matches!(id, "julia.seed_real" | "julia.seed_imag")
+}
+
+pub fn is_map_drive(id: &str) -> bool {
+    matches!(id, "julia.scale" | "julia.turn")
+}
+
+/// Native surface authoring has one complex path. The two visible lanes are
+/// projections of that path, and drive ports have no persistent authored value.
+pub fn surface_instrument_parameters() -> Vec<Parameter> {
+    instrument_parameters([-0.745, 0.186])
+        .into_iter()
+        .filter(|p| !is_seed_projection(&p.id))
+        .collect()
+}
+
+pub fn map_drive_descriptors() -> Vec<ParameterDescriptor> {
+    use crate::project_map_drive::DriveAxis;
+    [("julia.scale", "Scale", DriveAxis::Scale), ("julia.turn", "Turn", DriveAxis::Turn)]
+        .into_iter().map(|(id,label,axis)| ParameterDescriptor {
+            id: id.into(), owner: "julia".into(), label: label.into(),
+            unit: Unit::ComplexCoordinate, composition: Composition::Add,
+            edit_coordinate: Coordinate::Linear, bounds: bounds(-1.0e6,1.0e6),
+            preferred_bounds: bounds(-0.1,0.1), default: 0.0,
+            automation_eligible: false, modulation_eligible: true,
+            route_depth_unit: Some(Unit::ComplexCoordinate),
+            preferred_depth_bounds: Some(bounds(-0.1,0.1)), authoring_forms: Vec::new(),
+            rate: EvaluationRate::RenderTime, target: ParameterTarget::MapDrive { axis },
+            description: "Signal-only local Julia effect direction, evaluated at the authored Map position. Signed route depth is in complex-coordinate units; automate the route depth to shape its influence.",
+        }).collect()
+}
+
+pub fn project_instrument_descriptors(surface: bool) -> Vec<ParameterDescriptor> {
+    let mut descriptors = instrument_descriptors([-0.745, 0.186]);
+    if surface {
+        for d in &mut descriptors {
+            if is_seed_projection(&d.id) {
+                d.label = if d.id == "julia.seed_real" {
+                    "c · Real"
+                } else {
+                    "c · Imaginary"
+                }
+                .into();
+                d.target = ParameterTarget::MapProjection {
+                    component: if d.id == "julia.seed_real" {
+                        MapComponent::Real
+                    } else {
+                        MapComponent::Imag
+                    },
+                };
+                d.modulation_eligible = false;
+                d.route_depth_unit = None;
+                d.preferred_depth_bounds = None;
+                d.authoring_forms = vec![AuthoringForm::Constant, AuthoringForm::MapPath];
+                d.description = "Coordinate projection of the single Map Surface path. Both timeline lanes edit the same complex node; signals enter through Scale and Turn.";
+            }
+        }
+        descriptors.extend(map_drive_descriptors());
+    }
+    descriptors
+}
+
+pub fn validate_surface_parameters(parameters: &[Parameter]) -> Result<(), String> {
+    if parameters
+        .iter()
+        .any(|p| is_seed_projection(&p.id) || is_map_drive(&p.id))
+    {
+        return Err(
+            "Map projections and Scale/Turn ports must not store independent scalar automation"
+                .into(),
+        );
+    }
+    let mut compatibility = parameters.to_vec();
+    compatibility.extend(
+        instrument_parameters([-0.745, 0.186])
+            .into_iter()
+            .filter(|p| is_seed_projection(&p.id)),
+    );
+    validate_parameters(&compatibility)
 }
 
 /// Match capability semantics while allowing user labels, narrower bounds and

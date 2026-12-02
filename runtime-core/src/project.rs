@@ -16,6 +16,8 @@ use crate::choreography_routing::{
     self as routing, Authored, Bounds, Clock, Composition, Document, Interpolation, Port,
     Provenance, Semantic, SignalSample, Unit,
 };
+use crate::project_map_drive::{self, DriveAxis, DriveSample, MapDriveFrame};
+use crate::project_map_path::{CompiledMapPath, MapPath};
 use crate::project_registry;
 use crate::project_spline::{CompiledSpline, SplineCoordinate};
 use crate::project_transport::{
@@ -23,8 +25,8 @@ use crate::project_transport::{
 };
 
 pub const FORMAT: &str = "fractalsync";
-pub const VERSION: u32 = 2;
-pub const ENGINE_VERSION: &str = "fractalsync-project/2";
+pub const VERSION: u32 = 3;
+pub const ENGINE_VERSION: &str = "fractalsync-project/3";
 
 fn empty_workspace() -> Value {
     Value::Object(Default::default())
@@ -73,6 +75,10 @@ pub struct Marker {
 #[serde(deny_unknown_fields)]
 pub struct Instrument {
     pub kind: InstrumentKind,
+    /// None explicitly retains legacy Cartesian authoring on v1/v2 migration.
+    /// A surface path is the sole authority for both displayed c coordinates.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub c_path: Option<MapPath>,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -140,7 +146,7 @@ impl Project {
             routing: Document {
                 version: 2,
                 evidence_scope: None,
-                parameters: project_registry::instrument_parameters([-0.745, 0.186]),
+                parameters: project_registry::surface_instrument_parameters(),
                 sources: Vec::new(),
                 routes: Vec::new(),
             },
@@ -150,6 +156,7 @@ impl Project {
             workspace: empty_workspace(),
             instrument: Instrument {
                 kind: InstrumentKind::Julia,
+                c_path: Some(MapPath::constant([-0.745, 0.186])),
             },
             transport: ProjectTransport::default(),
         };
@@ -179,15 +186,35 @@ impl Project {
         let transport = CompiledTransport::compile(&self.transport)?;
         transport.position_at_seconds(self.duration_seconds)?;
         if self.routing.version != 2 {
-            return Err("native v2 requires routing version 2".into());
+            return Err("native projects require routing version 2".into());
         }
         if self.routing.evidence_scope.is_some() {
             return Err("native projects do not support recorded evidence scopes; retain the legacy document".into());
         }
-        self.routing.validate()?;
-        project_registry::validate_parameters(&self.routing.parameters)?;
+        self.execution_routing().validate()?;
+        if self.instrument.c_path.is_some() {
+            project_registry::validate_surface_parameters(&self.routing.parameters)?;
+        } else {
+            project_registry::validate_parameters(&self.routing.parameters)?;
+        }
 
         let mut ids = BTreeSet::new();
+        if let Some(path) = &self.instrument.c_path {
+            path.validate_shape(
+                transport.clock_position(path.time_coordinate, self.duration_seconds)?,
+            )?;
+            for id in [
+                "julia.seed_real",
+                "julia.seed_imag",
+                "julia.scale",
+                "julia.turn",
+            ] {
+                register_id(&mut ids, id)?;
+            }
+            for node in &path.nodes {
+                register_id(&mut ids, &node.id)?;
+            }
+        }
         for parameter in &self.routing.parameters {
             register_id(&mut ids, &parameter.id)?;
         }
@@ -415,13 +442,28 @@ impl Project {
     }
 
     pub fn registry(&self) -> Vec<project_registry::ParameterDescriptor> {
-        let mut descriptors = project_registry::instrument_descriptors([-0.745, 0.186]);
+        let mut descriptors =
+            project_registry::project_instrument_descriptors(self.instrument.c_path.is_some());
         for binding in &self.source_bindings {
             if matches!(binding.provider, SourceProvider::AudioRms { .. }) {
                 descriptors.extend(project_registry::audio_rms_descriptors(&binding.source_id));
             }
         }
         descriptors
+    }
+
+    /// Derived scalar adapters let the existing typed graph validate and
+    /// execute signal ports. Their zero baselines are never saved or editable.
+    fn execution_routing(&self) -> Document {
+        let mut routing = self.routing.clone();
+        if self.instrument.c_path.is_some() {
+            routing.parameters.extend(
+                project_registry::map_drive_descriptors()
+                    .iter()
+                    .map(|d| d.parameter()),
+            );
+        }
+        routing
     }
 
     fn contains_time(&self, time: f64) -> bool {
@@ -441,12 +483,31 @@ pub fn parse_json(json: &str) -> Result<Project, String> {
 }
 
 pub fn parse_value(value: Value) -> Result<Project, String> {
-    let project = if value.get("version").and_then(Value::as_u64) == Some(1) {
-        migrate_v1(value)?
-    } else {
-        serde_json::from_value(value).map_err(|e| format!("invalid project JSON: {e}"))?
+    let project = match value.get("version").and_then(Value::as_u64) {
+        Some(1) => migrate_v1(value)?,
+        Some(2) => migrate_v2(value)?,
+        _ => serde_json::from_value(value).map_err(|e| format!("invalid project JSON: {e}"))?,
     };
     project.validate()?;
+    Ok(project)
+}
+
+fn migrate_v2(value: Value) -> Result<Project, String> {
+    if value.get("engine_version").and_then(Value::as_str) != Some("fractalsync-project/2")
+        || value
+            .get("instrument")
+            .and_then(|i| i.get("c_path"))
+            .is_some()
+    {
+        return Err("unsupported native v2 engine or surface authoring".into());
+    }
+    let mut project: Project =
+        serde_json::from_value(value).map_err(|e| format!("invalid native v2 project: {e}"))?;
+    project.version = VERSION;
+    project.engine_version = ENGINE_VERSION.into();
+    // Retain both old curves, all IDs and Cartesian routes exactly. Converting
+    // a nonconstant trajectory into intrinsic geometry is an authored edit.
+    project.instrument.c_path = None;
     Ok(project)
 }
 
@@ -556,6 +617,7 @@ fn migrate_v1(value: Value) -> Result<Project, String> {
         workspace: old.workspace,
         instrument: Instrument {
             kind: InstrumentKind::Julia,
+            c_path: None,
         },
         transport: ProjectTransport::default(),
     })
@@ -795,11 +857,28 @@ fn native_authored_value(value: &Authored, bounds: &Bounds, time: f64) -> Result
 #[derive(Clone, Debug)]
 pub struct CompiledProject {
     project: Project,
+    execution_routing: Document,
     parameter_plans: Vec<routing::ParameterPlan>,
     /// Binding index for each source in document order.
     source_bindings: Vec<usize>,
     transport: CompiledTransport,
     authored: BTreeMap<String, CompiledAuthored>,
+    map_path: Option<CompiledMapPath>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct StackLayer {
+    pub route_id: String,
+    pub source_id: String,
+    pub before: f64,
+    pub after: f64,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct ParameterStack {
+    pub authored: f64,
+    pub resolved: f64,
+    pub layers: Vec<StackLayer>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -813,13 +892,91 @@ pub struct ProjectFrame {
     /// A missing external sample is absent; explicit invalid/silent samples
     /// remain distinct. Active missing/invalid samples prevent a resolved frame.
     pub sources: BTreeMap<String, SignalSample>,
+    pub parameter_stacks: BTreeMap<String, ParameterStack>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub c_projection: Option<MapDriveFrame>,
+}
+
+/// Structural zero detection keeps a neutral route neutral when its depth is
+/// converted from a constant to an envelope or Hermite representation. This is
+/// exact authoring inspection, not a sampled estimate or a small-value cutoff.
+fn authored_is_identically_zero(authored: &Authored) -> bool {
+    match authored {
+        Authored::Constant { value } => *value == 0.0,
+        Authored::Envelope { keys, fallback, .. } => {
+            if keys.is_empty() {
+                *fallback == Some(0.0)
+            } else {
+                keys.iter().all(|key| key.value == 0.0)
+            }
+        }
+        Authored::Spline { spline } => {
+            spline.coordinate != SplineCoordinate::NaturalLog
+                && !spline.nodes.is_empty()
+                && spline
+                    .nodes
+                    .iter()
+                    .all(|node| node.jet().iter().all(|value| *value == 0.0))
+        }
+        _ => false,
+    }
 }
 
 impl CompiledProject {
     pub fn compile(project: Project) -> Result<Self, String> {
+        Self::compile_reusing(project, None)
+    }
+
+    /// Reuse immutable spatial spans across document edits. Every candidate
+    /// still receives fresh schema, clock, routing and branch validation.
+    pub fn compile_reusing(project: Project, previous: Option<&Self>) -> Result<Self, String> {
         project.validate()?;
-        let parameter_plans = routing::compile_parameter_plans(&project.routing)?;
+        let execution_routing = project.execution_routing();
+        let parameter_plans = routing::compile_parameter_plans(&execution_routing)?;
         let transport = CompiledTransport::compile(&project.transport)?;
+        let map_path = project
+            .instrument
+            .c_path
+            .as_ref()
+            .map(|path| {
+                let duration =
+                    transport.clock_position(path.time_coordinate, project.duration_seconds)?;
+                let compiled = CompiledMapPath::compile_reusing(
+                    path,
+                    duration,
+                    previous.and_then(|p| p.map_path.as_ref()),
+                )?;
+                if path.time_coordinate == AutomationClock::ScoreQuarterNotes {
+                    for &time in transport.tempo_discontinuities() {
+                        if time < duration && !compiled.has_explicit_zero_jet(time) {
+                            return Err(
+                                "Map path requires a zero-jet anchor at each hard tempo change"
+                                    .into(),
+                            );
+                        }
+                    }
+                }
+                if project.routing.routes.iter().any(|r| {
+                    project_registry::is_map_drive(&r.parameter_id)
+                        && !r.bypassed
+                        && !authored_is_identically_zero(&r.depth.authored)
+                        && (r.depth.bounds.min != 0.0 || r.depth.bounds.max != 0.0)
+                }) {
+                    for hull in compiled.coordinate_hulls() {
+                        project_map_drive::certify_frame_bounds(
+                            [hull[0][0], hull[1][0]],
+                            [hull[0][1], hull[1][1]],
+                        )
+                        .map_err(|e| {
+                            format!(
+                                "Scale/Turn frame cannot be certified over the authored path: {e}"
+                            )
+                        })?;
+                    }
+                }
+                Ok::<_, String>(compiled)
+            })
+            .transpose()?;
         let mut authored = BTreeMap::new();
         for parameter in &project.routing.parameters {
             authored.insert(
@@ -917,10 +1074,12 @@ impl CompiledProject {
             .collect::<Result<Vec<_>, _>>()?;
         Ok(Self {
             project,
+            execution_routing,
             parameter_plans,
             source_bindings,
             transport,
             authored,
+            map_path,
         })
     }
 
@@ -932,17 +1091,40 @@ impl CompiledProject {
         &self.transport
     }
 
+    pub fn map_path(&self) -> Option<&CompiledMapPath> {
+        self.map_path.as_ref()
+    }
+
+    pub fn authored_c(&self, time: f64) -> Result<[f64; 2], String> {
+        if !self.project.contains_time(time) {
+            return Err("sample time must be within the project duration".into());
+        }
+        if let (Some(path), Some(compiled)) = (&self.project.instrument.c_path, &self.map_path) {
+            compiled.evaluate(self.transport.clock_position(path.time_coordinate, time)?)
+        } else {
+            Ok([
+                self.authored["julia.seed_real"].evaluate(time)?,
+                self.authored["julia.seed_imag"].evaluate(time)?,
+            ])
+        }
+    }
+
     /// Show authored curves immediately, without decoding media or inventing
     /// placeholder modulation values. This is also the editor's plotting seam.
     pub fn authored(&self, time: f64) -> Result<BTreeMap<String, f64>, String> {
         if !self.project.contains_time(time) {
             return Err("sample time must be within the project duration".into());
         }
-        let values = self
+        let mut values = self
             .authored
             .iter()
             .map(|(id, value)| Ok((id.clone(), value.evaluate(time)?)))
             .collect::<Result<BTreeMap<_, _>, String>>()?;
+        if self.map_path.is_some() {
+            let c = self.authored_c(time)?;
+            values.insert("julia.seed_real".into(), c[0]);
+            values.insert("julia.seed_imag".into(), c[1]);
+        }
         Ok(values)
     }
 
@@ -951,7 +1133,11 @@ impl CompiledProject {
         time: f64,
         audio_samples: &BTreeMap<String, SignalSample>,
     ) -> Result<ProjectFrame, String> {
-        let authored = self.authored(time)?;
+        let mut authored = self.authored(time)?;
+        if self.map_path.is_some() {
+            authored.insert("julia.scale".into(), 0.0);
+            authored.insert("julia.turn".into(), 0.0);
+        }
         let mut sources = BTreeMap::new();
         for (source, &index) in self
             .project
@@ -983,24 +1169,70 @@ impl CompiledProject {
             }
         }
         let mut parameters = BTreeMap::new();
+        let mut parameter_stacks = BTreeMap::new();
+        let mut drive_samples = Vec::new();
         for plan in &self.parameter_plans {
-            let parameter = &self.project.routing.parameters[plan.parameter_index];
-            let resolved = match parameter.composition {
+            let parameter = &self.execution_routing.parameters[plan.parameter_index];
+            let (resolved, mut layers) = match parameter.composition {
                 Composition::MultiplyOnePlus => {
-                    self.project
-                        .routing
-                        .evaluate_indexed(plan, time, &sources, true, Some(&authored))?
-                        .resolved_physical
+                    let projection = self.execution_routing.evaluate_indexed(
+                        plan,
+                        time,
+                        &sources,
+                        true,
+                        Some(&authored),
+                    )?;
+                    let layers = projection
+                        .routes
+                        .into_iter()
+                        .filter_map(|r| {
+                            Some(StackLayer {
+                                route_id: r.route_id,
+                                source_id: r.source_id,
+                                before: r.stack_before_log?.exp(),
+                                after: r.stack_after_log?.exp(),
+                            })
+                        })
+                        .collect::<Vec<_>>();
+                    (projection.resolved_physical, layers)
                 }
                 Composition::Add => {
-                    choreography_additive_routing::evaluate_indexed(
-                        &self.project.routing,
+                    let projection = choreography_additive_routing::evaluate_indexed(
+                        &self.execution_routing,
                         plan,
                         time,
                         &sources,
                         Some(&authored),
-                    )?
-                    .resolved_physical
+                    )?;
+                    if project_registry::is_map_drive(&parameter.id) {
+                        for r in &projection.routes {
+                            if let Some(amount) = r.contribution {
+                                drive_samples.push(DriveSample {
+                                    route_id: r.route_id.clone(),
+                                    source_id: r.source_id.clone(),
+                                    axis: if parameter.id == "julia.scale" {
+                                        DriveAxis::Scale
+                                    } else {
+                                        DriveAxis::Turn
+                                    },
+                                    amount,
+                                });
+                            }
+                        }
+                    }
+                    let layers = projection
+                        .routes
+                        .into_iter()
+                        .filter_map(|r| {
+                            Some(StackLayer {
+                                route_id: r.route_id,
+                                source_id: r.source_id,
+                                before: r.stack_before?,
+                                after: r.stack_after?,
+                            })
+                        })
+                        .collect::<Vec<_>>();
+                    (projection.resolved_physical, layers)
                 }
             };
             let value = resolved.ok_or_else(|| {
@@ -1009,14 +1241,37 @@ impl CompiledProject {
                     parameter.id,
                 )
             })?;
-            parameters.insert(parameter.id.clone(), value);
+            if !project_registry::is_map_drive(&parameter.id) {
+                layers.sort_by(|a, b| a.route_id.cmp(&b.route_id));
+                parameter_stacks.insert(
+                    parameter.id.clone(),
+                    ParameterStack {
+                        authored: authored[&parameter.id],
+                        resolved: value,
+                        layers,
+                    },
+                );
+                parameters.insert(parameter.id.clone(), value);
+            }
         }
+        let c_projection = if self.map_path.is_some() {
+            let resolved = project_map_drive::resolve(self.authored_c(time)?, &drive_samples)?;
+            parameters.insert("julia.seed_real".into(), resolved.resolved[0]);
+            parameters.insert("julia.seed_imag".into(), resolved.resolved[1]);
+            authored.remove("julia.scale");
+            authored.remove("julia.turn");
+            Some(resolved)
+        } else {
+            None
+        };
         Ok(ProjectFrame {
             time_seconds: time,
             musical_position: self.transport.position_at_seconds(time)?,
             parameters,
             authored,
             sources,
+            parameter_stacks,
+            c_projection,
         })
     }
 }

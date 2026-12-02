@@ -149,13 +149,21 @@ fn new_project_roundtrips_without_media_or_dummy_keyframes() {
 
 #[test]
 fn native_instrument_registry_rejects_missing_renamed_and_extra_parameters() {
-    for removed in 0..9 {
-        let mut project = Project::new("registry", "Registry", 10.0).unwrap();
-        project.routing.parameters.remove(removed);
-        assert!(project
-            .validate()
-            .unwrap_err()
-            .contains("requires parameter"));
+    for surface in [false, true] {
+        let mut original = Project::new("registry", "Registry", 10.0).unwrap();
+        if !surface {
+            original.instrument.c_path = None;
+            original.routing.parameters =
+                runtime_core::project_registry::instrument_parameters([-0.745, 0.186]);
+        }
+        for removed in 0..original.routing.parameters.len() {
+            let mut project = original.clone();
+            project.routing.parameters.remove(removed);
+            assert!(project
+                .validate()
+                .unwrap_err()
+                .contains("requires parameter"));
+        }
     }
     let mut renamed = Project::new("registry", "Registry", 10.0).unwrap();
     renamed.routing.parameters[0].id = "camera.unbound".into();

@@ -24,6 +24,7 @@ struct DistanceField {
     xmax: f64,
     ymin: f64,
     ymax: f64,
+    identity: OnceLock<String>,
 }
 
 #[derive(Default)]
@@ -114,7 +115,7 @@ pub fn set_distance_field_from_vec(data: Vec<f32>, rows: usize, cols: usize, xmi
         return Err("data length does not match rows*cols".into());
     }
     let arr = Array2::from_shape_vec((rows, cols), data).map_err(|e| format!("reshape: {}", e))?;
-    let df = DistanceField { data: arr, xmin, xmax, ymin, ymax };
+    let df = DistanceField { data: arr, xmin, xmax, ymin, ymax, identity: OnceLock::new() };
     let mut guard = DIST_FIELD.write().map_err(|e| format!("lock error: {}", e))?;
     guard.generation = guard
         .generation
@@ -168,6 +169,51 @@ pub fn load_builtin_distance_field(name: &str) -> Result<(usize, usize, f64, f64
         }
         other => Err(format!("unknown builtin distance field: {}", other)),
     }
+}
+
+/// Stable content identity of the currently installed raster, including its
+/// dimensions and world-coordinate extent. Cached with the immutable field,
+/// so project loading does not repeatedly hash the 4 MiB built-in raster.
+/// Unlike the process-local generation, this identity survives save/load.
+pub fn distance_field_identity() -> Result<String, String> {
+    let guard = read_or_load_default()?;
+    let field = guard.field.as_ref().ok_or("distance field not loaded")?;
+    Ok(field.identity.get_or_init(|| {
+        let mut bytes = Vec::with_capacity(field.data.len() * 4);
+        for value in &field.data { bytes.extend_from_slice(&value.to_le_bytes()); }
+        raster_identity_hash(field.data.nrows(), field.data.ncols(),
+            [field.xmin, field.xmax, field.ymin, field.ymax], &bytes)
+    }).clone())
+}
+
+/// Identity of the default embedded raster, without replacing a currently
+/// installed field. Native Map projects persist this value and reject an
+/// unavailable/replaced raster rather than silently reinterpret a saved path.
+pub fn builtin_distance_field_identity() -> String {
+    static IDENTITY: Lazy<String> = Lazy::new(|| {
+        let metadata: serde_json::Value = serde_json::from_str(
+            include_str!("../data/mandelbrot_distance_1024.json")
+        ).expect("embedded raster metadata must be valid JSON");
+        let resolution = metadata["res"].as_u64().expect("embedded raster resolution") as usize;
+        let extent = [metadata["xmin"].as_f64().unwrap_or(-2.5),
+            metadata["xmax"].as_f64().unwrap_or(1.5),
+            metadata["ymin"].as_f64().unwrap_or(-2.0),
+            metadata["ymax"].as_f64().unwrap_or(2.0)];
+        raster_identity_hash(resolution, resolution, extent,
+            include_bytes!("../data/mandelbrot_distance_1024.bin"))
+    });
+    IDENTITY.clone()
+}
+
+fn raster_identity_hash(rows: usize, cols: usize, extent: [f64; 4], bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    let mut hash = Sha256::new();
+    hash.update(b"fractalsync-distance-raster/1\0");
+    hash.update((rows as u64).to_le_bytes());
+    hash.update((cols as u64).to_le_bytes());
+    for coordinate in extent { hash.update(coordinate.to_le_bytes()); }
+    hash.update(bytes);
+    format!("{:x}", hash.finalize())
 }
 
 /// Metadata describing the currently loaded distance field's spatial extent and

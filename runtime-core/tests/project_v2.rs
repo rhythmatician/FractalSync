@@ -9,7 +9,7 @@ use runtime_core::choreography_routing::{
 };
 use runtime_core::project::{
     parse_value, Asset, Band, CompiledAuthored, CompiledProject, DspAutomation, Marker, Project,
-    SourceBinding, SourceProvider, ENGINE_VERSION,
+    SourceBinding, SourceProvider, ENGINE_VERSION, VERSION,
 };
 use runtime_core::project_registry::{dsp_parameter_id, AudioRmsSetting};
 use runtime_core::project_spline::{EndpointContinuation, JetNode, Spline, SplineCoordinate};
@@ -187,7 +187,7 @@ fn v1_migration_preserves_routing_values_bits_ids_and_physical_septic_semantics(
     let original: Document = serde_json::from_value(value["routing"].clone()).unwrap();
     original.validate().unwrap();
     let project = parse_value(value.clone()).unwrap();
-    assert_eq!(project.version, 2);
+    assert_eq!(project.version, VERSION);
     assert_eq!(project.engine_version, ENGINE_VERSION);
     assert_eq!(project.routing.version, 2);
     assert_eq!(project.routing.parameters[..2], original.parameters);
@@ -254,8 +254,14 @@ fn v1_migration_refuses_unknown_fields_versions_and_unrepresentable_seeds() {
 }
 
 #[test]
-fn every_new_instrument_control_uses_typed_routes_and_preserves_unwrapped_values() {
+fn legacy_cartesian_instrument_controls_keep_typed_routes_and_unwrapped_values() {
     let mut project = Project::new("all-controls", "Registered controls", 4.0).unwrap();
+    // This is the preserved v2 scalar contract. New v3 projects instead own one
+    // Map path and expose signal-only Scale/Turn ports; migration must retain
+    // these independently authored Cartesian lanes and routes without changes.
+    project.instrument.c_path = None;
+    project.routing.parameters =
+        runtime_core::project_registry::instrument_parameters([-0.745, 0.186]);
     project.routing.sources.push(source("gesture"));
     project.source_bindings.push(SourceBinding {
         source_id: "gesture".into(),
