@@ -82,6 +82,7 @@ GeometryProvider, Julia renderer, Controls, or floating-point implementation.
 
 | Issues | Research note | Result |
 | --- | --- | --- |
+| #161, #271 | [Intrinsic Julia morphology geometry](julia-morphology-geometry.md) | Actual bounded-orbit Julia radial geometry and invariance; expanding inverse-derivative response series, positive motion gain, integrated Hausdorff and distance-image bounds, graph-metric comparison, and real-cusp coordinate geometry. Holomorphic-motion existence remains an explicit analytic input. |
 | #271 | [Marked Julia scale/turn contours](271-julia-scale-turn-contours.md) | Lean checks the principal branch and its global obstruction, actual scale/turn differentials, sensitivity spectrum, finite constant-rate contours, and mechanical gradients and rate costs. |
 | #181, #167 | [Roundoff on a retained operational-field patch](181-operational-patch.md) | A rational error calculation bounds value, gradient, and Hessian error relative to the stored spline on one patch. A native Rust probe checks samples against those bounds. |
 | #182, #184 | [Main-cardioid ruler](184-main-cardioid-ruler.md) | The reciprocal hyperbolic density matches true Shore distance to leading order along smooth boundary approaches. The ratio at the cusp depends on the approach. The note compares the candidate and existing rulers on the same paths. |
