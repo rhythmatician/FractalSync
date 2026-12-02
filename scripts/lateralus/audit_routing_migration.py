@@ -25,11 +25,13 @@ class Entry:
     coverage_key: str | None
     arrays: tuple[str, ...]
     reason: str
+    component_file: str | None = None
 
 
 ENTRIES = (
     Entry("chorus2_high_brightness", "chorus2-brightness-high-drive.json", "choreography_chorus2_brightness.rs", "d9d98a905950496f1aee6fa7f5552c1350afcfb54cc7fafff3abc44b6b9d42ad", "additive_provider_candidate", None, ("drive",), "Recorded weighted high-band response; provider must preserve sampled base and held-low contribution."),
     Entry("finale_brightness", "finale-brightness-drives.json", "choreography_finale_brightness.rs", "5a66aac9bea2abe04a0cf2dd294be4433f1931703c76d04dd79c308000f596d3", "additive_provider_candidate", None, ("low_drive", "kick_drive"), "Two additive recorded responses; complete baseline and source-specific output guards still require provider proof."),
+    Entry("held_brightness_low", "held-brightness-low-drive.json", "choreography_held_brightness.rs", "cff7dfed0a3e45b3a2a7e239d5e10bc4acbbdc8a064acf2e93bd0b9e06d226e7", "additive_provider_candidate", None, ("drive",), "Recorded low-band response includes entrance and final attenuation; causal live processing is not implied.", "choreography-held-chords-brightness-components.json"),
     Entry("verse1_articulation", "verse1-articulation-inputs.json", "choreography_verse1_articulation.rs", "eac055005d4cbcca68d1fe88524e44ad30cf4feae81807f6ad8631cd35436032", "coupled_replay_required", "spans", ("linear", "quadratic", "cyan_cross", "magenta_cross", "wander_cross"), "Quadratic and cross-coupled seed operation; independent additive routes are not equivalent."),
     Entry("pre2_camera", "pre2-post2-camera.json", "choreography_pre2_guitar_zoom.rs", "d732abf9fa8c3b4305a5c82a20b7f147b1c7e24c7fdd43cff40a2e9422e2a503", "typed_zoom_provider", "prechorus2", ("guitar_follow", "guitar_gain", "kick_attack", "kick_gain"), "Source-bound multiplicative zoom; its shared kick route continues into Chorus2."),
 )
@@ -83,6 +85,14 @@ def audit_entry(entry: Entry, root: Path, score_sha256: str) -> dict[str, Any]:
         result["limitations"] = obj.get("limitations", obj.get("scope"))
         result["component_hashes_metadata"] = obj.get("component_sha256", obj.get("source_sha256"))
         component_hashes = obj.get("component_sha256")
+        if isinstance(component_hashes, str) and entry.component_file is not None:
+            try:
+                verified = digest((path.parent / entry.component_file).read_bytes()) == component_hashes
+            except OSError:
+                verified = False
+            result["component_hashes_verified"] = {entry.component_file: verified}
+            if not verified:
+                errors.append(f"component hash mismatch: {entry.component_file}")
         if isinstance(component_hashes, dict):
             checks: dict[str, bool] = {}
             for name, expected in component_hashes.items():
@@ -124,6 +134,7 @@ def main() -> None:
         tests = {
             "chorus2_high_brightness": ("choreography_chorus2_brightness_routing", "typed_adapter"),
             "finale_brightness": ("choreography_finale_brightness_routing", "typed_adapter"),
+            "held_brightness_low": ("choreography_routing_batch", "typed_adapter"),
             "verse1_articulation": ("choreography_verse1_articulation", "legacy_only"),
             "pre2_camera": ("choreography_pre2_routing_fixture", "typed_adapter"),
         }
