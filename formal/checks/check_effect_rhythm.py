@@ -40,11 +40,15 @@ def attracting_period(c, burn=8192, pmax=32):
     tail = np.array(tail)
     p = np.full(c.shape, -1, dtype=int)
     p[escaped] = 0
+    # Never promote a weakly attracting least recurrence to a higher multiple.
+    undecided = ~escaped
     for k in range(1, pmax+1):
         with np.errstate(divide='ignore'):
             gain = np.sum(np.log(np.abs(2*tail[-k:])), axis=0)
         residual = np.max(np.abs(tail[k:]-tail[:-k]), axis=0)
-        p[(p == -1)&(residual < 1e-9)&(gain < np.log(0.99))] = k
+        candidate = undecided & (residual < 1e-9)
+        p[candidate & (gain < np.log(0.99))] = k
+        undecided &= ~candidate
     return p
 
 
