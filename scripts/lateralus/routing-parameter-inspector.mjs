@@ -72,7 +72,7 @@ export function createRoutingParameterInspector({getPlan,getEvidence,getPreview,
    }
    for(const importer of evidence.imports??[]){
     const fields=(importer.fields??[]).filter(field=>Object.hasOwn(getPlan(),field));
-    if(!fields.length||!scope||(importer.parameter_id&&importer.parameter_id!==parameterId)||documentModel.evidence_scope.fps!==importer.fps||scope.end_frame_exclusive!==importer.required_end_frame_exclusive)continue;
+    if(!fields.length||!scope||(importer.parameter_id&&importer.parameter_id!==parameterId)||(importer.requires_authored_kind&&descriptor.authored.kind!==importer.requires_authored_kind)||documentModel.evidence_scope.fps!==importer.fps||scope.end_frame_exclusive!==importer.required_end_frame_exclusive)continue;
     const section=document.createElement('section'),description=document.createElement('p'),button=document.createElement('button'),result=document.createElement('output');
     description.textContent=importer.description;button.type='button';button.textContent=importer.label;result.setAttribute('role','status');
     button.addEventListener('click',async event=>{event.stopPropagation();button.disabled=true;const originalPlan=JSON.stringify(getPlan()),candidate=JSON.parse(originalPlan),controls=Object.fromEntries(fields.map(field=>[field,candidate[field]]));try{

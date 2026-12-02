@@ -98,6 +98,16 @@ impl Chorus2Fixture {
         let mut upgraded=old.clone();upgraded.parameters[0].authored=bound_baseline();
         self.validate_pinned_document(&upgraded)?;Ok(upgraded)
     }
+    /// Import all six coupled legacy zoom controls without replacing existing
+    /// baseline edits or any unrelated routes. The old graph is untouched.
+    pub fn import_legacy_handoff(&self,old:&Document,control:&crate::choreography_chorus2_solo_zoom::Chorus2SoloZoom)->Result<Document,String>{
+        self.validate_pinned_document(old)?;
+        if control.reference_start_seconds!=246.98||control.reference_end_seconds!=249.38||control.reference_peak_zoom!=20.0||control.reference_solo_zoom!=3.4||control.reference_post2_start_seconds!=271.71||control.reference_post2_end_seconds!=272.41{return Err("invalid legacy zoom source references".into())}
+        let mut result=if old.parameters[0].authored==self.document.parameters[0].authored{self.upgrade_baseline_bindings(old)?}else if old.parameters[0].authored==bound_baseline(){old.clone()}else{return Err("zoom baseline already has edits".into())};
+        let Authored::BoundAnalytic{bindings,..}=&mut result.parameters[0].authored else{return Err("missing source bindings".into())};
+        for binding in bindings{binding.value=match binding.id.rsplit('.').next(){Some("start")=>control.start_seconds,Some("end")=>control.end_seconds,Some("peak")=>control.peak_zoom,Some("solo")=>control.solo_zoom,Some("post_start")=>control.post2_start_seconds,Some("post_end")=>control.post2_end_seconds,_=>return Err("unknown source binding".into())};}
+        self.validate_pinned_document(&result)?;Ok(result)
+    }
     /// Explicitly expose the original finite nonnegative source-gain range.
     /// Final physical zoom and renderer constraints still apply.
     pub fn upgrade_route_depth_range(&self,old:&Document)->Result<Document,String>{
@@ -241,10 +251,13 @@ impl Chorus2Fixture {
         let mut edit=upgraded.clone();let Authored::BoundAnalytic{bindings,..}=&mut edit.parameters[0].authored else{panic!("expected bindings")};
         for b in bindings {b.value=match b.id.rsplit('.').next().unwrap(){"start"=>245.0,"end"=>250.0,"peak"=>18.0,"solo"=>4.0,"post_start"=>272.5,"post_end"=>273.2,_=>panic!("unknown binding")};}
         let control=Chorus2SoloZoom{start_seconds:245.0,end_seconds:250.0,reference_start_seconds:246.98,reference_end_seconds:249.38,peak_zoom:18.0,solo_zoom:4.0,reference_peak_zoom:20.0,reference_solo_zoom:3.4,post2_start_seconds:272.5,post2_end_seconds:273.2,reference_post2_start_seconds:271.71,reference_post2_end_seconds:272.41};
+        let imported=f.import_legacy_handoff(&f.document,&control).unwrap();assert_eq!(imported,edit);assert_eq!(f.document.parameters[0].authored,Authored::Analytic{expression:baseline()});
         let mut legacy=f.score.frames.clone();apply_chorus2_solo_zoom_full(&mut legacy,60.0,control,Some(&source)).unwrap();
         for i in 12213..17340 {let p=f.evaluate_frame(i,&edit).unwrap();assert!((p.resolved_physical-legacy[i][4]).abs()<2e-12,"edited frame {i}");}
         let mut bad=upgraded.clone();let Authored::BoundAnalytic{bindings,..}=&mut bad.parameters[0].authored else{unreachable!()};bindings.iter_mut().find(|b|b.id.ends_with(".start")).unwrap().value=260.0;assert!(f.validate_pinned_document(&bad).is_err());
         let mut bad=upgraded.clone();let Authored::BoundAnalytic{expression,..}=&mut bad.parameters[0].authored else{unreachable!()};*expression=c(1.35);assert!(f.validate_pinned_document(&bad).is_err());
+        assert!(f.import_legacy_handoff(&edit,&control).is_err());let mut wrong=control;wrong.reference_peak_zoom=19.0;assert!(f.import_legacy_handoff(&upgraded,&wrong).is_err());
+        let mut with_kick=f.document.clone();with_kick.routes[1].depth.authored=Authored::Constant{value:0.48};let merged=f.import_legacy_handoff(&with_kick,&control).unwrap();assert_eq!(merged.routes,with_kick.routes);assert_eq!(merged.evidence_scope,with_kick.evidence_scope);
     }
     #[test] fn upgraded_depth_envelopes_match_legacy_through_kick_tail(){
         use crate::choreography::{Interpolation as LegacyInterpolation,Keyframe};

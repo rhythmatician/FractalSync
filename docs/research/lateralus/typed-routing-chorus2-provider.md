@@ -1,5 +1,11 @@
 # Source-bound typed zoom continuation
 
+Explicit legacy handoff import carries all six timing and zoom values into
+source bindings, authenticates reference values and preserves other routes and
+providers. An already-edited typed baseline is not overwritten. Current binding
+bounds remain narrower than every positive legacy zoom value; unsupported
+values are rejected rather than clamped.
+
 The separate explicit `upgrade_baseline_bindings` operation converts an
 authenticated expanded graph to a bound analytic expression with stable IDs
 for handoff start/end, peak and solo zoom, and Post2 fade start/end. The
