@@ -73,7 +73,7 @@ use runtime_core::choreography_chorus2_brightness_routing::Chorus2BrightnessFixt
 use runtime_core::choreography_brightness_partition::split as split_brightness;
 use runtime_core::choreography_finale_brightness_routing::FinaleBrightnessFixture;
 use runtime_core::choreography_recorded_additive::RecordedAdditiveFixture;
-use runtime_core::choreography_brightness_batch_adapter::held_spec;
+use runtime_core::choreography_brightness_batch_adapter::{held_spec,post2_spec};
 use runtime_core::choreography_instrumental_zoom::{apply_instrumental_zoom,InstrumentalZoom,Source as InstrumentalZoomSource};
 use runtime_core::choreography_chorus1_kick_zoom::{apply_chorus1_kick_zoom,KickZoom as Chorus1KickZoom,Source as Chorus1KickZoomSource};
 use runtime_core::choreography_chorus1_leadin_kick::{apply_chorus1_leadin_kick,Kick as Chorus1LeadinKick,Source as Chorus1LeadinKickSource};
@@ -1090,9 +1090,9 @@ pinch_rotation_curve_source,
         apply_instrumental_zoom(&mut output,fps,&g,instrumental_zoom_source.as_ref().ok_or("Missing instrumental zoom source")?)?;
     }
     let mut routing_zoom_document=routing_document.as_ref().cloned();
-    let mut routing_brightness_high=None;let mut routing_brightness_finale=None;let mut routing_brightness_held=None;
+    let mut routing_brightness_high=None;let mut routing_brightness_finale=None;let mut routing_brightness_held=None;let mut routing_brightness_post2=None;
     if let Some(document)=routing_document.as_ref().filter(|d|d.parameters.iter().any(|p|p.id=="color.brightness")) {
-        let (zoom,parts)=split_brightness(document)?;routing_zoom_document=Some(zoom);routing_brightness_high=parts.high;routing_brightness_finale=parts.finale;routing_brightness_held=parts.held;
+        let (zoom,parts)=split_brightness(document)?;routing_zoom_document=Some(zoom);routing_brightness_high=parts.high;routing_brightness_finale=parts.finale;routing_brightness_held=parts.held;routing_brightness_post2=parts.post2;
     }
     let (routing_neutral,routing_expanded)=if let Some(document)=routing_zoom_document.as_ref(){let score=include_bytes!("../../docs/research/lateralus/choreography-snapshot.json");let pre=include_bytes!("../../docs/research/lateralus/pre2-post2-camera.json");let chorus=include_bytes!("../../docs/research/lateralus/chorus2-zoom-inputs.json");let fixture=Pre2Fixture::from_pinned_bytes(score,pre,chorus)?;if fixture.validate_pinned_document(document).is_ok(){(*document==fixture.document,false)}else{let expanded=Chorus2Fixture::from_pinned_bytes(score,pre,chorus)?;(expanded.is_reference_document(document)?,true)}}else{(false,false)};
     let routing_signal_changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(14073).any(|(a,b)|a!=b)))||automation.crossovers.as_ref().is_some_and(|x|[&x.low_gain,&x.mid_gain,&x.high_gain].iter().any(|lane|gain_changes_before(lane,14073.0/60.0)));
@@ -1604,6 +1604,15 @@ if let Some(document)=routing_brightness_held.as_ref(){
     if !neutral&&signal_changed{return Err("Typed held brightness requires authenticated studio signals".into());}
     let changed=(31860..33856).any(|i|output[i][7].to_bits()!=approved_frames[i][7].to_bits());
     if !neutral||(!changed&&!signal_changed){let mut frames=Vec::new();for i in 31860..33856{if output[i][7].to_bits()!=approved_frames[i][7].to_bits(){return Err("Typed held brightness cannot combine with another brightness edit in its source window".into());}let(v,projection)=fixture.evaluate_frame(i,document)?;output[i][7]=v;frames.push(serde_json::json!({"frame":i,"value":projection}));}let trace=serde_json::json!({"clock":{"fps":60,"first_frame":31860,"end_frame_exclusive":33856},"parameter_id":"color.brightness","frames":frames});if !score.get("routing_projection").is_some_and(|v|v.is_array()){score["routing_projection"]=serde_json::json!([])}score["routing_projection"].as_array_mut().ok_or("invalid routing projection")?.push(trace);}
+}
+if let Some(document)=routing_brightness_post2.as_ref(){
+    if automation.reference_sha256.as_deref()!=Some("adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565"){return Err("Typed brightness routing belongs to a different score".into());}
+    let fixture=RecordedAdditiveFixture::from_pinned_bytes(include_bytes!("../../docs/research/lateralus/choreography-snapshot.json"),include_bytes!("../../docs/research/lateralus/post2-brightness-raw-low-drive.json"),include_bytes!("../../docs/research/lateralus/choreography-postchorus2-brightness-components.json"),&post2_spec())?;
+    fixture.validate_pinned_document(document)?;let neutral=*document==fixture.document;
+    let signal_changed=retuned.as_ref().is_some_and(|replacement|bands.as_ref().map_or(true,|original|replacement.iter().zip(original).take(17160).any(|(a,b)|a!=b)))||automation.crossovers.as_ref().is_some_and(|x|[&x.low_gain,&x.mid_gain,&x.high_gain].iter().any(|lane|gain_changes_before(lane,17160.0/60.0)));
+    if !neutral&&signal_changed{return Err("Typed Post2 brightness requires authenticated studio signals".into());}
+    let changed=(16303..17160).any(|i|output[i][7].to_bits()!=approved_frames[i][7].to_bits());
+    if !neutral||(!changed&&!signal_changed){let mut frames=Vec::new();for i in 16303..17160{if output[i][7].to_bits()!=approved_frames[i][7].to_bits(){return Err("Typed Post2 brightness cannot combine with another brightness edit in its source window".into());}let(v,projection)=fixture.evaluate_frame(i,document)?;output[i][7]=v;frames.push(serde_json::json!({"frame":i,"value":projection}));}let trace=serde_json::json!({"clock":{"fps":60,"first_frame":16303,"end_frame_exclusive":17160},"parameter_id":"color.brightness","frames":frames});if !score.get("routing_projection").is_some_and(|v|v.is_array()){score["routing_projection"]=serde_json::json!([])}score["routing_projection"].as_array_mut().ok_or("invalid routing projection")?.push(trace);}
 }
 score["frames"] = serde_json::to_value(output)?;
 if let Some((first_frame,values))=chorus1_base_trace{score["studio_automation_traces"]["chorus1_post1_brightness_base"]=serde_json::json!({"first_frame":first_frame,"values":values});}

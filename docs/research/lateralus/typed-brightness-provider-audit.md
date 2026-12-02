@@ -26,7 +26,7 @@ requested provider documents transactionally. Each adapter supplies source
 hashes, coverage and frame-by-frame neutral/edited parity evidence. Unknown,
 duplicate, already-present, invalid and failed candidates are reported; any
 failure leaves the input graph unchanged. Actual adapters cover the Chorus 2
-high-band, finale low/kick, and held-chord low providers. Their disjoint 60 Hz baseline segments
+high-band, Post2 raw-low, finale low/kick, and held-chord low providers. Their disjoint 60 Hz baseline segments
 and source coverage share one brightness parameter; the uncovered gap remains
 unavailable. Each adapter checks authenticated source components and reruns
 neutral and changed legacy parity before a batch can commit. The explicit
@@ -43,3 +43,7 @@ identity, source hashes and frame coverage. The factory authenticates actual
 source bytes and verifies both the component contribution and the summed
 reference for every frame. The held Drive already includes its recorded
 entrance and final attenuation; it does not claim live or causal processing.
+The Post2 instance keeps its separately captured chaos-low and chaos-high
+components as read-only routes, rather than misclassifying them as baseline
+automation. Its raw-low Drive retains the recorded takeover weighting; changing
+the separate legacy chaos controls still requires a future joint replay.

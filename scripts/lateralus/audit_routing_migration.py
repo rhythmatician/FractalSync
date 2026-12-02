@@ -32,6 +32,7 @@ ENTRIES = (
     Entry("chorus2_high_brightness", "chorus2-brightness-high-drive.json", "choreography_chorus2_brightness.rs", "d9d98a905950496f1aee6fa7f5552c1350afcfb54cc7fafff3abc44b6b9d42ad", "additive_provider_candidate", None, ("drive",), "Recorded weighted high-band response; provider must preserve sampled base and held-low contribution."),
     Entry("finale_brightness", "finale-brightness-drives.json", "choreography_finale_brightness.rs", "5a66aac9bea2abe04a0cf2dd294be4433f1931703c76d04dd79c308000f596d3", "additive_provider_candidate", None, ("low_drive", "kick_drive"), "Two additive recorded responses; complete baseline and source-specific output guards still require provider proof."),
     Entry("held_brightness_low", "held-brightness-low-drive.json", "choreography_held_brightness.rs", "cff7dfed0a3e45b3a2a7e239d5e10bc4acbbdc8a064acf2e93bd0b9e06d226e7", "additive_provider_candidate", None, ("drive",), "Recorded low-band response includes entrance and final attenuation; causal live processing is not implied.", "choreography-held-chords-brightness-components.json"),
+    Entry("post2_brightness_raw_low", "post2-brightness-raw-low-drive.json", "choreography_post2_brightness_raw.rs", "7345d40257a3ac77af3f403172ce10832749bd88839c33f63db60ee90fd5a957", "additive_provider_candidate", None, ("drive",), "Recorded raw-low response; separately captured chaos-low and chaos-high remain pinned read-only.", "choreography-postchorus2-brightness-components.json"),
     Entry("verse1_articulation", "verse1-articulation-inputs.json", "choreography_verse1_articulation.rs", "eac055005d4cbcca68d1fe88524e44ad30cf4feae81807f6ad8631cd35436032", "coupled_replay_required", "spans", ("linear", "quadratic", "cyan_cross", "magenta_cross", "wander_cross"), "Quadratic and cross-coupled seed operation; independent additive routes are not equivalent."),
     Entry("pre2_camera", "pre2-post2-camera.json", "choreography_pre2_guitar_zoom.rs", "d732abf9fa8c3b4305a5c82a20b7f147b1c7e24c7fdd43cff40a2e9422e2a503", "typed_zoom_provider", "prechorus2", ("guitar_follow", "guitar_gain", "kick_attack", "kick_gain"), "Source-bound multiplicative zoom; its shared kick route continues into Chorus2."),
 )
@@ -135,6 +136,7 @@ def main() -> None:
             "chorus2_high_brightness": ("choreography_chorus2_brightness_routing", "typed_adapter"),
             "finale_brightness": ("choreography_finale_brightness_routing", "typed_adapter"),
             "held_brightness_low": ("choreography_routing_batch", "typed_adapter"),
+            "post2_brightness_raw_low": ("choreography_routing_batch", "typed_adapter"),
             "verse1_articulation": ("choreography_verse1_articulation", "legacy_only"),
             "pre2_camera": ("choreography_pre2_routing_fixture", "typed_adapter"),
         }
