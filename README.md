@@ -13,6 +13,22 @@ A real-time music visualizer that renders morphing Julia sets, using machine lea
 
 ## Setup
 
+### Native project authoring
+
+Create and edit `.fractalsync` projects without loading Lateralus recovery data:
+
+```sh
+cargo build -p runtime_core --bin fractalsync_project
+node scripts/project/serve.mjs --project-dir ./native-projects
+```
+
+Open `http://127.0.0.1:3192`. The workspace includes New/Open/Save/Save As,
+constant and septic automation, persistent routing, audio RMS sources, recovery,
+and portable/performance/video export. See [the native project format and workflow](docs/project-format.md)
+for supported instrument parameters, media dependencies, headless commands and
+validation. This authoring workspace is separate from the live React visualizer
+and from the Lateralus recovery editor.
+
 ### Backend
 
 ```bash

@@ -48,8 +48,74 @@ pub enum Provenance{RecordedStudio{score_sha256:String,input_sha256:String,#[ser
 #[derive(Clone,Debug,Serialize,Deserialize,PartialEq)]pub struct Trace{pub clock:FrameClock,pub parameter_id:String,pub frames:Vec<FrameProjection>}
 fn valid_bounds(b:&Bounds)->bool{b.min.is_finite()&&b.max.is_finite()&&b.min<=b.max}
 pub(crate) fn within(v:f64,b:&Bounds)->bool{v.is_finite()&&v>=b.min&&v<=b.max}
-fn validate_authored(a:&Authored,b:&Bounds)->Result<(),String>{match a{Authored::Constant{value}=>if !within(*value,b){return Err("constant outside bounds".into())},Authored::Segmented{segments}=>{if segments.is_empty(){return Err("empty authored segments".into())}let mut last=0;let fps=segments[0].fps;for segment in segments{if fps==0||segment.fps!=fps||segment.first_frame<last||segment.first_frame>=segment.end_frame_exclusive||matches!(&*segment.value,Authored::Segmented{..}){return Err("invalid authored segment".into())}validate_authored(&segment.value,b)?;last=segment.end_frame_exclusive;}},Authored::Analytic{expression}=>{expression.validate()?;if !expression.binding_ids().is_empty(){return Err("unbound analytic expression".into())}},Authored::BoundAnalytic{expression,bindings}=>{expression.validate()?;let mut ids=BTreeSet::new();for binding in bindings{if binding.id.is_empty()||binding.label.is_empty()||!ids.insert(binding.id.clone())||!valid_bounds(&binding.bounds)||!within(binding.value,&binding.bounds){return Err("invalid analytic binding".into())}}if ids!=expression.binding_ids(){return Err("analytic binding references do not match".into())}},Authored::Envelope{keys,fallback,..}=>{if fallback.is_some_and(|v|!within(v,b)){return Err("invalid envelope fallback".into())}if keys.is_empty()&&fallback.is_none(){return Err("empty envelope".into())}let mut ids=BTreeSet::new();for k in keys{if k.id.is_empty()||!ids.insert(&k.id)||!k.time.is_finite()||k.time<0.||!within(k.value,b){return Err("invalid envelope key".into())}}if keys.windows(2).any(|w|w[0].time>=w[1].time){return Err("envelope times must increase".into())}}}Ok(())}
-pub(crate) fn evaluate_authored(a:&Authored,t:f64)->f64{match a{Authored::Constant{value}=>*value,Authored::Segmented{segments}=>segments.iter().find(|s|t>=s.first_frame as f64/s.fps as f64&&t<s.end_frame_exclusive as f64/s.fps as f64).map(|s|evaluate_authored(&s.value,t)).unwrap_or(f64::NAN),Authored::Analytic{expression}=>expression.evaluate(t).unwrap_or(f64::NAN),Authored::BoundAnalytic{expression,bindings}=>{let values=bindings.iter().map(|b|(b.id.clone(),b.value)).collect();expression.evaluate_with_bindings(t,&values).unwrap_or(f64::NAN)},Authored::Envelope{interpolation,keys,fallback}=>{if keys.is_empty(){return fallback.unwrap_or(f64::NAN)}let r=keys.partition_point(|k|k.time<=t);if r==0{return keys[0].value}if r==keys.len(){return keys[r-1].value}let a=&keys[r-1];let b=&keys[r];let u=(t-a.time)/(b.time-a.time);let w=match interpolation{Interpolation::Linear=>u,Interpolation::Quintic=>u*u*u*(10.+u*(-15.+6.*u)),Interpolation::Septic=>u.powi(4)*(35.+u*(-84.+u*(70.-20.*u)))};a.value+(b.value-a.value)*w}}}
+pub(crate) fn validate_authored(a:&Authored,b:&Bounds)->Result<(),String>{match a{Authored::Constant{value}=>if !within(*value,b){return Err("constant outside bounds".into())},Authored::Segmented{segments}=>{if segments.is_empty(){return Err("empty authored segments".into())}let mut last=0;let fps=segments[0].fps;for segment in segments{if fps==0||segment.fps!=fps||segment.first_frame<last||segment.first_frame>=segment.end_frame_exclusive||matches!(&*segment.value,Authored::Segmented{..}){return Err("invalid authored segment".into())}validate_authored(&segment.value,b)?;last=segment.end_frame_exclusive;}},Authored::Analytic{expression}=>{expression.validate()?;if !expression.binding_ids().is_empty(){return Err("unbound analytic expression".into())}},Authored::BoundAnalytic{expression,bindings}=>{expression.validate()?;let mut ids=BTreeSet::new();for binding in bindings{if binding.id.is_empty()||binding.label.is_empty()||!ids.insert(binding.id.clone())||!valid_bounds(&binding.bounds)||!within(binding.value,&binding.bounds){return Err("invalid analytic binding".into())}}if ids!=expression.binding_ids(){return Err("analytic binding references do not match".into())}},Authored::Envelope{keys,fallback,..}=>{if fallback.is_some_and(|v|!within(v,b)){return Err("invalid envelope fallback".into())}if keys.is_empty()&&fallback.is_none(){return Err("empty envelope".into())}let mut ids=BTreeSet::new();for k in keys{if k.id.is_empty()||!ids.insert(&k.id)||!k.time.is_finite()||k.time<0.||!within(k.value,b){return Err("invalid envelope key".into())}}if keys.windows(2).any(|w|w[0].time>=w[1].time){return Err("envelope times must increase".into())}}}Ok(())}
+pub(crate) fn evaluate_authored(a:&Authored,t:f64)->f64{match a{Authored::Constant{value}=>*value,Authored::Segmented{segments}=>segments.iter().find(|s|t>=s.first_frame as f64/s.fps as f64&&t<s.end_frame_exclusive as f64/s.fps as f64).map(|s|evaluate_authored(&s.value,t)).unwrap_or(f64::NAN),Authored::Analytic{expression}=>expression.evaluate(t).unwrap_or(f64::NAN),Authored::BoundAnalytic{expression,bindings}=>{let values=bindings.iter().map(|b|(b.id.clone(),b.value)).collect();expression.evaluate_with_bindings(t,&values).unwrap_or(f64::NAN)},Authored::Envelope{interpolation,keys,fallback}=>{if keys.is_empty(){return fallback.unwrap_or(f64::NAN)}let r=keys.partition_point(|k|k.time<=t);if r==0{return keys[0].value}if r==keys.len(){return keys[r-1].value}let a=&keys[r-1];let b=&keys[r];let u=(t-a.time)/(b.time-a.time);let w=match interpolation{Interpolation::Linear=>u,Interpolation::Quintic=>u*u*u*(10.+u*(-15.+6.*u)),Interpolation::Septic=>septic_progress(u)};a.value+(b.value-a.value)*w}}}
+/// Coefficients of the native C³ transition in ascending powers. The authored
+/// evaluator uses these coefficients without changing the legacy operation order.
+pub(crate) const SEPTIC_COEFFICIENTS: [f64; 8] = [0., 0., 0., 0., 35., -84., 70., -20.];
+fn septic_progress(u: f64) -> f64 {
+    let c = SEPTIC_COEFFICIENTS;
+    u.powi(4) * (c[4] + u * (c[5] + u * (c[6] + c[7] * u)))
+}
+
+/// A validated document's indices. Keep document order in projections and use
+/// the separately compiled stable order for floating-point composition.
+#[derive(Clone, Debug)]
+pub(crate) struct IndexedRoute {
+    pub route_index: usize,
+    pub source_index: usize,
+    pub weight_source_index: Option<usize>,
+}
+#[derive(Clone, Debug)]
+pub(crate) struct ParameterPlan {
+    pub parameter_index: usize,
+    pub routes: Vec<IndexedRoute>,
+    pub composition_order: Vec<usize>,
+}
+/// Index once after validation. No samples, media or frame traces are loaded.
+pub(crate) fn compile_parameter_plans(doc: &Document) -> Result<Vec<ParameterPlan>, String> {
+    let parameters: BTreeMap<&str, usize> = doc.parameters.iter().enumerate()
+        .map(|(i, p)| (p.id.as_str(), i)).collect();
+    let sources: BTreeMap<&str, usize> = doc.sources.iter().enumerate()
+        .map(|(i, s)| (s.id.as_str(), i)).collect();
+    let mut plans: Vec<_> = (0..doc.parameters.len()).map(|parameter_index| ParameterPlan {
+        parameter_index, routes: Vec::new(), composition_order: Vec::new(),
+    }).collect();
+    for (route_index, route) in doc.routes.iter().enumerate() {
+        let parameter_index = *parameters.get(route.parameter_id.as_str()).ok_or("dangling destination")?;
+        let source_index = *sources.get(route.source_id.as_str()).ok_or("dangling source")?;
+        let weight_source_index = route.weight_source_id.as_deref()
+            .map(|id| sources.get(id).copied().ok_or("dangling weight source"))
+            .transpose()?;
+        plans[parameter_index].routes.push(IndexedRoute { route_index, source_index, weight_source_index });
+    }
+    for plan in &mut plans {
+        plan.composition_order = (0..plan.routes.len()).collect();
+        plan.composition_order.sort_by(|&a, &b| {
+            doc.routes[plan.routes[a].route_index].id.cmp(&doc.routes[plan.routes[b].route_index].id)
+        });
+    }
+    Ok(plans)
+}
+/// A compiler may supply its already evaluated native authored values. Legacy
+/// entry points pass None and preserve their original interpolation arithmetic.
+pub(crate) fn indexed_authored(id: &str, value: &Authored, time: f64, values: Option<&BTreeMap<String, f64>>) -> Result<f64, String> {
+    match values {
+        Some(values) => values.get(id).copied().ok_or_else(|| format!("missing compiled authored value: {id}")),
+        None => Ok(evaluate_authored(value, time)),
+    }
+}
+pub(crate) fn signal_state(source: &Source, signals: &BTreeMap<String, SignalSample>) -> (SourceStatus, Option<f64>) {
+    match signals.get(&source.id) {
+        None => (SourceStatus::Missing, None),
+        Some(SignalSample::Invalid { .. }) => (SourceStatus::Invalid, None),
+        Some(SignalSample::Silent) => (SourceStatus::Silent, Some(0.)),
+        Some(SignalSample::Valid { value }) => match &source.port {
+            Port::Control { bounds, .. } if within(*value, bounds) => (SourceStatus::Valid, Some(*value)),
+            _ => (SourceStatus::Invalid, None),
+        },
+    }
+}
 impl Document{
  pub fn validate(&self)->Result<(),String>{
   if self.version!=1{return Err("unsupported routing document version".into())}let mut ids=BTreeSet::new();
@@ -82,16 +148,22 @@ impl Document{
   self.validate()?;self.evaluate_validated(parameter_id,time,signals,false)
  }
  fn evaluate_validated(&self,parameter_id:&str,time:f64,signals:&BTreeMap<String,SignalSample>,resolve_full:bool)->Result<Projection,String>{
-  if !time.is_finite()||time<0.{return Err("invalid song clock".into())}let p=self.parameters.iter().find(|p|p.id==parameter_id).ok_or("unknown parameter")?;if p.composition!=Composition::MultiplyOnePlus{return Err("use additive evaluator for additive parameters".into())}let authored=evaluate_authored(&p.authored,time);if !within(authored,&p.bounds){return Err("authored value outside bounds".into())}let mut valid=true;let mut out=Vec::new();
-  for r in self.routes.iter().filter(|r|r.parameter_id==parameter_id){
-   let depth=evaluate_authored(&r.depth.authored,time);if !within(depth,&r.depth.bounds){return Err("route depth outside bounds".into())}
+  let index=self.parameters.iter().position(|p|p.id==parameter_id).ok_or("unknown parameter")?;
+  let plans=compile_parameter_plans(self)?;
+  self.evaluate_indexed(&plans[index],time,signals,resolve_full,None)
+ }
+ /// Internal execution seam: the caller owns an immutable validated document
+ /// and the matching indices. Public legacy APIs still validate and check coverage.
+ pub(crate) fn evaluate_indexed(&self,plan:&ParameterPlan,time:f64,signals:&BTreeMap<String,SignalSample>,resolve_full:bool,authored_values:Option<&BTreeMap<String,f64>>)->Result<Projection,String>{
+  if !time.is_finite()||time<0.{return Err("invalid song clock".into())}let p=&self.parameters[plan.parameter_index];if p.composition!=Composition::MultiplyOnePlus{return Err("use additive evaluator for additive parameters".into())}let authored=indexed_authored(&p.id,&p.authored,time,authored_values)?;if !within(authored,&p.bounds){return Err("authored value outside bounds".into())}let mut valid=true;let mut out=Vec::new();
+  for indexed in &plan.routes{let r=&self.routes[indexed.route_index];
+   let depth=indexed_authored(&r.depth.parameter_id,&r.depth.authored,time,authored_values)?;if !within(depth,&r.depth.bounds){return Err("route depth outside bounds".into())}
    let state=if r.bypassed{RouteStatus::Bypassed}else if r.active_intervals.as_ref().is_some_and(|v|!v.iter().any(|i|time>=i.start_seconds&&time<i.end_seconds)){RouteStatus::Inactive}else if depth==0.{RouteStatus::ZeroDepth}else{RouteStatus::Active};
-   let sample_state=|id:&str|->Result<(SourceStatus,Option<f64>),String>{let source=self.sources.iter().find(|s|s.id==id).ok_or("dangling source")?;Ok(match signals.get(id){None=>(SourceStatus::Missing,None),Some(SignalSample::Invalid{..})=>(SourceStatus::Invalid,None),Some(SignalSample::Silent)=>(SourceStatus::Silent,Some(0.)),Some(SignalSample::Valid{value})=>match &source.port{Port::Control{bounds,..} if within(*value,bounds)=>(SourceStatus::Valid,Some(*value)),_=>(SourceStatus::Invalid,None)}})};
-   let (status,signal)=sample_state(&r.source_id)?;let (weight_status,weight)=if let Some(id)=&r.weight_source_id{let(s,w)=sample_state(id)?;(Some(s),w)}else{(None,Some(1.0))};
+   let (status,signal)=signal_state(&self.sources[indexed.source_index],signals);let (weight_status,weight)=if let Some(index)=indexed.weight_source_index{let(s,w)=signal_state(&self.sources[index],signals);(Some(s),w)}else{(None,Some(1.0))};
    let contribution=if state!=RouteStatus::Active{Some(0.)}else if let (Some(value),Some(w))=(signal,weight){let factor=1.+depth*value;if !factor.is_finite()||factor<=0.{return Err("invalid multiplicative factor".into())}Some(w*factor.ln())}else{valid=false;None};
    out.push(RouteProjection{route_id:r.id.clone(),source_id:r.source_id.clone(),depth_parameter_id:r.depth.parameter_id.clone(),depth,source_status:status,weight_source_id:r.weight_source_id.clone(),weight_source_status:weight_status,weight:if r.weight_source_id.is_some(){weight}else{None},route_status:state,log_contribution:contribution,composition_index:0,stack_before_log:None,stack_after_log:None})
   }
-  let mut ordered:Vec<usize>=(0..out.len()).collect();ordered.sort_by(|&a,&b|out[a].route_id.cmp(&out[b].route_id));let mut stack=Some(authored.ln());for (order,index) in ordered.into_iter().enumerate(){let route=&mut out[index];route.composition_index=order;route.stack_before_log=stack;stack=match(stack,route.log_contribution){(Some(x),Some(y))=>Some(x+y),_=>None};route.stack_after_log=stack;}
+  let mut stack=Some(authored.ln());for (order,&index) in plan.composition_order.iter().enumerate(){let route=&mut out[index];route.composition_index=order;route.stack_before_log=stack;stack=match(stack,route.log_contribution){(Some(x),Some(y))=>Some(x+y),_=>None};route.stack_after_log=stack;}
   let value=if valid&&resolve_full{let v=stack.ok_or("invalid composition stack")?.exp();if !within(v,&p.bounds){return Err("resolved parameter outside bounds".into())}Some(v)}else{None};Ok(Projection{resolution_scope:if resolve_full{ResolutionScope::Full}else{ResolutionScope::RatioOnly},parameter_id:p.id.clone(),time_seconds:time,authored_physical:authored,authored_log:authored.ln(),routes:out,resolved_physical:value,valid})
  }
 }
@@ -103,7 +175,7 @@ pub fn resolve_pinned(reference:&Projection,edited:&Projection,recorded:f64,boun
 }
 /// Evaluate exactly the caller-supplied clock range; missing samples never imply coverage.
 pub fn evaluate_trace(doc:&Document,parameter_id:&str,clock:FrameClock,signals:&[BTreeMap<String,SignalSample>])->Result<Trace,String>{
- if clock.fps==0||clock.end_frame_exclusive<clock.first_frame||signals.len()!=clock.end_frame_exclusive-clock.first_frame{return Err("trace clock/coverage mismatch".into())}doc.validate()?;let mut frames=Vec::with_capacity(signals.len());for(j,sample)in signals.iter().enumerate(){let frame=clock.first_frame+j;let time=frame as f64/clock.fps as f64;let value=doc.evaluate_validated(parameter_id,time,sample,true)?;doc.check_evidence_coverage(parameter_id,time,&value)?;frames.push(FrameProjection{frame,value})}Ok(Trace{clock,parameter_id:parameter_id.into(),frames})
+ if clock.fps==0||clock.end_frame_exclusive<clock.first_frame||signals.len()!=clock.end_frame_exclusive-clock.first_frame{return Err("trace clock/coverage mismatch".into())}doc.validate()?;let plans=compile_parameter_plans(doc)?;let plan=plans.iter().find(|p|doc.parameters[p.parameter_index].id==parameter_id);let mut frames=Vec::with_capacity(signals.len());for(j,sample)in signals.iter().enumerate(){let frame=clock.first_frame+j;let time=frame as f64/clock.fps as f64;let value=doc.evaluate_indexed(plan.ok_or("unknown parameter")?,time,sample,true,None)?;doc.check_evidence_coverage(parameter_id,time,&value)?;frames.push(FrameProjection{frame,value})}Ok(Trace{clock,parameter_id:parameter_id.into(),frames})
 }
 #[cfg(test)]mod tests{
  use super::*;

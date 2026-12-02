@@ -181,3 +181,6 @@ pub mod choreography_brightness_partition;
 pub mod choreography_chorus2_brightness_routing;
 pub mod choreography_finale_brightness_routing;
 pub mod choreography_chorus2_routing_fixture;
+
+pub mod project;
+pub mod project_audio;

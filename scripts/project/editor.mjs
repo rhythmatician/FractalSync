@@ -1,0 +1,820 @@
+import { createProjectRenderer } from './render.mjs';
+
+const $ = selector => document.querySelector(selector);
+const svgNS = 'http://www.w3.org/2000/svg';
+const exportMode = new URLSearchParams(location.search).has('export');
+const clone = value => structuredClone(value);
+const uid = prefix => `${prefix}.${crypto.randomUUID()}`;
+const number = value => Number.isFinite(value) ? Number(value.toPrecision(6)).toString() : '—';
+const timeLabel = time => `${Math.floor(time / 60)}:${(time % 60).toFixed(2).padStart(5, '0')}`;
+const el = (tag, props = {}, children = []) => {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key === 'text') node.textContent = value;
+    else if (key.startsWith('on')) node.addEventListener(key.slice(2).toLowerCase(), value);
+    else if (key in node && key !== 'list') node[key] = value;
+    else node.setAttribute(key, value);
+  }
+  node.append(...children);
+  return node;
+};
+const svgEl = (tag, props = {}, text = '') => {
+  const node = document.createElementNS(svgNS, tag);
+  for (const [key, value] of Object.entries(props)) node.setAttribute(key, value);
+  if (text) node.textContent = text;
+  return node;
+};
+const field = (caption, input, hint) => el('label', {}, [el('span', { text: caption }), input, ...(hint ? [el('span', { className: 'hint', text: hint })] : [])]);
+const numericInput = (value, onChange, options = {}) => el('input', { type: 'number', step: 'any', value, ...options, onChange: event => onChange(Number(event.target.value)) });
+const selectInput = (options, value, onChange, attrs = {}) => el('select', { value, ...attrs, onChange: event => onChange(event.target.value) }, options.map(([v, text]) => el('option', { value: v, text, selected: v === value })));
+
+let session;
+let selection = { kind: 'parameter', id: 'camera.zoom' };
+let selectedKeys = new Set();
+let playhead = 0;
+let busy = false;
+let playing = false;
+let startedAt = 0;
+let startedTime = 0;
+let frameRequest = 0;
+let traceRequest = 0;
+let framePending = false;
+let lastFrame = null;
+let traceFrames = [];
+let renderer = null;
+let drag = null;
+let undoStack = [];
+let redoStack = [];
+let saving = false;
+let preparing = false;
+let startupRecovery = false;
+let activeAudioId = null;
+let viewStart = 0;
+let viewEnd = 60;
+
+function errorMessage(error) { return error instanceof Error ? error.message : String(error); }
+function showError(error) { $('#error-message').textContent = errorMessage(error); $('#error').hidden = false; }
+function clearError() { $('#error').hidden = true; }
+function status(text) { $('#status').textContent = text; }
+function setBusy(value, message) {
+  busy = value;
+  $('#workspace').setAttribute('aria-busy', String(value));
+  for (const selector of ['#new-project', '#open-project', '#save-project', '#save-as', '#export']) $(selector).disabled = value;
+  for (const button of document.querySelectorAll('dialog button[type=submit]')) button.disabled = value;
+  if (message) status(message);
+  updateHistory();
+}
+async function request(path, data, extra = {}) {
+  const options = { ...extra };
+  if (data !== undefined) {
+    options.method = options.method ?? 'POST';
+    options.headers = { 'Content-Type': 'application/json', ...options.headers };
+    options.body = JSON.stringify(data);
+  }
+  const response = await fetch(path, options);
+  if (!response.ok) {
+    const text = await response.text();
+    try { throw new Error(JSON.parse(text).error ?? text); } catch (error) { if (error instanceof SyntaxError) throw new Error(text || `Request failed (${response.status}).`); throw error; }
+  }
+  return response.json();
+}
+function project() { return session.project; }
+function binding(id, p = project()) { return p.source_bindings.find(item => item.source_id === id); }
+function selected(p = project()) {
+  if (selection.kind === 'parameter') {
+    const value = p.routing.parameters.find(item => item.id === selection.id);
+    return value && { owner: value, authored: value.authored, bounds: value.bounds, label: value.label, coordinate: value.edit_coordinate, authoredId: value.id, editable: value.authored_editable !== false, kindLabel: 'PARAMETER' };
+  }
+  if (selection.kind === 'route') {
+    const route = p.routing.routes.find(item => item.id === selection.id);
+    return route && { owner: route.depth, route, authored: route.depth.authored, bounds: route.depth.bounds, label: route.label, coordinate: 'linear', authoredId: route.depth.parameter_id, editable: route.edit_policy?.depth_editable !== false, kindLabel: 'ROUTE DEPTH' };
+  }
+  const source = p.routing.sources.find(item => item.id === selection.id);
+  const sourceBinding = binding(selection.id, p);
+  return source && sourceBinding && { owner: sourceBinding.provider, source, sourceBinding, authored: sourceBinding.provider.kind === 'authored' ? sourceBinding.provider.value : null, bounds: source.port.bounds, label: source.label, coordinate: 'linear', authoredId: source.id, editable: true, kindLabel: 'SOURCE' };
+}
+function setAuthored(p, value) {
+  const item = selected(p);
+  if (!item) throw new Error('The selected item no longer exists.');
+  if (selection.kind === 'source') item.sourceBinding.provider.value = value;
+  else item.owner.authored = value;
+}
+function sourceSample(value) {
+  if (Number.isFinite(value)) return value;
+  if (value?.status === 'valid') return value.value;
+  if (value?.status === 'silent') return 0;
+  return undefined;
+}
+function authoredAt(frame, item = selected()) {
+  if (!item) return undefined;
+  if (Number.isFinite(frame?.authored?.[item.authoredId])) return frame.authored[item.authoredId];
+  if (selection.kind === 'source') return sourceSample(frame?.sources?.[item.authoredId]);
+  if (item.authored?.kind === 'constant') return item.authored.value;
+  return undefined;
+}
+function selectedResolved(frame, item = selected()) {
+  if (!item) return undefined;
+  if (selection.kind === 'parameter') return frame?.parameters?.[item.owner.id];
+  if (selection.kind === 'source') return sourceSample(frame?.sources?.[item.source.id]);
+  return undefined;
+}
+function rememberWorkspace(p) {
+  p.workspace = { ...p.workspace, selected: selection, timeline: { start_seconds: viewStart, end_seconds: viewEnd }, audio_asset_id: activeAudioId };
+}
+function setPlayIcon(active) {
+  const icon = svgEl('svg', { width: 13, height: 13, viewBox: '0 0 16 16', 'aria-hidden': true });
+  icon.append(svgEl('path', { fill: 'currentColor', d: active ? 'M3 2h4v12H3zm6 0h4v12H9z' : 'M4 2l10 6-10 6z' }));
+  $('#play').replaceChildren(icon);
+}
+function pause() {
+  playing = false;
+  $('#audio').pause();
+  setPlayIcon(false);
+  $('#play').classList.remove('playing');
+  $('#play').setAttribute('aria-label', 'Play');
+}
+async function accept(next, message, { reset = false } = {}) {
+  if (!next?.project) throw new Error('The server returned an invalid project session.');
+  if (session) startupRecovery = false;
+  if (next.revision !== session?.revision) { lastFrame = null; traceFrames = []; frameRequest++; }
+  session = next;
+  if (!next.recovery_available) startupRecovery = false;
+  if (reset) {
+    playhead = 0; lastFrame = null; traceFrames = []; selectedKeys.clear();
+    undoStack = []; redoStack = [];
+    selection = next.project.workspace?.selected ?? { kind: 'parameter', id: next.project.routing.parameters[0]?.id };
+    const timeline = next.project.workspace?.timeline;
+    viewStart = Number.isFinite(timeline?.start_seconds) ? Math.max(0, timeline.start_seconds) : 0;
+    viewEnd = Number.isFinite(timeline?.end_seconds) ? Math.min(next.project.duration_seconds, timeline.end_seconds) : next.project.duration_seconds;
+    if (viewEnd <= viewStart) { viewStart = 0; viewEnd = next.project.duration_seconds; }
+    activeAudioId = next.project.workspace?.audio_asset_id ?? next.project.assets[0]?.id ?? null;
+  }
+  if (!selected()) selection = { kind: 'parameter', id: next.project.routing.parameters[0]?.id };
+  playhead = Math.min(playhead, next.project.duration_seconds);
+  viewEnd = Math.min(viewEnd, next.project.duration_seconds);
+  if (viewEnd <= viewStart) { viewStart = 0; viewEnd = next.project.duration_seconds; }
+  render();
+  clearError();
+  if (next.warning) showError(next.warning);
+  if (message) status(message);
+  void loadTrace();
+  void refreshFrame();
+}
+async function transact(change, message = 'Project updated', { history = true } = {}) {
+  if (!session || busy) return false;
+  pause();
+  const previous = clone(project());
+  const candidate = clone(project());
+  try {
+    change(candidate); rememberWorkspace(candidate);
+    setBusy(true, 'Validating changes…');
+    const next = await request('/api/update', { project: candidate, revision: session.revision });
+    if (history) { undoStack.push(previous); if (undoStack.length > 80) undoStack.shift(); redoStack = []; }
+    await accept(next, message);
+    return true;
+  } catch (error) { showError(error); status('Change was not applied'); render(); return false; }
+  finally { setBusy(false); }
+}
+function updateHistory() {
+  $('#undo').disabled = busy || !undoStack.length;
+  $('#redo').disabled = busy || !redoStack.length;
+}
+async function travelHistory(from, to) {
+  if (busy || !from.length) return;
+  pause();
+  setBusy(true, 'Restoring edit…');
+  try {
+    const candidate = clone(from[from.length - 1]);
+    rememberWorkspace(candidate);
+    const next = await request('/api/update', { project: candidate, revision: session.revision });
+    from.pop(); to.push(clone(project()));
+    await accept(next, 'Edit restored');
+  } catch (error) { showError(error); }
+  finally { setBusy(false); }
+}
+function choose(kind, id) {
+  selection = { kind, id }; selectedKeys.clear();
+  renderSources(); renderLanes(); renderRoutes(); renderInspector(); renderTimeline();
+  void loadTrace();
+}
+function optionList(values) { return values.map(([value, text]) => el('option', { value, text })); }
+function empty(text) { return el('p', { className: 'empty-state', text }); }
+
+function render() {
+  const p = project();
+  document.title = `${session.dirty ? '• ' : ''}${p.title} · FractalSync`;
+  $('#project-title').value = p.title;
+  $('#duration').value = p.duration_seconds;
+  $('#time').max = p.duration_seconds;
+  $('#scrub').max = p.duration_seconds;
+  $('#duration-display').textContent = timeLabel(p.duration_seconds).replace(/\.00$/, '');
+  $('#seed-real').value = p.instrument.julia_seed[0];
+  $('#seed-imag').value = p.instrument.julia_seed[1];
+  $('#file-label').textContent = session.file_name ? 'PROJECT' : 'UNSAVED';
+  $('#recover-project').hidden = !startupRecovery;
+  $('#file-label').title = session.file_name ?? 'This project has not been saved';
+  $('#save-state').textContent = session.dirty ? 'Unsaved changes' : session.file_name ? `Saved · ${session.file_name}` : 'Not saved to this workspace';
+  $('#dirty-indicator').classList.toggle('dirty', !!session.dirty);
+  $('#document-stats').textContent = `${p.routing.parameters.length} parameters · ${p.routing.sources.length} sources · ${p.routing.routes.length} routes`;
+  if (session.capabilities?.video_export && !$('#export').querySelector('[value=video]')) $('#export').append(el('option', { value: 'video', text: 'Video · MP4' }));
+  $('#import-audio').disabled = session.capabilities?.audio_decode === false;
+  renderAssets(); renderSources(); renderMarkers(); renderLanes(); renderRoutes(); renderInspector(); renderTimeline(); updateTransport(); updateHistory();
+}
+function assetStatus(id) { return session.assets?.find(item => item.id === id)?.status ?? 'available'; }
+function renderAssets() {
+  const assets = project().assets;
+  const container = $('#audio-assets'); container.replaceChildren();
+  if (!assets.length) container.append(empty('No audio imported'));
+  for (const asset of assets) {
+    const state = assetStatus(asset.id);
+    const missing = ['missing', 'unresolved', 'mismatch'].includes(state);
+    const row = el('div', { className: 'list-item' }, [
+      el('div', { className: 'item-copy' }, [el('span', { className: 'item-label', text: asset.name }), el('span', { className: 'item-meta', text: `${(asset.byte_length / 1048576).toFixed(1)} MB` })]),
+      el('span', { className: `asset-status${missing ? ' missing' : ''}`, text: missing ? 'Missing' : state }),
+    ]);
+    if (missing) row.append(el('button', { className: 'small', text: 'Relink', onClick: () => { $('#audio-file').dataset.assetId = asset.id; $('#audio-file').click(); } }));
+    else if (assets.length > 1) row.append(el('button', { className: 'small', text: activeAudioId === asset.id ? 'Monitor' : 'Listen', disabled: activeAudioId === asset.id, onClick: () => { pause(); activeAudioId = asset.id; renderAssets(); status(`Monitoring ${asset.name}`); } }));
+    container.append(row);
+  }
+  const audioSources = project().source_bindings.filter(item => item.provider.kind === 'audio_rms');
+  $('#prepare-audio').disabled = !audioSources.length || preparing || assets.some(asset => ['missing', 'unresolved', 'mismatch'].includes(assetStatus(asset.id)));
+  $('#prepare-audio').textContent = preparing ? 'Preparing audio…' : 'Prepare audio analysis';
+  $('#audio-status').textContent = audioSources.length ? 'Prepare after adding or changing an audio source. Authored controls remain editable while media is unresolved.' : assets.length ? 'Add an Audio RMS source to use this recording as modulation.' : 'Add audio when you need an RMS source. The project can be edited without it.';
+  if (!assets.some(asset => asset.id === activeAudioId)) activeAudioId = assets[0]?.id ?? null;
+  const audio = $('#audio');
+  const desired = activeAudioId && !['missing', 'unresolved', 'mismatch'].includes(assetStatus(activeAudioId)) ? `/api/media/${encodeURIComponent(activeAudioId)}` : '';
+  if (audio.dataset.source !== desired) {
+    audio.pause(); audio.dataset.source = desired;
+    if (desired) audio.src = desired;
+    else { audio.removeAttribute('src'); audio.load(); }
+  }
+}
+function renderSources() {
+  const container = $('#source-list'); container.replaceChildren();
+  if (!project().routing.sources.length) container.append(empty('No sources yet'));
+  for (const source of project().routing.sources) {
+    const provider = binding(source.id)?.provider;
+    const description = provider?.kind === 'audio_rms' ? `${provider.band} band · RMS` : provider?.value?.kind === 'envelope' ? 'Authored envelope' : 'Authored control';
+    container.append(el('button', { className: `list-item${selection.kind === 'source' && selection.id === source.id ? ' active' : ''}`, onClick: () => choose('source', source.id) }, [el('span', { className: 'item-symbol', text: provider?.kind === 'audio_rms' ? '≋' : '∿' }), el('span', { className: 'item-copy' }, [el('span', { className: 'item-label', text: source.label }), el('span', { className: 'item-meta', text: description })])]));
+  }
+}
+function renderMarkers() {
+  const container = $('#marker-list'); container.replaceChildren();
+  if (!project().markers.length) container.append(empty('No markers'));
+  for (const marker of [...project().markers].sort((a, b) => a.time_seconds - b.time_seconds)) {
+    container.append(el('div', { className: 'marker-row' }, [
+      el('button', { className: 'list-item', title: `Seek to ${marker.label}`, onClick: () => seek(marker.time_seconds) }, [el('span', { className: 'item-symbol', text: '◇' }), el('span', { className: 'item-copy' }, [el('span', { className: 'item-label', text: marker.label }), el('span', { className: 'item-meta', text: timeLabel(marker.time_seconds) })])]),
+      el('button', { className: 'remove-marker', text: '×', title: `Remove ${marker.label}`, onClick: () => transact(p => { p.markers = p.markers.filter(item => item.id !== marker.id); }, 'Marker removed') }),
+    ]));
+  }
+}
+function renderLanes() {
+  const container = $('#lane-list'); container.replaceChildren();
+  const add = (kind, id, label, authored, extra = '') => container.append(el('button', { className: `lane-button ${extra}${selection.kind === kind && selection.id === id ? ' selected' : ''}`, onClick: () => choose(kind, id), title: label }, [el('span', { className: 'lane-icon', text: authored?.kind === 'envelope' ? '∿' : '━' }), document.createTextNode(label), el('span', { className: 'lane-sub', text: authored?.kind === 'constant' ? `Constant · ${number(authored.value)}` : authored?.kind === 'envelope' ? `${authored.keys.length} nodes` : authored ? 'Authored expression' : 'Audio signal' })]));
+  for (const parameter of project().routing.parameters) {
+    add('parameter', parameter.id, parameter.label, parameter.authored);
+    for (const route of project().routing.routes.filter(item => item.parameter_id === parameter.id)) add('route', route.id, route.label, route.depth.authored, 'route-lane');
+  }
+  if (selection.kind === 'source') { const item = selected(); if (item) add('source', selection.id, item.label, item.authored); }
+}
+function renderRoutes() {
+  const container = $('#route-list'); container.replaceChildren();
+  $('#routes-empty').hidden = !!project().routing.routes.length;
+  for (const route of project().routing.routes) {
+    const source = project().routing.sources.find(item => item.id === route.source_id);
+    const destination = project().routing.parameters.find(item => item.id === route.parameter_id);
+    const authored = route.depth.authored;
+    const depth = Number.isFinite(lastFrame?.authored?.[route.depth.parameter_id]) ? lastFrame.authored[route.depth.parameter_id] : authored.kind === 'constant' ? authored.value : undefined;
+    const state = route.bypassed ? 'Bypassed' : depth === 0 ? 'Zero depth' : 'Connected';
+    const row = el('tr', { className: selection.kind === 'route' && selection.id === route.id ? 'selected' : '', tabIndex: 0, onClick: () => choose('route', route.id), onKeydown: event => { if (event.key === 'Enter') choose('route', route.id); } }, [
+      el('td', {}, [document.createTextNode(source?.label ?? route.source_id), el('span', { className: 'route-label', text: route.label })]),
+      el('td', { text: destination?.label ?? route.parameter_id }),
+      el('td', { text: `${number(depth)}${authored.kind === 'envelope' ? ' ∿' : ''}`, 'data-route-depth': route.depth.parameter_id, 'data-automated': authored.kind === 'envelope' }),
+      el('td', {}, [el('span', { className: `route-state${route.bypassed ? ' bypassed' : ''}`, text: state, 'data-route-state': route.id })]),
+      el('td', {}, [el('button', { text: route.bypassed ? 'Enable' : 'Bypass', disabled: route.edit_policy?.bypass_editable === false, onClick: event => { event.stopPropagation(); void transact(p => { p.routing.routes.find(item => item.id === route.id).bypassed = !route.bypassed; }, route.bypassed ? 'Route enabled' : 'Route bypassed'); } })]),
+    ]);
+    container.append(row);
+  }
+}
+function inspectorSection(title, children) { return el('section', { className: 'inspector-section' }, [el('h3', { text: title }), ...children]); }
+function renderInspector() {
+  const item = selected();
+  const container = $('#inspector-content'); container.replaceChildren();
+  if (!item) { $('#selected-label').textContent = 'Select a parameter'; $('#selected-id').textContent = ''; $('#selected-kind').textContent = ''; return; }
+  $('#selected-label').textContent = item.label;
+  $('#selected-id').textContent = item.authoredId;
+  $('#selected-kind').textContent = item.kindLabel;
+  $('#lane-caption').textContent = selection.kind === 'route' ? `${item.label} · depth` : item.label;
+  if (item.route) {
+    const source = project().routing.sources.find(value => value.id === item.route.source_id);
+    const parameter = project().routing.parameters.find(value => value.id === item.route.parameter_id);
+    container.append(el('div', { className: 'connection-summary' }, [el('span', { text: source?.label ?? item.route.source_id }), document.createTextNode(' → '), el('span', { text: parameter?.label ?? item.route.parameter_id })]));
+    container.append(field('Connection name', el('input', { value: item.route.label, maxLength: 160, onChange: event => transact(p => { selected(p).route.label = event.target.value; }, 'Connection renamed') })));
+    container.append(el('label', { className: 'inline-check' }, [el('input', { type: 'checkbox', checked: item.route.bypassed, disabled: item.route.edit_policy?.bypass_editable === false, onChange: event => transact(p => { selected(p).route.bypassed = event.target.checked; }, event.target.checked ? 'Route bypassed' : 'Route enabled') }), document.createTextNode('Bypass connection')]));
+  }
+  if (item.source) container.append(field('Source name', el('input', { value: item.source.label, maxLength: 160, onChange: event => transact(p => { selected(p).source.label = event.target.value; }, 'Source renamed') })));
+  if (item.sourceBinding?.provider.kind === 'audio_rms') renderAudioInspector(container, item);
+  else renderAuthoredInspector(container, item);
+  if (selection.kind === 'parameter') {
+    container.append(inspectorSection('Resolution', [
+      el('div', { className: 'value-summary' }, [el('span', { text: 'Authored value' }), el('output', { id: 'inspector-authored', text: number(authoredAt(lastFrame, item)) })]),
+      el('div', { className: 'value-summary' }, [el('span', { text: 'Resolved value' }), el('output', { id: 'inspector-resolved', text: number(selectedResolved(lastFrame, item)) })]),
+      el('p', { className: 'hint', text: item.owner.composition === 'add' ? 'The runtime adds incoming contributions to this authored baseline.' : 'The runtime composes positive zoom factors. The vertical display uses logarithmic coordinates.' }),
+    ]));
+  }
+  if (item.route) container.append(inspectorSection('Connection', [el('p', { className: 'hint', text: 'A zero depth keeps this connection in the project. Bypass preserves its curve.' }), el('button', { className: 'danger wide', text: 'Remove connection', disabled: item.route.edit_policy?.removable === false, onClick: () => transact(p => { p.routing.routes = p.routing.routes.filter(route => route.id !== selection.id); }, 'Connection removed') })]));
+  if (item.source) {
+    const count = project().routing.routes.filter(route => route.source_id === item.source.id || route.weight_source_id === item.source.id).length;
+    container.append(inspectorSection('Source', [el('button', { className: 'danger wide', text: 'Remove source', disabled: count > 0, title: count ? 'Remove this source’s connections first' : 'Remove source', onClick: () => transact(p => { p.routing.sources = p.routing.sources.filter(source => source.id !== selection.id); p.source_bindings = p.source_bindings.filter(value => value.source_id !== selection.id); }, 'Source removed') }), ...(count ? [el('p', { className: 'hint', text: `${count} connection${count === 1 ? '' : 's'} use this source. Remove those connections first.` })] : [])]));
+  }
+}
+function renderAudioInspector(container, item) {
+  const provider = item.sourceBinding.provider;
+  const update = (key, value) => transact(p => { selected(p).sourceBinding.provider[key] = value; }, 'Audio source updated · prepare analysis to audition');
+  container.append(inspectorSection('RMS processor', [
+    field('Audio asset', selectInput(project().assets.map(asset => [asset.id, asset.name]), provider.asset_id, value => update('asset_id', value))),
+    field('Band', selectInput([['low', 'Low'], ['mid', 'Mid'], ['high', 'High']], provider.band, value => update('band', value))),
+    el('div', { className: 'field-pair' }, [field('Low crossover · Hz', numericInput(provider.low_hz, value => update('low_hz', value), { min: 1 })), field('High crossover · Hz', numericInput(provider.high_hz, value => update('high_hz', value), { min: 1 }))]),
+    field('RMS window · seconds', numericInput(provider.rms_window_seconds, value => update('rms_window_seconds', value), { min: .001, max: 2, step: .001 })),
+    field('Normalization gain', numericInput(provider.normalization_gain, value => update('normalization_gain', value), { min: 0, step: .1 })),
+    el('p', { className: 'hint', text: 'Crossover, RMS and normalization are evaluated by the Rust runtime. These settings affect every connection from this source.' }),
+    el('div', { className: 'value-summary' }, [el('span', { text: 'Current source' }), el('output', { id: 'inspector-source', text: number(sourceSample(lastFrame?.sources?.[item.source.id])) })]),
+  ]));
+}
+function renderAuthoredInspector(container, item) {
+  const authored = item.authored;
+  if (!authored) return;
+  const supported = authored.kind === 'constant' || authored.kind === 'envelope';
+  if (!supported || !item.editable) {
+    container.append(el('p', { className: 'readonly', text: !item.editable ? 'This authored value is read-only in its descriptor.' : 'This project uses an authored expression. It is preserved in the file; this editor exposes constants and septic envelopes.' }));
+    return;
+  }
+  const allowAutomation = item.route ? item.route.edit_policy?.depth_automatable !== false : item.source ? true : item.owner.automation_eligible;
+  container.append(el('div', { className: 'mode-controls' }, [
+    el('button', { className: authored.kind === 'constant' ? 'active' : '', text: 'Constant', disabled: authored.kind === 'constant', onClick: () => { const value = authoredAt(lastFrame, item); if (!Number.isFinite(value)) { showError('Seek to a valid evaluated frame before removing automation.'); return; } void transact(p => setAuthored(p, { kind: 'constant', value }), 'Automation removed · retained value at playhead'); } }),
+    el('button', { className: authored.kind === 'envelope' ? 'active' : '', text: 'Automate', disabled: !allowAutomation || authored.kind === 'envelope', onClick: () => transact(p => setAuthored(p, { kind: 'envelope', interpolation: 'septic', keys: [{ id: uid('node'), time: 0, value: authored.value }, { id: uid('node'), time: p.duration_seconds, value: authored.value }] }), 'Automation enabled') }),
+  ]));
+  container.append(el('p', { className: 'bounded', text: `${number(item.bounds.min)} to ${number(item.bounds.max)}${item.coordinate === 'natural_log' ? ' · logarithmic display' : ''}` }));
+  if (authored.kind === 'constant') {
+    container.append(field(selection.kind === 'route' ? 'Depth' : 'Value', numericInput(authored.value, value => transact(p => setAuthored(p, { kind: 'constant', value }), 'Constant updated'), { min: item.bounds.min, max: item.bounds.max })));
+    container.append(el('p', { className: 'hint', text: 'A constant has no automation nodes. Incoming modulation remains independent of this value.' }));
+    return;
+  }
+  container.append(el('p', { className: 'hint', text: 'Septic segments join with zero first, second and third derivatives. Add or move nodes on the timeline or enter precise values below.' }));
+  const table = el('table', { className: 'node-table' });
+  table.append(el('thead', {}, [el('tr', {}, [el('th', { text: '#' }), el('th', { text: 'Time · s' }), el('th', { text: 'Value' }), el('th')])]));
+  const body = el('tbody');
+  for (const [index, key] of authored.keys.entries()) {
+    const row = el('tr', { className: selectedKeys.has(key.id) ? 'selected' : '', onClick: event => { if (event.target.tagName !== 'INPUT' && event.target.tagName !== 'BUTTON') { selectedKeys = new Set([key.id]); renderInspector(); renderTimeline(); } } }, [
+      el('td', { text: index + 1, title: key.id }),
+      el('td', {}, [numericInput(key.time, value => editKey(key.id, 'time', value), { min: 0, max: project().duration_seconds, 'aria-label': `Node ${index + 1} time` })]),
+      el('td', {}, [numericInput(key.value, value => editKey(key.id, 'value', value), { min: item.bounds.min, max: item.bounds.max, 'aria-label': `Node ${index + 1} value` })]),
+      el('td', {}, [el('button', { text: '×', title: 'Remove node', disabled: authored.keys.length <= 1, 'aria-label': `Remove node ${index + 1}`, onClick: () => deleteKeys(new Set([key.id])) })]),
+    ]);
+    body.append(row);
+  }
+  table.append(body);
+  container.append(table, el('div', { className: 'node-controls' }, [el('button', { className: 'small', text: 'Add at playhead', onClick: () => addKey(playhead) }), el('button', { className: 'small', text: 'Delete selected', disabled: !selectedKeys.size || selectedKeys.size >= authored.keys.length, onClick: () => deleteKeys(selectedKeys) })]));
+}
+function editKey(id, property, value) {
+  return transact(p => { const authored = selected(p).authored; const key = authored.keys.find(item => item.id === id); key[property] = value; authored.keys.sort((a, b) => a.time - b.time); }, 'Automation node updated');
+}
+function addKey(time, value) {
+  const item = selected();
+  if (!item?.editable || item.sourceBinding?.provider.kind === 'audio_rms') return;
+  if (!['constant', 'envelope'].includes(item.authored?.kind)) return;
+  if (value === undefined) value = authoredAt(lastFrame, item);
+  if (!Number.isFinite(value)) { showError('Evaluate this time before adding a node, or double-click the timeline to choose its value.'); return; }
+  const id = uid('node');
+  void transact(p => {
+    const current = selected(p).authored;
+    const keys = current.kind === 'envelope' ? current.keys : [];
+    if (keys.some(key => Math.abs(key.time - time) < 1e-8)) throw new Error('A node already exists at that time. Select it to change its value.');
+    keys.push({ id, time, value }); keys.sort((a, b) => a.time - b.time);
+    setAuthored(p, { kind: 'envelope', interpolation: 'septic', keys });
+  }, 'Automation node added').then(ok => { if (ok) { selectedKeys = new Set([id]); renderInspector(); renderTimeline(); } });
+}
+function deleteKeys(ids) {
+  void transact(p => { const authored = selected(p).authored; if (authored.kind !== 'envelope') return; const keys = authored.keys.filter(key => !ids.has(key.id)); if (!keys.length) throw new Error('Keep at least one node, or switch to Constant to remove automation.'); authored.keys = keys; }, 'Automation nodes removed').then(ok => { if (ok) { selectedKeys.clear(); renderInspector(); renderTimeline(); } });
+}
+
+const plot = { left: 50, right: 884, top: 46, bottom: 216, rulerBottom: 27 };
+function scales(item = selected()) {
+  const bounds = item?.bounds ?? { min: 0, max: 1 };
+  const log = item?.coordinate === 'natural_log';
+  const forward = value => log ? Math.log(value) : value;
+  const inverse = value => log ? Math.exp(value) : value;
+  const low = forward(bounds.min), high = forward(bounds.max);
+  return {
+    x: time => plot.left + (time - viewStart) / (viewEnd - viewStart) * (plot.right - plot.left),
+    time: x => viewStart + (x - plot.left) / (plot.right - plot.left) * (viewEnd - viewStart),
+    y: value => plot.bottom - (forward(value) - low) / (high - low || 1) * (plot.bottom - plot.top),
+    value: y => inverse(low + (plot.bottom - y) / (plot.bottom - plot.top) * (high - low || 1)),
+    low, high, inverse,
+  };
+}
+function tracePath(frames, readValue, scale) {
+  let path = '', connected = false;
+  for (const frame of frames) {
+    const value = readValue(frame);
+    if (!Number.isFinite(value) || frame.time_seconds < viewStart || frame.time_seconds > viewEnd) { connected = false; continue; }
+    const y = scale.y(value);
+    if (!Number.isFinite(y)) { connected = false; continue; }
+    path += `${connected ? 'L' : 'M'}${scale.x(frame.time_seconds).toFixed(2)},${y.toFixed(2)} `;
+    connected = true;
+  }
+  return path;
+}
+function renderTimeline() {
+  const svg = $('#timeline'); svg.replaceChildren();
+  if (!session) return;
+  const item = selected(), scale = scales(item);
+  svg.append(svgEl('rect', { class: 'plot-bg', x: 0, y: 0, width: 900, height: 240 }), svgEl('rect', { class: 'ruler-bg', x: plot.left, y: 0, width: plot.right - plot.left, height: plot.rulerBottom }));
+  for (let tick = 0; tick <= 6; tick++) {
+    const time = viewStart + (viewEnd - viewStart) * tick / 6;
+    const x = scale.x(time);
+    svg.append(svgEl('line', { class: 'grid-line', x1: x, x2: x, y1: plot.rulerBottom, y2: plot.bottom }), svgEl('text', { class: 'grid-label', x, y: 18, 'text-anchor': tick === 6 ? 'end' : tick === 0 ? 'start' : 'middle' }, timeLabel(time).replace(/\.00$/, '')));
+  }
+  for (let tick = 0; tick <= 4; tick++) {
+    const y = plot.top + (plot.bottom - plot.top) * tick / 4;
+    const value = scale.inverse(scale.high - (scale.high - scale.low) * tick / 4);
+    svg.append(svgEl('line', { class: 'grid-line', x1: plot.left, x2: plot.right, y1: y, y2: y }), svgEl('text', { class: 'grid-label', x: plot.left - 7, y: y + 3, 'text-anchor': 'end' }, Number(value.toPrecision(3)).toString()));
+  }
+  for (const marker of project().markers.filter(value => value.time_seconds >= viewStart && value.time_seconds <= viewEnd)) {
+    const x = scale.x(marker.time_seconds);
+    svg.append(svgEl('line', { class: 'marker-line', x1: x, x2: x, y1: 27, y2: plot.bottom }), svgEl('text', { class: 'marker-label', x: x + 4, y: 39 }, marker.label));
+  }
+  if (item) {
+    const defs = svgEl('defs'); const clip = svgEl('clipPath', { id: 'plot-clip' }); clip.append(svgEl('rect', { x: plot.left, y: plot.top, width: plot.right - plot.left, height: plot.bottom - plot.top })); defs.append(clip); svg.append(defs);
+    const paths = svgEl('g', { 'clip-path': 'url(#plot-clip)' });
+    paths.append(svgEl('path', { class: 'resolved-trace', d: tracePath(traceFrames, frame => selectedResolved(frame, item), scale) }), svgEl('path', { class: 'authored-trace', d: tracePath(traceFrames, frame => authoredAt(frame, item), scale) }));
+    svg.append(paths);
+    const keys = drag?.keys ?? (item.authored?.kind === 'envelope' ? item.authored.keys : []);
+    for (const key of keys.filter(value => value.time >= viewStart && value.time <= viewEnd)) {
+      svg.append(svgEl('circle', { class: `node${selectedKeys.has(key.id) ? ' selected' : ''}${drag ? ' dragging' : ''}`, 'data-key': key.id, cx: scale.x(key.time), cy: scale.y(key.value), r: selectedKeys.has(key.id) ? 5 : 4.5, tabindex: 0, role: 'button', 'aria-label': `Node at ${number(key.time)} seconds, value ${number(key.value)}` }));
+    }
+    if (!traceFrames.length) svg.append(svgEl('text', { class: 'grid-label', x: (plot.left + plot.right) / 2, y: (plot.top + plot.bottom) / 2, 'text-anchor': 'middle' }, 'Evaluated curve will appear here'));
+    $('#timeline-help').textContent = item.authored ? 'Ruler: seek · double-click: add · drag nodes · Shift: select several' : 'Read-only source signal. Prepare audio to view its trace.';
+  }
+  svg.append(svgEl('line', { class: 'playhead', x1: scale.x(playhead), x2: scale.x(playhead), y1: 0, y2: 240 }));
+}
+async function loadTrace() {
+  if (!session) return;
+  const serial = ++traceRequest, revision = session.revision;
+  try {
+    const response = await request('/api/trace', { start_seconds: viewStart, end_seconds: viewEnd, points: 420, revision });
+    if (serial !== traceRequest || revision !== session.revision) return;
+    traceFrames = Array.isArray(response) ? response : response.frames;
+    renderTimeline();
+  } catch (error) {
+    if (serial !== traceRequest || revision !== session.revision) return;
+    traceFrames = []; renderTimeline();
+    $('#timeline-help').textContent = errorMessage(error);
+  }
+}
+async function refreshFrame() {
+  if (!session || framePending) return;
+  const serial = ++frameRequest, revision = session.revision, time = playhead;
+  framePending = true;
+  try {
+    const frame = await request('/api/frame', { time_seconds: time, revision });
+    if (serial !== frameRequest || revision !== session.revision || (!playing && time !== playhead)) return;
+    lastFrame = frame;
+    renderer?.draw(frame, project());
+    $('#preview-state').textContent = !renderer ? 'RENDERER UNAVAILABLE' : playing ? 'PLAYING' : 'READY';
+    $('#zoom-value').textContent = number(frame.parameters?.['camera.zoom']);
+    $('#brightness-value').textContent = number(frame.parameters?.['color.brightness']);
+    if ($('#inspector-authored')) $('#inspector-authored').textContent = number(authoredAt(frame));
+    if ($('#inspector-resolved')) $('#inspector-resolved').textContent = number(selectedResolved(frame));
+    if ($('#inspector-source')) $('#inspector-source').textContent = number(sourceSample(frame.sources?.[selection.id]));
+    for (const cell of document.querySelectorAll('[data-route-depth]')) cell.textContent = `${number(frame.authored?.[cell.dataset.routeDepth])}${cell.dataset.automated === 'true' ? ' ∿' : ''}`;
+    for (const cell of document.querySelectorAll('[data-route-state]')) {
+      const route = project().routing.routes.find(item => item.id === cell.dataset.routeState);
+      if (route) cell.textContent = route.bypassed ? 'Bypassed' : frame.authored?.[route.depth.parameter_id] === 0 ? 'Zero depth' : 'Connected';
+    }
+  } catch (error) {
+    if (revision !== session.revision) return;
+    pause(); $('#preview-state').textContent = 'PREVIEW UNAVAILABLE'; status(errorMessage(error));
+  } finally {
+    framePending = false;
+    if (session && !playing && (revision !== session.revision || time !== playhead)) void refreshFrame();
+  }
+}
+function updateTransport() {
+  $('#time-display').textContent = timeLabel(playhead);
+  $('#time').value = Number(playhead.toFixed(3));
+  $('#scrub').value = playhead;
+  const line = $('#timeline .playhead');
+  if (line) { const x = scales().x(playhead); line.setAttribute('x1', x); line.setAttribute('x2', x); }
+}
+function seek(time) {
+  if (!session || !Number.isFinite(time)) return;
+  pause(); playhead = Math.max(0, Math.min(project().duration_seconds, time));
+  if (activeAudioId && Number.isFinite($('#audio').duration)) $('#audio').currentTime = Math.min(playhead, $('#audio').duration);
+  updateTransport(); void refreshFrame();
+}
+async function togglePlay() {
+  if (!session || busy) return;
+  if (playing) { pause(); return; }
+  if (playhead >= project().duration_seconds) playhead = 0;
+  const audio = $('#audio');
+  if (audio.dataset.source) {
+    try { audio.currentTime = playhead; await audio.play(); }
+    catch (error) { showError(`Audio playback could not start: ${errorMessage(error)}`); return; }
+  }
+  playing = true; startedAt = performance.now(); startedTime = playhead;
+  setPlayIcon(true); $('#play').classList.add('playing'); $('#play').setAttribute('aria-label', 'Pause');
+  status('Previewing the current project');
+}
+let lastAnimationRequest = 0;
+function tick(now) {
+  if (playing) {
+    const audio = $('#audio');
+    playhead = audio.dataset.source && !audio.paused ? audio.currentTime : startedTime + (now - startedAt) / 1000;
+    if (playhead >= project().duration_seconds) { playhead = project().duration_seconds; pause(); }
+    updateTransport();
+    if (now - lastAnimationRequest > 32) { lastAnimationRequest = now; void refreshFrame(); }
+  }
+  requestAnimationFrame(tick);
+}
+function eventPoint(event) {
+  const bounds = $('#timeline').getBoundingClientRect();
+  return { x: (event.clientX - bounds.left) / bounds.width * 900, y: (event.clientY - bounds.top) / bounds.height * 240 };
+}
+function startDrag(event) {
+  if (busy || event.button !== 0) return;
+  const point = eventPoint(event), item = selected();
+  if (point.y <= plot.rulerBottom) { seek(scales().time(point.x)); return; }
+  const id = event.target.dataset.key;
+  if (!id || !item?.editable || item.authored?.kind !== 'envelope') return;
+  event.preventDefault(); pause();
+  if (event.shiftKey) { if (selectedKeys.has(id)) selectedKeys.delete(id); else selectedKeys.add(id); }
+  else if (!selectedKeys.has(id)) selectedKeys = new Set([id]);
+  if (!selectedKeys.size) { renderInspector(); renderTimeline(); return; }
+  drag = { pointerId: event.pointerId, point, original: clone(item.authored.keys), keys: clone(item.authored.keys), moved: false, selection: clone(selection) };
+  $('#timeline').setPointerCapture(event.pointerId); renderInspector(); renderTimeline();
+}
+function moveDrag(event) {
+  if (!drag || event.pointerId !== drag.pointerId) return;
+  const point = eventPoint(event), scale = scales(), item = selected();
+  if (Math.abs(point.x - drag.point.x) + Math.abs(point.y - drag.point.y) < 2 && !drag.moved) return;
+  drag.moved = true;
+  let dt = scale.time(point.x) - scale.time(drag.point.x);
+  const chosen = drag.original.filter(key => selectedKeys.has(key.id));
+  dt = Math.max(-Math.min(...chosen.map(key => key.time)), Math.min(project().duration_seconds - Math.max(...chosen.map(key => key.time)), dt));
+  // Limit the group at unselected neighbors. Equal times are invalid in the
+  // document; selection gestures never silently merge or delete nodes.
+  for (const key of chosen) {
+    for (const other of drag.original.filter(value => !selectedKeys.has(value.id))) {
+      if (other.time < key.time) dt = Math.max(dt, other.time - key.time + 1e-7);
+      else dt = Math.min(dt, other.time - key.time - 1e-7);
+    }
+  }
+  const dy = point.y - drag.point.y;
+  let limitedDy = dy;
+  for (const key of chosen) limitedDy = Math.max(plot.top - scale.y(key.value), Math.min(plot.bottom - scale.y(key.value), limitedDy));
+  drag.keys = drag.original.map(key => selectedKeys.has(key.id) ? { ...key, time: key.time + dt, value: Math.max(item.bounds.min, Math.min(item.bounds.max, scale.value(scale.y(key.value) + limitedDy))) } : key);
+  renderTimeline();
+}
+function endDrag(event, cancel = false) {
+  if (!drag || event.pointerId !== drag.pointerId) return;
+  const previous = drag; drag = null;
+  if ($('#timeline').hasPointerCapture(event.pointerId)) $('#timeline').releasePointerCapture(event.pointerId);
+  if (cancel || !previous.moved) { renderTimeline(); return; }
+  void transact(p => { selected(p).authored.keys = previous.keys.sort((a, b) => a.time - b.time); }, 'Automation nodes moved');
+}
+
+function confirmReplace() { return !session?.dirty || window.confirm('This project has unsaved changes. Replace it without saving?'); }
+async function openDialog() {
+  if (busy || !confirmReplace()) return;
+  pause(); $('#saved-files').replaceChildren(empty('Loading saved projects…')); $('#open-dialog').showModal();
+  try {
+    const result = await request('/api/files');
+    const files = Array.isArray(result) ? result : result.files ?? [];
+    $('#saved-files').replaceChildren(...files.map(value => {
+      const name = typeof value === 'string' ? value : value.name;
+      return el('button', { className: 'saved-file', onClick: () => openSaved(name) }, [el('span', { text: name }), el('small', { text: 'Open →' })]);
+    }));
+    if (!files.length) $('#saved-files').append(empty('No saved projects in this workspace yet.'));
+    if (startupRecovery) $('#saved-files').prepend(el('button', { className: 'saved-file', onClick: recoverProject }, [el('span', { text: 'Recover last unsaved project' }), el('small', { text: 'Recovery copy →' })]));
+  } catch (error) { $('#saved-files').replaceChildren(empty(errorMessage(error))); }
+}
+async function recoverProject() {
+  if (busy || !confirmReplace()) return;
+  pause(); setBusy(true, 'Opening recovery copy…');
+  try {
+    const next = await request('/api/recover', {});
+    startupRecovery = false;
+    await accept(next, 'Recovered unsaved project · save to keep this version', { reset: true }); $('#open-dialog').close();
+  } catch (error) { showError(error); }
+  finally { setBusy(false); }
+}
+async function openSaved(name) {
+  setBusy(true, 'Opening project…');
+  try { const next = await request('/api/open-saved', { name }); await accept(next, `Opened ${name}`, { reset: true }); $('#open-dialog').close(); }
+  catch (error) { showError(error); }
+  finally { setBusy(false); }
+}
+async function openFile(file) {
+  if (!file) return;
+  pause(); setBusy(true, `Opening ${file.name}…`);
+  try {
+    const next = await request('/api/open', undefined, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-Filename': encodeURIComponent(file.name) }, body: file });
+    await accept(next, `Opened ${file.name}`, { reset: true }); $('#open-dialog').close();
+  } catch (error) { showError(error); status('Open failed · current project preserved'); }
+  finally { $('#project-file').value = ''; setBusy(false); }
+}
+function suggestedName() { return `${project().title.replace(/[^a-z0-9._ -]/gi, '').trim() || 'Untitled project'}.fractalsync`; }
+function showSaveAs() { $('#save-name').value = session.file_name ?? suggestedName(); $('#save-dialog').showModal(); $('#save-name').select(); }
+async function save(name = session.file_name) {
+  if (busy || saving) return;
+  if (!name) { showSaveAs(); return; }
+  pause(); saving = true; setBusy(true, 'Saving project…');
+  try {
+    const candidate = clone(project()); rememberWorkspace(candidate);
+    if (JSON.stringify(candidate.workspace) !== JSON.stringify(project().workspace)) session = await request('/api/update', { project: candidate, revision: session.revision });
+    let next;
+    try { next = await request('/api/save', { name, revision: session.revision }); }
+    catch (error) {
+      if (!errorMessage(error).includes('filename already exists') || !window.confirm(`Replace the existing project “${name}”?`)) throw error;
+      next = await request('/api/save', { name, revision: session.revision, overwrite: true });
+    }
+    await accept(next, `Saved ${next.file_name ?? name}`); $('#save-dialog').close();
+  } catch (error) { showError(error); status('Save failed · changes remain unsaved'); render(); }
+  finally { saving = false; setBusy(false); }
+}
+function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const anchor = el('a', { href: url, download: name }); document.body.append(anchor); anchor.click(); anchor.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+async function exportProject(kind) {
+  if (!kind || busy) return;
+  pause();
+  if (kind === 'document') {
+    const document = clone(project()); rememberWorkspace(document);
+    download(new Blob([JSON.stringify(document, null, 2) + '\n'], { type: 'application/json' }), suggestedName());
+    status('Downloaded an editable project copy; referenced audio remains external'); return;
+  }
+  setBusy(true, kind === 'video' ? 'Rendering video… this may take several minutes' : 'Preparing export…');
+  try {
+    const response = await fetch(`/api/export?kind=${encodeURIComponent(kind)}${kind === 'video' ? '&fps=30&width=1280&height=720' : ''}`);
+    if (!response.ok) throw new Error(await response.text());
+    const blob = await response.blob();
+    const disposition = response.headers.get('Content-Disposition');
+    const filename = disposition?.match(/filename="([^"]+)"/)?.[1] ?? `${project().title.replace(/[^a-z0-9._-]/gi, '-')}.${kind === 'portable' ? 'zip' : kind === 'video' ? 'mp4' : 'performance.json'}`;
+    download(blob, filename);
+    status(`${kind === 'portable' ? 'Portable project' : kind === 'video' ? 'Video' : 'Performance data'} exported`);
+  } catch (error) { showError(error); status('Export failed'); }
+  finally { setBusy(false); }
+}
+async function importAudio(file, existingId) {
+  if (!file || busy) return;
+  pause(); setBusy(true, existingId ? 'Checking replacement audio…' : 'Importing audio…');
+  try {
+    const headers = { 'Content-Type': 'application/octet-stream', 'X-Filename': encodeURIComponent(file.name) };
+    if (existingId) headers['X-Asset-Id'] = existingId;
+    const result = await request('/api/assets', undefined, { method: 'POST', headers, body: file });
+    const next = result.session ?? (result.project ? result : await request('/api/session'));
+    const asset = result.asset;
+    if (!next.project.assets.some(value => value.id === asset.id)) {
+      const candidate = clone(next.project); candidate.assets.push(asset);
+      const updated = await request('/api/update', { project: candidate, revision: next.revision });
+      activeAudioId = asset.id; await accept(updated, `Imported ${asset.name}`);
+    } else { activeAudioId = asset.id; await accept(next, existingId ? `Relinked ${asset.name}` : `Imported ${asset.name}`); }
+    if (!existingId) { $('#source-name').value = `${file.name.replace(/\.[^.]+$/, '')} · low`; openSourceDialog('audio_rms'); }
+  } catch (error) { showError(error); status(existingId ? 'Relink failed · project unchanged' : 'Audio import failed'); }
+  finally { $('#audio-file').value = ''; delete $('#audio-file').dataset.assetId; setBusy(false); }
+}
+async function prepareAudio() {
+  if (busy || preparing) return;
+  pause(); preparing = true; setBusy(true, 'Preparing audio analysis…'); renderAssets();
+  try {
+    const result = await request('/api/prepare', { revision: session.revision });
+    if (result.project) session = result;
+    else session = await request('/api/session');
+    renderAssets(); await refreshFrame(); await loadTrace(); status('Audio analysis ready');
+  } catch (error) { showError(error); status('Audio preparation failed'); }
+  finally { preparing = false; setBusy(false); renderAssets(); }
+}
+function openSourceDialog(kind = 'authored') {
+  $('#source-type').value = kind;
+  $('#source-asset').replaceChildren(...optionList(project().assets.map(asset => [asset.id, asset.name])));
+  if (activeAudioId) $('#source-asset').value = activeAudioId;
+  sourceTypeChanged(); $('#source-dialog').showModal();
+}
+function sourceTypeChanged() {
+  const audio = $('#source-type').value === 'audio_rms';
+  $('#source-audio-fields').hidden = !audio;
+  $('#source-hint').textContent = audio ? 'Causal crossover and RMS analysis of a linked recording. Prepare analysis before auditioning.' : 'A normalized 0–1 control with a constant or an editable envelope.';
+}
+function openRouteDialog() {
+  if (!project().routing.sources.length) { openSourceDialog(); status('Add a source first, then connect it'); return; }
+  $('#route-source').replaceChildren(...optionList(project().routing.sources.map(item => [item.id, item.label])));
+  $('#route-destination').replaceChildren(...optionList(project().routing.parameters.filter(item => item.modulation_eligible).map(item => [item.id, item.label])));
+  if (selection.kind === 'source') $('#route-source').value = selection.id;
+  if (selection.kind === 'parameter') $('#route-destination').value = selection.id;
+  $('#route-dialog').showModal();
+}
+
+async function initialize() {
+  $('#dismiss-error').onclick = clearError;
+  try { renderer = await createProjectRenderer($('#preview'), { fixedSize: exportMode }); }
+  catch (error) { if (exportMode) throw error; showError(error); }
+  window.projectCanvas = $('#preview');
+  window.projectRenderFrame = async (frame, p, dimensions) => {
+    if (!renderer) throw new Error('Julia renderer unavailable');
+    renderer.draw(frame, p, dimensions); return true;
+  };
+  window.projectRendererReady = !!renderer;
+  if (exportMode) return;
+
+  for (const button of document.querySelectorAll('[data-close]')) button.onclick = () => document.getElementById(button.dataset.close).close();
+  $('#new-project').onclick = () => { if (confirmReplace()) { pause(); $('#new-dialog').showModal(); $('#new-title').select(); } };
+  $('#open-project').onclick = openDialog;
+  $('#browse-project').onclick = () => $('#project-file').click();
+  $('#project-file').onchange = event => openFile(event.target.files[0]);
+  $('#save-project').onclick = () => save();
+  $('#save-as').onclick = showSaveAs;
+  $('#recover-project').onclick = recoverProject;
+  $('#export').onchange = event => { const kind = event.target.value; event.target.value = ''; void exportProject(kind); };
+  $('#save-form').onsubmit = event => { event.preventDefault(); void save($('#save-name').value.trim()); };
+  $('#new-form').onsubmit = async event => {
+    event.preventDefault(); if (busy) return; setBusy(true, 'Creating project…');
+    try { const next = await request('/api/new', { title: $('#new-title').value.trim(), duration_seconds: Number($('#new-duration').value) }); await accept(next, 'New project ready', { reset: true }); $('#new-dialog').close(); }
+    catch (error) { showError(error); }
+    finally { setBusy(false); }
+  };
+  $('#project-title').onchange = event => transact(p => { p.title = event.target.value; }, 'Project renamed');
+  $('#duration').onchange = event => transact(p => { p.duration_seconds = Number(event.target.value); }, 'Duration updated');
+  $('#seed-real').onchange = event => transact(p => { p.instrument.julia_seed[0] = Number(event.target.value); }, 'Julia seed updated');
+  $('#seed-imag').onchange = event => transact(p => { p.instrument.julia_seed[1] = Number(event.target.value); }, 'Julia seed updated');
+  $('#time').onchange = event => seek(Number(event.target.value));
+  $('#scrub').oninput = event => seek(Number(event.target.value));
+  $('#rewind').onclick = () => seek(0);
+  $('#play').onclick = togglePlay;
+  $('#stop').onclick = () => seek(0);
+  $('#undo').onclick = () => travelHistory(undoStack, redoStack);
+  $('#redo').onclick = () => travelHistory(redoStack, undoStack);
+  $('#import-audio').onclick = () => { delete $('#audio-file').dataset.assetId; $('#audio-file').click(); };
+  $('#audio-file').onchange = event => importAudio(event.target.files[0], event.target.dataset.assetId);
+  $('#prepare-audio').onclick = prepareAudio;
+  $('#add-source').onclick = () => { $('#source-name').value = 'Modulation'; openSourceDialog(); };
+  $('#source-type').onchange = sourceTypeChanged;
+  $('#source-form').onsubmit = async event => {
+    event.preventDefault(); const id = uid('source'); const kind = $('#source-type').value;
+    if (kind === 'audio_rms' && !$('#source-asset').value) { showError('Import an audio asset before adding an RMS source.'); return; }
+    const result = await transact(p => {
+      p.routing.sources.push({ id, label: $('#source-name').value.trim(), port: { kind: 'control', semantic: 'normalized_level', unit: 'normalized_amplitude', bounds: { min: 0, max: 1 } }, clock: { kind: 'song_seconds' }, provenance: { kind: 'live' } });
+      const provider = kind === 'authored' ? { kind, value: { kind: 'constant', value: .5 } } : { kind, asset_id: $('#source-asset').value, band: $('#source-band').value, low_hz: 250, high_hz: 2000, rms_window_seconds: .045, normalization_gain: 4 };
+      p.source_bindings.push({ source_id: id, provider });
+    }, kind === 'audio_rms' ? 'Audio source added · prepare analysis to audition' : 'Authored source added');
+    if (result) { $('#source-dialog').close(); choose('source', id); }
+  };
+  $('#add-route').onclick = openRouteDialog;
+  $('#route-form').onsubmit = async event => {
+    event.preventDefault(); const id = uid('route');
+    const result = await transact(p => {
+      const source = p.routing.sources.find(item => item.id === $('#route-source').value);
+      const parameter = p.routing.parameters.find(item => item.id === $('#route-destination').value);
+      p.routing.routes.push({ id, label: source.label, source_id: source.id, parameter_id: parameter.id, depth: { parameter_id: `${id}.depth`, label: 'Depth', unit: 'unitless', bounds: { min: 0, max: 1 }, authored: { kind: 'constant', value: .25 } }, bypassed: false });
+    }, 'Connection added');
+    if (result) { $('#route-dialog').close(); choose('route', id); }
+  };
+  $('#add-marker').onclick = () => { const label = window.prompt('Marker name', 'Section'); if (label?.trim()) void transact(p => { p.markers.push({ id: uid('marker'), label: label.trim(), time_seconds: playhead }); }, 'Marker added'); };
+  $('#fit-view').onclick = () => { viewStart = 0; viewEnd = project().duration_seconds; renderTimeline(); void loadTrace(); };
+  $('#timeline').addEventListener('pointerdown', startDrag);
+  $('#timeline').addEventListener('pointermove', moveDrag);
+  $('#timeline').addEventListener('pointerup', event => endDrag(event));
+  $('#timeline').addEventListener('pointercancel', event => endDrag(event, true));
+  $('#timeline').addEventListener('lostpointercapture', event => { if (drag) endDrag(event, true); });
+  $('#timeline').addEventListener('dblclick', event => { const point = eventPoint(event); if (!event.target.dataset.key && point.y >= plot.top && point.y <= plot.bottom && point.x >= plot.left && point.x <= plot.right) { const scale = scales(); addKey(scale.time(point.x), scale.value(point.y)); } });
+  $('#timeline').addEventListener('wheel', event => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault(); const point = eventPoint(event), scale = scales(); const center = scale.time(point.x);
+    const factor = event.deltaY > 0 ? 1.2 : 1 / 1.2;
+    const span = Math.min(project().duration_seconds, Math.max(.1, (viewEnd - viewStart) * factor));
+    const ratio = Math.max(0, Math.min(1, (point.x - plot.left) / (plot.right - plot.left)));
+    viewStart = Math.max(0, Math.min(project().duration_seconds - span, center - ratio * span)); viewEnd = viewStart + span;
+    renderTimeline(); clearTimeout(window.projectZoomTimer); window.projectZoomTimer = setTimeout(() => void loadTrace(), 150);
+  }, { passive: false });
+  window.addEventListener('keydown', event => {
+    const typing = event.target.matches('input,select,textarea,[contenteditable=true]');
+    const modifier = event.ctrlKey || event.metaKey;
+    if (event.key === 'Escape' && drag) { endDrag({ pointerId: drag.pointerId }, true); return; }
+    if (modifier && event.key.toLowerCase() === 's') { event.preventDefault(); if (event.shiftKey) showSaveAs(); else void save(); return; }
+    if (typing || document.querySelector('dialog[open]')) return;
+    if (modifier && event.key.toLowerCase() === 'o') { event.preventDefault(); void openDialog(); }
+    else if (modifier && event.key.toLowerCase() === 'n') { event.preventDefault(); $('#new-project').click(); }
+    else if (modifier && event.key.toLowerCase() === 'z') { event.preventDefault(); void (event.shiftKey ? travelHistory(redoStack, undoStack) : travelHistory(undoStack, redoStack)); }
+    else if (modifier && event.key.toLowerCase() === 'y') { event.preventDefault(); void travelHistory(redoStack, undoStack); }
+    else if (event.code === 'Space') { event.preventDefault(); void togglePlay(); }
+    else if (event.key === 'Delete' && selectedKeys.size) { event.preventDefault(); deleteKeys(selectedKeys); }
+  });
+  window.addEventListener('beforeunload', event => { if (session?.dirty || busy) { event.preventDefault(); event.returnValue = ''; } });
+  window.addEventListener('resize', () => { if (lastFrame) renderer?.draw(lastFrame, project()); });
+  try { const initial = await request('/api/session'); startupRecovery = !!initial.recovery_available; await accept(initial, startupRecovery ? 'An unsaved project is available to recover' : 'Project ready', { reset: true }); }
+  catch (error) { showError(error); status('Project could not be opened'); }
+  finally { setBusy(false); }
+  requestAnimationFrame(tick);
+}
+initialize().catch(error => { showError(error); status('Workspace initialization failed'); window.projectRendererError = errorMessage(error); });
