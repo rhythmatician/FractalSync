@@ -8,8 +8,9 @@ remains authoritative when validating a changed graph.
 
 An additive destination may contain non-overlapping recorded baseline segments
 and multiple half-open evidence ranges. Segments are sorted by frame, validated
-against the same clock and never extrapolate through a gap. Only constant and
-sampled-envelope values are supported inside segments in this version.
+against the same clock and never extrapolate through a gap. Segments may hold
+constant, sampled-envelope, analytic or bound-analytic values; nested segmented
+values are rejected.
 
 The shared routing document accepts a `brightness` parameter with `add`
 composition and a `linear` edit coordinate. New providers can declare the

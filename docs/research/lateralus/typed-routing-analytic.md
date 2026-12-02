@@ -12,6 +12,14 @@ without affecting interpolation; with no keys, it becomes the evaluated value.
 An empty envelope without fallback is invalid. Existing documents without the
 optional field keep their previous behavior.
 
+A multiplicative route may name an optional normalized weight source. Rust
+then evaluates its log contribution as `weight * log(1 + depth * signal)`.
+Both source samples and their evidence ranges must be valid while the route is
+active; missing or invalid input cannot silently become zero. Without a weight
+source, old documents retain weight one and their serialized form is unchanged.
+Segmented automation also accepts bounded analytic and bound-analytic segments;
+binding IDs remain unique across the entire document.
+
 The routing document accepts an `analytic` authored value containing a typed
 expression over song time in seconds. Constants, arithmetic, powers, clamps,
 quintic and septic easing, and piecewise half-open time intervals can be
