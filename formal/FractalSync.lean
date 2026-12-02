@@ -170,4 +170,8 @@ import FractalSync.SampledAction
 import FractalSync.ApparentRotation
 import FractalSync.ApparentScaling
 import FractalSync.JuliaEyeDynamics
+import FractalSync.PaletteSpatial
+import FractalSync.PaletteSinusoid
+import FractalSync.PaletteTemporal
+import FractalSync.PaletteEscape
 /-! Development-time mathematical research for FractalSync. -/

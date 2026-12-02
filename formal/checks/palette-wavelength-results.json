@@ -1,0 +1,638 @@
+{
+  "comparison_asset": "docs/research/assets/palette-wavelength/comparison.png",
+  "issue": 315,
+  "reproduction": {
+    "alternate_output_options": "--output PATH --image PATH",
+    "command": ".venv/bin/python formal/checks/check_palette_wavelength.py",
+    "image_dependency": "pillow==12.1.0 (formal/checks/requirements.txt)"
+  },
+  "sampled_julia_fields": [
+    {
+      "c": [
+        -0.7269,
+        0.1889
+      ],
+      "cases": [
+        {
+          "N": 32.0,
+          "circular_concentration": 0.6803474482347676,
+          "first_harmonic": [
+            -0.6270318038862055,
+            0.26401471026208156
+          ],
+          "mean_rgb": [
+            0.6320073551310408,
+            0.32395228386140124,
+            0.18648409805689728
+          ],
+          "mean_rgb_harmonic_identity_max_error": 5.551115123125783e-17,
+          "phase": 0.0,
+          "resolved_neighbor_edge_count": 80720,
+          "resolved_neighbor_lipschitz_rms_envelope": 2.0180673654762313,
+          "resolved_neighbor_rgb_rms_difference": 0.36849527494642736,
+          "rgb_variance_lipschitz_bound": 14.360065635352326,
+          "rgb_variance_sum": 0.18246497323697097,
+          "second_harmonic": [
+            0.3289136855623814,
+            -0.4923287282121315
+          ],
+          "unwrapped_full_range_cycles": 3.597201602980887,
+          "variance_harmonic_identity_error": 5.551115123125783e-17,
+          "wavelength": 5.656854249492381,
+          "weighted_scalar_variance": 23.279661557688918
+        },
+        {
+          "N": 288.0,
+          "circular_concentration": 0.7358402816502561,
+          "first_harmonic": [
+            0.44256150639633884,
+            0.5878777365705657
+          ],
+          "mean_rgb": [
+            0.7939388682852829,
+            0.8517928217190366,
+            0.7212807531981694
+          ],
+          "mean_rgb_harmonic_identity_max_error": 1.1102230246251565e-16,
+          "phase": 0.0,
+          "resolved_neighbor_edge_count": 80720,
+          "resolved_neighbor_lipschitz_rms_envelope": 0.6726891218254105,
+          "resolved_neighbor_rgb_rms_difference": 0.34333337717849366,
+          "rgb_variance_lipschitz_bound": 1.5955628483724813,
+          "rgb_variance_sum": 0.19188328165863955,
+          "second_harmonic": [
+            -0.19346788677079396,
+            0.7022069269355932
+          ],
+          "unwrapped_full_range_cycles": 1.1990672009936294,
+          "variance_harmonic_identity_error": 1.1102230246251565e-16,
+          "wavelength": 16.97056274847714,
+          "weighted_scalar_variance": 23.279661557688918
+        },
+        {
+          "N": 288.0,
+          "circular_concentration": 0.7358402816502561,
+          "first_harmonic": [
+            0.44256150639633884,
+            0.5878777365705657
+          ],
+          "mean_rgb": [
+            0.6372226225740272,
+            0.30448128214245995,
+            0.15862750275001927
+          ],
+          "mean_rgb_harmonic_identity_max_error": 2.7755575615628914e-17,
+          "phase": 0.29187241425813626,
+          "resolved_neighbor_edge_count": 80720,
+          "resolved_neighbor_lipschitz_rms_envelope": 0.6726891218254105,
+          "resolved_neighbor_rgb_rms_difference": 0.3391447091599487,
+          "rgb_variance_lipschitz_bound": 1.5955628483724813,
+          "rgb_variance_sum": 0.1608561419687254,
+          "second_harmonic": [
+            -0.19346788677079396,
+            0.7022069269355932
+          ],
+          "unwrapped_full_range_cycles": 1.1990672009936294,
+          "variance_harmonic_identity_error": 2.7755575615628914e-17,
+          "wavelength": 16.97056274847714,
+          "weighted_scalar_variance": 23.279661557688918
+        },
+        {
+          "N": 8192.0,
+          "circular_concentration": 0.9468798631394884,
+          "first_harmonic": [
+            0.8983899872502188,
+            0.2991269062247792
+          ],
+          "mean_rgb": [
+            0.6495634531123896,
+            0.951317575652259,
+            0.9491949936251094
+          ],
+          "mean_rgb_harmonic_identity_max_error": 1.1102230246251565e-16,
+          "phase": 0.0,
+          "resolved_neighbor_edge_count": 80720,
+          "resolved_neighbor_lipschitz_rms_envelope": 0.12612921034226446,
+          "resolved_neighbor_rgb_rms_difference": 0.09154071742794996,
+          "rgb_variance_lipschitz_bound": 0.05609400638809502,
+          "rgb_variance_sum": 0.02647267718663455,
+          "second_harmonic": [
+            0.6930365592685385,
+            0.44191351295541526
+          ],
+          "unwrapped_full_range_cycles": 0.22482510018630544,
+          "variance_harmonic_identity_error": 6.591949208711867e-17,
+          "wavelength": 90.50966799187809,
+          "weighted_scalar_variance": 23.279661557688918
+        }
+      ],
+      "center": [
+        0,
+        0
+      ],
+      "dimensions": [
+        240,
+        180
+      ],
+      "horizontal_width": 3.2,
+      "median_sqrt_count_anchor": 2.4766195603586083,
+      "name": "default seed",
+      "nonpositive_escaped_count": 0,
+      "nonpositive_escaped_count_checked": true,
+      "resolved_pixels": 41716,
+      "sqrt_count_range": [
+        2.0070972817633326,
+        22.35594245586657
+      ],
+      "unresolved_fraction": 0.034351851851851856
+    },
+    {
+      "c": [
+        -0.745,
+        0.113
+      ],
+      "cases": [
+        {
+          "N": 32.0,
+          "circular_concentration": 0.6685918734539219,
+          "first_harmonic": [
+            -0.5986051299030801,
+            0.29780361264152205
+          ],
+          "mean_rgb": [
+            0.648901806320761,
+            0.3453814242892461,
+            0.20069743504846
+          ],
+          "mean_rgb_harmonic_identity_max_error": 5.551115123125783e-17,
+          "phase": 0.0,
+          "resolved_neighbor_edge_count": 84260,
+          "resolved_neighbor_lipschitz_rms_envelope": 1.872517645685221,
+          "resolved_neighbor_rgb_rms_difference": 0.3808976166578028,
+          "rgb_variance_lipschitz_bound": 12.007448974233387,
+          "rgb_variance_sum": 0.19734660435224546,
+          "second_harmonic": [
+            0.35076214953526275,
+            -0.46719958764069525
+          ],
+          "unwrapped_full_range_cycles": 3.5968746360280215,
+          "variance_harmonic_identity_error": 2.7755575615628914e-17,
+          "wavelength": 5.656854249492381,
+          "weighted_scalar_variance": 19.46574308150883
+        },
+        {
+          "N": 288.0,
+          "circular_concentration": 0.6774891717344569,
+          "first_harmonic": [
+            0.37299435192211605,
+            0.5655676716818607
+          ],
+          "mean_rgb": [
+            0.7827838358409304,
+            0.8170955530494255,
+            0.6864971759610581
+          ],
+          "mean_rgb_harmonic_identity_max_error": 1.1102230246251565e-16,
+          "phase": 0.0,
+          "resolved_neighbor_edge_count": 84260,
+          "resolved_neighbor_lipschitz_rms_envelope": 0.6241725485617404,
+          "resolved_neighbor_rgb_rms_difference": 0.3339715437951563,
+          "rgb_variance_lipschitz_bound": 1.3341609971370436,
+          "rgb_variance_sum": 0.23186689623397333,
+          "second_harmonic": [
+            -0.16083126186289684,
+            0.6592822045963962
+          ],
+          "unwrapped_full_range_cycles": 1.1989582120093407,
+          "variance_harmonic_identity_error": 5.551115123125783e-17,
+          "wavelength": 16.97056274847714,
+          "weighted_scalar_variance": 19.46574308150883
+        },
+        {
+          "N": 288.0,
+          "circular_concentration": 0.6774891717344569,
+          "first_harmonic": [
+            0.37299435192211605,
+            0.5655676716818607
+          ],
+          "mean_rgb": [
+            0.6025592074823972,
+            0.2990949345622391,
+            0.17715405622039687
+          ],
+          "mean_rgb_harmonic_identity_max_error": 1.1102230246251565e-16,
+          "phase": 0.2938372663731889,
+          "resolved_neighbor_edge_count": 84260,
+          "resolved_neighbor_lipschitz_rms_envelope": 0.6241725485617404,
+          "resolved_neighbor_rgb_rms_difference": 0.3332642686802382,
+          "rgb_variance_lipschitz_bound": 1.3341609971370436,
+          "rgb_variance_sum": 0.18173825999841903,
+          "second_harmonic": [
+            -0.16083126186289684,
+            0.6592822045963962
+          ],
+          "unwrapped_full_range_cycles": 1.1989582120093407,
+          "variance_harmonic_identity_error": 5.551115123125783e-17,
+          "wavelength": 16.97056274847714,
+          "weighted_scalar_variance": 19.46574308150883
+        },
+        {
+          "N": 8192.0,
+          "circular_concentration": 0.9552612435177337,
+          "first_harmonic": [
+            0.9073328427342717,
+            0.2987827904394631
+          ],
+          "mean_rgb": [
+            0.6493913952197315,
+            0.9548339035928332,
+            0.9536664213671359
+          ],
+          "mean_rgb_harmonic_identity_max_error": 0.0,
+          "phase": 0.0,
+          "resolved_neighbor_edge_count": 84260,
+          "resolved_neighbor_lipschitz_rms_envelope": 0.11703235285532632,
+          "resolved_neighbor_rgb_rms_difference": 0.0848313996533628,
+          "rgb_variance_lipschitz_bound": 0.04690409755559917,
+          "rgb_variance_sum": 0.02244577719255551,
+          "second_harmonic": [
+            0.7073391497317405,
+            0.46372167954716154
+          ],
+          "unwrapped_full_range_cycles": 0.22480466475175134,
+          "variance_harmonic_identity_error": 1.734723475976807e-17,
+          "wavelength": 90.50966799187809,
+          "weighted_scalar_variance": 19.46574308150883
+        }
+      ],
+      "center": [
+        0,
+        0
+      ],
+      "dimensions": [
+        240,
+        180
+      ],
+      "horizontal_width": 3.2,
+      "median_sqrt_count_anchor": 2.4932918834135975,
+      "name": "Lateralus seed, new fixed view",
+      "nonpositive_escaped_count": 0,
+      "nonpositive_escaped_count_checked": true,
+      "resolved_pixels": 42726,
+      "sqrt_count_range": [
+        2.0118389958444465,
+        22.358834565550918
+      ],
+      "unresolved_fraction": 0.010972222222222272
+    },
+    {
+      "c": [
+        0.3,
+        0.6
+      ],
+      "cases": [
+        {
+          "N": 32.0,
+          "circular_concentration": 0.6600737845560766,
+          "first_harmonic": [
+            -0.6328523328840235,
+            0.18760417325163878
+          ],
+          "mean_rgb": [
+            0.5938020866258193,
+            0.29914133703641443,
+            0.18357383355798823
+          ],
+          "mean_rgb_harmonic_identity_max_error": 0.0,
+          "phase": 0.0,
+          "resolved_neighbor_edge_count": 85980,
+          "resolved_neighbor_lipschitz_rms_envelope": 0.3210181047574711,
+          "resolved_neighbor_rgb_rms_difference": 0.2093385440846781,
+          "rgb_variance_lipschitz_bound": 0.7055481023612071,
+          "rgb_variance_sum": 0.1825135791991756,
+          "second_harmonic": [
+            0.29105270212184053,
+            -0.4581044008842732
+          ],
+          "unwrapped_full_range_cycles": 1.388033320516258,
+          "variance_harmonic_identity_error": 8.326672684688674e-17,
+          "wavelength": 5.656854249492381,
+          "weighted_scalar_variance": 1.143791501565485
+        },
+        {
+          "N": 288.0,
+          "circular_concentration": 0.9282779040493883,
+          "first_harmonic": [
+            0.45332752377407914,
+            0.8100580370165998
+          ],
+          "mean_rgb": [
+            0.9050290185082999,
+            0.9214449192052453,
+            0.7266637618870395
+          ],
+          "mean_rgb_harmonic_identity_max_error": 1.1102230246251565e-16,
+          "phase": 0.0,
+          "resolved_neighbor_edge_count": 85980,
+          "resolved_neighbor_lipschitz_rms_envelope": 0.10700603491915704,
+          "resolved_neighbor_rgb_rms_difference": 0.10063692944564126,
+          "rgb_variance_lipschitz_bound": 0.07839423359568971,
+          "rgb_variance_sum": 0.05234038006759209,
+          "second_harmonic": [
+            -0.33713218768784936,
+            0.7015659933336642
+          ],
+          "unwrapped_full_range_cycles": 0.46267777350541944,
+          "variance_harmonic_identity_error": 1.3877787807814457e-16,
+          "wavelength": 16.97056274847714,
+          "weighted_scalar_variance": 1.143791501565485
+        },
+        {
+          "N": 288.0,
+          "circular_concentration": 0.9282779040493883,
+          "first_harmonic": [
+            0.45332752377407914,
+            0.8100580370165998
+          ],
+          "mean_rgb": [
+            0.6122945201384193,
+            0.20166445251882975,
+            0.049650238666141336
+          ],
+          "mean_rgb_harmonic_identity_max_error": 5.551115123125783e-17,
+          "phase": 0.29230899671536015,
+          "resolved_neighbor_edge_count": 85980,
+          "resolved_neighbor_lipschitz_rms_envelope": 0.10700603491915704,
+          "resolved_neighbor_rgb_rms_difference": 0.07772028008806979,
+          "rgb_variance_lipschitz_bound": 0.07839423359568971,
+          "rgb_variance_sum": 0.043962813311393775,
+          "second_harmonic": [
+            -0.33713218768784936,
+            0.7015659933336642
+          ],
+          "unwrapped_full_range_cycles": 0.46267777350541944,
+          "variance_harmonic_identity_error": 6.938893903907228e-18,
+          "wavelength": 16.97056274847714,
+          "weighted_scalar_variance": 1.143791501565485
+        },
+        {
+          "N": 8192.0,
+          "circular_concentration": 0.9972526045123967,
+          "first_harmonic": [
+            0.9768996487846108,
+            0.20044907934750636
+          ],
+          "mean_rgb": [
+            0.6002245396737531,
+            0.9540747151708677,
+            0.9884498243923053
+          ],
+          "mean_rgb_harmonic_identity_max_error": 1.1102230246251565e-16,
+          "phase": 0.0,
+          "resolved_neighbor_edge_count": 85980,
+          "resolved_neighbor_lipschitz_rms_envelope": 0.020063631547341945,
+          "resolved_neighbor_rgb_rms_difference": 0.014544119733384668,
+          "rgb_variance_lipschitz_bound": 0.0027560472748484654,
+          "rgb_variance_sum": 0.0015400934021856608,
+          "second_harmonic": [
+            0.9094959747995541,
+            0.3887963737452747
+          ],
+          "unwrapped_full_range_cycles": 0.08675208253226613,
+          "variance_harmonic_identity_error": 1.3357370765021415e-16,
+          "wavelength": 90.50966799187809,
+          "weighted_scalar_variance": 1.143791501565485
+        }
+      ],
+      "center": [
+        0,
+        0
+      ],
+      "dimensions": [
+        240,
+        180
+      ],
+      "horizontal_width": 3.2,
+      "median_sqrt_count_anchor": 2.480324085351209,
+      "name": "fast-escape comparison",
+      "nonpositive_escaped_count": 0,
+      "nonpositive_escaped_count_checked": true,
+      "resolved_pixels": 43200,
+      "sqrt_count_range": [
+        1.9768873466654138,
+        9.828789534264828
+      ],
+      "unresolved_fraction": 0.0
+    }
+  ],
+  "scalar_field_protocol": {
+    "accent": 0,
+    "arithmetic": "Python complex/float binary64; libm transcendental functions",
+    "escape_radius": 100000.0,
+    "escape_test": "|z_(i+1)|^2 > 1e10, checked after the update",
+    "iteration_cap": 500,
+    "lighting": "omitted",
+    "palette_rgb_offsets": [
+      0.0,
+      0.15,
+      0.25
+    ],
+    "recurrence": "z_(n+1)=z_n^2+c; z_0 is the pixel-center coordinate",
+    "sampling": "one midpoint sample per pixel; no antialiasing",
+    "saturation": 1,
+    "scalar_palette_input": "sqrt(smooth_count) for positive, resolved samples",
+    "shader_hard_cap": 1024,
+    "smooth_count": "i+1-log2(log(|z_(i+1)|)/log(R)); i starts at zero",
+    "steps": 0
+  },
+  "shader_path": "shared/shaders/julia.frag",
+  "shader_sha256": "7694b52c9a9b153878c42ec9e2be07a5ab3b0c655ca37bc485a6d93409df9ded",
+  "source_commit": "6798be8b35dbbf9a0a9148c72a6c455b0ed48a31",
+  "source_formula_locations": {
+    "cycle_clamp_and_fract": "394-397",
+    "finite_iteration_and_smoothing": "269-297",
+    "lighting_overlay": "465-514",
+    "nonperiodic_accent": "411-414",
+    "phase_and_time_drift": "406-409",
+    "radius_squared": "58",
+    "saturation": "416-417",
+    "sine_palette": "206-210",
+    "step_quantization": "399-404",
+    "unresolved_black": "350,391-392"
+  },
+  "synthetic_and_analytic_checks": {
+    "accent_fract_seam": {
+      "accent": 1,
+      "brightness": 0.5,
+      "harmony_phase": 0,
+      "hue": 0.5,
+      "limit_rgb_jump_norm": 0.1272592401137818,
+      "saturation": 1,
+      "step": 0
+    },
+    "bounded_field_collapse": [
+      {
+        "bounded_field_envelope": 31.100180567108563,
+        "max_rgb_deviation_from_phase_color": 1.3485963053762031,
+        "wavelength": 1.0
+      },
+      {
+        "bounded_field_envelope": 3.110018056710856,
+        "max_rgb_deviation_from_phase_color": 1.1340352953196366,
+        "wavelength": 10.0
+      },
+      {
+        "bounded_field_envelope": 0.31100180567108565,
+        "max_rgb_deviation_from_phase_color": 0.2558565481957463,
+        "wavelength": 100.0
+      },
+      {
+        "bounded_field_envelope": 0.031100180567108563,
+        "max_rgb_deviation_from_phase_color": 0.02407344862251875,
+        "wavelength": 1000.0
+      }
+    ],
+    "finite_bailout_branch_seam": {
+      "R": 100000.0,
+      "boundary_value": "z_n=R (positive real)",
+      "c": 1,
+      "decimal_precision": 70,
+      "formula": "1 - log2(log(R^2+c)/log(R))",
+      "meaning": "Nonzero mismatch between adjacent ideal finite-bailout formulas at a radius threshold; not a global discontinuity theorem or GPU measurement.",
+      "next_branch_minus_current_branch_limit": "-6.265544952945748034897502530396607682690810560546465663444E-12"
+    },
+    "generic_scalar_palette_counterexample": {
+      "lambda1_derivative": 3.8473413874435795e-16,
+      "lambda3_derivative": 1.8137993642342178,
+      "palette": "sin(2*pi*q), u(x)=x, x=1/4, phase=0"
+    },
+    "literal_rgb_palette_slope": {
+      "N32_to_N40_sampled_max_slope_ratio": 1.264900314853521,
+      "identity": "||P'(q)||^2 = pi^2 * (1 + cos(2*pi*(q+0.15))^2)",
+      "lambda_tripling_ratio_sampled_range": [
+        0.23675668301283437,
+        0.47018271334807477
+      ],
+      "lambda_tripling_ratio_theoretical_bounds": [
+        0.2357022603955158,
+        0.47140452079103173
+      ],
+      "sampled_identity_max_error": 1.0658141036401503e-14,
+      "scope": "Unaccented, unquantized, unlit RGB before saturation; same differentiable scalar field."
+    },
+    "nonmonotone_sampled_coherence": {
+      "N288": {
+        "circular_concentration": 0.5000000000000001,
+        "first_harmonic": [
+          -0.5000000000000001,
+          1.6653345369377348e-16
+        ],
+        "mean_rgb": [
+          0.5000000000000001,
+          0.29774575140626314,
+          0.25000000000000006
+        ],
+        "mean_rgb_harmonic_identity_max_error": 1.1102230246251565e-16,
+        "rgb_variance_lipschitz_bound": 0.5483113556160754,
+        "rgb_variance_sum": 0.25227965677734876,
+        "second_harmonic": [
+          -0.49999999999999983,
+          3.885780586188048e-16
+        ],
+        "variance_harmonic_identity_error": 0.0,
+        "weighted_scalar_variance": 8.0
+      },
+      "N32": {
+        "circular_concentration": 1.0,
+        "first_harmonic": [
+          1.0,
+          -3.6739403974420594e-16
+        ],
+        "mean_rgb": [
+          0.49999999999999983,
+          0.9045084971874735,
+          1.0
+        ],
+        "mean_rgb_harmonic_identity_max_error": 1.1102230246251565e-16,
+        "rgb_variance_lipschitz_bound": 4.934802200544678,
+        "rgb_variance_sum": 9.244463733058733e-33,
+        "second_harmonic": [
+          1.0,
+          -7.347880794884119e-16
+        ],
+        "variance_harmonic_identity_error": 9.244463733058733e-33,
+        "weighted_scalar_variance": 8.0
+      },
+      "u_values": [
+        5.656854249492381,
+        11.313708498984761
+      ]
+    },
+    "nonuniform_distribution": {
+      "actual_weighted": {
+        "circular_concentration": 0.6,
+        "first_harmonic": [
+          0.6,
+          1.2246467991473533e-17
+        ],
+        "mean_rgb": [
+          0.7628920040131592,
+          0.7714481157398059,
+          0.6445261022305144
+        ],
+        "mean_rgb_harmonic_identity_max_error": 1.1102230246251565e-16,
+        "rgb_variance_lipschitz_bound": 1.2830485721416165,
+        "rgb_variance_sum": 0.2591227196924607,
+        "second_harmonic": [
+          0.6,
+          2.4492935982947062e-17
+        ],
+        "variance_harmonic_identity_error": 0.0,
+        "weighted_scalar_variance": 0.065
+      },
+      "incorrect_uniform_substitute": {
+        "circular_concentration": 4.329780281177466e-17,
+        "first_harmonic": [
+          -3.0616169978683824e-17,
+          3.061616997868383e-17
+        ],
+        "mean_rgb": [
+          0.5,
+          0.5,
+          0.4999999999999999
+        ],
+        "mean_rgb_harmonic_identity_max_error": 1.1102230246251565e-16,
+        "rgb_variance_lipschitz_bound": 1.5421256876702123,
+        "rgb_variance_sum": 0.37499999999999994,
+        "second_harmonic": [
+          0.0,
+          6.123233995736765e-17
+        ],
+        "variance_harmonic_identity_error": 5.551115123125783e-17,
+        "weighted_scalar_variance": 0.078125
+      },
+      "u_values": [
+        0,
+        0.25,
+        0.5,
+        0.75
+      ],
+      "weights": [
+        7,
+        1,
+        1,
+        1
+      ]
+    },
+    "unwrapped_spatial_derivative_ratio_32_to_288": 0.33333333333333337,
+    "wavelength_ratio_32_to_288": 2.9999999999999996
+  },
+  "trust_boundary": [
+    "Exact-formula diagnostics with sampled binary64 arithmetic, not a verified GPU implementation.",
+    "The palette-only comparison reuses the current scalar formula and sine offsets; every other shader effect is omitted.",
+    "Finite nonescape is unresolved, not evidence of connectedness or Julia membership.",
+    "The Lateralus label identifies a recorded seed only. No claim to recover its human cue, camera, phase or image.",
+    "RGB variance, edge differences and harmonic concentration are diagnostics, not validated measures of perception.",
+    "Mean/variance/harmonic formulas use the actual sampled distribution and arbitrary nonnegative normalized weights."
+  ]
+}

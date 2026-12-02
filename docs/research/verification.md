@@ -575,3 +575,99 @@ results. Hosted workflow results for the published increment are tracked on
 No runtime or training code was changed, so the application test suite was
 not rerun locally. Automatically triggered GitHub workflows are tracked
 separately on the PR.
+
+## 2026-11-30: #315 palette wavelength and visual alignment
+
+This independent increment starts from `main` at
+`6798be8b35dbbf9a0a9148c72a6c455b0ed48a31`. It adds four research modules,
+a standalone numerical probe, a comparison panel and the
+[palette research note](315-palette-wavelength.md). It does not depend on
+the other open research PRs.
+
+### Environment and required checks
+
+| Component/check | Observed result |
+| --- | --- |
+| Installer | Elan 4.5.0, `36ddaff58` |
+| Lean | 4.24.0, `797c613eb9b6d4ec95db23e3e00af9ac6657f24b` |
+| Lake | 5.0.0-src+797c613 |
+| Mathlib | Unchanged pin `f897ebcf72cd16f89ab4577d0c826cd14afaafc7` |
+| `lake build --wfail` | Passed, 2,931 Lake jobs |
+| `lake env lean Audit.lean` | Passed for 4,311 project declarations |
+| Transitive axioms | Exactly `propext`, `Classical.choice`, `Quot.sound` |
+| Source/whitespace checks | All new modules imported; no placeholders, added axioms or native evaluation; `git diff --check` passed |
+
+The fresh environment required installing the pinned toolchain and fetching
+Mathlib's cache. A broad download encountered HTTP 429 responses; the retry
+with one concurrent download succeeded. All 2,726 required dependency cache
+files were unpacked. Dependency pins, the committed manifest, Lake options,
+the audit implementation/allowlist and CI workflow are unchanged.
+
+To limit memory during setup, the 184 preexisting modules were first built
+in dependency order, one Lake invocation at a time. All four new modules
+were checked individually and built with warnings treated as errors. The
+full umbrella build and unchanged transitive audit then passed as recorded
+above. These checks cover the final Lean source imported by the umbrella.
+
+| New module | Explicit theorem/lemma declarations |
+| --- | ---: |
+| `PaletteSpatial` | 14 |
+| `PaletteSinusoid` | 11 |
+| `PaletteTemporal` | 17 |
+| `PaletteEscape` | 9 |
+| **New total** | **51** |
+
+The source inventory reconciles 1,901 preexisting declarations plus 51 new
+declarations, for **1,952** in 188 modules: 174 result modules and fourteen
+analysis-support modules. The former README omitted the already imported
+two-declaration `GestureExecution` module; its inventory correction is not
+new mathematical work. Helper lemmas are included in these counts, while
+definitions and compiler-generated declarations are counted separately by
+the transitive audit.
+
+### Numerical checks and review
+
+The repository Python environment ran:
+
+```text
+.venv/bin/python formal/checks/check_palette_wavelength.py
+.venv/bin/python formal/checks/check_palette_wavelength.py --output /tmp/palette-wavelength-repeat.json --image /tmp/palette-wavelength-repeat.png
+.venv/bin/python -m py_compile formal/checks/check_palette_wavelength.py
+```
+
+Pillow 12.1.0 matches the existing optional-check requirements. The comparison
+PNG was visually inspected. Repeated JSON and PNG outputs matched byte for
+byte. Final SHA-256 values:
+
+```text
+palette-wavelength-results.json
+659aed06339bbc9e1e990aa9cd1f90e1d178024051ee84cfa94feaa158c65601
+
+comparison.png
+43396660f20754f346a9a26b5e453b56a075b8235eeca3140d65ba000f1c2067
+```
+
+The probe uses three frozen 240-by-180 Julia fields, radius 100000, cap 500,
+pixel-center samples, binary64 orbit/color arithmetic and a separate
+70-digit Decimal branch-mismatch calculation. It reuses each scalar field
+and eligibility mask across palette treatments. It checks nonuniform
+weighted moment identities, contrast bounds and counterexamples; its RGB
+statistics precede 8-bit image quantization. The fixtures explicitly verify
+that all escaped samples have positive smooth counts. Unresolved samples
+remain a separate finite-cap mask.
+
+Independent semantic review checked actual derivatives versus algebraic
+expressions, the Euclidean sum-of-squares interpretation, periodic wrap order,
+the shader's inactive cycle-floor condition, anchor dispersion versus empirical
+variance, finite threshold mismatch versus a global discontinuity theorem,
+and first-order flattening versus global or perceptual smoothness. It also
+checked the numerical note against the shader and structured results.
+The research note's relative file links resolve.
+
+The mathematical model uses exact real/complex arithmetic. The numerical probe
+omits accent, steps, lighting, antialiasing and GPU execution except for its
+separately labeled analytic counterexamples. Its frozen Lateralus-seed view
+does not reconstruct an approved rehearsal frame. Perceived alignment,
+moving-scene behavior and production float conformance remain open. No runtime
+or training code changes, application test reruns, or new training gates are
+part of this increment. Hosted CI status is recorded separately on the PR.

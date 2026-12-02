@@ -1,5 +1,12 @@
 # Mathematical research progress
 
+Issue #315: [Palette wavelength and visual alignment](315-palette-wavelength.md)
+proves spatial and temporal palette bounds, a stronger contraction identity
+for the current sine RGB palette, and smoothness on strict finite-bailout
+branches. Frozen-field comparisons show why these results do not establish
+monotone image variance or perceptual alignment. The phase-anchor and
+inverse-wavelength controls remain research proposals.
+
 Issue #247: [Gesture execution and development](247-gesture-execution-development.md)
 derives target motion and phase-gauge dependence, distinguishes traversal clocks,
 and proposes matched tracking and perceptual comparisons. Lean checks the local

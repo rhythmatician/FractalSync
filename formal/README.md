@@ -1,5 +1,12 @@
 # Lean research contracts
 
+Issue #315: four `Palette*` modules check periodic wrap removal, spatial
+contrast bounds, the actual sine RGB derivative energy, temporal control
+and anchoring, and local finite-bailout smoothness. See the
+[palette research note](../docs/research/315-palette-wavelength.md) for the
+shader correspondence, counterexamples, numerical comparisons and open
+perceptual questions.
+
 Issue #247: [GestureExecution.lean](FractalSync/GestureExecution.lean) checks
 the actual derivative of a time-varying continuous linear map applied to a
 time-varying vector, and its specialization to a parameterized curve with an
@@ -8,7 +15,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**1,899 explicit proved theorem/lemma declarations** across 169 result modules
+**1,952 explicit proved theorem/lemma declarations** across 174 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -265,7 +272,12 @@ by the separate transitive audit.
 | `ApparentRotation` | 3 | Local angle derivative and velocity-error sensitivity |
 | `ApparentScaling` | 7 | Log-radius and aperture-ratio derivatives and common-scale cancellation |
 | `JuliaEyeDynamics` | 6 | Quadratic branch derivative, logarithmic multiplier derivative and opposite preimage identity |
-| **Total** | **1,899** | Explicit theorem and lemma declarations |
+| `GestureExecution` | 2 | Actual moving-linear-map product derivative and independent-phase curve derivative; preexisting module reconciled into this inventory |
+| `PaletteSpatial` | 14 | Actual spatial/wrapped palette derivatives, exact band preimages, Lipschitz contrast and weighted anchor-dispersion bounds, uniform color convergence |
+| `PaletteSinusoid` | 11 | Actual sine channel derivatives, explicit Euclidean RGB energy identity/bounds, triple-wavelength contraction and pairwise counterexample |
+| `PaletteTemporal` | 17 | Actual coordinate/palette/square-root temporal derivatives, cycle scaling, anchoring, rate budgets and inverse-wavelength endpoint matching |
+| `PaletteEscape` | 9 | Actual finite quadratic-orbit and selected-count smoothness, strict first-cap bailout stability, unresolved sentinel and adjacent branch mismatch |
+| **Total** | **1,952** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -1497,6 +1509,43 @@ PSD/holonomy criterion, epoch-pooling interval, perturbation estimates, or
 perceptual fit. Common-reference positivity itself needs no unit-modulus
 assumption; the gauge and magnitude theorems state their unit hypotheses.
 
+### #315: wavelength, phase, and finite escape branches
+
+Modules: [PaletteSpatial](FractalSync/PaletteSpatial.lean),
+[PaletteSinusoid](FractalSync/PaletteSinusoid.lean),
+[PaletteTemporal](FractalSync/PaletteTemporal.lean), and
+[PaletteEscape](FractalSync/PaletteEscape.lean).
+The respective namespace prefixes are `FractalSync.PaletteSpatial.`,
+`FractalSync.PaletteSinusoid.`, `FractalSync.PaletteTemporal.`, and
+`FractalSync.PaletteEscape.`.
+
+This increment adds **51 explicit proved declarations**. The base contains
+1,901 declarations in 184 modules; its README had omitted the already imported
+two-declaration `GestureExecution` module. That inventory correction is not
+counted as new proof work. The resulting 188 modules comprise 174 result
+modules and fourteen analysis-support modules.
+
+| Theorem or family | Exact checked scope |
+| --- | --- |
+| `periodic_fract`, spatial derivative and wrap results | A one-periodic palette removes the fractional-part wrap; actual Fréchet composition retains the palette derivative at the sampled phase |
+| Pairwise, squared and weighted dispersion bounds | A Lipschitz palette contracts its contrast envelope inversely with positive wavelength; the weighted theorem is dispersion around a chosen palette anchor, not a theorem about the empirical mean |
+| `color_tendstoUniformly` | A uniformly bounded arbitrary scalar field converges uniformly to a fixed palette color as wavelength tends to infinity, at fixed phase |
+| `actual_derivative_energy`, `energy_formula`, `energy_lower`, `energy_upper` | Actual channel derivatives have explicit summed-square RGB energy between `pi^2*d^2` and `2*pi^2*d^2` |
+| `triple_wavelength_energy_le` | For any old and new phases, dividing coordinate speed by three reduces the specific base palette's squared RGB speed to at most `2/9` of its previous value |
+| `triple_wavelength_pairwise_counterexample` | Two scalar samples with initially identical periodic colors acquire a third-channel difference `3/4` after tripling wavelength |
+| Temporal coordinate/palette/square-root derivatives | Actual time derivatives under stated differentiability and nonzero/positive denominator hypotheses, for a fixed palette |
+| Anchor compensation and rate budgets | Exact preservation of the selected scalar level's phase, moving-anchor derivative, and coordinate/color speed bounds with a positive wavelength floor |
+| Zero inverse-wavelength endpoint results | Exact common palette value and first derivative when frequency and frequency speed vanish; no global smoothness or perceptual conclusion |
+| `firstEscape_eq`, `firstEscape_eventually_eq` | Actual first positive quadratic-orbit bailout within a finite cap, and neighborhood constancy under strict pre/post-threshold inequalities |
+| `finiteSmooth_contDiffAt`, `sqrt_finiteSmooth_contDiffAt` | Joint smoothness in `(c,z)` on strict stopping branches, with positive smooth count additionally required for its square root |
+| `firstEscape_of_unresolved` | A finite orbit without a crossing returns the unresolved sentinel; no infinite membership assertion |
+| `positive_parameter_threshold_mismatch` | For `R>1,c>0`, adjacent fixed-branch log-log formulas at `R` and `R^2+c` disagree; this alone is not a global discontinuity theorem for the selected field |
+
+The harmonic-moment formulas and empirical-mean variance bound in the note
+are conventional derivations with numerical checks, not additional Lean
+claims. Full GLSL/IEEE correspondence, accent and step coloring, lighting,
+filtering, changing masks and perception remain outside these proofs.
+
 ## Trust boundary and audit
 
 `Audit.lean` imports the umbrella module and traverses the checked environment's
@@ -1514,7 +1563,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 1,899 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 1,952 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify
