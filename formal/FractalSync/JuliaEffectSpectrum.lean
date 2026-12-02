@@ -4,6 +4,7 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
 
 /-!
 # Spectral geometry of the Julia scale/turn response (#271)
@@ -72,7 +73,8 @@ def gainSq (g : ℂ) : ℝ := g.re ^ 2 + g.im ^ 2
 
 theorem gainSq_eq_norm_sq (g : ℂ) : gainSq g = ‖g‖ ^ 2 := by
   rw [Complex.sq_norm]
-  simp [gainSq, Complex.normSq_apply, pow_two]
+  change g.re ^ 2 + g.im ^ 2 = g.re * g.re + g.im * g.im
+  ring
 
 theorem gainSq_pos {g : ℂ} (hg : g ≠ 0) : 0 < gainSq g := by
   rw [gainSq_eq_norm_sq]
@@ -98,9 +100,11 @@ def turnSensitivity (g : ℂ) : Matrix (Fin 2) (Fin 2) ℝ :=
 theorem responseMatrix_mulVec (g h : ℂ) :
     (responseMatrix g).mulVec ![h.re, h.im] = ![(g * h).re, (g * h).im] := by
   funext i
-  fin_cases i <;>
-    simp [responseMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
-      Complex.mul_re, Complex.mul_im] <;> ring
+  fin_cases i
+  · simp [responseMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
+      Complex.mul_re] <;> ring
+  · simp [responseMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
+      Complex.mul_im] <;> ring
 
 theorem scaleAxis_ne_zero {g : ℂ} (hg : g ≠ 0) : scaleAxis g ≠ 0 := by
   intro h
