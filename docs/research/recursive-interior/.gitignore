@@ -1,4 +1,6 @@
 frames/
+flight-final/
+focus-final/
 native_results.json
-flight.mp4
+*.mp4
 __pycache__/
