@@ -49,6 +49,40 @@ fn close(actual: f64, expected: f64, tolerance: f64) {
 }
 
 #[test]
+fn stable_jet_retains_small_derivatives_near_both_ends_of_an_absolute_position_span() {
+    let width = 0.001_f64;
+    let left = [-0.745, 0.00003, 0.000004, -0.0000002];
+    let right = [
+        left[0] + left[1] * width + left[2] * width.powi(2) / 2.0 + left[3] * width.powi(3) / 6.0,
+        left[1] + left[2] * width + left[3] * width.powi(2) / 2.0,
+        left[2] + left[3] * width,
+        left[3],
+    ];
+    let compiled = CompiledSpline::compile(
+        &curve(vec![node("left", 0.0, left), node("right", width, right)]),
+        &Bounds {
+            min: -1.0,
+            max: 1.0,
+        },
+        width,
+    )
+    .unwrap();
+    for (time, expected) in [(1e-12, left), (width - 1e-12, right)] {
+        let actual = compiled.coordinate_jet_stable(time).unwrap();
+        for order in 1..4 {
+            assert!(
+                (actual[order] - expected[order]).abs() < 1e-10,
+                "order {order}: {actual:?} vs {expected:?}"
+            );
+        }
+    }
+    for time in [0.0, width * 0.25, width * 0.5, width * 0.75, width] {
+        let stable = compiled.coordinate_jet_stable(time).unwrap();
+        assert!((stable[0] - compiled.evaluate(time).unwrap()).abs() < 3e-16);
+    }
+}
+
+#[test]
 fn reconstructs_a_degree_seven_polynomial_and_all_three_derivatives() {
     let coefficients = [0.5, -0.2, 0.1, 0.03, -0.004, 0.0007, -0.0001, 0.00001];
     let spline = curve(vec![

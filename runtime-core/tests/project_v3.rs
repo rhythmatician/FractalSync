@@ -109,7 +109,7 @@ fn envelope(prefix: &str, values: &[(f64, f64)]) -> Authored {
 #[test]
 fn new_document_owns_one_complex_path_and_signal_ports_have_no_authored_lanes() {
     let project = Project::new("surface", "Map Surface authoring", 8.0).unwrap();
-    assert_eq!(VERSION, 3);
+    assert_eq!(VERSION, 4);
     assert_eq!(project.version, VERSION);
     assert_eq!(project.engine_version, ENGINE_VERSION);
     assert_eq!(project.routing.parameters.len(), 7);
@@ -232,6 +232,11 @@ fn native_frames_reproject_signed_drives_when_authored_c_moves() {
 #[test]
 fn moving_map_span_certifies_drives_and_retimed_cache_matches_fresh_execution() {
     let mut project = Project::new("moving-drive", "Moving Scale/Turn frame", 8.0).unwrap();
+    // This regression retains the original v1 spatial-cache contract. Free
+    // endpoint jets use a duration-aware cache, covered by the v4 tests.
+    project.instrument.c_path = Some(runtime_core::project_map_path::MapPath::constant([
+        -0.745, 0.186,
+    ]));
     project
         .instrument
         .c_path
@@ -242,6 +247,9 @@ fn moving_map_span_certifies_drives_and_retimed_cache_matches_fresh_execution() 
             id: "moving-drive.end".into(),
             time: 4.0,
             c: [-0.746, 0.187],
+            jets: None,
+            incoming: None,
+            outgoing: None,
         });
     authored_source(&mut project, "gesture", 0.5);
     project.routing.routes.extend([
@@ -492,6 +500,9 @@ fn surface_node_ids_share_global_identity_and_failed_edits_leave_original_untouc
             id: "other.node".into(),
             time: 0.0,
             c: [-0.745, 0.186],
+            jets: None,
+            incoming: None,
+            outgoing: None,
         });
     assert!(duplicate_time
         .validate()

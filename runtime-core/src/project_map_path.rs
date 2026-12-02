@@ -1,14 +1,19 @@
 //! Authored paths on the Map Surface, with one authoritative complex node list.
 //!
-//! Each span solves the geodesic boundary-value problem for the Map metric G.
+//! Version 1 spans solve the geodesic boundary-value problem for the Map metric G.
 //! The numerical solution is compiled to C³ Hermite dense output, then traversed
 //! with a septic timing function whose first three derivatives vanish at each
 //! authored anchor. Re(c) and Im(c) are projections of this single path. They
 //! are not independently authored scalar splines.
 //!
-//! This is a local numerical geodesic construction, not a global shortest-path
-//! solver or a minimum-snap spline with freely editable covariant endpoint
-//! jets. Shooting may fail for distant anchors or outside a normal neighborhood.
+//! Version 2 delegates to `project_map_spline`: degree-seven Riemannian
+//! polynomials interpolate freely authored covariant velocity, acceleration and
+//! jerk. Version 1 keeps its original stationary-anchor evaluator exactly;
+//! conversion is explicit. Version 3 delegates to `project_map_bezier` for
+//! actual control points with automatically reconciled shared endpoint jets.
+//! Its versioned intrinsic control-polygon construction has a flat cubic
+//! limit; it does not claim exact geodesic de Casteljau. No version claims a global shortest-path or
+//! minimum-snap solution. Shooting may fail outside a normal neighborhood.
 //! Failure leaves the prior project intact; it never substitutes a straight
 //! segment. RK4 step doubling supplies an error estimate, not a formal error
 //! bound. The persisted raster-bridge policy permits explicitly reported
@@ -21,7 +26,9 @@
 //! validity diagnostics certifies a globally smooth true Mandelbrot distance.
 
 use crate::choreography_routing::Bounds;
-use crate::geometry_provider::{GeometryJet, GeometryValidity, GEOMETRY_PROVIDER_VERSION};
+use crate::geometry_provider::{
+    GeometryJet, GeometryValidity, AUTHORING_GEOMETRY_PROVIDER_VERSION, GEOMETRY_PROVIDER_VERSION,
+};
 use crate::manifold::{self, ManifoldConfig};
 use crate::project_spline::{
     CompiledSpline, EndpointContinuation, JetNode, Spline, SplineCoordinate,
@@ -33,6 +40,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 pub const VERSION: &str = "map-path/1";
+pub const VERSION_V2: &str = "map-path/2";
+pub const VERSION_V3: &str = "map-path/3";
 pub const SOLVER_VERSION: &str = "map-geodesic-rk4-c3/1";
 const INITIAL_STEPS: usize = 32;
 const MAX_STEPS: usize = 1024;
@@ -77,8 +86,10 @@ impl Default for MapGeometry {
 }
 
 impl MapGeometry {
-    fn validate(&self) -> Result<(), String> {
-        if self.provider_version != GEOMETRY_PROVIDER_VERSION {
+    pub(crate) fn validate(&self) -> Result<(), String> {
+        if self.provider_version != GEOMETRY_PROVIDER_VERSION
+            && self.provider_version != AUTHORING_GEOMETRY_PROVIDER_VERSION
+        {
             return Err(format!(
                 "unsupported Map geometry provider {}",
                 self.provider_version
@@ -104,7 +115,7 @@ impl MapGeometry {
         Ok(())
     }
 
-    fn manifold(&self) -> ManifoldConfig {
+    pub(crate) fn manifold(&self) -> ManifoldConfig {
         ManifoldConfig {
             d_ref: self.d_ref,
             epsilon: self.epsilon,
@@ -122,6 +133,60 @@ pub struct MapNode {
     pub id: String,
     pub time: f64,
     pub c: [f64; 2],
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jets: Option<MapJets>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub incoming: Option<MapControlPoint>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub outgoing: Option<MapControlPoint>,
+}
+
+/// An authored control point in the path clock and the Map chart. Its time
+/// coordinate is real authoring data, not an independently displayed scale.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MapControlPoint {
+    pub time: f64,
+    pub c: [f64; 2],
+}
+
+/// Tangent-vector components at an authored Map point, differentiated using
+/// the Levi-Civita connection and the path's persisted time coordinate.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MapJets {
+    pub velocity: [f64; 2],
+    pub acceleration: [f64; 2],
+    pub jerk: [f64; 2],
+}
+
+impl MapJets {
+    pub const fn zero() -> Self {
+        Self {
+            velocity: [0.0; 2],
+            acceleration: [0.0; 2],
+            jerk: [0.0; 2],
+        }
+    }
+    pub fn is_zero(&self) -> bool {
+        self.velocity == [0.0; 2] && self.acceleration == [0.0; 2] && self.jerk == [0.0; 2]
+    }
+
+    pub fn is_finite(&self) -> bool {
+        self.velocity
+            .iter()
+            .chain(&self.acceleration)
+            .chain(&self.jerk)
+            .all(|v| v.is_finite())
+    }
+
+    pub fn scaled_clock(&self, factor: f64) -> Self {
+        Self {
+            velocity: self.velocity.map(|v| v * factor),
+            acceleration: self.acceleration.map(|v| v * factor.powi(2)),
+            jerk: self.jerk.map(|v| v * factor.powi(3)),
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -143,12 +208,45 @@ impl MapPath {
                 id: "julia.c.node.1".into(),
                 time: 0.0,
                 c,
+                jets: None,
+                incoming: None,
+                outgoing: None,
             }],
         }
     }
 
+    pub fn constant_free(c: [f64; 2]) -> Self {
+        let mut path = Self::constant(c);
+        path.version = VERSION_V2.into();
+        path.geometry.provider_version = AUTHORING_GEOMETRY_PROVIDER_VERSION.into();
+        path.nodes[0].jets = Some(MapJets::default());
+        path
+    }
+
+    pub fn constant_bezier(c: [f64; 2]) -> Self {
+        let mut path = Self::constant(c);
+        path.version = VERSION_V3.into();
+        path.geometry.provider_version = AUTHORING_GEOMETRY_PROVIDER_VERSION.into();
+        path
+    }
+
+    /// Explicit authoring conversion. The v1 solver is never silently replaced
+    /// when reading an older project; this selects the v2 numerical model.
+    pub fn convert_to_free_jets(&self) -> Result<Self, String> {
+        if self.version != VERSION && self.version != VERSION_V2 {
+            return Err(format!("unsupported Map path version {}", self.version));
+        }
+        let mut path = self.clone();
+        path.version = VERSION_V2.into();
+        path.geometry.provider_version = AUTHORING_GEOMETRY_PROVIDER_VERSION.into();
+        for node in &mut path.nodes {
+            node.jets.get_or_insert_with(MapJets::default);
+        }
+        Ok(path)
+    }
+
     pub fn validate_shape(&self, duration: f64) -> Result<(), String> {
-        if self.version != VERSION {
+        if self.version != VERSION && self.version != VERSION_V2 && self.version != VERSION_V3 {
             return Err(format!("unsupported Map path version {}", self.version));
         }
         self.geometry.validate()?;
@@ -161,6 +259,12 @@ impl MapPath {
         let mut ids = BTreeSet::new();
         let mut previous = None;
         for node in &self.nodes {
+            match (&node.jets, self.version.as_str()) {
+                (None, VERSION) if node.incoming.is_none() && node.outgoing.is_none() => {}
+                (Some(jets), VERSION_V2) if jets.is_finite() && node.incoming.is_none() && node.outgoing.is_none() => {}
+                (None, VERSION_V3) => {}
+                _ => return Err("Map path/1 nodes contain positions only; Map path/2 requires finite covariant jets and no controls; Map path/3 contains control points and no persisted jets".into()),
+            }
             if node.id.trim().is_empty()
                 || node.id.trim() != node.id
                 || node.id.chars().any(char::is_control)
@@ -186,6 +290,14 @@ impl MapPath {
                 ));
             }
         }
+        if self.version == VERSION_V3 {
+            if self.geometry.provider_version != AUTHORING_GEOMETRY_PROVIDER_VERSION {
+                return Err(
+                    "Map path/3 requires its pinned authoring-f64 geometry provider".into(),
+                );
+            }
+            crate::project_map_bezier::validate_controls(self)?;
+        }
         Ok(())
     }
 }
@@ -208,6 +320,14 @@ pub struct MapSegmentDiagnostics {
     pub raster_bridge: bool,
     /// Runtime-only indication that a previous compiled spatial span was reused.
     pub reused: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub endpoint_jet_error: Option<[f64; 3]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub step_doubling_jet_error: Option<[f64; 3]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jet_tolerance: Option<[f64; 3]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dense_output_jet_error: Option<[f64; 3]>,
 }
 
 #[derive(Clone, Debug)]
@@ -225,6 +345,8 @@ pub struct CompiledMapPath {
     nodes: Vec<MapNode>,
     segments: Vec<CurveSegment>,
     diagnostics: Vec<MapSegmentDiagnostics>,
+    intrinsic: Option<Arc<crate::project_map_spline::CompiledIntrinsicPath>>,
+    bezier: Option<Arc<crate::project_map_bezier::CompiledMapBezier>>,
 }
 
 impl CompiledMapPath {
@@ -242,6 +364,38 @@ impl CompiledMapPath {
         previous: Option<&Self>,
     ) -> Result<Self, String> {
         path.validate_shape(duration)?;
+        if path.version == VERSION_V3 {
+            let bezier = crate::project_map_bezier::CompiledMapBezier::compile_reusing(
+                path,
+                duration,
+                previous.and_then(|p| p.bezier.as_deref()),
+            )?;
+            return Ok(Self {
+                duration,
+                geometry: path.geometry.clone(),
+                nodes: path.nodes.clone(),
+                segments: Vec::new(),
+                diagnostics: bezier.diagnostics().to_vec(),
+                intrinsic: None,
+                bezier: Some(Arc::new(bezier)),
+            });
+        }
+        if path.version == VERSION_V2 {
+            let intrinsic = crate::project_map_spline::CompiledIntrinsicPath::compile_reusing(
+                path,
+                duration,
+                previous.and_then(|p| p.intrinsic.as_deref()),
+            )?;
+            return Ok(Self {
+                duration,
+                geometry: path.geometry.clone(),
+                nodes: path.nodes.clone(),
+                segments: Vec::new(),
+                diagnostics: intrinsic.diagnostics().to_vec(),
+                intrinsic: Some(Arc::new(intrinsic)),
+                bezier: None,
+            });
+        }
         let mut segments = Vec::with_capacity(path.nodes.len().saturating_sub(1));
         let mut diagnostics = Vec::with_capacity(segments.capacity());
         let stamp = crate::distance_field::raster_stamp();
@@ -252,7 +406,11 @@ impl CompiledMapPath {
             Connection::new(&path.geometry).query(pair[0].c)?;
         }
         let mut reusable = BTreeMap::new();
-        if let Some(previous) = previous.filter(|previous| previous.geometry == path.geometry) {
+        if let Some(previous) = previous.filter(|previous| {
+            previous.intrinsic.is_none()
+                && previous.bezier.is_none()
+                && previous.geometry == path.geometry
+        }) {
             for ((nodes, segment), diagnostic) in previous
                 .nodes
                 .windows(2)
@@ -302,6 +460,8 @@ impl CompiledMapPath {
             nodes: path.nodes.clone(),
             segments,
             diagnostics,
+            intrinsic: None,
+            bezier: None,
         })
     }
 
@@ -313,6 +473,12 @@ impl CompiledMapPath {
     /// Two Cartesian projections of the same path, and their first three
     /// derivatives with respect to the path's persisted clock.
     pub fn coordinate_jet(&self, time: f64) -> Result<[[f64; 4]; 2], String> {
+        if let Some(bezier) = &self.bezier {
+            return bezier.coordinate_jet(time);
+        }
+        if let Some(intrinsic) = &self.intrinsic {
+            return intrinsic.coordinate_jet(time);
+        }
         if !time.is_finite() || time < 0.0 || time > self.duration {
             return Err("Map path evaluation time is outside the project clock duration".into());
         }
@@ -350,6 +516,12 @@ impl CompiledMapPath {
     }
 
     pub fn has_explicit_zero_jet(&self, time: f64) -> bool {
+        if let Some(bezier) = &self.bezier {
+            return bezier.has_explicit_zero_jet(time);
+        }
+        if let Some(intrinsic) = &self.intrinsic {
+            return intrinsic.has_explicit_zero_jet(time);
+        }
         if !time.is_finite() || time < 0.0 || time > self.duration {
             return false;
         }
@@ -373,6 +545,12 @@ impl CompiledMapPath {
     /// Septic timing is monotone into [0,1], so spatial polynomial hulls also
     /// cover the timed trajectory. Held tails and one-node paths are included.
     pub fn coordinate_hulls(&self) -> Vec<[[f64; 2]; 2]> {
+        if let Some(bezier) = &self.bezier {
+            return bezier.coordinate_hulls();
+        }
+        if let Some(intrinsic) = &self.intrinsic {
+            return intrinsic.coordinate_hulls();
+        }
         let mut hulls = Vec::new();
         for node in [
             &self.nodes[0],
@@ -387,6 +565,19 @@ impl CompiledMapPath {
             hulls.extend(real.into_iter().zip(imag).map(|(x, y)| [x, y]));
         }
         hulls
+    }
+
+    pub fn covariant_jet(&self, time: f64) -> Result<MapJets, String> {
+        if let Some(bezier) = &self.bezier {
+            return bezier.covariant_jet(time);
+        }
+        if let Some(node) = self.nodes.iter().find(|n| n.time == time) {
+            return Ok(node.jets.unwrap_or_default());
+        }
+        crate::project_map_spline::coordinate_to_covariant(
+            self.coordinate_jet(time)?,
+            &self.geometry,
+        )
     }
 }
 
@@ -424,15 +615,15 @@ impl State {
     }
 }
 
-struct Connection<'a> {
+pub(crate) struct Connection<'a> {
     geometry: &'a MapGeometry,
-    config: ManifoldConfig,
-    unresolved: usize,
-    bridge: bool,
+    pub(crate) config: ManifoldConfig,
+    pub(crate) unresolved: usize,
+    pub(crate) bridge: bool,
 }
 
 impl<'a> Connection<'a> {
-    fn new(geometry: &'a MapGeometry) -> Self {
+    pub(crate) fn new(geometry: &'a MapGeometry) -> Self {
         Self {
             geometry,
             config: geometry.manifold(),
@@ -441,11 +632,16 @@ impl<'a> Connection<'a> {
         }
     }
 
-    fn query(&mut self, p: [f64; 2]) -> Result<GeometryJet, String> {
+    pub(crate) fn query(&mut self, p: [f64; 2]) -> Result<GeometryJet, String> {
         if p.iter().any(|x| !x.is_finite()) || p[0].hypot(p[1]) >= 2.0 {
             return Err("geodesic left the Map provider domain |c| < 2".into());
         }
-        let jet = manifold::geometry_jet(Complex64::new(p[0], p[1]), &self.config)?;
+        let c = Complex64::new(p[0], p[1]);
+        let jet = if self.geometry.provider_version == AUTHORING_GEOMETRY_PROVIDER_VERSION {
+            crate::geometry_provider::query_authoring_geometry(c, self.config.epsilon)?
+        } else {
+            manifold::geometry_jet(c, &self.config)?
+        };
         if jet.provider_version != self.geometry.provider_version {
             return Err(format!(
                 "Map path requires {}, current provider is {}",
@@ -607,7 +803,7 @@ impl<'a> Connection<'a> {
     }
 }
 
-fn solve_segment(
+pub(crate) fn solve_segment(
     start: &MapNode,
     end: &MapNode,
     geometry: &MapGeometry,
@@ -628,6 +824,10 @@ fn solve_segment(
         provider_version: geometry.provider_version.clone(),
         raster_bridge: false,
         reused: false,
+        endpoint_jet_error: None,
+        step_doubling_jet_error: None,
+        jet_tolerance: None,
+        dense_output_jet_error: None,
     };
     if start.c == end.c {
         let states = vec![
@@ -807,4 +1007,68 @@ fn spatial_key(a: [f64; 2], b: [f64; 2]) -> [u64; 4] {
         b[0].to_bits(),
         b[1].to_bits(),
     ]
+}
+
+/// A local logarithm for intrinsic authoring controls. This deliberately uses
+/// tighter endpoint convergence than the retained version-1 display solver.
+pub(crate) fn geodesic_log(
+    from: [f64; 2],
+    to: [f64; 2],
+    geometry: &MapGeometry,
+) -> Result<[f64; 2], String> {
+    if from == to {
+        return Ok([0.0; 2]);
+    }
+    let mut connection = Connection::new(geometry);
+    let mut steps = INITIAL_STEPS;
+    let tolerance = 2e-11_f64.max(2e-8 * norm(sub(to, from)));
+    let mut initial = sub(to, from);
+    loop {
+        let (velocity, coarse) = connection.shoot(from, to, initial, steps, tolerance * 0.25)?;
+        let fine = connection.integrate(from, velocity, steps * 2)?;
+        let error = coarse
+            .iter()
+            .zip(fine.iter().step_by(2))
+            .map(|(a, b)| norm(sub(a.p, b.p)))
+            .fold(0.0, f64::max);
+        if error <= tolerance {
+            let (velocity, _) =
+                connection.shoot(from, to, velocity, steps * 2, tolerance * 0.25)?;
+            return Ok(velocity);
+        }
+        steps *= 2;
+        initial = velocity;
+        if steps > MAX_STEPS / 2 {
+            return Err("Map control logarithm did not converge; shorten the handle".into());
+        }
+    }
+}
+
+pub(crate) fn geodesic_exp(
+    from: [f64; 2],
+    tangent: [f64; 2],
+    geometry: &MapGeometry,
+) -> Result<[f64; 2], String> {
+    if tangent == [0.0; 2] {
+        return Ok(from);
+    }
+    let mut connection = Connection::new(geometry);
+    let tolerance = 2e-11_f64.max(2e-8 * norm(tangent));
+    let mut steps = INITIAL_STEPS;
+    loop {
+        let coarse = connection.integrate(from, tangent, steps)?;
+        let fine = connection.integrate(from, tangent, steps * 2)?;
+        let error = coarse
+            .iter()
+            .zip(fine.iter().step_by(2))
+            .map(|(a, b)| norm(sub(a.p, b.p)).max(norm(sub(a.v, b.v))))
+            .fold(0.0, f64::max);
+        if error <= tolerance {
+            return Ok(fine.last().unwrap().p);
+        }
+        steps *= 2;
+        if steps > MAX_STEPS / 2 {
+            return Err("Map control exponential did not converge; shorten the handle".into());
+        }
+    }
 }

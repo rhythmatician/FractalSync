@@ -10,6 +10,9 @@ fn pair(start: [f64; 2], end: [f64; 2]) -> MapPath {
         id: "c.end".into(),
         time: 2.0,
         c: end,
+        jets: None,
+        incoming: None,
+        outgoing: None,
     });
     path
 }
@@ -111,6 +114,9 @@ fn shared_anchor_is_c3_and_rejects_duplicate_ids_times_and_nonfinite_values() {
         id: "c.third".into(),
         time: 4.0,
         c: [-0.7, 0.3],
+        jets: None,
+        incoming: None,
+        outgoing: None,
     });
     path.geometry.epsilon = 0.1;
     let compiled = CompiledMapPath::compile(&path, 5.0).unwrap();
@@ -178,11 +184,17 @@ fn previous_revision_reuses_spatial_spans_and_only_rebuilds_adjacent_edits() {
         id: "c.third".into(),
         time: 4.0,
         c: [-0.7, 0.3],
+        jets: None,
+        incoming: None,
+        outgoing: None,
     });
     path.nodes.push(MapNode {
         id: "c.fourth".into(),
         time: 6.0,
         c: [-0.6, 0.4],
+        jets: None,
+        incoming: None,
+        outgoing: None,
     });
     let compiled = CompiledMapPath::compile(&path, 8.0).unwrap();
     assert!(compiled.diagnostics().iter().all(|d| !d.reused));

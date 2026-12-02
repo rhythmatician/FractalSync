@@ -347,37 +347,6 @@ fn sample_signed_in_field(
 
     let mut out = Vec::with_capacity(points.len());
 
-    // helper to evaluate bicubic interpolation at arbitrary (fx,fy) pixel coords
-    fn eval_bicubic_at(df: &DistanceField, fx: f64, fy: f64, h: f64, w: f64) -> f32 {
-        let x0 = fx.floor() as isize;
-        let y0 = fy.floor() as isize;
-        let sx = fx - x0 as f64;
-        let sy = fy - y0 as f64;
-        fn cubic_kernel(x: f64) -> f64 {
-            let ax = x.abs();
-            if ax <= 1.0 { 1.5 * ax * ax * ax - 2.5 * ax * ax + 1.0 }
-            else if ax < 2.0 { -0.5 * ax * ax * ax + 2.5 * ax * ax - 4.0 * ax + 2.0 }
-            else { 0.0 }
-        }
-        let mut sum = 0.0f64;
-        let mut wsum = 0.0f64;
-        for j in -1isize..=2isize {
-            let wy = cubic_kernel((j as f64) - sy);
-            let y_idx = (y0 + j).clamp(0, (h - 1.0) as isize) as usize;
-            for i in -1isize..=2isize {
-                let wx = cubic_kernel((i as f64) - sx);
-                let x_idx = (x0 + i).clamp(0, (w - 1.0) as isize) as usize;
-                let val = df.data[[y_idx, x_idx]] as f64;
-                let weight = wx * wy;
-                sum += val * weight;
-                wsum += weight;
-            }
-        }
-        if wsum.abs() > 0.0 {
-            (sum / wsum) as f32
-        } else { 0.0 }
-    }
-
     for point in points {
         let xr = point.re;
         let yr = point.im;
@@ -417,11 +386,68 @@ fn sample_signed_in_field(
             // caused by the winning offset switching as c moved). Outside the
             // box the edge value is positive so adding outside_dist keeps it
             // positive.
-            let s = eval_bicubic_at(df, fx, fy, h, w) + outside_dist as f32;
+            let s = eval_bicubic_at(df, fx, fy, h, w) as f32 + outside_dist as f32;
             out.push(s);
         }
     }
     out
+}
+
+// helper to evaluate bicubic interpolation at arbitrary (fx,fy) pixel coords
+fn eval_bicubic_at(df: &DistanceField, fx: f64, fy: f64, h: f64, w: f64) -> f64 {
+    let x0 = fx.floor() as isize;
+    let y0 = fy.floor() as isize;
+    let sx = fx - x0 as f64;
+    let sy = fy - y0 as f64;
+    fn cubic_kernel(x: f64) -> f64 {
+        let ax = x.abs();
+        if ax <= 1.0 { 1.5 * ax * ax * ax - 2.5 * ax * ax + 1.0 }
+        else if ax < 2.0 { -0.5 * ax * ax * ax + 2.5 * ax * ax - 4.0 * ax + 2.0 }
+        else { 0.0 }
+    }
+    let mut sum = 0.0f64;
+    let mut wsum = 0.0f64;
+    for j in -1isize..=2isize {
+        let wy = cubic_kernel((j as f64) - sy);
+        let y_idx = (y0 + j).clamp(0, (h - 1.0) as isize) as usize;
+        for i in -1isize..=2isize {
+            let wx = cubic_kernel((i as f64) - sx);
+            let x_idx = (x0 + i).clamp(0, (w - 1.0) as isize) as usize;
+            let val = df.data[[y_idx, x_idx]] as f64;
+            let weight = wx * wy;
+            sum += val * weight;
+            wsum += weight;
+        }
+    }
+    if wsum.abs() > 0.0 {
+        sum / wsum
+    } else { 0.0 }
+}
+
+/// Opt-in authoring sampler. The raster coefficients are still f32, but all
+/// interpolation arithmetic and outputs remain f64. Avoiding an output
+/// quantization staircase is necessary before differentiating sampled geometry.
+/// The legacy sampler retains its exact rounding and bilinear arithmetic.
+pub fn sample_signed_distance_field_f64(points: &[num_complex::Complex64]) -> Result<Vec<f64>, String> {
+    let guard = read_or_load_default()?;
+    let df = guard.field.as_ref().ok_or_else(|| "distance field not loaded".to_string())?;
+    let (h,w) = (df.data.nrows() as f64, df.data.ncols() as f64);
+    let (dx,dy) = (df.xmax-df.xmin,df.ymax-df.ymin);
+    Ok(points.iter().map(|p| {
+        let extra_x = if p.re < df.xmin { df.xmin-p.re } else if p.re > df.xmax { p.re-df.xmax } else { 0.0 };
+        let extra_y = if p.im < df.ymin { df.ymin-p.im } else if p.im > df.ymax { p.im-df.ymax } else { 0.0 };
+        let outside = (extra_x*extra_x + extra_y*extra_y).sqrt();
+        let (fx,fy) = (raster_pixel(p.re,df.xmin,dx,w),raster_pixel(p.im,df.ymin,dy,h));
+        let value = if h < 4.0 || w < 4.0 {
+            let (x0,y0) = (fx.floor() as usize,fy.floor() as usize);
+            let (x1,y1) = ((x0+1).min(w as usize-1),(y0+1).min(h as usize-1));
+            let (sx,sy) = (fx-x0 as f64,fy-y0 as f64);
+            let a = df.data[[y0,x0]] as f64 * (1.0-sx) + df.data[[y0,x1]] as f64 * sx;
+            let b = df.data[[y1,x0]] as f64 * (1.0-sx) + df.data[[y1,x1]] as f64 * sx;
+            a * (1.0-sy) + b * sy
+        } else { eval_bicubic_at(df,fx,fy,h,w) };
+        value + outside
+    }).collect())
 }
 
 fn raster_pixel(position: f64, minimum: f64, span: f64, count: f64) -> f64 {

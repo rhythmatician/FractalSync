@@ -11,7 +11,7 @@ use serde::Serialize;
 
 use crate::choreography_routing::{Authored, Bounds, Composition, Coordinate, Parameter, Unit};
 
-pub const REGISTRY_VERSION: &str = "native-parameters/3";
+pub const REGISTRY_VERSION: &str = "native-parameters/4";
 
 /// Sampling a continuous instrument trajectory is distinct from consuming
 /// canonical audio samples or publishing a completed causal RMS observation.
@@ -30,6 +30,7 @@ pub enum AuthoringForm {
     Constant,
     SepticEnvelope,
     SepticHermite,
+    Bezier,
     MapPath,
 }
 
@@ -155,6 +156,7 @@ fn continuous_forms() -> Vec<AuthoringForm> {
         AuthoringForm::Constant,
         AuthoringForm::SepticEnvelope,
         AuthoringForm::SepticHermite,
+        AuthoringForm::Bezier,
     ]
 }
 

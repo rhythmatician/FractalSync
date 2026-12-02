@@ -220,6 +220,16 @@ impl CompiledSpline {
         self.piece_at(time)?.jet(time)
     }
 
+    /// Evaluate the same Hermite polynomial from its endpoint jets, centered
+    /// at the nearer endpoint. This opt-in evaluator avoids cancellation from
+    /// repeatedly differencing absolute Bernstein controls on very small
+    /// spans. Existing scalar and Map-path/1 evaluation stays unchanged.
+    pub fn coordinate_jet_stable(&self, time: f64) -> Result<[f64; 4], String> {
+        let result = self.piece_at(time)?.stable_jet(time)?;
+        check_physical_value(physical_value(self.coordinate, result[0]), &self.bounds)?;
+        Ok(result)
+    }
+
     /// Conservative coordinate ranges for every compiled polynomial piece.
     /// These are Bernstein convex hulls, with the same outward-rounded
     /// coefficient enclosures used by the bounds certificate. They are useful
@@ -319,6 +329,66 @@ struct BezierPiece {
 }
 
 impl BezierPiece {
+    fn stable_jet(&self, time: f64) -> Result<[f64; 4], String> {
+        if self.degree != 7 || time == self.start || time == self.end {
+            return self.jet(time);
+        }
+        let h = self.end - self.start;
+        let reversed = time - self.start > h * 0.5;
+        let orientation = if reversed { -1.0 } else { 1.0 };
+        let (mut left, mut right) = if reversed {
+            (self.right, self.left)
+        } else {
+            (self.left, self.right)
+        };
+        left[1] *= orientation;
+        left[3] *= orientation;
+        right[1] *= orientation;
+        right[3] *= orientation;
+        let u = if reversed {
+            (self.end - time) / h
+        } else {
+            (time - self.start) / h
+        };
+        let h2 = h * h;
+        let h3 = h2 * h;
+        let q1 = h * left[1];
+        let q2 = h2 * left[2] / 2.0;
+        let q3 = h3 * left[3] / 6.0;
+        let r0 = (right[0] - left[0]) - q1 - q2 - q3;
+        let r1 = h * right[1] - q1 - 2.0 * q2 - 3.0 * q3;
+        let r2 = h2 * right[2] - 2.0 * q2 - 6.0 * q3;
+        let r3 = h3 * right[3] - 6.0 * q3;
+        let coefficients = [
+            0.0,
+            q1,
+            q2,
+            q3,
+            35.0 * r0 - 15.0 * r1 + 2.5 * r2 - r3 / 6.0,
+            -84.0 * r0 + 39.0 * r1 - 7.0 * r2 + r3 / 2.0,
+            70.0 * r0 - 34.0 * r1 + 6.5 * r2 - r3 / 2.0,
+            -20.0 * r0 + 10.0 * r1 - 2.0 * r2 + r3 / 6.0,
+        ];
+        let mut result = [0.0; 4];
+        let mut offset = 0.0;
+        for r in (1..=7).rev() {
+            offset = offset * u + coefficients[r];
+        }
+        result[0] = left[0] + u * offset;
+        for (order, value) in result.iter_mut().enumerate().skip(1) {
+            let mut derivative = 0.0;
+            for r in (order..=7).rev() {
+                let factor = (0..order).fold(1.0, |f, k| f * (r - k) as f64);
+                derivative = derivative * u + factor * coefficients[r];
+            }
+            *value = derivative * (orientation / h).powi(order as i32);
+        }
+        if result.iter().any(|x| !x.is_finite()) {
+            return Err("spline Hermite jet exceeds finite arithmetic".into());
+        }
+        Ok(result)
+    }
+
     fn value(&self, time: f64) -> f64 {
         if time == self.start {
             return self.left[0];

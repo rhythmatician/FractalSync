@@ -297,6 +297,7 @@ impl Session {
         let signals: BTreeMap<String, SignalSample> = self
             .audio
             .iter()
+            .filter(|(id, (key, _))| Self::binding_key(compiled.project(), id).is_ok_and(|candidate| &candidate == key))
             .map(|(id, (_, audio))| (id.clone(), audio.evaluate(time)))
             .collect();
         serde_json::to_value(compiled.evaluate(time, &signals)?).map_err(|e| e.to_string())
@@ -331,7 +332,7 @@ impl Session {
         Ok(frames)
     }
     fn map_preview(&mut self, input: &Value) -> Result<Value, String> {
-        use runtime_core::project_map_authoring::project_nodes;
+        use runtime_core::project_map_authoring::{project_handles, project_nodes};
         use runtime_core::project_map_drive::{
             render_mandelbrot, viewport_for_points, MandelbrotViewport,
         };
@@ -397,6 +398,7 @@ impl Session {
             .as_ref()
             .ok_or("project uses legacy Cartesian c authoring")?;
         let nodes = project_nodes(compiled.project(), compiled.transport(), axis)?;
+        let handles = project_handles(compiled.project(), compiled.transport())?;
         let selected: Vec<String> = input
             .get("selected_node_ids")
             .map(|v| serde_json::from_value(v.clone()))
@@ -448,6 +450,12 @@ impl Session {
             };
             samples.push(json!({"time_seconds":time,"authored":authored,"resolved":resolved}));
         }
+        positions.extend(
+            handles
+                .iter()
+                .filter(|h| selected.contains(&h.node_id))
+                .map(|h| h.c),
+        );
         let viewport = match requested_viewport {
             Some(viewport) => viewport,
             None => viewport_for_points(&positions, 1.6)?,
@@ -459,7 +467,7 @@ impl Session {
         };
         let frames = self.trace_for(compiled, start, end, points as usize)?;
         Ok(
-            json!({"c_path":path,"nodes":nodes,"frames":frames,"viewport":viewport,"image":image,
+            json!({"c_path":path,"nodes":nodes,"handles":handles,"frames":frames,"viewport":viewport,"image":image,
             "samples":samples,"diagnostics":compiled.map_path().map(|p|p.diagnostics())}),
         )
     }
@@ -540,6 +548,25 @@ impl Session {
                 Ok(result)
             }
             "map_preview" => self.map_preview(input),
+            "bezier_authoring" => {
+                use runtime_core::project_bezier_authoring::{self, BezierEdit};
+                let id = text("authored_id")?;
+                let mut args = input.clone();
+                let object = args.as_object_mut().ok_or("invalid Bézier authoring request")?;
+                for key in ["op", "request_id", "authored_id", "start_seconds", "end_seconds", "points", "bounds"] { object.remove(key); }
+                let edit: BezierEdit = serde_json::from_value(args).map_err(|e| format!("invalid Bézier edit: {e}"))?;
+                let bounds = input.get("bounds").map(|v| serde_json::from_value(v.clone()).map_err(|e| format!("invalid Bézier bounds: {e}"))).transpose()?;
+                let candidate = project_bezier_authoring::edit(self.project()?, id, &edit, bounds)?;
+                let mut result = project_bezier_authoring::view(&candidate, id)?;
+                if input.get("start_seconds").is_some() || input.get("end_seconds").is_some() || input.get("points").is_some() {
+                    let frames = self.trace_for(&candidate, number("start_seconds")?, number("end_seconds")?,
+                        input["points"].as_u64().ok_or("missing points")? as usize)?;
+                    result["frames"] = json!(frames);
+                }
+                // A draft is returned for review; the ordinary revision-checked
+                // update remains the only installation/undo transaction.
+                Ok(result)
+            }
             "transport" => {
                 let transport = self.project()?.transport();
                 let position = if input.get("quarter_notes").is_some() {

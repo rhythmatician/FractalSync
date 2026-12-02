@@ -19,14 +19,15 @@ use crate::choreography_routing::{
 use crate::project_map_drive::{self, DriveAxis, DriveSample, MapDriveFrame};
 use crate::project_map_path::{CompiledMapPath, MapPath};
 use crate::project_registry;
+use crate::project_bezier::CompiledBezier;
 use crate::project_spline::{CompiledSpline, SplineCoordinate};
 use crate::project_transport::{
     AutomationClock, CompiledTransport, MusicalPosition, ProjectTransport,
 };
 
 pub const FORMAT: &str = "fractalsync";
-pub const VERSION: u32 = 3;
-pub const ENGINE_VERSION: &str = "fractalsync-project/3";
+pub const VERSION: u32 = 4;
+pub const ENGINE_VERSION: &str = "fractalsync-project/4";
 
 fn empty_workspace() -> Value {
     Value::Object(Default::default())
@@ -156,7 +157,7 @@ impl Project {
             workspace: empty_workspace(),
             instrument: Instrument {
                 kind: InstrumentKind::Julia,
-                c_path: Some(MapPath::constant([-0.745, 0.186])),
+                c_path: Some(MapPath::constant_bezier([-0.745, 0.186])),
             },
             transport: ProjectTransport::default(),
         };
@@ -452,6 +453,38 @@ impl Project {
         descriptors
     }
 
+    /// Replace one actual authored control. The caller compiles the complete
+    /// candidate before installing it, including cross-control DSP constraints.
+    pub fn set_authored_control(&mut self, id: &str, value: Authored, dsp_bounds: Option<Bounds>) -> Result<(), String> {
+        if let Some(p) = self.routing.parameters.iter_mut().find(|p| p.id == id) {
+            p.authored = value;
+            return Ok(());
+        }
+        if let Some(r) = self.routing.routes.iter_mut().find(|r| r.depth.parameter_id == id) {
+            r.depth.authored = value;
+            return Ok(());
+        }
+        for binding in &mut self.source_bindings {
+            match &mut binding.provider {
+                SourceProvider::Authored { value: target } if binding.source_id == id => {
+                    *target = value;
+                    return Ok(());
+                }
+                SourceProvider::AudioRms { automation, .. } => {
+                    if let Some(descriptor) = project_registry::audio_rms_descriptors(&binding.source_id).into_iter().find(|d| d.id == id) {
+                        let project_registry::ParameterTarget::AudioRms { setting } = descriptor.target else { unreachable!() };
+                        if !descriptor.automation_eligible { return Err("This DSP setting does not permit automation".into()); }
+                        let bounds = dsp_bounds.or_else(|| automation.get(setting.key()).map(|a| a.bounds.clone())).unwrap_or(descriptor.preferred_bounds);
+                        automation.insert(setting.key().into(), DspAutomation { bounds, authored: value });
+                        return Ok(());
+                    }
+                }
+                _ => (),
+            }
+        }
+        Err(format!("unknown authored control: {id}"))
+    }
+
     /// Derived scalar adapters let the existing typed graph validate and
     /// execute signal ports. Their zero baselines are never saved or editable.
     fn execution_routing(&self) -> Document {
@@ -486,9 +519,38 @@ pub fn parse_value(value: Value) -> Result<Project, String> {
     let project = match value.get("version").and_then(Value::as_u64) {
         Some(1) => migrate_v1(value)?,
         Some(2) => migrate_v2(value)?,
+        Some(3) => migrate_v3(value)?,
         _ => serde_json::from_value(value).map_err(|e| format!("invalid project JSON: {e}"))?,
     };
     project.validate()?;
+    Ok(project)
+}
+
+fn migrate_v3(value: Value) -> Result<Project, String> {
+    if value.get("engine_version").and_then(Value::as_str) != Some("fractalsync-project/3") {
+        return Err("unsupported native v3 engine".into());
+    }
+    if let Some(path) = value.get("instrument").and_then(|i| i.get("c_path")) {
+        if !path.is_null()
+            && (path.get("version").and_then(Value::as_str)
+                != Some(crate::project_map_path::VERSION)
+                || path.get("geometry").and_then(|g| g.get("provider_version")).and_then(Value::as_str)
+                    != Some(crate::geometry_provider::GEOMETRY_PROVIDER_VERSION)
+                || path
+                    .get("nodes")
+                    .and_then(Value::as_array)
+                    .is_some_and(|nodes| nodes.iter().any(|node| ["jets", "incoming", "outgoing"].iter().any(|key| node.get(key).is_some()))))
+        {
+            return Err("native v3 supports only map-path/1 without derivative fields".into());
+        }
+    }
+    let mut project: Project =
+        serde_json::from_value(value).map_err(|e| format!("invalid native v3 project: {e}"))?;
+    reject_legacy_bezier(&project)?;
+    project.version = VERSION;
+    project.engine_version = ENGINE_VERSION.into();
+    // Keep the old path model and its exact solver. Selecting control handles
+    // is an explicit authored edit, never an effect of loading a file.
     Ok(project)
 }
 
@@ -503,12 +565,30 @@ fn migrate_v2(value: Value) -> Result<Project, String> {
     }
     let mut project: Project =
         serde_json::from_value(value).map_err(|e| format!("invalid native v2 project: {e}"))?;
+    reject_legacy_bezier(&project)?;
     project.version = VERSION;
     project.engine_version = ENGINE_VERSION.into();
     // Retain both old curves, all IDs and Cartesian routes exactly. Converting
     // a nonconstant trajectory into intrinsic geometry is an authored edit.
     project.instrument.c_path = None;
     Ok(project)
+}
+
+fn reject_legacy_bezier(project: &Project) -> Result<(), String> {
+    fn has_bezier(value: &Authored) -> bool {
+        match value {
+            Authored::Bezier { .. } => true,
+            Authored::Segmented { segments } => segments.iter().any(|s| has_bezier(&s.value)),
+            _ => false,
+        }
+    }
+    let found = project.routing.parameters.iter().any(|p| has_bezier(&p.authored))
+        || project.routing.routes.iter().any(|r| has_bezier(&r.depth.authored))
+        || project.source_bindings.iter().any(|s| match &s.provider {
+            SourceProvider::Authored { value } => has_bezier(value),
+            SourceProvider::AudioRms { automation, .. } => automation.values().any(|a| has_bezier(&a.authored)),
+        });
+    if found { Err("Bézier control-point authoring requires native project v4".into()) } else { Ok(()) }
 }
 
 #[derive(Deserialize)]
@@ -647,9 +727,12 @@ fn safe_relative_location(path: &str) -> bool {
 }
 
 fn validate_coordinate_unit(authored: &Authored, unit: Unit) -> Result<(), String> {
-    if matches!(authored, Authored::Spline { spline }
-        if spline.coordinate == SplineCoordinate::UnwrappedRadians)
-        && unit != Unit::Radians
+    let unwrapped = match authored {
+        Authored::Spline { spline } => spline.coordinate == SplineCoordinate::UnwrappedRadians,
+        Authored::Bezier { bezier } => bezier.coordinate == SplineCoordinate::UnwrappedRadians,
+        _ => false,
+    };
+    if unwrapped && unit != Unit::Radians
     {
         return Err("unwrapped-radians interpolation requires a radians-valued control".into());
     }
@@ -678,6 +761,9 @@ fn validate_native_authored(
             for node in &spline.nodes {
                 register_id(ids, &node.id)?;
             }
+        }
+        Authored::Bezier { bezier } => {
+            for node in &bezier.nodes { register_id(ids, &node.id)?; }
         }
         _ => return Err(
             "native authoring supports constants, physical septic envelopes and C3 Hermite splines"
@@ -752,6 +838,11 @@ enum CompiledAuthoredValue {
         spline: CompiledSpline,
         transport: CompiledTransport,
     },
+    Bezier {
+        clock: AutomationClock,
+        curve: CompiledBezier,
+        transport: CompiledTransport,
+    },
 }
 impl CompiledAuthored {
     pub fn compile(
@@ -814,6 +905,18 @@ impl CompiledAuthored {
                     transport: transport.clone(),
                 }
             }
+            Authored::Bezier { bezier } => {
+                let duration = transport.clock_position(bezier.time_coordinate, duration_seconds)?;
+                let curve = CompiledBezier::compile(bezier, bounds, duration)?;
+                if bezier.time_coordinate == AutomationClock::ScoreQuarterNotes {
+                    for &boundary in transport.tempo_discontinuities() {
+                        if boundary > 0.0 && boundary < duration && !curve.has_explicit_zero_jet(boundary) {
+                            return Err("score-clock Bézier needs a zero-jet anchor at each hard tempo change".into());
+                        }
+                    }
+                }
+                CompiledAuthoredValue::Bezier { clock: bezier.time_coordinate, curve, transport: transport.clone() }
+            }
             _ => return Err("unsupported native authored representation".into()),
         };
         Ok(Self {
@@ -835,6 +938,7 @@ impl CompiledAuthored {
                 spline,
                 transport,
             } => spline.evaluate(transport.clock_position(*clock, time_seconds)?),
+            CompiledAuthoredValue::Bezier { clock, curve, transport } => curve.evaluate(transport.clock_position(*clock, time_seconds)?),
         }
     }
 }
@@ -917,6 +1021,10 @@ fn authored_is_identically_zero(authored: &Authored) -> bool {
                     .nodes
                     .iter()
                     .all(|node| node.jet().iter().all(|value| *value == 0.0))
+        }
+        Authored::Bezier { bezier } => {
+            bezier.coordinate != SplineCoordinate::NaturalLog && !bezier.nodes.is_empty()
+                && bezier.nodes.iter().all(|n| n.value == 0.0 && n.incoming.as_ref().is_none_or(|h|h.value == 0.0) && n.outgoing.as_ref().is_none_or(|h|h.value == 0.0))
         }
         _ => false,
     }
