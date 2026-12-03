@@ -1,0 +1,158 @@
+[
+  {
+    "name": "upper_corner 1x",
+    "family": "box",
+    "uniforms": {
+      "source": "Syntopia/Fragmentarium Historical 3D Fractals/Mandelbox.frag",
+      "FOV": 0.62536,
+      "Eye": [
+        -1.16945,
+        -1.12305,
+        -2.79412
+      ],
+      "Target": [
+        -0.39529148008145,
+        -1.4963281923677416,
+        -2.4890815287941557
+      ],
+      "Up": [
+        -0.10203975189650358,
+        -0.20119665366717038,
+        0.9742216357616129
+      ],
+      "FudgeFactor": 0.81928,
+      "MaxRaySteps": 220.0,
+      "Iterations": 18,
+      "MinRad2": 0.25,
+      "Scale": 2.39128,
+      "RotVector": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "RotAngle": 0.0,
+      "uMinEpsilon": 1e-08,
+      "uMaxSteps": 1024,
+      "uStepScale": 0.5,
+      "uAOScale": 0.13679691540728053,
+      "uMaxDistance": 30.0
+    }
+  },
+  {
+    "name": "upper_corner 4x",
+    "family": "box",
+    "uniforms": {
+      "source": "Syntopia/Fragmentarium Historical 3D Fractals/Mandelbox.frag",
+      "FOV": 0.62536,
+      "Eye": [
+        -0.5888311100610875,
+        -1.4030086442758063,
+        -2.5653411465956166
+      ],
+      "Target": [
+        -0.39529148008145,
+        -1.4963281923677416,
+        -2.4890815287941557
+      ],
+      "Up": [
+        -0.10203975189650358,
+        -0.20119665366717038,
+        0.9742216357616129
+      ],
+      "FudgeFactor": 0.81928,
+      "MaxRaySteps": 220.0,
+      "Iterations": 18,
+      "MinRad2": 0.25,
+      "Scale": 2.39128,
+      "RotVector": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "RotAngle": 0.0,
+      "uMinEpsilon": 1e-08,
+      "uMaxSteps": 1024,
+      "uStepScale": 0.5,
+      "uAOScale": 0.03419922885182013,
+      "uMaxDistance": 30.0
+    }
+  },
+  {
+    "name": "upper_corner 16x",
+    "family": "box",
+    "uniforms": {
+      "source": "Syntopia/Fragmentarium Historical 3D Fractals/Mandelbox.frag",
+      "FOV": 0.62536,
+      "Eye": [
+        -0.44367638757635935,
+        -1.4729983053447577,
+        -2.508146433244521
+      ],
+      "Target": [
+        -0.39529148008145,
+        -1.4963281923677416,
+        -2.4890815287941557
+      ],
+      "Up": [
+        -0.10203975189650358,
+        -0.20119665366717038,
+        0.9742216357616129
+      ],
+      "FudgeFactor": 0.81928,
+      "MaxRaySteps": 220.0,
+      "Iterations": 18,
+      "MinRad2": 0.25,
+      "Scale": 2.39128,
+      "RotVector": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "RotAngle": 0.0,
+      "uMinEpsilon": 1e-08,
+      "uMaxSteps": 1024,
+      "uStepScale": 0.5,
+      "uAOScale": 0.008549807212955033,
+      "uMaxDistance": 30.0
+    }
+  },
+  {
+    "name": "upper_corner 64x",
+    "family": "box",
+    "uniforms": {
+      "source": "Syntopia/Fragmentarium Historical 3D Fractals/Mandelbox.frag",
+      "FOV": 0.62536,
+      "Eye": [
+        -0.40738770695517734,
+        -1.4904957206119958,
+        -2.493847754906747
+      ],
+      "Target": [
+        -0.39529148008145,
+        -1.4963281923677416,
+        -2.4890815287941557
+      ],
+      "Up": [
+        -0.10203975189650358,
+        -0.20119665366717038,
+        0.9742216357616129
+      ],
+      "FudgeFactor": 0.81928,
+      "MaxRaySteps": 220.0,
+      "Iterations": 18,
+      "MinRad2": 0.25,
+      "Scale": 2.39128,
+      "RotVector": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "RotAngle": 0.0,
+      "uMinEpsilon": 1e-08,
+      "uMaxSteps": 1024,
+      "uStepScale": 0.5,
+      "uAOScale": 0.0021374518032387583,
+      "uMaxDistance": 30.0
+    }
+  }
+]

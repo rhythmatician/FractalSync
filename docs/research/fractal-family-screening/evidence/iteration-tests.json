@@ -1,0 +1,736 @@
+{
+  "experiment": "Finite-iteration sensitivity of exact final A detail and D flight states",
+  "resolution": [
+    480,
+    270
+  ],
+  "source_sha256": {
+    "parameter_tests.py": "d2ded6cc9b9f32d490cd9130b2f8cf534220ccea4ddc402c804d9734b6d7cc2b",
+    "diagnostics.py": "692f47ac9d0147e00d84ec1144da904af1816a03888c11cbd90762bc3d4911e4",
+    "flights.py": "cbba8e7ead87be56c90df4f09a7fa77afdd79eea6ee96001cc30eed9e6b0372a",
+    "presets.json": "f92b9bff5c7884f827b590dd5a26ddff9a77a2ce5d06be59169b891e0b9ade7a",
+    "screen.py": "bf32ee7509de7262e52f8768ffc7eccc493288ac89dfe884c0bde6bc01850ceb",
+    "scene.frag": "6be24e48f395f33dde553f20549856aa55e7a78f27caf853cb4b0d84e02bd847",
+    "box.glsl": "875f8ee6e8b03a891a99684a8a89df1315d07d600f5b870f5ba8c1423cf4b4ac",
+    "pseudo.glsl": "da524b7c89109e5cd026ddc44eb24a3826725c438b7b7c53928357046b49ff73",
+    "native.py": "598f9abc4aa59f1e6d85d70beda2cf59ca501cc33c1ff280743a7d00968be468",
+    "detail-presets.json": "b035b88f83c3e06f6012927ec44be4c35f7fb8af0887db129a46bc21432b19d7",
+    "detail-target.json": "7b9b7618b500b050fc3c18c9c497305172bfbc1256b5642180d0b702b9d743fc"
+  },
+  "renderer": {
+    "A": {
+      "egl": "1.5",
+      "vendor": "Mesa",
+      "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "version": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+      "shading_language": "4.50"
+    },
+    "D": {
+      "egl": "1.5",
+      "vendor": "Mesa",
+      "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "version": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+      "shading_language": "4.50"
+    }
+  },
+  "method": {
+    "A": "sample_detail at inverse smoothstep times for approach factors 1,4,16,64; fixed cameras; Iterations 18 versus 22",
+    "D": "sample_flight(D,t), t=.33,.66; base outer11/Menger5 versus outer15/Menger5 and outer11/Menger7 separately",
+    "camera_de": "Shader mode3 at the exact camera center, rendered to a 1x1 float target",
+    "depth_difference": "Absolute difference in primary-hit ray depth; relative denominator max(base_depth,1e-8); statistics conditioned on both variants hitting",
+    "pixel_footprint": "2 * baseline ray depth * FOV / image height; a transverse world-space comparison scale, not certified geometric error"
+  },
+  "limits": "Finite sampled images and heuristic DE values, not proof of infinite detail, geometric clearance, or convergence to an infinite-iteration boundary. No wall-time benchmark is reported.",
+  "samples": [
+    {
+      "label": "A_1x_base",
+      "t": 0.0,
+      "iteration_changes": {
+        "Iterations": 18
+      },
+      "camera_center_de_float32": 0.07010795921087265,
+      "camera_eye": [
+        -1.16945,
+        -1.12305,
+        -2.79412
+      ],
+      "camera_target": [
+        -0.39529148008145,
+        -1.4963281923677416,
+        -2.4890815287941557
+      ],
+      "camera_target_distance": 0.911979436048537,
+      "FOV": 0.62536,
+      "uMinEpsilon": 1e-08,
+      "uStepScale": 0.5,
+      "uMaxSteps": 1024,
+      "primary": {
+        "t": 0.0,
+        "pixel_count": 129600,
+        "hit_fraction": 0.9469058641975309,
+        "escape_fraction": 0.05309413580246913,
+        "unresolved_fraction": 0.0,
+        "nonfinite_primary_fraction": 0.0,
+        "nonfinite_output_fraction": 0.0,
+        "zero_distance_hit_count": 0,
+        "nonpositive_final_de_hit_count": 0,
+        "hit_distance_median": 0.9368281960487366,
+        "hit_distance_min": 0.36303552985191345,
+        "steps_mean": 84.19287872314453,
+        "steps_p95": 209.0,
+        "steps_max": 539,
+        "primary_de_calls": 10911397
+      },
+      "candidate": "A",
+      "variant": "base",
+      "approach_factor": 1.0
+    },
+    {
+      "label": "A_1x_iterations22",
+      "t": 0.0,
+      "iteration_changes": {
+        "Iterations": 22
+      },
+      "camera_center_de_float32": 0.0701083093881607,
+      "camera_eye": [
+        -1.16945,
+        -1.12305,
+        -2.79412
+      ],
+      "camera_target": [
+        -0.39529148008145,
+        -1.4963281923677416,
+        -2.4890815287941557
+      ],
+      "camera_target_distance": 0.911979436048537,
+      "FOV": 0.62536,
+      "uMinEpsilon": 1e-08,
+      "uStepScale": 0.5,
+      "uMaxSteps": 1024,
+      "primary": {
+        "t": 0.0,
+        "pixel_count": 129600,
+        "hit_fraction": 0.9469058641975309,
+        "escape_fraction": 0.05309413580246913,
+        "unresolved_fraction": 0.0,
+        "nonfinite_primary_fraction": 0.0,
+        "nonfinite_output_fraction": 0.0,
+        "zero_distance_hit_count": 0,
+        "nonpositive_final_de_hit_count": 0,
+        "hit_distance_median": 0.9368293285369873,
+        "hit_distance_min": 0.363036572933197,
+        "steps_mean": 84.19251251220703,
+        "steps_p95": 209.0,
+        "steps_max": 539,
+        "primary_de_calls": 10911350
+      },
+      "candidate": "A",
+      "variant": "iterations22",
+      "approach_factor": 1.0,
+      "comparison_to_base": {
+        "common_hit_pixel_count": 122719,
+        "common_hit_fraction": 0.9469058641975309,
+        "hit_status_changed_fraction": 0.0,
+        "median_absolute_depth_change": 1.6689300537109375e-06,
+        "p95_relative_depth_change": 4.617485822088597e-06,
+        "p99_relative_depth_change": 8.208626764567025e-06,
+        "fraction_common_hits_depth_change_over_1pct": 2.44460922921471e-05,
+        "fraction_common_hits_depth_change_over_pixel_footprint": 6.51895794457256e-05
+      },
+      "camera_de_change_from_base": 3.501772880554199e-07
+    },
+    {
+      "label": "A_4x_base",
+      "t": 0.38696314310539603,
+      "iteration_changes": {
+        "Iterations": 18
+      },
+      "camera_center_de_float32": 0.02596219815313816,
+      "camera_eye": [
+        -0.5888311100610875,
+        -1.4030086442758063,
+        -2.5653411465956166
+      ],
+      "camera_target": [
+        -0.39529148008145,
+        -1.4963281923677416,
+        -2.4890815287941557
+      ],
+      "camera_target_distance": 0.22799485901213412,
+      "FOV": 0.62536,
+      "uMinEpsilon": 1e-08,
+      "uStepScale": 0.5,
+      "uMaxSteps": 1024,
+      "primary": {
+        "t": 0.38696314310539603,
+        "pixel_count": 129600,
+        "hit_fraction": 0.9847530864197531,
+        "escape_fraction": 0.015246913580246914,
+        "unresolved_fraction": 0.0,
+        "nonfinite_primary_fraction": 0.0,
+        "nonfinite_output_fraction": 0.0,
+        "zero_distance_hit_count": 0,
+        "nonpositive_final_de_hit_count": 0,
+        "hit_distance_median": 0.2785723805427551,
+        "hit_distance_min": 0.20227615535259247,
+        "steps_mean": 51.781490325927734,
+        "steps_p95": 96.0,
+        "steps_max": 695,
+        "primary_de_calls": 6710881
+      },
+      "candidate": "A",
+      "variant": "base",
+      "approach_factor": 4.000000000000001
+    },
+    {
+      "label": "A_4x_iterations22",
+      "t": 0.38696314310539603,
+      "iteration_changes": {
+        "Iterations": 22
+      },
+      "camera_center_de_float32": 0.025962552055716515,
+      "camera_eye": [
+        -0.5888311100610875,
+        -1.4030086442758063,
+        -2.5653411465956166
+      ],
+      "camera_target": [
+        -0.39529148008145,
+        -1.4963281923677416,
+        -2.4890815287941557
+      ],
+      "camera_target_distance": 0.22799485901213412,
+      "FOV": 0.62536,
+      "uMinEpsilon": 1e-08,
+      "uStepScale": 0.5,
+      "uMaxSteps": 1024,
+      "primary": {
+        "t": 0.38696314310539603,
+        "pixel_count": 129600,
+        "hit_fraction": 0.9847530864197531,
+        "escape_fraction": 0.015246913580246914,
+        "unresolved_fraction": 0.0,
+        "nonfinite_primary_fraction": 0.0,
+        "nonfinite_output_fraction": 0.0,
+        "zero_distance_hit_count": 0,
+        "nonpositive_final_de_hit_count": 0,
+        "hit_distance_median": 0.27857697010040283,
+        "hit_distance_min": 0.20227672159671783,
+        "steps_mean": 51.78163528442383,
+        "steps_p95": 96.0,
+        "steps_max": 695,
+        "primary_de_calls": 6710900
+      },
+      "candidate": "A",
+      "variant": "iterations22",
+      "approach_factor": 4.000000000000001,
+      "comparison_to_base": {
+        "common_hit_pixel_count": 127624,
+        "common_hit_fraction": 0.9847530864197531,
+        "hit_status_changed_fraction": 0.0,
+        "median_absolute_depth_change": 9.98377799987793e-07,
+        "p95_relative_depth_change": 8.903583235618158e-06,
+        "p99_relative_depth_change": 1.5761928373935118e-05,
+        "fraction_common_hits_depth_change_over_1pct": 7.051965147621138e-05,
+        "fraction_common_hits_depth_change_over_pixel_footprint": 9.402620196828183e-05
+      },
+      "camera_de_change_from_base": 3.5390257835388184e-07
+    },
+    {
+      "label": "A_16x_base",
+      "t": 0.6130368568946041,
+      "iteration_changes": {
+        "Iterations": 18
+      },
+      "camera_center_de_float32": 0.030759628862142563,
+      "camera_eye": [
+        -0.44367638757635935,
+        -1.4729983053447577,
+        -2.508146433244521
+      ],
+      "camera_target": [
+        -0.39529148008145,
+        -1.4963281923677416,
+        -2.4890815287941557
+      ],
+      "camera_target_distance": 0.05699871475303363,
+      "FOV": 0.62536,
+      "uMinEpsilon": 1e-08,
+      "uStepScale": 0.5,
+      "uMaxSteps": 1024,
+      "primary": {
+        "t": 0.6130368568946041,
+        "pixel_count": 129600,
+        "hit_fraction": 0.9999691358024692,
+        "escape_fraction": 0.0,
+        "unresolved_fraction": 3.08641975308642e-05,
+        "nonfinite_primary_fraction": 0.0,
+        "nonfinite_output_fraction": 0.0,
+        "zero_distance_hit_count": 0,
+        "nonpositive_final_de_hit_count": 0,
+        "hit_distance_median": 0.07762834429740906,
+        "hit_distance_min": 0.04913710802793503,
+        "steps_mean": 42.89683532714844,
+        "steps_p95": 92.0,
+        "steps_max": 1024,
+        "primary_de_calls": 5559430
+      },
+      "candidate": "A",
+      "variant": "base",
+      "approach_factor": 16.00000000000001
+    },
+    {
+      "label": "A_16x_iterations22",
+      "t": 0.6130368568946041,
+      "iteration_changes": {
+        "Iterations": 22
+      },
+      "camera_center_de_float32": 0.030759982764720917,
+      "camera_eye": [
+        -0.44367638757635935,
+        -1.4729983053447577,
+        -2.508146433244521
+      ],
+      "camera_target": [
+        -0.39529148008145,
+        -1.4963281923677416,
+        -2.4890815287941557
+      ],
+      "camera_target_distance": 0.05699871475303363,
+      "FOV": 0.62536,
+      "uMinEpsilon": 1e-08,
+      "uStepScale": 0.5,
+      "uMaxSteps": 1024,
+      "primary": {
+        "t": 0.6130368568946041,
+        "pixel_count": 129600,
+        "hit_fraction": 0.9999691358024692,
+        "escape_fraction": 0.0,
+        "unresolved_fraction": 3.08641975308642e-05,
+        "nonfinite_primary_fraction": 0.0,
+        "nonfinite_output_fraction": 0.0,
+        "zero_distance_hit_count": 0,
+        "nonpositive_final_de_hit_count": 0,
+        "hit_distance_median": 0.07763033360242844,
+        "hit_distance_min": 0.0491376593708992,
+        "steps_mean": 42.89853286743164,
+        "steps_p95": 92.0,
+        "steps_max": 1024,
+        "primary_de_calls": 5559650
+      },
+      "candidate": "A",
+      "variant": "iterations22",
+      "approach_factor": 16.00000000000001,
+      "comparison_to_base": {
+        "common_hit_pixel_count": 129596,
+        "common_hit_fraction": 0.9999691358024692,
+        "hit_status_changed_fraction": 0.0,
+        "median_absolute_depth_change": 9.015202522277832e-07,
+        "p95_relative_depth_change": 3.141752050377878e-05,
+        "p99_relative_depth_change": 9.812115528051511e-05,
+        "fraction_common_hits_depth_change_over_1pct": 0.00029321892651007746,
+        "fraction_common_hits_depth_change_over_pixel_footprint": 0.00038581437698694405
+      },
+      "camera_de_change_from_base": 3.5390257835388184e-07
+    },
+    {
+      "label": "A_64x_base",
+      "t": 1.0,
+      "iteration_changes": {
+        "Iterations": 18
+      },
+      "camera_center_de_float32": 0.005267197731882334,
+      "camera_eye": [
+        -0.40738770695517734,
+        -1.4904957206119958,
+        -2.493847754906747
+      ],
+      "camera_target": [
+        -0.39529148008145,
+        -1.4963281923677416,
+        -2.4890815287941557
+      ],
+      "camera_target_distance": 0.014249678688258374,
+      "FOV": 0.62536,
+      "uMinEpsilon": 1e-08,
+      "uStepScale": 0.5,
+      "uMaxSteps": 1024,
+      "primary": {
+        "t": 1.0,
+        "pixel_count": 129600,
+        "hit_fraction": 1.0,
+        "escape_fraction": 0.0,
+        "unresolved_fraction": 0.0,
+        "nonfinite_primary_fraction": 0.0,
+        "nonfinite_output_fraction": 0.0,
+        "zero_distance_hit_count": 0,
+        "nonpositive_final_de_hit_count": 0,
+        "hit_distance_median": 0.01501214224845171,
+        "hit_distance_min": 0.00791657529771328,
+        "steps_mean": 40.63041687011719,
+        "steps_p95": 76.0,
+        "steps_max": 192,
+        "primary_de_calls": 5265702
+      },
+      "candidate": "A",
+      "variant": "base",
+      "approach_factor": 64.0
+    },
+    {
+      "label": "A_64x_iterations22",
+      "t": 1.0,
+      "iteration_changes": {
+        "Iterations": 22
+      },
+      "camera_center_de_float32": 0.005267552565783262,
+      "camera_eye": [
+        -0.40738770695517734,
+        -1.4904957206119958,
+        -2.493847754906747
+      ],
+      "camera_target": [
+        -0.39529148008145,
+        -1.4963281923677416,
+        -2.4890815287941557
+      ],
+      "camera_target_distance": 0.014249678688258374,
+      "FOV": 0.62536,
+      "uMinEpsilon": 1e-08,
+      "uStepScale": 0.5,
+      "uMaxSteps": 1024,
+      "primary": {
+        "t": 1.0,
+        "pixel_count": 129600,
+        "hit_fraction": 1.0,
+        "escape_fraction": 0.0,
+        "unresolved_fraction": 0.0,
+        "nonfinite_primary_fraction": 0.0,
+        "nonfinite_output_fraction": 0.0,
+        "zero_distance_hit_count": 0,
+        "nonpositive_final_de_hit_count": 0,
+        "hit_distance_median": 0.015015877783298492,
+        "hit_distance_min": 0.00791708193719387,
+        "steps_mean": 40.653743743896484,
+        "steps_p95": 76.0,
+        "steps_max": 191,
+        "primary_de_calls": 5268725
+      },
+      "candidate": "A",
+      "variant": "iterations22",
+      "approach_factor": 64.0,
+      "comparison_to_base": {
+        "common_hit_pixel_count": 129600,
+        "common_hit_fraction": 1.0,
+        "hit_status_changed_fraction": 0.0,
+        "median_absolute_depth_change": 1.0300427675247192e-06,
+        "p95_relative_depth_change": 0.00034191562175039003,
+        "p99_relative_depth_change": 0.0006281803440731257,
+        "fraction_common_hits_depth_change_over_1pct": 0.0018364197530864198,
+        "fraction_common_hits_depth_change_over_pixel_footprint": 0.0030015432098765434
+      },
+      "camera_de_change_from_base": 3.548339009284973e-07
+    },
+    {
+      "label": "D_t0.33_base",
+      "t": 0.33,
+      "iteration_changes": {
+        "PK_MI": 11,
+        "PK_MnIterations": 5
+      },
+      "camera_center_de_float32": 0.10245664417743683,
+      "camera_eye": [
+        3.2682292921835194,
+        2.519914153537884,
+        1.6346673271817835
+      ],
+      "camera_target": [
+        3.169802661301357,
+        1.5248370098636066,
+        1.6231054730818668
+      ],
+      "camera_target_distance": 1.0,
+      "FOV": 0.4,
+      "uMinEpsilon": 1e-06,
+      "uStepScale": 0.6,
+      "uMaxSteps": 700,
+      "primary": {
+        "t": 0.33,
+        "pixel_count": 129600,
+        "hit_fraction": 1.0,
+        "escape_fraction": 0.0,
+        "unresolved_fraction": 0.0,
+        "nonfinite_primary_fraction": 0.0,
+        "nonfinite_output_fraction": 0.0,
+        "zero_distance_hit_count": 0,
+        "nonpositive_final_de_hit_count": 0,
+        "hit_distance_median": 0.6525635719299316,
+        "hit_distance_min": 0.38697126507759094,
+        "steps_mean": 56.62628936767578,
+        "steps_p95": 126.0,
+        "steps_max": 402,
+        "primary_de_calls": 7338767
+      },
+      "candidate": "D",
+      "variant": "base"
+    },
+    {
+      "label": "D_t0.33_outer15",
+      "t": 0.33,
+      "iteration_changes": {
+        "PK_MI": 15,
+        "PK_MnIterations": 5
+      },
+      "camera_center_de_float32": 0.0029725166969001293,
+      "camera_eye": [
+        3.2682292921835194,
+        2.519914153537884,
+        1.6346673271817835
+      ],
+      "camera_target": [
+        3.169802661301357,
+        1.5248370098636066,
+        1.6231054730818668
+      ],
+      "camera_target_distance": 1.0,
+      "FOV": 0.4,
+      "uMinEpsilon": 1e-06,
+      "uStepScale": 0.6,
+      "uMaxSteps": 700,
+      "primary": {
+        "t": 0.33,
+        "pixel_count": 129600,
+        "hit_fraction": 1.0,
+        "escape_fraction": 0.0,
+        "unresolved_fraction": 0.0,
+        "nonfinite_primary_fraction": 0.0,
+        "nonfinite_output_fraction": 0.0,
+        "zero_distance_hit_count": 0,
+        "nonpositive_final_de_hit_count": 0,
+        "hit_distance_median": 0.3288102149963379,
+        "hit_distance_min": 0.16823768615722656,
+        "steps_mean": 78.68247985839844,
+        "steps_p95": 161.0,
+        "steps_max": 473,
+        "primary_de_calls": 10197249
+      },
+      "candidate": "D",
+      "variant": "outer15",
+      "comparison_to_base": {
+        "common_hit_pixel_count": 129600,
+        "common_hit_fraction": 1.0,
+        "hit_status_changed_fraction": 0.0,
+        "median_absolute_depth_change": 0.2663463056087494,
+        "p95_relative_depth_change": 0.9381661914796986,
+        "p99_relative_depth_change": 0.9676117369378568,
+        "fraction_common_hits_depth_change_over_1pct": 0.8840046296296297,
+        "fraction_common_hits_depth_change_over_pixel_footprint": 0.9176234567901235
+      },
+      "camera_de_change_from_base": -0.0994841274805367
+    },
+    {
+      "label": "D_t0.33_menger7",
+      "t": 0.33,
+      "iteration_changes": {
+        "PK_MI": 11,
+        "PK_MnIterations": 7
+      },
+      "camera_center_de_float32": 0.10245664417743683,
+      "camera_eye": [
+        3.2682292921835194,
+        2.519914153537884,
+        1.6346673271817835
+      ],
+      "camera_target": [
+        3.169802661301357,
+        1.5248370098636066,
+        1.6231054730818668
+      ],
+      "camera_target_distance": 1.0,
+      "FOV": 0.4,
+      "uMinEpsilon": 1e-06,
+      "uStepScale": 0.6,
+      "uMaxSteps": 700,
+      "primary": {
+        "t": 0.33,
+        "pixel_count": 129600,
+        "hit_fraction": 1.0,
+        "escape_fraction": 0.0,
+        "unresolved_fraction": 0.0,
+        "nonfinite_primary_fraction": 0.0,
+        "nonfinite_output_fraction": 0.0,
+        "zero_distance_hit_count": 0,
+        "nonpositive_final_de_hit_count": 0,
+        "hit_distance_median": 0.6525635719299316,
+        "hit_distance_min": 0.38697126507759094,
+        "steps_mean": 56.62628936767578,
+        "steps_p95": 126.0,
+        "steps_max": 402,
+        "primary_de_calls": 7338767
+      },
+      "candidate": "D",
+      "variant": "menger7",
+      "comparison_to_base": {
+        "common_hit_pixel_count": 129600,
+        "common_hit_fraction": 1.0,
+        "hit_status_changed_fraction": 0.0,
+        "median_absolute_depth_change": 0.0,
+        "p95_relative_depth_change": 0.0,
+        "p99_relative_depth_change": 7.640967526475103e-08,
+        "fraction_common_hits_depth_change_over_1pct": 0.0,
+        "fraction_common_hits_depth_change_over_pixel_footprint": 0.0
+      },
+      "camera_de_change_from_base": 0.0
+    },
+    {
+      "label": "D_t0.66_base",
+      "t": 0.66,
+      "iteration_changes": {
+        "PK_MI": 11,
+        "PK_MnIterations": 5
+      },
+      "camera_center_de_float32": 0.0797957181930542,
+      "camera_eye": [
+        3.259457764703922,
+        1.9359617061505485,
+        1.7457483386305022
+      ],
+      "camera_target": [
+        3.2950720955709025,
+        0.9366017628740381,
+        1.749113336589926
+      ],
+      "camera_target_distance": 0.9999999999999999,
+      "FOV": 0.4,
+      "uMinEpsilon": 1e-06,
+      "uStepScale": 0.6,
+      "uMaxSteps": 700,
+      "primary": {
+        "t": 0.66,
+        "pixel_count": 129600,
+        "hit_fraction": 0.9986651234567901,
+        "escape_fraction": 0.0013194444444444445,
+        "unresolved_fraction": 1.54320987654321e-05,
+        "nonfinite_primary_fraction": 0.0,
+        "nonfinite_output_fraction": 0.0,
+        "zero_distance_hit_count": 0,
+        "nonpositive_final_de_hit_count": 0,
+        "hit_distance_median": 2.4647064208984375,
+        "hit_distance_min": 1.215829610824585,
+        "steps_mean": 85.6839599609375,
+        "steps_p95": 184.0,
+        "steps_max": 700,
+        "primary_de_calls": 11104641
+      },
+      "candidate": "D",
+      "variant": "base"
+    },
+    {
+      "label": "D_t0.66_outer15",
+      "t": 0.66,
+      "iteration_changes": {
+        "PK_MI": 15,
+        "PK_MnIterations": 5
+      },
+      "camera_center_de_float32": 0.01880832202732563,
+      "camera_eye": [
+        3.259457764703922,
+        1.9359617061505485,
+        1.7457483386305022
+      ],
+      "camera_target": [
+        3.2950720955709025,
+        0.9366017628740381,
+        1.749113336589926
+      ],
+      "camera_target_distance": 0.9999999999999999,
+      "FOV": 0.4,
+      "uMinEpsilon": 1e-06,
+      "uStepScale": 0.6,
+      "uMaxSteps": 700,
+      "primary": {
+        "t": 0.66,
+        "pixel_count": 129600,
+        "hit_fraction": 0.9999691358024692,
+        "escape_fraction": 0.0,
+        "unresolved_fraction": 3.08641975308642e-05,
+        "nonfinite_primary_fraction": 0.0,
+        "nonfinite_output_fraction": 0.0,
+        "zero_distance_hit_count": 0,
+        "nonpositive_final_de_hit_count": 0,
+        "hit_distance_median": 2.323429584503174,
+        "hit_distance_min": 0.6925780773162842,
+        "steps_mean": 100.05889129638672,
+        "steps_p95": 179.0,
+        "steps_max": 700,
+        "primary_de_calls": 12967632
+      },
+      "candidate": "D",
+      "variant": "outer15",
+      "comparison_to_base": {
+        "common_hit_pixel_count": 129423,
+        "common_hit_fraction": 0.9986342592592593,
+        "hit_status_changed_fraction": 0.0013657407407407407,
+        "median_absolute_depth_change": 0.13582301139831543,
+        "p95_relative_depth_change": 0.5823460964727682,
+        "p99_relative_depth_change": 0.8422748773977935,
+        "fraction_common_hits_depth_change_over_1pct": 0.7544099580445516,
+        "fraction_common_hits_depth_change_over_pixel_footprint": 0.8274649791768078
+      },
+      "camera_de_change_from_base": -0.06098739616572857
+    },
+    {
+      "label": "D_t0.66_menger7",
+      "t": 0.66,
+      "iteration_changes": {
+        "PK_MI": 11,
+        "PK_MnIterations": 7
+      },
+      "camera_center_de_float32": 0.0797957181930542,
+      "camera_eye": [
+        3.259457764703922,
+        1.9359617061505485,
+        1.7457483386305022
+      ],
+      "camera_target": [
+        3.2950720955709025,
+        0.9366017628740381,
+        1.749113336589926
+      ],
+      "camera_target_distance": 0.9999999999999999,
+      "FOV": 0.4,
+      "uMinEpsilon": 1e-06,
+      "uStepScale": 0.6,
+      "uMaxSteps": 700,
+      "primary": {
+        "t": 0.66,
+        "pixel_count": 129600,
+        "hit_fraction": 0.9986651234567901,
+        "escape_fraction": 0.0013194444444444445,
+        "unresolved_fraction": 1.54320987654321e-05,
+        "nonfinite_primary_fraction": 0.0,
+        "nonfinite_output_fraction": 0.0,
+        "zero_distance_hit_count": 0,
+        "nonpositive_final_de_hit_count": 0,
+        "hit_distance_median": 2.4647064208984375,
+        "hit_distance_min": 1.215829610824585,
+        "steps_mean": 85.68396759033203,
+        "steps_p95": 184.0,
+        "steps_max": 700,
+        "primary_de_calls": 11104642
+      },
+      "candidate": "D",
+      "variant": "menger7",
+      "comparison_to_base": {
+        "common_hit_pixel_count": 129427,
+        "common_hit_fraction": 0.9986651234567901,
+        "hit_status_changed_fraction": 0.0,
+        "median_absolute_depth_change": 0.0,
+        "p95_relative_depth_change": 0.0,
+        "p99_relative_depth_change": 7.98524581404173e-08,
+        "fraction_common_hits_depth_change_over_1pct": 0.0,
+        "fraction_common_hits_depth_change_over_pixel_footprint": 0.0
+      },
+      "camera_de_change_from_base": 0.0
+    }
+  ]
+}
