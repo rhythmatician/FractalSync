@@ -1,0 +1,399 @@
+{
+  "complexity": {
+    "formula": "[2*C*ridge_effective_df + k_phase*ln(N) + 2*ln(2)*structural_bits]/(N*C)",
+    "interpretation": "Declared structural preference, not calibrated likelihood, BIC, posterior, or causal clock probability.",
+    "sensitivity": "Primary lambda1; predeclared0/.25/1/4. Do not select the best lambda after held-out or native output.",
+    "stages": "Inner candidate score is validation NMSE plus lambda times inner complexity. Causal family score is mean matured forecast NMSE plus lambda times full-refit complexity. Raw errors remain separate.",
+    "structure_code": "One model/baseline prefix bit; model kind two bits, phase-degree and waveform-degree one bit each, gamma harmonic count; shared also gamma canonical numerator and denominator. Baselines use three bits and AR also gamma order."
+  },
+  "config": {
+    "ablation_gain": 0.05,
+    "additional_phase_gain": 0.1,
+    "ar_order": 12,
+    "base_bounds": [
+      0.125,
+      2.0
+    ],
+    "baseline_gain": 0.2,
+    "complexity_weights": [
+      0.0,
+      0.25,
+      1.0,
+      4.0
+    ],
+    "consistent_fraction": 0.6666666666666666,
+    "harmonics": 4,
+    "history_blocks": 6,
+    "horizon_seconds": 1.0,
+    "maximum_frequency": 20.0,
+    "minimum_base_cycles": 3.0,
+    "minimum_history_blocks": 3,
+    "numerical_loss_floor": 1e-12,
+    "optimizer_iterations": 90,
+    "periodic_seed_budget": 2,
+    "primary_complexity_weight": 1.0,
+    "proposals_per_ratio": 5,
+    "ridge_per_sample": 0.001,
+    "screening_relative_slopes": [
+      -0.04,
+      -0.02,
+      0.0,
+      0.02,
+      0.04
+    ],
+    "separate_seed_budget": 6,
+    "shared_seed_budget": 5,
+    "slope_ridge_multiplier": 4.0,
+    "source_bounds": [
+      0.5,
+      6.0
+    ],
+    "spectral_peaks": 14,
+    "stride_seconds": 2.0,
+    "template_harmonics": [
+      16,
+      36,
+      52
+    ],
+    "train_seconds": 12.0,
+    "validation_seconds": 3.0
+  },
+  "controls": {
+    "adequacy": "Known-truth noiseless Fourier reconstruction is an independent diagnostic only, never an estimator seed.",
+    "baselines": "Mean, recursive ridge AR12, and a matched regularized linear trend. Retain weighted restricted, unpenalized three-baseline, and legacy mean/AR selectors.",
+    "bernstein": "Positive bounded rate controls on entire known train+forecast timestamp interval; conservative convex-hull restriction. Continuous actual extrema are also reported.",
+    "waveform": "Four harmonics per constituent; static or affine coefficients at fixed available-history center/scale. Equal shared/separate dictionaries retain overlap with the same ridge penalty. Affine coefficient rotation can absorb phase drift."
+  },
+  "development_history": {
+    "final_search_revision": "Protected quadratic path plus two direct cubic data-only spectral proposals per admissible ratio; union of top five per crossed timing/waveform profile objective; preserve ratio AND trajectory; all shared families receive the same pool. Dense templates receive data-only shared cubic seeds and lower-base aliases.",
+    "fresh_heldout_generated_or_inspected": false,
+    "initial_smokes": "Development43 first-origin Fourier fits inspected during construction. Constant-rate screening omitted useful chirp aliases; the next version added quadratic/slope screening.",
+    "new_native_forecasts_generated_or_inspected": false,
+    "previous_increment": "All previous43/101/211/307 mixed-model results and Schism results were already known; those seeds are not held out here.",
+    "superseded_v2": {
+      "completed_fixtures": 16,
+      "index_sha256": "f896bd7f39c81f91c8679cae9439d8c43d5f991ceccabf211c5cafa160962fa5",
+      "reason_superseded": "Quadratic screening could discard an alias before cubic fitting assessed it.",
+      "source_sha256": {
+        "mixed_rhythm_fixtures.py": "581514dd63dca00ff8bacf093371ac1fff4f1b9de1b857c549a0fcd2f63b1c7b",
+        "mixed_rhythm_models.py": "a1075953c8c1a7c12fb21340f0c4ec1f51667301e6ea1a9b5f7de3595d28614e",
+        "nonlinear_rhythm_fixtures.py": "c6d66010dd1a5b26d6bdc987f210d14693782c4e84731ea6f60d6ba42c56ac00",
+        "nonlinear_rhythm_models.py": "816074e51bb14418e7a9f7fe851e3f6223fe12e3aaf9644507848228f055f54c",
+        "run_nonlinear_rhythm_research.py": "a0d5200ea0def48a56574f05bfe9f1ef916acb1f2ebe3a5cb4a85821898b1213"
+      }
+    },
+    "v3_at_freeze": {
+      "completed_fixtures": 6,
+      "completed_names": [
+        "common_quadratic_phase",
+        "common_quadratic_physical",
+        "common_cubic_phase",
+        "common_cubic_physical",
+        "common_cubic_phase_shape_change",
+        "common_cubic_physical_shape_change"
+      ],
+      "index_snapshot_sha256": "6362f1429e0453e1d7af4d32afd7aa71322800ae3d3b0ce0b571a23af8b732a8",
+      "remaining_development": "Continues unchanged after freeze; no further parameter tuning is allowed.",
+      "status": "running"
+    }
+  },
+  "development_seeds": [
+    43
+  ],
+  "duration_quantization": {
+    "dt_seconds": 0.021333333333333333,
+    "forecast_hops": 47,
+    "inner_validation_hops": 141,
+    "rule": "nearest integer hop, halves upward, 1e-8 hop numerical tie allowance",
+    "stride_hops": 94,
+    "training_hops": 563
+  },
+  "evidence_interpretation": "Descriptive raw past forecast-gain states with abstention, not clock validity or causal independence. Shape/phase gauges and finite search remain.",
+  "experiment_base_commit": "11f20752c17c6c07a709373670e6b5f9dcad2e43",
+  "fixture_seconds": 48.0,
+  "fixtures": [
+    "common_quadratic_phase",
+    "common_quadratic_physical",
+    "common_cubic_phase",
+    "common_cubic_physical",
+    "common_cubic_phase_shape_change",
+    "common_cubic_physical_shape_change",
+    "common_cubic_phase_mixing_change",
+    "common_cubic_physical_mixing_change",
+    "separate_cubic_phase",
+    "separate_cubic_physical",
+    "detuned_1pct_phase",
+    "detuned_8pct_phase",
+    "colored_noise",
+    "commensurate_cubic_phase",
+    "common_quadratic_fourier",
+    "common_cubic_fourier"
+  ],
+  "frozen_rules": "No changes to config, candidate catalogue, producers or selection after freeze. Preserve failures and all outcomes. A correctness correction requires a new disclosed protocol; no selecting successful seeds or policies after observing evaluation.",
+  "frozen_utc": "2026-12-03T10:08:39.093346+00:00",
+  "held_out_seeds": [
+    401,
+    503,
+    607
+  ],
+  "native_evidence_sha256": "95dd63a9ebd608700bb619fae07d9fd8c9cff7a05b7526881229ae398fb57a48",
+  "native_input": "All six untransformed canonical native band envelopes from the exact preceding capture. No MIDI/PDF labels, rates, instrument roles or timing alignment enters inference.",
+  "native_scope": "Full recording at every scheduled origin, predeclared before this increment forecasts; a reused known recording, not an independent held-out song.",
+  "references": "MIDI and both PDF transcriptions are fallible corroborating references, not ground truth.",
+  "schema": "nonlinear-rhythm-frozen-protocol/1",
+  "scoring": "Mean squared error normalized by each channel available-training SD, then equal forecast-block averages;15 mature origins per synthetic fixture/seed. Paired cases and overlapping histories are not independent trials.",
+  "shared_ratio_catalogue": [
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      1,
+      7
+    ],
+    [
+      2,
+      7
+    ],
+    [
+      3,
+      7
+    ],
+    [
+      4,
+      7
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      1,
+      8
+    ],
+    [
+      3,
+      8
+    ],
+    [
+      5,
+      8
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      1,
+      9
+    ],
+    [
+      2,
+      9
+    ],
+    [
+      4,
+      9
+    ],
+    [
+      5,
+      9
+    ],
+    [
+      7,
+      9
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      1,
+      10
+    ],
+    [
+      3,
+      10
+    ],
+    [
+      7,
+      10
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      1,
+      11
+    ],
+    [
+      2,
+      11
+    ],
+    [
+      3,
+      11
+    ],
+    [
+      4,
+      11
+    ],
+    [
+      5,
+      11
+    ],
+    [
+      6,
+      11
+    ],
+    [
+      7,
+      11
+    ],
+    [
+      8,
+      11
+    ],
+    [
+      9,
+      11
+    ],
+    [
+      10,
+      11
+    ],
+    [
+      1,
+      12
+    ],
+    [
+      5,
+      12
+    ],
+    [
+      7,
+      12
+    ],
+    [
+      11,
+      12
+    ],
+    [
+      1,
+      13
+    ],
+    [
+      2,
+      13
+    ],
+    [
+      3,
+      13
+    ],
+    [
+      4,
+      13
+    ],
+    [
+      5,
+      13
+    ],
+    [
+      6,
+      13
+    ],
+    [
+      7,
+      13
+    ],
+    [
+      8,
+      13
+    ],
+    [
+      9,
+      13
+    ],
+    [
+      10,
+      13
+    ],
+    [
+      11,
+      13
+    ],
+    [
+      12,
+      13
+    ]
+  ],
+  "source_sha256": {
+    "mixed_rhythm_fixtures.py": "581514dd63dca00ff8bacf093371ac1fff4f1b9de1b857c549a0fcd2f63b1c7b",
+    "mixed_rhythm_models.py": "a1075953c8c1a7c12fb21340f0c4ec1f51667301e6ea1a9b5f7de3595d28614e",
+    "nonlinear_rhythm_fixtures.py": "c6d66010dd1a5b26d6bdc987f210d14693782c4e84731ea6f60d6ba42c56ac00",
+    "nonlinear_rhythm_models.py": "9720038a296ced90ef147b3ef5baee4eea6e2d89aca35a0881b5decc8ec1f75a",
+    "run_nonlinear_rhythm_research.py": "a0d5200ea0def48a56574f05bfe9f1ef916acb1f2ebe3a5cb4a85821898b1213"
+  },
+  "validation_status_at_freeze": {
+    "audit_receipt_sha256": "6ec686bc33ed61e0697bfe7e6977d914293533bf96ffeafb5e0eaa0c2f307794",
+    "fixture_tests_passed": 10,
+    "heldout_runs_started": false,
+    "independent_adequacy_development_passed": true,
+    "independent_v3_first_artifact_audit_passed": true,
+    "model_tests_passed": 26,
+    "native_runs_started": false,
+    "runner_tests_passed": 4
+  },
+  "verification_source_sha256": {
+    "test_nonlinear_rhythm_fixtures.py": "1eedf6ef238c589675b20e3b05d691840dbeebdb25342d0539577b65b87f360e",
+    "test_nonlinear_rhythm_models.py": "48fbb7b0268140b213d790a6ec9f2a617cbae4826cd651603f1553c9438cf4de",
+    "test_nonlinear_rhythm_runner.py": "a91d5f02e7fb785222370a04735cc6bcce1155363dd5693d2bd4b640c27ae473",
+    "verify_nonlinear_fixture_adequacy.py": "fda41a6f803c781b31e0bfdc5a4259d2a4712aa37038eecdc67d36e70f6b0e52",
+    "verify_nonlinear_rhythm_artifacts.py": "78874e7b0e61188366556d02169682ae8414c9631ad4ca294e6fe5ef7d3d8118"
+  }
+}
