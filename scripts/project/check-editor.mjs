@@ -153,6 +153,7 @@ try {
   await page.locator('#error').waitFor({ state: 'visible' });
   assert.deepEqual((await state()).project, beforeInvalid.project);
   await page.locator('#open-dialog [data-close]').click();
+  await page.locator('#dismiss-error').click();
 
   const downloaded = page.waitForEvent('download');
   await page.locator('#export').selectOption('performance');
@@ -173,7 +174,6 @@ try {
     assert.deepEqual(exportedFrame, preview, 'reopened audio preview matches the exported Rust frame');
     assert.ok(preview.parameter_stacks['camera.zoom'].layers.some(layer => layer.route_id === audioRouteId && layer.after !== layer.before));
   }
-  await page.locator('#dismiss-error').click();
   await page.locator('#lane-list button').filter({ hasText: 'Camera zoom' }).click();
   assert.deepEqual(errors, []);
   if (process.env.FRACTALSYNC_UI_SCREENSHOT) await page.screenshot({ path: process.env.FRACTALSYNC_UI_SCREENSHOT, fullPage: true });
