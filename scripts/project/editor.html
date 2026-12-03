@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FractalSync · Project</title>
+  <link rel="stylesheet" href="/editor.css">
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="/" aria-label="FractalSync project workspace"><span class="brand-mark">ƒ</span>FractalSync<span class="brand-section">PROJECT</span></a>
+    <div class="file-actions" role="group" aria-label="Project files">
+      <button id="new-project" title="New project · Ctrl+N">New</button>
+      <button id="open-project" title="Open project · Ctrl+O">Open</button>
+      <button id="save-project" title="Save · Ctrl+S">Save</button>
+      <button id="save-as" title="Save as · Ctrl+Shift+S">Save as…</button>
+      <select id="export" aria-label="Export project"><option value="">Export…</option value="portable">Portable project</option><option value="performance">Performance data</option><option value="document">Project JSON</option></select>
+    </div>
+    <div class="save-state"><span id="dirty-indicator" class="status-dot"></span><span id="save-state">Opening workspace</span></div>
+  </header>
+
+  <div id="error" class="error-banner" role="alert" hidden><span id="error-message"></span><button id="dismiss-error" aria-label="Dismiss error">×</button></div>
+  <div class="workspace" aria-busy="true" id="workspace">
+    <aside class="project-sidebar" aria-label="Project settings and sources">
+      <section class="project-details">
+        <div class="section-heading"><h2>Project</h2><span id="file-label" class="tag">UNSAVED</span></div>
+        <button class="wide secondary" id="recover-project" hidden>Recover unsaved project…</button>
+        <label for="project-title">Title</label><input id="project-title" maxlength="160" autocomplete="off" value="" placeholder="Untitled project">
+        <div class="field-pair"><label>Duration <span class="unit">s</span><input id="duration" type="number" min="0.1" step="0.1"></label><label>Playhead <span class="unit">s</span><input id="time" type="number" min="0" step="0.01" value="0"></label></div>
+        <label>Score position <span class="unit">quarter notes</span><input id="score-position" type="number" min="0" step="0.25" value="0" aria-label="Seek to quarter-note position"></label>
+        <details class="instrument-settings"><summary>Julia instrument</summary><p class="hint" id="instrument-hint">Scale and Twist author one intrinsic Map Surface path. Incoming signals add to those coordinates.</p><div class="field-pair"><button id="seed-real" type="button">Edit c · real</button><button id="seed-imag" type="button">Edit c · imaginary</button></div></details>
+      </section>
+
+      <section id="reference-transport" aria-label="Musical time map"></section>
+
+      <section>
+        <div class="section-heading"><h2>Audio</h2><button class="small" id="import-audio">Import…</button></div>
+        <div id="audio-assets" class="compact-list"></div>
+        <button class="wide secondary" id="prepare-audio" disabled>Prepare audio analysis</button>
+        <p class="hint" id="audio-status">Add audio when you need an RMS source. The project can be edited without it.</p>
+        <audio id="audio" preload="none"></audio>
+      </section>
+
+      <section class="source-section">
+        <div class="section-heading"><h2>Sources</h2><button class="small" id="add-source">+ Add</button></div>
+        <div id="source-list" class="compact-list"></div>
+      </section>
+
+      <section class="marker-section">
+        <div class="section-heading"><h2>Markers</h2><button class="small" id="add-marker" title="Add a marker at the playhead">+ Add</button></div>
+        <div id="marker-list" class="compact-list"></div>
+        <p class="hint">Markers label musical structure. Automation continues across them.</p>
+      </section>
+    </aside>
+
+    <main>
+      <div class="preview-deck">
+      <section class="preview-panel" aria-label="Julia preview">
+        <div class="preview-head"><span class="eyebrow">JULIA PREVIEW</span><span id="preview-state" class="tag">EDITOR READY</span></div>
+        <canvas id="preview" aria-label="Julia set preview"></canvas>
+        <div class="preview-values"><span>Zoom <output id="zoom-value">—</output></span><span>Brightness <output id="brightness-value">—</output></span><span id="preview-caption">Select a parameter to edit its automation</span></div>
+      </section>
+      <aside id="map-preview" class="map-preview" aria-label="Local Mandelbrot path preview" hidden>
+        <div class="map-preview-heading"><span class="eyebrow">MANDELBROT EDITOR</span><div class="map-preview-actions"><button type="button" class="small" data-map-zoom-out aria-label="Zoom out on Map" title="Zoom out">−</button><button type="button" class="small" data-map-zoom-in aria-label="Zoom in on Map" title="Zoom in">+</button><button type="button" class="small" data-map-fit hidden aria-label="Fit Map path">Fit</button><button type="button" class="small" data-map-close hidden aria-label="Close Map editor">×</button></div></div>
+        <div class="map-preview-surface"><canvas width="320" height="200" aria-label="Evaluated Map Surface path projected onto the Mandelbrot set"></canvas><svg data-map-overlay viewBox="0 0 320 200" aria-label="Map Surface Bézier control points" aria-hidden="true"></svg></div>
+        <div class="map-preview-copy"><strong data-map-caption>Evaluating local Map path…</strong><p data-map-notice>Release to commit · Escape to cancel</p></div>
+      </aside>
+      </div>
+
+      <section class="transport" aria-label="Transport">
+        <div class="transport-buttons"><button id="rewind" aria-label="Return to start" title="Return to start"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2h2v12H2zm11 0v12L5 8z"/></svg></button><button id="play" aria-label="Play" title="Play / pause · Space"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2l10 6-10 6z"/></svg></button><button id="stop" aria-label="Stop" title="Stop"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 3h10v10H3z"/></svg></button></div>
+        <div class="position-readout"><output id="time-display">0:00.00</output><output id="musical-position">Bar 1 · beat 1 · 4/4 · 120 BPM</output></div><input id="scrub" type="range" min="0" max="60" value="0" step="0.01" aria-label="Playhead"><span id="duration-display">1:00</span>
+        <button id="undo" class="small" disabled title="Undo · Ctrl+Z">Undo</button><button id="redo" class="small" disabled title="Redo · Ctrl+Shift+Z">Redo</button>
+      </section>
+
+      <section class="automation-panel" aria-label="Automation timeline">
+        <div class="section-heading timeline-heading"><div><h2>Automation</h2><span class="muted" id="lane-caption">Select a lane</span></div><div class="legend" id="timeline-legend"><span class="key authored-key"></span>Authored <span class="key resolved-key"></span>Resolved</div></div>
+        <div class="timeline-body"><div id="lane-list" class="lane-list" aria-label="Parameter and route lanes"></div><div class="timeline-view"><svg id="timeline" viewBox="0 0 900 240" preserveAspectRatio="none" tabindex="0" role="img" aria-label="Automation curve. Select a node to edit; double click to add. Use the top ruler to seek."></svg><div class="timeline-footer"><span id="timeline-help">Select a lane. Double-click to add a node; drag a node to move it.</span><button class="small" id="fit-view">Fit song</button></div></div></div>
+      </section>
+
+      <section class="routing-panel" aria-label="Routing">
+        <div class="section-heading"><div><h2>Routing</h2><span class="muted">Persistent connections and their depth</span></div><button class="small" id="add-route">+ Connect source</button></div>
+        <div class="table-scroll"><table class="routing-table"><thead><tr><th>Source</th><th>Destination</th><th>Depth</th><th>State</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="route-list"></tbody></table></div>
+        <p class="empty-state" id="routes-empty">No connections yet. Add a source, then connect it to a parameter.</p>
+      </section>
+    </main>
+
+    <aside class="inspector" aria-label="Selected parameter inspector">
+      <div class="inspector-title"><span class="eyebrow">INSPECTOR</span><span id="selected-kind" class="tag"></span></div>
+      <h2 id="selected-label">Select a parameter</h2><p id="selected-id" class="identifier"></p>
+      <div id="inspector-content"></div>
+    </aside>
+  </div>
+
+  <footer class="app-footer"><span><span class="status-dot ready"></span><span id="status" role="status">Opening project…</span></span><span id="document-stats"></span><span class="footer-version">FractalSync project</span></footer>
+
+
+
+  <input hidden id="project-file" type="file" accept=".fractalsync,.json,.zip,application/json,application/zip">
+  <input hidden id="audio-file" type="file" accept="audio/*,.wav">
+
+  <dialog id="new-dialog"><form id="new-form"><div class="dialog-heading"><h2>Create a project</h2><button type="button" data-close="new-dialog" aria-label="Close">×</button></div><label>Title<input id="new-title" value="Untitled project" maxlength="160" required></label><label>Duration in seconds<input id="new-duration" type="number" min="0.1" max="86400" step="0.1" value="60" required></label><p class="hint">Starts with constant camera, Julia, and color controls, a 120 BPM reference transport, and an empty routing graph.</p><div class="dialog-actions"><button type="button" data-close="new-dialog">Cancel</button><button type="submit" class="primary">Create project</button></div></form></dialog>
+
+  <dialog id="open-dialog"><div class="dialog-heading"><h2>Open a project</h2><button type="button" data-close="open-dialog" aria-label="Close">×</button></div><button id="browse-project" class="wide primary">Choose a project file…</button><p class="hint">Open a project JSON or portable project archive.</p><h3>Saved in this workspace</h3><div id="saved-files" class="saved-files"></div></dialog>
+
+  <dialog id="save-dialog"><form id="save-form"><div class="dialog-heading"><h2>Save project as</h2><button type="button" data-close="save-dialog" aria-label="Close">×</button></div><label>File name<input id="save-name" maxlength="180" required autocomplete="off"></label><p class="hint">Save stores the editable document. Export a portable project to collect its audio and share it.</p><div class="dialog-actions"><button type="button" data-close="save-dialog">Cancel</button><button type="submit" class="primary">Save project</button></div></form></dialog>
+
+  <dialog id="source-dialog"><form id="source-form"><div class="dialog-heading"><h2>Add a source</h2><button type="button" data-close="source-dialog" aria-label="Close">×</button></div><label>Name<input id="source-name" value="Modulation" maxlength="160" required></label><label>Source type<select id="source-type"><option value="authored">Authored control</option><option value="audio_rms">Audio RMS</option></select></label><div id="source-audio-fields" hidden><label>Audio asset<select id="source-asset"></select></label><label>Frequency band<select id="source-band"><option value="low">Low</option><option value="mid">Mid</option><option value="high">High</option></select></label></div><p class="hint" id="source-hint">A normalized 0–1 control with a constant or an editable envelope.</p><div class="dialog-actions"><button type="button" data-close="source-dialog">Cancel</button><button type="submit" class="primary">Add source</button></div></form></dialog>
+
+  <dialog id="route-dialog"><form id="route-form"><div class="dialog-heading"><h2>Connect a source</h2><button type="button" data-close="route-dialog" aria-label="Close">×</button></div><label>Source<select id="route-source" required></select></label><label>Destination<select id="route-destination" required></select></label><p class="hint">The connection gets its own depth parameter. A depth of zero keeps the route available for later automation.</p><div class="dialog-actions"><button type="button" data-close="route-dialog">Cancel</button><button type="submit" class="primary">Connect</button></div></form></dialog>
+  <script type="module" src="/editor.mjs"></script>
+</body>
+</html>

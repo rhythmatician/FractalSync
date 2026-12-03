@@ -13,6 +13,39 @@ A real-time music visualizer that renders morphing Julia sets, using machine lea
 
 ## Setup
 
+### Native project authoring
+
+Create and edit `.fractalsync` projects without loading Lateralus recovery data:
+
+```sh
+cargo build -p runtime_core --bin fractalsync_project
+node scripts/project/serve.mjs --project-dir ./native-projects
+```
+
+Open `http://127.0.0.1:3192`. The workspace includes New/Open/Save/Save As,
+a typed instrument/DSP registry, reference musical transport, Bézier control-point
+automation with compiler-owned C³ joins, persistent routing, causal audio
+RMS sources, recovery, and portable/performance/video export. New native v5 projects
+store one Map Surface path in Scale and Twist coordinates. Both timeline lanes
+edit shared nodes and accept signal offsets in natural-log scale and radians.
+The intrinsic Map metric and spline solver are retained; authoring coordinates
+do not turn the path into a flat Scale/Twist spline. The timeline stacks the
+evaluated signed contributions on the authored path. Selecting a c node opens a persistent
+Mandelbrot view with draggable nodes and control points. Timeline handles move
+in both time and value; paired handles share a tangent while retaining independent
+reaches. Brightness uses linear coordinates, zoom uses logarithmic coordinates,
+rotation stays unwrapped, and c uses intrinsic Map geometry. Acceleration and
+jerk follow from the control polygon and C³ reconciliation. Existing v1/v2
+Cartesian trajectories, v3 Map paths and v4 control paths retain their original
+coordinates and modulation units on load. Conversion is an explicit edit. See [the native project format and workflow](docs/project-format.md)
+for supported instrument parameters, media dependencies, headless commands and
+validation. This authoring workspace is separate from the live React visualizer
+and from the Lateralus recovery editor.
+
+For responsive Map editing, build `fractalsync_project` with `--release` and
+select it with `FRACTALSYNC_PROJECT_BIN`. The workflow documentation includes
+shell commands and measured load/edit timings for the optimized binary.
+
 ### Backend
 
 ```bash

@@ -1,5 +1,12 @@
 # Portable choreography project: proposal
 
+The implemented [native project workflow](../../project-format.md) now covers
+ordinary authored projects, New/Open/Save/Save As, portable/performance/video
+export, lazy media preparation and recovery. It reuses the typed Rust routing
+document and does not require the Lateralus evidence described below. This older
+proposal remains scoped to preserving/reproducing the recovery environment; it
+is not the native `.fractalsync` specification.
+
 This is a design proposal, not a description of an implemented file format.
 The goal is to reopen the same editable choreography and preview it with the
 same performance and evidence on another machine.

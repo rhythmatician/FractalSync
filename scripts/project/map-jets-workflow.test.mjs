@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {ProjectWorkspace,startServer} from './serve.mjs';
+import {legacyMapFixture} from './legacy-map-fixture.mjs';
+
+test('HTTP derivative and Map point drafts preview the same compiled result they install',async t=>{
+  const directory=await mkdtemp(join(tmpdir(),'fractalsync-map-jets-http-'));
+  const {server,origin}=await startServer({directory,port:0});
+  t.after(async()=>{await new Promise(resolve=>server.close(resolve));await rm(directory,{recursive:true,force:true});});
+  const post=async(path,body,status=200)=>{
+    const response=await fetch(`${origin}/api/${path}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const result=await response.json();assert.equal(response.status,status,JSON.stringify(result));return result;
+  };
+  let session=await post('new',{title:'Intrinsic handles',duration_seconds:4});
+  session=await post('update',{revision:session.revision,project:legacyMapFixture(session.project)});
+  assert.equal(session.project.version,5);
+  const converted=await post('map-authoring',{revision:session.revision,axis:'real',action:'convert',id_prefix:'free'});
+  session=await post('update',{revision:session.revision,project:converted.project});
+  const first=session.project.instrument.c_path.nodes[0],last=session.project.instrument.c_path.nodes[1];
+  const moved=await post('map-authoring',{revision:session.revision,axis:'imag',action:'move_point',node_id:last.id,c:[-.7452,.1861]});
+  assert.equal(moved.nodes[1].time_seconds,4);
+  assert.deepEqual(moved.nodes[1].c,[-.7452,.1861]);
+  session=await post('update',{revision:session.revision,project:moved.project});
+  const original=structuredClone(session.project),revision=session.revision;
+  const jet=await post('map-authoring',{revision,axis:'real',action:'jet',node_id:first.id,derivative:'velocity',value:[.00001,-.00002]});
+  assert.deepEqual(jet.nodes[0].jets.velocity,[.00001,-.00002]);
+  assert.equal(jet.c_path.version,'map-path/2');
+  const handle=jet.handles.find(h=>h.node_id===first.id&&h.derivative==='velocity'&&h.side==='outgoing');
+  assert(handle);
+  assert.equal(handle.time_seconds,4/3);
+  for(let axis=0;axis<2;axis++) assert.equal(handle.c[axis],first.c[axis]+handle.clock_offset*jet.nodes[0].jets.velocity[axis]);
+  const preview=await post('map-preview',{revision,axis:'real',c_path:jet.c_path,selected_node_ids:[first.id],points:9,include_image:false});
+  assert.deepEqual(preview.handles,jet.handles);
+  assert.deepEqual((await (await fetch(`${origin}/api/session`)).json()).project,original);
+  session=await post('update',{revision,project:jet.project});
+  for(const frame of preview.frames) assert.deepEqual(await post('frame',{revision:session.revision,time_seconds:frame.time_seconds}),frame);
+  const grip=await post('map-authoring',{revision:session.revision,axis:'imag',action:'handle',node_id:first.id,derivative:'velocity',side:'outgoing',c:handle.c});
+  for(let axis=0;axis<2;axis++) assert(Math.abs(grip.nodes[0].jets.velocity[axis]-jet.nodes[0].jets.velocity[axis])<1e-16);
+  const invalid=await post('map-authoring',{revision:session.revision,axis:'real',action:'handle',node_id:first.id,derivative:'velocity',side:'outgoing',c:handle.c,physical_value:handle.c[0]},400);
+  assert.match(invalid.error,/exactly one/);
+  await post('map-authoring',{revision:session.revision,axis:'real',action:'move_point',node_id:first.id,c:[9,0]},400);
+  await post('map-preview',{revision,points:3,include_image:false},400);
+  assert.deepEqual((await (await fetch(`${origin}/api/session`)).json()).project,session.project);
+});
+
+test('free covariant jets survive save, reopen and performance export without saving display handles',async t=>{
+  const directory=await mkdtemp(join(tmpdir(),'fractalsync-map-jets-save-'));
+  const ws=await new ProjectWorkspace(directory).initialize();
+  t.after(async()=>{ws.close();await rm(directory,{recursive:true,force:true});});
+  await ws.create({title:'Free endpoint',duration_seconds:1});
+  await ws.update({revision:ws.revision,project:legacyMapFixture(ws.project)});
+  const id=ws.project.instrument.c_path.nodes[0].id;
+  const draft=await ws.query('map_authoring',{revision:ws.revision,axis:'real',action:'jet',node_id:id,derivative:'velocity',value:[.00001,.00002]});
+  await ws.update({revision:ws.revision,project:draft.project});
+  const expected=structuredClone(ws.project);
+  const frames=await Promise.all([0,.5,1].map(time_seconds=>ws.frame({revision:ws.revision,time_seconds})));
+  assert.notDeepEqual(frames[0].c_projection.authored,frames[2].c_projection.authored,'a free endpoint continues rather than holding');
+  await ws.save({revision:ws.revision,name:'Free endpoint'});
+  const bytes=await readFile(join(directory,'Free endpoint.fractalsync'),'utf8');
+  const file=JSON.parse(bytes);
+  assert.deepEqual(file,expected);
+  for(const derived of ['handles','clock_offset','diagnostics','c_projection']) assert(!bytes.includes(`"${derived}"`));
+  await ws.create({title:'Other',duration_seconds:1});
+  await ws.openSaved('Free endpoint');
+  assert.deepEqual(ws.project,expected);
+  const reopened=await Promise.all([0,.5,1].map(time_seconds=>ws.frame({revision:ws.revision,time_seconds})));
+  assert.deepEqual(reopened,frames);
+  const exported=JSON.parse(await readFile(await ws.export('performance',{fps:2}),'utf8'));
+  assert.deepEqual(exported.frames,frames.slice(0,2)); // export is [0,duration)
+});
