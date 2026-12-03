@@ -511,7 +511,7 @@ pub fn query_bridge_geometry(
 /// Same as `query_geometry` but taking a ManifoldConfig for convenience.
 pub fn query_geometry_with_config(
     c: Complex64,
-    config: &crate::manifold::ManifoldConfig,
+    config: &crate::manifold_geometry::ManifoldConfig,
 ) -> Result<GeometryJet, String> {
     query_geometry(c, config.epsilon)
 }
@@ -576,7 +576,7 @@ pub fn hessian_rho_from_jet(jet: &GeometryJet, epsilon: f64) -> [[f64; 2]; 2] {
 /// Gradient of sigma = log2(d_ref / rho) from jet.
 pub fn grad_sigma_from_jet(
     jet: &GeometryJet,
-    config: &crate::manifold::ManifoldConfig,
+    config: &crate::manifold_geometry::ManifoldConfig,
 ) -> [f64; 2] {
     let rho = rho_from_jet(jet, config.epsilon);
     let ln2 = std::f64::consts::LN_2;
@@ -590,7 +590,7 @@ pub fn grad_sigma_from_jet(
 /// Hessian of sigma from jet.
 pub fn hessian_sigma_from_jet(
     jet: &GeometryJet,
-    config: &crate::manifold::ManifoldConfig,
+    config: &crate::manifold_geometry::ManifoldConfig,
 ) -> [[f64; 2]; 2] {
     let rho = rho_from_jet(jet, config.epsilon);
     let ln2 = std::f64::consts::LN_2;
@@ -609,7 +609,7 @@ pub fn hessian_sigma_from_jet(
 }
 
 /// Mandelbrot scale sigma from jet.
-pub fn sigma_from_jet(jet: &GeometryJet, config: &crate::manifold::ManifoldConfig) -> f64 {
+pub fn sigma_from_jet(jet: &GeometryJet, config: &crate::manifold_geometry::ManifoldConfig) -> f64 {
     let rho = rho_from_jet(jet, config.epsilon);
     (config.d_ref / rho).log2()
 }
@@ -668,8 +668,8 @@ mod tests {
     use super::*;
     use num_complex::Complex64;
 
-    fn config() -> crate::manifold::ManifoldConfig {
-        crate::manifold::ManifoldConfig::default()
+    fn config() -> crate::manifold_geometry::ManifoldConfig {
+        crate::manifold_geometry::ManifoldConfig::default()
     }
 
     #[test]
