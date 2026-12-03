@@ -41,7 +41,9 @@ experimental-analytic-band = []
 # across JSON round trips, before conversion to rational intervals.
 experimental-sensitivity-atlas = ["dep:num-bigint", "dep:num-rational", "dep:num-traits", "serde_json/float_roundtrip"]
 
-default = []
+# Native choreography uses the sensitivity geometry. The historical feature
+# name remains an alias for callers and research examples that already use it.
+default = ["experimental-sensitivity-atlas"]
 
 [[example]]
 name = "analytic_band_replay"

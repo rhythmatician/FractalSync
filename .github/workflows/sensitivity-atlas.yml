@@ -27,7 +27,7 @@ jobs:
       - name: Check native project sensitivity route construction and pacing
         run: cargo test --locked -p runtime_core --release --features experimental-sensitivity-atlas --test project_sensitivity_planning
       - name: Check explicit refusal in a feature-disabled build
-        run: cargo test --locked -p runtime_core --release --test project_sensitivity_planning
+        run: cargo test --locked -p runtime_core --release --no-default-features --test project_sensitivity_planning
       - name: Build the reproducible offline probes
         run: cargo build --locked -p runtime_core --release --features experimental-sensitivity-atlas,experimental-operational-field --example sensitivity_atlas_probe --example sensitivity_atlas_refinement --example sensitivity_shore_domain_probe --example sensitivity_shore_field_probe
       - name: Check smooth field, crossing refinement, and metric modulation work

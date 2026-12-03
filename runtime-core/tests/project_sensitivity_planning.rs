@@ -1,3 +1,7 @@
+#[cfg(feature = "experimental-sensitivity-atlas")]
+#[path = "support/legacy_map.rs"]
+mod legacy_map;
+
 use runtime_core::project_map_path::{
     CompiledMapPath, MapNode, MapPath, PlanningSensitivityMetric, PlanningSensitivityPolicy,
 };
@@ -169,7 +173,7 @@ mod enabled {
             id: "second-arrival".into(), time: 4.0, c: [-1.65, 0.0],
             jets: None, incoming: None, outgoing: None,
         });
-        let mut project = Project::new("sensitivity-tempo", "Sensitivity tempo", 3.0).unwrap();
+        let mut project = crate::legacy_map::legacy_map_project("sensitivity-tempo", "Sensitivity tempo", 3.0).unwrap();
         project.instrument.scale_twist_path = None;
         project.instrument.c_path = Some(map.clone());
         project.transport.tempo_changes = vec![
@@ -229,10 +233,17 @@ mod enabled {
     fn unsupported_selection_refuses_nodes_controls_and_constant_paths() {
         let _lock = global_test_mutex().lock().unwrap_or_else(|p| p.into_inner());
         load_builtin_distance_field("mandelbrot_default").unwrap();
-        for c in [[0.1, 0.0], [-2.0, 0.0], [-10.0, 0.0]] {
+        for c in [[0.1, 0.0], [0.0, 0.0], [f64::NAN, 0.0]] {
             let mut path = MapPath::constant(c);
             path.geometry.sensitivity_metric = Some(metric(0.5));
             assert!(CompiledMapPath::compile(&path, 2.0).is_err());
+        }
+        // The operational sensitivity field has its own analytic half-plane
+        // domain; the historical raster's radius-two wall does not apply.
+        for c in [[-2.0, 0.0], [-10.0, 0.0]] {
+            let mut path = MapPath::constant(c);
+            path.geometry.sensitivity_metric = Some(metric(0.5));
+            assert_eq!(CompiledMapPath::compile(&path, 2.0).unwrap().evaluate(1.0).unwrap(), c);
         }
         let mut path = stopped_path([-1.85, 0.0], [-1.65, 0.0]);
         path.geometry.sensitivity_metric.as_mut().unwrap().provider_version = "other".into();

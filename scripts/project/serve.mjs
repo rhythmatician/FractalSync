@@ -163,7 +163,26 @@ export class ProjectWorkspace {
       return {session:await this.session(),sources:[]};
     }
     await this.materialize();
-    const sources=await prepareAudio(this.engine,this.project,this.directory);
+    await this.engine.request({op:'begin_prepare'});
+    let sources,prepared,registry;
+    try {
+      sources=await prepareAudio(this.engine,this.project,this.directory);
+      prepared=await this.engine.request({op:'document'});
+      registry=await this.engine.request({op:'registry'});
+      await this.engine.request({op:'commit_prepare'});
+    } catch (error) {
+      try { await this.engine.request({op:'abort_prepare'}); }
+      catch (rollback) { throw new AggregateError([error,rollback],`${error.message} Previous native state could not be restored: ${rollback.message}`); }
+      throw error;
+    }
+    // Audio-driven geometry can reproject a coupled incoming Map handle.
+    // The native compiled document is the authority for save/export as well
+    // as playback; publish any such edit as an ordinary authored revision.
+    if (JSON.stringify(prepared)!==JSON.stringify(this.project)) {
+      this.project=prepared; this.registry=registry;
+      this.revision++; this.dirty=true;
+      await this.autosave();
+    }
     this.preparedRevision=this.revision;
     return {session:await this.session(),sources};
   }

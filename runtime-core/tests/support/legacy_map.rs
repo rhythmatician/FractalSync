@@ -9,6 +9,8 @@ pub fn legacy_map_project(
     duration_seconds: f64,
 ) -> Result<Project, String> {
     let mut project = Project::new(id, title, duration_seconds)?;
+    project.routing.parameters.retain(|parameter|
+        parameter.id != runtime_core::project_registry::SHORE_PERMEABILITY);
     project.instrument.scale_twist_path = None;
     project.instrument.c_path = Some(MapPath::constant_bezier([-0.745, 0.186]));
     project.validate()?;

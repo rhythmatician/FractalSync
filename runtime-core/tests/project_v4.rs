@@ -18,7 +18,7 @@ fn v3_reference() -> Value {
 #[test]
 fn retained_v4_map_representation_owns_control_points_without_saved_derivative_controls() {
     let project = legacy_map_project("free-jets", "Free Map derivatives", 1.0).unwrap();
-    assert_eq!(VERSION, 5);
+    assert_eq!(VERSION, 6);
     assert_eq!(project.version, VERSION);
     assert_eq!(project.engine_version, ENGINE_VERSION);
     let path = project.instrument.c_path.as_ref().unwrap();

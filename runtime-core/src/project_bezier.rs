@@ -500,6 +500,21 @@ impl CompiledBezier {
         Ok(value)
     }
 
+    /// Physical value and analytic rate after the scalar Bézier clock map.
+    pub fn value_and_rate(&self, time: f64) -> Result<[f64; 2], String> {
+        let value = self.evaluate(time)?;
+        let rate = self.coordinate_jet(time)?[1]
+            * if self.coordinate == SplineCoordinate::NaturalLog {
+                value
+            } else {
+                1.0
+            };
+        if !rate.is_finite() {
+            return Err("nonfinite scalar Bézier derivative".into());
+        }
+        Ok([value, rate])
+    }
+
     /// Derivatives in the persisted authoring coordinate and saved clock.
     pub fn coordinate_jet(&self, time: f64) -> Result<[f64; 4], String> {
         self.validate_time(time)?;
@@ -512,21 +527,27 @@ impl CompiledBezier {
     }
 
     /// Physical-value derivative estimate in the saved clock.
-    pub fn maximum_physical_speed(&self) -> Result<f64,String> {
-        let mut maximum=0.0_f64;
+    pub fn maximum_physical_speed(&self) -> Result<f64, String> {
+        let mut maximum = 0.0_f64;
         for piece in &self.pieces {
-            let v=match piece {
-                Piece::Parametric{time,values,..}=>{
-                    let (minimum,_)=time.derivative_bounds();
-                    if !minimum.is_finite() || minimum<=0.0{return Err("invalid scalar clock speed bound".into());}
-                    values.maximum_coordinate_derivatives()?[0]/minimum
+            let v = match piece {
+                Piece::Parametric { time, values, .. } => {
+                    let (minimum, _) = time.derivative_bounds();
+                    if !minimum.is_finite() || minimum <= 0.0 {
+                        return Err("invalid scalar clock speed bound".into());
+                    }
+                    values.maximum_coordinate_derivatives()?[0] / minimum
                 }
-                Piece::Tail{values,..}=>values.maximum_coordinate_derivatives()?[0],
+                Piece::Tail { values, .. } => values.maximum_coordinate_derivatives()?[0],
             };
-            maximum=maximum.max(v);
+            maximum = maximum.max(v);
         }
-        if self.coordinate==SplineCoordinate::NaturalLog {maximum*=self.bounds.max;}
-        if !maximum.is_finite(){return Err("nonfinite scalar Bézier speed bound".into());}
+        if self.coordinate == SplineCoordinate::NaturalLog {
+            maximum *= self.bounds.max;
+        }
+        if !maximum.is_finite() {
+            return Err("nonfinite scalar Bézier speed bound".into());
+        }
         Ok(maximum)
     }
     pub fn shared_jets(&self) -> &[JetNode] {

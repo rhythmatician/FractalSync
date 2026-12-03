@@ -16,6 +16,7 @@
 use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 
 use crate::choreography_routing::{evaluate_authored, Authored, Interpolation, Key, SignalSample};
 use crate::historical_crossover::{
@@ -29,6 +30,36 @@ use crate::timebase::{StreamingResampler, CANONICAL_HOP_LENGTH, CANONICAL_SAMPLE
 /// recipe automation, observation-time calibration, sample availability,
 /// septic reconstruction and EOF release semantics.
 pub const PROJECT_AUDIO_VERSION: &str = "project-rms/2";
+
+/// Shared identity for prepared audio and every trajectory that depends on it.
+/// Asset bytes are authenticated by the host before preparation.
+pub fn binding_identity(
+    project: &crate::project::Project,
+    source_id: &str,
+) -> Result<String, String> {
+    let binding = project
+        .source_bindings
+        .iter()
+        .find(|b| b.source_id == source_id)
+        .ok_or("unknown source")?;
+    let asset = match &binding.provider {
+        SourceProvider::AudioRms { asset_id, .. } => {
+            project.assets.iter().find(|a| &a.id == asset_id)
+        }
+        _ => None,
+    };
+    Ok(format!(
+        "{:x}",
+        Sha256::digest(
+            serde_json::to_vec(&serde_json::json!({
+                "provider": binding.provider, "asset": asset.map(|a| (&a.sha256, a.byte_length)),
+                "engine": project.engine_version, "analysis": PROJECT_AUDIO_VERSION,
+                "transport": project.transport, "duration_seconds": project.duration_seconds,
+            }))
+            .map_err(|e| e.to_string())?
+        )
+    ))
+}
 
 /// These are media-provider limits, not a second analysis sample rate.
 const MIN_SOURCE_RATE: u32 = 8_000;
@@ -128,7 +159,7 @@ impl PreparedAudio {
 
     /// Derivative estimate for the exact prepared RMS reconstruction,
     /// not the raw waveform or its analysis frame rate.
-    pub(crate) fn maximum_physical_speed(&self)->Result<f64,String> {
+    pub(crate) fn maximum_physical_speed(&self) -> Result<f64, String> {
         crate::project::septic_envelope_speed(&self.envelope)
     }
 
@@ -162,6 +193,21 @@ impl PreparedAudio {
         } else {
             SignalSample::Valid { value }
         }
+    }
+
+    /// Exact derivative of the same C³ reconstruction consumed by preview.
+    /// The analysis cadence does not become a second interpolation authority.
+    pub fn value_and_rate(&self, time_seconds: f64) -> Result<[f64; 2], String> {
+        let value = match self.evaluate(time_seconds) {
+            SignalSample::Valid { value } => value,
+            SignalSample::Silent => 0.0,
+            SignalSample::Invalid { reason } => return Err(reason),
+        };
+        let rate = crate::project::native_authored_rate(&self.envelope, time_seconds)?;
+        if !rate.is_finite() {
+            return Err("nonfinite prepared RMS derivative".into());
+        }
+        Ok([value, rate])
     }
 }
 

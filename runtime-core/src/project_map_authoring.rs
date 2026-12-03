@@ -86,6 +86,9 @@ pub enum MapEdit {
     ConvertCoordinates {
         axis: MapComponent,
     },
+    AdoptSensitivity {
+        axis: MapComponent,
+    },
     Control {
         axis: MapComponent,
         node_id: String,
@@ -141,6 +144,7 @@ impl MapEdit {
             | Self::Convert { axis, .. }
             | Self::ConvertHandles { axis }
             | Self::ConvertCoordinates { axis }
+            | Self::AdoptSensitivity { axis }
             | Self::Control { axis, .. }
             | Self::Move { axis, .. }
             | Self::MovePoint { axis, .. }
@@ -455,6 +459,29 @@ fn handle_velocity(node: &MapNode, geometry: &MapGeometry) -> Result<[f64; 2], S
     }
 }
 
+/// Handle tangents use the metric at their shared node, even when a handle
+/// reaches a different time. Clock conversion keeps retiming edits coherent.
+fn effective_geometry(
+    compiled: &CompiledProject,
+    geometry: &MapGeometry,
+    clock: AutomationClock,
+    time: f64,
+) -> Result<MapGeometry, String> {
+    let Some(schedule) = compiled.sensitivity_schedule() else {
+        return Ok(geometry.clone());
+    };
+    let seconds = seconds(compiled.transport(), clock, time)?;
+    let clock = compiled
+        .project()
+        .instrument
+        .map_clock()
+        .ok_or("missing Map clock")?;
+    schedule.geometry_at(
+        geometry,
+        compiled.transport().clock_position(clock, seconds)?,
+    )
+}
+
 fn control(
     node: &MapNode,
     time: f64,
@@ -467,9 +494,15 @@ fn control(
     })
 }
 
-fn default_controls(path: &mut MapPath, velocities: &[[f64; 2]]) -> Result<(), String> {
+fn default_controls(
+    path: &mut MapPath,
+    velocities: &[[f64; 2]],
+    compiled: &CompiledProject,
+) -> Result<(), String> {
     for i in 0..path.nodes.len() {
         let node = &path.nodes[i];
+        let geometry =
+            effective_geometry(compiled, &path.geometry, path.time_coordinate, node.time)?;
         let incoming = i
             .checked_sub(1)
             .map(|j| {
@@ -477,7 +510,7 @@ fn default_controls(path: &mut MapPath, velocities: &[[f64; 2]]) -> Result<(), S
                     node,
                     node.time + (path.nodes[j].time - node.time) / 3.0,
                     velocities[i],
-                    &path.geometry,
+                    &geometry,
                 )
             })
             .transpose()?;
@@ -489,7 +522,7 @@ fn default_controls(path: &mut MapPath, velocities: &[[f64; 2]]) -> Result<(), S
                     node,
                     node.time + (n.time - node.time) / 3.0,
                     velocities[i],
-                    &path.geometry,
+                    &geometry,
                 )
             })
             .transpose()?;
@@ -507,12 +540,13 @@ fn move_control_node(
     c: [f64; 2],
     time: f64,
     geometry: &MapGeometry,
+    target_geometry: &MapGeometry,
 ) -> Result<(), String> {
     for handle in [&mut node.incoming, &mut node.outgoing]
         .into_iter()
         .flatten()
     {
-        if node.c != c {
+        if node.c != c || geometry != target_geometry {
             let tangent = log_map(node.c, handle.c, geometry)?;
             let transported = parallel_transport_jets(
                 node.c,
@@ -524,7 +558,7 @@ fn move_control_node(
                 geometry,
             )?
             .velocity;
-            handle.c = exp_map(c, transported, geometry)?;
+            handle.c = exp_map(c, transported, target_geometry)?;
         }
         if time != node.time {
             handle.time += time - node.time;
@@ -557,7 +591,7 @@ fn to_controls(path: &mut MapPath, compiled: &CompiledProject) -> Result<(), Str
     path.version = VERSION_V3.into();
     path.geometry.provider_version =
         crate::geometry_provider::AUTHORING_GEOMETRY_PROVIDER_VERSION.into();
-    default_controls(path, &velocities)
+    default_controls(path, &velocities, compiled)
 }
 
 /// Compatibility editing of the explicit-jet representation is intentional.
@@ -586,6 +620,44 @@ fn to_jets(path: &mut MapPath, compiled: &CompiledProject) -> Result<(), String>
 pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProject, String> {
     let axis = action.axis();
     let mut project = compiled.project().clone();
+    if matches!(action, MapEdit::AdoptSensitivity { .. }) {
+        if project.has_shore_permeability() {
+            return Ok(compiled.clone());
+        }
+        let mut path = project.instrument.map_path()?.ok_or(
+            "Convert legacy Cartesian c to an intrinsic Map path before adopting sensitivity choreography",
+        )?;
+        if !project.instrument.is_scale_twist()
+            && project
+                .routing
+                .routes
+                .iter()
+                .any(|route| matches!(route.parameter_id.as_str(), "julia.scale" | "julia.turn"))
+        {
+            return Err("Legacy Scale/Turn routes use different units. Remove or re-author them before adopting Scale/Twist sensitivity choreography".into());
+        }
+        to_controls(&mut path, compiled)?;
+        let metric = path
+            .geometry
+            .sensitivity_metric
+            .clone()
+            .unwrap_or_else(crate::project_permeability::default_metric);
+        let mut permeability = crate::project_registry::shore_permeability_descriptor().parameter();
+        if metric.epsilon < permeability.bounds.min || metric.epsilon > permeability.bounds.max {
+            return Err("The saved sensitivity floor is outside the supported Shore permeability range [0.001, 100]; choose a supported floor before adoption".into());
+        }
+        permeability.authored = Authored::Constant {
+            value: metric.epsilon,
+        };
+        path.geometry.sensitivity_metric = Some(metric);
+        project.instrument.scale_twist_path = Some(ScaleTwistPath::from_map_path_preserving(
+            &path,
+            project.instrument.scale_twist_path.as_ref(),
+        )?);
+        project.instrument.c_path = None;
+        project.routing.parameters.push(permeability);
+        return CompiledProject::compile_reusing(project, Some(compiled));
+    }
     if matches!(action, MapEdit::ConvertCoordinates { .. }) {
         if project.instrument.is_scale_twist() {
             return Ok(compiled.clone());
@@ -663,6 +735,7 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
     match action {
         MapEdit::Inspect { .. } => return Ok(compiled.clone()),
         MapEdit::ConvertCoordinates { .. } => unreachable!("coordinate conversion returned above"),
+        MapEdit::AdoptSensitivity { .. } => unreachable!("sensitivity adoption returned above"),
         MapEdit::Constant {
             value,
             time_seconds,
@@ -754,7 +827,7 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
                     outgoing: None,
                 });
                 if path.version == VERSION_V3 {
-                    default_controls(path, &[[0.0; 2]; 2])?;
+                    default_controls(path, &[[0.0; 2]; 2], compiled)?;
                 }
             }
         }
@@ -815,10 +888,12 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
                 )?;
             }
             if *selected != original {
-                let tangent = log_map(node.c, selected.c, &path.geometry)?;
+                let geometry =
+                    effective_geometry(compiled, &path.geometry, path.time_coordinate, node.time)?;
+                let tangent = log_map(node.c, selected.c, &geometry)?;
                 if let Some(other) = opposite {
                     let factor = (other.time - node.time) / (selected.time - node.time);
-                    other.c = exp_map(node.c, tangent.map(|v| v * factor), &path.geometry)?;
+                    other.c = exp_map(node.c, tangent.map(|v| v * factor), &geometry)?;
                 }
             }
         }
@@ -853,7 +928,11 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
                 } else {
                     transport.clock_position(path.time_coordinate, change.time_seconds)?
                 };
-                move_control_node(node, c, time, &path.geometry)?;
+                let geometry =
+                    effective_geometry(compiled, &path.geometry, path.time_coordinate, node.time)?;
+                let target =
+                    effective_geometry(compiled, &path.geometry, path.time_coordinate, time)?;
+                move_control_node(node, c, time, &geometry, &target)?;
             }
             if path.version != VERSION_V3 {
                 path.nodes.sort_by(|a, b| a.time.total_cmp(&b.time));
@@ -868,7 +947,9 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
                 .iter_mut()
                 .find(|n| n.id == *node_id)
                 .ok_or("unknown Map node ID")?;
-            move_control_node(node, *c, node.time, &path.geometry)?;
+            let geometry =
+                effective_geometry(compiled, &path.geometry, path.time_coordinate, node.time)?;
+            move_control_node(node, *c, node.time, &geometry, &geometry)?;
         }
         MapEdit::Insert {
             node_id,
@@ -888,7 +969,20 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
             let velocities = if path.version == VERSION_V3 {
                 path.nodes
                     .iter()
-                    .map(|n| Ok((n.id.clone(), handle_velocity(n, &path.geometry)?)))
+                    .map(|n| {
+                        Ok((
+                            n.id.clone(),
+                            handle_velocity(
+                                n,
+                                &effective_geometry(
+                                    compiled,
+                                    &path.geometry,
+                                    path.time_coordinate,
+                                    n.time,
+                                )?,
+                            )?,
+                        ))
+                    })
                     .collect::<Result<BTreeMap<_, _>, String>>()?
             } else {
                 BTreeMap::new()
@@ -911,7 +1005,12 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
                         .map_path()
                         .ok_or("missing compiled Map path")?
                         .covariant_jet(time)?;
-                    Some(parallel_transport_jets(anchor, c, jets, &path.geometry)?)
+                    Some(parallel_transport_jets(
+                        anchor,
+                        c,
+                        jets,
+                        &effective_geometry(compiled, &path.geometry, path.time_coordinate, time)?,
+                    )?)
                 } else {
                     None
                 },
@@ -921,7 +1020,13 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
             path.nodes.sort_by(|a, b| a.time.total_cmp(&b.time));
             if path.version == VERSION_V3 {
                 let jets = sampled_jets(compiled, *time_seconds, path.time_coordinate)?;
-                let velocity = parallel_transport_jets(anchor, c, jets, &path.geometry)?.velocity;
+                let velocity = parallel_transport_jets(
+                    anchor,
+                    c,
+                    jets,
+                    &effective_geometry(compiled, &path.geometry, path.time_coordinate, time)?,
+                )?
+                .velocity;
                 let i = path.nodes.iter().position(|n| n.id == *node_id).unwrap();
                 if i > 0 {
                     let h = (time - path.nodes[i - 1].time) / 3.0;
@@ -930,10 +1035,19 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
                         left,
                         left.time + h,
                         velocities[&left.id],
-                        &path.geometry,
+                        &effective_geometry(
+                            compiled,
+                            &path.geometry,
+                            path.time_coordinate,
+                            left.time,
+                        )?,
                     )?);
-                    path.nodes[i].incoming =
-                        Some(control(&path.nodes[i], time - h, velocity, &path.geometry)?);
+                    path.nodes[i].incoming = Some(control(
+                        &path.nodes[i],
+                        time - h,
+                        velocity,
+                        &effective_geometry(compiled, &path.geometry, path.time_coordinate, time)?,
+                    )?);
                 }
                 if i + 1 < path.nodes.len() {
                     let h = (path.nodes[i + 1].time - time) / 3.0;
@@ -942,10 +1056,19 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
                         right,
                         right.time - h,
                         velocities[&right.id],
-                        &path.geometry,
+                        &effective_geometry(
+                            compiled,
+                            &path.geometry,
+                            path.time_coordinate,
+                            right.time,
+                        )?,
                     )?);
-                    path.nodes[i].outgoing =
-                        Some(control(&path.nodes[i], time + h, velocity, &path.geometry)?);
+                    path.nodes[i].outgoing = Some(control(
+                        &path.nodes[i],
+                        time + h,
+                        velocity,
+                        &effective_geometry(compiled, &path.geometry, path.time_coordinate, time)?,
+                    )?);
                 }
             }
         }
@@ -966,7 +1089,20 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
             let velocities = if path.version == VERSION_V3 {
                 path.nodes
                     .iter()
-                    .map(|n| Ok((n.id.clone(), handle_velocity(n, &path.geometry)?)))
+                    .map(|n| {
+                        Ok((
+                            n.id.clone(),
+                            handle_velocity(
+                                n,
+                                &effective_geometry(
+                                    compiled,
+                                    &path.geometry,
+                                    path.time_coordinate,
+                                    n.time,
+                                )?,
+                            )?,
+                        ))
+                    })
                     .collect::<Result<BTreeMap<_, _>, String>>()?
             } else {
                 BTreeMap::new()
@@ -989,14 +1125,24 @@ pub fn edit(compiled: &CompiledProject, action: &MapEdit) -> Result<CompiledProj
                         left,
                         left.time + h,
                         velocities[&left.id],
-                        &path.geometry,
+                        &effective_geometry(
+                            compiled,
+                            &path.geometry,
+                            path.time_coordinate,
+                            left.time,
+                        )?,
                     )?);
                     let right = &mut path.nodes[i + 1];
                     right.incoming = Some(control(
                         right,
                         right.time - h,
                         velocities[&right.id],
-                        &path.geometry,
+                        &effective_geometry(
+                            compiled,
+                            &path.geometry,
+                            path.time_coordinate,
+                            right.time,
+                        )?,
                     )?);
                 }
             }

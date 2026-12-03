@@ -7,6 +7,7 @@ import { createMapPreview, mapAxis, mapHandleKey, mapLayerColor, renderMapHandle
 
 const $ = selector => document.querySelector(selector);
 const svgNS = 'http://www.w3.org/2000/svg';
+const permeabilityId = 'map.shore_permeability';
 const exportMode = new URLSearchParams(location.search).has('export');
 const clone = value => structuredClone(value);
 const uid = prefix => `${prefix}.${crypto.randomUUID()}`;
@@ -97,6 +98,9 @@ function descriptor(id) { return session.registry?.find(item => item.id === id);
 function scaleTwistMode(p = project()) { return !!p.instrument.scale_twist_path; }
 function mapPath(p = project()) { return p.instrument.scale_twist_path ?? p.instrument.c_path; }
 function mapLaneIds(p = project()) { return scaleTwistMode(p) ? ['julia.scale', 'julia.twist'] : ['julia.seed_real', 'julia.seed_imag']; }
+function defaultSelection(p) { return { kind: 'parameter', id: mapPath(p) ? mapLaneIds(p)[0] : p.routing.parameters[0]?.id }; }
+function permeabilityParameter(p = project()) { return p.routing.parameters.find(parameter => parameter.id === permeabilityId); }
+function sensitivityGeometry(p = project()) { return !!mapPath(p)?.geometry?.sensitivity_metric; }
 function mapCoordinates(point, spectral = scaleTwistMode()) { return spectral ? point?.scale_twist : point?.c; }
 function mapHasControls(path) { return ['map-path/3', 'scale-twist-map-path/1'].includes(path?.version); }
 function mapFrame(frame, item = selected()) { return item?.spectral ? frame?.scale_twist_projection : frame?.c_projection; }
@@ -224,14 +228,14 @@ async function accept(next, message, { reset = false } = {}) {
     mapPreview.hide(true);
     playhead = 0; lastFrame = null; traceFrames = []; selectedKeys.clear();
     undoStack = []; redoStack = [];
-    selection = next.project.workspace?.selected ?? { kind: 'parameter', id: next.project.routing.parameters[0]?.id };
+    selection = next.project.workspace?.selected ?? defaultSelection(next.project);
     const timeline = next.project.workspace?.timeline;
     viewStart = Number.isFinite(timeline?.start_seconds) ? Math.max(0, timeline.start_seconds) : 0;
     viewEnd = Number.isFinite(timeline?.end_seconds) ? Math.min(next.project.duration_seconds, timeline.end_seconds) : next.project.duration_seconds;
     if (viewEnd <= viewStart) { viewStart = 0; viewEnd = next.project.duration_seconds; }
     activeAudioId = next.project.workspace?.audio_asset_id ?? next.project.assets[0]?.id ?? null;
   }
-  if (!selected()) selection = { kind: 'parameter', id: next.project.routing.parameters[0]?.id };
+  if (!selected()) selection = defaultSelection(next.project);
   playhead = Math.min(playhead, next.project.duration_seconds);
   viewEnd = Math.min(viewEnd, next.project.duration_seconds);
   if (viewEnd <= viewStart) { viewStart = 0; viewEnd = next.project.duration_seconds; }
@@ -302,11 +306,21 @@ function render() {
   $('#dirty-indicator').classList.toggle('dirty', !!session.dirty);
   $('#document-stats').textContent = `${p.routing.parameters.length} parameters · ${p.routing.sources.length} sources · ${p.routing.routes.length} routes`;
   $('#instrument-hint').textContent = scaleTwistMode(p)
-    ? 'Scale and Twist author one intrinsic Map Surface path. Incoming signals add to those coordinates.'
+    ? sensitivityGeometry(p)
+      ? 'Scale and Twist shape one shared path in the sensitivity geometry. Shape its nodes and handles, then frame a tracked subject in the Julia preview.'
+      : 'Scale and Twist shape one shared Map Surface path. This saved project retains its original geometry.'
     : mapPath(p) ? 'Legacy Map coordinates retain Real / Imaginary authoring and local Scale / Turn signal depths.'
       : 'Legacy Cartesian automation retains its original Real and Imaginary curves.';
   $('#seed-real').textContent = scaleTwistMode(p) ? 'Edit Scale' : 'Edit c · real';
   $('#seed-imag').textContent = scaleTwistMode(p) ? 'Edit Twist' : 'Edit c · imaginary';
+  $('#shore-permeability').hidden = !permeabilityParameter(p);
+  $('#permeability-readout').hidden = !permeabilityParameter(p);
+  $('#adopt-sensitivity').hidden = !mapPath(p) || !!permeabilityParameter(p);
+  $('#adopt-sensitivity-hint').hidden = !mapPath(p) || !!permeabilityParameter(p);
+  $('#shore-permeability-value').textContent = number(lastFrame?.parameters?.[permeabilityId]);
+  $('#path-geometry').textContent = sensitivityGeometry(p)
+    ? permeabilityParameter(p) ? 'Sensitivity geometry' : 'Sensitivity geometry · fixed permeability'
+    : mapPath(p) ? 'Legacy Shore geometry' : 'Legacy Cartesian curves';
   if (session.capabilities?.video_export && !$('#export').querySelector('[value=video]')) $('#export').append(el('option', { value: 'video', text: 'Video · MP4' }));
   $('#import-audio').disabled = session.capabilities?.audio_decode === false;
   renderTransportEditor($('#reference-transport'), { project: p, transact, el, field, numericInput, selectInput });
@@ -341,7 +355,7 @@ function renderAssets() {
   const missingAudio = assets.some(asset => requiredAssets.has(asset.id) && ['missing', 'unresolved', 'mismatch'].includes(assetStatus(asset.id)));
   $('#prepare-audio').disabled = !audioSources.length || preparing || missingAudio;
   $('#prepare-audio').textContent = preparing ? 'Preparing audio…' : 'Prepare audio analysis';
-  $('#audio-status').textContent = missingAudio ? 'Relink the missing audio used by an RMS source before preparing analysis.' : audioSources.length ? session.prepared ? 'Audio analysis is ready.' : 'Prepare after adding or changing an audio source.' : assets.length ? 'Add an Audio RMS source to use this recording as modulation.' : 'Add audio when you need an RMS source. The project can be edited without it.';
+  $('#audio-status').textContent = missingAudio ? 'Relink the missing audio used by an RMS source before preparing analysis.' : audioSources.length ? session.prepared ? 'Audio analysis is ready.' : 'Prepare after adding or changing an audio source.' : assets.length ? 'Add an Audio RMS source to use this recording as modulation.' : 'Import a song for playback. Add RMS sources to drive controls from its audio.';
   if (!assets.some(asset => asset.id === activeAudioId)) activeAudioId = assets[0]?.id ?? null;
   const audio = $('#audio');
   const desired = activeAudioId && !['missing', 'unresolved', 'mismatch'].includes(assetStatus(activeAudioId)) ? `/api/media/${encodeURIComponent(activeAudioId)}` : '';
@@ -374,16 +388,24 @@ function renderMarkers() {
 function renderLanes() {
   const container = $('#lane-list'); container.replaceChildren();
   const add = (kind, id, label, authored, extra = '') => container.append(el('button', { className: `lane-button ${extra}${selection.kind === kind && selection.id === id ? ' selected' : ''}`, 'data-lane-id': id, onClick: () => choose(kind, id), title: label }, [el('span', { className: 'lane-icon', text: ['envelope', 'spline', 'bezier', 'map_path'].includes(authored?.kind) ? '∿' : '━' }), document.createTextNode(label), el('span', { className: 'lane-sub', text: authored?.kind === 'map_path' ? `${mapIsConstant(authored.path) ? 'Constant' : `${authored.path.nodes.length} shared node${authored.path.nodes.length === 1 ? '' : 's'}`} · Map Surface` : authored?.kind === 'constant' ? `Constant · ${number(authored.value)}` : authored?.kind === 'envelope' ? `${authored.keys.length} nodes` : authored?.kind === 'spline' ? `${authored.spline.nodes.length} nodes · ${authored.spline.time_coordinate === 'score_quarter_notes' ? 'score' : 'seconds'}` : authored?.kind === 'bezier' ? authored.bezier.nodes.length + ' nodes · Bézier' : authored ? 'Authored expression' : 'Audio signal' })]));
-  for (const parameter of project().routing.parameters) {
+  const group = text => container.append(el('div', { className: 'lane-group-title', text }));
+  const addParameter = parameter => {
     add('parameter', parameter.id, parameter.label, parameter.authored);
     for (const route of project().routing.routes.filter(item => item.parameter_id === parameter.id)) add('route', route.id, route.label, route.depth.authored, 'route-lane');
+  };
+  if (mapPath()) {
+    group('Julia path');
+    for (const id of mapLaneIds()) add('parameter', id, descriptor(id).label, { kind: 'map_path', path: mapPath() }, 'map-lane');
   }
-  if (mapPath()) for (const id of mapLaneIds()) add('parameter', id, descriptor(id).label, { kind: 'map_path', path: mapPath() }, 'map-lane');
+  const permeability = permeabilityParameter();
+  if (permeability) addParameter(permeability);
   const driveRoutes = project().routing.routes.filter(route => ['map_drive', 'map_projection'].includes(descriptor(route.parameter_id)?.target.kind));
   if (driveRoutes.length) {
-    container.append(el('div', { className: 'lane-group-title', text: scaleTwistMode() ? 'Scale / Twist drive depths' : 'c drive depths' }));
+    group(scaleTwistMode() ? 'Scale / Twist drive depths' : 'c drive depths');
     for (const route of driveRoutes) add('route', route.id, `${destinationLabel(route.parameter_id)} · ${route.label}`, route.depth.authored, 'route-lane');
   }
+  group(mapPath() ? 'Camera and color' : 'Parameters');
+  for (const parameter of project().routing.parameters.filter(item => item.id !== permeabilityId)) addParameter(parameter);
   if (selection.kind === 'source' || selection.kind === 'dsp') { const item = selected(); if (item) add(selection.kind, selection.id, item.label, item.authored); }
 }
 function renderRoutes() {
@@ -437,6 +459,7 @@ function renderInspector() {
     container.append(el('label', { className: 'inline-check' }, [el('input', { type: 'checkbox', checked: item.route.bypassed, disabled: item.route.edit_policy?.bypass_editable === false, onChange: event => transact(p => { selected(p).route.bypassed = event.target.checked; }, event.target.checked ? 'Route bypassed' : 'Route enabled') }), document.createTextNode('Bypass connection')]));
   }
   if (item.source) container.append(field('Source name', el('input', { value: item.source.label, maxLength: 160, onChange: event => transact(p => { selected(p).source.label = event.target.value; }, 'Source renamed') })));
+  if (item.authoredId === permeabilityId) container.append(el('p', { className: 'hint', text: 'Higher permeability limits sensitivity more strongly, making sensitive regions easier to traverse. Automate this control or connect a source to change it through the song. The native planner keeps the authored Map nodes and their arrival times.' }));
   if (item.map) renderMapInspector(container, item);
   else if (selection.kind === 'source' && item.sourceBinding?.provider.kind === 'audio_rms') renderAudioInspector(container, item);
   else renderAuthoredInspector(container, item);
@@ -456,7 +479,7 @@ function renderInspector() {
     container.append(inspectorSection('Resolution', [
       el('div', { className: 'value-summary' }, [el('span', { text: 'Authored value' }), el('output', { id: 'inspector-authored', text: number(authoredAt(lastFrame, item)) })]),
       el('div', { className: 'value-summary' }, [el('span', { text: 'Resolved value' }), el('output', { id: 'inspector-resolved', text: number(selectedResolved(lastFrame, item)) })]),
-      el('p', { className: 'hint', text: item.spectral ? 'The authored path is the base layer. Signed signal contributions add in this coordinate; the resolved line shows their total.' : item.map ? 'The authored path is the bottom layer. Scale and Turn inputs are projected into this lane in the local response frame at each authored c position.' : item.owner.composition === 'add' ? 'The runtime adds incoming contributions to this authored baseline.' : 'The runtime composes positive zoom factors. The vertical display uses logarithmic coordinates.' }),
+      el('p', { className: 'hint', text: item.spectral ? 'The authored path is the base layer. Signed signal contributions add in this coordinate; the resolved line shows their total.' : item.map ? 'The authored path is the bottom layer. Scale and Turn inputs are projected into this lane in the local response frame at each authored c position.' : item.owner.composition === 'add' ? 'The runtime adds incoming contributions to this authored baseline.' : 'The runtime multiplies the positive baseline by incoming factors. The vertical display uses logarithmic coordinates.' }),
     ]));
   }
   if (item.route) container.append(inspectorSection('Connection', [el('p', { className: 'hint', text: 'A zero depth keeps this connection in the project. Bypass preserves its curve.' }), el('button', { className: 'danger wide', text: 'Remove connection', disabled: item.route.edit_policy?.removable === false, onClick: () => transact(p => { p.routing.routes = p.routing.routes.filter(route => route.id !== selection.id); }, 'Connection removed') })]));
@@ -529,7 +552,8 @@ function renderMapInspector(container, item) {
     } }),
     el('button', { className: constant ? '' : 'active', text: 'Automate', disabled: !constant, onClick: () => mapEdit('convert', { id_prefix: uid('map-node') }, 'Map Surface automation enabled') }),
   ]));
-  container.append(el('p', { className: 'hint', text: item.spectral ? 'Scale and Twist edit the same Map Surface nodes. Select a node to shape its neighboring path on the Mandelbrot set.' : 'Real and Imaginary edit the same c nodes. Select a node to edit its neighboring path on the Mandelbrot set.' }));
+  container.append(el('p', { className: 'hint', text: item.spectral ? 'Scale and Twist edit the same intrinsic spline. A node or handle edit in either lane changes that shared path, and the selected nodes appear in the Mandelbrot editor.' : 'Real and Imaginary edit the same c nodes. Select a node to edit its neighboring path on the Mandelbrot set.' }));
+  if (permeabilityParameter()) container.append(el('button', { className: 'wide secondary', text: 'Edit Shore permeability', onClick: () => choose('parameter', permeabilityId) }));
   if (!item.spectral) {
     const hasLegacyDrive = project().routing.routes.some(route => ['julia.scale', 'julia.turn'].includes(route.parameter_id));
     container.append(inspectorSection('Map authoring coordinates', [
@@ -920,6 +944,7 @@ const previewSampler = createPreviewSampler({
     landmarkEditor?.sync();
     $('#zoom-value').textContent = number(frame.parameters?.['camera.zoom']);
     $('#brightness-value').textContent = number(frame.parameters?.['color.brightness']);
+    $('#shore-permeability-value').textContent = number(frame.parameters?.[permeabilityId]);
     if ($('#inspector-authored')) $('#inspector-authored').textContent = number(authoredAt(frame));
     if ($('#inspector-resolved')) $('#inspector-resolved').textContent = number(selectedResolved(frame));
     for (const output of document.querySelectorAll('[data-dsp-value]')) output.textContent = number(frame.authored?.[output.dataset.dspValue]);
@@ -1380,7 +1405,7 @@ async function exportProject(kind) {
     const disposition = response.headers.get('Content-Disposition');
     const filename = disposition?.match(/filename="([^"]+)"/)?.[1] ?? `${project().title.replace(/[^a-z0-9._-]/gi, '-')}.${kind === 'portable' ? 'zip' : kind === 'video' ? 'mp4' : 'performance.json'}`;
     download(blob, filename);
-    status(`${kind === 'portable' ? 'Portable project' : kind === 'video' ? 'Video' : 'Performance data'} exported`);
+    await accept(await request('/api/session'), `${kind === 'portable' ? 'Portable project' : kind === 'video' ? 'Video' : 'Performance data'} exported`);
   } catch (error) { showError(error); status('Export failed'); }
   finally { setBusy(false); }
 }
@@ -1407,9 +1432,9 @@ async function prepareAudio() {
   pause(); preparing = true; setBusy(true, 'Preparing audio analysis…'); renderAssets();
   try {
     const result = await request('/api/prepare', { revision: session.revision });
-    if (result.project) session = result;
-    else session = await request('/api/session');
-    previewSampler.invalidate(); renderAssets(); await refreshFrame(); await loadTrace(); status('Audio analysis ready');
+    const next = result.session ?? (result.project ? result : await request('/api/session'));
+    previewSampler.invalidate();
+    await accept(next, 'Audio analysis ready');
   } catch (error) { showError(error); status('Audio preparation failed'); }
   finally { preparing = false; setBusy(false); renderAssets(); }
 }
@@ -1512,6 +1537,10 @@ async function initialize() {
   };
   $('#seed-real').onclick = () => choose('parameter', mapLaneIds()[0]);
   $('#seed-imag').onclick = () => choose('parameter', mapLaneIds()[1]);
+  $('#shore-permeability').onclick = () => choose('parameter', permeabilityId);
+  $('#adopt-sensitivity').onclick = async () => {
+    if (await mapEdit('adopt_sensitivity', {}, 'Sensitivity choreography enabled')) choose('parameter', 'julia.scale');
+  };
   $('#time').onchange = event => seek(Number(event.target.value));
   $('#scrub').oninput = event => seek(Number(event.target.value));
   $('#rewind').onclick = () => seek(0);

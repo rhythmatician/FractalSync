@@ -11,7 +11,8 @@ use serde::Serialize;
 
 use crate::choreography_routing::{Authored, Bounds, Composition, Coordinate, Parameter, Unit};
 
-pub const REGISTRY_VERSION: &str = "native-parameters/5";
+pub const REGISTRY_VERSION: &str = "native-parameters/6";
+pub const SHORE_PERMEABILITY: &str = "map.shore_permeability";
 
 /// Sampling a continuous instrument trajectory is distinct from consuming
 /// canonical audio samples or publishing a completed causal RMS observation.
@@ -90,6 +91,8 @@ impl AudioRmsSetting {
 #[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ParameterTarget {
+    /// A compiled trajectory-planning input, rather than a shader uniform.
+    MapGeometry,
     Instrument {
         binding: InstrumentBinding,
     },
@@ -307,6 +310,31 @@ pub fn surface_instrument_parameters() -> Vec<Parameter> {
         .collect()
 }
 
+/// Positive quartic regularization floor. A larger floor caps the modeled
+/// sensitivity more strongly, allowing the path to traverse sensitive regions.
+/// This is the actual epsilon, edited logarithmically; no UI-only remapping.
+pub fn shore_permeability_descriptor() -> ParameterDescriptor {
+    ParameterDescriptor {
+        id: SHORE_PERMEABILITY.into(), owner: "map".into(),
+        label: "Shore permeability".into(), unit: Unit::Unitless,
+        composition: Composition::MultiplyOnePlus,
+        edit_coordinate: Coordinate::NaturalLog,
+        bounds: bounds(0.001, 100.0), preferred_bounds: bounds(0.05, 5.0),
+        default: 0.5, automation_eligible: true, modulation_eligible: true,
+        route_depth_unit: Some(Unit::Unitless),
+        preferred_depth_bounds: Some(bounds(-0.9, 4.0)),
+        authoring_forms: continuous_forms(), rate: EvaluationRate::Preparation,
+        target: ParameterTarget::MapGeometry,
+        description: "Positive sensitivity floor ε. Higher permeability lowers the maximum modeled sensitivity (1/ε). The shared Scale/Twist spline uses the authored and routed floor throughout each span; musical node times remain fixed. Editing recompiles the future performance before playback.",
+    }
+}
+
+pub fn sensitivity_instrument_parameters() -> Vec<Parameter> {
+    let mut parameters = surface_instrument_parameters();
+    parameters.push(shore_permeability_descriptor().parameter());
+    parameters
+}
+
 pub fn map_drive_descriptors() -> Vec<ParameterDescriptor> {
     use crate::project_map_drive::DriveAxis;
     [("julia.scale", "Scale", DriveAxis::Scale), ("julia.turn", "Turn", DriveAxis::Turn)]
@@ -348,7 +376,9 @@ pub fn scale_twist_descriptors() -> Vec<ParameterDescriptor> {
 
 pub fn scale_twist_instrument_descriptors() -> Vec<ParameterDescriptor> {
     let mut descriptors: Vec<_> = instrument_descriptors([-0.745, 0.186])
-        .into_iter().filter(|d| !is_seed_projection(&d.id)).collect();
+        .into_iter()
+        .filter(|d| !is_seed_projection(&d.id))
+        .collect();
     descriptors.extend(scale_twist_descriptors());
     descriptors
 }
@@ -356,14 +386,17 @@ pub fn scale_twist_instrument_descriptors() -> Vec<ParameterDescriptor> {
 /// Routing executes offsets with neutral zero adapters. Their values are not
 /// authoring state: the actual baseline belongs only to scale_twist_path.
 pub fn scale_twist_drive_parameters() -> Vec<Parameter> {
-    scale_twist_descriptors().into_iter().map(|descriptor| {
-        let mut parameter = descriptor.parameter();
-        parameter.authored = Authored::Constant { value: 0.0 };
-        // These are signed offsets, not the domain of the authored position.
-        parameter.bounds = bounds(-1.0e6, 1.0e6);
-        parameter.automation_eligible = false;
-        parameter
-    }).collect()
+    scale_twist_descriptors()
+        .into_iter()
+        .map(|descriptor| {
+            let mut parameter = descriptor.parameter();
+            parameter.authored = Authored::Constant { value: 0.0 };
+            // These are signed offsets, not the domain of the authored position.
+            parameter.bounds = bounds(-1.0e6, 1.0e6);
+            parameter.automation_eligible = false;
+            parameter
+        })
+        .collect()
 }
 
 pub fn project_instrument_descriptors(surface: bool) -> Vec<ParameterDescriptor> {
@@ -406,7 +439,21 @@ pub fn validate_surface_parameters(parameters: &[Parameter]) -> Result<(), Strin
                 .into(),
         );
     }
-    let mut compatibility = parameters.to_vec();
+    let mut compatibility: Vec<_> = parameters
+        .iter()
+        .filter(|p| p.id != SHORE_PERMEABILITY)
+        .cloned()
+        .collect();
+    let permeability: Vec<_> = parameters
+        .iter()
+        .filter(|p| p.id == SHORE_PERMEABILITY)
+        .collect();
+    if permeability.len() > 1 {
+        return Err("duplicate Shore permeability control".into());
+    }
+    if let Some(parameter) = permeability.first() {
+        validate_descriptor(parameter, &shore_permeability_descriptor())?;
+    }
     compatibility.extend(
         instrument_parameters([-0.745, 0.186])
             .into_iter()
@@ -432,27 +479,7 @@ pub fn validate_parameters(parameters: &[Parameter]) -> Result<(), String> {
                 parameter.id
             ));
         }
-        if parameter.owner != expected.owner
-            || parameter.unit != expected.unit
-            || parameter.composition != expected.composition
-            || parameter.edit_coordinate != expected.edit_coordinate
-        {
-            return Err(format!(
-                "native instrument descriptor does not match {}",
-                parameter.id
-            ));
-        }
-        if !parameter.bounds.min.is_finite()
-            || !parameter.bounds.max.is_finite()
-            || parameter.bounds.min > parameter.bounds.max
-            || parameter.bounds.min < expected.bounds.min
-            || parameter.bounds.max > expected.bounds.max
-        {
-            return Err(format!(
-                "native instrument bounds for {} must stay within [{}, {}]",
-                parameter.id, expected.bounds.min, expected.bounds.max,
-            ));
-        }
+        validate_descriptor(parameter, expected)?;
     }
     for expected in &registry {
         if !ids.contains(expected.id.as_str()) {
@@ -461,6 +488,34 @@ pub fn validate_parameters(parameters: &[Parameter]) -> Result<(), String> {
                 expected.id
             ));
         }
+    }
+    Ok(())
+}
+
+fn validate_descriptor(
+    parameter: &Parameter,
+    expected: &ParameterDescriptor,
+) -> Result<(), String> {
+    if parameter.owner != expected.owner
+        || parameter.unit != expected.unit
+        || parameter.composition != expected.composition
+        || parameter.edit_coordinate != expected.edit_coordinate
+    {
+        return Err(format!(
+            "native instrument descriptor does not match {}",
+            parameter.id
+        ));
+    }
+    if !parameter.bounds.min.is_finite()
+        || !parameter.bounds.max.is_finite()
+        || parameter.bounds.min > parameter.bounds.max
+        || parameter.bounds.min < expected.bounds.min
+        || parameter.bounds.max > expected.bounds.max
+    {
+        return Err(format!(
+            "native instrument bounds for {} must stay within [{}, {}]",
+            parameter.id, expected.bounds.min, expected.bounds.max,
+        ));
     }
     Ok(())
 }

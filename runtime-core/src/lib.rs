@@ -198,6 +198,7 @@ pub mod choreography_chorus2_routing_fixture;
 
 pub mod project;
 pub mod project_audio;
+pub mod project_permeability;
 pub mod project_authoring;
 pub mod project_map_path;
 pub mod project_map_bezier;

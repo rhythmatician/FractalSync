@@ -41,7 +41,7 @@ fn v4_reference() -> Value {
 #[test]
 fn new_project_saves_one_spectral_surface_path_with_explicit_chart_and_clock() {
     let project = Project::new("v5", "Scale and Twist", 4.0).unwrap();
-    assert_eq!(VERSION, 5);
+    assert_eq!(VERSION, 6);
     assert_eq!(project.engine_version, ENGINE_VERSION);
     assert!(project.instrument.c_path.is_none());
     let path = project.instrument.scale_twist_path.as_ref().unwrap();
@@ -55,7 +55,7 @@ fn new_project_saves_one_spectral_surface_path_with_explicit_chart_and_clock() {
     let value: Value = serde_json::from_str(&saved).unwrap();
     assert!(value["instrument"].get("c_path").is_none());
     assert!(value["instrument"]["scale_twist_path"]["nodes"][0].get("c").is_none());
-    assert_eq!(project.routing.parameters.len(), 7);
+    assert_eq!(project.routing.parameters.len(), 8);
     assert!(project.routing.parameters.iter().all(|p| !p.id.starts_with("julia.")));
     let compiled = CompiledProject::compile(project).unwrap();
     let first = compiled.evaluate(0.0, &BTreeMap::new()).unwrap();
@@ -69,7 +69,7 @@ fn new_project_saves_one_spectral_surface_path_with_explicit_chart_and_clock() {
 fn spectral_registry_is_one_shared_automation_with_typed_additive_signal_ports() {
     let project = Project::new("registry-v5", "Registry", 4.0).unwrap();
     let registry = project.registry();
-    assert_eq!(registry.len(), 9);
+    assert_eq!(registry.len(), 10);
     assert!(!registry.iter().any(|d| matches!(d.id.as_str(), "julia.seed_real" | "julia.seed_imag" | "julia.turn")));
     for (id, component, unit) in [
         ("julia.scale", MapComponent::Scale, Unit::Unitless),
@@ -90,7 +90,7 @@ fn v4_migration_preserves_original_controls_routing_and_evaluated_bits() {
     assert_eq!(reference["source_commit"], "b4df4d3b3fb4d60e55934fe2084c196e140d23da");
     let original = reference["project"].clone();
     let project = parse_value(original.clone()).unwrap();
-    assert_eq!(project.version, 5);
+    assert_eq!(project.version, 6);
     assert!(project.instrument.scale_twist_path.is_none());
     assert_eq!(project.instrument, serde_json::from_value::<runtime_core::project::Instrument>(original["instrument"].clone()).unwrap());
     assert_eq!(project.routing, serde_json::from_value::<runtime_core::choreography_routing::Document>(original["routing"].clone()).unwrap());

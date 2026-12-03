@@ -16,7 +16,7 @@ try {
   page.setDefaultTimeout(60000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  page.on('response', async response => { if (response.status() >= 400 && response.url().includes('/api/')) console.error(response.url(), response.status(), response.request().postData(), await response.text()); });
+  page.on('response', async response => { if (response.status() >= 400 && response.url().includes('/api/')) console.error(response.url(), response.status(), await response.text().catch(() => 'Response closed during teardown')); });
   page.on('dialog', dialog => dialog.accept());
   const idle = () => page.waitForFunction(() => document.querySelector('#workspace')?.getAttribute('aria-busy') === 'false');
   const state = () => page.evaluate(() => fetch('/api/session').then(response => response.json()));
@@ -88,7 +88,7 @@ try {
   await update(() => page.getByRole('button', { name: 'Automate', exact: true }).click());
   await page.locator('#time').fill('1'); await page.locator('#time').press('Tab');
   let session = await update(() => page.getByRole('button', { name: 'Add at playhead', exact: true }).click());
-  assert.equal(session.project.version, 5);
+  assert.equal(session.project.version, 6);
   assert.equal(session.project.instrument.scale_twist_path.version, 'scale-twist-map-path/1');
   const nodeId = session.project.instrument.scale_twist_path.nodes[1].id;
   await page.getByRole('button', { name: 'Select Map node 2', exact: true }).click(); await readyMap();
@@ -298,9 +298,12 @@ try {
   // be reinterpreted as logarithmic scale or radians by changing a dropdown.
   const native = await inspect();
   const legacy = structuredClone((await state()).project);
-  legacy.version = 4; legacy.engine_version = 'fractalsync-project/4';
+  // A fixed sensitivity metric first existed in v5. Retain that historical
+  // geometry while exercising the old Real/Imaginary coordinate workflow.
+  legacy.version = 5; legacy.engine_version = 'fractalsync-project/5';
   legacy.instrument = { kind: 'julia', c_path: native.c_path };
   legacy.routing.routes = [];
+  legacy.routing.parameters = legacy.routing.parameters.filter(parameter => parameter.id !== 'map.shore_permeability');
   const installLegacy = async value => {
     const current = await state();
     await page.evaluate(async ({ project, revision }) => {

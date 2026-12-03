@@ -13,10 +13,11 @@ use crate::project_bezier::{
     clock_to_parameter, parameter_to_clock, reconcile_derivative, CubicTime,
 };
 use crate::project_map_path::{
-    MapGeometry, MapJets, MapNode, MapPath, MapSegmentDiagnostics, VERSION_V2,
+    MapGeometry, MapJets, MapNode, MapPath, MapSegmentDiagnostics, PlanningSensitivitySchedule,
+    VERSION_V2,
 };
 use crate::project_map_spline::{
-    coordinate_to_covariant, covariant_to_coordinate, parallel_transport_jets,
+    coordinate_to_covariant_at, covariant_to_coordinate_at, parallel_transport_jets,
     CompiledIntrinsicPath,
 };
 use std::collections::BTreeMap;
@@ -26,6 +27,7 @@ type Point = [f64; 2];
 type Matrix = [[f64; 2]; 2];
 type CartesianJet = [[f64; 4]; 2];
 pub const SOLVER_VERSION: &str = "map-control-polygon-hermite/1";
+pub const TIME_METRIC_SOLVER_VERSION: &str = "map-control-polygon-time-metric/1";
 
 fn add(a: Point, b: Point) -> Point {
     [a[0] + b[0], a[1] + b[1]]
@@ -59,15 +61,8 @@ fn check_geometry(geometry: &MapGeometry) -> Result<(), String> {
     }
     Ok(())
 }
-fn point_valid(c: Point) -> bool {
-    c.iter().all(|v| v.is_finite()) && norm(c) < 2.0
-}
-
 pub fn log_map(from: Point, to: Point, geometry: &MapGeometry) -> Result<Point, String> {
     check_geometry(geometry)?;
-    if !point_valid(from) || !point_valid(to) {
-        return Err("Map control point is outside the provider domain |c| < 2".into());
-    }
     geometry.check_planning_point(from)?;
     geometry.check_planning_point(to)?;
     let stamp = crate::distance_field::raster_stamp();
@@ -79,13 +74,13 @@ pub fn log_map(from: Point, to: Point, geometry: &MapGeometry) -> Result<Point, 
 }
 pub fn exp_map(from: Point, tangent: Point, geometry: &MapGeometry) -> Result<Point, String> {
     check_geometry(geometry)?;
-    if !point_valid(from) || tangent.iter().any(|v| !v.is_finite()) {
+    if tangent.iter().any(|v| !v.is_finite()) {
         return Err("Map control exponential requires finite values in the provider domain".into());
     }
     geometry.check_planning_point(from)?;
     let stamp = crate::distance_field::raster_stamp();
     let value = crate::project_map_path::geodesic_exp(from, tangent, geometry)?;
-    if !point_valid(value) || crate::distance_field::raster_generation_since(stamp).is_none() {
+    if crate::distance_field::raster_generation_since(stamp).is_none() {
         return Err("Map control exponential left its geometry domain".into());
     }
     geometry.check_planning_point(value)?;
@@ -100,12 +95,10 @@ pub(crate) fn validate_controls(path: &MapPath) -> Result<(), String> {
     }
     for node in &path.nodes {
         for control in [&node.incoming, &node.outgoing].into_iter().flatten() {
-            if !control.time.is_finite() || !point_valid(control.c) {
-                return Err(
-                    "Map controls require finite times and points inside provider domain |c| < 2"
-                        .into(),
-                );
+            if !control.time.is_finite() {
+                return Err("Map controls require finite times".into());
             }
+            path.geometry.check_planning_point(control.c)?;
         }
     }
     for pair in path.nodes.windows(2) {
@@ -125,6 +118,53 @@ pub(crate) fn validate_controls(path: &MapPath) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// Explicit geometry-edit transaction for paired controls. The outgoing
+/// handle is the authority at each interior node; its incoming partner is
+/// reprojected into the new instantaneous metric with the same time reach.
+/// This returns authored data to save/display, never a hidden runtime repair.
+/// Ordinary compilation remains strict about incompatible saved handles.
+pub fn reproject_coupled_controls(
+    path: &MapPath,
+    schedule: Option<&PlanningSensitivitySchedule>,
+) -> Result<MapPath, String> {
+    check_geometry(&path.geometry)?;
+    validate_controls(path)?;
+    let mut result = path.clone();
+    for index in 1..path.nodes.len().saturating_sub(1) {
+        let node = &path.nodes[index];
+        let incoming = node
+            .incoming
+            .as_ref()
+            .ok_or("missing incoming Map control")?;
+        let outgoing = node
+            .outgoing
+            .as_ref()
+            .ok_or("missing outgoing Map control")?;
+        let geometry = schedule
+            .map(|schedule| schedule.geometry_at(&path.geometry, node.time))
+            .transpose()?
+            .unwrap_or_else(|| path.geometry.clone());
+        let velocity = scale(
+            log_map(node.c, outgoing.c, &geometry)?,
+            1.0 / (outgoing.time - node.time),
+        );
+        let incoming_velocity = scale(
+            log_map(node.c, incoming.c, &geometry)?,
+            1.0 / (incoming.time - node.time),
+        );
+        let magnitude = norm(velocity).max(norm(incoming_velocity));
+        if norm(sub(velocity, incoming_velocity)) <= 5e-8 + 2e-4 * magnitude {
+            continue;
+        }
+        result.nodes[index].incoming.as_mut().unwrap().c = exp_map(
+            node.c,
+            scale(velocity, incoming.time - node.time),
+            &geometry,
+        )?;
+    }
+    Ok(result)
 }
 
 fn transport_matrix(from: Point, to: Point, geometry: &MapGeometry) -> Result<Matrix, String> {
@@ -225,7 +265,7 @@ fn polygon_key(a: &MapNode, b: &MapNode) -> Vec<u64> {
         .map(f64::to_bits)
         .collect()
 }
-fn polygon(a: &MapNode, b: &MapNode, geometry: &MapGeometry) -> Result<Polygon, String> {
+fn polygon_fixed(a: &MapNode, b: &MapNode, geometry: &MapGeometry) -> Result<Polygon, String> {
     let h0 = a.outgoing.as_ref().unwrap();
     let h1 = b.incoming.as_ref().unwrap();
     let p = [a.c, h0.c, h1.c, b.c];
@@ -279,6 +319,28 @@ fn polygon(a: &MapNode, b: &MapNode, geometry: &MapGeometry) -> Result<Polygon, 
     })
 }
 
+/// Visible endpoint tangents are interpreted in the instantaneous metric at
+/// their shared node. Higher endpoint jets use the same control-polygon rule
+/// in that tangent space. The actual span then integrates Gamma(c,t), so its
+/// interior responds to the complete floor curve, not just endpoint samples.
+fn polygon(
+    a: &MapNode,
+    b: &MapNode,
+    geometry: &MapGeometry,
+    schedule: Option<&PlanningSensitivitySchedule>,
+) -> Result<Polygon, String> {
+    let Some(schedule) = schedule else {
+        return polygon_fixed(a, b, geometry);
+    };
+    let left_geometry = schedule.geometry_at(geometry, a.time)?;
+    let right_geometry = schedule.geometry_at(geometry, b.time)?;
+    let mut result = polygon_fixed(a, b, &left_geometry)?;
+    if left_geometry != right_geometry {
+        result.right = polygon_fixed(a, b, &right_geometry)?.right;
+    }
+    Ok(result)
+}
+
 fn reconcile(
     left: MapJets,
     right: MapJets,
@@ -322,6 +384,7 @@ pub struct CompiledMapBezier {
     segments: Vec<Segment>,
     tails: Vec<Tail>,
     diagnostics: Vec<MapSegmentDiagnostics>,
+    sensitivity_schedule: Option<PlanningSensitivitySchedule>,
 }
 
 impl CompiledMapBezier {
@@ -330,10 +393,28 @@ impl CompiledMapBezier {
         duration: f64,
         previous: Option<&Self>,
     ) -> Result<Self, String> {
+        Self::compile_reusing_with_sensitivity(path, duration, previous, None)
+    }
+
+    pub fn compile_reusing_with_sensitivity(
+        path: &MapPath,
+        duration: f64,
+        previous: Option<&Self>,
+        schedule: Option<&PlanningSensitivitySchedule>,
+    ) -> Result<Self, String> {
         path.validate_shape(duration)?;
         check_geometry(&path.geometry)?;
+        if schedule.is_some() && path.geometry.sensitivity_metric.is_none() {
+            return Err("sensitivity schedule requires sensitivity geometry".into());
+        }
         let stamp = crate::distance_field::raster_stamp();
-        let previous = previous.filter(|old| old.geometry == path.geometry);
+        let previous = previous.filter(|old| {
+            old.geometry == path.geometry
+                && PlanningSensitivitySchedule::same_identity(
+                    old.sensitivity_schedule.as_ref(),
+                    schedule,
+                )
+        });
         let old_polygons: BTreeMap<_, _> = previous
             .into_iter()
             .flat_map(|old| old.polygons.iter())
@@ -346,7 +427,7 @@ impl CompiledMapBezier {
                 old_polygons
                     .get(&polygon_key(&pair[0], &pair[1]))
                     .map(|p| Ok((*p).clone()))
-                    .unwrap_or_else(|| polygon(&pair[0], &pair[1], &path.geometry))
+                    .unwrap_or_else(|| polygon(&pair[0], &pair[1], &path.geometry, schedule))
             })
             .collect::<Result<Vec<_>, String>>()?;
         let mut jets = vec![MapJets::default(); path.nodes.len()];
@@ -367,7 +448,9 @@ impl CompiledMapBezier {
             .nodes
             .iter()
             .zip(&jets)
-            .map(|(node, jets)| covariant_to_coordinate(node.c, *jets, &path.geometry))
+            .map(|(node, jets)| {
+                covariant_to_coordinate_at(node.c, *jets, &path.geometry, schedule, node.time)
+            })
             .collect::<Result<Vec<_>, String>>()?;
         let old_segments: BTreeMap<_, _> = previous
             .into_iter()
@@ -409,22 +492,54 @@ impl CompiledMapBezier {
                         outgoing: None,
                     })
                     .collect();
-                Arc::new(CompiledIntrinsicPath::compile_reusing_with_coordinates(
-                    &MapPath {
-                        version: VERSION_V2.into(),
-                        time_coordinate: path.time_coordinate,
-                        geometry: path.geometry.clone(),
-                        nodes,
-                    },
-                    1.0,
-                    None,
-                    Some(&coordinates),
-                )?)
+                let parameter_schedule = schedule
+                    .map(|schedule| {
+                        let schedule = schedule.clone();
+                        let clock = polygon.time.clone();
+                        let start = clock.jet(0.0)[0];
+                        let end = clock.jet(1.0)[0];
+                        let breaks = schedule
+                            .breakpoints()
+                            .iter()
+                            .copied()
+                            .filter(|t| *t > start && *t < end)
+                            .map(|t| clock.parameter(t))
+                            .collect::<Result<Vec<_>, _>>()?;
+                        PlanningSensitivitySchedule::new(
+                            format!("{};parameter:{key:?}", schedule.identity()),
+                            Arc::new(move |parameter| {
+                                let time = clock.jet(parameter);
+                                let [epsilon, derivative] = schedule.sample(time[0])?;
+                                Ok([epsilon, derivative * time[1]])
+                            }),
+                        )?
+                        .with_breakpoints(breaks)
+                    })
+                    .transpose()?;
+                Arc::new(
+                    CompiledIntrinsicPath::compile_reusing_with_coordinates_and_sensitivity(
+                        &MapPath {
+                            version: VERSION_V2.into(),
+                            time_coordinate: path.time_coordinate,
+                            geometry: path.geometry.clone(),
+                            nodes,
+                        },
+                        1.0,
+                        None,
+                        Some(&coordinates),
+                        parameter_schedule.as_ref(),
+                    )?,
+                )
             };
             for mut diagnostic in curve.diagnostics().iter().cloned() {
                 diagnostic.from_node = path.nodes[i].id.clone();
                 diagnostic.to_node = path.nodes[i + 1].id.clone();
-                diagnostic.solver_version = SOLVER_VERSION.into();
+                diagnostic.solver_version = if schedule.is_some() {
+                    TIME_METRIC_SOLVER_VERSION
+                } else {
+                    SOLVER_VERSION
+                }
+                .into();
                 diagnostic.reused = reused.is_some();
                 for errors in [
                     &mut diagnostic.endpoint_jet_error,
@@ -475,10 +590,26 @@ impl CompiledMapBezier {
                             .find(|tail| tail.start == start && tail.end == end)
                     })
                     .map(|tail| tail.curve.as_ref());
-                let curve = Arc::new(CompiledIntrinsicPath::compile_reusing(
+                let tail_schedule = schedule
+                    .map(|schedule| {
+                        let schedule = schedule.clone();
+                        let breaks = schedule
+                            .breakpoints()
+                            .iter()
+                            .map(|time| time - start)
+                            .collect();
+                        PlanningSensitivitySchedule::new(
+                            format!("{};tail:{start:?}:{end:?}", schedule.identity()),
+                            Arc::new(move |time| schedule.sample(start + time)),
+                        )?
+                        .with_breakpoints(breaks)
+                    })
+                    .transpose()?;
+                let curve = Arc::new(CompiledIntrinsicPath::compile_reusing_with_sensitivity(
                     &tail_path,
                     end - start,
                     cached,
+                    tail_schedule.as_ref(),
                 )?);
                 diagnostics.extend(curve.diagnostics().iter().cloned());
                 tails.push(Tail { start, end, curve });
@@ -497,6 +628,7 @@ impl CompiledMapBezier {
             segments,
             tails,
             diagnostics,
+            sensitivity_schedule: schedule.cloned(),
         })
     }
 
@@ -527,17 +659,28 @@ impl CompiledMapBezier {
         if let Some(index) = self.nodes.iter().position(|node| node.time == time) {
             return Ok(self.jets[index]);
         }
-        coordinate_to_covariant(self.coordinate_jet(time)?, &self.geometry)
+        coordinate_to_covariant_at(
+            self.coordinate_jet(time)?,
+            &self.geometry,
+            self.sensitivity_schedule.as_ref(),
+            time,
+        )
     }
-    pub fn maximum_coordinate_speed(&self) -> Result<f64,String> {
-        let mut maximum=0.0_f64;
+    pub fn maximum_coordinate_speed(&self) -> Result<f64, String> {
+        let mut maximum = 0.0_f64;
         for segment in &self.segments {
-            let (minimum,_)=segment.time.derivative_bounds();
-            if !minimum.is_finite() || minimum<=0.0 {return Err("invalid Map clock speed bound".into());}
-            maximum=maximum.max(segment.curve.maximum_coordinate_speed()?/minimum);
+            let (minimum, _) = segment.time.derivative_bounds();
+            if !minimum.is_finite() || minimum <= 0.0 {
+                return Err("invalid Map clock speed bound".into());
+            }
+            maximum = maximum.max(segment.curve.maximum_coordinate_speed()? / minimum);
         }
-        for tail in &self.tails {maximum=maximum.max(tail.curve.maximum_coordinate_speed()?);}
-        if !maximum.is_finite(){return Err("nonfinite Map Bézier speed bound".into());}
+        for tail in &self.tails {
+            maximum = maximum.max(tail.curve.maximum_coordinate_speed()?);
+        }
+        if !maximum.is_finite() {
+            return Err("nonfinite Map Bézier speed bound".into());
+        }
         Ok(maximum)
     }
     pub fn coordinate_hulls(&self) -> Vec<[[f64; 2]; 2]> {

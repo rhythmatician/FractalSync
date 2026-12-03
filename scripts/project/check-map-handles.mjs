@@ -94,7 +94,7 @@ try {
   await update(() => page.getByRole('button', { name: 'Automate', exact: true }).click());
   await page.locator('#time').fill('1'); await page.locator('#time').press('Tab');
   let session = await update(() => page.getByRole('button', { name: 'Add at playhead', exact: true }).click());
-  assert.equal(session.project.version, 5);
+  assert.equal(session.project.version, 6);
   assert.equal(session.project.instrument.c_path.version, 'map-path/3');
   const nodeId = session.project.instrument.c_path.nodes[1].id;
   await page.getByRole('button', { name: 'Select Map node 2', exact: true }).click(); await readyMap();
