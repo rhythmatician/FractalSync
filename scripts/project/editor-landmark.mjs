@@ -5,6 +5,7 @@ export function createLandmarkEditor({state, request, transact, seek, uid, el, t
   const canvas = $('#preview'), overlay = $('#landmark-overlay');
   const picker = $('#landmark-select'), latch = $('#landmark-latch'), release = $('#landmark-release');
   const includeInverse = $('#landmark-include-inverse'), checkPath = $('#landmark-validate');
+  const movingChart = $('#landmark-moving-chart');
   let serial = 0, selection = null, selectedId = null, loading = false, checking = false, checked = null;
   const viewport = () => ({width: Math.round(canvas.clientWidth), height: Math.round(canvas.clientHeight)});
   let lastViewport = viewport();
@@ -25,11 +26,13 @@ export function createLandmarkEditor({state, request, transact, seek, uid, el, t
       selection?.time === s.playhead && selection?.width === size.width && selection?.height === size.height &&
       selection?.includeInverse === includeInverse.checked;
   }
-  const isTracking = reference => reference?.kind === 'landmark' || reference?.kind === 'inverse_branch';
+  const isInverse = reference => reference?.kind === 'inverse_branch' || reference?.kind === 'moving_inverse';
+  const isTracking = reference => reference?.kind === 'landmark' || isInverse(reference);
   function active(s = state()) {
     return isTracking(s.frame?.camera_tracking?.reference);
   }
   function label(reference) {
+    if (reference?.kind === 'moving_inverse') return 'Moving inverse branch · depth ' + reference.branch.word.depth;
     if (reference?.kind === 'inverse_branch') {
       return (reference.branch.anchor === 'marked_fixed_point' ? 'Marked' : 'Other') +
         ' inverse branch · depth ' + reference.branch.depth;
@@ -37,9 +40,10 @@ export function createLandmarkEditor({state, request, transact, seek, uid, el, t
     return reference?.kind === 'landmark' ? labels[reference.landmark] ?? reference.landmark : 'Independent camera';
   }
   const selected = () => selection?.candidates.find(candidate => candidate.id === selectedId);
-  function validationText(validation) {
+  function validationText(validation, atlases = []) {
     const disjoint = validation.intervals?.length > 1;
-    return 'Sampled path check: ' + validation.sample_count + ' frames' +
+    const prefix = atlases.length ? 'Moving atlas: ' + atlases.reduce((n,a)=>n+a.charts,0) + ' charts · ' : '';
+    return prefix + 'Sampled path check: ' + validation.sample_count + ' frames' +
       (disjoint ? ' in ' + validation.intervals.length + ' tracking intervals' : '') + ', ' +
       timeLabel(validation.start_seconds) + ' to ' + timeLabel(validation.end_seconds) +
       ' (at most ' + (validation.max_gap_seconds * 1000).toFixed(1) + ' ms apart' +
@@ -90,9 +94,11 @@ export function createLandmarkEditor({state, request, transact, seek, uid, el, t
     includeInverse.disabled = checking || s.busy || s.playing || !!s.drag;
     $('#landmark-planned-release').hidden = !includeInverse.checked;
     $('#landmark-inverse-hint').hidden = !includeInverse.checked;
+    $('#landmark-moving-option').hidden = !includeInverse.checked;
+    movingChart.disabled = checking || s.busy || s.playing || !!s.drag;
     $('#landmark-release-time').disabled = checking || s.busy || (selectedId && selected()?.reference.kind !== 'inverse_branch');
     checkPath.disabled = checking || !available ||
-      !s.session?.project.landmark_camera?.events.some(event => event.target.kind === 'inverse_branch');
+      !s.session?.project.landmark_camera?.events.some(event => isInverse(event.target));
     checkPath.textContent = checking ? 'Checking path…' : 'Check path';
     if (checked && (checked.revision !== s.session?.revision || checked.time !== s.playhead)) checked = null;
     if (checking) $('#landmark-status').textContent = 'Checking the resolved camera path, including prepared audio Drive…';
@@ -156,6 +162,7 @@ export function createLandmarkEditor({state, request, transact, seek, uid, el, t
       const reference = selected().reference;
       if (reference.kind === 'inverse_branch') {
         payload.inverse_branch = reference.branch;
+        if (movingChart.checked) payload.moving_chart = true;
         const releaseInput = $('#landmark-release-time');
         if (releaseInput.validity.badInput) { showError('Enter a release time in seconds, or leave it blank.'); return; }
         const releaseText = releaseInput.value.trim();
@@ -172,15 +179,15 @@ export function createLandmarkEditor({state, request, transact, seek, uid, el, t
     const message = action === 'release' ? 'Landmark release authored' :
       active(s) ? 'Landmark retarget authored' : 'Landmark latch authored';
     const previousSelection = selection, previousId = selectedId;
-    let validation;
+    let validation, atlasReports;
     const committed = await transact(async candidate => {
       if (payload.inverse_branch) status('Checking the inverse landmark along the resolved path…');
       const result = await request('/api/landmark-authoring', payload);
       candidate.landmark_camera = result.landmark_camera;
-      validation = result.validation;
+      validation = result.validation; atlasReports = result.atlas_reports;
     }, message);
     if (committed && validation) {
-      checked = {revision:state().session.revision, time:s.playhead, text:validationText(validation)};
+      checked = {revision:state().session.revision, time:s.playhead, text:validationText(validation,atlasReports)};
       status(message + ' · ' + checked.text);
     } else if (!committed && previousSelection) {
       // Keep the choice available after a rejected trajectory check so its
@@ -199,7 +206,7 @@ export function createLandmarkEditor({state, request, transact, seek, uid, el, t
       const result = await request('/api/landmark-authoring', {revision,time_seconds:0,action:'validate_path'});
       const next = state();
       if (ticket !== serial || !ready(next) || next.session.revision !== revision || next.playhead !== time) return;
-      checked = {revision,time,text:validationText(result.validation)};
+      checked = {revision,time,text:validationText(result.validation,result.atlas_reports)};
       status(checked.text);
     } catch (error) {
       if (ticket === serial) showError(error);

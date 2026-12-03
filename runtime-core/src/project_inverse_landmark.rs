@@ -55,7 +55,7 @@ fn pair(z: Complex64) -> [f64; 2] {
 /// JSON/browser round-trips do not preserve the sign of zero. Define the
 /// initialization cut explicitly instead of inheriting an extra identity
 /// bit from num_complex's IEEE signed-zero square-root convention.
-fn principal_root(z: Complex64) -> Complex64 {
+pub(crate) fn principal_root(z: Complex64) -> Complex64 {
     Complex64::new(
         if z.re == 0.0 { 0.0 } else { z.re },
         if z.im == 0.0 { 0.0 } else { z.im },
@@ -75,7 +75,7 @@ fn padding(scale: f64) -> f64 {
 /// d < |a|² keeps a continuous square-root branch over the disk.
 /// Re(sqrt(1 + delta/a²)) >= sqrt(1 - d/|a|²) gives the denominator
 /// below. Use a stricter half-radius condition and numerical padding.
-fn root_motion(a: Complex64, d: f64) -> Result<f64, String> {
+pub(crate) fn root_motion(a: Complex64, d: f64) -> Result<f64, String> {
     let pad = padding(a.norm() + d);
     let n = a.norm() - pad;
     let d = d + pad;

@@ -1453,3 +1453,67 @@ above. The focused `Native landmark authoring` workflow includes the stacked
 base branches explicitly and runs these checks on changes to the native editor.
 These checks cover the native authoring slice, not the separate historical
 Lateralus recovery suite or general live landmark tracking.
+
+
+### Moving-chart inverse references
+
+Enable **Moving charts** alongside **Inverse branches** to select the new
+tracking semantics explicitly. The catalog itself still has the bounded
+depth/zoom policy described above. The runtime identity supports depth 255;
+a depth-250 identity can be imported at the Rust seam from a complete
+selected chain, not from a rounded deepest endpoint. New moving references
+use camera version **landmark-camera/3**; existing /1 and /2 tracks retain
+their original behavior. A /3 track can mix named, fixed-chart and moving
+references. Opening an old file never converts its saved tracking mode.
+
+The moving target stores its initial resolved c and a word with a depth
+and 32 bytes (one fixed-point sign bit, then one bit per inverse level,
+low bits first, zero unused bits). The principal negative-real square root
+is defined independently of signed zero. At each accepted chart boundary
+the sign word is re-encoded relative to the new parameter. The identity
+is not a global function of c; paths winding around a degeneracy may return
+to a different local word.
+
+Rust's LandmarkAtlas compiler requires a parameter evaluator and a
+whole-subpath enclosure radius. The native provider estimates the radius
+using Bernstein derivative controls of the actual compiled dense Map
+polynomials, scalar curves and their clock chain rules. For a normalized
+source v and depth d, |(vd)'| is bounded by |d'| + sup|d| sup|v'|.
+Prepared RMS uses its actual septic reconstruction, not render samples.
+For Scale/Twist Drive the multiplier m=m0 exp(-D), D=scale+i twist,
+propagates the baseline and cumulative Drive displacement bounds through
+c=m(2-m)/4. All cumulative layers must stay within their marked chart.
+Adaptive bisection evaluates the actual native path rather than replacing
+it with a straight segment. Legacy local Scale/Turn Drive is not yet
+supported for moving references; ordinary fixed-chart references remain
+available.
+
+The estimates inherit the rounded-polynomial derivative bounds, clock
+estimates and heuristic f64 margins of existing evaluators. They are
+operational whole-interval bounds in the mathematical model, not rigorous
+IEEE or shader-error certificates. Inconclusive intervals subdivide within
+explicit chart and recursion budgets; exhausted budgets reject. Global
+speed estimates may be unnecessarily conservative. Ordinary sampled path
+checks still run for missing sources and other frame-domain errors, and
+each actual evaluated frame can fail explicitly.
+
+Each accepted local interval stores a start time, end time, c, packed
+word and enclosing radius, not its entire ancestor chain or per-frame
+camera samples. Arbitrary-time seeking binary-searches the chart and
+continues within it to the actual routed c. Preview and performance/video
+export use the same native camera evaluator. The native host lazily
+compiles an immutable atlas for each moving event through its outgoing
+release/retarget transition. An exact candidate can reuse the preflight
+atlas on installation; a changed document or newly prepared audio
+invalidates it. Derived atlases are never persisted or imported from
+workspace data. Direct low-level evaluation without the prepared atlas
+fails for moving references instead of falling back to the old mode.
+
+A planned release is inserted before compiling the candidate's atlas;
+its offset is captured from the outgoing reference at the release start,
+and then committed with the latch as one transaction. A changed initial c
+requires explicit reselection, not a silent identity change. Check path
+reports atlas counts and ordinary sample coverage. These are authored
+trajectory features; arbitrary visual reassociation, live stream recovery,
+multi-chart Scale/Twist authoring itself, and rigorous numerical error
+certification are separate work.

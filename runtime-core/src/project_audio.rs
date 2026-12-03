@@ -126,6 +126,12 @@ impl PreparedAudio {
         keys.iter().map(|key| key.time)
     }
 
+    /// Derivative estimate for the exact prepared RMS reconstruction,
+    /// not the raw waveform or its analysis frame rate.
+    pub(crate) fn maximum_physical_speed(&self)->Result<f64,String> {
+        crate::project::septic_envelope_speed(&self.envelope)
+    }
+
     /// Added reconstruction/availability delay. RMS also has its configured
     /// causal window; this is not a claim of zero analysis latency.
     pub fn reconstruction_delay_seconds(&self) -> f64 {

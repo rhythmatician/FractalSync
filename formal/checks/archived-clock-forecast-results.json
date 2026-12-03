@@ -1,0 +1,2117 @@
+{
+  "schema": "archived-clock-forecasts/1",
+  "source": "formal/checks/cycle-clock-music-schism.candidate.json.gz",
+  "source_base": "416a382979f02a5da303d41047a35f4fe72d2ce6",
+  "source_blob": "36c6f81bb03772e08bfa0b2ca7dfd886f5a3f571",
+  "source_sha256": "d9cedaa2514e2bf2e45766efc9cd595205d4b23fecafeeaa29b6bf928d7f5fb9",
+  "evaluator_commit": "8f7939f5633f93566a5e24af8262c1d1303bde86",
+  "tests": {
+    "prefix_count": 287,
+    "periodic": {
+      "n": 498,
+      "selected": {
+        "one": 0,
+        "three": 1,
+        "ensemble": 1
+      },
+      "clock_available": 1,
+      "mean_eligible_modes": 1,
+      "mean_stable_relations": 0,
+      "rmse": {
+        "mean": 0.21883364656559662,
+        "persistence": 0.25550358911110865,
+        "ar_fallback": 0.060441832776692385,
+        "basic": 0.21883364656559662,
+        "history": 0.060441832776692385,
+        "one": 0.060441832776692385,
+        "three": 0.004431517259650357,
+        "ensemble": 0.03197450323031769
+      },
+      "mean_y": 0.500069634651213,
+      "rms_y": 0.5434122276904719
+    },
+    "phase_scrambled": {
+      "n": 498,
+      "selected": {
+        "one": 0,
+        "three": 0,
+        "ensemble": 0
+      },
+      "clock_available": 1,
+      "mean_eligible_modes": 1,
+      "mean_stable_relations": 0,
+      "rmse": {
+        "mean": 0.21883364656559662,
+        "persistence": 0.25550358911110865,
+        "ar_fallback": 0.060441832776692385,
+        "basic": 0.21883364656559662,
+        "history": 0.060441832776692385,
+        "one": 0.060441832776692385,
+        "three": 0.060441832776692385,
+        "ensemble": 0.060441832776692385
+      },
+      "mean_y": 0.500069634651213,
+      "rms_y": 0.5434122276904719
+    },
+    "noise": {
+      "n": 498,
+      "selected": {
+        "one": 0.006024096385542169,
+        "three": 0,
+        "ensemble": 0.006024096385542169
+      },
+      "clock_available": 1,
+      "mean_eligible_modes": 1,
+      "mean_stable_relations": 0,
+      "rmse": {
+        "mean": 0.29107937066677064,
+        "persistence": 0.41385958971796216,
+        "ar_fallback": 0.30358967609447957,
+        "basic": 0.29107937066677064,
+        "history": 0.2915284372990744,
+        "one": 0.29163844900557884,
+        "three": 0.2915284372990744,
+        "ensemble": 0.29153160218147656
+      },
+      "mean_y": 0.49230526908240974,
+      "rms_y": 0.5727323806562415
+    },
+    "constant": {
+      "n": 498,
+      "selected": {
+        "one": 0,
+        "three": 0,
+        "ensemble": 0
+      },
+      "clock_available": 1,
+      "mean_eligible_modes": 1,
+      "mean_stable_relations": 0,
+      "rmse": {
+        "mean": 3.935198698725261e-14,
+        "persistence": 0,
+        "ar_fallback": 2.9997810092935656e-7,
+        "basic": 0,
+        "history": 0,
+        "one": 0,
+        "three": 0,
+        "ensemble": 0
+      },
+      "mean_y": 0.2999999999999999,
+      "rms_y": 0.3000000000000015
+    }
+  },
+  "runs": [
+    {
+      "horizon_hops": 5,
+      "horizon_seconds": 0.10666666666666666,
+      "trace_stride_hops": 8,
+      "phase_scrambled": false,
+      "sections": {
+        "all": {
+          "n": 2285,
+          "selected": {
+            "one": 0.3938730853391685,
+            "three": 0.3702407002188184,
+            "ensemble": 0.43413566739606124
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.758424507658643,
+          "mean_stable_relations": 3.8805251641137857,
+          "rmse": {
+            "mean": 0.2357017401673645,
+            "persistence": 0.3149431991468171,
+            "ar_fallback": 0.20988484365689766,
+            "basic": 0.23110796434623213,
+            "history": 0.2095414345429496,
+            "one": 0.20671772456415213,
+            "three": 0.20683395006262684,
+            "ensemble": 0.20741992015176902
+          },
+          "mean_y": 1.4634528973402483,
+          "rms_y": 1.5069545461397418
+        },
+        "0–60": {
+          "n": 264,
+          "selected": {
+            "one": 0.6401515151515151,
+            "three": 0.4810606060606061,
+            "ensemble": 0.6439393939393939
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 6.1477272727272725,
+          "mean_stable_relations": 6.738636363636363,
+          "rmse": {
+            "mean": 0.33074821586361275,
+            "persistence": 0.4775681499777897,
+            "ar_fallback": 0.32321735247659983,
+            "basic": 0.3386123899334685,
+            "history": 0.3212574635328323,
+            "one": 0.31501985706330793,
+            "three": 0.320339059110359,
+            "ensemble": 0.31863888369281096
+          },
+          "mean_y": 1.2527078499107804,
+          "rms_y": 1.3055201241212713
+        },
+        "60–120": {
+          "n": 351,
+          "selected": {
+            "one": 0.6723646723646723,
+            "three": 0.6552706552706553,
+            "ensemble": 0.6723646723646723
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 5.45014245014245,
+          "mean_stable_relations": 4.931623931623932,
+          "rmse": {
+            "mean": 0.23201463742081171,
+            "persistence": 0.32638134755414017,
+            "ar_fallback": 0.21114686541138,
+            "basic": 0.23201463742081171,
+            "history": 0.21114686541138,
+            "one": 0.20203151402767514,
+            "three": 0.19919436043662447,
+            "ensemble": 0.2069040523307429
+          },
+          "mean_y": 1.5307381407186118,
+          "rms_y": 1.5486451713298393
+        },
+        "120–180": {
+          "n": 352,
+          "selected": {
+            "one": 0.32386363636363635,
+            "three": 0.2869318181818182,
+            "ensemble": 0.4034090909090909
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.806818181818182,
+          "mean_stable_relations": 3.8267045454545454,
+          "rmse": {
+            "mean": 0.22733897757674143,
+            "persistence": 0.29092917774687643,
+            "ar_fallback": 0.21310827681341726,
+            "basic": 0.2344079910641937,
+            "history": 0.21310827681341726,
+            "one": 0.21406055338314448,
+            "three": 0.2115531435466787,
+            "ensemble": 0.21168174677312643
+          },
+          "mean_y": 1.6247599671736859,
+          "rms_y": 1.6422444693208857
+        },
+        "180–240": {
+          "n": 352,
+          "selected": {
+            "one": 0.5653409090909091,
+            "three": 0.6107954545454546,
+            "ensemble": 0.625
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 3.960227272727273,
+          "mean_stable_relations": 2.7670454545454546,
+          "rmse": {
+            "mean": 0.22212954400745674,
+            "persistence": 0.3031982244491221,
+            "ar_fallback": 0.19211770348237214,
+            "basic": 0.22212954400745674,
+            "history": 0.19211770348237214,
+            "one": 0.1902429866120901,
+            "three": 0.19328118709609782,
+            "ensemble": 0.18900348491931881
+          },
+          "mean_y": 1.3093410941204604,
+          "rms_y": 1.3665771201654238
+        },
+        "240–300": {
+          "n": 351,
+          "selected": {
+            "one": 0.33048433048433046,
+            "three": 0.4472934472934473,
+            "ensemble": 0.45014245014245013
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.507122507122507,
+          "mean_stable_relations": 3.207977207977208,
+          "rmse": {
+            "mean": 0.20792717615708542,
+            "persistence": 0.28477854242030076,
+            "ar_fallback": 0.18040732371403256,
+            "basic": 0.20792717615708542,
+            "history": 0.18040732371403256,
+            "one": 0.17701789572255222,
+            "three": 0.17494752817099915,
+            "ensemble": 0.1778770390356874
+          },
+          "mean_y": 1.1966832930225124,
+          "rms_y": 1.2179716058631942
+        },
+        "300–360": {
+          "n": 352,
+          "selected": {
+            "one": 0.16193181818181818,
+            "three": 0.045454545454545456,
+            "ensemble": 0.16193181818181818
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.3125,
+          "mean_stable_relations": 3.039772727272727,
+          "rmse": {
+            "mean": 0.19185549653168757,
+            "persistence": 0.2816142911217359,
+            "ar_fallback": 0.16186408550477513,
+            "basic": 0.19185549653168757,
+            "history": 0.16186408550477513,
+            "one": 0.16289210473904345,
+            "three": 0.16236133910207914,
+            "ensemble": 0.1617449537616503
+          },
+          "mean_y": 1.5959791483227292,
+          "rms_y": 1.6142848038459554
+        },
+        "360–390": {
+          "n": 176,
+          "selected": {
+            "one": 0.05113636363636364,
+            "three": 0,
+            "ensemble": 0.05113636363636364
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.2727272727272725,
+          "mean_stable_relations": 2.8693181818181817,
+          "rmse": {
+            "mean": 0.13763498018116255,
+            "persistence": 0.20726229498860352,
+            "ar_fallback": 0.1360682012347623,
+            "basic": 0.13763498018116255,
+            "history": 0.13614372897732563,
+            "one": 0.13823106524140752,
+            "three": 0.13614372897732563,
+            "ensemble": 0.1362795724778301
+          },
+          "mean_y": 1.8355109274111931,
+          "rms_y": 1.8408100227368298
+        },
+        "390–end": {
+          "n": 87,
+          "selected": {
+            "one": 0,
+            "three": 0,
+            "ensemble": 0
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.586206896551724,
+          "mean_stable_relations": 3.8505747126436782,
+          "rmse": {
+            "mean": 0.37359464697349176,
+            "persistence": 0.1842007421939923,
+            "ar_fallback": 0.2285987135632888,
+            "basic": 0.23253230035064187,
+            "history": 0.22861681763564534,
+            "one": 0.22861681763564534,
+            "three": 0.22861681763564534,
+            "ensemble": 0.22861681763564534
+          },
+          "mean_y": 1.5897921585444956,
+          "rms_y": 1.716062439929957
+        }
+      },
+      "retrospective": {
+        "0–60": [
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 240,
+            "coverage": 0.9090909090909091,
+            "mean_frequency": 3.58513839721921,
+            "relative_mse": 0.8826389475196952
+          },
+          {
+            "harmonics": 3,
+            "id": 2,
+            "n": 240,
+            "coverage": 0.9090909090909091,
+            "mean_frequency": 3.58513839721921,
+            "relative_mse": 0.9241668285313458
+          },
+          {
+            "harmonics": 1,
+            "id": 19,
+            "n": 151,
+            "coverage": 0.571969696969697,
+            "mean_frequency": 0.8967853290781725,
+            "relative_mse": 1.2854332916666424
+          },
+          {
+            "harmonics": 1,
+            "id": 12,
+            "n": 262,
+            "coverage": 0.9924242424242424,
+            "mean_frequency": 1.4879023496330248,
+            "relative_mse": 1.3370878981633108
+          },
+          {
+            "harmonics": 1,
+            "id": 13,
+            "n": 258,
+            "coverage": 0.9772727272727273,
+            "mean_frequency": 0.5916714892669328,
+            "relative_mse": 1.3379710075834175
+          }
+        ],
+        "60–120": [
+          {
+            "harmonics": 3,
+            "id": 2,
+            "n": 351,
+            "coverage": 1,
+            "mean_frequency": 3.578040694979881,
+            "relative_mse": 0.8752719009202453
+          },
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 351,
+            "coverage": 1,
+            "mean_frequency": 3.578040694979881,
+            "relative_mse": 0.9041756676359509
+          },
+          {
+            "harmonics": 1,
+            "id": 12,
+            "n": 42,
+            "coverage": 0.11965811965811966,
+            "mean_frequency": 1.4869690617300921,
+            "relative_mse": 1.0688698913469161
+          },
+          {
+            "harmonics": 3,
+            "id": 12,
+            "n": 42,
+            "coverage": 0.11965811965811966,
+            "mean_frequency": 1.4869690617300921,
+            "relative_mse": 1.127603795398544
+          },
+          {
+            "harmonics": 1,
+            "id": 20,
+            "n": 94,
+            "coverage": 0.2678062678062678,
+            "mean_frequency": 2.192667200543307,
+            "relative_mse": 1.157518077240985
+          }
+        ],
+        "120–180": [
+          {
+            "harmonics": 1,
+            "id": 34,
+            "n": 147,
+            "coverage": 0.41761363636363635,
+            "mean_frequency": 1.5163871439126757,
+            "relative_mse": 0.9937274352278889
+          },
+          {
+            "harmonics": 1,
+            "id": 37,
+            "n": 96,
+            "coverage": 0.2727272727272727,
+            "mean_frequency": 0.7852503365615724,
+            "relative_mse": 1.0033688433894519
+          },
+          {
+            "harmonics": 3,
+            "id": 2,
+            "n": 315,
+            "coverage": 0.8948863636363636,
+            "mean_frequency": 3.5767625061767414,
+            "relative_mse": 1.0491056475302643
+          },
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 315,
+            "coverage": 0.8948863636363636,
+            "mean_frequency": 3.5767625061767414,
+            "relative_mse": 1.050974034941309
+          },
+          {
+            "harmonics": 3,
+            "id": 34,
+            "n": 147,
+            "coverage": 0.41761363636363635,
+            "mean_frequency": 1.5163871439126757,
+            "relative_mse": 1.0730419274549692
+          }
+        ],
+        "180–240": [
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 302,
+            "coverage": 0.8579545454545454,
+            "mean_frequency": 3.5743342299290166,
+            "relative_mse": 0.9651542747964506
+          },
+          {
+            "harmonics": 3,
+            "id": 2,
+            "n": 302,
+            "coverage": 0.8579545454545454,
+            "mean_frequency": 3.5743342299290166,
+            "relative_mse": 0.9723354416393607
+          },
+          {
+            "harmonics": 1,
+            "id": 34,
+            "n": 65,
+            "coverage": 0.1846590909090909,
+            "mean_frequency": 1.4365391263044962,
+            "relative_mse": 1.1669873361605094
+          },
+          {
+            "harmonics": 1,
+            "id": 52,
+            "n": 79,
+            "coverage": 0.22443181818181818,
+            "mean_frequency": 1.2810621625889456,
+            "relative_mse": 1.1869779247254868
+          },
+          {
+            "harmonics": 3,
+            "id": 34,
+            "n": 65,
+            "coverage": 0.1846590909090909,
+            "mean_frequency": 1.4365391263044962,
+            "relative_mse": 1.1912579395309393
+          }
+        ],
+        "240–300": [
+          {
+            "harmonics": 3,
+            "id": 2,
+            "n": 351,
+            "coverage": 1,
+            "mean_frequency": 3.552524030705984,
+            "relative_mse": 1.055618651080086
+          },
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 351,
+            "coverage": 1,
+            "mean_frequency": 3.552524030705984,
+            "relative_mse": 1.059313545095675
+          },
+          {
+            "harmonics": 1,
+            "id": 74,
+            "n": 85,
+            "coverage": 0.24216524216524216,
+            "mean_frequency": 2.1872853302508175,
+            "relative_mse": 1.3345393495912459
+          },
+          {
+            "harmonics": 3,
+            "id": 79,
+            "n": 35,
+            "coverage": 0.09971509971509972,
+            "mean_frequency": 0.7911322042113217,
+            "relative_mse": 1.3385170003540623
+          },
+          {
+            "harmonics": 1,
+            "id": 79,
+            "n": 35,
+            "coverage": 0.09971509971509972,
+            "mean_frequency": 0.7911322042113217,
+            "relative_mse": 1.342862596961854
+          }
+        ],
+        "300–360": [
+          {
+            "harmonics": 1,
+            "id": 90,
+            "n": 124,
+            "coverage": 0.3522727272727273,
+            "mean_frequency": 3.6732399282024453,
+            "relative_mse": 0.9477727452349016
+          },
+          {
+            "harmonics": 3,
+            "id": 90,
+            "n": 124,
+            "coverage": 0.3522727272727273,
+            "mean_frequency": 3.6732399282024453,
+            "relative_mse": 1.1123160638658856
+          },
+          {
+            "harmonics": 1,
+            "id": 65,
+            "n": 248,
+            "coverage": 0.7045454545454546,
+            "mean_frequency": 1.22450207488329,
+            "relative_mse": 1.4653199439897333
+          },
+          {
+            "harmonics": 3,
+            "id": 65,
+            "n": 248,
+            "coverage": 0.7045454545454546,
+            "mean_frequency": 1.22450207488329,
+            "relative_mse": 1.4774504349173039
+          },
+          {
+            "harmonics": 1,
+            "id": 105,
+            "n": 45,
+            "coverage": 0.1278409090909091,
+            "mean_frequency": 2.405582244678685,
+            "relative_mse": 1.6355195797371627
+          }
+        ],
+        "360–390": [
+          {
+            "harmonics": 1,
+            "id": 90,
+            "n": 82,
+            "coverage": 0.4659090909090909,
+            "mean_frequency": 3.726056046060629,
+            "relative_mse": 1.1533081251262884
+          },
+          {
+            "harmonics": 3,
+            "id": 90,
+            "n": 82,
+            "coverage": 0.4659090909090909,
+            "mean_frequency": 3.726056046060629,
+            "relative_mse": 1.2007552499203895
+          },
+          {
+            "harmonics": 1,
+            "id": 105,
+            "n": 61,
+            "coverage": 0.3465909090909091,
+            "mean_frequency": 2.1013316299379357,
+            "relative_mse": 1.2571911487349587
+          },
+          {
+            "harmonics": 3,
+            "id": 105,
+            "n": 61,
+            "coverage": 0.3465909090909091,
+            "mean_frequency": 2.1013316299379357,
+            "relative_mse": 1.425383073300578
+          }
+        ]
+      }
+    },
+    {
+      "horizon_hops": 5,
+      "horizon_seconds": 0.10666666666666666,
+      "trace_stride_hops": 8,
+      "phase_scrambled": true,
+      "sections": {
+        "all": {
+          "n": 2285,
+          "selected": {
+            "one": 0.012691466083150985,
+            "three": 0.00962800875273523,
+            "ensemble": 0.02100656455142232
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.758424507658643,
+          "mean_stable_relations": 3.8805251641137857,
+          "rmse": {
+            "mean": 0.2357017401673645,
+            "persistence": 0.3149431991468171,
+            "ar_fallback": 0.20988484365689766,
+            "basic": 0.23110796434623213,
+            "history": 0.2095414345429496,
+            "one": 0.20975891988268083,
+            "three": 0.20977091427111802,
+            "ensemble": 0.20954892008101597
+          },
+          "mean_y": 1.4634528973402483,
+          "rms_y": 1.5069545461397418
+        },
+        "0–60": {
+          "n": 264,
+          "selected": {
+            "one": 0,
+            "three": 0,
+            "ensemble": 0
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 6.1477272727272725,
+          "mean_stable_relations": 6.738636363636363,
+          "rmse": {
+            "mean": 0.33074821586361275,
+            "persistence": 0.4775681499777897,
+            "ar_fallback": 0.32321735247659983,
+            "basic": 0.3386123899334685,
+            "history": 0.3212574635328323,
+            "one": 0.3212574635328323,
+            "three": 0.3212574635328323,
+            "ensemble": 0.3212574635328323
+          },
+          "mean_y": 1.2527078499107804,
+          "rms_y": 1.3055201241212713
+        },
+        "60–120": {
+          "n": 351,
+          "selected": {
+            "one": 0,
+            "three": 0,
+            "ensemble": 0
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 5.45014245014245,
+          "mean_stable_relations": 4.931623931623932,
+          "rmse": {
+            "mean": 0.23201463742081171,
+            "persistence": 0.32638134755414017,
+            "ar_fallback": 0.21114686541138,
+            "basic": 0.23201463742081171,
+            "history": 0.21114686541138,
+            "one": 0.21114686541138,
+            "three": 0.21114686541138,
+            "ensemble": 0.21114686541138
+          },
+          "mean_y": 1.5307381407186118,
+          "rms_y": 1.5486451713298393
+        },
+        "120–180": {
+          "n": 352,
+          "selected": {
+            "one": 0.06534090909090909,
+            "three": 0.03977272727272727,
+            "ensemble": 0.10511363636363637
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.806818181818182,
+          "mean_stable_relations": 3.8267045454545454,
+          "rmse": {
+            "mean": 0.22733897757674143,
+            "persistence": 0.29092917774687643,
+            "ar_fallback": 0.21310827681341726,
+            "basic": 0.2344079910641937,
+            "history": 0.21310827681341726,
+            "one": 0.21367950105639297,
+            "three": 0.21311885639410305,
+            "ensemble": 0.21303001025069088
+          },
+          "mean_y": 1.6247599671736859,
+          "rms_y": 1.6422444693208857
+        },
+        "180–240": {
+          "n": 352,
+          "selected": {
+            "one": 0,
+            "three": 0.014204545454545454,
+            "ensemble": 0.014204545454545454
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 3.960227272727273,
+          "mean_stable_relations": 2.7670454545454546,
+          "rmse": {
+            "mean": 0.22212954400745674,
+            "persistence": 0.3031982244491221,
+            "ar_fallback": 0.19211770348237214,
+            "basic": 0.22212954400745674,
+            "history": 0.19211770348237214,
+            "one": 0.19211770348237214,
+            "three": 0.19299441401277767,
+            "ensemble": 0.19215763327848276
+          },
+          "mean_y": 1.3093410941204604,
+          "rms_y": 1.3665771201654238
+        },
+        "240–300": {
+          "n": 351,
+          "selected": {
+            "one": 0,
+            "three": 0,
+            "ensemble": 0
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.507122507122507,
+          "mean_stable_relations": 3.207977207977208,
+          "rmse": {
+            "mean": 0.20792717615708542,
+            "persistence": 0.28477854242030076,
+            "ar_fallback": 0.18040732371403256,
+            "basic": 0.20792717615708542,
+            "history": 0.18040732371403256,
+            "one": 0.18040732371403256,
+            "three": 0.18040732371403256,
+            "ensemble": 0.18040732371403256
+          },
+          "mean_y": 1.1966832930225124,
+          "rms_y": 1.2179716058631942
+        },
+        "300–360": {
+          "n": 352,
+          "selected": {
+            "one": 0.017045454545454544,
+            "three": 0.008522727272727272,
+            "ensemble": 0.017045454545454544
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.3125,
+          "mean_stable_relations": 3.039772727272727,
+          "rmse": {
+            "mean": 0.19185549653168757,
+            "persistence": 0.2816142911217359,
+            "ar_fallback": 0.16186408550477513,
+            "basic": 0.19185549653168757,
+            "history": 0.16186408550477513,
+            "one": 0.16293605914394704,
+            "three": 0.16273436907978178,
+            "ensemble": 0.16198257635268032
+          },
+          "mean_y": 1.5959791483227292,
+          "rms_y": 1.6142848038459554
+        },
+        "360–390": {
+          "n": 176,
+          "selected": {
+            "one": 0,
+            "three": 0,
+            "ensemble": 0
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.2727272727272725,
+          "mean_stable_relations": 2.8693181818181817,
+          "rmse": {
+            "mean": 0.13763498018116255,
+            "persistence": 0.20726229498860352,
+            "ar_fallback": 0.1360682012347623,
+            "basic": 0.13763498018116255,
+            "history": 0.13614372897732563,
+            "one": 0.13614372897732563,
+            "three": 0.13614372897732563,
+            "ensemble": 0.13614372897732563
+          },
+          "mean_y": 1.8355109274111931,
+          "rms_y": 1.8408100227368298
+        },
+        "390–end": {
+          "n": 87,
+          "selected": {
+            "one": 0,
+            "three": 0,
+            "ensemble": 0
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.586206896551724,
+          "mean_stable_relations": 3.8505747126436782,
+          "rmse": {
+            "mean": 0.37359464697349176,
+            "persistence": 0.1842007421939923,
+            "ar_fallback": 0.2285987135632888,
+            "basic": 0.23253230035064187,
+            "history": 0.22861681763564534,
+            "one": 0.22861681763564534,
+            "three": 0.22861681763564534,
+            "ensemble": 0.22861681763564534
+          },
+          "mean_y": 1.5897921585444956,
+          "rms_y": 1.716062439929957
+        }
+      },
+      "retrospective": {
+        "0–60": [
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 240,
+            "coverage": 0.9090909090909091,
+            "mean_frequency": 3.58513839721921,
+            "relative_mse": 1.271875853282579
+          },
+          {
+            "harmonics": 1,
+            "id": 19,
+            "n": 151,
+            "coverage": 0.571969696969697,
+            "mean_frequency": 0.8967853290781725,
+            "relative_mse": 1.2857163417029673
+          },
+          {
+            "harmonics": 1,
+            "id": 13,
+            "n": 258,
+            "coverage": 0.9772727272727273,
+            "mean_frequency": 0.5916714892669328,
+            "relative_mse": 1.3187617940572771
+          },
+          {
+            "harmonics": 3,
+            "id": 2,
+            "n": 240,
+            "coverage": 0.9090909090909091,
+            "mean_frequency": 3.58513839721921,
+            "relative_mse": 1.3453374555791167
+          },
+          {
+            "harmonics": 1,
+            "id": 18,
+            "n": 36,
+            "coverage": 0.13636363636363635,
+            "mean_frequency": 2.1593629498320577,
+            "relative_mse": 1.3458564681480383
+          }
+        ],
+        "60–120": [
+          {
+            "harmonics": 1,
+            "id": 12,
+            "n": 42,
+            "coverage": 0.11965811965811966,
+            "mean_frequency": 1.4869690617300921,
+            "relative_mse": 1.09342889654157
+          },
+          {
+            "harmonics": 1,
+            "id": 21,
+            "n": 24,
+            "coverage": 0.06837606837606838,
+            "mean_frequency": 4.690122214535944,
+            "relative_mse": 1.1119738874210872
+          },
+          {
+            "harmonics": 3,
+            "id": 12,
+            "n": 42,
+            "coverage": 0.11965811965811966,
+            "mean_frequency": 1.4869690617300921,
+            "relative_mse": 1.1609065060838448
+          },
+          {
+            "harmonics": 1,
+            "id": 20,
+            "n": 94,
+            "coverage": 0.2678062678062678,
+            "mean_frequency": 2.192667200543307,
+            "relative_mse": 1.1958255838367857
+          },
+          {
+            "harmonics": 1,
+            "id": 13,
+            "n": 192,
+            "coverage": 0.5470085470085471,
+            "mean_frequency": 0.5939990408093687,
+            "relative_mse": 1.2249444691216689
+          }
+        ],
+        "120–180": [
+          {
+            "harmonics": 1,
+            "id": 37,
+            "n": 96,
+            "coverage": 0.2727272727272727,
+            "mean_frequency": 0.7852503365615724,
+            "relative_mse": 0.97657471501585
+          },
+          {
+            "harmonics": 3,
+            "id": 37,
+            "n": 96,
+            "coverage": 0.2727272727272727,
+            "mean_frequency": 0.7852503365615724,
+            "relative_mse": 1.1030514065208004
+          },
+          {
+            "harmonics": 1,
+            "id": 34,
+            "n": 147,
+            "coverage": 0.41761363636363635,
+            "mean_frequency": 1.5163871439126757,
+            "relative_mse": 1.1335167350341333
+          },
+          {
+            "harmonics": 1,
+            "id": 32,
+            "n": 96,
+            "coverage": 0.2727272727272727,
+            "mean_frequency": 2.1022048273915193,
+            "relative_mse": 1.174888413436441
+          },
+          {
+            "harmonics": 3,
+            "id": 34,
+            "n": 147,
+            "coverage": 0.41761363636363635,
+            "mean_frequency": 1.5163871439126757,
+            "relative_mse": 1.2132877372692203
+          }
+        ],
+        "180–240": [
+          {
+            "harmonics": 1,
+            "id": 34,
+            "n": 65,
+            "coverage": 0.1846590909090909,
+            "mean_frequency": 1.4365391263044962,
+            "relative_mse": 1.2175325655868479
+          },
+          {
+            "harmonics": 3,
+            "id": 34,
+            "n": 65,
+            "coverage": 0.1846590909090909,
+            "mean_frequency": 1.4365391263044962,
+            "relative_mse": 1.2269547933163316
+          },
+          {
+            "harmonics": 1,
+            "id": 52,
+            "n": 79,
+            "coverage": 0.22443181818181818,
+            "mean_frequency": 1.2810621625889456,
+            "relative_mse": 1.2562715123924089
+          },
+          {
+            "harmonics": 3,
+            "id": 52,
+            "n": 79,
+            "coverage": 0.22443181818181818,
+            "mean_frequency": 1.2810621625889456,
+            "relative_mse": 1.3640382662828352
+          },
+          {
+            "harmonics": 1,
+            "id": 65,
+            "n": 83,
+            "coverage": 0.23579545454545456,
+            "mean_frequency": 1.195521377223281,
+            "relative_mse": 1.3816532220576447
+          }
+        ],
+        "240–300": [
+          {
+            "harmonics": 1,
+            "id": 79,
+            "n": 35,
+            "coverage": 0.09971509971509972,
+            "mean_frequency": 0.7911322042113217,
+            "relative_mse": 1.2751950715333384
+          },
+          {
+            "harmonics": 1,
+            "id": 55,
+            "n": 77,
+            "coverage": 0.21937321937321938,
+            "mean_frequency": 2.357821850819797,
+            "relative_mse": 1.3938373407096578
+          },
+          {
+            "harmonics": 3,
+            "id": 69,
+            "n": 58,
+            "coverage": 0.16524216524216523,
+            "mean_frequency": 0.9305059438799335,
+            "relative_mse": 1.4088534382676297
+          },
+          {
+            "harmonics": 1,
+            "id": 69,
+            "n": 58,
+            "coverage": 0.16524216524216523,
+            "mean_frequency": 0.9305059438799335,
+            "relative_mse": 1.4806108997648528
+          },
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 351,
+            "coverage": 1,
+            "mean_frequency": 3.552524030705984,
+            "relative_mse": 1.4807304696036623
+          }
+        ],
+        "300–360": [
+          {
+            "harmonics": 1,
+            "id": 90,
+            "n": 124,
+            "coverage": 0.3522727272727273,
+            "mean_frequency": 3.6732399282024453,
+            "relative_mse": 1.1495305906347293
+          },
+          {
+            "harmonics": 3,
+            "id": 90,
+            "n": 124,
+            "coverage": 0.3522727272727273,
+            "mean_frequency": 3.6732399282024453,
+            "relative_mse": 1.2234502703763606
+          },
+          {
+            "harmonics": 3,
+            "id": 105,
+            "n": 45,
+            "coverage": 0.1278409090909091,
+            "mean_frequency": 2.405582244678685,
+            "relative_mse": 1.3829751517684419
+          },
+          {
+            "harmonics": 1,
+            "id": 105,
+            "n": 45,
+            "coverage": 0.1278409090909091,
+            "mean_frequency": 2.405582244678685,
+            "relative_mse": 1.4217039472718707
+          },
+          {
+            "harmonics": 1,
+            "id": 65,
+            "n": 248,
+            "coverage": 0.7045454545454546,
+            "mean_frequency": 1.22450207488329,
+            "relative_mse": 1.4541052473897969
+          }
+        ],
+        "360–390": [
+          {
+            "harmonics": 1,
+            "id": 105,
+            "n": 61,
+            "coverage": 0.3465909090909091,
+            "mean_frequency": 2.1013316299379357,
+            "relative_mse": 1.1909222294279829
+          },
+          {
+            "harmonics": 3,
+            "id": 105,
+            "n": 61,
+            "coverage": 0.3465909090909091,
+            "mean_frequency": 2.1013316299379357,
+            "relative_mse": 1.2448952655735759
+          },
+          {
+            "harmonics": 1,
+            "id": 90,
+            "n": 82,
+            "coverage": 0.4659090909090909,
+            "mean_frequency": 3.726056046060629,
+            "relative_mse": 1.3511001767552457
+          },
+          {
+            "harmonics": 3,
+            "id": 90,
+            "n": 82,
+            "coverage": 0.4659090909090909,
+            "mean_frequency": 3.726056046060629,
+            "relative_mse": 1.4729011025119416
+          }
+        ]
+      }
+    },
+    {
+      "horizon_hops": 24,
+      "horizon_seconds": 0.512,
+      "trace_stride_hops": 8,
+      "phase_scrambled": false,
+      "sections": {
+        "all": {
+          "n": 2283,
+          "selected": {
+            "one": 0.12614980289093297,
+            "three": 0.15724923346473937,
+            "ensemble": 0.18834866403854578
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.757774857643452,
+          "mean_stable_relations": 3.8808585194918965,
+          "rmse": {
+            "mean": 0.2381191594620047,
+            "persistence": 0.2901804142598365,
+            "ar_fallback": 0.2204628916473849,
+            "basic": 0.23842246384632923,
+            "history": 0.22126809930873947,
+            "one": 0.22214752923657674,
+            "three": 0.22233482095812274,
+            "ensemble": 0.2211016516305751
+          },
+          "mean_y": 1.4622373795519523,
+          "rms_y": 1.5058917933594527
+        },
+        "0–60": {
+          "n": 264,
+          "selected": {
+            "one": 0.011363636363636364,
+            "three": 0,
+            "ensemble": 0.011363636363636364
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 6.1477272727272725,
+          "mean_stable_relations": 6.738636363636363,
+          "rmse": {
+            "mean": 0.3089561174082199,
+            "persistence": 0.4197271995236856,
+            "ar_fallback": 0.28633969267429865,
+            "basic": 0.32312231110632084,
+            "history": 0.28633969267429865,
+            "one": 0.2882686599541612,
+            "three": 0.28633969267429865,
+            "ensemble": 0.2864606941988051
+          },
+          "mean_y": 1.243197360895504,
+          "rms_y": 1.2975014548451789
+        },
+        "60–120": {
+          "n": 351,
+          "selected": {
+            "one": 0.02564102564102564,
+            "three": 0.09116809116809117,
+            "ensemble": 0.11396011396011396
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 5.45014245014245,
+          "mean_stable_relations": 4.931623931623932,
+          "rmse": {
+            "mean": 0.22328059828691638,
+            "persistence": 0.3037725235527435,
+            "ar_fallback": 0.1997773370583233,
+            "basic": 0.22328059828691638,
+            "history": 0.1997773370583233,
+            "one": 0.19988156683172692,
+            "three": 0.2029769222154853,
+            "ensemble": 0.19976170820409975
+          },
+          "mean_y": 1.5370625405966731,
+          "rms_y": 1.5544778391836949
+        },
+        "120–180": {
+          "n": 352,
+          "selected": {
+            "one": 0.4431818181818182,
+            "three": 0.3522727272727273,
+            "ensemble": 0.4630681818181818
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.806818181818182,
+          "mean_stable_relations": 3.8267045454545454,
+          "rmse": {
+            "mean": 0.22420583609921108,
+            "persistence": 0.27104203803369564,
+            "ar_fallback": 0.20857059663888272,
+            "basic": 0.2300775604197392,
+            "history": 0.21407562511980038,
+            "one": 0.21497300214803083,
+            "three": 0.218701996061789,
+            "ensemble": 0.21361571587789255
+          },
+          "mean_y": 1.6145314867673977,
+          "rms_y": 1.6312529257283819
+        },
+        "180–240": {
+          "n": 352,
+          "selected": {
+            "one": 0.21306818181818182,
+            "three": 0.2528409090909091,
+            "ensemble": 0.28125
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 3.960227272727273,
+          "mean_stable_relations": 2.7670454545454546,
+          "rmse": {
+            "mean": 0.21538163964330953,
+            "persistence": 0.27669583875685305,
+            "ar_fallback": 0.180932996252555,
+            "basic": 0.21725930883718844,
+            "history": 0.180932996252555,
+            "one": 0.18266591694440618,
+            "three": 0.18043341582852085,
+            "ensemble": 0.18047970988772913
+          },
+          "mean_y": 1.3077059576961663,
+          "rms_y": 1.3634037071842702
+        },
+        "240–300": {
+          "n": 351,
+          "selected": {
+            "one": 0.06552706552706553,
+            "three": 0.2706552706552707,
+            "ensemble": 0.27635327635327633
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.507122507122507,
+          "mean_stable_relations": 3.207977207977208,
+          "rmse": {
+            "mean": 0.20120633395663076,
+            "persistence": 0.26109229234091685,
+            "ar_fallback": 0.16943465596391843,
+            "basic": 0.20120633395663076,
+            "history": 0.16943465596391843,
+            "one": 0.17035140278421418,
+            "three": 0.1679414244104817,
+            "ensemble": 0.16900020323542445
+          },
+          "mean_y": 1.2038353163661462,
+          "rms_y": 1.2247232135139077
+        },
+        "300–360": {
+          "n": 352,
+          "selected": {
+            "one": 0.03977272727272727,
+            "three": 0.02556818181818182,
+            "ensemble": 0.05113636363636364
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.3125,
+          "mean_stable_relations": 3.039772727272727,
+          "rmse": {
+            "mean": 0.2040868965898227,
+            "persistence": 0.23816455673574422,
+            "ar_fallback": 0.174889603056769,
+            "basic": 0.2040868965898227,
+            "history": 0.174889603056769,
+            "one": 0.17508224229774882,
+            "three": 0.17417280346324282,
+            "ensemble": 0.17471238036774958
+          },
+          "mean_y": 1.5934214662526427,
+          "rms_y": 1.6139085053586222
+        },
+        "360–390": {
+          "n": 176,
+          "selected": {
+            "one": 0.045454545454545456,
+            "three": 0.056818181818181816,
+            "ensemble": 0.056818181818181816
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.2727272727272725,
+          "mean_stable_relations": 2.8693181818181817,
+          "rmse": {
+            "mean": 0.14118957917257124,
+            "persistence": 0.1852662684167044,
+            "ar_fallback": 0.14147691288243103,
+            "basic": 0.14118957917257124,
+            "history": 0.14114377738446687,
+            "one": 0.14299623772340997,
+            "three": 0.14612173112405424,
+            "ensemble": 0.14146777182790124
+          },
+          "mean_y": 1.842195277226274,
+          "rms_y": 1.8478840717184053
+        },
+        "390–end": {
+          "n": 85,
+          "selected": {
+            "one": 0,
+            "three": 0,
+            "ensemble": 0
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.564705882352941,
+          "mean_stable_relations": 3.8588235294117648,
+          "rmse": {
+            "mean": 0.4892492342436497,
+            "persistence": 0.35309507257848854,
+            "ar_fallback": 0.5325499291991499,
+            "basic": 0.44835922171687753,
+            "history": 0.5326560523381093,
+            "one": 0.5326560523381093,
+            "three": 0.5326560523381093,
+            "ensemble": 0.5326560523381093
+          },
+          "mean_y": 1.5798868362683436,
+          "rms_y": 1.7124817898330016
+        }
+      },
+      "retrospective": {
+        "0–60": [
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 238,
+            "coverage": 0.9015151515151515,
+            "mean_frequency": 3.5852155616303034,
+            "relative_mse": 1.1083740106672766
+          },
+          {
+            "harmonics": 3,
+            "id": 2,
+            "n": 238,
+            "coverage": 0.9015151515151515,
+            "mean_frequency": 3.5852155616303034,
+            "relative_mse": 1.191694938362609
+          },
+          {
+            "harmonics": 1,
+            "id": 19,
+            "n": 149,
+            "coverage": 0.5643939393939394,
+            "mean_frequency": 0.8967676214859772,
+            "relative_mse": 1.3576291206226803
+          },
+          {
+            "harmonics": 3,
+            "id": 19,
+            "n": 149,
+            "coverage": 0.5643939393939394,
+            "mean_frequency": 0.8967676214859772,
+            "relative_mse": 1.5344927657379004
+          },
+          {
+            "harmonics": 1,
+            "id": 12,
+            "n": 260,
+            "coverage": 0.9848484848484849,
+            "mean_frequency": 1.4897929878855463,
+            "relative_mse": 1.5506603445026936
+          }
+        ],
+        "60–120": [
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 351,
+            "coverage": 1,
+            "mean_frequency": 3.578040694979881,
+            "relative_mse": 1.0309026436484987
+          },
+          {
+            "harmonics": 3,
+            "id": 2,
+            "n": 351,
+            "coverage": 1,
+            "mean_frequency": 3.578040694979881,
+            "relative_mse": 1.0481090075715345
+          },
+          {
+            "harmonics": 1,
+            "id": 23,
+            "n": 118,
+            "coverage": 0.33618233618233617,
+            "mean_frequency": 1.461225081985515,
+            "relative_mse": 1.3443001892480084
+          },
+          {
+            "harmonics": 1,
+            "id": 20,
+            "n": 92,
+            "coverage": 0.2621082621082621,
+            "mean_frequency": 2.1970369950967124,
+            "relative_mse": 1.3865498721413443
+          },
+          {
+            "harmonics": 3,
+            "id": 23,
+            "n": 118,
+            "coverage": 0.33618233618233617,
+            "mean_frequency": 1.461225081985515,
+            "relative_mse": 1.3939239910806667
+          }
+        ],
+        "120–180": [
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 313,
+            "coverage": 0.8892045454545454,
+            "mean_frequency": 3.5771764761745133,
+            "relative_mse": 0.9543153377223835
+          },
+          {
+            "harmonics": 3,
+            "id": 2,
+            "n": 313,
+            "coverage": 0.8892045454545454,
+            "mean_frequency": 3.5771764761745133,
+            "relative_mse": 1.004420163877197
+          },
+          {
+            "harmonics": 1,
+            "id": 32,
+            "n": 90,
+            "coverage": 0.2556818181818182,
+            "mean_frequency": 2.093316839468988,
+            "relative_mse": 1.1129198126437931
+          },
+          {
+            "harmonics": 3,
+            "id": 32,
+            "n": 90,
+            "coverage": 0.2556818181818182,
+            "mean_frequency": 2.093316839468988,
+            "relative_mse": 1.184902535810123
+          },
+          {
+            "harmonics": 1,
+            "id": 34,
+            "n": 139,
+            "coverage": 0.39488636363636365,
+            "mean_frequency": 1.5130250678885246,
+            "relative_mse": 1.3216410441076611
+          }
+        ],
+        "180–240": [
+          {
+            "harmonics": 3,
+            "id": 2,
+            "n": 300,
+            "coverage": 0.8522727272727273,
+            "mean_frequency": 3.574429076780202,
+            "relative_mse": 1.0612226066848542
+          },
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 300,
+            "coverage": 0.8522727272727273,
+            "mean_frequency": 3.574429076780202,
+            "relative_mse": 1.1258804755406562
+          },
+          {
+            "harmonics": 1,
+            "id": 52,
+            "n": 76,
+            "coverage": 0.2159090909090909,
+            "mean_frequency": 1.2745956280737867,
+            "relative_mse": 1.186451437786888
+          },
+          {
+            "harmonics": 3,
+            "id": 52,
+            "n": 76,
+            "coverage": 0.2159090909090909,
+            "mean_frequency": 1.2745956280737867,
+            "relative_mse": 1.3173474541244377
+          },
+          {
+            "harmonics": 1,
+            "id": 34,
+            "n": 65,
+            "coverage": 0.1846590909090909,
+            "mean_frequency": 1.4365391263044962,
+            "relative_mse": 1.3386623987444077
+          }
+        ],
+        "240–300": [
+          {
+            "harmonics": 1,
+            "id": 79,
+            "n": 33,
+            "coverage": 0.09401709401709402,
+            "mean_frequency": 0.7875181472347101,
+            "relative_mse": 1.0422795222149606
+          },
+          {
+            "harmonics": 3,
+            "id": 79,
+            "n": 33,
+            "coverage": 0.09401709401709402,
+            "mean_frequency": 0.7875181472347101,
+            "relative_mse": 1.1553082636967786
+          },
+          {
+            "harmonics": 3,
+            "id": 2,
+            "n": 351,
+            "coverage": 1,
+            "mean_frequency": 3.552524030705984,
+            "relative_mse": 1.239940021209602
+          },
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 351,
+            "coverage": 1,
+            "mean_frequency": 3.552524030705984,
+            "relative_mse": 1.254532626199951
+          },
+          {
+            "harmonics": 1,
+            "id": 65,
+            "n": 324,
+            "coverage": 0.9230769230769231,
+            "mean_frequency": 1.2015196495027514,
+            "relative_mse": 1.5788131486871873
+          }
+        ],
+        "300–360": [
+          {
+            "harmonics": 1,
+            "id": 90,
+            "n": 120,
+            "coverage": 0.3409090909090909,
+            "mean_frequency": 3.6675760283019647,
+            "relative_mse": 1.0662904845563592
+          },
+          {
+            "harmonics": 3,
+            "id": 90,
+            "n": 120,
+            "coverage": 0.3409090909090909,
+            "mean_frequency": 3.6675760283019647,
+            "relative_mse": 1.091288708340276
+          },
+          {
+            "harmonics": 1,
+            "id": 105,
+            "n": 43,
+            "coverage": 0.12215909090909091,
+            "mean_frequency": 2.414380087048582,
+            "relative_mse": 1.4211559200440942
+          },
+          {
+            "harmonics": 1,
+            "id": 65,
+            "n": 242,
+            "coverage": 0.6875,
+            "mean_frequency": 1.2259127269655525,
+            "relative_mse": 1.468873366978437
+          },
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 232,
+            "coverage": 0.6590909090909091,
+            "mean_frequency": 3.424212980641769,
+            "relative_mse": 1.4693930653344858
+          }
+        ],
+        "360–390": [
+          {
+            "harmonics": 1,
+            "id": 90,
+            "n": 82,
+            "coverage": 0.4659090909090909,
+            "mean_frequency": 3.726056046060629,
+            "relative_mse": 1.3402042938916334
+          },
+          {
+            "harmonics": 3,
+            "id": 90,
+            "n": 82,
+            "coverage": 0.4659090909090909,
+            "mean_frequency": 3.726056046060629,
+            "relative_mse": 1.390403313085394
+          },
+          {
+            "harmonics": 1,
+            "id": 105,
+            "n": 57,
+            "coverage": 0.32386363636363635,
+            "mean_frequency": 2.12556890692528,
+            "relative_mse": 1.4269704156172531
+          },
+          {
+            "harmonics": 3,
+            "id": 105,
+            "n": 57,
+            "coverage": 0.32386363636363635,
+            "mean_frequency": 2.12556890692528,
+            "relative_mse": 1.543557837663565
+          }
+        ]
+      }
+    },
+    {
+      "horizon_hops": 24,
+      "horizon_seconds": 0.512,
+      "trace_stride_hops": 8,
+      "phase_scrambled": true,
+      "sections": {
+        "all": {
+          "n": 2283,
+          "selected": {
+            "one": 0.002190100744634253,
+            "three": 0.002628120893561104,
+            "ensemble": 0.003942181340341655
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.757774857643452,
+          "mean_stable_relations": 3.8808585194918965,
+          "rmse": {
+            "mean": 0.2381191594620047,
+            "persistence": 0.2901804142598365,
+            "ar_fallback": 0.2204628916473849,
+            "basic": 0.23842246384632923,
+            "history": 0.22126809930873947,
+            "one": 0.22132443354937129,
+            "three": 0.22137171455439034,
+            "ensemble": 0.2212721133159804
+          },
+          "mean_y": 1.4622373795519523,
+          "rms_y": 1.5058917933594527
+        },
+        "0–60": {
+          "n": 264,
+          "selected": {
+            "one": 0,
+            "three": 0,
+            "ensemble": 0
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 6.1477272727272725,
+          "mean_stable_relations": 6.738636363636363,
+          "rmse": {
+            "mean": 0.3089561174082199,
+            "persistence": 0.4197271995236856,
+            "ar_fallback": 0.28633969267429865,
+            "basic": 0.32312231110632084,
+            "history": 0.28633969267429865,
+            "one": 0.28633969267429865,
+            "three": 0.28633969267429865,
+            "ensemble": 0.28633969267429865
+          },
+          "mean_y": 1.243197360895504,
+          "rms_y": 1.2975014548451789
+        },
+        "60–120": {
+          "n": 351,
+          "selected": {
+            "one": 0,
+            "three": 0,
+            "ensemble": 0
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 5.45014245014245,
+          "mean_stable_relations": 4.931623931623932,
+          "rmse": {
+            "mean": 0.22328059828691638,
+            "persistence": 0.3037725235527435,
+            "ar_fallback": 0.1997773370583233,
+            "basic": 0.22328059828691638,
+            "history": 0.1997773370583233,
+            "one": 0.1997773370583233,
+            "three": 0.1997773370583233,
+            "ensemble": 0.1997773370583233
+          },
+          "mean_y": 1.5370625405966731,
+          "rms_y": 1.5544778391836949
+        },
+        "120–180": {
+          "n": 352,
+          "selected": {
+            "one": 0,
+            "three": 0,
+            "ensemble": 0
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.806818181818182,
+          "mean_stable_relations": 3.8267045454545454,
+          "rmse": {
+            "mean": 0.22420583609921108,
+            "persistence": 0.27104203803369564,
+            "ar_fallback": 0.20857059663888272,
+            "basic": 0.2300775604197392,
+            "history": 0.21407562511980038,
+            "one": 0.21407562511980038,
+            "three": 0.21407562511980038,
+            "ensemble": 0.21407562511980038
+          },
+          "mean_y": 1.6145314867673977,
+          "rms_y": 1.6312529257283819
+        },
+        "180–240": {
+          "n": 352,
+          "selected": {
+            "one": 0.005681818181818182,
+            "three": 0,
+            "ensemble": 0.005681818181818182
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 3.960227272727273,
+          "mean_stable_relations": 2.7670454545454546,
+          "rmse": {
+            "mean": 0.21538163964330953,
+            "persistence": 0.27669583875685305,
+            "ar_fallback": 0.180932996252555,
+            "basic": 0.21725930883718844,
+            "history": 0.180932996252555,
+            "one": 0.18127409990615825,
+            "three": 0.180932996252555,
+            "ensemble": 0.18093915321507067
+          },
+          "mean_y": 1.3077059576961663,
+          "rms_y": 1.3634037071842702
+        },
+        "240–300": {
+          "n": 351,
+          "selected": {
+            "one": 0.002849002849002849,
+            "three": 0,
+            "ensemble": 0.002849002849002849
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.507122507122507,
+          "mean_stable_relations": 3.207977207977208,
+          "rmse": {
+            "mean": 0.20120633395663076,
+            "persistence": 0.26109229234091685,
+            "ar_fallback": 0.16943465596391843,
+            "basic": 0.20120633395663076,
+            "history": 0.16943465596391843,
+            "one": 0.16945571352575528,
+            "three": 0.16943465596391843,
+            "ensemble": 0.16943545403983812
+          },
+          "mean_y": 1.2038353163661462,
+          "rms_y": 1.2247232135139077
+        },
+        "300–360": {
+          "n": 352,
+          "selected": {
+            "one": 0.005681818181818182,
+            "three": 0.017045454545454544,
+            "ensemble": 0.017045454545454544
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.3125,
+          "mean_stable_relations": 3.039772727272727,
+          "rmse": {
+            "mean": 0.2040868965898227,
+            "persistence": 0.23816455673574422,
+            "ar_fallback": 0.174889603056769,
+            "basic": 0.2040868965898227,
+            "history": 0.174889603056769,
+            "one": 0.17497833649040093,
+            "three": 0.1757379847716052,
+            "ensemble": 0.174915398560167
+          },
+          "mean_y": 1.5934214662526427,
+          "rms_y": 1.6139085053586222
+        },
+        "360–390": {
+          "n": 176,
+          "selected": {
+            "one": 0,
+            "three": 0,
+            "ensemble": 0
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.2727272727272725,
+          "mean_stable_relations": 2.8693181818181817,
+          "rmse": {
+            "mean": 0.14118957917257124,
+            "persistence": 0.1852662684167044,
+            "ar_fallback": 0.14147691288243103,
+            "basic": 0.14118957917257124,
+            "history": 0.14114377738446687,
+            "one": 0.14114377738446687,
+            "three": 0.14114377738446687,
+            "ensemble": 0.14114377738446687
+          },
+          "mean_y": 1.842195277226274,
+          "rms_y": 1.8478840717184053
+        },
+        "390–end": {
+          "n": 85,
+          "selected": {
+            "one": 0,
+            "three": 0,
+            "ensemble": 0
+          },
+          "clock_available": 1,
+          "mean_eligible_modes": 4.564705882352941,
+          "mean_stable_relations": 3.8588235294117648,
+          "rmse": {
+            "mean": 0.4892492342436497,
+            "persistence": 0.35309507257848854,
+            "ar_fallback": 0.5325499291991499,
+            "basic": 0.44835922171687753,
+            "history": 0.5326560523381093,
+            "one": 0.5326560523381093,
+            "three": 0.5326560523381093,
+            "ensemble": 0.5326560523381093
+          },
+          "mean_y": 1.5798868362683436,
+          "rms_y": 1.7124817898330016
+        }
+      },
+      "retrospective": {
+        "0–60": [
+          {
+            "harmonics": 1,
+            "id": 19,
+            "n": 149,
+            "coverage": 0.5643939393939394,
+            "mean_frequency": 0.8967676214859772,
+            "relative_mse": 1.3755578715141716
+          },
+          {
+            "harmonics": 3,
+            "id": 19,
+            "n": 149,
+            "coverage": 0.5643939393939394,
+            "mean_frequency": 0.8967676214859772,
+            "relative_mse": 1.476224530582484
+          },
+          {
+            "harmonics": 1,
+            "id": 18,
+            "n": 34,
+            "coverage": 0.12878787878787878,
+            "mean_frequency": 2.1617646035417137,
+            "relative_mse": 1.4917259406821457
+          },
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 238,
+            "coverage": 0.9015151515151515,
+            "mean_frequency": 3.5852155616303034,
+            "relative_mse": 1.5349132790585558
+          },
+          {
+            "harmonics": 3,
+            "id": 18,
+            "n": 34,
+            "coverage": 0.12878787878787878,
+            "mean_frequency": 2.1617646035417137,
+            "relative_mse": 1.5923850773950907
+          }
+        ],
+        "60–120": [
+          {
+            "harmonics": 1,
+            "id": 20,
+            "n": 92,
+            "coverage": 0.2621082621082621,
+            "mean_frequency": 2.1970369950967124,
+            "relative_mse": 1.3641462642643636
+          },
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 351,
+            "coverage": 1,
+            "mean_frequency": 3.578040694979881,
+            "relative_mse": 1.3919093359120143
+          },
+          {
+            "harmonics": 1,
+            "id": 23,
+            "n": 118,
+            "coverage": 0.33618233618233617,
+            "mean_frequency": 1.461225081985515,
+            "relative_mse": 1.4045027938041874
+          },
+          {
+            "harmonics": 3,
+            "id": 2,
+            "n": 351,
+            "coverage": 1,
+            "mean_frequency": 3.578040694979881,
+            "relative_mse": 1.4485656857171652
+          },
+          {
+            "harmonics": 1,
+            "id": 19,
+            "n": 258,
+            "coverage": 0.7350427350427351,
+            "mean_frequency": 0.9496053429037308,
+            "relative_mse": 1.4492527134117468
+          }
+        ],
+        "120–180": [
+          {
+            "harmonics": 1,
+            "id": 32,
+            "n": 90,
+            "coverage": 0.2556818181818182,
+            "mean_frequency": 2.093316839468988,
+            "relative_mse": 1.1082534514760884
+          },
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 313,
+            "coverage": 0.8892045454545454,
+            "mean_frequency": 3.5771764761745133,
+            "relative_mse": 1.1676509519140645
+          },
+          {
+            "harmonics": 3,
+            "id": 2,
+            "n": 313,
+            "coverage": 0.8892045454545454,
+            "mean_frequency": 3.5771764761745133,
+            "relative_mse": 1.2090975687592507
+          },
+          {
+            "harmonics": 3,
+            "id": 32,
+            "n": 90,
+            "coverage": 0.2556818181818182,
+            "mean_frequency": 2.093316839468988,
+            "relative_mse": 1.2337891210537282
+          },
+          {
+            "harmonics": 1,
+            "id": 34,
+            "n": 139,
+            "coverage": 0.39488636363636365,
+            "mean_frequency": 1.5130250678885246,
+            "relative_mse": 1.312121895415528
+          }
+        ],
+        "180–240": [
+          {
+            "harmonics": 1,
+            "id": 52,
+            "n": 76,
+            "coverage": 0.2159090909090909,
+            "mean_frequency": 1.2745956280737867,
+            "relative_mse": 1.19573251946319
+          },
+          {
+            "harmonics": 3,
+            "id": 34,
+            "n": 65,
+            "coverage": 0.1846590909090909,
+            "mean_frequency": 1.4365391263044962,
+            "relative_mse": 1.2858599008224298
+          },
+          {
+            "harmonics": 3,
+            "id": 52,
+            "n": 76,
+            "coverage": 0.2159090909090909,
+            "mean_frequency": 1.2745956280737867,
+            "relative_mse": 1.3547277595576692
+          },
+          {
+            "harmonics": 1,
+            "id": 34,
+            "n": 65,
+            "coverage": 0.1846590909090909,
+            "mean_frequency": 1.4365391263044962,
+            "relative_mse": 1.3698934861363452
+          },
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 300,
+            "coverage": 0.8522727272727273,
+            "mean_frequency": 3.574429076780202,
+            "relative_mse": 1.4916356909569315
+          }
+        ],
+        "240–300": [
+          {
+            "harmonics": 1,
+            "id": 79,
+            "n": 33,
+            "coverage": 0.09401709401709402,
+            "mean_frequency": 0.7875181472347101,
+            "relative_mse": 1.1461603858995457
+          },
+          {
+            "harmonics": 3,
+            "id": 79,
+            "n": 33,
+            "coverage": 0.09401709401709402,
+            "mean_frequency": 0.7875181472347101,
+            "relative_mse": 1.4015697133736507
+          },
+          {
+            "harmonics": 1,
+            "id": 2,
+            "n": 351,
+            "coverage": 1,
+            "mean_frequency": 3.552524030705984,
+            "relative_mse": 1.6142143617123628
+          },
+          {
+            "harmonics": 1,
+            "id": 65,
+            "n": 324,
+            "coverage": 0.9230769230769231,
+            "mean_frequency": 1.2015196495027514,
+            "relative_mse": 1.6430885200929632
+          },
+          {
+            "harmonics": 3,
+            "id": 2,
+            "n": 351,
+            "coverage": 1,
+            "mean_frequency": 3.552524030705984,
+            "relative_mse": 1.6752981331433738
+          }
+        ],
+        "300–360": [
+          {
+            "harmonics": 1,
+            "id": 90,
+            "n": 120,
+            "coverage": 0.3409090909090909,
+            "mean_frequency": 3.6675760283019647,
+            "relative_mse": 1.2698144081519616
+          },
+          {
+            "harmonics": 3,
+            "id": 105,
+            "n": 43,
+            "coverage": 0.12215909090909091,
+            "mean_frequency": 2.414380087048582,
+            "relative_mse": 1.2898167443447246
+          },
+          {
+            "harmonics": 1,
+            "id": 105,
+            "n": 43,
+            "coverage": 0.12215909090909091,
+            "mean_frequency": 2.414380087048582,
+            "relative_mse": 1.3192273187740549
+          },
+          {
+            "harmonics": 3,
+            "id": 90,
+            "n": 120,
+            "coverage": 0.3409090909090909,
+            "mean_frequency": 3.6675760283019647,
+            "relative_mse": 1.4281860914035855
+          },
+          {
+            "harmonics": 1,
+            "id": 65,
+            "n": 242,
+            "coverage": 0.6875,
+            "mean_frequency": 1.2259127269655525,
+            "relative_mse": 1.4688296979046067
+          }
+        ],
+        "360–390": [
+          {
+            "harmonics": 1,
+            "id": 105,
+            "n": 57,
+            "coverage": 0.32386363636363635,
+            "mean_frequency": 2.12556890692528,
+            "relative_mse": 1.4095338434206974
+          },
+          {
+            "harmonics": 1,
+            "id": 90,
+            "n": 82,
+            "coverage": 0.4659090909090909,
+            "mean_frequency": 3.726056046060629,
+            "relative_mse": 1.5678730020376568
+          },
+          {
+            "harmonics": 3,
+            "id": 90,
+            "n": 82,
+            "coverage": 0.4659090909090909,
+            "mean_frequency": 3.726056046060629,
+            "relative_mse": 1.6501425517107202
+          },
+          {
+            "harmonics": 3,
+            "id": 105,
+            "n": 57,
+            "coverage": 0.32386363636363635,
+            "mean_frequency": 2.12556890692528,
+            "relative_mse": 1.6887389408631677
+          }
+        ]
+      }
+    }
+  ]
+}
