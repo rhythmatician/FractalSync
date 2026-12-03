@@ -1,0 +1,280 @@
+{
+  "schema": "cycle-clock-research-collection/1",
+  "experiment": "shape_consensus",
+  "base_commit": "1e9d2dcba4ad6c88bb0a506ee9a17695da8f8369",
+  "source_state": "Source hashes identify the tested worktree, including any uncommitted research files.",
+  "source_sha256": {
+    "runtime-core/tests/test_shape_clock.rs": "7f83fa6bb587a0c4c6605267eeb1f58bd5a3ae1ea6efaaf7b014a5da397c0078",
+    "runtime-core/tests/support/shape_clock.rs": "78a05a5f99abc8219ca92b9ace5a928f9e2051628ee57be98fc4afbb845826a4",
+    "runtime-core/tests/support/joint_cycle_clock.rs": "c5fa570b3e6453f26db11aac9efe45675ba8ddb7f89e99c97a0696c1d4c2086d",
+    "runtime-core/src/controller.rs": "923b5344c9b9c6ce6154249d2cb45833092af8a0b3ec526f539b2ff545a71d62",
+    "Cargo.lock": "447397cfc6311106ba9acf2a40a6972bfad52b05a5b7da7d6cbf49a8ea3a6f05"
+  },
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "command": "cargo test -p runtime_core --release --test test_shape_clock -- --include-ignored --nocapture",
+  "log_sha256": "c90794159ff1339c2c7a40bca4edbd6a8285afdb60527acb3a4f5828192aa06d",
+  "trace_file": "cycle-clock-consensus-results.traces.jsonl.gz",
+  "trace_sha256": "34d5848c995803cfd00c2f7f02d807e2069b51ffca60a40f05d2d7229ef13b69",
+  "trace_records": 0,
+  "records": [
+    {
+      "carrier_selected": null,
+      "carrier_support": null,
+      "fixture": "amplitude_noise",
+      "frequency_rmse": 0.0008636373958901479,
+      "max_event_error": 0.0033752343749970937,
+      "method": "block4",
+      "phase_rmse": 0.05403290038111682,
+      "supported": 1875.0,
+      "record_id": 0
+    },
+    {
+      "carrier_selected": [
+        736,
+        783,
+        775,
+        0
+      ],
+      "carrier_support": [
+        2294,
+        2294,
+        2294,
+        0
+      ],
+      "fixture": "amplitude_noise",
+      "frequency_rmse": 0.0007555505012591346,
+      "max_event_error": 0.0027803906249981303,
+      "method": "consensus4",
+      "phase_rmse": 0.0539508108179932,
+      "supported": 1875.0,
+      "record_id": 1
+    },
+    {
+      "carrier_selected": null,
+      "carrier_support": null,
+      "fixture": "amplitude_noise",
+      "frequency_rmse": 0.0004219476332654377,
+      "max_event_error": 0.0023040624999990378,
+      "method": "global",
+      "phase_rmse": 0.0111860169678375,
+      "supported": 1875.0,
+      "record_id": 2
+    },
+    {
+      "carrier_selected": null,
+      "carrier_support": null,
+      "fixture": "drift",
+      "frequency_rmse": 0.0029773658652246884,
+      "max_event_error": 0.003328001983075257,
+      "method": "block4",
+      "phase_rmse": 0.10597677143840079,
+      "supported": 1875.0,
+      "record_id": 3
+    },
+    {
+      "carrier_selected": [
+        685,
+        1561,
+        48,
+        0
+      ],
+      "carrier_support": [
+        2294,
+        2294,
+        2294,
+        0
+      ],
+      "fixture": "drift",
+      "frequency_rmse": 0.002930109805258898,
+      "max_event_error": 0.003216205108077519,
+      "method": "consensus4",
+      "phase_rmse": 0.10390631844763056,
+      "supported": 1875.0,
+      "record_id": 4
+    },
+    {
+      "carrier_selected": null,
+      "carrier_support": null,
+      "fixture": "drift",
+      "frequency_rmse": 0.003080564336894746,
+      "max_event_error": 0.0033998769830779763,
+      "method": "global",
+      "phase_rmse": 0.10918429470070579,
+      "supported": 1875.0,
+      "record_id": 5
+    },
+    {
+      "carrier_selected": null,
+      "carrier_support": null,
+      "fixture": "fundamental_phase",
+      "frequency_rmse": 0.003833368661752881,
+      "max_event_error": 0.02877531250000076,
+      "method": "block4",
+      "phase_rmse": 0.10015430487999165,
+      "supported": 1875.0,
+      "record_id": 6
+    },
+    {
+      "carrier_selected": [
+        1120,
+        1046,
+        128,
+        0
+      ],
+      "carrier_support": [
+        2294,
+        2294,
+        2294,
+        0
+      ],
+      "fixture": "fundamental_phase",
+      "frequency_rmse": 0.0017923191491261972,
+      "max_event_error": 0.01837890625000116,
+      "method": "consensus4",
+      "phase_rmse": 0.0368210955712123,
+      "supported": 1875.0,
+      "record_id": 7
+    },
+    {
+      "carrier_selected": null,
+      "carrier_support": null,
+      "fixture": "fundamental_phase",
+      "frequency_rmse": 0.0025630171274265948,
+      "max_event_error": 0.01890820312500041,
+      "method": "global",
+      "phase_rmse": 0.0631920311955003,
+      "supported": 1875.0,
+      "record_id": 8
+    },
+    {
+      "carrier_selected": null,
+      "carrier_support": null,
+      "fixture": "opposite_shape",
+      "frequency_rmse": 0.0010748010766199487,
+      "max_event_error": 0.011598359374999867,
+      "method": "block4",
+      "phase_rmse": 0.022844555951982256,
+      "supported": 1875.0,
+      "record_id": 9
+    },
+    {
+      "carrier_selected": [
+        1232,
+        32,
+        1030,
+        0
+      ],
+      "carrier_support": [
+        2294,
+        2294,
+        2215,
+        0
+      ],
+      "fixture": "opposite_shape",
+      "frequency_rmse": 0.001072454067747626,
+      "max_event_error": 0.011598359374999867,
+      "method": "consensus4",
+      "phase_rmse": 0.024787702059405566,
+      "supported": 1875.0,
+      "record_id": 10
+    },
+    {
+      "carrier_selected": null,
+      "carrier_support": null,
+      "fixture": "opposite_shape",
+      "frequency_rmse": 0.0025507413165060063,
+      "max_event_error": 0.021696171875001058,
+      "method": "global",
+      "phase_rmse": 0.054477688856948155,
+      "supported": 1875.0,
+      "record_id": 11
+    },
+    {
+      "carrier_selected": null,
+      "carrier_support": null,
+      "fixture": "same_shape",
+      "frequency_rmse": 0.0014717072807176146,
+      "max_event_error": 0.01528828124999948,
+      "method": "block4",
+      "phase_rmse": 0.033642523763725805,
+      "supported": 1875.0,
+      "record_id": 12
+    },
+    {
+      "carrier_selected": [
+        1104,
+        912,
+        278,
+        0
+      ],
+      "carrier_support": [
+        2294,
+        2294,
+        2294,
+        0
+      ],
+      "fixture": "same_shape",
+      "frequency_rmse": 0.004291933934594169,
+      "max_event_error": 0.03313898437500096,
+      "method": "consensus4",
+      "phase_rmse": 0.09953988293101482,
+      "supported": 1875.0,
+      "record_id": 13
+    },
+    {
+      "carrier_selected": null,
+      "carrier_support": null,
+      "fixture": "same_shape",
+      "frequency_rmse": 0.003273781478622751,
+      "max_event_error": 0.02374304687500073,
+      "method": "global",
+      "phase_rmse": 0.07371600377782321,
+      "supported": 1875.0,
+      "record_id": 14
+    },
+    {
+      "carrier_selected": null,
+      "carrier_support": null,
+      "fixture": "step",
+      "frequency_rmse": 0.010320632422650876,
+      "max_event_error": 0.07998796874999947,
+      "method": "block4",
+      "phase_rmse": 0.0514885704716456,
+      "supported": 1875.0,
+      "record_id": 15
+    },
+    {
+      "carrier_selected": [
+        1152,
+        1142,
+        0,
+        0
+      ],
+      "carrier_support": [
+        2294,
+        2294,
+        2263,
+        0
+      ],
+      "fixture": "step",
+      "frequency_rmse": 0.010204368860930546,
+      "max_event_error": 0.07998796874999947,
+      "method": "consensus4",
+      "phase_rmse": 0.05150610553286916,
+      "supported": 1875.0,
+      "record_id": 16
+    },
+    {
+      "carrier_selected": null,
+      "carrier_support": null,
+      "fixture": "step",
+      "frequency_rmse": 0.01082157361874525,
+      "max_event_error": 0.07998796874999947,
+      "method": "global",
+      "phase_rmse": 0.05447516657277533,
+      "supported": 1875.0,
+      "record_id": 17
+    }
+  ]
+}

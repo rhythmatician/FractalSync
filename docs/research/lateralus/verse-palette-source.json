@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "archived_rehearsal_sha256": "5937095801b0c5460dfd6542c3b83bb28f619a91ae4fba78974d9170e4dd1793",
+  "filter": "sRGB saturate(0) then per-channel piecewise-linear SVG transfer tables",
+  "palettes": {
+    "black": [
+      [
+        0,
+        0.215,
+        0.43,
+        0.65
+      ],
+      [
+        0,
+        0.215,
+        0.43,
+        0.65
+      ],
+      [
+        0,
+        0.215,
+        0.43,
+        0.65
+      ]
+    ],
+    "white": [
+      [
+        0,
+        0.6,
+        1,
+        1
+      ],
+      [
+        0,
+        0.6,
+        1,
+        1
+      ],
+      [
+        0,
+        0.6,
+        1,
+        1
+      ]
+    ],
+    "red": [
+      [
+        0,
+        0.64,
+        1,
+        1
+      ],
+      [
+        0,
+        0.035,
+        0.18,
+        0.9
+      ],
+      [
+        0,
+        0.025,
+        0.15,
+        0.89
+      ]
+    ],
+    "yellow": [
+      [
+        0,
+        0.82,
+        1,
+        1
+      ],
+      [
+        0,
+        0.09,
+        0.9,
+        1
+      ],
+      [
+        0,
+        0.09,
+        0.14,
+        1
+      ]
+    ]
+  },
+  "timing": {
+    "Verse 1": [
+      99.4,
+      100.75,
+      104.49,
+      105.25,
+      106.36
+    ],
+    "Verse 2": [
+      179.22,
+      180.37,
+      184.08,
+      184.84,
+      185.95
+    ]
+  },
+  "weight_shape": "clamped cubic smoothstep",
+  "composition": "nested black-to-white, then red, then yellow",
+  "output_table_precision": 4,
+  "scope": "Historical rehearsal-page presentation; active only in Verse 1 and Verse 2 cues."
+}

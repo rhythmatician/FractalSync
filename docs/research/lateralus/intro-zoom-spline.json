@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "source_sha256": "4974d3091af5de4d2f8b1e31a96fdcbf5f56d7ca7eb549aa0f35c60a310061c5",
+  "source_file": "opening-camera-components.json",
+  "fps": 60,
+  "parameter": "camera_zoom",
+  "space": "linear_zoom",
+  "first_frame": 0,
+  "frame_count": 1800,
+  "start_seconds": 0.0,
+  "end_seconds": 30.0,
+  "interval": "half_open",
+  "interpolation": "quintic_smoothstep",
+  "start": 0.72,
+  "end": 0.82,
+  "start_velocity": 0.0,
+  "end_velocity": 0.0,
+  "start_acceleration": 0.0,
+  "end_acceleration": 0.0,
+  "nodes": [
+    {
+      "time_seconds": 0.0,
+      "value": 0.72,
+      "velocity": 0.0,
+      "acceleration": 0.0
+    },
+    {
+      "time_seconds": 30.0,
+      "value": 0.82,
+      "velocity": 0.0,
+      "acceleration": 0.0
+    }
+  ],
+  "verification": {
+    "max_absolute_zoom_error": 2.220446049250313e-16
+  },
+  "provenance": "Original generator 0.72 + 0.10 * smooth(elapsed/30); source-verified, not a fit.",
+  "limitations": "Only the initial push-out is represented. The later guitar swell and audio signals are separate; browser renderer presentation may add independent effects."
+}

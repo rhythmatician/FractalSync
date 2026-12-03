@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "fps": 60,
+  "parameter": "camera_zoom",
+  "space": "linear_zoom",
+  "interval": "half_open",
+  "spans": [
+    {
+      "first_frame": 1800,
+      "end_frame_exclusive": 4389,
+      "start_seconds": 30.0,
+      "end_seconds": 73.15,
+      "value": 0.82,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 30.0,
+          "value": 0.82
+        },
+        {
+          "time_seconds": 73.15,
+          "value": 0.82
+        }
+      ],
+      "source_evidence": "opening-camera-components.json: intro settled before swell"
+    },
+    {
+      "first_frame": 5931,
+      "end_frame_exclusive": 9046,
+      "start_seconds": 98.85,
+      "end_seconds": 150.76666666666668,
+      "value": 1.35,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 98.85,
+          "value": 1.35
+        },
+        {
+          "time_seconds": 150.76666666666668,
+          "value": 1.35
+        }
+      ],
+      "source_evidence": "opening-camera-components.json: verse and pre-chorus baseline"
+    },
+    {
+      "first_frame": 10198,
+      "end_frame_exclusive": 12213,
+      "start_seconds": 169.96666666666667,
+      "end_seconds": 203.55,
+      "value": 1.35,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 169.96666666666667,
+          "value": 1.35
+        },
+        {
+          "time_seconds": 203.55,
+          "value": 1.35
+        }
+      ],
+      "source_evidence": "opening-camera-components.json: post-chorus and verse baseline"
+    },
+    {
+      "first_frame": 15005,
+      "end_frame_exclusive": 16303,
+      "start_seconds": 250.08333333333334,
+      "end_seconds": 271.71666666666664,
+      "value": 3.4,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 250.08333333333334,
+          "value": 3.4
+        },
+        {
+          "time_seconds": 271.71666666666664,
+          "value": 3.4
+        }
+      ],
+      "source_evidence": "chorus2-solo-camera.json: solo 1 hold after handoff"
+    },
+    {
+      "first_frame": 16345,
+      "end_frame_exclusive": 17340,
+      "start_seconds": 272.4166666666667,
+      "end_seconds": 289.0,
+      "value": 1.35,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 272.4166666666667,
+          "value": 1.35
+        },
+        {
+          "time_seconds": 289.0,
+          "value": 1.35
+        }
+      ],
+      "source_evidence": "pre2-post2-camera.json: post-chorus 2 hold after transition"
+    },
+    {
+      "first_frame": 23940,
+      "end_frame_exclusive": 24057,
+      "start_seconds": 399.0,
+      "end_seconds": 400.95,
+      "value": 512.0,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 399.0,
+          "value": 512.0
+        },
+        {
+          "time_seconds": 400.95,
+          "value": 512.0
+        }
+      ],
+      "source_evidence": "human-held-camera.json: held vocal; camera remains tracked separately"
+    },
+    {
+      "first_frame": 31249,
+      "end_frame_exclusive": 31860,
+      "start_seconds": 520.8166666666667,
+      "end_seconds": 531.0,
+      "value": 11.0,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 520.8166666666667,
+          "value": 11.0
+        },
+        {
+          "time_seconds": 531.0,
+          "value": 11.0
+        }
+      ],
+      "source_evidence": "pinch-camera.json: released pinch camera hold before held chords"
+    }
+  ],
+  "limitations": "Source-backed fixed studio zoom holds only; omitted spans may contain signals, gates or other recoverable holds. Endpoints may be shared with transitions or tracking, whose behavior must remain separate when editing."
+}

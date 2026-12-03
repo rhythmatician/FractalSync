@@ -1,0 +1,545 @@
+{
+  "source_commit": "d9f6978049b773028094b19e9b74f5b201a9ed12",
+  "engine_version": "fractalsync-project/3",
+  "project": {
+    "assets": [],
+    "duration_seconds": 8,
+    "engine_version": "fractalsync-project/3",
+    "format": "fractalsync",
+    "id": "map-surface-study",
+    "instrument": {
+      "c_path": {
+        "geometry": {
+          "d_ref": 0.1,
+          "epsilon": 0.0001,
+          "lambda_sq": 1,
+          "provider_version": "geometry-provider/1",
+          "quality": "raster_bridge",
+          "raster_sha256": "d9ca3119d809950d235bdf4ba683f1040ceab1bb3546e9abe9e350aaadf15ac7"
+        },
+        "nodes": [
+          {
+            "c": [
+              -0.745,
+              0.186
+            ],
+            "id": "c.start",
+            "time": 0
+          },
+          {
+            "c": [
+              -0.746,
+              0.187
+            ],
+            "id": "c.middle",
+            "time": 4
+          },
+          {
+            "c": [
+              -0.7452,
+              0.1864
+            ],
+            "id": "c.end",
+            "time": 8
+          }
+        ],
+        "time_coordinate": "song_seconds",
+        "version": "map-path/1"
+      },
+      "kind": "julia"
+    },
+    "markers": [
+      {
+        "id": "shared-anchor",
+        "label": "Shared c anchor",
+        "time_seconds": 4
+      }
+    ],
+    "routing": {
+      "parameters": [
+        {
+          "authored": {
+            "kind": "constant",
+            "value": 1.35
+          },
+          "automation_eligible": true,
+          "bounds": {
+            "max": 64,
+            "min": 0.05
+          },
+          "composition": "multiply_one_plus",
+          "edit_coordinate": "natural_log",
+          "id": "camera.zoom",
+          "label": "Camera zoom",
+          "modulation_eligible": true,
+          "owner": "camera",
+          "timeline_parameter": "zoom",
+          "unit": "zoom_factor"
+        },
+        {
+          "authored": {
+            "kind": "constant",
+            "value": 0.4
+          },
+          "automation_eligible": true,
+          "bounds": {
+            "max": 1,
+            "min": 0
+          },
+          "composition": "add",
+          "edit_coordinate": "linear",
+          "id": "color.brightness",
+          "label": "Brightness",
+          "modulation_eligible": true,
+          "owner": "color",
+          "timeline_parameter": "brightness",
+          "unit": "brightness"
+        },
+        {
+          "authored": {
+            "kind": "constant",
+            "value": 0
+          },
+          "automation_eligible": true,
+          "bounds": {
+            "max": 64,
+            "min": -64
+          },
+          "composition": "add",
+          "edit_coordinate": "linear",
+          "id": "camera.center_real",
+          "label": "Camera center: real",
+          "modulation_eligible": true,
+          "owner": "camera",
+          "timeline_parameter": "camera.center_real",
+          "unit": "complex_coordinate"
+        },
+        {
+          "authored": {
+            "kind": "constant",
+            "value": 0
+          },
+          "automation_eligible": true,
+          "bounds": {
+            "max": 64,
+            "min": -64
+          },
+          "composition": "add",
+          "edit_coordinate": "linear",
+          "id": "camera.center_imag",
+          "label": "Camera center: imaginary",
+          "modulation_eligible": true,
+          "owner": "camera",
+          "timeline_parameter": "camera.center_imag",
+          "unit": "complex_coordinate"
+        },
+        {
+          "authored": {
+            "kind": "constant",
+            "value": 0
+          },
+          "automation_eligible": true,
+          "bounds": {
+            "max": 12867.963509103793,
+            "min": -12867.963509103793
+          },
+          "composition": "add",
+          "edit_coordinate": "linear",
+          "id": "camera.rotation",
+          "label": "Camera rotation",
+          "modulation_eligible": true,
+          "owner": "camera",
+          "timeline_parameter": "camera.rotation",
+          "unit": "radians"
+        },
+        {
+          "authored": {
+            "kind": "constant",
+            "value": 0
+          },
+          "automation_eligible": true,
+          "bounds": {
+            "max": 2048,
+            "min": -2048
+          },
+          "composition": "add",
+          "edit_coordinate": "linear",
+          "id": "color.palette_phase",
+          "label": "Palette phase offset",
+          "modulation_eligible": true,
+          "owner": "color",
+          "timeline_parameter": "color.palette_phase",
+          "unit": "turns"
+        },
+        {
+          "authored": {
+            "kind": "constant",
+            "value": 1
+          },
+          "automation_eligible": true,
+          "bounds": {
+            "max": 1,
+            "min": 0
+          },
+          "composition": "add",
+          "edit_coordinate": "linear",
+          "id": "color.saturation",
+          "label": "Saturation",
+          "modulation_eligible": true,
+          "owner": "color",
+          "timeline_parameter": "color.saturation",
+          "unit": "normalized_scalar"
+        }
+      ],
+      "routes": [
+        {
+          "bypassed": false,
+          "depth": {
+            "authored": {
+              "interpolation": "septic",
+              "keys": [
+                {
+                  "id": "scale-depth.node.0",
+                  "time": 0,
+                  "value": 0.006
+                },
+                {
+                  "id": "scale-depth.node.1",
+                  "time": 4,
+                  "value": 0.006
+                },
+                {
+                  "id": "scale-depth.node.2",
+                  "time": 8,
+                  "value": 0
+                }
+              ],
+              "kind": "envelope"
+            },
+            "bounds": {
+              "max": 0.01,
+              "min": -0.01
+            },
+            "label": "Depth",
+            "parameter_id": "scale-drive.depth",
+            "unit": "complex_coordinate"
+          },
+          "id": "scale-drive",
+          "label": "Scale gesture to scale",
+          "parameter_id": "julia.scale",
+          "source_id": "scale-gesture"
+        },
+        {
+          "bypassed": false,
+          "depth": {
+            "authored": {
+              "kind": "constant",
+              "value": -0.003
+            },
+            "bounds": {
+              "max": 0.01,
+              "min": -0.01
+            },
+            "label": "Depth",
+            "parameter_id": "turn-drive.depth",
+            "unit": "complex_coordinate"
+          },
+          "id": "turn-drive",
+          "label": "Turn gesture to turn",
+          "parameter_id": "julia.turn",
+          "source_id": "turn-gesture"
+        }
+      ],
+      "sources": [
+        {
+          "clock": {
+            "kind": "song_seconds"
+          },
+          "id": "scale-gesture",
+          "label": "Scale gesture",
+          "port": {
+            "bounds": {
+              "max": 1,
+              "min": 0
+            },
+            "kind": "control",
+            "semantic": "normalized_level",
+            "unit": "normalized_amplitude"
+          },
+          "provenance": {
+            "kind": "unknown"
+          }
+        },
+        {
+          "clock": {
+            "kind": "song_seconds"
+          },
+          "id": "turn-gesture",
+          "label": "Turn gesture",
+          "port": {
+            "bounds": {
+              "max": 1,
+              "min": 0
+            },
+            "kind": "control",
+            "semantic": "normalized_level",
+            "unit": "normalized_amplitude"
+          },
+          "provenance": {
+            "kind": "unknown"
+          }
+        }
+      ],
+      "version": 2
+    },
+    "source_bindings": [
+      {
+        "provider": {
+          "kind": "authored",
+          "value": {
+            "interpolation": "septic",
+            "keys": [
+              {
+                "id": "scale-gesture.node.0",
+                "time": 0,
+                "value": 0
+              },
+              {
+                "id": "scale-gesture.node.1",
+                "time": 1,
+                "value": 0.8
+              },
+              {
+                "id": "scale-gesture.node.2",
+                "time": 3,
+                "value": 0.2
+              },
+              {
+                "id": "scale-gesture.node.3",
+                "time": 5,
+                "value": 1
+              },
+              {
+                "id": "scale-gesture.node.4",
+                "time": 8,
+                "value": 0
+              }
+            ],
+            "kind": "envelope"
+          }
+        },
+        "source_id": "scale-gesture"
+      },
+      {
+        "provider": {
+          "kind": "authored",
+          "value": {
+            "interpolation": "septic",
+            "keys": [
+              {
+                "id": "turn-gesture.node.0",
+                "time": 0,
+                "value": 0.3
+              },
+              {
+                "id": "turn-gesture.node.1",
+                "time": 2,
+                "value": 1
+              },
+              {
+                "id": "turn-gesture.node.2",
+                "time": 4,
+                "value": 0.15
+              },
+              {
+                "id": "turn-gesture.node.3",
+                "time": 6,
+                "value": 0.9
+              },
+              {
+                "id": "turn-gesture.node.4",
+                "time": 8,
+                "value": 0.3
+              }
+            ],
+            "kind": "envelope"
+          }
+        },
+        "source_id": "turn-gesture"
+      }
+    ],
+    "title": "Map Surface and stacked drive study",
+    "transport": {
+      "meter_changes": [
+        {
+          "beat_note": 4,
+          "beats_per_bar": 4,
+          "quarter_notes": 0
+        }
+      ],
+      "tempo_changes": [
+        {
+          "quarter_notes": 0,
+          "quarter_notes_per_minute": 120
+        }
+      ],
+      "version": "project-transport/1"
+    },
+    "version": 3,
+    "workspace": {
+      "selected": {
+        "id": "julia.seed_real",
+        "kind": "parameter"
+      },
+      "timeline": {
+        "end_seconds": 8,
+        "start_seconds": 0
+      }
+    }
+  },
+  "frames": [
+    {
+      "time_seconds": 0,
+      "authored_bits": [
+        "bfe7d70a3d70a3d7",
+        "3fc7ced916872b02"
+      ],
+      "resolved_bits": [
+        "bfe7d90b5d4fb5c3",
+        "3fc7b277b1ee7f1c"
+      ]
+    },
+    {
+      "time_seconds": 0.01,
+      "authored_bits": [
+        "bfe7d70a3d70d395",
+        "3fc7ced91687f124"
+      ],
+      "resolved_bits": [
+        "bfe7d90b5c78ae22",
+        "3fc7b277b0e224da"
+      ]
+    },
+    {
+      "time_seconds": 0.3,
+      "authored_bits": [
+        "bfe7d70c2ae4476c",
+        "3fc7cee115e9c61c"
+      ],
+      "resolved_bits": [
+        "bfe7d456d9bf882e",
+        "3fc7ac4ed64763c9"
+      ]
+    },
+    {
+      "time_seconds": 1,
+      "authored_bits": [
+        "bfe7d79dfb52cde0",
+        "3fc7d13d3c1ac35e"
+      ],
+      "resolved_bits": [
+        "bfe7b61f161ff53b",
+        "3fc768fa31419381"
+      ]
+    },
+    {
+      "time_seconds": 2,
+      "authored_bits": [
+        "bfe7db22d70fe045",
+        "3fc7df96c8f46746"
+      ],
+      "resolved_bits": [
+        "bfe7ca2f0596e989",
+        "3fc766399e9fb9ce"
+      ]
+    },
+    {
+      "time_seconds": 3.2,
+      "authored_bits": [
+        "bfe7def5ef2b6acb",
+        "3fc7ee93b03971e3"
+      ],
+      "resolved_bits": [
+        "bfe7d80ec767b4ec",
+        "3fc7be3fb6743438"
+      ]
+    },
+    {
+      "time_seconds": 3.99,
+      "authored_bits": [
+        "bfe7df3b6459ed34",
+        "3fc7ef9db22c58d4"
+      ],
+      "resolved_bits": [
+        "bfe7c447a188180c",
+        "3fc7c1b54f96cf26"
+      ]
+    },
+    {
+      "time_seconds": 4,
+      "authored_bits": [
+        "bfe7df3b645a1cac",
+        "3fc7ef9db22d0e56"
+      ],
+      "resolved_bits": [
+        "bfe7c3ddb8482bc5",
+        "3fc7c13d248f7c7e"
+      ]
+    },
+    {
+      "time_seconds": 4.01,
+      "authored_bits": [
+        "bfe7df3b6459f625",
+        "3fc7ef9db22ca422"
+      ],
+      "resolved_bits": [
+        "bfe7c373cf0c7582",
+        "3fc7c0c4f950eb09"
+      ]
+    },
+    {
+      "time_seconds": 4.8,
+      "authored_bits": [
+        "bfe7df030b30583a",
+        "3fc7ef01e3f9acc2"
+      ],
+      "resolved_bits": [
+        "bfe7b3dd78edfa0a",
+        "3fc798850515df7d"
+      ]
+    },
+    {
+      "time_seconds": 6,
+      "authored_bits": [
+        "bfe7dbeea6c8cf54",
+        "3fc7e61a67d483a1"
+      ],
+      "resolved_bits": [
+        "bfe7ce6a391f1a2a",
+        "3fc77ad32b5fcaa1"
+      ]
+    },
+    {
+      "time_seconds": 7.99,
+      "authored_bits": [
+        "bfe7d8adab9f7b18",
+        "3fc7dbf487fd31f2"
+      ],
+      "resolved_bits": [
+        "bfe7daafb2f2b8fd",
+        "3fc7bf942919c08f"
+      ]
+    },
+    {
+      "time_seconds": 8,
+      "authored_bits": [
+        "bfe7d8adab9f559b",
+        "3fc7dbf487fcb924"
+      ],
+      "resolved_bits": [
+        "bfe7daafb2f11eaf",
+        "3fc7bf94292ddc14"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "source_sha256": "22af93acc1b6da2f99e67e35da50ca4be6206627397e6756fc16aa556de8b1d9",
+  "fps": 60,
+  "first_frame": 0,
+  "end_frame_exclusive": 17340,
+  "sweeps": [
+    {
+      "label": "Instrumental chorus",
+      "start": 73.76666666666667,
+      "end": 98.85,
+      "cycles": 2.5
+    },
+    {
+      "label": "Chorus 1",
+      "start": 152.66,
+      "end": 169.97,
+      "cycles": 2.5
+    },
+    {
+      "label": "Chorus 2",
+      "start": 231.02,
+      "end": 247.93,
+      "cycles": 2.5
+    }
+  ],
+  "shape": "septic_smoothstep",
+  "scope": "Original additive phase offsets persist after each sweep; frozen offline insert is separate.",
+  "max_reference_error": 5.3290705182007514e-14
+}

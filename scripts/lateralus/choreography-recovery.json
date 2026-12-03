@@ -1,0 +1,221 @@
+{
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "special_cases": [
+    {
+      "kind": "offline_render",
+      "start": 483.2,
+      "end": 520.8333333333334,
+      "asset_id": "lateralus-10m-spiral"
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Chorus 1",
+      "lanes": [
+        {
+          "parameter": "seed_real",
+          "keyframes": [],
+          "routes": [
+            {
+              "source": "low_rms",
+              "gain": 6.72e-05,
+              "reference_gain": 6.72e-05,
+              "center": 0.48,
+              "smoothing": 0.1,
+              "window": {
+                "start": 155.84,
+                "attack": 156.64,
+                "release_start": 165.7,
+                "end": 166.2
+              }
+            }
+          ]
+        },
+        {
+          "parameter": "seed_imag",
+          "keyframes": [],
+          "routes": [
+            {
+              "source": "high_rms",
+              "gain": 5.12e-05,
+              "reference_gain": 5.12e-05,
+              "center": 0.34,
+              "smoothing": 0.1,
+              "window": {
+                "start": 155.84,
+                "attack": 156.64,
+                "release_start": 165.7,
+                "end": 166.2
+              }
+            }
+          ]
+        },
+        {
+          "parameter": "palette_phase",
+          "interpolation": "smooth",
+          "keyframes": [
+            {
+              "time": 152.66,
+              "value": 0
+            },
+            {
+              "time": 169.97,
+              "value": 2.5
+            }
+          ],
+          "reference_keyframes": [
+            {
+              "time": 152.66,
+              "value": 0
+            },
+            {
+              "time": 169.97,
+              "value": 2.5
+            }
+          ],
+          "carry_after": true,
+          "routes": [],
+          "reference_interpolation": "smooth"
+        }
+      ]
+    },
+    {
+      "name": "Instrumental chorus",
+      "lanes": [
+        {
+          "parameter": "palette_phase",
+          "interpolation": "smooth",
+          "keyframes": [
+            {
+              "time": 73.76666666666667,
+              "value": 0
+            },
+            {
+              "time": 98.85,
+              "value": 2.5
+            }
+          ],
+          "reference_keyframes": [
+            {
+              "time": 73.76666666666667,
+              "value": 0
+            },
+            {
+              "time": 98.85,
+              "value": 2.5
+            }
+          ],
+          "carry_after": true,
+          "routes": [],
+          "reference_interpolation": "smooth"
+        }
+      ]
+    },
+    {
+      "name": "Chorus 2",
+      "lanes": [
+        {
+          "parameter": "palette_phase",
+          "interpolation": "smooth",
+          "keyframes": [
+            {
+              "time": 231.02,
+              "value": 0
+            },
+            {
+              "time": 247.93,
+              "value": 2.5
+            }
+          ],
+          "reference_keyframes": [
+            {
+              "time": 231.02,
+              "value": 0
+            },
+            {
+              "time": 247.93,
+              "value": 2.5
+            }
+          ],
+          "carry_after": true,
+          "routes": [],
+          "reference_interpolation": "smooth"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "scene": "Chorus 1",
+      "parameters": [
+        "seed_real",
+        "seed_imag"
+      ],
+      "summary": "Recovered 2:36\u20132:46: low RMS \u00d7 0.0000672 on the real axis, high RMS \u00d7 0.0000512 on the imaginary axis, plus a slow orbit. Both bands use 0.1 smoothing. The gain below adjusts its verified 2:36\u20132:45.7 contribution relative to the reference; the edit fades out by 2:46.2. Camera compensation and the entrance remain recorded."
+    },
+    {
+      "scene": "Instrumental chorus",
+      "parameters": [
+        "palette_phase"
+      ],
+      "summary": "Recovered from session history and verified against the reference: a smooth 2.5-cycle sweep across this chorus. The final phase offset carries into later sections. Edit the yellow curve to adjust the recovered sweep; the blue line shows the full recorded phase."
+    },
+    {
+      "scene": "Chorus 1",
+      "parameters": [
+        "palette_phase"
+      ],
+      "summary": "Recovered from session history and verified against the reference: a smooth 2.5-cycle sweep across this chorus. The final phase offset carries into later sections. Edit the yellow curve to adjust the recovered sweep; the blue line shows the full recorded phase."
+    },
+    {
+      "scene": "Chorus 2",
+      "parameters": [
+        "palette_phase"
+      ],
+      "summary": "Recovered from session history and verified against the reference: a smooth 2.5-cycle sweep across this chorus. The final phase offset carries into later sections. Edit the yellow curve to adjust the recovered sweep; the blue line shows the full recorded phase."
+    },
+    {
+      "scene": "Quiet polymetric bridge",
+      "parameters": [
+        "zoom"
+      ],
+      "summary": "Session recovery verified 4:49\u20136:10: recorded zoom includes 0.1 \u00d7 (CycleBank breath \u2212 prior six-eighth breath), with an entry ramp. This is a saved studio phase trace, not live CycleBank input; other zoom contributions remain recorded."
+    },
+    {
+      "scene": "Bridge hi-hats",
+      "parameters": [
+        "zoom"
+      ],
+      "summary": "Session recovery verified 4:49\u20136:10: recorded zoom includes 0.1 \u00d7 (CycleBank breath \u2212 prior six-eighth breath), with an entry ramp. This is a saved studio phase trace, not live CycleBank input; other zoom contributions remain recorded."
+    },
+    {
+      "scene": "Bridge guitar",
+      "parameters": [
+        "zoom"
+      ],
+      "summary": "Session recovery verified 4:49\u20136:10: recorded zoom includes 0.1 \u00d7 (CycleBank breath \u2212 prior six-eighth breath), with an entry ramp. This is a saved studio phase trace, not live CycleBank input; other zoom contributions remain recorded."
+    },
+    {
+      "scene": "Bridge vocals",
+      "parameters": [
+        "zoom"
+      ],
+      "summary": "Session recovery verified 4:49\u20136:10: recorded zoom includes 0.1 \u00d7 (CycleBank breath \u2212 prior six-eighth breath), with an entry ramp. This is a saved studio phase trace, not live CycleBank input; other zoom contributions remain recorded."
+    },
+    {
+      "scene": "Bridge kick and snare",
+      "parameters": [
+        "zoom"
+      ],
+      "summary": "Session recovery verified 4:49\u20136:10: recorded zoom includes 0.1 \u00d7 (CycleBank breath \u2212 prior six-eighth breath), with an entry ramp. This is a saved studio phase trace, not live CycleBank input; other zoom contributions remain recorded."
+    },
+    {
+      "scene": "Verse 2",
+      "parameters": [
+        "brightness"
+      ],
+      "summary": "Recovered composition over 1,450 of 1,492 frames: base 0.55 + smoothed low RMS x 0.09 + timed eighth-note pulse x 0.18. The remaining frames need separate recovery. These contributions are still recorded."
+    }
+  ],
+  "bands_sha256": "25671e10faee6c6372ed8f46e95fc80035f829254d7e515995aba4560996271a"
+}

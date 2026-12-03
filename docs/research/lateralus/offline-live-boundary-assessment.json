@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "join_nodes_sha256": "c40b175c36e1b8bff7c9e7ff145088a70b14801c0b0654f05ee4bc8f21d17147",
+  "fields": [
+    "c_re",
+    "c_im",
+    "center_re",
+    "center_im",
+    "log_zoom",
+    "view_rotation_rad",
+    "palette_phase_cycles",
+    "saturation",
+    "light_mix"
+  ],
+  "comparisons": [
+    {
+      "boundary": "entry",
+      "score_frame": 28992,
+      "value_delta_live_minus_offline": [
+        1.1244242190681006,
+        -0.010663166909203742,
+        0.9043402304015261,
+        -0.33069916568158625,
+        -1.3845939313979978,
+        0.8390188159462753,
+        -0.22333691358080898,
+        -0.21999999999999997,
+        0.39864841092021486
+      ],
+      "velocity_delta_live_minus_offline": [
+        0.000943804704520258,
+        0.02760266094435261,
+        -0.012493494468160227,
+        0.02123297540099486,
+        -0.1559555044073059,
+        0.1387095691563799,
+        0.012465908514578645,
+        0.0,
+        -0.1492830431749148
+      ],
+      "acceleration_delta_live_minus_offline": [
+        0.00020559602181156094,
+        0.00015460766800828564,
+        -0.017273127336672973,
+        -0.009818258869987788,
+        1.374965849651396,
+        0.009041893439337057,
+        -1.2789769243681803e-11,
+        0.0,
+        -62.49139344455745
+      ]
+    },
+    {
+      "boundary": "exit",
+      "score_frame": 31248,
+      "value_delta_live_minus_offline": [
+        -1.7615721357944203e-05,
+        -0.00027482663602119983,
+        5.449708555520932e-12,
+        -0.08484881130859527,
+        0.0,
+        -1.6662378854448434e-07,
+        0.0293555000000012,
+        -0.21999999999999997,
+        0.14
+      ],
+      "velocity_delta_live_minus_offline": [
+        -0.001486917208450829,
+        -0.008794162907656573,
+        -5.6296057674614896e-08,
+        0.18723806513253316,
+        -2.681365223023201e-14,
+        0.0002474714422593962,
+        0.3296700000000221,
+        0.0,
+        0.0
+      ],
+      "acceleration_delta_live_minus_offline": [
+        -0.0392243389822548,
+        -0.2293087300160752,
+        -4.164280790928492,
+        -3.341765796153731,
+        -2.0101813090214084e-12,
+        -0.028496881818865127,
+        14.720400000001632,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "method": "Central finite differences of adjacent live score samples; angle/phase VALUE differences normalized modulo period. These sampled derivatives are diagnostics, not proven continuous derivatives.",
+  "limitations": "The live score has no offline_style field and its shader/render precision differs. This comparison is not a decoded-frame or perceptual match. Do not interpret near-equality as general renderer parity."
+}
