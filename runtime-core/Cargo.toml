@@ -65,6 +65,14 @@ required-features = ["experimental-sensitivity-atlas"]
 name = "sensitivity_atlas_refinement"
 required-features = ["experimental-sensitivity-atlas"]
 
+[[example]]
+name = "sensitivity_shore_domain_probe"
+required-features = ["experimental-sensitivity-atlas"]
+
+[[example]]
+name = "sensitivity_shore_field_probe"
+required-features = ["experimental-sensitivity-atlas", "experimental-operational-field"]
+
 [build-dependencies]
 # Use a lightweight build script which invokes the Python-side stub generator
 # if available. We avoid adding a Rust dependency so developers can use their

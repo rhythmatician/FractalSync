@@ -5,6 +5,7 @@ on:
       - main
       - codex/native-project-workflow
       - codex/native-landmark-camera
+      - codex/native-inverse-landmark-catalog
     paths:
       - 'runtime-core/src/project*.rs'
       - 'runtime-core/src/bin/fractalsync_project.rs'
@@ -37,12 +38,21 @@ jobs:
           if test -f runtime-core/tests/project_landmark_validation.rs; then
             cargo test -p runtime_core --release --test project_landmark_validation
           fi
+          if test -f runtime-core/tests/project_landmark_atlas.rs; then
+            cargo test -p runtime_core --release --test project_landmark_atlas -- --nocapture
+          fi
+          if test -f runtime-core/tests/project_moving_landmark.rs; then
+            cargo test -p runtime_core --release --test project_moving_landmark
+          fi
           cargo build -p runtime_core --release --bin fractalsync_project
       - name: Native workflow tests
         env:
           FRACTALSYNC_PROJECT_BIN: ${{ github.workspace }}/target/release/fractalsync_project
         run: |
           node --test scripts/project/landmark-workflow.test.mjs
+          if test -f scripts/project/moving-landmark-workflow.test.mjs; then
+            node --test scripts/project/moving-landmark-workflow.test.mjs
+          fi
           if test -f scripts/project/inverse-landmark-workflow.test.mjs; then
             node --test scripts/project/inverse-landmark-workflow.test.mjs
           fi
@@ -55,6 +65,9 @@ jobs:
           FRACTALSYNC_PROJECT_BIN: ${{ github.workspace }}/target/release/fractalsync_project
         run: |
           node scripts/project/check-landmark-editor.mjs
+          if test -f scripts/project/check-moving-landmark-editor.mjs; then
+            node scripts/project/check-moving-landmark-editor.mjs
+          fi
           if test -f scripts/project/check-inverse-landmark-editor.mjs; then
             node scripts/project/check-inverse-landmark-editor.mjs
           fi

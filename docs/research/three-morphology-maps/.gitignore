@@ -1,0 +1,10 @@
+evidence/
+plots/
+__pycache__/
+*.nbc
+*.nbi
+D_analytic_fixed_locus.png
+D_native_effect_chart.png
+*_fixed.jpg
+*_adaptive.jpg
+measurements.json

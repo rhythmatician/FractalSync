@@ -203,17 +203,17 @@ describe('rehearsal DOM with the compiled Rust/WASM evaluator', () => {
         origin: location.origin, source: window.parent,
         data: { type: 'choreography-preview', score: preview },
       }));
-      const edited = renders.at(-1)!;
+      const edited = renders[renders.length - 1]!;
       expect(edited.juliaSeed.real).toBe(-1.25);
       expect(edited.viewCenter.real).toBe(0.4);
       expect(edited.colorBright).toBe(0.6);
       importFile('trajectory-seed-demo.json', trajectory);
       await vi.waitFor(() => expect(status.value).toContain('trajectory/1'));
-      expect(renders.at(-1)!.viewCenter).toEqual(edited.viewCenter);
-      expect(renders.at(-1)!.juliaSeed).not.toEqual(edited.juliaSeed);
+      expect(renders[renders.length - 1]!.viewCenter).toEqual(edited.viewCenter);
+      expect(renders[renders.length - 1]!.juliaSeed).not.toEqual(edited.juliaSeed);
       restore.click();
       expect(status.value).toBe('Editor preview');
-      expect(renders.at(-1)).toEqual(edited);
+      expect(renders[renders.length - 1]).toEqual(edited);
       expect(JSON.stringify(score.frames)).toBe(unchangedFrames);
     } finally {
       window.dispatchEvent(new Event('pagehide'));

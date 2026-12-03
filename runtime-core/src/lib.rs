@@ -27,6 +27,7 @@ pub mod geometry;
 pub mod controller;
 pub mod features;
 pub mod timebase;
+pub mod musical_transport;
 pub mod julia_spiral_overlay;
 pub mod cycle_bank;
 pub mod two_source_gesture;
@@ -209,3 +210,7 @@ pub mod project_landmark_camera;
 
 pub mod project_inverse_landmark;
 pub mod project_landmark_validation;
+
+pub mod project_landmark_atlas;
+
+pub mod project_landmark_path;

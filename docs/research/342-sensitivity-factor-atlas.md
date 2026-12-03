@@ -6,12 +6,22 @@ four-part cache: an analytic response factor, dynamical coordinate charts,
 adaptive inverse-address enclosures, and complete boundary certificates.
 
 **Status:** opt-in Rust prototype. It approximates maximum labelled Julia-point
-response on explicitly certified far-exterior patches. It is not a global
+response on explicitly certified exterior patches. It is not a global
 Map Surface, a signed Shore-distance provider, a perceptual metric, or an adopted
 Physics profile. The mathematical arguments below are conventional; this change
 adds no Lean declarations. Exact rational interval code is tested, not formally
 verified. The earlier #334/#341 formal results do not by themselves certify this
 new exterior construction or its executable arithmetic.
+
+The [round-2 report](342-sensitivity-atlas-round2.md) records the certified
+exterior corridor. The [round-3 report](342-sensitivity-atlas-round3.md) adds
+narrow two-dimensional patches approaching the real Shore endpoint and selects
+a separate smooth operational continuation. Its
+[Cauchy construction](342-cauchy-sensitivity-enclosures.md) removes the old
+one-step Euclidean contraction cutoff; its
+[quartic field](342-quartic-response-field.md) corrects a smoothness obstruction
+in the original quadratic floor. Neither extends the natural-gain certificate
+through the Shore.
 
 ## What is cached
 
@@ -75,7 +85,7 @@ gap.
 | --- | --- | --- |
 | Analytic factor | `sensitivity_atlas/field.rs` | Evaluate \(\log|B|\), its Cartesian gradient and Hessian from one analytic expression. |
 | Parameter charts | `sensitivity_atlas/membership.rs` and exact polynomial images in `mod.rs` | Build rectangular tiles in Cartesian \(c\) or marked multiplier \(m\) coordinates, with \(c=m(2-m)/4\). |
-| Adaptive address bounds | `sensitivity_atlas/interval.rs`, `certificate.rs` | Enclose all Julia addresses with direct boxes or centered Taylor bounds in 80-bit outward dyadic rational arithmetic, retaining complete prefix coverage and explicit budget outcomes. |
+| Adaptive address bounds | `sensitivity_atlas/interval.rs`, `certificate.rs` | Enclose all Julia addresses with direct boxes, centered Taylor bounds, or trapping-disk/Cauchy bounds in 80-bit outward dyadic rational arithmetic, retaining complete prefix coverage and explicit budget outcomes. |
 | Boundary-to-interior certificates | `sensitivity_atlas/domain.rs`, `mod.rs`, `refinement.rs` | Cover every edge continuously with parameter boxes, apply maximum modulus under a whole-tile motion-domain guard, and allocate the tile-refinement budget deterministically. |
 
 Both the builder and runtime evaluator are Rust-owned under ADR 0001. Construction
@@ -144,7 +154,7 @@ limits and actual parameter derivatives. Differentiated conjugacy gives
 V(g_s(z))=\frac{V(z)-1}{2g_s(z)},\qquad |V|\le M.
 \]
 
-### Two domain guards with different jobs
+### Original Euclidean-contraction domain guards
 
 Both guards use outward bounds \(C_{\min},C_{\max}\) for \(|c|\) on a compact
 parameter rectangle and \(R_{\max}=R(C_{\max})\). The original `CommonDisk` guard
@@ -190,6 +200,16 @@ of hyperbolic parameters. Unsupported near-Shore tiles are reported explicitly,
 including the vicinity of \(c=-2\). A tile passing `PointwiseDisks` can still need
 edge subdivision before its parameter boxes pass `CommonDisk` and admit interval
 certificates. The weaker whole-tile test never bypasses that arithmetic guard.
+
+Round 3 adds `TrappingDisks`, which keeps the first two strict inequalities but
+replaces the Euclidean contraction premise with a Schwarz-Pick argument on
+strictly trapping disks. Its `CauchyBox` enclosure mode establishes a common
+expanded parameter neighborhood and obtains a finite response cap by Cauchy's
+formula. It does not use the old formulas involving \((1-q)^{-1}\) when
+\(q\ge1\). The [separate proof note](342-cauchy-sensitivity-enclosures.md)
+details the complete-address argument, real-axis anchoring, and safe cap
+tightening. Existing `Box` and `CenteredTaylor` algorithms retain the premises
+and arithmetic described in the following sections.
 
 ### Exact arithmetic and adaptive address search
 
@@ -339,7 +359,7 @@ neighborhood. Maximum modulus gives
 For multiplier tiles, apply the same argument to the holomorphic composition
 with \(P(m)\). The builder first validates the entire image rectangle using its
 configured motion-domain guard, then recursively encloses whole edge segments
-until each passes the stronger interval guard and meets the value target. Corner
+until each passes its selected enclosure's arithmetic-domain guard and meets the value target. Corner
 sampling would not suffice. If boundary refinement exhausts its budget, the
 builder can subdivide the parameter tile within a separate leaf/depth budget.
 
@@ -363,12 +383,14 @@ never sufficient. Tile midpoints must be exactly representable in binary64, so
 the runtime partition matches the rational domain. Residual upper bounds are
 rounded upward when preparing the compact runtime representation.
 
+Version-3 artifacts add the selectable `CauchyBox` and `TrappingDisks` policies.
 Version-2 artifacts persist `enclosure_method`, `refinement_order` and
-`motion_domain`. Fresh build defaults are `CenteredTaylor`, `LargestAreaFirst`
+`motion_domain`, and cannot opt into those newer proof premises. Fresh build
+defaults remain `CenteredTaylor`, `LargestAreaFirst`
 and `PointwiseDisks`. Missing policy fields deserialize to `Box`, `DepthFirst`
 and `CommonDisk`, preserving version-1 evidence semantics. Version-1 artifacts
 are accepted only with those original policies; they still undergo boundary
-coverage checks and certificate replay. This compatibility does not upgrade old
+coverage checks and certificate replay, as do version-2 files. This compatibility does not upgrade old
 coverage claims to the new algorithms' results.
 
 ## Coherent jets, seams and regularization
@@ -399,10 +421,21 @@ Hh_\epsilon=\alpha Hh-2\alpha(1-\alpha)\nabla h\nabla h^\mathsf T.
 
 The implementation evaluates these stably in the log domain. Epsilon is not part
 of the stored natural-field certificate; changing it does not rebuild the
-atlas. This method supplies spatial jets for a specified floor. It does not
-implement the time-dependent work terms, actuation law, Shore potential or
-crossing experiments in #342. A positive floor alone does not smooth ridges of
-the true supremum.
+atlas. This original method supplies spatial jets for a specified floor, with
+no actuation law or Shore potential. A positive floor alone does not smooth
+ridges of the true supremum.
+
+Round 3 also shows that this quadratic floor retains a cusp even for the single
+factor \(B\) at \(c=-2\). The new, explicitly selected `shore_field` API instead
+uses \(Z=1/B^2\) and
+\(h_{4,\epsilon}=-\tfrac14\log(|Z|^2+\epsilon^4)\), which is real analytic
+on \(\Re c<0\) at every positive floor. `shore_bounds` encloses its spatial
+derivatives over whole rectangles. The
+[operational-field note](342-quartic-response-field.md) proves these statements;
+the [round-3 experiment](342-sensitivity-atlas-round3.md) records real-axis
+crossings and time-dependent metric work in a zero-force, zero-potential model.
+That experimental continuation is separate from the atlas's natural-value
+availability and from an adopted Physics profile.
 
 **Derivative fidelity remains unproved.** These are coherent derivatives of the
 analytic operational approximation. A small value residual does not bound the
@@ -519,8 +552,9 @@ accepted/unresolved leaf boundaries. The experiment has no browser binding or
 flight-controller path. The current default pipeline is unaffected, so it does
 not require a controller/feature-version or golden-vector change.
 
-Before adoption: establish useful coverage near the Shore, choose the intended
-smooth operational field and quantify derivative fidelity, add residual/factor
+Round 3 selects and tests one smooth operational candidate through \(-2\), while
+leaving whole-Julia derivative fidelity unproved. Before adoption: establish
+useful regional coverage near other Shore components, add residual/factor
 transitions where this baseline fails, and compare whole Physics trajectories
 and canonical renders. The four-part cache is now executable, but those are
 distinct requirements for replacing the existing Map Surface.

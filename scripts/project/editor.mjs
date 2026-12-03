@@ -1,4 +1,5 @@
 import { createProjectRenderer } from './render.mjs';
+import { createPreviewSampler, readPreviewClock } from './editor-playback.mjs';
 import { renderTransportEditor } from './editor-transport.mjs';
 import { createLandmarkEditor } from './editor-landmark.mjs';
 import { renderBezierInspector, renderSplineInspector } from './editor-spline.mjs';
@@ -38,11 +39,10 @@ let selectedKeys = new Set();
 let playhead = 0;
 let busy = false;
 let playing = false;
-let startedAt = 0;
-let startedTime = 0;
-let frameRequest = 0;
+let playbackClock = null;
+let playbackStart = 0;
+let starting = false;
 let traceRequest = 0;
-let framePending = false;
 let lastFrame = null;
 let traceFrames = [];
 let projectedNodes = [];
@@ -195,18 +195,28 @@ function setPlayIcon(active) {
   icon.append(svgEl('path', { fill: 'currentColor', d: active ? 'M3 2h4v12H3zm6 0h4v12H9z' : 'M4 2l10 6-10 6z' }));
   $('#play').replaceChildren(icon);
 }
-function pause() {
+function pause({ capture = true } = {}) {
+  // Preserve the actual song position, not the last rendered sample.
+  if (capture && playing && playbackClock && session) {
+    try { playhead = readPreviewClock(playbackClock, performance.now(), $('#audio'), project().duration_seconds).time; }
+    catch { /* Keep the last valid transport position. */ }
+  }
+  playbackStart++;
+  starting = false;
   playing = false;
+  playbackClock = null;
+  previewSampler.invalidate();
   $('#audio').pause();
   setPlayIcon(false);
   $('#play').classList.remove('playing');
   $('#play').setAttribute('aria-label', 'Play');
+  if (session) updateTransport();
 }
 async function accept(next, message, { reset = false } = {}) {
   if (!next?.project) throw new Error('The server returned an invalid project session.');
   if (session) startupRecovery = false;
   if (reset || next.revision !== session?.revision) landmarkEditor?.clearSelection();
-  if (next.revision !== session?.revision) { lastFrame = null; traceFrames = []; projectedNodes = []; projectedHandles = []; frameRequest++; mapPreviewRequest++; mapPreview.pending(); }
+  if (next.revision !== session?.revision) { pause(); lastFrame = null; $('#preview-sample-time').textContent = '—'; delete $('#preview').dataset.sampleTime; delete $('#preview').dataset.revision; traceFrames = []; projectedNodes = []; projectedHandles = []; mapPreviewRequest++; mapPreview.pending(); }
   session = next;
   if (!next.recovery_available) startupRecovery = false;
   if (reset) {
@@ -326,7 +336,7 @@ function renderAssets() {
   const audio = $('#audio');
   const desired = activeAudioId && !['missing', 'unresolved', 'mismatch'].includes(assetStatus(activeAudioId)) ? `/api/media/${encodeURIComponent(activeAudioId)}` : '';
   if (audio.dataset.source !== desired) {
-    audio.pause(); audio.dataset.source = desired;
+    pause(); audio.dataset.source = desired;
     if (desired) audio.src = desired;
     else { audio.removeAttribute('src'); audio.load(); }
   }
@@ -868,13 +878,13 @@ async function loadTrace() {
     $('#timeline-help').textContent = errorMessage(error);
   }
 }
-async function refreshFrame() {
-  if (!session || framePending) return;
-  const serial = ++frameRequest, revision = session.revision, time = playhead;
-  framePending = true;
-  try {
-    const frame = await request('/api/frame', { time_seconds: time, revision });
-    if (serial !== frameRequest || revision !== session.revision || (!playing && time !== playhead)) return;
+// The installed native CompiledProject is the continuous score authority.
+// Preview and export use the same Rust evaluation, at arbitrary seconds.
+// This adapter only transports exact sample requests and paints replies.
+const previewSampler = createPreviewSampler({
+  fetchFrame: requestBody => request('/api/frame', requestBody),
+  present(frame, { revision, time_seconds: time }) {
+    if (revision !== session?.revision || (!playing && time !== playhead)) return;
     lastFrame = frame;
     showMusicalPosition(frame.musical_position);
     renderer?.draw(frame, project());
@@ -891,15 +901,26 @@ async function refreshFrame() {
       const route = project().routing.routes.find(item => item.id === cell.dataset.routeState);
       if (route) cell.textContent = route.bypassed ? 'Bypassed' : frame.authored?.[route.depth.parameter_id] === 0 ? 'Zero depth' : 'Connected';
     }
-  } catch (error) {
-    if (revision !== session.revision) return;
+    if (renderer) {
+      $('#preview').dataset.sampleTime = String(frame.time_seconds);
+      $('#preview').dataset.revision = String(revision);
+      $('#preview-sample-time').textContent = frame.time_seconds.toFixed(6) + ' s';
+    }
+  },
+  refuse(error, { revision, time_seconds: time }) {
+    if (revision !== session?.revision || (!playing && time !== playhead)) return;
     pause(); $('#preview-state').textContent = 'PREVIEW UNAVAILABLE'; status(errorMessage(error));
     landmarkEditor?.clearSelection(); landmarkEditor?.sync();
-    try { const position = await request('/api/transport', { revision, time_seconds: time }); if (revision === session.revision && time === playhead) showMusicalPosition(position); } catch { /* The project changed while the transport query was pending. */ }
-  } finally {
-    framePending = false;
-    if (session && !playing && (revision !== session.revision || time !== playhead)) void refreshFrame();
-  }
+    // Musical position remains inspectable even when a resolved frame refuses.
+    const positionTime = playhead;
+    void request('/api/transport', { revision, time_seconds: positionTime }).then(position => {
+      if (revision === session?.revision && positionTime === playhead && !playing) showMusicalPosition(position);
+    }).catch(() => { /* A later revision/seek superseded this query. */ });
+  },
+});
+function refreshFrame() {
+  if (!session) return Promise.resolve(false);
+  return previewSampler.sample(session.revision, playhead);
 }
 function updateTransport() {
   $('#time-display').textContent = timeLabel(playhead);
@@ -928,27 +949,61 @@ function seek(time) {
 }
 async function togglePlay() {
   if (!session || busy) return;
-  if (playing) { pause(); void refreshFrame(); landmarkEditor?.sync(); return; }
+  if (playing || starting) { pause(); void refreshFrame(); landmarkEditor?.sync(); return; }
   landmarkEditor?.clearSelection();
   if (playhead >= project().duration_seconds) playhead = 0;
+  previewSampler.invalidate();
+  const serial = ++playbackStart, revision = session.revision;
   const audio = $('#audio');
-  if (audio.dataset.source) {
-    try { audio.currentTime = playhead; await audio.play(); }
-    catch (error) { showError(`Audio playback could not start: ${errorMessage(error)}`); return; }
+  const source = audio.dataset.source ? 'media' : 'monotonic';
+  starting = true;
+  try {
+    if (source === 'media') {
+      if (Number.isFinite(audio.duration) && playhead >= audio.duration)
+        throw Error('The monitored recording has ended. Seek within it before playing.');
+      audio.currentTime = playhead;
+      await audio.play();
+    }
+    if (serial !== playbackStart || revision !== session?.revision) return;
+    if (source === 'media' && (audio.paused || audio.ended))
+      throw Error('The monitored recording is not playing.');
+    playbackClock = { source, now: performance.now(), time: playhead };
+    playing = true;
+    playhead = readPreviewClock(playbackClock, performance.now(), audio, project().duration_seconds).time;
+    updateTransport();
+    landmarkEditor?.sync();
+    setPlayIcon(true); $('#play').classList.add('playing'); $('#play').setAttribute('aria-label', 'Pause');
+    status('Previewing the current project');
+    // An immediate first request, then coalesce at animation cadence.
+    void refreshFrame();
+  } catch (error) {
+    if (serial !== playbackStart) return;
+    pause();
+    showError('Playback could not start: ' + errorMessage(error));
+  } finally {
+    if (serial === playbackStart) starting = false;
   }
-  playing = true; startedAt = performance.now(); startedTime = playhead;
-  landmarkEditor?.sync();
-  setPlayIcon(true); $('#play').classList.add('playing'); $('#play').setAttribute('aria-label', 'Pause');
-  status('Previewing the current project');
 }
 let lastAnimationRequest = 0;
 function tick(now) {
   if (playing) {
-    const audio = $('#audio');
-    playhead = audio.dataset.source && !audio.paused ? audio.currentTime : startedTime + (now - startedAt) / 1000;
-    if (playhead >= project().duration_seconds) { playhead = project().duration_seconds; pause(); }
-    updateTransport();
-    if (now - lastAnimationRequest > 32) { lastAnimationRequest = now; void refreshFrame(); }
+    try {
+      const position = readPreviewClock(playbackClock, now, $('#audio'), project().duration_seconds);
+      playhead = position.time;
+      if (position.stopped) {
+        pause({ capture: false });
+        if (position.mediaEnded) status('Monitored recording ended · seek to resume');
+        void refreshFrame();
+      } else {
+        updateTransport();
+        // Requests may complete slower than rendering cadence. Keep at most
+        // one active and one latest request, with no synthetic interpolation.
+        if (now - lastAnimationRequest >= 16) { lastAnimationRequest = now; void refreshFrame(); }
+      }
+    } catch (error) {
+      pause({ capture: false });
+      showError(error);
+    }
   }
   requestAnimationFrame(tick);
 }
@@ -1325,7 +1380,7 @@ async function prepareAudio() {
     const result = await request('/api/prepare', { revision: session.revision });
     if (result.project) session = result;
     else session = await request('/api/session');
-    renderAssets(); await refreshFrame(); await loadTrace(); status('Audio analysis ready');
+    previewSampler.invalidate(); renderAssets(); await refreshFrame(); await loadTrace(); status('Audio analysis ready');
   } catch (error) { showError(error); status('Audio preparation failed'); }
   finally { preparing = false; setBusy(false); renderAssets(); }
 }

@@ -1,0 +1,113 @@
+{
+  "version": "experimental-sensitivity-atlas/3;exterior-preimage;value-bound-only",
+  "config": {
+    "chart": "cartesian",
+    "bounds": [
+      [
+        -2.000000953907147,
+        -2.0000009534414858
+      ],
+      [
+        -2.3283064365386963e-10,
+        2.3283064365386963e-10
+      ]
+    ],
+    "residual_tolerance": 0.02,
+    "max_tile_depth": 0,
+    "max_leaves": 1,
+    "max_boundary_depth": 0,
+    "max_boundary_segments": 4,
+    "max_prefixes": 2047,
+    "max_address_depth": 24,
+    "enclosure_method": "cauchy_box",
+    "refinement_order": "largest_area_first",
+    "motion_domain": "trapping_disks"
+  },
+  "nodes": [
+    {
+      "bounds": [
+        [
+          -2.000000953907147,
+          -2.0000009534414858
+        ],
+        [
+          -2.3283064365386963e-10,
+          2.3283064365386963e-10
+        ]
+      ],
+      "depth": 0,
+      "kind": {
+        "status": "accepted",
+        "residual_upper_exact": "615968429968360160778263/604462909807314587353088",
+        "boundary": [
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -2.000000953907147,
+                -2.0000009534414858
+              ],
+              [
+                -2.3283064365386963e-10,
+                -2.3283064365386963e-10
+              ]
+            ],
+            "residual_upper_exact": "615968429968360160778263/604462909807314587353088",
+            "evaluated_prefixes": 775,
+            "address_depth": 16
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -2.000000953907147,
+                -2.0000009534414858
+              ],
+              [
+                2.3283064365386963e-10,
+                2.3283064365386963e-10
+              ]
+            ],
+            "residual_upper_exact": "615968429968360160778263/604462909807314587353088",
+            "evaluated_prefixes": 775,
+            "address_depth": 16
+          },
+          {
+            "edge": 2,
+            "bounds": [
+              [
+                -2.000000953907147,
+                -2.000000953907147
+              ],
+              [
+                -2.3283064365386963e-10,
+                2.3283064365386963e-10
+              ]
+            ],
+            "residual_upper_exact": "1225667676275099614345205/1208925819614629174706176",
+            "evaluated_prefixes": 775,
+            "address_depth": 16
+          },
+          {
+            "edge": 3,
+            "bounds": [
+              [
+                -2.0000009534414858,
+                -2.0000009534414858
+              ],
+              [
+                -2.3283064365386963e-10,
+                2.3283064365386963e-10
+              ]
+            ],
+            "residual_upper_exact": "1225675507830828146850979/1208925819614629174706176",
+            "evaluated_prefixes": 775,
+            "address_depth": 16
+          }
+        ]
+      }
+    }
+  ],
+  "certificate_calls": 4,
+  "evaluated_prefixes": 3100
+}

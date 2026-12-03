@@ -1,0 +1,210 @@
+[
+  {
+    "name": "A Mandelbox",
+    "family": "box",
+    "uniforms": {
+      "source": "Syntopia/Fragmentarium Historical 3D Fractals/Mandelbox.frag",
+      "FOV": 0.62536,
+      "Eye": [
+        -1.16945,
+        -1.12305,
+        -2.79412
+      ],
+      "Target": [
+        6.16354,
+        -1.00522,
+        -2.00173
+      ],
+      "Up": [
+        -0.619851,
+        -0.17831,
+        0.764193
+      ],
+      "FudgeFactor": 0.81928,
+      "MaxRaySteps": 220.0,
+      "Iterations": 18,
+      "MinRad2": 0.25,
+      "Scale": 2.39128,
+      "RotVector": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "RotAngle": 0.0,
+      "uMaxSteps": 600,
+      "uMinEpsilon": 1e-06,
+      "uAOScale": 0.5,
+      "uMaterial": 0,
+      "uAOIntensity": 2.3,
+      "uExposure": 1.0
+    },
+    "id": "A",
+    "source": "Fragmentarium Mandelbox.frag Inside 1, with 18 orbit iterations and experimental trajectory"
+  },
+  {
+    "name": "B rounded chambers",
+    "source_screen_name": "B_0_0",
+    "family": "hybrid",
+    "uniforms": {
+      "Family": 1,
+      "Iterations": 24,
+      "BoxScale": 2.39128,
+      "OtherScale": 1.5,
+      "MinRad2": 0.25,
+      "CScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Rotation": [
+        0,
+        0,
+        0
+      ],
+      "Eye": [
+        -1.3185628248686223,
+        -1.1254460163799855,
+        -2.810232869552208
+      ],
+      "Target": [
+        -0.32447732574447496,
+        -1.109472573846749,
+        -2.7028137392041534
+      ],
+      "Up": [
+        -0.619851,
+        -0.17831,
+        0.764193
+      ],
+      "FOV": 0.6,
+      "uMaterial": 0,
+      "uAOScale": 0.08,
+      "uStepScale": 0.6,
+      "uMaxSteps": 640,
+      "uMinEpsilon": 1e-06,
+      "BoxRepeats": 1,
+      "uAOIntensity": 2.3,
+      "uExposure": 1.0
+    },
+    "path": {
+      "forward_distance": 0.1,
+      "morph_uniform": "OtherScale",
+      "morph_amplitude": 0.006,
+      "morph_function": "sin(2*pi*t)",
+      "progress": "t in [0,1]"
+    },
+    "id": "B",
+    "source": "Experimental schedule and parameters from source-backed formula stages"
+  },
+  {
+    "name": "C folded galleries",
+    "source_screen_name": "C2_0_2_2",
+    "family": "hybrid",
+    "uniforms": {
+      "Family": 2,
+      "Iterations": 32,
+      "BoxScale": 2.0,
+      "OtherScale": 3.0,
+      "MinRad2": 0.25,
+      "CScale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Rotation": [
+        0,
+        0,
+        0
+      ],
+      "Eye": [
+        0.6,
+        0.4,
+        0.2
+      ],
+      "Target": [
+        -0.3299811099505542,
+        0.7487429162314578,
+        0.3162476387438193
+      ],
+      "Up": [
+        0,
+        0,
+        1
+      ],
+      "FOV": 0.6,
+      "uMaterial": 0,
+      "uAOScale": 0.08,
+      "uStepScale": 0.6,
+      "uMaxSteps": 640,
+      "BoxRepeats": 2,
+      "uMinEpsilon": 1e-06,
+      "uAOIntensity": 2.3,
+      "uExposure": 1.0
+    },
+    "path": {
+      "forward_distance": 0.08,
+      "morph_uniform": "BoxScale",
+      "morph_amplitude": 0.04,
+      "morph_function": "sin(2*pi*t)",
+      "progress": "t in [0,1]"
+    },
+    "id": "C",
+    "source": "Experimental schedule and parameters from source-backed formula stages"
+  },
+  {
+    "name": "D Pseudo-Kleinian",
+    "family": "pseudo",
+    "uniforms": {
+      "PK_MI": 11,
+      "PK_Size": 1.06348,
+      "PK_CSize": [
+        1.0084,
+        1.0,
+        1.0084
+      ],
+      "PK_C": [
+        1.97016,
+        -0.03052,
+        -0.1194
+      ],
+      "PK_DEoffset": 0.00262,
+      "PK_Offset": [
+        0.55552,
+        0.48148,
+        -0.1852
+      ],
+      "PK_MnIterations": 5,
+      "PK_MnScale": 3.0,
+      "PK_MnOffset": [
+        1.4898,
+        1.95918,
+        1.10202
+      ],
+      "PK_ColorIterations": 4,
+      "Eye": [
+        3.31065,
+        3.10625,
+        1.5466
+      ],
+      "Target": [
+        3.30933,
+        3.08269,
+        1.55097
+      ],
+      "Up": [
+        -0.0673774,
+        0.00207852,
+        -0.00917631
+      ],
+      "FOV": 0.4,
+      "uAOScale": 0.3,
+      "uMinEpsilon": 1e-06,
+      "uMaxSteps": 512,
+      "uMaterial": 0,
+      "uAOIntensity": 2.3,
+      "uExposure": 1.0
+    },
+    "id": "D",
+    "source": "Fragmentarium PseudoKleinianMenger.frag New, with experimental trajectory"
+  }
+]

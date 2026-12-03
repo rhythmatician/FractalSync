@@ -1453,3 +1453,77 @@ above. The focused `Native landmark authoring` workflow includes the stacked
 base branches explicitly and runs these checks on changes to the native editor.
 These checks cover the native authoring slice, not the separate historical
 Lateralus recovery suite or general live landmark tracking.
+
+
+### Moving-chart inverse references
+
+Enable **Moving charts** alongside **Inverse branches** to select the new
+tracking semantics explicitly. The catalog itself still has the bounded
+depth/zoom policy described above. The runtime identity supports depth 255;
+a depth-250 identity can be imported at the Rust seam from a complete
+selected chain, not from a rounded deepest endpoint. New moving references
+use camera version **landmark-camera/3**; existing /1 and /2 tracks retain
+their original behavior. A /3 track can mix named, fixed-chart and moving
+references. Opening an old file never converts its saved tracking mode.
+
+The moving target stores its initial resolved c and a word with a depth
+and 32 bytes (one fixed-point sign bit, then one bit per inverse level,
+low bits first, zero unused bits). The principal negative-real square root
+is defined independently of signed zero. At each accepted chart boundary
+the sign word is re-encoded relative to the new parameter. The identity
+is not a global function of c; paths winding around a degeneracy may return
+to a different local word.
+
+Rust's LandmarkAtlas compiler requires a parameter evaluator and a
+whole-subpath enclosure radius. The native provider estimates the radius
+using Bernstein derivative controls of the actual compiled dense Map
+polynomials, scalar curves and their clock chain rules. For a normalized
+source v and depth d, |(vd)'| is bounded by |d'| + sup|d| sup|v'|.
+Prepared RMS uses its actual septic reconstruction, not render samples.
+For Scale/Twist Drive the multiplier m=m0 exp(-D), D=scale+i twist,
+propagates the baseline and cumulative Drive displacement bounds through
+c=m(2-m)/4. All cumulative layers must stay within their marked chart.
+Adaptive bisection evaluates the actual native path rather than replacing
+it with a straight segment. Legacy local Scale/Turn Drive is not yet
+supported for moving references; ordinary fixed-chart references remain
+available.
+
+The estimates inherit the rounded-polynomial derivative bounds, clock
+estimates and heuristic f64 margins of existing evaluators. They are
+operational whole-interval bounds in the mathematical model, not rigorous
+IEEE or shader-error certificates. Inconclusive intervals subdivide within
+explicit chart and recursion budgets; exhausted budgets reject. Global
+speed estimates may be unnecessarily conservative. Ordinary sampled path
+checks still run for missing sources and other frame-domain errors, and
+each actual evaluated frame can fail explicitly.
+
+Each accepted local interval stores a start time, end time, c, packed
+word and enclosing radius, not its entire ancestor chain or per-frame
+camera samples. Arbitrary-time seeking binary-searches the chart and
+continues within it to the actual routed c. Preview and performance/video
+export use the same native camera evaluator. The native host lazily
+compiles an immutable atlas for each moving event through its outgoing
+release/retarget transition. An exact candidate can reuse the preflight
+atlas on installation; a changed document or newly prepared audio
+invalidates it. Derived atlases are never persisted or imported from
+workspace data. Direct low-level evaluation without the prepared atlas
+fails for moving references instead of falling back to the old mode.
+
+A planned release is inserted before compiling the candidate's atlas;
+its offset is captured from the outgoing reference at the release start,
+and then committed with the latch as one transaction. A changed initial c
+requires explicit reselection, not a silent identity change. Check path
+reports atlas counts and ordinary sample coverage. These are authored
+trajectory features; arbitrary visual reassociation, live stream recovery,
+multi-chart Scale/Twist authoring itself, and rigorous numerical error
+certification are separate work.
+
+## Continuous native preview execution
+
+The native editor's installed `CompiledProject` is the authored performance authority. Its immutable Map path, scalar curves, musical-clock mapping, prepared causal RMS curves, route composition and resolved landmark camera are evaluated together at the requested song seconds. Preview and sampled performance/video export enter the same Rust frame evaluator. A `performance/1` interchange conversion or independent interpolation of the editor lanes is not required, and the captured Lateralus rehearsal stays separate. The native registry has its own presentation controls; this does not add the standalone experimental score's accent channel.
+
+The browser's playback adapter selects the media clock when monitoring an asset, or a monotonic clock when playing without monitored media. Buffering retains media time. If monitored media pauses or ends, playback stops at its actual position, even when the project extends beyond the asset. Seek within the monitored recording to resume; offline preview and export can still inspect the entire project. No wall-clock fallback jumps across a pause or EOF. Starting, pausing, editing and seeking are explicit transport contexts, not live C3 retargets.
+
+At most one preview request is in flight and one latest request is waiting. Requests carry the installed revision and exact unrounded song seconds. Seek/pause/revision replacement invalidates obsolete replies and errors. During uninterrupted playback slow evaluations may drop intermediate samples but never interpolate missing frames. The Rendered readout reports the actual accepted sample time separately from the playhead. The renderer receives the resolved native parameters directly. This does not establish a minimum real-time frame rate, display/audio latency bound or numerical C3 certificate for every rendered pixel; unsupported geometry, out-of-range routes and missing sources still refuse under the native project rules. Existing project versions, curve semantics, routing, evidence and default geometry are unchanged.
+
+Regression: `node --test scripts/project/editor-playback.test.mjs` and `node scripts/project/check-continuous-editor.mjs` after the native build and Chromium/FFmpeg setup. The latter edits a zoom curve through the editor, uses real prepared PCM modulation and Scale drive, compares actual WebGL uniforms at fractional times in one 60 Hz frame interval, tests a delayed obsolete seek, matches preview to export, and checks monitored-media EOF. It does not depend on studio recordings.
