@@ -273,6 +273,12 @@ jobs:
         run: |
           cd runtime-core
           cargo test --release --test test_cycle_evidence_fidelity -- --nocapture
+      - name: Attack and envelope ablation (#348)
+        if: ${{ !cancelled() }}
+        run: |
+          cd runtime-core
+          cargo test --release --test test_cycle_evidence_fidelity native_attack_and_envelope_ablation -- --nocapture
+          cargo run --release --example cycle_clock_pcm_probe -- --evidence-ablation
       - name: Existing known-clock PCM controls
         if: ${{ !cancelled() }}
         run: |

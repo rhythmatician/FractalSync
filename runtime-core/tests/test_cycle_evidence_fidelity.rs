@@ -4,6 +4,9 @@ use runtime_core::cycle_bank::{CycleBank, CycleBankConfig, CycleEvidenceChannel,
 use runtime_core::features::{BaseFeature, BASE_FEATURES_PER_FRAME};
 use runtime_core::timebase::{cycle_observation_from_tick, AnalysisTick, AnalysisTimebase};
 use serde_json::{json, Value};
+#[path = "../examples/support/cycle_evidence_candidates.rs"]
+mod candidates;
+use candidates::Candidate;
 use std::f64::consts::{PI, TAU};
 
 #[derive(Clone, Copy, Debug)]
@@ -138,12 +141,16 @@ struct Score {
     double_present: usize, double_stronger: usize,
 }
 fn measure(ticks: &[AnalysisTick], fixture: Fixture, evidence: Evidence) -> Value {
+    measure_with(ticks,fixture,evidence.name(),|tick| evidence.observation(tick))
+}
+
+fn measure_with(ticks: &[AnalysisTick], fixture: Fixture, name: &str, mut observation: impl FnMut(&AnalysisTick)->CycleObservation) -> Value {
     let mut bank = CycleBank::new(CycleBankConfig::default());
     let mut scores: Vec<Score> = fixture.truth().iter().map(|_| Score::default()).collect();
     let mut active_count = 0usize;
     let mut observed_ticks = 0usize;
     for tick in ticks {
-        bank.observe(&evidence.observation(tick)).unwrap();
+        bank.observe(&observation(tick)).unwrap();
         let t = tick.time_seconds;
         let modes = bank.modes();
         if t > 12.0 {
@@ -194,7 +201,7 @@ fn measure(ticks: &[AnalysisTick], fixture: Fixture, evidence: Evidence) -> Valu
             "channel_support":avg(s.support),"confidence":avg(s.confidence),
             "double_present":s.double_present,"double_stronger_on_direct":s.double_stronger})
     }).collect();
-    json!({"fixture":fixture.name(),"evidence":evidence.name(),
+    json!({"fixture":fixture.name(),"evidence":name,
         "mean_active_modes":active_count as f64/observed_ticks as f64,"scores":rows})
 }
 
@@ -303,5 +310,17 @@ fn canonical_evidence_is_prefix_and_epoch_safe() {
         fresh.observe(&obs).unwrap();
         assert_eq!(bank_a.modes(),fresh.modes());
         assert!(bank_a.modes().is_empty());
+    }
+}
+
+#[test]
+fn native_attack_and_envelope_ablation() {
+    for fixture in [Fixture::Am2,Fixture::Am5,Fixture::Pulse,Fixture::Independent,Fixture::Bass,Fixture::Treble,Fixture::Silence] {
+        let ticks = collect(fixture,48_000,20,4096);
+        for candidate in Candidate::ALL {
+            let mut previous = None;
+            let row = measure_with(&ticks,fixture,candidate.name(),|tick| candidate.observe(tick,&mut previous));
+            println!("AM_ABLATION {}",row);
+        }
     }
 }
