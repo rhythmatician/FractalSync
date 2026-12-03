@@ -71,6 +71,32 @@ class _GoldenCase(TypedDict):
 class _CycleGoldens(TypedDict):
     cycle_bank_version: str
     cycle_bank_cases: list[_GoldenCase]
+    cycle_tick_case: _TickCase
+
+
+class _TickObservation(TypedDict):
+    sample_index: int
+    dt_seconds: float
+    stream_epoch: int
+    channels: list[dict[str, str | float]]
+
+
+class _TickSnapshot(TypedDict):
+    observation: _TickObservation
+    envelopes: list[float]
+    legacy_envelopes: list[float]
+    modes: list[dict[str, float]]
+    relations: list[dict[str, float]]
+
+
+class _TickCase(TypedDict):
+    sample_rate: int
+    sample_count: int
+    carrier_periods: list[int]
+    modulation_periods: list[int]
+    high_amplitudes: list[float]
+    low_amplitudes: list[float]
+    snapshots: list[_TickSnapshot]
 
 
 def test_cycle_bank_replays_canonical_golden_vectors():
@@ -160,7 +186,7 @@ def test_cycle_bank_tick_seam_round_trip():
     seconds = 12.0
     total = int(sr * seconds)
     pcm = [
-        0.6 * math.sin(TWO_PI * 220.0 * i / sr)  # audible tone
+        (0.3 + 0.2 * math.cos(TWO_PI * 2.0 * i / sr)) * math.sin(TWO_PI * 220.0 * i / sr)
         for i in range(total)
     ]
     # Chunked ingestion (arbitrary block size) to exercise the seam.
@@ -172,7 +198,7 @@ def test_cycle_bank_tick_seam_round_trip():
         for tick in ticks:
             modes = bank.observe_tick(tick)
 
-    assert modes, "tick-driven CycleBank produced no modes"
+    assert any(abs(m.frequency_hz - 2.0) < 0.1 for m in modes), "missing known AM clock"
     wire = [m.to_dict() for m in modes]
     assert all(
         set(w)
@@ -200,3 +226,53 @@ def test_cycle_bank_epoch_reset_clears_modes():
     # A stream-epoch change resets temporal analysis deterministically.
     bank.observe(runtime_core.HOP_LENGTH, DT, 2, [("mono", 0.0)])
     assert bank.num_modes() == 0
+
+def test_cycle_bank_native_pcm_tick_goldens():
+    """Exercise the actual PCM -> tick -> observation -> bank binding path."""
+    path = Path(__file__).resolve().parents[2] / "shared" / "golden_vectors.json"
+    case = cast(_CycleGoldens, json.loads(path.read_text(encoding="utf-8")))["cycle_tick_case"]
+    snapshots = {s["observation"]["sample_index"]: s for s in case["snapshots"]}
+    assert len(snapshots) >= 5
+    tb = runtime_core.AnalysisTimebase()
+    bank = runtime_core.CycleBank()
+    matched = set()
+    for start in range(0, case["sample_count"], 997):
+        pcm = []
+        for i in range(start, min(start + 997, case["sample_count"])):
+            sample = 0.0
+            for j in range(2):
+                amp = (case["high_amplitudes"][j]
+                       if i % case["modulation_periods"][j] < case["modulation_periods"][j] // 2
+                       else case["low_amplitudes"][j])
+                sample += amp if i % case["carrier_periods"][j] < case["carrier_periods"][j] // 2 else -amp
+            pcm.append(sample)
+        for tick in tb.ingest(pcm, case["sample_rate"], start):
+            modes = bank.observe_tick(tick)
+            idx = tick["sampleIndex"]
+            expected = snapshots.get(idx)
+            if expected is None:
+                continue
+            matched.add(idx)
+            assert tick["cycleEnvelopes"] == pytest.approx(expected["envelopes"], rel=1e-8, abs=1e-10)
+            assert tick["bandEnvelopes"] == pytest.approx(expected["legacy_envelopes"], rel=1e-8, abs=1e-10)
+            actual = runtime_core.cycle_observation_channels_from_tick(tick)
+            assert [name for name, _ in actual] == [c["name"] for c in expected["observation"]["channels"]]
+            assert [v for _, v in actual] == pytest.approx([c["value"] for c in expected["observation"]["channels"]], rel=1e-8, abs=1e-10)
+            assert len(modes) == len(expected["modes"])
+            for mode, wire in zip(modes, expected["modes"], strict=True):
+                assert mode.to_dict() == pytest.approx(wire, rel=1e-8, abs=1e-10)
+            relations = bank.latest_relations()
+            assert len(relations) == len(expected["relations"])
+            for relation, wire in zip(relations, expected["relations"], strict=True):
+                assert relation == pytest.approx(wire, rel=1e-8, abs=1e-10)
+    assert matched == set(snapshots)
+
+
+def test_cycle_tick_rejects_missing_envelopes():
+    tb = runtime_core.AnalysisTimebase()
+    ticks = tb.ingest([0.0] * (runtime_core.HOP_LENGTH * 20), runtime_core.SAMPLE_RATE, 0)
+    assert ticks
+    old_tick = dict(ticks[-1])
+    old_tick.pop("cycleEnvelopes")
+    with pytest.raises((ValueError, KeyError)):
+        runtime_core.CycleBank().observe_tick(old_tick)
