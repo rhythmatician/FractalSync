@@ -19,6 +19,18 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 SPECS = {
+    "phase_calibration": (
+        "CYCLE_PHASE_CALIBRATION_RESULT ",
+        69,
+        "cycle-phase-calibration-results",
+        ["runtime-core/src/cycle_bank.rs", "runtime-core/tests/support/cycle_phase_calibration.rs"],
+    ),
+    "measurement_v3": (
+        "CYCLE_MEASUREMENT_RESULT ",
+        24,
+        "cycle-measurement-v3-results",
+        ["runtime-core/src/cycle_bank.rs", "runtime-core/tests/support/cycle_measurement_probe.rs"],
+    ),
     "measurement": (
         "CYCLE_MEASUREMENT_RESULT ",
         24,
@@ -79,10 +91,12 @@ def collect(kind: str, log: Path, command: str) -> Path:
     if len(records) != expected:
         raise ValueError(f"Expected {expected} {kind} records, found {len(records)}")
     records.sort(key=lambda r: (
-        r.get("kind", "joint"), r.get("fixture", r.get("waveform", "")),
-        r.get("nominal_hz", 0.0), r.get("scale_center_hz", 0.0), r.get("q_cycles", 0.0),
+        r.get("kind", "joint"), r.get("fixture", r.get("waveform", r.get("case", ""))),
+        r.get("nominal_hz", 0.0), r.get("scale_center_hz", r.get("center_hz", 0.0)), r.get("q_cycles", 0.0),
         r.get("true_modulation_hz", r.get("true_drift_hz", 0.0)),
         r.get("causal_center", False), r.get("phase_correction_gain", 0.0), r.get("method", ""),
+        r.get("frequency_ratio", 1.0), r.get("modulation_period_cycles", 0.0),
+        r.get("rate_amplitude_fraction", 0.0),
     ))
     traces: list[dict] = []
     for record_id, record in enumerate(records):
