@@ -50,7 +50,12 @@ try {
       assert.equal(await page.locator('#map-preview').getAttribute('data-state'), 'ready', await page.locator('[data-map-notice]').textContent());
     }
     catch (error) {
-      await page.screenshot({ path: '/workspace/scratch/e7456c58d7a3/map-editor-failure.png', fullPage: true });
+      try {
+        const diagnostics = await mkdtemp(join(process.env.RUNNER_TEMP ?? tmpdir(), 'fractalsync-map-editor-failure-'));
+        const screenshot = join(diagnostics, 'map-editor.png');
+        await page.screenshot({ path: screenshot, fullPage: true });
+        console.error(`Map editor failure screenshot: ${screenshot}`);
+      } catch (screenshotError) { console.error('Could not capture the Map editor failure:', screenshotError); }
       console.error(await page.evaluate(() => ({ state: document.querySelector('#map-preview').dataset.state, hidden: document.querySelector('#map-preview').hidden, notice: document.querySelector('[data-map-notice]').textContent, error: document.querySelector('#error-message').textContent })));
       throw error;
     }
@@ -186,14 +191,15 @@ try {
   assert(await page.locator('#map-preview').isVisible());
   assert.equal((await state()).revision, beforeCancel.revision, 'pointer cancellation discards the complete candidate');
 
+  // Cancellation refreshes the installed preview and replaces the timeline
+  // nodes. Finish that redraw before intercepting the next gesture's request.
+  await readyMapPreview();
   let releasePreview;
   const blocked = new Promise(resolve => { releasePreview = resolve; });
   let previewStarted;
   const entered = new Promise(resolve => { previewStarted = resolve; });
   await page.route('**/api/map-preview', async route => { previewStarted(); await blocked; await route.continue(); });
-  await mapNode().waitFor({ state: 'visible' });
-  const box = await mapNode().boundingBox();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
+  await mapNode().hover(); await page.mouse.down();
   await entered;
   await page.keyboard.press('Escape'); await page.mouse.up();
   await page.keyboard.press('Escape');
