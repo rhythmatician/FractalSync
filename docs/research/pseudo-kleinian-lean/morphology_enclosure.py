@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass
 from fractions import Fraction
+from functools import lru_cache
 import hashlib
 import json
 from math import isqrt
@@ -123,6 +124,12 @@ Vector = tuple[Interval, Interval, Interval]
 Center = tuple[int, int, int]
 
 
+def interval_vector(values: Sequence[Interval]) -> Vector:
+    if len(values) != 3:
+        raise ValueError("Expected three coordinates")
+    return values[0], values[1], values[2]
+
+
 def vector(values: Sequence[str | int | Fraction]) -> Vector:
     if len(values) != 3:
         raise ValueError("Expected three coordinates")
@@ -145,8 +152,12 @@ class Ball:
     center: Center
     radius: int
 
+    def __post_init__(self) -> None:
+        if self.radius < 0:
+            raise ValueError("Ball radius must be nonnegative")
+
     def point_intervals(self) -> Vector:
-        return tuple(Interval.point(v) for v in self.center)  # type: ignore[return-value]
+        return interval_vector([Interval.point(v) for v in self.center])
 
     def norm_bounds(self) -> Interval:
         d = norm(self.point_intervals())
@@ -154,13 +165,13 @@ class Ball:
 
 
 def recenter(values: Vector, radius: int) -> Ball:
-    center = tuple(v.midpoint() for v in values)
+    center = values[0].midpoint(), values[1].midpoint(), values[2].midpoint()
     errors = [max(abs(v.lo - c), abs(v.hi - c)) for v, c in zip(values, center)]
     error_squared = sum(v * v for v in errors)
     error = isqrt(error_squared)
     if error * error < error_squared:
         error += 1
-    return Ball(center, radius + error)  # type: ignore[arg-type]
+    return Ball(center, radius + error)
 
 
 def sort_abs(values: Vector) -> Vector:
@@ -179,8 +190,8 @@ def reflected_minimum(z: Interval, threshold: Interval) -> Interval:
 
 
 def terminal_enclosure(ball: Ball) -> Interval:
-    values = tuple(x - o for x, o in zip(ball.point_intervals(), OFFSET))
-    x, y, z = sort_abs(values)  # type: ignore[arg-type]
+    values = interval_vector([x - o for x, o in zip(ball.point_intervals(), OFFSET)])
+    x, y, z = sort_abs(values)
     ball = recenter((x, y, reflected_minimum(z, ONE / THREE)), ball.radius)
     results: list[Interval] = []
     for count in range(6):
@@ -194,9 +205,9 @@ def terminal_enclosure(ball: Ball) -> Interval:
                            Interval.exact(3**count))
         if must_stop:
             break
-        values = tuple(THREE * (v - o) + o
-                       for v, o in zip(ball.point_intervals(), MENGER_OFFSET))
-        x, y, z = sort_abs(values)  # type: ignore[arg-type]
+        values = interval_vector([THREE * (v - o) + o
+                                  for v, o in zip(ball.point_intervals(), MENGER_OFFSET)])
+        x, y, z = sort_abs(values)
         ball = recenter((x, y, reflected_minimum(z, MENGER_OFFSET[2] / THREE)),
                         3 * ball.radius)
     answer = results[0]
@@ -205,6 +216,7 @@ def terminal_enclosure(ball: Ball) -> Interval:
     return answer
 
 
+@lru_cache(maxsize=65536)
 def parameters(k: Interval, r: Interval) -> tuple[Interval, Vector]:
     v = RHO / (k - ONE)
     cx = TWO * CSIZE[0] - (k + ONE) * v * r
@@ -251,9 +263,9 @@ def exclude_ball(initial: Ball, k: Interval, r: Interval) -> Exclusion:
         maximum_coordinate = max(maximum_coordinate, outer_bound)
         if outer_bound >= 60 * UNIT:
             return result("outer_bailout_not_excluded")
-        values = tuple(TWO * x.maximum(-a).minimum(a) - x
-                       for x, a in zip(ball.point_intervals(), CSIZE))
-        folded = recenter(values, ball.radius)  # type: ignore[arg-type]
+        values = interval_vector([TWO * x.maximum(-a).minimum(a) - x
+                                  for x, a in zip(ball.point_intervals(), CSIZE)])
+        folded = recenter(values, ball.radius)
         d = norm(folded.point_intervals())
         lower = d.lo - folded.radius
         minimum_norm = min(minimum_norm, lower)
@@ -264,9 +276,9 @@ def exclude_ball(initial: Ball, k: Interval, r: Interval) -> Exclusion:
         parameter_error = size_error / d
         center_scale = ONE.maximum(size0 / sum_intervals(
             [v.square() for v in folded.point_intervals()]))
-        values = tuple(center_scale * v + c
-                       for v, c in zip(folded.point_intervals(), constant))
-        ball = recenter(values, propagated.hi + parameter_error.hi)  # type: ignore[arg-type]
+        values = interval_vector([center_scale * v + c
+                                  for v, c in zip(folded.point_intervals(), constant)])
+        ball = recenter(values, propagated.hi + parameter_error.hi)
         maximum_radius = max(maximum_radius, ball.radius)
         if depth >= 11:
             value = terminal_enclosure(ball)
@@ -279,9 +291,38 @@ def exclude_ball(initial: Ball, k: Interval, r: Interval) -> Exclusion:
 
 
 def segment_ball(a: Vector, b: Vector, camera_radius: int) -> Ball:
-    middle = tuple((x + y) / TWO for x, y in zip(a, b))
+    middle = interval_vector([(x + y) / TWO for x, y in zip(a, b)])
     half_length = (norm([x - y for x, y in zip(a, b)]) / TWO).hi
-    return recenter(middle, half_length + camera_radius)  # type: ignore[arg-type]
+    return recenter(middle, half_length + camera_radius)
+
+
+@dataclass(frozen=True)
+class NativeEllipse:
+    """Exact algebraic parameter domain of the sinusoidal native loop.
+
+    u=(k-k0)/((k0-1)*a)=sin(2*pi*s) and
+    v=(r-r0-b)/b=-cos(2*pi*s), hence u²+v²=1. Pruning boxes
+    whose outward polynomial range excludes 1 requires no numerical trig.
+    """
+    k0: Interval
+    r0: Interval
+    a: Interval
+    b: Interval
+
+    def __post_init__(self) -> None:
+        if self.k0.lo <= UNIT or min(self.a.lo, self.b.lo) <= 0:
+            raise ValueError("Ellipse needs k0>1 and positive amplitudes")
+
+    def bounding_box(self) -> tuple[Interval, Interval]:
+        half_width = ((self.k0 - ONE) * self.a).hi
+        return (Interval(self.k0.lo - half_width, self.k0.hi + half_width),
+                Interval(self.r0.lo, (self.r0 + TWO * self.b).hi))
+
+    def may_intersect(self, k: Interval, r: Interval) -> bool:
+        u = (k - self.k0) / ((self.k0 - ONE) * self.a)
+        v = (r - self.r0 - self.b) / self.b
+        squared = u.square() + v.square()
+        return squared.lo <= UNIT <= squared.hi
 
 
 @dataclass(frozen=True)
@@ -295,14 +336,19 @@ class Cell:
 
 
 def verify_cell(cell: Cell, camera_radius: int, max_space_depth: int,
-                max_parameter_depth: int, limit: int) -> dict[str, int | str | bool | list[float]]:
+                max_parameter_depth: int, limit: int,
+                ellipse: NativeEllipse | None = None) -> dict[str, int | float | str | bool | list[float]]:
     pending = [cell]
     checked = accepted = unknown = 0
+    outside_parameter_domain = 0
     reasons: dict[str, int] = {}
     first_unknown: list[float] = []
     worst_radius = 0
     while pending and checked < limit:
         current = pending.pop()
+        if ellipse is not None and not ellipse.may_intersect(current.k, current.r):
+            outside_parameter_domain += 1
+            continue
         check = exclude_ball(segment_ball(current.a, current.b, camera_radius),
                              current.k, current.r)
         checked += 1
@@ -319,11 +365,11 @@ def verify_cell(cell: Cell, camera_radius: int, max_space_depth: int,
         can_space = current.spatial_depth < max_space_depth and spatial > 0
         can_parameter = current.parameter_depth < max_parameter_depth and max(kw, rw) > 0
         if can_space and (not can_parameter or spatial > max(kw, rw)):
-            mid = tuple((x + y) / TWO for x, y in zip(current.a, current.b))
+            mid = interval_vector([(x + y) / TWO for x, y in zip(current.a, current.b)])
             pending.extend([Cell(current.a, mid, current.k, current.r,
                                  current.spatial_depth + 1, current.parameter_depth),
                             Cell(mid, current.b, current.k, current.r,
-                                 current.spatial_depth + 1, current.parameter_depth)])  # type: ignore[arg-type]
+                                 current.spatial_depth + 1, current.parameter_depth)])
         elif can_parameter:
             if kw >= rw:
                 left, right = current.k.split()
@@ -346,6 +392,7 @@ def verify_cell(cell: Cell, camera_radius: int, max_space_depth: int,
     unknown += len(pending)
     return {"complete_exclusion": unknown == 0 and not pending,
             "evaluated_cells": checked, "accepted_leaves": accepted,
+            "boxes_disjoint_from_parameter_domain": outside_parameter_domain,
             "unknown_or_unprocessed_leaves": unknown,
             "first_unknown_reason": next(iter(reasons), "budget" if pending else "none"),
             "first_unknown_kr": first_unknown,
@@ -363,11 +410,14 @@ def main() -> None:
     parser.add_argument("--amplitude", choices=["static", "small", "modest", "medium", "larger"], default="static")
     parser.add_argument("--radius", default=".0002")
     parser.add_argument("--target", choices=["eye", "route"], default="eye")
+    parser.add_argument("--domain", choices=["rectangle", "loop"], default="rectangle")
     parser.add_argument("--limit", type=int, default=100000)
     parser.add_argument("--space-depth", type=int, default=8)
     parser.add_argument("--parameter-depth", type=int, default=22)
     parser.add_argument("--out", type=Path, default=HERE / "evidence")
     args = parser.parse_args()
+    if Fraction(args.radius) < 0:
+        parser.error("Camera radius must be nonnegative")
     args.out.mkdir(parents=True, exist_ok=True)
     spec_file = args.out / "morphology_motion_spec.json"
     route_file = args.out / "morphology_passages_static_s0000_n64_path.json"
@@ -380,14 +430,21 @@ def main() -> None:
                  Interval.exact(amplitude["k_interval"][1]).hi + pad.hi)
     r = Interval(Interval.exact(amplitude["r_interval"][0]).lo - pad.hi,
                  Interval.exact(amplitude["r_interval"][1]).hi + pad.hi)
+    ellipse = None
+    if args.domain == "loop":
+        ellipse = NativeEllipse(Interval.exact(spec["k0"]), Interval.exact(spec["r0"]),
+                                Interval.exact(amplitude["a"]), Interval.exact(amplitude["b"]))
+        k, r = ellipse.bounding_box()
     radius = Interval.exact(args.radius).hi
     eye = vector(spec["eye0"])
     vertices = [eye, eye] if args.target == "eye" else [vector(v) for v in decimal_data(route_file)["path_world"]]
+    if len(vertices) < 2:
+        parser.error("A route must contain at least two vertices")
     started = time.monotonic()
     cells = []
     for i, (a, b) in enumerate(zip(vertices, vertices[1:])):
         result = verify_cell(Cell(a, b, k, r), radius, args.space_depth,
-                             args.parameter_depth, args.limit)
+                             args.parameter_depth, args.limit, ellipse)
         cells.append({"edge": i, **result})
         print(json.dumps({"edge": i, **result}), flush=True)
         if not result["complete_exclusion"]:
@@ -399,7 +456,12 @@ def main() -> None:
               "k_interval_encoded": [str(k.lo), str(k.hi)],
               "r_interval_encoded": [str(r.lo), str(r.hi)],
               "display_k_interval": k.floats(), "display_r_interval": r.floats(),
-              "parameter_scope": "Entire Cartesian (k,r) rectangle, not merely sampled phases",
+              "domain": args.domain,
+              "parameter_scope": ("Every point of the exact native ellipse containing the continuous morphology loop"
+                                  if ellipse is not None else "Entire Cartesian (k,r) rectangle, not merely sampled phases"),
+              "ellipse_constants": {name: spec[name] for name in ["k0", "r0"]} | {name: amplitude[name] for name in ["a", "b"]} if ellipse is not None else None,
+              "enclosure_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+              "subdivision_limits": {"space_depth": args.space_depth, "parameter_depth": args.parameter_depth, "field_evaluations_per_edge": args.limit},
               "spec_sha256": hashlib.sha256(spec_file.read_bytes()).hexdigest(),
               "path_sha256": hashlib.sha256(route_file.read_bytes()).hexdigest() if args.target == "route" else None,
               "edge_count": len(vertices) - 1, "checked_edges": len(cells),
@@ -407,7 +469,8 @@ def main() -> None:
               "seconds": time.monotonic() - started,
               "cells": cells,
               "trust_boundary": "Conventional enclosure algorithm implemented with exact integers; not a Lean proof of this program, a shader-float certificate, a distance estimate, or a global topology theorem."}
-    name = f"morphology_enclosure_{args.target}_{args.amplitude}.json"
+    suffix = "_loop" if ellipse is not None else ""
+    name = f"morphology_enclosure_{args.target}_{args.amplitude}{suffix}.json"
     (args.out / name).write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
 
 

@@ -6,6 +6,34 @@ pseudo-Kleinian/Menger layers, with the existing finite iteration caps and guard
 The new question is whether a camera route stays traversable as the native
 scale/twist coordinates vary, and how the resulting surfaces behave in time.
 
+## Completed experiment
+
+The [fixed-camera morphology movie](evidence/morphology_motion_fixed_camera.mp4)
+and [route traversal](evidence/morphology_motion_traversal.mp4) each contain
+192 directly rendered frames at 480×320, encoded as eight seconds at 24 fps.
+The first isolates parameter-driven geometry change; the second follows the
+same 99-vertex polyline used by the final interval calculation. These are offline
+Mesa llvmpipe renders, not measurements of live GPU performance.
+
+| Question | Observed or checked result | Evidence |
+| --- | --- | --- |
+| Does the architecture visibly morph with the camera fixed? | Foreground coverage stays at 95.466–99.484%; broad recursive structures reorganize. | [Motion experiment](MOTION_EXPERIMENT.md) |
+| Can one finite-radius route survive the whole modest loop? | The interval calculation excludes both depth-11/12 zero sets from all 98 segment tubes, radius 0.0002, at every point of the exact native ellipse. | [Enclosure experiment](ENCLOSURE_EXPERIMENT.md) |
+| Do selected visible openings stay open? | Two straight sightline corridors fail at 6/9 and 7/9 pilot phases, while the detour persists. | [Passage experiment](MORPHOLOGY_PASSAGES.md) |
+| Is the rendering numerically settled? | Identical-parameter standard/tighter images differ by 2.32–3.79% mean absolute RGB; 88.36% of selected depth changes persist with direction under refinement. | [Temporal controls](MOTION_EXPERIMENT.md#separating-morphology-from-numerical-sensitivity) |
+
+The all-loop tube result is stronger than checking the camera once per movie
+frame, but its radius is narrow and its geometry is a specified finite exact-real
+model. It does not certify the shader's floating-point operations, a wide flight
+corridor, arbitrary morphology changes, or a flight through a selected arch.
+The full rectangular parameter sweep exhausted its budget; that larger-domain
+question remains unresolved.
+
+The next useful experiment is an intentional flight through a recognizable
+opening with a larger certified radius, while separating rendering sensitivity
+from actual geometric change. The current detour supplies an existence witness;
+its corners and fixed viewing direction are not yet performance choreography.
+
 ## Checked passage theorem
 
 [`PseudoKleinianPassage.lean`](../../../formal/FractalSync/PseudoKleinianPassage.lean)

@@ -240,3 +240,12 @@ declarations for passage persistence under explicit local parameter and spatial
 bounds. It proves actual path connectivity for finite-radius cameras and connects
 the obstacle set to the two-layer window. The combined pseudo-Kleinian work now
 has 129 proved declarations in thirteen modules.
+
+The completed continuation also contains [two eight-second morphology and
+traversal movies](MOTION_EXPERIMENT.md), [sampled passage and visible-opening
+tests](MORPHOLOGY_PASSAGES.md), and a [continuous interval enclosure](ENCLOSURE_EXPERIMENT.md)
+of the entire 98-segment radius-0.0002 route tube throughout the modest native
+ellipse. The interval program is a conventional exact-integer calculation,
+separate from the conditional Lean theorem and from shader floating-point
+verification. The larger rectangular sweep remains inconclusive, two selected
+straight opening corridors close, and numerical rendering sensitivity remains.
