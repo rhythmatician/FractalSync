@@ -641,6 +641,7 @@ dependencies = [
  "num-bigint 0.4.8",
  "num-complex 0.4.6",
  "num-rational",
+ "num-traits",
  "once_cell",
  "pyo3",
  "pythonize",
@@ -648,8 +649,10 @@ dependencies = [
  "rustfft",
  "serde",
  "serde_json",
+ "sha2",
  "tempfile",
  "wasm-bindgen",
+ "zip",
 ]
 
 [[package]]

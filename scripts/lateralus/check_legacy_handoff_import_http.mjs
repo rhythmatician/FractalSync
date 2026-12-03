@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+const base=process.argv[2]??'http://127.0.0.1:3970';
+const get=async p=>{const r=await fetch(base+p);assert.ok(r.ok,await r.clone().text());return r.json()};
+const [score,meta,fixture]=await Promise.all([get('/__rehearsal.json'),get('/__choreography-metadata'),get('/__routing-document.json')]);
+const plan={version:1,reference_sha256:meta.reference_sha256,bands_sha256:meta.bands_sha256,audio_sha256:meta.audio_sha256,scenes:score.cues.map(([start],i)=>({start,end:score.cues[i+1]?.[0]??score.frames.length/score.fps,lanes:[]}))};
+const post=async(path,value)=>fetch(base+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(value)});const ok=async r=>{assert.ok(r.ok,await r.clone().text());return r.json()};
+const expanded=await ok(await post('/__routing-migrate-chorus2',fixture.document));const graph=await ok(await post('/__routing-add-chorus2-brightness',expanded));
+const handoff={start_seconds:245,end_seconds:250,reference_start_seconds:246.98,reference_end_seconds:249.38,peak_zoom:18,solo_zoom:4,post2_start_seconds:272.5,post2_end_seconds:273.2};
+const result=await ok(await post('/__routing-import-legacy-handoff',{document:graph,controls:{chorus2_handoff_zoom:handoff}}));assert.deepEqual(result.consumed_fields,['chorus2_handoff_zoom']);assert.ok(result.document.parameters.some(p=>p.id==='color.brightness'));
+const values=Object.fromEntries(result.document.parameters.find(p=>p.id==='camera.zoom').authored.bindings.map(b=>[b.id.split('.').at(-1),b.value]));assert.deepEqual(values,{start:245,end:250,peak:18,solo:4,post_start:272.5,post_end:273.2});
+const before=await ok(await post('/__choreography-preview',{...plan,chorus2_handoff_zoom:handoff}));const after=await ok(await post('/__choreography-preview',{...plan,routing_document:result.document,routing_imported_fields:result.consumed_fields}));for(let i=0;i<score.frames.length;i++)for(let j=0;j<10;j++)assert.ok(Math.abs(before.frames[i][j]-after.frames[i][j])<2e-12,`frame ${i}/${j}`);
+assert.ok(!(await post('/__routing-import-legacy-handoff',{document:result.document,controls:{chorus2_handoff_zoom:handoff}})).ok);
+const forged=structuredClone(handoff);forged.reference_start_seconds=200;assert.ok(!(await post('/__routing-import-legacy-handoff',{document:graph,controls:{chorus2_handoff_zoom:forged}})).ok);
+assert.ok(!(await post('/__choreography-preview',{...plan,routing_document:graph,routing_imported_fields:['chorus2_handoff_zoom']})).ok);
+console.log('Legacy zoom handoff import: six controls, preserved brightness, full playback parity, edited target and forged ownership rejected.');

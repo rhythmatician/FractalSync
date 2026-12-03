@@ -1,0 +1,516 @@
+{
+  "schema": "cycle-clock-pcm-comparison/1",
+  "baseline_version": "cycle-bank/2",
+  "candidate_version": "cycle-bank/3",
+  "protocol": {
+    "calibration_seconds": [
+      12,
+      16
+    ],
+    "config": {
+      "association_log_freq_tolerance": 0.18,
+      "association_phase_tolerance_rad": 2.356194490192345,
+      "birth_persistence": 3,
+      "death_persistence": 32,
+      "f_max_hz": 8.0,
+      "f_min_hz": 0.0625,
+      "free_run_max_observations": 24,
+      "frequency_smoothing": 0.25,
+      "max_denom": 8,
+      "max_modes": 8,
+      "max_numer": 8,
+      "merge_log_freq_tolerance": 0.025,
+      "merge_phase_tolerance_rad": 0.7853981633974483,
+      "missing_strength_decay": 0.9,
+      "phase_correction_gain": 0.65,
+      "q_cycles": 4.0,
+      "rational_ratio_tolerance": 0.02,
+      "relation_history_len": 32,
+      "scales_per_octave": 12,
+      "slope_smoothing": 0.2,
+      "strength_smoothing": 0.4,
+      "weak_threshold": 0.0001
+    },
+    "duration_seconds": 48.0,
+    "forecast_horizon_seconds": 0.2,
+    "nomination_seconds": [
+      8,
+      12
+    ],
+    "schema": "cycle-clock-pcm-controls/1",
+    "scoring_seconds": [
+      16,
+      48
+    ],
+    "source_rate": 44100
+  },
+  "provenance": {
+    "baseline": {
+      "base_commit": "3a50d9e143445fc679d791354b0da11a1beecad8",
+      "source_sha256": {
+        "runtime-core/src/cycle_bank.rs": "597bb00d05240c1169b86f3c7ab4490da1acffcbc6f9af0eea53d89253de3ec3",
+        "runtime-core/src/timebase.rs": "8985c3459ea344cbc90d67eb58c1d0eeb4120d12dba1e96ffb5040ab7eeef846",
+        "runtime-core/src/features.rs": "7bd41fc44aca923047820987162191ef41802787897dbeb0066f296feac9832a",
+        "runtime-core/src/controller.rs": "923b5344c9b9c6ce6154249d2cb45833092af8a0b3ec526f539b2ff545a71d62",
+        "runtime-core/examples/cycle_clock_pcm_probe.rs": "bd27687d9b91a3b16b638014de0121e6dfd4f7c67b141c09b616cc43a3ec6c27",
+        "Cargo.lock": "447397cfc6311106ba9acf2a40a6972bfad52b05a5b7da7d6cbf49a8ea3a6f05"
+      },
+      "binary_sha256": "bd44e2311c317e32557273f811f076a8a87ab940853ef40d8639bc352268a3af"
+    },
+    "candidate": {
+      "base_commit": "3a50d9e143445fc679d791354b0da11a1beecad8",
+      "source_sha256": {
+        "runtime-core/src/cycle_bank.rs": "3e6516b83c56544bc574d5550dd5462e11e0afd8f33d48cf2e6755993feaf080",
+        "runtime-core/src/timebase.rs": "8985c3459ea344cbc90d67eb58c1d0eeb4120d12dba1e96ffb5040ab7eeef846",
+        "runtime-core/src/features.rs": "7bd41fc44aca923047820987162191ef41802787897dbeb0066f296feac9832a",
+        "runtime-core/src/controller.rs": "923b5344c9b9c6ce6154249d2cb45833092af8a0b3ec526f539b2ff545a71d62",
+        "runtime-core/examples/cycle_clock_pcm_probe.rs": "bd27687d9b91a3b16b638014de0121e6dfd4f7c67b141c09b616cc43a3ec6c27",
+        "Cargo.lock": "447397cfc6311106ba9acf2a40a6972bfad52b05a5b7da7d6cbf49a8ea3a6f05"
+      },
+      "binary_sha256": "c78779631f78cab15b66ac7a3768a94860b62030b8b9d45c3fc3955bfa11f841"
+    }
+  },
+  "trace_file": "cycle-clock-pcm-results.traces.json.gz",
+  "trace_sha256": "a8b0a7d0adc185b698a49870ab17a57a10666cc57845e3715d869522ee5861af",
+  "trace_uncompressed_sha256": "dd205e79948e9b2b71413f9fe5aa53687d6e4c1117ef52ca1390e6788a0e450d",
+  "cases": [
+    {
+      "fixture": "steady_pulses",
+      "baseline": {
+        "calibration_observations": 187,
+        "direct": 1501,
+        "direct_200ms_phase_forecast_error_rad": {
+          "count": 1501,
+          "max_abs": 0.14214993279145816,
+          "mean": -0.0010535472845300696,
+          "rms": 0.07287069406075987
+        },
+        "direct_frequency_error_hz": {
+          "count": 1501,
+          "max_abs": 0.0037906386181987273,
+          "mean": 8.597422528767066e-07,
+          "rms": 0.0020290361799996685
+        },
+        "direct_phase_error_rad": {
+          "count": 1501,
+          "max_abs": 0.1384027688116909,
+          "mean": -0.0010546276684951742,
+          "rms": 0.07061221830872243
+        },
+        "elapsed_seconds": 0.904285902,
+        "fixture": "steady_pulses",
+        "one_hop_phase_innovation_rad": {
+          "count": 1500,
+          "max_abs": 0.05910845762439676,
+          "mean": -2.5989227063316635e-07,
+          "rms": 0.02422991170632273
+        },
+        "opportunities": 1501,
+        "present": 1501,
+        "reference_phase_rad": -1.3174553866168068,
+        "selected_at_seconds": 8.0,
+        "selected_id": 4
+      },
+      "candidate": {
+        "calibration_observations": 187,
+        "direct": 1501,
+        "direct_200ms_phase_forecast_error_rad": {
+          "count": 1501,
+          "max_abs": 0.012714156347914951,
+          "mean": -0.0008353063709685774,
+          "rms": 0.005063029686957106
+        },
+        "direct_frequency_error_hz": {
+          "count": 1501,
+          "max_abs": 0.003664810101084548,
+          "mean": -5.287969607270833e-07,
+          "rms": 0.0020278924321412086
+        },
+        "direct_phase_error_rad": {
+          "count": 1501,
+          "max_abs": 0.009942154720096852,
+          "mean": -0.0008346418650979852,
+          "rms": 0.003656779898378243
+        },
+        "elapsed_seconds": 1.091724573,
+        "fixture": "steady_pulses",
+        "one_hop_phase_innovation_rad": {
+          "count": 1500,
+          "max_abs": 0.0016042658177508606,
+          "mean": -2.083170209112121e-07,
+          "rms": 0.000575110934232836
+        },
+        "opportunities": 1501,
+        "present": 1501,
+        "reference_phase_rad": -1.3176001582971322,
+        "selected_at_seconds": 8.0,
+        "selected_id": 5
+      }
+    },
+    {
+      "fixture": "frequency_modulation",
+      "baseline": {
+        "calibration_observations": 187,
+        "direct": 1501,
+        "direct_200ms_phase_forecast_error_rad": {
+          "count": 1501,
+          "max_abs": 2.2556641843245693,
+          "mean": -0.621525755641452,
+          "rms": 0.8634200171881968
+        },
+        "direct_frequency_error_hz": {
+          "count": 1501,
+          "max_abs": 0.1425594439240354,
+          "mean": 0.0011141826535503907,
+          "rms": 0.07479285191093597
+        },
+        "direct_phase_error_rad": {
+          "count": 1501,
+          "max_abs": 2.0732933152598143,
+          "mean": -0.6224350119465702,
+          "rms": 0.8033285033953839
+        },
+        "elapsed_seconds": 0.892704169,
+        "fixture": "frequency_modulation",
+        "one_hop_phase_innovation_rad": {
+          "count": 1500,
+          "max_abs": 0.4769538636469792,
+          "mean": -0.0009867671872418086,
+          "rms": 0.039354958812009136
+        },
+        "opportunities": 1501,
+        "present": 1501,
+        "reference_phase_rad": -0.6484545701192308,
+        "selected_at_seconds": 8.0,
+        "selected_id": 5
+      },
+      "candidate": {
+        "calibration_observations": 187,
+        "direct": 1501,
+        "direct_200ms_phase_forecast_error_rad": {
+          "count": 1501,
+          "max_abs": 2.2570780695003414,
+          "mean": -0.6249273268148604,
+          "rms": 0.8586911876165307
+        },
+        "direct_frequency_error_hz": {
+          "count": 1501,
+          "max_abs": 0.1425594439240354,
+          "mean": 0.0011200205735616001,
+          "rms": 0.07479458833834401
+        },
+        "direct_phase_error_rad": {
+          "count": 1501,
+          "max_abs": 2.079505012265411,
+          "mean": -0.6258439192666272,
+          "rms": 0.7988568489497503
+        },
+        "elapsed_seconds": 0.822573482,
+        "fixture": "frequency_modulation",
+        "one_hop_phase_innovation_rad": {
+          "count": 1500,
+          "max_abs": 0.5730473423472935,
+          "mean": -0.0008525586442669114,
+          "rms": 0.028738271235300962
+        },
+        "opportunities": 1501,
+        "present": 1501,
+        "reference_phase_rad": -0.6470498466627955,
+        "selected_at_seconds": 8.0,
+        "selected_id": 5
+      }
+    },
+    {
+      "fixture": "rate_step",
+      "baseline": {
+        "calibration_observations": 187,
+        "direct": 1501,
+        "direct_200ms_phase_forecast_error_rad": {
+          "count": 1501,
+          "max_abs": 3.140449884051616,
+          "mean": -0.12386244768105963,
+          "rms": 0.5980377956226703
+        },
+        "direct_frequency_error_hz": {
+          "count": 1501,
+          "max_abs": 0.30901209963476184,
+          "mean": -0.029369960007163708,
+          "rms": 0.08564340393199839
+        },
+        "direct_phase_error_rad": {
+          "count": 1501,
+          "max_abs": 3.126693389290704,
+          "mean": -0.144504189097449,
+          "rms": 0.562632482518785
+        },
+        "elapsed_seconds": 0.7663821,
+        "fixture": "rate_step",
+        "one_hop_phase_innovation_rad": {
+          "count": 1500,
+          "max_abs": 1.0611934458302876,
+          "mean": -0.00023055618158992618,
+          "rms": 0.04634024866289017
+        },
+        "opportunities": 1501,
+        "present": 1501,
+        "reference_phase_rad": -1.3174553866168068,
+        "selected_at_seconds": 8.0,
+        "selected_id": 4
+      },
+      "candidate": {
+        "calibration_observations": 187,
+        "direct": 1501,
+        "direct_200ms_phase_forecast_error_rad": {
+          "count": 1501,
+          "max_abs": 3.1374753957150396,
+          "mean": -0.14394044930279795,
+          "rms": 0.5918941048751195
+        },
+        "direct_frequency_error_hz": {
+          "count": 1501,
+          "max_abs": 0.30901209963476184,
+          "mean": -0.029369305749275237,
+          "rms": 0.08564353368170806
+        },
+        "direct_phase_error_rad": {
+          "count": 1501,
+          "max_abs": 3.1232408428158855,
+          "mean": -0.1352810161149095,
+          "rms": 0.5557403515503336
+        },
+        "elapsed_seconds": 0.814497092,
+        "fixture": "rate_step",
+        "one_hop_phase_innovation_rad": {
+          "count": 1500,
+          "max_abs": 1.2983319608158195,
+          "mean": -0.00030644806835589746,
+          "rms": 0.038292767426345284
+        },
+        "opportunities": 1501,
+        "present": 1501,
+        "reference_phase_rad": -1.3176001582971322,
+        "selected_at_seconds": 8.0,
+        "selected_id": 5
+      }
+    },
+    {
+      "fixture": "timbre_and_decay_change",
+      "baseline": {
+        "calibration_observations": 187,
+        "direct": 1501,
+        "direct_200ms_phase_forecast_error_rad": {
+          "count": 1501,
+          "max_abs": 0.5944599486301136,
+          "mean": -0.24094723923219724,
+          "rms": 0.33222416302811975
+        },
+        "direct_frequency_error_hz": {
+          "count": 1501,
+          "max_abs": 0.013223707466251788,
+          "mean": -0.0016222309637343162,
+          "rms": 0.005902496607706814
+        },
+        "direct_phase_error_rad": {
+          "count": 1501,
+          "max_abs": 0.5819742879815699,
+          "mean": -0.23890868368094645,
+          "rms": 0.3273123886802318
+        },
+        "elapsed_seconds": 0.774409136,
+        "fixture": "timbre_and_decay_change",
+        "one_hop_phase_innovation_rad": {
+          "count": 1500,
+          "max_abs": 0.12147076225733411,
+          "mean": -5.3936886564564485e-05,
+          "rms": 0.0491448189988488
+        },
+        "opportunities": 1501,
+        "present": 1501,
+        "reference_phase_rad": -1.3174553866168068,
+        "selected_at_seconds": 8.0,
+        "selected_id": 4
+      },
+      "candidate": {
+        "calibration_observations": 187,
+        "direct": 1501,
+        "direct_200ms_phase_forecast_error_rad": {
+          "count": 1501,
+          "max_abs": 0.3818142514015612,
+          "mean": -0.2403806060585757,
+          "rms": 0.28147574632092937
+        },
+        "direct_frequency_error_hz": {
+          "count": 1501,
+          "max_abs": 0.013225684160522277,
+          "mean": -0.001622355686262386,
+          "rms": 0.0059025745807084855
+        },
+        "direct_phase_error_rad": {
+          "count": 1501,
+          "max_abs": 0.36956735614522174,
+          "mean": -0.23834189377637435,
+          "rms": 0.2790883632494838
+        },
+        "elapsed_seconds": 0.933991516,
+        "fixture": "timbre_and_decay_change",
+        "one_hop_phase_innovation_rad": {
+          "count": 1500,
+          "max_abs": 0.01446514271633692,
+          "mean": -6.5338753921769426e-06,
+          "rms": 0.0014678654568071184
+        },
+        "opportunities": 1501,
+        "present": 1501,
+        "reference_phase_rad": -1.3176001582971322,
+        "selected_at_seconds": 8.0,
+        "selected_id": 5
+      }
+    },
+    {
+      "fixture": "missing_pulses",
+      "baseline": {
+        "calibration_observations": 187,
+        "direct": 1501,
+        "direct_200ms_phase_forecast_error_rad": {
+          "count": 1501,
+          "max_abs": 0.2584308472780883,
+          "mean": -0.001229383268406853,
+          "rms": 0.07828123420256387
+        },
+        "direct_frequency_error_hz": {
+          "count": 1501,
+          "max_abs": 0.007433191166130726,
+          "mean": 6.202563168518308e-06,
+          "rms": 0.002211071168141812
+        },
+        "direct_phase_error_rad": {
+          "count": 1501,
+          "max_abs": 0.2504948074657243,
+          "mean": -0.0012371776391447984,
+          "rms": 0.07581826718989611
+        },
+        "elapsed_seconds": 0.862695277,
+        "fixture": "missing_pulses",
+        "one_hop_phase_innovation_rad": {
+          "count": 1500,
+          "max_abs": 0.08940696669234782,
+          "mean": -9.78531186383099e-07,
+          "rms": 0.025600244542522126
+        },
+        "opportunities": 1501,
+        "present": 1501,
+        "reference_phase_rad": -1.3174553866168068,
+        "selected_at_seconds": 8.0,
+        "selected_id": 4
+      },
+      "candidate": {
+        "calibration_observations": 187,
+        "direct": 1501,
+        "direct_200ms_phase_forecast_error_rad": {
+          "count": 1501,
+          "max_abs": 0.1147074217202082,
+          "mean": -0.0010179441351886947,
+          "rms": 0.01801657741889276
+        },
+        "direct_frequency_error_hz": {
+          "count": 1501,
+          "max_abs": 0.007433191166130726,
+          "mean": -5.214430201065125e-07,
+          "rms": 0.0022058301587512706
+        },
+        "direct_phase_error_rad": {
+          "count": 1501,
+          "max_abs": 0.10901220301052561,
+          "mean": -0.0010172888705529035,
+          "rms": 0.017045898603034775
+        },
+        "elapsed_seconds": 0.792576214,
+        "fixture": "missing_pulses",
+        "one_hop_phase_innovation_rad": {
+          "count": 1500,
+          "max_abs": 0.021729820712676595,
+          "mean": -2.0967619582161015e-07,
+          "rms": 0.0016778004695629
+        },
+        "opportunities": 1501,
+        "present": 1501,
+        "reference_phase_rad": -1.3176001582971322,
+        "selected_at_seconds": 8.0,
+        "selected_id": 5
+      }
+    },
+    {
+      "fixture": "accent_pattern",
+      "baseline": {
+        "calibration_observations": 187,
+        "direct": 1501,
+        "direct_200ms_phase_forecast_error_rad": {
+          "count": 1501,
+          "max_abs": 0.20002343315475812,
+          "mean": -0.0043993597767977115,
+          "rms": 0.0700402601314822
+        },
+        "direct_frequency_error_hz": {
+          "count": 1501,
+          "max_abs": 0.0055536594830649655,
+          "mean": 7.035090787884174e-07,
+          "rms": 0.002013072316020846
+        },
+        "direct_phase_error_rad": {
+          "count": 1501,
+          "max_abs": 0.19349553547950293,
+          "mean": -0.004400243832365908,
+          "rms": 0.06778017277663946
+        },
+        "elapsed_seconds": 0.7853803,
+        "fixture": "accent_pattern",
+        "one_hop_phase_innovation_rad": {
+          "count": 1500,
+          "max_abs": 0.06893917053929499,
+          "mean": -2.1059422860769671e-07,
+          "rms": 0.022757779368760733
+        },
+        "opportunities": 1501,
+        "present": 1501,
+        "reference_phase_rad": -1.2285401429912173,
+        "selected_at_seconds": 8.0,
+        "selected_id": 5
+      },
+      "candidate": {
+        "calibration_observations": 187,
+        "direct": 1501,
+        "direct_200ms_phase_forecast_error_rad": {
+          "count": 1501,
+          "max_abs": 0.08264416722934342,
+          "mean": -0.0044370567040355096,
+          "rms": 0.0371318699842669
+        },
+        "direct_frequency_error_hz": {
+          "count": 1501,
+          "max_abs": 0.0055536594830649655,
+          "mean": 7.035090787884174e-07,
+          "rms": 0.002013072316020846
+        },
+        "direct_phase_error_rad": {
+          "count": 1501,
+          "max_abs": 0.08308676854354147,
+          "mean": -0.004437940759605164,
+          "rms": 0.03614442533784902
+        },
+        "elapsed_seconds": 0.884228113,
+        "fixture": "accent_pattern",
+        "one_hop_phase_innovation_rad": {
+          "count": 1500,
+          "max_abs": 0.00879253477893327,
+          "mean": -3.053390474825335e-07,
+          "rms": 0.004810230716255941
+        },
+        "opportunities": 1501,
+        "present": 1501,
+        "reference_phase_rad": -1.2284470678096853,
+        "selected_at_seconds": 8.0,
+        "selected_id": 7
+      }
+    }
+  ]
+}

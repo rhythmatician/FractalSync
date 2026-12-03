@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "source_sha256": "0c016abc70e3bd688b9071752b0b131bd57e8e337e8ec0dedb47472cc277ff11",
+  "source_file": "swing-phase-components.json",
+  "fps": 60,
+  "parameter": "palette_phase",
+  "space": "unwrapped_cycles",
+  "interpolation": "linear",
+  "interval": "half_open",
+  "first_frame": 22410,
+  "frame_count": 1350,
+  "start_seconds": 373.5,
+  "end_seconds": 396.0,
+  "nodes": [
+    {
+      "time_seconds": 373.5,
+      "value": 7.8947997276919635
+    },
+    {
+      "time_seconds": 396.0,
+      "value": 12.394799727691964
+    }
+  ],
+  "velocity_cycles_per_second": 0.2,
+  "acceleration_cycles_per_second_squared": 0.0,
+  "verification": {
+    "max_absolute_phase_error": 3.552713678800501e-15
+  },
+  "dependency": "Phase anchor comes from the earlier frozen bridge studio mid-band state; a separate 1.5 s entrance envelope precedes this segment and an integrated slowdown follows it.",
+  "limitations": "Stored phase only. Browser color/stretch processing and offline clip are separate; this timed studio phase is not CycleBank or live inference."
+}

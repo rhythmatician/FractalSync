@@ -145,6 +145,25 @@ fn budget_prunes_spline_queries_before_search_and_preserves_a_route_at_the_budge
 }
 
 #[test]
+fn impossible_budget_is_excluded_without_certifying_edges() {
+    let engine = engine(vec![]);
+    let state = engine.initial_state([-0.4375, 0.375], [0.0; 2]).unwrap();
+    let report = engine
+        .route_guidance(
+            &state,
+            OperationalRouteRequest {
+                length_budget: Some(0.01),
+                ..request([0.4375, 0.375])
+            },
+        )
+        .unwrap();
+    assert_eq!(report.status, OperationalRouteStatus::GraphBudgetExcluded);
+    assert!(report.graph_length_lower.unwrap() > 0.01);
+    assert_eq!(report.edge_certificate_queries, 0);
+    assert_eq!(report.cell_certificate_queries, 0);
+}
+
+#[test]
 fn partial_graph_without_a_witness_keeps_the_budget_as_a_lower_bound() {
     let engine = engine(vec![ReferenceCut {
         bounds: [-0.0625, 0.25, 0.0625, 0.5],

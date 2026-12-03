@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "generator_default_sha256": "dba11313a1198f6a128a2df9075bfa2f306b8cdc09db1553daf5cd075c39e4c6",
+  "generator_probe_sha256": "9549b4b4d81f0495cf61c26392278c7ea6ae39f9c9d323ac849963cc25bb2e86",
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "reference_target": -1.1,
+  "probe_target": -1.2,
+  "warp_frames": 151,
+  "prewarp_source_max_error": 0.0,
+  "warp_approved_max_error": 3.197442310920451e-14,
+  "warp_probe_delta_range": [
+    -0.04194988580182013,
+    -0.04194988580180592
+  ],
+  "live_incoming_roll": 26.476239793855218,
+  "live_probe_roll": 26.434289908053405,
+  "live_roll_branch": 4,
+  "live_reference_branch_margin_radians": 2.298960755119585,
+  "closing_incoming_roll": 29.025433138934257,
+  "closing_probe_roll": 28.983483253132437,
+  "closing_axis_branch": 9,
+  "closing_reference_branch_margin_radians": 0.7510992566261234,
+  "limits": "Single target counterfactual only. Branch margins are in incoming roll, not target-coefficient space; edited seed or other camera changes invalidate them."
+}
