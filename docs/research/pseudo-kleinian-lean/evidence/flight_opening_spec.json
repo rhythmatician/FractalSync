@@ -1,0 +1,104 @@
+{
+  "schema": "pseudo-kleinian-flight/1",
+  "name": "Through the morphing lattice opening",
+  "camera_radius": "0.0015",
+  "segments": [
+    {
+      "name": "opening",
+      "duration": "8",
+      "position_controls": [
+        [
+          "1.9948712915038336",
+          "0.1436340554860071",
+          "0.9657207673063857"
+        ],
+        [
+          "1.9948712915038336",
+          "0.1436340554860071",
+          "0.9657207673063857"
+        ],
+        [
+          "1.9948712915038336",
+          "0.1436340554860071",
+          "0.9657207673063857"
+        ],
+        [
+          "2.155874823594443",
+          "0.7201992779522544",
+          "0.9250955670386352"
+        ],
+        [
+          "2.155874823594443",
+          "0.7201992779522544",
+          "0.9250955670386352"
+        ],
+        [
+          "2.155874823594443",
+          "0.7201992779522544",
+          "0.9250955670386352"
+        ]
+      ],
+      "native_controls": [
+        [
+          "1.1268922430225832",
+          "0.022578768943496443"
+        ],
+        [
+          "1.1268922430225832",
+          "0.022578768943496443"
+        ],
+        [
+          "1.1276535964807186",
+          "0.028578768943496445"
+        ],
+        [
+          "1.1276535964807186",
+          "0.028578768943496445"
+        ],
+        [
+          "1.1268922430225832",
+          "0.022578768943496443"
+        ],
+        [
+          "1.1268922430225832",
+          "0.022578768943496443"
+        ]
+      ]
+    }
+  ],
+  "reference_pixel_top_left_480x320": [
+    315,
+    111
+  ],
+  "reference_direction": [
+    0.2683392201510159,
+    0.9609420374437455,
+    -0.06770866711291756
+  ],
+  "travel_length": 0.6,
+  "render": {
+    "fps": 30,
+    "width": 480,
+    "height": 320
+  },
+  "camera": {
+    "up": [
+      "0.0",
+      "0.24764904632019927",
+      "0.9688498076878045"
+    ],
+    "mode": "tangent",
+    "look_ahead": 0.1,
+    "fov": 0.6
+  },
+  "selection": {
+    "candidate_source": "flight_candidates_near_original_opening.json",
+    "candidate_source_sha256": "1f6a5cd9ffe165b44afe14811814c2f74a3cf46577501fe4c042b838752fd629",
+    "reference_pixel_top_left_480x320": [
+      315,
+      111
+    ],
+    "geometry": "Zero-offset union of finite signed outer-depth 11 and 12 layers",
+    "scope": "Selected from sampled opening probes; clearance is established only by the separate whole-flight enclosure report."
+  }
+}

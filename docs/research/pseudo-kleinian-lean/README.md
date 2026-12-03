@@ -249,3 +249,12 @@ ellipse. The interval program is a conventional exact-integer calculation,
 separate from the conditional Lean theorem and from shader floating-point
 verification. The larger rectangular sweep remains inconclusive, two selected
 straight opening corridors close, and numerical rendering sensitivity remains.
+
+The [deliberate-flight experiment](FLIGHT_EXPERIMENT.md) then selects a visible
+lattice gap and renders a smooth eight-second, 30 fps flight looking along its
+path. Exact rational Bezier time subdivision and the existing interval encloser
+verify radius-0.0015 camera clearance throughout the synchronized morph. A
+separate exact-real bracket and continuity argument establishes that frozen
+morphology intersects the same-radius camera ball. The movie, matched-pose
+controls, full accepted-cell enclosures and temporal refinement diagnostics are
+retained; real-time performance and numerical rendering convergence remain open.

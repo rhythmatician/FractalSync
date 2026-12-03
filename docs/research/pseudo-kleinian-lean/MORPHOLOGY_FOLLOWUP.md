@@ -29,10 +29,12 @@ corridor, arbitrary morphology changes, or a flight through a selected arch.
 The full rectangular parameter sweep exhausted its budget; that larger-domain
 question remains unresolved.
 
-The next useful experiment is an intentional flight through a recognizable
-opening with a larger certified radius, while separating rendering sensitivity
-from actual geometric change. The current detour supplies an existence witness;
-its corners and fixed viewing direction are not yet performance choreography.
+The subsequent [intentional-flight experiment](FLIGHT_EXPERIMENT.md) completes
+that next step: a smooth, forward-looking shot through a selected lattice gap,
+with a continuously checked radius of 0.0015. A separate interval/continuity
+argument establishes a surface intersection for the same camera ball when
+morphology is frozen. The shot therefore makes the effect of the morph concrete,
+while its temporal controls expose remaining renderer sensitivity.
 
 ## Checked passage theorem
 
