@@ -34,6 +34,9 @@ jobs:
           if test -f runtime-core/tests/project_inverse_landmark.rs; then
             cargo test -p runtime_core --release --test project_inverse_landmark
           fi
+          if test -f runtime-core/tests/project_landmark_validation.rs; then
+            cargo test -p runtime_core --release --test project_landmark_validation
+          fi
           cargo build -p runtime_core --release --bin fractalsync_project
       - name: Native workflow tests
         env:
