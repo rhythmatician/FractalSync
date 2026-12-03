@@ -65,6 +65,7 @@ class Hypothesis:
         self.rate = (a[1]/p + b[1]/q)/2
         self.p00, self.p01, self.p11 = 0.06**2, 0.0, 0.15**2
         self.age = self.support_time = self.strict_time = self.turns = self.gap = 0.0
+        self.joint_gap = 0.0
         self.hard = 0
         self.acquired = False
 
@@ -80,6 +81,7 @@ class Hypothesis:
         self.p11 += q*d
         self.age += d
         self.gap += d
+        self.joint_gap += d
 
     def update(self, delta, variance, index):
         # Scalar Kalman update using the pre-update covariance entries.
@@ -118,7 +120,7 @@ class Hypothesis:
         self.hard = self.hard + 1 if observed and hard else 0
         if self.hard >= 3:
             return None, "contradiction"
-        if observed and soft and (native or policy == "persistent"):
+        if observed and soft and (native or policy in ("persistent", "anchor")):
             _, _, p, q = self.key
             multiplier = 1 if native else 4
             phase_var = max(0.012, 0.08/hypot(p,q))**2 * multiplier
@@ -128,14 +130,27 @@ class Hypothesis:
             self.support_time += DT
             self.strict_time += DT if native else 0
             self.turns += self.rate*DT
-            self.gap = 0.0
+            self.gap = self.joint_gap = 0.0
             label = "strict" if native else "soft"
         else:
             if policy == "strict":
                 return None, "strict_dropout"
-            if self.gap > 0.35:
-                return None, "expired"
             label = "coast" if not hard else "contradicted"
+            # One surviving constituent can refine phase and rate, but cannot
+            # confirm the relationship. Do not count it toward acquisition.
+            if policy == "anchor" and self.acquired and (a is None) != (b is None):
+                _, _, p, q = self.key
+                m, order, offset = (a,p,self.offset_a) if a is not None else (b,q,self.offset_b)
+                e = wrap(m[2]/TAU-order*self.phase-offset)
+                f = m[1]/order
+                if (sqrt(self.p00+0.02**2)*order <= 0.25 and abs(e) <= 0.20 and
+                        abs(f-self.rate)/max(f,0.15) <= 0.12 and self.joint_gap <= 0.75):
+                    self.update(e/order, max(0.035,0.16/order)**2, 0)
+                    self.update(f-self.rate, max(0.035,0.08*f)**2, 1)
+                    self.gap = 0.0
+                    label = "anchor"
+            if self.gap > 0.35 or self.joint_gap > (0.75 if policy == "anchor" else 0.35):
+                return None, "expired"
         if not 0.15 <= self.rate <= 6 or not isfinite(self.rate):
             return None, "rate_outside"
         self.acquired |= (self.support_time >= 0.35 and self.strict_time >= 0.18 and
@@ -152,7 +167,7 @@ class Hypothesis:
 
 class Tracker:
     def __init__(self, policy):
-        if policy not in ("strict", "coast", "persistent"):
+        if policy not in ("strict", "coast", "persistent", "anchor"):
             raise ValueError(policy)
         self.policy = policy
         self.active = {}
@@ -232,6 +247,7 @@ def build_tracks(rows, policy):
             w["available_ticks"] += bool(cs)
             w["clock_observations"] += len(cs)
             w["coast_observations"] += sum(c.support == "coast" for c in cs)
+            w["anchor_observations"] += sum(c.support == "anchor" for c in cs)
             for horizon in (5,24):
                 w[f"forecastable_{horizon}"] += any(c.project(horizon*DT)[1]<=0.12 for c in cs)
     return tracks, {"policy":policy,"counts":dict(tracker.counts),
