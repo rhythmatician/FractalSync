@@ -105,6 +105,20 @@ try {
     await delay(200);
   }
   assert(ready, 'Rehearsal server did not become ready.');
+  // The rehearsal page imports /src/wasm; JuliaRenderer loads /wasm. Both
+  // must expose the real build even though this server skips vite.config.ts.
+  for (const file of ['orbit_synth_wasm.js', 'orbit_synth_wasm_bg.wasm']) {
+    const built = await readFile(join(root, 'frontend/src/wasm', file));
+    for (const prefix of ['/src/wasm/', '/wasm/']) {
+      const path = prefix + file;
+      const response = await fetch(origin + path, {signal: AbortSignal.timeout(10000)});
+      assert(response.ok, `${path} returned HTTP ${response.status}; prepare both WASM asset directories.`);
+      const served = Buffer.from(await response.arrayBuffer());
+      if (prefix === '/wasm/' || file.endsWith('.wasm')) {
+        assert(served.equals(built), `${path} must serve the same compiled binding as frontend/src/wasm.`);
+      }
+    }
+  }
   for (const check of ['check_patchbay_prototype.mjs', 'check_recovered_zoom_splines.mjs']) {
     console.log(`Running ${check} against the real rehearsal server.`);
     await run(process.execPath, [join(root, 'scripts/lateralus', check), origin]);

@@ -11,6 +11,7 @@ on:
       - 'wasm-orbit/**'
       - 'shared/shaders/**'
       - 'frontend/src/lib/**'
+      - 'frontend/vite.config.ts'
       - 'frontend/package.json'
       - 'frontend/package-lock.json'
       - 'frontend/.npmrc'
@@ -57,6 +58,10 @@ jobs:
           cargo build --locked -p runtime_core --example choreography_preview
           cargo install wasm-pack --locked
           wasm-pack build wasm-orbit --target web --out-dir ../frontend/src/wasm
+          # The custom rehearsal server skips vite.config.ts, which normally
+          # serves this same compiled binding at the renderer's /wasm URL.
+          mkdir -p frontend/public/wasm
+          cp frontend/src/wasm/orbit_synth_wasm.js frontend/src/wasm/orbit_synth_wasm_bg.wasm frontend/public/wasm/
       - name: Check patchbay controls and recovered zoom UI
         # Uses the approved score and temporary silent audio. Original studio
         # audio/bands remain unavailable; their evidence guards stay enabled.

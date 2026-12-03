@@ -7,6 +7,10 @@ separate predictable detuning from locking, and expose landmark/crop sensitivity
 It extends the [two-stage spectra study](two-stage-perceptual-spectra.md)
 without changing runtime or training contracts.
 
+Issue #283: [Recursive architecture and flight](283-recursive-architecture.md)
+develops proof contracts for the prospective 3D exploration. This work leaves
+the current Julia renderer, Player, and runtime contracts unchanged.
+
 Issue #247: [Gesture execution and development](247-gesture-execution-development.md)
 derives target motion and phase-gauge dependence, distinguishes traversal clocks,
 and proposes matched tracking and perceptual comparisons. Lean checks the local
@@ -41,6 +45,7 @@ reproduction commands and quantitative results for those experiments.
 | Issue | Research note | Main progress | Practical consequence |
 | --- | --- | --- | --- |
 | #343 | [Causal common-cycle phase structure](343-causal-phase-structure.md), [clock diagnosis](343-cycle-clock-diagnosis.md), [shape and acquisition](343-clock-shape-acquisition.md), [production phase calibration and Schism](cycle-bank-phase-calibration.md) | `cycle-bank/3` reduces transfer-phase amplification; native controls preserve tested rate tracking; causal held-out event predictions improve in several passages of Schism | Fast/off-center rectangular signals, some FM cases, opening/ending passages, and long-horizon coverage retain failures. One recording and feature-event oracles do not establish beat, meter, or perceptual correctness. |
+| #283 | [Recursive architecture and flight](283-recursive-architecture.md) | 250 checked declarations: actual contractive limits and projected errors; recursive motion and clearance; constructive localized deformation; bounded LOD; exact binary connectedness locus; derived address metric and length barrier; heading-plane geometry | Mathematical contracts and obstructions now constrain the candidate design. A specific solid generator, perceptual validation, numerical execution and measured frame pacing remain open. |
 | #157/#159 | [Metric foundations](157-scale-metric.md) | Checked rank-one positive metric, two-sided inverse, arbitrary-dimensional determinant, conditional anisotropy, plane rotations, and exact impulse-energy bound | One shared metric supports the downstream proofs. Exact algebra does not certify floating-point thresholds or provider derivatives. |
 | #159 | [Differential mechanics](159-differential-mechanics.md) | Actual field Hessians and scale identities; local compact connection with Koszul uniqueness; continuous work-energy and dissipation; normalized Map differential and quadratic residual | The local geometric coefficients now connect to actual calculus. Smoothness, derivative bounds, and the equation of motion remain explicit hypotheses. |
 | #159 | [Explicit potentials and controls](159-potential-controls.md), [discrete steps](159-discrete-mechanics.md) | Actual Shore and secant-wall forces, full crest budget, momentum derivative, intrinsic drive/drag and candidate control contracts; frozen-metric step energy and sharp explicit-drag condition | Continuous energy and fixed-configuration algebra have checked assumptions. The separate changing-metric extension now handles the exact-real ordered step; executable provider and floating-point correspondence remain open. |
