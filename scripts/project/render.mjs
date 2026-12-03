@@ -75,7 +75,9 @@ export async function createProjectRenderer(canvas, { fixedSize = false } = {}) 
     gl.viewport(0, 0, canvas.width, canvas.height);
     v2('u_resolution', canvas.width, canvas.height);
     v2('u_juliaSeed', read('julia.seed_real'), read('julia.seed_imag'));
-    v2('u_viewCenter', read('camera.center_real'), read('camera.center_imag'));
+    const center = frame.camera_tracking?.center ?? [read('camera.center_real'), read('camera.center_imag')];
+    if (!center.every(Number.isFinite)) throw new Error('Invalid resolved landmark camera center.');
+    v2('u_viewCenter', center[0], center[1]);
     f('u_viewRotation', read('camera.rotation'));
     f('u_hue', read('color.palette_phase'));
     f('u_sat', read('color.saturation'));
