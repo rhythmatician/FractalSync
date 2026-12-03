@@ -1,0 +1,308 @@
+{
+  "audit_version": 1,
+  "created_utc": "2026-12-03T23:04:15.041674+00:00",
+  "auditor_sha256": "fdbe105c1519bd3e1723c11b09f8ed2ae92f3df9415aed92bbaa319f37579b79",
+  "status": "passed",
+  "conditions": [
+    "forward-detail",
+    "forward-moving",
+    "forward-overview"
+  ],
+  "directions": [
+    "forward"
+  ],
+  "streams": 26,
+  "seed_samples": 7800,
+  "seed_components": 15600,
+  "fps": 30,
+  "frames_per_stream": 300,
+  "max_seed_discrepancy": 3.919279910040356e-14,
+  "seed_discrepancy_tolerance": 1e-10,
+  "float32_mismatched_components": 0,
+  "native_query_export_mismatched_components": 0,
+  "nonseed_mismatched_frames": 0,
+  "exact_native_hold_frames": 1586,
+  "checks": [
+    "nonempty exact filename, stream, query and result coverage",
+    "300 finite frames and native coordinate pairs per stream",
+    "native query times exactly match exported source times",
+    "exported seeds exactly match native query binary64 values",
+    "all nonseed fields and timestamps preserved exactly",
+    "seed errors satisfy the binary64 Euclidean tolerance",
+    "every seed component has identical IEEE binary32 bits",
+    "strictly increasing source clocks and exact native endpoint holds"
+  ],
+  "scope": "Recorded seed-route and shader-input verification; does not compare pixels across rendering backends or compile the offline camera/timing functions into a native project.",
+  "tracks": [
+    {
+      "condition": "forward-detail",
+      "stream": "sensitivity/matched",
+      "frames": 300,
+      "max_seed_discrepancy": 3.9080836092714983e-14,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-detail",
+      "stream": "sensitivity/original",
+      "frames": 300,
+      "max_seed_discrepancy": 3.913677889836237e-14,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-detail",
+      "stream": "sensitivity/other_camera",
+      "frames": 300,
+      "max_seed_discrepancy": 3.913634584593049e-14,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-detail",
+      "stream": "sensitivity/shared_camera",
+      "frames": 300,
+      "max_seed_discrepancy": 3.908126976024033e-14,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-detail",
+      "stream": "shore/matched",
+      "frames": 300,
+      "max_seed_discrepancy": 2.777777120143555e-15,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-detail",
+      "stream": "shore/original",
+      "frames": 300,
+      "max_seed_discrepancy": 2.7251396047830617e-15,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-detail",
+      "stream": "shore/other_camera",
+      "frames": 300,
+      "max_seed_discrepancy": 2.7223112287176285e-15,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-detail",
+      "stream": "shore/shared_camera",
+      "frames": 300,
+      "max_seed_discrepancy": 2.6668472207145996e-15,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-moving",
+      "stream": "sensitivity/joint",
+      "frames": 300,
+      "max_seed_discrepancy": 3.919279910040356e-14,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-moving",
+      "stream": "sensitivity/locked_fit",
+      "frames": 300,
+      "max_seed_discrepancy": 3.908126976024033e-14,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-moving",
+      "stream": "sensitivity/moving_seed",
+      "frames": 300,
+      "max_seed_discrepancy": 3.919279910040356e-14,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-moving",
+      "stream": "sensitivity/original",
+      "frames": 300,
+      "max_seed_discrepancy": 3.913677889836237e-14,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-moving",
+      "stream": "sensitivity/static_seed",
+      "frames": 300,
+      "max_seed_discrepancy": 3.902576062784518e-14,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-moving",
+      "stream": "shore/joint",
+      "frames": 300,
+      "max_seed_discrepancy": 2.8332447843781518e-15,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-moving",
+      "stream": "shore/locked_fit",
+      "frames": 300,
+      "max_seed_discrepancy": 2.7894008272968645e-15,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-moving",
+      "stream": "shore/moving_seed",
+      "frames": 300,
+      "max_seed_discrepancy": 2.8332447843781518e-15,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-moving",
+      "stream": "shore/original",
+      "frames": 300,
+      "max_seed_discrepancy": 2.7251396047830617e-15,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-moving",
+      "stream": "shore/static_seed",
+      "frames": 300,
+      "max_seed_discrepancy": 2.7223112287176285e-15,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-overview",
+      "stream": "sensitivity/matched",
+      "frames": 300,
+      "max_seed_discrepancy": 3.913634584593049e-14,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-overview",
+      "stream": "sensitivity/original",
+      "frames": 300,
+      "max_seed_discrepancy": 3.913677889836237e-14,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-overview",
+      "stream": "sensitivity/other_camera",
+      "frames": 300,
+      "max_seed_discrepancy": 3.9080836092714983e-14,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-overview",
+      "stream": "sensitivity/shared_camera",
+      "frames": 300,
+      "max_seed_discrepancy": 3.902576062784518e-14,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-overview",
+      "stream": "shore/matched",
+      "frames": 300,
+      "max_seed_discrepancy": 2.7223112287176285e-15,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-overview",
+      "stream": "shore/original",
+      "frames": 300,
+      "max_seed_discrepancy": 2.7251396047830617e-15,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-overview",
+      "stream": "shore/other_camera",
+      "frames": 300,
+      "max_seed_discrepancy": 2.777777120143555e-15,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    },
+    {
+      "condition": "forward-overview",
+      "stream": "shore/shared_camera",
+      "frames": 300,
+      "max_seed_discrepancy": 2.7223112287176285e-15,
+      "float32_mismatched_components": 0,
+      "native_query_export_mismatched_components": 0,
+      "nonseed_mismatched_frames": 0,
+      "exact_native_hold_frames": 61
+    }
+  ],
+  "input_sha256": {
+    "native/queries.json": "6e3770ef0afc85df5ebf867ea44034286a80b731708001cf7c541f3e28eee686",
+    "native/native-queries.json": "87d9e5b5e1269a438170cf54628adc483a143c61a3e8af907ec4232b49129be0",
+    "original/forward-detail-frames.json": "76590d6bd7dd39274077227a8133dbd6f76efcd68cd3406b0adc38bd8f0ff9bf",
+    "native/forward-detail-frames.json": "98a2d7d4bfc59c7c23957a7f3ffae8c7476c51a28dabe6b462363b1bc4d0d2f4",
+    "original/forward-moving-frames.json": "06f83d77a6bc3d103c3d6cce8a1b817db8a2184d2666c77304ed4c4be1175798",
+    "native/forward-moving-frames.json": "61be0023efb29e369c3de9e980ffed9d71760b0f18309b73ab45bdc895b212e7",
+    "original/forward-overview-frames.json": "18fd8b2e515a4bcc32b897dea7254db29782666b532c65ad56b6abb723436ab8",
+    "native/forward-overview-frames.json": "63901ad5bd2e364074ed10a62228eebceab9489538792d8973e44452c1d33f76"
+  }
+}

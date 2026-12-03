@@ -1,0 +1,123 @@
+{
+  "status": "compiled_and_verified",
+  "date": "2026-12-03",
+  "source_commit": "6d71d619a651976855a564d7e4b7e8fc6319d61f",
+  "build_elapsed_seconds": 38.36,
+  "native_runner_changed_for_build": false,
+  "native_forward_seed_samples": 7800,
+  "max_native_reconstruction_seed_discrepancy": 3.919279910040356e-14,
+  "shader_f32_seed_component_mismatches": 0,
+  "nonseed_mismatched_frames": 0,
+  "additional_dense_sample_count": 6692,
+  "all_four_solver_diagnostics_exactly_match_committed": true,
+  "reverse_shore_resolution_limited_query_count": 72,
+  "static_full_resolution_common_diagnostics_exact_match_count": 8,
+  "moving_reference_resolution_all_diagnostics_exact_match_count": 10,
+  "full_resolution": [
+    555,
+    490
+  ],
+  "reference_moving_resolution": [
+    278,
+    246
+  ],
+  "fps": 30,
+  "full_resolution_static": [
+    {
+      "view": "overview",
+      "metric": "shore",
+      "original_E_pp": 3.69590267015584,
+      "matched_E_pp": 0.2195316477274858,
+      "reduction_percent": 94.06013449704213
+    },
+    {
+      "view": "overview",
+      "metric": "sensitivity",
+      "original_E_pp": 2.176135121087043,
+      "matched_E_pp": 0.1730603955785742,
+      "reduction_percent": 92.04735064924986
+    },
+    {
+      "view": "detail",
+      "metric": "shore",
+      "original_E_pp": 1.429385881745772,
+      "matched_E_pp": 0.18194104167380604,
+      "reduction_percent": 87.27138388609286
+    },
+    {
+      "view": "detail",
+      "metric": "sensitivity",
+      "original_E_pp": 4.367117749874329,
+      "matched_E_pp": 0.37328082937066276,
+      "reduction_percent": 91.45246703317298
+    }
+  ],
+  "full_resolution_moving": [
+    {
+      "variant": "original",
+      "shore_E_pp": 2.130537944488453,
+      "shore_total_rgb": 192.33045045045046,
+      "shore_half_resolution_E_pp": 2.257895549338049,
+      "shore_half_rate_E_pp": 2.4519569607692597,
+      "sensitivity_E_pp": 2.532897034145314,
+      "sensitivity_total_rgb": 184.71788196359626,
+      "sensitivity_half_resolution_E_pp": 2.657688695293861,
+      "sensitivity_half_rate_E_pp": 2.85691947894262
+    },
+    {
+      "variant": "static_seed",
+      "shore_E_pp": 2.2150455572955714,
+      "shore_total_rgb": 189.73726052583197,
+      "shore_half_resolution_E_pp": 2.3512905703370253,
+      "shore_half_rate_E_pp": 2.539733831328522,
+      "sensitivity_E_pp": 2.2339298028671952,
+      "sensitivity_total_rgb": 188.97198259483974,
+      "sensitivity_half_resolution_E_pp": 2.3660464007565314,
+      "sensitivity_half_rate_E_pp": 2.5592328351711795
+    },
+    {
+      "variant": "moving_seed",
+      "shore_E_pp": 2.106425616990857,
+      "shore_total_rgb": 191.31648709934424,
+      "shore_half_resolution_E_pp": 2.232091117328763,
+      "shore_half_rate_E_pp": 2.4331028929562746,
+      "sensitivity_E_pp": 2.501796893579474,
+      "sensitivity_total_rgb": 184.63659741374028,
+      "sensitivity_half_resolution_E_pp": 2.60987502201373,
+      "sensitivity_half_rate_E_pp": 2.8094514083414825
+    },
+    {
+      "variant": "locked_fit",
+      "shore_E_pp": 1.7671943426654555,
+      "shore_total_rgb": 201.10843169700314,
+      "shore_half_resolution_E_pp": 1.9107820901111003,
+      "shore_half_rate_E_pp": 2.1211615048887844,
+      "sensitivity_E_pp": 1.8986570050882297,
+      "sensitivity_total_rgb": 197.7296954096954,
+      "sensitivity_half_resolution_E_pp": 2.040522781637248,
+      "sensitivity_half_rate_E_pp": 2.2402387247780555
+    },
+    {
+      "variant": "joint",
+      "shore_E_pp": 0.7750800208502157,
+      "shore_total_rgb": 188.37655451369739,
+      "shore_half_resolution_E_pp": 0.8328526909389545,
+      "shore_half_rate_E_pp": 0.8600116513453632,
+      "sensitivity_E_pp": 0.8966049049089004,
+      "sensitivity_total_rgb": 180.37459827174112,
+      "sensitivity_half_resolution_E_pp": 0.9344879162966567,
+      "sensitivity_half_rate_E_pp": 0.9726879086971961
+    }
+  ],
+  "renderer_backend": {
+    "vendor": "Mesa",
+    "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "version": "OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1",
+    "library": "libGLESv2.so.2"
+  },
+  "contract_tests": {
+    "passed": 7,
+    "failed": 0
+  },
+  "scope": "Native CompiledProject seed-path compilation and evaluation; offline saved timing maps and camera tracks preserved. No application timing-group implementation, current-main build, Windows build, music evaluation, or global geometric error certificate."
+}
