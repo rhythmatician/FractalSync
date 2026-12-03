@@ -11,7 +11,7 @@ output{display:block;overflow-wrap:anywhere;margin:.6rem 0}button,input{font:inh
 </style>
 <h1>Continuous performance audition</h1>
 <p>Independent experimental score. The approved recorded rehearsal is unchanged. Preview time is independent of audio while paused; playing uses the media clock. The legacy palette, background and echo effects are not applied.</p>
-<audio controls preload="metadata" src="/__studio.mp3"></audio>
+<audio preload="metadata" src="/__studio.mp3"></audio>
 <div class="controls">
   <label>Load performance/1 <input id="score" type="file" accept=".json,application/json" disabled></label>
   <label>Preview seconds <input id="time" type="number" min="0" step="0.001" value="0"></label>
@@ -80,7 +80,7 @@ try{
     if(event.persisted)return;
     disposed=true;++generation;cancelAnimationFrame(frame);path?.free();path=null;renderer.dispose();
   });
-  controls();loop();
+  audio.controls=true;controls();loop();
 }catch(error){status.value='Initialization failed: '+String(error);}
 </script>
 </html>

@@ -28,7 +28,8 @@ try{
     frames.push({time:t,pixels});
   }
   const difference=(a,b)=>a.reduce((sum,x,i)=>sum+(i%4===3?0:Math.abs(x-b[i])),0)/(64*64*3*255);
-  const colors=new Set(frames[0].pixels.filter((_,i)=>i%4!==3));
+  const colors=new Set();
+  for(let i=0;i<frames[0].pixels.length;i+=4)colors.add(frames[0].pixels.slice(i,i+3).join(','));
   assert(colors.size>1,'Initial renderer output is uniform');
   const changes=frames.slice(1).map((f,i)=>difference(f.pixels,frames[i].pixels));
   assert(changes.slice(0,5).some(d=>d>0.001),'Moving performance produced no measurable image change');
