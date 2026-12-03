@@ -1,0 +1,234 @@
+{
+  "method": "piecewise-linear path disk guards; binary64 operational research only",
+  "inputBlobs": [
+    {
+      "name": "spiral-branch-landmark.json",
+      "sha": "d2881dd86df40db3110b584e57a03ee22dffebd4"
+    },
+    {
+      "name": "seeded-causal-spiral-assessment.json",
+      "sha": "9ef0f6df57bfdbe1e31a306471eba1ec839403df"
+    },
+    {
+      "name": "seeded-causal-spiral-case.json",
+      "sha": "840c3a5c7eacf116b85f41500e5f4c47f7941d66"
+    }
+  ],
+  "recorded": {
+    "frames": 2031,
+    "requested_frames": 2031,
+    "steps": 2479,
+    "splits": 449,
+    "maxSubsteps": 83,
+    "maxSubstepsFrame": 281,
+    "minMultiplier": 1.4207767030107592,
+    "minRoot": 0.06782660257857503,
+    "changedBits": 22,
+    "maxJump": 0.016064105233502463,
+    "failure": null,
+    "initialEncodingError": 6.237289866329939e-16,
+    "referenceEndpointError": 5.721958498152797e-16,
+    "checkpoints": 18,
+    "packedWordBytes": 32,
+    "rawLevelsBytes": 4016,
+    "maxCheckpointError": 0,
+    "changedCheckpoints": 0,
+    "maxReplayError": 0,
+    "replayedFrames": 2014,
+    "outsideMarkedChart": 262,
+    "oneChart": {
+      "firstRejectedFrame": 72,
+      "reason": "critical disk",
+      "parameter": [
+        0.31283901893181365,
+        0.14677014439765607
+      ]
+    },
+    "gaps": [
+      {
+        "gap": 1,
+        "tested": 2030,
+        "diskAccepted": 1981,
+        "lengthAccepted": 1981,
+        "maxErrorDisk": 0,
+        "maxErrorLength": 0,
+        "bitMismatches": 0
+      },
+      {
+        "gap": 10,
+        "tested": 203,
+        "diskAccepted": 154,
+        "lengthAccepted": 151,
+        "maxErrorDisk": 0,
+        "maxErrorLength": 0,
+        "bitMismatches": 0
+      },
+      {
+        "gap": 60,
+        "tested": 33,
+        "diskAccepted": 22,
+        "lengthAccepted": 21,
+        "maxErrorDisk": 0,
+        "maxErrorLength": 0,
+        "bitMismatches": 0
+      },
+      {
+        "gap": 300,
+        "tested": 6,
+        "diskAccepted": 3,
+        "lengthAccepted": 3,
+        "maxErrorDisk": 0,
+        "maxErrorLength": 0,
+        "bitMismatches": 0
+      }
+    ]
+  },
+  "perturbation": {
+    "frames": 2031,
+    "requested_frames": 2031,
+    "steps": 2480,
+    "splits": 450,
+    "maxSubsteps": 84,
+    "maxSubstepsFrame": 281,
+    "minMultiplier": 1.4207781882581212,
+    "minRoot": 0.06771285602755174,
+    "changedBits": 22,
+    "maxJump": 0.016064089910754305,
+    "failure": null,
+    "initialEncodingError": 6.237289866329939e-16,
+    "referenceEndpointError": 6.713178136967714e-16,
+    "checkpoints": 18,
+    "packedWordBytes": 32,
+    "rawLevelsBytes": 4016,
+    "maxCheckpointError": 0,
+    "changedCheckpoints": 0,
+    "maxReplayError": 0,
+    "replayedFrames": 2014,
+    "outsideMarkedChart": 262,
+    "oneChart": {
+      "firstRejectedFrame": 72,
+      "reason": "critical disk",
+      "parameter": [
+        0.3128386368495137,
+        0.14677132032606055
+      ]
+    },
+    "gaps": [
+      {
+        "gap": 1,
+        "tested": 2030,
+        "diskAccepted": 1981,
+        "lengthAccepted": 1981,
+        "maxErrorDisk": 0,
+        "maxErrorLength": 0,
+        "bitMismatches": 0
+      },
+      {
+        "gap": 10,
+        "tested": 203,
+        "diskAccepted": 153,
+        "lengthAccepted": 150,
+        "maxErrorDisk": 0,
+        "maxErrorLength": 0,
+        "bitMismatches": 0
+      },
+      {
+        "gap": 60,
+        "tested": 33,
+        "diskAccepted": 12,
+        "lengthAccepted": 9,
+        "maxErrorDisk": 0,
+        "maxErrorLength": 0,
+        "bitMismatches": 0
+      },
+      {
+        "gap": 300,
+        "tested": 6,
+        "diskAccepted": 1,
+        "lengthAccepted": 0,
+        "maxErrorDisk": 0,
+        "maxErrorLength": 0,
+        "bitMismatches": 0
+      }
+    ]
+  },
+  "monodromy": {
+    "critical": -1.5436890126920761,
+    "loopRadius": 0.04,
+    "vertices": 13,
+    "initial": [
+      0,
+      0.14857925664035943
+    ],
+    "afterOneLoop": [
+      0,
+      -0.14857925664035943
+    ],
+    "afterTwoLoops": [
+      0,
+      0.14857925664035943
+    ],
+    "once": {
+      "frames": 13,
+      "requested_frames": 13,
+      "steps": 48,
+      "splits": 36,
+      "maxSubsteps": 4,
+      "maxSubstepsFrame": 1,
+      "minMultiplier": 1.648538474473857,
+      "minRoot": 0.14605590875600694,
+      "changedBits": 1,
+      "maxJump": 0.009874142275391157,
+      "failure": null
+    },
+    "twice": {
+      "frames": 25,
+      "requested_frames": 25,
+      "steps": 96,
+      "splits": 72,
+      "maxSubsteps": 4,
+      "maxSubstepsFrame": 1,
+      "minMultiplier": 1.648538474473857,
+      "minRoot": 0.14605590875600694,
+      "changedBits": 2,
+      "maxJump": 0.009874142275391157,
+      "failure": null
+    },
+    "oneChart": {
+      "firstRejectedFrame": 1,
+      "reason": "critical disk",
+      "parameter": [
+        -1.5090479965406987,
+        0.019999999999999997
+      ]
+    },
+    "rejectedUnknownLoopEnclosure": "critical disk",
+    "endpointOnlyResult": [
+      0,
+      0.14857925664035943
+    ],
+    "endpointOnlyError": 0.29715851328071885,
+    "criticalPath": {
+      "frames": 1,
+      "requested_frames": 2,
+      "steps": 88,
+      "splits": 89,
+      "maxSubsteps": 0,
+      "maxSubstepsFrame": null,
+      "minMultiplier": 1.648538474473857,
+      "minRoot": 0.00032541025758938086,
+      "changedBits": 0,
+      "maxJump": 0.011175754717323239,
+      "failure": {
+        "frame": 1,
+        "reason": "critical disk",
+        "parameter": [
+          -1.5436890126920761,
+          0
+        ]
+      }
+    },
+    "signWordBefore": "05",
+    "signWordAfter": "0d"
+  }
+}
