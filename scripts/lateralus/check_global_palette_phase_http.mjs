@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+const base=process.argv[2]??'http://127.0.0.1:3264';
+const [score,meta,evidence]=await Promise.all(['/__rehearsal.json','/__choreography-metadata','/__global-palette-phase-splines.json'].map(path=>fetch(base+path).then(r=>{assert.ok(r.ok);return r.json()})));
+const curves=evidence.segments.map(({interpolation,keyframes,reference_keyframes})=>({interpolation,keyframes,reference_keyframes}));
+const plan={version:1,reference_sha256:meta.reference_sha256,bands_sha256:meta.bands_sha256,scenes:score.cues.map(([start],i)=>({start,end:score.cues[i+1]?.[0]??score.frames.length/score.fps,lanes:[]})),global_palette_phase:curves};
+const send=p=>fetch(base+'/__choreography-preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p)});
+let r=await send(plan);assert.ok(r.ok,await r.clone().text());let result=await r.json();assert.deepEqual(result.frames,score.frames,'default phase remains exact');
+const changed=structuredClone(plan),original=curves[0].keyframes;changed.global_palette_phase[0].keyframes.splice(1,0,{time:384.75,value:(original[0].value+original[1].value)/2+.1});r=await send(changed);assert.ok(r.ok,await r.clone().text());result=await r.json();
+let count=0;for(let i=0;i<score.frames.length;i++){if(result.frames[i][5]!==score.frames[i][5]){count++;assert.ok(i/60>=373.5&&i/60<396)}assert.deepEqual(result.frames[i].filter((_,j)=>j!==5),score.frames[i].filter((_,j)=>j!==5));}assert.ok(count>1000);assert.ok(Math.abs(result.frames[384.75*60][5]-score.frames[384.75*60][5]-.1)<1e-12);
+const invalid=structuredClone(changed);invalid.global_palette_phase[0].reference_keyframes[0].value+=.1;r=await send(invalid);assert.equal(r.status,409);
+const edge=structuredClone(plan);edge.global_palette_phase[0].keyframes[0].value+=.1;r=await send(edge);assert.equal(r.ok,false);
+const conflict=structuredClone(changed);conflict.scenes.find(s=>s.start===372).lanes.push({parameter:'palette_phase',keyframes:[{time:380,value:.1}]});r=await send(conflict);assert.equal(r.ok,false);
+console.log(`Global palette phase HTTP: exact default, ${count} edited frames, phase-only changes and guards passed.`);

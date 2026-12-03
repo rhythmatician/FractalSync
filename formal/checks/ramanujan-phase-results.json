@@ -1,0 +1,2626 @@
+{
+  "schema": "ramanujan-phase-offline/1",
+  "script_sha256": "16d0a060240fa3fb30c0a1c79276daf5754aa185a674cee3c878db715ec8e2c7",
+  "python_version": "3.12.16",
+  "numpy_version": "2.3.5",
+  "matplotlib_version": "3.10.8",
+  "scope": "Finite arithmetic checks and analytic synthetic records only; no rendered or perceptual evidence.",
+  "root_weight": "One per reduced root; no bulb-size or perceptual weighting.",
+  "root_angle_convention": "T/(2*pi) = -a/q modulo 1; q=1 is a cusp reference excluded from the marked chart.",
+  "arithmetic": {
+    "q_max": 64,
+    "k_min": -128,
+    "k_max": 128,
+    "primitive_sum_comparisons": 16448,
+    "maximum_complex_sum_error": 1.1331077795295957e-14,
+    "first_harmonic_mobius_checks": 64,
+    "zeroth_harmonic_totient_checks": 64,
+    "exact_orthogonality_pairs": 576,
+    "orthogonality_q_max": 24,
+    "cumulative_identity_checks": 2048,
+    "maximum_cumulative_complex_error": 6.956843342954376e-14,
+    "cumulative_first_harmonics": [
+      {
+        "maximum_denominator": 1,
+        "all_root_count": 1,
+        "primary_root_count": 0,
+        "mertens": 1,
+        "all_first_harmonic": 1,
+        "primary_first_harmonic": 0,
+        "normalized_all_first_harmonic": 1.0,
+        "normalized_primary_first_harmonic": null
+      },
+      {
+        "maximum_denominator": 2,
+        "all_root_count": 2,
+        "primary_root_count": 1,
+        "mertens": 0,
+        "all_first_harmonic": 0,
+        "primary_first_harmonic": -1,
+        "normalized_all_first_harmonic": 0.0,
+        "normalized_primary_first_harmonic": -1.0
+      },
+      {
+        "maximum_denominator": 3,
+        "all_root_count": 4,
+        "primary_root_count": 3,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.25,
+        "normalized_primary_first_harmonic": -0.6666666666666666
+      },
+      {
+        "maximum_denominator": 4,
+        "all_root_count": 6,
+        "primary_root_count": 5,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.16666666666666666,
+        "normalized_primary_first_harmonic": -0.4
+      },
+      {
+        "maximum_denominator": 5,
+        "all_root_count": 10,
+        "primary_root_count": 9,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.2,
+        "normalized_primary_first_harmonic": -0.3333333333333333
+      },
+      {
+        "maximum_denominator": 6,
+        "all_root_count": 12,
+        "primary_root_count": 11,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.08333333333333333,
+        "normalized_primary_first_harmonic": -0.18181818181818182
+      },
+      {
+        "maximum_denominator": 7,
+        "all_root_count": 18,
+        "primary_root_count": 17,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.1111111111111111,
+        "normalized_primary_first_harmonic": -0.17647058823529413
+      },
+      {
+        "maximum_denominator": 8,
+        "all_root_count": 22,
+        "primary_root_count": 21,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.09090909090909091,
+        "normalized_primary_first_harmonic": -0.14285714285714285
+      },
+      {
+        "maximum_denominator": 9,
+        "all_root_count": 28,
+        "primary_root_count": 27,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.07142857142857142,
+        "normalized_primary_first_harmonic": -0.1111111111111111
+      },
+      {
+        "maximum_denominator": 10,
+        "all_root_count": 32,
+        "primary_root_count": 31,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.03125,
+        "normalized_primary_first_harmonic": -0.06451612903225806
+      },
+      {
+        "maximum_denominator": 11,
+        "all_root_count": 42,
+        "primary_root_count": 41,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.047619047619047616,
+        "normalized_primary_first_harmonic": -0.07317073170731707
+      },
+      {
+        "maximum_denominator": 12,
+        "all_root_count": 46,
+        "primary_root_count": 45,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.043478260869565216,
+        "normalized_primary_first_harmonic": -0.06666666666666667
+      },
+      {
+        "maximum_denominator": 13,
+        "all_root_count": 58,
+        "primary_root_count": 57,
+        "mertens": -3,
+        "all_first_harmonic": -3,
+        "primary_first_harmonic": -4,
+        "normalized_all_first_harmonic": -0.05172413793103448,
+        "normalized_primary_first_harmonic": -0.07017543859649122
+      },
+      {
+        "maximum_denominator": 14,
+        "all_root_count": 64,
+        "primary_root_count": 63,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.03125,
+        "normalized_primary_first_harmonic": -0.047619047619047616
+      },
+      {
+        "maximum_denominator": 15,
+        "all_root_count": 72,
+        "primary_root_count": 71,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.013888888888888888,
+        "normalized_primary_first_harmonic": -0.028169014084507043
+      },
+      {
+        "maximum_denominator": 16,
+        "all_root_count": 80,
+        "primary_root_count": 79,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.0125,
+        "normalized_primary_first_harmonic": -0.02531645569620253
+      },
+      {
+        "maximum_denominator": 17,
+        "all_root_count": 96,
+        "primary_root_count": 95,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.020833333333333332,
+        "normalized_primary_first_harmonic": -0.031578947368421054
+      },
+      {
+        "maximum_denominator": 18,
+        "all_root_count": 102,
+        "primary_root_count": 101,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.0196078431372549,
+        "normalized_primary_first_harmonic": -0.0297029702970297
+      },
+      {
+        "maximum_denominator": 19,
+        "all_root_count": 120,
+        "primary_root_count": 119,
+        "mertens": -3,
+        "all_first_harmonic": -3,
+        "primary_first_harmonic": -4,
+        "normalized_all_first_harmonic": -0.025,
+        "normalized_primary_first_harmonic": -0.03361344537815126
+      },
+      {
+        "maximum_denominator": 20,
+        "all_root_count": 128,
+        "primary_root_count": 127,
+        "mertens": -3,
+        "all_first_harmonic": -3,
+        "primary_first_harmonic": -4,
+        "normalized_all_first_harmonic": -0.0234375,
+        "normalized_primary_first_harmonic": -0.031496062992125984
+      },
+      {
+        "maximum_denominator": 21,
+        "all_root_count": 140,
+        "primary_root_count": 139,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.014285714285714285,
+        "normalized_primary_first_harmonic": -0.02158273381294964
+      },
+      {
+        "maximum_denominator": 22,
+        "all_root_count": 150,
+        "primary_root_count": 149,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.006666666666666667,
+        "normalized_primary_first_harmonic": -0.013422818791946308
+      },
+      {
+        "maximum_denominator": 23,
+        "all_root_count": 172,
+        "primary_root_count": 171,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.011627906976744186,
+        "normalized_primary_first_harmonic": -0.017543859649122806
+      },
+      {
+        "maximum_denominator": 24,
+        "all_root_count": 180,
+        "primary_root_count": 179,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.011111111111111112,
+        "normalized_primary_first_harmonic": -0.01675977653631285
+      },
+      {
+        "maximum_denominator": 25,
+        "all_root_count": 200,
+        "primary_root_count": 199,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.01,
+        "normalized_primary_first_harmonic": -0.01507537688442211
+      },
+      {
+        "maximum_denominator": 26,
+        "all_root_count": 212,
+        "primary_root_count": 211,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.0047169811320754715,
+        "normalized_primary_first_harmonic": -0.009478672985781991
+      },
+      {
+        "maximum_denominator": 27,
+        "all_root_count": 230,
+        "primary_root_count": 229,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.004347826086956522,
+        "normalized_primary_first_harmonic": -0.008733624454148471
+      },
+      {
+        "maximum_denominator": 28,
+        "all_root_count": 242,
+        "primary_root_count": 241,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.004132231404958678,
+        "normalized_primary_first_harmonic": -0.008298755186721992
+      },
+      {
+        "maximum_denominator": 29,
+        "all_root_count": 270,
+        "primary_root_count": 269,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.007407407407407408,
+        "normalized_primary_first_harmonic": -0.011152416356877323
+      },
+      {
+        "maximum_denominator": 30,
+        "all_root_count": 278,
+        "primary_root_count": 277,
+        "mertens": -3,
+        "all_first_harmonic": -3,
+        "primary_first_harmonic": -4,
+        "normalized_all_first_harmonic": -0.01079136690647482,
+        "normalized_primary_first_harmonic": -0.01444043321299639
+      },
+      {
+        "maximum_denominator": 31,
+        "all_root_count": 308,
+        "primary_root_count": 307,
+        "mertens": -4,
+        "all_first_harmonic": -4,
+        "primary_first_harmonic": -5,
+        "normalized_all_first_harmonic": -0.012987012987012988,
+        "normalized_primary_first_harmonic": -0.016286644951140065
+      },
+      {
+        "maximum_denominator": 32,
+        "all_root_count": 324,
+        "primary_root_count": 323,
+        "mertens": -4,
+        "all_first_harmonic": -4,
+        "primary_first_harmonic": -5,
+        "normalized_all_first_harmonic": -0.012345679012345678,
+        "normalized_primary_first_harmonic": -0.015479876160990712
+      },
+      {
+        "maximum_denominator": 33,
+        "all_root_count": 344,
+        "primary_root_count": 343,
+        "mertens": -3,
+        "all_first_harmonic": -3,
+        "primary_first_harmonic": -4,
+        "normalized_all_first_harmonic": -0.00872093023255814,
+        "normalized_primary_first_harmonic": -0.011661807580174927
+      },
+      {
+        "maximum_denominator": 34,
+        "all_root_count": 360,
+        "primary_root_count": 359,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.005555555555555556,
+        "normalized_primary_first_harmonic": -0.008356545961002786
+      },
+      {
+        "maximum_denominator": 35,
+        "all_root_count": 384,
+        "primary_root_count": 383,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.0026041666666666665,
+        "normalized_primary_first_harmonic": -0.005221932114882507
+      },
+      {
+        "maximum_denominator": 36,
+        "all_root_count": 396,
+        "primary_root_count": 395,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.0025252525252525255,
+        "normalized_primary_first_harmonic": -0.005063291139240506
+      },
+      {
+        "maximum_denominator": 37,
+        "all_root_count": 432,
+        "primary_root_count": 431,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.004629629629629629,
+        "normalized_primary_first_harmonic": -0.0069605568445475635
+      },
+      {
+        "maximum_denominator": 38,
+        "all_root_count": 450,
+        "primary_root_count": 449,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.0022222222222222222,
+        "normalized_primary_first_harmonic": -0.004454342984409799
+      },
+      {
+        "maximum_denominator": 39,
+        "all_root_count": 474,
+        "primary_root_count": 473,
+        "mertens": 0,
+        "all_first_harmonic": 0,
+        "primary_first_harmonic": -1,
+        "normalized_all_first_harmonic": 0.0,
+        "normalized_primary_first_harmonic": -0.0021141649048625794
+      },
+      {
+        "maximum_denominator": 40,
+        "all_root_count": 490,
+        "primary_root_count": 489,
+        "mertens": 0,
+        "all_first_harmonic": 0,
+        "primary_first_harmonic": -1,
+        "normalized_all_first_harmonic": 0.0,
+        "normalized_primary_first_harmonic": -0.002044989775051125
+      },
+      {
+        "maximum_denominator": 41,
+        "all_root_count": 530,
+        "primary_root_count": 529,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.0018867924528301887,
+        "normalized_primary_first_harmonic": -0.003780718336483932
+      },
+      {
+        "maximum_denominator": 42,
+        "all_root_count": 542,
+        "primary_root_count": 541,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.0036900369003690036,
+        "normalized_primary_first_harmonic": -0.005545286506469501
+      },
+      {
+        "maximum_denominator": 43,
+        "all_root_count": 584,
+        "primary_root_count": 583,
+        "mertens": -3,
+        "all_first_harmonic": -3,
+        "primary_first_harmonic": -4,
+        "normalized_all_first_harmonic": -0.005136986301369863,
+        "normalized_primary_first_harmonic": -0.00686106346483705
+      },
+      {
+        "maximum_denominator": 44,
+        "all_root_count": 604,
+        "primary_root_count": 603,
+        "mertens": -3,
+        "all_first_harmonic": -3,
+        "primary_first_harmonic": -4,
+        "normalized_all_first_harmonic": -0.004966887417218543,
+        "normalized_primary_first_harmonic": -0.006633499170812604
+      },
+      {
+        "maximum_denominator": 45,
+        "all_root_count": 628,
+        "primary_root_count": 627,
+        "mertens": -3,
+        "all_first_harmonic": -3,
+        "primary_first_harmonic": -4,
+        "normalized_all_first_harmonic": -0.004777070063694267,
+        "normalized_primary_first_harmonic": -0.006379585326953748
+      },
+      {
+        "maximum_denominator": 46,
+        "all_root_count": 650,
+        "primary_root_count": 649,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.003076923076923077,
+        "normalized_primary_first_harmonic": -0.004622496147919877
+      },
+      {
+        "maximum_denominator": 47,
+        "all_root_count": 696,
+        "primary_root_count": 695,
+        "mertens": -3,
+        "all_first_harmonic": -3,
+        "primary_first_harmonic": -4,
+        "normalized_all_first_harmonic": -0.004310344827586207,
+        "normalized_primary_first_harmonic": -0.0057553956834532375
+      },
+      {
+        "maximum_denominator": 48,
+        "all_root_count": 712,
+        "primary_root_count": 711,
+        "mertens": -3,
+        "all_first_harmonic": -3,
+        "primary_first_harmonic": -4,
+        "normalized_all_first_harmonic": -0.004213483146067416,
+        "normalized_primary_first_harmonic": -0.005625879043600563
+      },
+      {
+        "maximum_denominator": 49,
+        "all_root_count": 754,
+        "primary_root_count": 753,
+        "mertens": -3,
+        "all_first_harmonic": -3,
+        "primary_first_harmonic": -4,
+        "normalized_all_first_harmonic": -0.003978779840848806,
+        "normalized_primary_first_harmonic": -0.005312084993359893
+      },
+      {
+        "maximum_denominator": 50,
+        "all_root_count": 774,
+        "primary_root_count": 773,
+        "mertens": -3,
+        "all_first_harmonic": -3,
+        "primary_first_harmonic": -4,
+        "normalized_all_first_harmonic": -0.003875968992248062,
+        "normalized_primary_first_harmonic": -0.00517464424320828
+      },
+      {
+        "maximum_denominator": 51,
+        "all_root_count": 806,
+        "primary_root_count": 805,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.0024813895781637717,
+        "normalized_primary_first_harmonic": -0.0037267080745341614
+      },
+      {
+        "maximum_denominator": 52,
+        "all_root_count": 830,
+        "primary_root_count": 829,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.0024096385542168677,
+        "normalized_primary_first_harmonic": -0.0036188178528347406
+      },
+      {
+        "maximum_denominator": 53,
+        "all_root_count": 882,
+        "primary_root_count": 881,
+        "mertens": -3,
+        "all_first_harmonic": -3,
+        "primary_first_harmonic": -4,
+        "normalized_all_first_harmonic": -0.003401360544217687,
+        "normalized_primary_first_harmonic": -0.004540295119182747
+      },
+      {
+        "maximum_denominator": 54,
+        "all_root_count": 900,
+        "primary_root_count": 899,
+        "mertens": -3,
+        "all_first_harmonic": -3,
+        "primary_first_harmonic": -4,
+        "normalized_all_first_harmonic": -0.0033333333333333335,
+        "normalized_primary_first_harmonic": -0.004449388209121246
+      },
+      {
+        "maximum_denominator": 55,
+        "all_root_count": 940,
+        "primary_root_count": 939,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.002127659574468085,
+        "normalized_primary_first_harmonic": -0.003194888178913738
+      },
+      {
+        "maximum_denominator": 56,
+        "all_root_count": 964,
+        "primary_root_count": 963,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.002074688796680498,
+        "normalized_primary_first_harmonic": -0.003115264797507788
+      },
+      {
+        "maximum_denominator": 57,
+        "all_root_count": 1000,
+        "primary_root_count": 999,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.001,
+        "normalized_primary_first_harmonic": -0.002002002002002002
+      },
+      {
+        "maximum_denominator": 58,
+        "all_root_count": 1028,
+        "primary_root_count": 1027,
+        "mertens": 0,
+        "all_first_harmonic": 0,
+        "primary_first_harmonic": -1,
+        "normalized_all_first_harmonic": 0.0,
+        "normalized_primary_first_harmonic": -0.0009737098344693282
+      },
+      {
+        "maximum_denominator": 59,
+        "all_root_count": 1086,
+        "primary_root_count": 1085,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.0009208103130755065,
+        "normalized_primary_first_harmonic": -0.0018433179723502304
+      },
+      {
+        "maximum_denominator": 60,
+        "all_root_count": 1102,
+        "primary_root_count": 1101,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.0009074410163339383,
+        "normalized_primary_first_harmonic": -0.0018165304268846503
+      },
+      {
+        "maximum_denominator": 61,
+        "all_root_count": 1162,
+        "primary_root_count": 1161,
+        "mertens": -2,
+        "all_first_harmonic": -2,
+        "primary_first_harmonic": -3,
+        "normalized_all_first_harmonic": -0.0017211703958691911,
+        "normalized_primary_first_harmonic": -0.002583979328165375
+      },
+      {
+        "maximum_denominator": 62,
+        "all_root_count": 1192,
+        "primary_root_count": 1191,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.0008389261744966443,
+        "normalized_primary_first_harmonic": -0.0016792611251049538
+      },
+      {
+        "maximum_denominator": 63,
+        "all_root_count": 1228,
+        "primary_root_count": 1227,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.0008143322475570033,
+        "normalized_primary_first_harmonic": -0.0016299918500407497
+      },
+      {
+        "maximum_denominator": 64,
+        "all_root_count": 1260,
+        "primary_root_count": 1259,
+        "mertens": -1,
+        "all_first_harmonic": -1,
+        "primary_first_harmonic": -2,
+        "normalized_all_first_harmonic": -0.0007936507936507937,
+        "normalized_primary_first_harmonic": -0.0015885623510722795
+      }
+    ]
+  },
+  "signal_checks": {
+    "common_cycle_samples": 60,
+    "maximum_basis_gram_error": 7.560883770720669e-15,
+    "maximum_component_inner_product": 1.2624971386282464e-17,
+    "maximum_reconstruction_error": 6.806279489028242e-16,
+    "maximum_parseval_error": 2.220446049250313e-16,
+    "maximum_circular_shift_energy_error": 2.7755575615628914e-16,
+    "maximum_ramanujan_projector_dft_matrix_error": 7.085898373193939e-15,
+    "maximum_ramanujan_projector_application_error": 4.469907940148496e-16,
+    "maximum_ramanujan_projector_idempotence_error": 8.326672684688674e-17,
+    "maximum_ramanujan_projector_partition_error": 5.551115123125783e-17,
+    "maximum_interference_power_difference_3_4_vs_5_6": 1.199040866595169e-14,
+    "maximum_phase_change_band_energy_difference": 1.1102230246251565e-16,
+    "maximum_phase_change_fourier_magnitude_difference": 2.3183927415060617e-16,
+    "phase_changed_waveform_rms_difference": 1.0,
+    "original_locking_phase_radians": 0.0,
+    "changed_locking_phase_radians": -4.71238898038469,
+    "changed_locking_phase_modulo_turn_radians": 1.5707963267948966,
+    "pure_period_3_primitive_6_fraction": 3.3400589855086843e-31,
+    "pure_period_3_all_6_periodic_fraction": 1.0,
+    "least_period_6_primitive_6_fraction": 1.2129983538617492e-31,
+    "least_period_6_support_lcm": 6,
+    "noise_seed": 339,
+    "noise_records": 4096,
+    "noise_bands": [
+      {
+        "period_samples": 1,
+        "dimension": 1,
+        "expected_fraction": 0.016666666666666666,
+        "observed_mean_fraction": 0.01704074224754895,
+        "expected_fraction_per_dimension": 0.016666666666666666,
+        "observed_mean_fraction_per_dimension": 0.01704074224754895
+      },
+      {
+        "period_samples": 2,
+        "dimension": 1,
+        "expected_fraction": 0.016666666666666666,
+        "observed_mean_fraction": 0.016697464660668807,
+        "expected_fraction_per_dimension": 0.016666666666666666,
+        "observed_mean_fraction_per_dimension": 0.016697464660668807
+      },
+      {
+        "period_samples": 3,
+        "dimension": 2,
+        "expected_fraction": 0.03333333333333333,
+        "observed_mean_fraction": 0.03339251973991744,
+        "expected_fraction_per_dimension": 0.016666666666666666,
+        "observed_mean_fraction_per_dimension": 0.01669625986995872
+      },
+      {
+        "period_samples": 4,
+        "dimension": 2,
+        "expected_fraction": 0.03333333333333333,
+        "observed_mean_fraction": 0.03273337782670113,
+        "expected_fraction_per_dimension": 0.016666666666666666,
+        "observed_mean_fraction_per_dimension": 0.016366688913350566
+      },
+      {
+        "period_samples": 5,
+        "dimension": 4,
+        "expected_fraction": 0.06666666666666667,
+        "observed_mean_fraction": 0.06730494892156062,
+        "expected_fraction_per_dimension": 0.016666666666666666,
+        "observed_mean_fraction_per_dimension": 0.016826237230390156
+      },
+      {
+        "period_samples": 6,
+        "dimension": 2,
+        "expected_fraction": 0.03333333333333333,
+        "observed_mean_fraction": 0.03409947502983207,
+        "expected_fraction_per_dimension": 0.016666666666666666,
+        "observed_mean_fraction_per_dimension": 0.017049737514916036
+      },
+      {
+        "period_samples": 10,
+        "dimension": 4,
+        "expected_fraction": 0.06666666666666667,
+        "observed_mean_fraction": 0.06577171948544593,
+        "expected_fraction_per_dimension": 0.016666666666666666,
+        "observed_mean_fraction_per_dimension": 0.01644292987136148
+      },
+      {
+        "period_samples": 12,
+        "dimension": 4,
+        "expected_fraction": 0.06666666666666667,
+        "observed_mean_fraction": 0.06572708104235961,
+        "expected_fraction_per_dimension": 0.016666666666666666,
+        "observed_mean_fraction_per_dimension": 0.016431770260589902
+      },
+      {
+        "period_samples": 15,
+        "dimension": 8,
+        "expected_fraction": 0.13333333333333333,
+        "observed_mean_fraction": 0.13373568255661955,
+        "expected_fraction_per_dimension": 0.016666666666666666,
+        "observed_mean_fraction_per_dimension": 0.016716960319577444
+      },
+      {
+        "period_samples": 20,
+        "dimension": 8,
+        "expected_fraction": 0.13333333333333333,
+        "observed_mean_fraction": 0.1338557426708767,
+        "expected_fraction_per_dimension": 0.016666666666666666,
+        "observed_mean_fraction_per_dimension": 0.016731967833859586
+      },
+      {
+        "period_samples": 30,
+        "dimension": 8,
+        "expected_fraction": 0.13333333333333333,
+        "observed_mean_fraction": 0.13313106705223085,
+        "expected_fraction_per_dimension": 0.016666666666666666,
+        "observed_mean_fraction_per_dimension": 0.016641383381528856
+      },
+      {
+        "period_samples": 60,
+        "dimension": 16,
+        "expected_fraction": 0.26666666666666666,
+        "observed_mean_fraction": 0.26651017876623834,
+        "expected_fraction_per_dimension": 0.016666666666666666,
+        "observed_mean_fraction_per_dimension": 0.016656886172889896
+      }
+    ],
+    "maximum_noise_baseline_deviation": 0.0009395856243070572
+  },
+  "fixtures": [
+    {
+      "name": "3:4",
+      "formula": "cos(3 theta) + cos(4 theta)",
+      "n_samples": 60,
+      "least_period_samples": 60,
+      "cycles_per_60_samples": [
+        3.0,
+        4.0
+      ],
+      "phases_radians": [
+        0.0,
+        0.0
+      ],
+      "samples": [
+        2.0,
+        1.8646019739377544,
+        1.4781476007338057,
+        0.8968022466674206,
+        0.20448853110729412,
+        -0.4999999999999997,
+        -1.1180339887498947,
+        -1.5659328530262786,
+        -1.7871645951087531,
+        -1.760073510670101,
+        -1.5000000000000004,
+        -1.055584979562808,
+        -0.5000000000000003,
+        0.08134535406638521,
+        0.6045284632676534,
+        0.9999999999999998,
+        1.2225624520175482,
+        1.2569158586513318,
+        1.1180339887498951,
+        0.8465280530275007,
+        0.5000000000000008,
+        0.1420395219202064,
+        -0.16913060635885724,
+        -0.3903623484413328,
+        -0.49999999999999994,
+        -0.4999999999999995,
+        -0.41354545764259987,
+        -0.2787682579175259,
+        -0.13988638801608888,
+        -0.037511058652553,
+        0.0,
+        -0.03751105865255222,
+        -0.13988638801608866,
+        -0.27876825791752724,
+        -0.4135454576425996,
+        -0.500000000000001,
+        -0.5000000000000001,
+        -0.3903623484413329,
+        -0.1691306063588588,
+        0.14203952192020564,
+        0.49999999999999845,
+        0.8465280530275008,
+        1.1180339887498945,
+        1.2569158586513303,
+        1.2225624520175493,
+        1.0000000000000004,
+        0.6045284632676516,
+        0.08134535406638521,
+        -0.49999999999999895,
+        -1.055584979562805,
+        -1.5000000000000004,
+        -1.760073510670101,
+        -1.7871645951087536,
+        -1.5659328530262815,
+        -1.118033988749896,
+        -0.5000000000000042,
+        0.2044885311072936,
+        0.8968022466674177,
+        1.4781476007338037,
+        1.8646019739377522
+      ],
+      "bands": [
+        {
+          "period_samples": 1,
+          "dimension": 1,
+          "energy_fraction": 7.001482921382149e-32,
+          "energy_fraction_per_dimension": 7.001482921382149e-32
+        },
+        {
+          "period_samples": 2,
+          "dimension": 1,
+          "energy_fraction": 2.7887679586943224e-32,
+          "energy_fraction_per_dimension": 2.7887679586943224e-32
+        },
+        {
+          "period_samples": 3,
+          "dimension": 2,
+          "energy_fraction": 1.7109171308604005e-33,
+          "energy_fraction_per_dimension": 8.554585654302002e-34
+        },
+        {
+          "period_samples": 4,
+          "dimension": 2,
+          "energy_fraction": 3.3027255850482713e-32,
+          "energy_fraction_per_dimension": 1.6513627925241357e-32
+        },
+        {
+          "period_samples": 5,
+          "dimension": 4,
+          "energy_fraction": 5.442592425951911e-32,
+          "energy_fraction_per_dimension": 1.360648106487978e-32
+        },
+        {
+          "period_samples": 6,
+          "dimension": 2,
+          "energy_fraction": 4.5406152353305575e-32,
+          "energy_fraction_per_dimension": 2.2703076176652787e-32
+        },
+        {
+          "period_samples": 10,
+          "dimension": 4,
+          "energy_fraction": 2.8735730739121726e-32,
+          "energy_fraction_per_dimension": 7.183932684780432e-33
+        },
+        {
+          "period_samples": 12,
+          "dimension": 4,
+          "energy_fraction": 8.178668520323717e-32,
+          "energy_fraction_per_dimension": 2.0446671300809293e-32
+        },
+        {
+          "period_samples": 15,
+          "dimension": 8,
+          "energy_fraction": 0.5000000000000001,
+          "energy_fraction_per_dimension": 0.06250000000000001
+        },
+        {
+          "period_samples": 20,
+          "dimension": 8,
+          "energy_fraction": 0.49999999999999994,
+          "energy_fraction_per_dimension": 0.06249999999999999
+        },
+        {
+          "period_samples": 30,
+          "dimension": 8,
+          "energy_fraction": 9.120861829072278e-32,
+          "energy_fraction_per_dimension": 1.1401077286340348e-32
+        },
+        {
+          "period_samples": 60,
+          "dimension": 16,
+          "energy_fraction": 2.9042012428707696e-31,
+          "energy_fraction_per_dimension": 1.815125776794231e-32
+        }
+      ]
+    },
+    {
+      "name": "5:6",
+      "formula": "cos(5 theta) + cos(6 theta)",
+      "n_samples": 60,
+      "least_period_samples": 60,
+      "cycles_per_60_samples": [
+        5.0,
+        6.0
+      ],
+      "phases_radians": [
+        0.0,
+        0.0
+      ],
+      "samples": [
+        2.0,
+        1.6750423981593863,
+        0.8090169943749476,
+        -0.3090169943749473,
+        -1.309016994374947,
+        -1.8660254037844384,
+        -1.8090169943749475,
+        -1.1750423981593863,
+        -0.19098300562505321,
+        0.8090169943749471,
+        1.4999999999999993,
+        1.6750423981593865,
+        1.3090169943749477,
+        0.5570084094094915,
+        -0.3090169943749467,
+        -0.9999999999999997,
+        -1.309016994374947,
+        -1.1750423981593867,
+        -0.690983005625053,
+        -0.057008409409492034,
+        0.49999999999999867,
+        0.8090169943749472,
+        0.8090169943749488,
+        0.5570084094094901,
+        0.19098300562505288,
+        -0.13397459621556174,
+        -0.30901699437494784,
+        -0.3090169943749475,
+        -0.19098300562505222,
+        -0.05700840940949159,
+        0.0,
+        -0.0570084094094917,
+        -0.19098300562505338,
+        -0.30901699437494556,
+        -0.30901699437494645,
+        -0.1339745962155614,
+        0.1909830056250521,
+        0.5570084094094911,
+        0.8090169943749482,
+        0.8090169943749459,
+        0.5000000000000028,
+        -0.05700840940949048,
+        -0.6909830056250517,
+        -1.1750423981593858,
+        -1.3090169943749466,
+        -1.0000000000000027,
+        -0.3090169943749458,
+        0.55700840940949,
+        1.3090169943749463,
+        1.6750423981593863,
+        1.499999999999999,
+        0.809016994374953,
+        -0.1909830056250515,
+        -1.1750423981593812,
+        -1.8090169943749466,
+        -1.8660254037844395,
+        -1.3090169943749501,
+        -0.30901699437495506,
+        0.8090169943749461,
+        1.675042398159381
+      ],
+      "bands": [
+        {
+          "period_samples": 1,
+          "dimension": 1,
+          "energy_fraction": 7.56334088382472e-33,
+          "energy_fraction_per_dimension": 7.56334088382472e-33
+        },
+        {
+          "period_samples": 2,
+          "dimension": 1,
+          "energy_fraction": 3.4531427939535727e-32,
+          "energy_fraction_per_dimension": 3.4531427939535727e-32
+        },
+        {
+          "period_samples": 3,
+          "dimension": 2,
+          "energy_fraction": 6.130791392746283e-32,
+          "energy_fraction_per_dimension": 3.0653956963731415e-32
+        },
+        {
+          "period_samples": 4,
+          "dimension": 2,
+          "energy_fraction": 4.113258190416485e-33,
+          "energy_fraction_per_dimension": 2.0566290952082426e-33
+        },
+        {
+          "period_samples": 5,
+          "dimension": 4,
+          "energy_fraction": 1.4358364115168562e-31,
+          "energy_fraction_per_dimension": 3.5895910287921405e-32
+        },
+        {
+          "period_samples": 6,
+          "dimension": 2,
+          "energy_fraction": 5.282625191261937e-32,
+          "energy_fraction_per_dimension": 2.6413125956309685e-32
+        },
+        {
+          "period_samples": 10,
+          "dimension": 4,
+          "energy_fraction": 0.5000000000000002,
+          "energy_fraction_per_dimension": 0.12500000000000006
+        },
+        {
+          "period_samples": 12,
+          "dimension": 4,
+          "energy_fraction": 0.4999999999999997,
+          "energy_fraction_per_dimension": 0.12499999999999993
+        },
+        {
+          "period_samples": 15,
+          "dimension": 8,
+          "energy_fraction": 3.155580575902315e-31,
+          "energy_fraction_per_dimension": 3.9444757198778937e-32
+        },
+        {
+          "period_samples": 20,
+          "dimension": 8,
+          "energy_fraction": 5.802395739223683e-31,
+          "energy_fraction_per_dimension": 7.252994674029603e-32
+        },
+        {
+          "period_samples": 30,
+          "dimension": 8,
+          "energy_fraction": 4.294013178697109e-31,
+          "energy_fraction_per_dimension": 5.367516473371387e-32
+        },
+        {
+          "period_samples": 60,
+          "dimension": 16,
+          "energy_fraction": 4.077876777305766e-31,
+          "energy_fraction_per_dimension": 2.548672985816104e-32
+        }
+      ]
+    },
+    {
+      "name": "3:4 changed relation phase",
+      "formula": "cos(3 theta) + cos(4 theta + pi/2)",
+      "n_samples": 60,
+      "least_period_samples": 60,
+      "cycles_per_60_samples": [
+        3.0,
+        4.0
+      ],
+      "phases_radians": [
+        0.0,
+        1.5707963267948966
+      ],
+      "samples": [
+        1.0,
+        0.5443198732193535,
+        0.06587216889755343,
+        -0.3632712640026804,
+        -0.685504900993326,
+        -0.8660254037844387,
+        -0.8968022466674206,
+        -0.795696943110232,
+        -0.6011053035571887,
+        -0.3632712640026806,
+        -0.13397459621556163,
+        0.04346537907311954,
+        0.14203952192020608,
+        0.15535957318492077,
+        0.09771964870085265,
+        1.2246467991473535e-16,
+        -0.0977196487008532,
+        -0.15535957318492066,
+        -0.14203952192020608,
+        -0.04346537907311976,
+        0.13397459621556085,
+        0.36327126400268017,
+        0.6011053035571872,
+        0.7956969431102328,
+        0.8968022466674206,
+        0.866025403784439,
+        0.6855049009933263,
+        0.36327126400268084,
+        -0.0658721688975531,
+        -0.5443198732193522,
+        -0.9999999999999994,
+        -1.3577931593709534,
+        -1.552161819852341,
+        -1.5388417685876274,
+        -1.3035388897432214,
+        -0.8660254037844397,
+        -0.27876825791752524,
+        0.3798735614747134,
+        1.0169286851927053,
+        1.5388417685876274,
+        1.8660254037844368,
+        1.945578411663427,
+        1.760073510670101,
+        1.3309300777698703,
+        0.7157536374507512,
+        -4.2924536033816186e-16,
+        -0.7157536374507518,
+        -1.330930077769866,
+        -1.760073510670101,
+        -1.9455784116634272,
+        -1.8660254037844393,
+        -1.5388417685876268,
+        -1.016928685192704,
+        -0.3798735614747173,
+        0.27876825791752574,
+        0.8660254037844343,
+        1.30353888974322,
+        1.5388417685876243,
+        1.552161819852344,
+        1.3577931593709545
+      ],
+      "bands": [
+        {
+          "period_samples": 1,
+          "dimension": 1,
+          "energy_fraction": 1.2228864997649127e-32,
+          "energy_fraction_per_dimension": 1.2228864997649127e-32
+        },
+        {
+          "period_samples": 2,
+          "dimension": 1,
+          "energy_fraction": 3.0330405552672104e-33,
+          "energy_fraction_per_dimension": 3.0330405552672104e-33
+        },
+        {
+          "period_samples": 3,
+          "dimension": 2,
+          "energy_fraction": 1.2398535126024796e-32,
+          "energy_fraction_per_dimension": 6.199267563012398e-33
+        },
+        {
+          "period_samples": 4,
+          "dimension": 2,
+          "energy_fraction": 7.786319496525684e-32,
+          "energy_fraction_per_dimension": 3.893159748262842e-32
+        },
+        {
+          "period_samples": 5,
+          "dimension": 4,
+          "energy_fraction": 1.6148352215274881e-31,
+          "energy_fraction_per_dimension": 4.0370880538187203e-32
+        },
+        {
+          "period_samples": 6,
+          "dimension": 2,
+          "energy_fraction": 1.6226350895233069e-32,
+          "energy_fraction_per_dimension": 8.113175447616534e-33
+        },
+        {
+          "period_samples": 10,
+          "dimension": 4,
+          "energy_fraction": 5.147067865763642e-32,
+          "energy_fraction_per_dimension": 1.2867669664409104e-32
+        },
+        {
+          "period_samples": 12,
+          "dimension": 4,
+          "energy_fraction": 4.5536488664711123e-32,
+          "energy_fraction_per_dimension": 1.1384122166177781e-32
+        },
+        {
+          "period_samples": 15,
+          "dimension": 8,
+          "energy_fraction": 0.5,
+          "energy_fraction_per_dimension": 0.0625
+        },
+        {
+          "period_samples": 20,
+          "dimension": 8,
+          "energy_fraction": 0.5,
+          "energy_fraction_per_dimension": 0.0625
+        },
+        {
+          "period_samples": 30,
+          "dimension": 8,
+          "energy_fraction": 1.1663814927041435e-31,
+          "energy_fraction_per_dimension": 1.4579768658801794e-32
+        },
+        {
+          "period_samples": 60,
+          "dimension": 16,
+          "energy_fraction": 4.524634462951969e-31,
+          "energy_fraction_per_dimension": 2.8278965393449806e-32
+        }
+      ]
+    },
+    {
+      "name": "pure period 3",
+      "formula": "cos(2 pi n/3)",
+      "n_samples": 60,
+      "least_period_samples": 3,
+      "cycles_per_60_samples": [
+        20.0
+      ],
+      "phases_radians": [
+        0.0
+      ],
+      "samples": [
+        1.0,
+        -0.4999999999999998,
+        -0.5000000000000004,
+        1.0,
+        -0.4999999999999992,
+        -0.5000000000000013,
+        1.0,
+        -0.499999999999999,
+        -0.5000000000000016,
+        1.0,
+        -0.4999999999999972,
+        -0.5000000000000018,
+        1.0,
+        -0.5000000000000001,
+        -0.500000000000002,
+        1.0,
+        -0.49999999999999684,
+        -0.49999999999999917,
+        1.0,
+        -0.4999999999999966,
+        -0.5000000000000056,
+        1.0,
+        -0.4999999999999964,
+        -0.49999999999999956,
+        1.0,
+        -0.5000000000000023,
+        -0.4999999999999998,
+        1.0,
+        -0.49999999999999595,
+        -0.5,
+        1.0,
+        -0.5000000000000081,
+        -0.5000000000000063,
+        1.0,
+        -0.5000000000000017,
+        -0.5000000000000004,
+        1.0,
+        -0.49999999999999534,
+        -0.5000000000000068,
+        1.0,
+        -0.49999999999998895,
+        -0.5000000000000009,
+        1.0,
+        -0.4999999999999949,
+        -0.5000000000000072,
+        1.0,
+        -0.5000000000000009,
+        -0.5000000000000012,
+        1.0,
+        -0.4999999999999945,
+        -0.49999999999999534,
+        1.0,
+        -0.5000000000000004,
+        -0.5000000000000017,
+        1.0,
+        -0.49999999999999406,
+        -0.5000000000000081,
+        1.0,
+        -0.5,
+        -0.5000000000000144
+      ],
+      "bands": [
+        {
+          "period_samples": 1,
+          "dimension": 1,
+          "energy_fraction": 1.582104371026584e-31,
+          "energy_fraction_per_dimension": 1.582104371026584e-31
+        },
+        {
+          "period_samples": 2,
+          "dimension": 1,
+          "energy_fraction": 1.711937728344208e-32,
+          "energy_fraction_per_dimension": 1.711937728344208e-32
+        },
+        {
+          "period_samples": 3,
+          "dimension": 2,
+          "energy_fraction": 1.0,
+          "energy_fraction_per_dimension": 0.5
+        },
+        {
+          "period_samples": 4,
+          "dimension": 2,
+          "energy_fraction": 3.5326177411928418e-31,
+          "energy_fraction_per_dimension": 1.7663088705964209e-31
+        },
+        {
+          "period_samples": 5,
+          "dimension": 4,
+          "energy_fraction": 1.9092625186640766e-30,
+          "energy_fraction_per_dimension": 4.7731562966601915e-31
+        },
+        {
+          "period_samples": 6,
+          "dimension": 2,
+          "energy_fraction": 3.3400589855086843e-31,
+          "energy_fraction_per_dimension": 1.6700294927543421e-31
+        },
+        {
+          "period_samples": 10,
+          "dimension": 4,
+          "energy_fraction": 8.480939506217213e-31,
+          "energy_fraction_per_dimension": 2.1202348765543033e-31
+        },
+        {
+          "period_samples": 12,
+          "dimension": 4,
+          "energy_fraction": 3.05237812188681e-30,
+          "energy_fraction_per_dimension": 7.630945304717025e-31
+        },
+        {
+          "period_samples": 15,
+          "dimension": 8,
+          "energy_fraction": 2.465438588282518e-30,
+          "energy_fraction_per_dimension": 3.0817982353531477e-31
+        },
+        {
+          "period_samples": 20,
+          "dimension": 8,
+          "energy_fraction": 3.775966265401513e-30,
+          "energy_fraction_per_dimension": 4.719957831751892e-31
+        },
+        {
+          "period_samples": 30,
+          "dimension": 8,
+          "energy_fraction": 2.60107709794071e-30,
+          "energy_fraction_per_dimension": 3.2513463724258876e-31
+        },
+        {
+          "period_samples": 60,
+          "dimension": 16,
+          "energy_fraction": 5.9481002461283e-30,
+          "energy_fraction_per_dimension": 3.7175626538301874e-31
+        }
+      ]
+    },
+    {
+      "name": "least period 6 without primitive-6 energy",
+      "formula": "cos(pi n) + cos(2 pi n/3)",
+      "n_samples": 60,
+      "least_period_samples": 6,
+      "cycles_per_60_samples": [
+        30.0,
+        20.0
+      ],
+      "phases_radians": [
+        0.0,
+        0.0
+      ],
+      "samples": [
+        2.0,
+        -1.4999999999999998,
+        0.49999999999999956,
+        0.0,
+        0.5000000000000008,
+        -1.5000000000000013,
+        2.0,
+        -1.4999999999999991,
+        0.49999999999999845,
+        0.0,
+        0.5000000000000028,
+        -1.5000000000000018,
+        2.0,
+        -1.5,
+        0.499999999999998,
+        0.0,
+        0.5000000000000031,
+        -1.4999999999999991,
+        2.0,
+        -1.4999999999999967,
+        0.49999999999999445,
+        0.0,
+        0.5000000000000036,
+        -1.4999999999999996,
+        2.0,
+        -1.5000000000000022,
+        0.5000000000000002,
+        0.0,
+        0.500000000000004,
+        -1.5,
+        2.0,
+        -1.500000000000008,
+        0.49999999999999367,
+        0.0,
+        0.49999999999999833,
+        -1.5000000000000004,
+        2.0,
+        -1.4999999999999953,
+        0.4999999999999932,
+        0.0,
+        0.5000000000000111,
+        -1.5000000000000009,
+        2.0,
+        -1.499999999999995,
+        0.4999999999999928,
+        0.0,
+        0.4999999999999991,
+        -1.5000000000000013,
+        2.0,
+        -1.4999999999999944,
+        0.5000000000000047,
+        0.0,
+        0.49999999999999956,
+        -1.5000000000000018,
+        2.0,
+        -1.499999999999994,
+        0.4999999999999919,
+        0.0,
+        0.5,
+        -1.5000000000000144
+      ],
+      "bands": [
+        {
+          "period_samples": 1,
+          "dimension": 1,
+          "energy_fraction": 4.7331654313260707e-32,
+          "energy_fraction_per_dimension": 4.7331654313260707e-32
+        },
+        {
+          "period_samples": 2,
+          "dimension": 1,
+          "energy_fraction": 0.6666666666666666,
+          "energy_fraction_per_dimension": 0.6666666666666666
+        },
+        {
+          "period_samples": 3,
+          "dimension": 2,
+          "energy_fraction": 0.3333333333333335,
+          "energy_fraction_per_dimension": 0.16666666666666674
+        },
+        {
+          "period_samples": 4,
+          "dimension": 2,
+          "energy_fraction": 1.2149279670513175e-31,
+          "energy_fraction_per_dimension": 6.074639835256587e-32
+        },
+        {
+          "period_samples": 5,
+          "dimension": 4,
+          "energy_fraction": 6.268522489450668e-31,
+          "energy_fraction_per_dimension": 1.567130622362667e-31
+        },
+        {
+          "period_samples": 6,
+          "dimension": 2,
+          "energy_fraction": 1.2129983538617492e-31,
+          "energy_fraction_per_dimension": 6.064991769308746e-32
+        },
+        {
+          "period_samples": 10,
+          "dimension": 4,
+          "energy_fraction": 2.345266718375194e-31,
+          "energy_fraction_per_dimension": 5.863166795937985e-32
+        },
+        {
+          "period_samples": 12,
+          "dimension": 4,
+          "energy_fraction": 1.0159597165122411e-30,
+          "energy_fraction_per_dimension": 2.539899291280603e-31
+        },
+        {
+          "period_samples": 15,
+          "dimension": 8,
+          "energy_fraction": 7.655377239363724e-31,
+          "energy_fraction_per_dimension": 9.569221549204655e-32
+        },
+        {
+          "period_samples": 20,
+          "dimension": 8,
+          "energy_fraction": 1.2586713998859696e-30,
+          "energy_fraction_per_dimension": 1.573339249857462e-31
+        },
+        {
+          "period_samples": 30,
+          "dimension": 8,
+          "energy_fraction": 9.330957724548507e-31,
+          "energy_fraction_per_dimension": 1.1663697155685634e-31
+        },
+        {
+          "period_samples": 60,
+          "dimension": 16,
+          "energy_fraction": 1.970344456811398e-30,
+          "energy_fraction_per_dimension": 1.2314652855071237e-31
+        }
+      ]
+    }
+  ],
+  "phase_sweep": {
+    "phase_radians": [
+      0.0,
+      0.04908738521234052,
+      0.09817477042468103,
+      0.14726215563702155,
+      0.19634954084936207,
+      0.2454369260617026,
+      0.2945243112740431,
+      0.3436116964863836,
+      0.39269908169872414,
+      0.44178646691106466,
+      0.4908738521234052,
+      0.5399612373357456,
+      0.5890486225480862,
+      0.6381360077604268,
+      0.6872233929727672,
+      0.7363107781851077,
+      0.7853981633974483,
+      0.8344855486097889,
+      0.8835729338221293,
+      0.9326603190344698,
+      0.9817477042468103,
+      1.030835089459151,
+      1.0799224746714913,
+      1.1290098598838318,
+      1.1780972450961724,
+      1.227184630308513,
+      1.2762720155208536,
+      1.325359400733194,
+      1.3744467859455345,
+      1.423534171157875,
+      1.4726215563702154,
+      1.521708941582556,
+      1.5707963267948966,
+      1.6198837120072371,
+      1.6689710972195777,
+      1.718058482431918,
+      1.7671458676442586,
+      1.8162332528565992,
+      1.8653206380689396,
+      1.9144080232812801,
+      1.9634954084936207,
+      2.012582793705961,
+      2.061670178918302,
+      2.110757564130642,
+      2.1598449493429825,
+      2.2089323345553233,
+      2.2580197197676637,
+      2.3071071049800045,
+      2.356194490192345,
+      2.405281875404685,
+      2.454369260617026,
+      2.5034566458293663,
+      2.552544031041707,
+      2.6016314162540475,
+      2.650718801466388,
+      2.6998061866787286,
+      2.748893571891069,
+      2.7979809571034093,
+      2.84706834231575,
+      2.8961557275280905,
+      2.945243112740431,
+      2.9943304979527716,
+      3.043417883165112,
+      3.0925052683774528,
+      3.141592653589793,
+      3.1906800388021335,
+      3.2397674240144743,
+      3.2888548092268146,
+      3.3379421944391554,
+      3.3870295796514958,
+      3.436116964863836,
+      3.485204350076177,
+      3.5342917352885173,
+      3.5833791205008576,
+      3.6324665057131984,
+      3.6815538909255388,
+      3.730641276137879,
+      3.77972866135022,
+      3.8288160465625602,
+      3.877903431774901,
+      3.9269908169872414,
+      3.9760782021995817,
+      4.025165587411922,
+      4.074252972624263,
+      4.123340357836604,
+      4.172427743048944,
+      4.221515128261284,
+      4.270602513473625,
+      4.319689898685965,
+      4.368777283898306,
+      4.417864669110647,
+      4.466952054322987,
+      4.516039439535327,
+      4.565126824747668,
+      4.614214209960009,
+      4.663301595172349,
+      4.71238898038469,
+      4.76147636559703,
+      4.81056375080937,
+      4.859651136021712,
+      4.908738521234052,
+      4.957825906446392,
+      5.006913291658733,
+      5.056000676871073,
+      5.105088062083414,
+      5.154175447295755,
+      5.203262832508095,
+      5.252350217720435,
+      5.301437602932776,
+      5.350524988145116,
+      5.399612373357457,
+      5.448699758569798,
+      5.497787143782138,
+      5.546874528994478,
+      5.595961914206819,
+      5.64504929941916,
+      5.6941366846315,
+      5.743224069843841,
+      5.792311455056181,
+      5.841398840268521,
+      5.890486225480862,
+      5.939573610693203,
+      5.988660995905543,
+      6.037748381117884,
+      6.086835766330224,
+      6.135923151542564,
+      6.1850105367549055,
+      6.234097921967246,
+      6.283185307179586
+    ],
+    "scalar_captured_energy_fraction": [
+      1.0,
+      0.9975923633360989,
+      0.9903926402016158,
+      0.9784701678661059,
+      0.9619397662556447,
+      0.9409606321741808,
+      0.9157348061512752,
+      0.8865052266813731,
+      0.8535533905932785,
+      0.8171966420818269,
+      0.7777851165098068,
+      0.7356983684130037,
+      0.6913417161825491,
+      0.6451423386272366,
+      0.5975451610080683,
+      0.5490085701647841,
+      0.5000000000000068,
+      0.4509914298352235,
+      0.4024548389919428,
+      0.35485766137277513,
+      0.30865828381745997,
+      0.2643016315870067,
+      0.2222148834902034,
+      0.18280335791818048,
+      0.14644660940673015,
+      0.1134947733186345,
+      0.08426519384872935,
+      0.05903936782582558,
+      0.03806023374435813,
+      0.021529832133897624,
+      0.009607359798385947,
+      0.0024076366639020695,
+      3.904070741404468e-29,
+      0.002407636663901074,
+      0.009607359798383966,
+      0.021529832133893985,
+      0.038060233744354806,
+      0.05903936782582076,
+      0.08426519384872366,
+      0.11349477331862896,
+      0.1464466094067212,
+      0.1828033579181724,
+      0.2222148834901954,
+      0.26430163158699543,
+      0.3086582838174499,
+      0.3548576613727648,
+      0.40245483899193024,
+      0.45099142983521495,
+      0.49999999999999634,
+      0.5490085701647733,
+      0.5975451610080598,
+      0.6451423386272243,
+      0.691341716182539,
+      0.7356983684129943,
+      0.7777851165097952,
+      0.8171966420818184,
+      0.8535533905932707,
+      0.8865052266813641,
+      0.9157348061512698,
+      0.9409606321741754,
+      0.9619397662556407,
+      0.9784701678661035,
+      0.990392640201614,
+      0.9975923633360981,
+      1.0,
+      0.9975923633360988,
+      0.9903926402016159,
+      0.9784701678661062,
+      0.9619397662556457,
+      0.9409606321741798,
+      0.9157348061512749,
+      0.886505226681373,
+      0.8535533905932772,
+      0.817196642081829,
+      0.7777851165098064,
+      0.7356983684130031,
+      0.6913417161825512,
+      0.6451423386272366,
+      0.5975451610080685,
+      0.5490085701647863,
+      0.500000000000005,
+      0.4509914298352238,
+      0.40245483899194273,
+      0.35485766137277314,
+      0.3086582838174604,
+      0.2643016315870066,
+      0.22221488349020277,
+      0.18280335791818247,
+      0.14644660940673038,
+      0.11349477331863442,
+      0.08426519384873052,
+      0.05903936782582498,
+      0.03806023374435815,
+      0.021529832133897586,
+      0.009607359798385633,
+      0.002407636663902116,
+      3.512496472939785e-29,
+      0.0024076366639010937,
+      0.009607359798383458,
+      0.021529832133894103,
+      0.03806023374435484,
+      0.05903936782581975,
+      0.08426519384872441,
+      0.11349477331862887,
+      0.14644660940672227,
+      0.1828033579181737,
+      0.22221488349019408,
+      0.2643016315869958,
+      0.30865828381745075,
+      0.3548576613727622,
+      0.4024548389919305,
+      0.45099142983521495,
+      0.4999999999999939,
+      0.5490085701647752,
+      0.5975451610080598,
+      0.6451423386272259,
+      0.6913417161825404,
+      0.7356983684129935,
+      0.7777851165097956,
+      0.8171966420818191,
+      0.8535533905932684,
+      0.8865052266813649,
+      0.9157348061512697,
+      0.9409606321741742,
+      0.9619397662556414,
+      0.9784701678661031,
+      0.990392640201614,
+      0.9975923633360982,
+      1.0
+    ],
+    "full_subspace_energy_fraction": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "quadrature_scalar_fraction": 3.904070741404468e-29,
+    "quadrature_full_fraction": 1.0,
+    "maximum_scalar_cosine_squared_error": 6.938893903907228e-15
+  },
+  "window_cases": [
+    {
+      "name": "offset 0, rectangular",
+      "n_samples": 60,
+      "cycles_per_60_samples": 5.0,
+      "window": "rectangular",
+      "period_12_subspace_exists": true,
+      "period_12_energy_fraction": 1.0,
+      "periodic_embedding_applicable_to_underlying_tone": true,
+      "bands": [
+        {
+          "period_samples": 1,
+          "dimension": 1,
+          "energy_fraction": 2.3446990446194418e-32,
+          "energy_fraction_per_dimension": 2.3446990446194418e-32
+        },
+        {
+          "period_samples": 2,
+          "dimension": 1,
+          "energy_fraction": 2.3475256494420296e-33,
+          "energy_fraction_per_dimension": 2.3475256494420296e-33
+        },
+        {
+          "period_samples": 3,
+          "dimension": 2,
+          "energy_fraction": 1.1772437183874292e-31,
+          "energy_fraction_per_dimension": 5.886218591937146e-32
+        },
+        {
+          "period_samples": 4,
+          "dimension": 2,
+          "energy_fraction": 1.4661899381315265e-32,
+          "energy_fraction_per_dimension": 7.330949690657632e-33
+        },
+        {
+          "period_samples": 5,
+          "dimension": 4,
+          "energy_fraction": 1.4997307658019333e-31,
+          "energy_fraction_per_dimension": 3.749326914504833e-32
+        },
+        {
+          "period_samples": 6,
+          "dimension": 2,
+          "energy_fraction": 5.615778760921011e-32,
+          "energy_fraction_per_dimension": 2.8078893804605054e-32
+        },
+        {
+          "period_samples": 10,
+          "dimension": 4,
+          "energy_fraction": 1.0295630175183757e-31,
+          "energy_fraction_per_dimension": 2.5739075437959393e-32
+        },
+        {
+          "period_samples": 12,
+          "dimension": 4,
+          "energy_fraction": 1.0,
+          "energy_fraction_per_dimension": 0.25
+        },
+        {
+          "period_samples": 15,
+          "dimension": 8,
+          "energy_fraction": 1.5146856084400303e-31,
+          "energy_fraction_per_dimension": 1.893357010550038e-32
+        },
+        {
+          "period_samples": 20,
+          "dimension": 8,
+          "energy_fraction": 3.6073711161886675e-31,
+          "energy_fraction_per_dimension": 4.5092138952358343e-32
+        },
+        {
+          "period_samples": 30,
+          "dimension": 8,
+          "energy_fraction": 2.540342910816717e-31,
+          "energy_fraction_per_dimension": 3.175428638520896e-32
+        },
+        {
+          "period_samples": 60,
+          "dimension": 16,
+          "energy_fraction": 3.1529789022855963e-31,
+          "energy_fraction_per_dimension": 1.9706118139284977e-32
+        }
+      ]
+    },
+    {
+      "name": "offset 0, periodic Hann",
+      "n_samples": 60,
+      "cycles_per_60_samples": 5.0,
+      "window": "periodic Hann",
+      "period_12_subspace_exists": true,
+      "period_12_energy_fraction": 0.6666666666666667,
+      "periodic_embedding_applicable_to_underlying_tone": true,
+      "bands": [
+        {
+          "period_samples": 1,
+          "dimension": 1,
+          "energy_fraction": 1.8260669102338232e-33,
+          "energy_fraction_per_dimension": 1.8260669102338232e-33
+        },
+        {
+          "period_samples": 2,
+          "dimension": 1,
+          "energy_fraction": 1.6142017257755123e-34,
+          "energy_fraction_per_dimension": 1.6142017257755123e-34
+        },
+        {
+          "period_samples": 3,
+          "dimension": 2,
+          "energy_fraction": 1.0151498070102313e-31,
+          "energy_fraction_per_dimension": 5.075749035051157e-32
+        },
+        {
+          "period_samples": 4,
+          "dimension": 2,
+          "energy_fraction": 3.184485085170879e-33,
+          "energy_fraction_per_dimension": 1.5922425425854393e-33
+        },
+        {
+          "period_samples": 5,
+          "dimension": 4,
+          "energy_fraction": 1.192878209110245e-31,
+          "energy_fraction_per_dimension": 2.9821955227756125e-32
+        },
+        {
+          "period_samples": 6,
+          "dimension": 2,
+          "energy_fraction": 5.11989327071984e-32,
+          "energy_fraction_per_dimension": 2.55994663535992e-32
+        },
+        {
+          "period_samples": 10,
+          "dimension": 4,
+          "energy_fraction": 0.16666666666666655,
+          "energy_fraction_per_dimension": 0.04166666666666664
+        },
+        {
+          "period_samples": 12,
+          "dimension": 4,
+          "energy_fraction": 0.6666666666666667,
+          "energy_fraction_per_dimension": 0.16666666666666669
+        },
+        {
+          "period_samples": 15,
+          "dimension": 8,
+          "energy_fraction": 0.1666666666666667,
+          "energy_fraction_per_dimension": 0.02083333333333334
+        },
+        {
+          "period_samples": 20,
+          "dimension": 8,
+          "energy_fraction": 2.5817246570717894e-31,
+          "energy_fraction_per_dimension": 3.2271558213397367e-32
+        },
+        {
+          "period_samples": 30,
+          "dimension": 8,
+          "energy_fraction": 2.4877626754719565e-31,
+          "energy_fraction_per_dimension": 3.1097033443399457e-32
+        },
+        {
+          "period_samples": 60,
+          "dimension": 16,
+          "energy_fraction": 3.745390563364243e-31,
+          "energy_fraction_per_dimension": 2.340869102102652e-32
+        }
+      ]
+    },
+    {
+      "name": "offset 0.05, rectangular",
+      "n_samples": 60,
+      "cycles_per_60_samples": 5.05,
+      "window": "rectangular",
+      "period_12_subspace_exists": true,
+      "period_12_energy_fraction": 0.9920396281153785,
+      "periodic_embedding_applicable_to_underlying_tone": false,
+      "bands": [
+        {
+          "period_samples": 1,
+          "dimension": 1,
+          "energy_fraction": 0.0001948202526051544,
+          "energy_fraction_per_dimension": 0.0001948202526051544
+        },
+        {
+          "period_samples": 2,
+          "dimension": 1,
+          "energy_fraction": 1.6582256986513143e-07,
+          "energy_fraction_per_dimension": 1.6582256986513143e-07
+        },
+        {
+          "period_samples": 3,
+          "dimension": 2,
+          "energy_fraction": 1.4425137042935246e-06,
+          "energy_fraction_per_dimension": 7.212568521467623e-07
+        },
+        {
+          "period_samples": 4,
+          "dimension": 2,
+          "energy_fraction": 5.6492892430336004e-06,
+          "energy_fraction_per_dimension": 2.8246446215168002e-06
+        },
+        {
+          "period_samples": 5,
+          "dimension": 4,
+          "energy_fraction": 1.7399624323401243e-05,
+          "energy_fraction_per_dimension": 4.349906080850311e-06
+        },
+        {
+          "period_samples": 6,
+          "dimension": 2,
+          "energy_fraction": 4.3474885411629855e-05,
+          "energy_fraction_per_dimension": 2.1737442705814928e-05
+        },
+        {
+          "period_samples": 10,
+          "dimension": 4,
+          "energy_fraction": 0.0022636465772016617,
+          "energy_fraction_per_dimension": 0.0005659116443004154
+        },
+        {
+          "period_samples": 12,
+          "dimension": 4,
+          "energy_fraction": 0.9920396281153785,
+          "energy_fraction_per_dimension": 0.24800990702884462
+        },
+        {
+          "period_samples": 15,
+          "dimension": 8,
+          "energy_fraction": 0.0029562103193586805,
+          "energy_fraction_per_dimension": 0.00036952628991983506
+        },
+        {
+          "period_samples": 20,
+          "dimension": 8,
+          "energy_fraction": 0.0010073655027844533,
+          "energy_fraction_per_dimension": 0.00012592068784805666
+        },
+        {
+          "period_samples": 30,
+          "dimension": 8,
+          "energy_fraction": 0.0005563304512878419,
+          "energy_fraction_per_dimension": 6.954130641098024e-05
+        },
+        {
+          "period_samples": 60,
+          "dimension": 16,
+          "energy_fraction": 0.0009138666461315649,
+          "energy_fraction_per_dimension": 5.7116665383222804e-05
+        }
+      ]
+    },
+    {
+      "name": "offset 0.05, periodic Hann",
+      "n_samples": 60,
+      "cycles_per_60_samples": 5.05,
+      "window": "periodic Hann",
+      "period_12_subspace_exists": true,
+      "period_12_energy_fraction": 0.664455145056401,
+      "periodic_embedding_applicable_to_underlying_tone": false,
+      "bands": [
+        {
+          "period_samples": 1,
+          "dimension": 1,
+          "energy_fraction": 2.1050397088933125e-07,
+          "energy_fraction_per_dimension": 2.1050397088933125e-07
+        },
+        {
+          "period_samples": 2,
+          "dimension": 1,
+          "energy_fraction": 5.635169182756825e-12,
+          "energy_fraction_per_dimension": 5.635169182756825e-12
+        },
+        {
+          "period_samples": 3,
+          "dimension": 2,
+          "energy_fraction": 1.0576891906403056e-10,
+          "energy_fraction_per_dimension": 5.288445953201528e-11
+        },
+        {
+          "period_samples": 4,
+          "dimension": 2,
+          "energy_fraction": 1.3877563163972255e-09,
+          "energy_fraction_per_dimension": 6.938781581986128e-10
+        },
+        {
+          "period_samples": 5,
+          "dimension": 4,
+          "energy_fraction": 1.3517632409883056e-08,
+          "energy_fraction_per_dimension": 3.379408102470764e-09
+        },
+        {
+          "period_samples": 6,
+          "dimension": 2,
+          "energy_fraction": 1.1448462537862742e-07,
+          "energy_fraction_per_dimension": 5.724231268931371e-08
+        },
+        {
+          "period_samples": 10,
+          "dimension": 4,
+          "energy_fraction": 0.19269593585290593,
+          "energy_fraction_per_dimension": 0.04817398396322648
+        },
+        {
+          "period_samples": 12,
+          "dimension": 4,
+          "energy_fraction": 0.664455145056401,
+          "energy_fraction_per_dimension": 0.16611378626410025
+        },
+        {
+          "period_samples": 15,
+          "dimension": 8,
+          "energy_fraction": 0.1427500993582595,
+          "energy_fraction_per_dimension": 0.017843762419782437
+        },
+        {
+          "period_samples": 20,
+          "dimension": 8,
+          "energy_fraction": 3.9765707120724635e-05,
+          "energy_fraction_per_dimension": 4.970713390090579e-06
+        },
+        {
+          "period_samples": 30,
+          "dimension": 8,
+          "energy_fraction": 2.955558882385456e-06,
+          "energy_fraction_per_dimension": 3.69444860298182e-07
+        },
+        {
+          "period_samples": 60,
+          "dimension": 16,
+          "energy_fraction": 5.57584610414286e-05,
+          "energy_fraction_per_dimension": 3.4849038150892877e-06
+        }
+      ]
+    },
+    {
+      "name": "offset 0.2, rectangular",
+      "n_samples": 60,
+      "cycles_per_60_samples": 5.2,
+      "window": "rectangular",
+      "period_12_subspace_exists": true,
+      "period_12_energy_fraction": 0.8824171650270973,
+      "periodic_embedding_applicable_to_underlying_tone": false,
+      "bands": [
+        {
+          "period_samples": 1,
+          "dimension": 1,
+          "energy_fraction": 0.002278845784064567,
+          "energy_fraction_per_dimension": 0.002278845784064567
+        },
+        {
+          "period_samples": 2,
+          "dimension": 1,
+          "energy_fraction": 2.457004443643474e-05,
+          "energy_fraction_per_dimension": 2.457004443643474e-05
+        },
+        {
+          "period_samples": 3,
+          "dimension": 2,
+          "energy_fraction": 8.203819464116986e-05,
+          "energy_fraction_per_dimension": 4.101909732058493e-05
+        },
+        {
+          "period_samples": 4,
+          "dimension": 2,
+          "energy_fraction": 0.00018075857436393962,
+          "energy_fraction_per_dimension": 9.037928718196981e-05
+        },
+        {
+          "period_samples": 5,
+          "dimension": 4,
+          "energy_fraction": 0.00046337307154835876,
+          "energy_fraction_per_dimension": 0.00011584326788708969
+        },
+        {
+          "period_samples": 6,
+          "dimension": 2,
+          "energy_fraction": 0.000901130412384646,
+          "energy_fraction_per_dimension": 0.000450565206192323
+        },
+        {
+          "period_samples": 10,
+          "dimension": 4,
+          "energy_fraction": 0.047773528924177674,
+          "energy_fraction_per_dimension": 0.011943382231044419
+        },
+        {
+          "period_samples": 12,
+          "dimension": 4,
+          "energy_fraction": 0.8824171650270973,
+          "energy_fraction_per_dimension": 0.22060429125677433
+        },
+        {
+          "period_samples": 15,
+          "dimension": 8,
+          "energy_fraction": 0.03240789678061662,
+          "energy_fraction_per_dimension": 0.004050987097577077
+        },
+        {
+          "period_samples": 20,
+          "dimension": 8,
+          "energy_fraction": 0.012278810757993691,
+          "energy_fraction_per_dimension": 0.0015348513447492114
+        },
+        {
+          "period_samples": 30,
+          "dimension": 8,
+          "energy_fraction": 0.006726186927845437,
+          "energy_fraction_per_dimension": 0.0008407733659806796
+        },
+        {
+          "period_samples": 60,
+          "dimension": 16,
+          "energy_fraction": 0.014465695500830253,
+          "energy_fraction_per_dimension": 0.0009041059688018908
+        }
+      ]
+    },
+    {
+      "name": "offset 0.2, periodic Hann",
+      "n_samples": 60,
+      "cycles_per_60_samples": 5.2,
+      "window": "periodic Hann",
+      "period_12_subspace_exists": true,
+      "period_12_energy_fraction": 0.6329855461263392,
+      "periodic_embedding_applicable_to_underlying_tone": false,
+      "bands": [
+        {
+          "period_samples": 1,
+          "dimension": 1,
+          "energy_fraction": 1.6648979840255173e-06,
+          "energy_fraction_per_dimension": 1.6648979840255173e-06
+        },
+        {
+          "period_samples": 2,
+          "dimension": 1,
+          "energy_fraction": 5.7253833762013494e-11,
+          "energy_fraction_per_dimension": 5.7253833762013494e-11
+        },
+        {
+          "period_samples": 3,
+          "dimension": 2,
+          "energy_fraction": 1.977636084032831e-09,
+          "energy_fraction_per_dimension": 9.888180420164156e-10
+        },
+        {
+          "period_samples": 4,
+          "dimension": 2,
+          "energy_fraction": 2.5254426107302517e-08,
+          "energy_fraction_per_dimension": 1.2627213053651258e-08
+        },
+        {
+          "period_samples": 5,
+          "dimension": 4,
+          "energy_fraction": 2.3858795677557086e-07,
+          "energy_fraction_per_dimension": 5.964698919389271e-08
+        },
+        {
+          "period_samples": 6,
+          "dimension": 2,
+          "energy_fraction": 2.0481606286955475e-06,
+          "energy_fraction_per_dimension": 1.0240803143477738e-06
+        },
+        {
+          "period_samples": 10,
+          "dimension": 4,
+          "energy_fraction": 0.28139416827217056,
+          "energy_fraction_per_dimension": 0.07034854206804264
+        },
+        {
+          "period_samples": 12,
+          "dimension": 4,
+          "energy_fraction": 0.6329855461263392,
+          "energy_fraction_per_dimension": 0.1582463865315848
+        },
+        {
+          "period_samples": 15,
+          "dimension": 8,
+          "energy_fraction": 0.0838086218796483,
+          "energy_fraction_per_dimension": 0.010476077734956037
+        },
+        {
+          "period_samples": 20,
+          "dimension": 8,
+          "energy_fraction": 0.0003390531269248812,
+          "energy_fraction_per_dimension": 4.238164086561015e-05
+        },
+        {
+          "period_samples": 30,
+          "dimension": 8,
+          "energy_fraction": 2.8245053824574522e-05,
+          "energy_fraction_per_dimension": 3.5306317280718153e-06
+        },
+        {
+          "period_samples": 60,
+          "dimension": 16,
+          "energy_fraction": 0.0014403866052069675,
+          "energy_fraction_per_dimension": 9.002416282543547e-05
+        }
+      ]
+    },
+    {
+      "name": "offset 0.5, rectangular",
+      "n_samples": 60,
+      "cycles_per_60_samples": 5.5,
+      "window": "rectangular",
+      "period_12_subspace_exists": true,
+      "period_12_energy_fraction": 0.3735360213737924,
+      "periodic_embedding_applicable_to_underlying_tone": false,
+      "bands": [
+        {
+          "period_samples": 1,
+          "dimension": 1,
+          "energy_fraction": 0.0005555555555555548,
+          "energy_fraction_per_dimension": 0.0005555555555555548
+        },
+        {
+          "period_samples": 2,
+          "dimension": 1,
+          "energy_fraction": 0.000555555555555544,
+          "energy_fraction_per_dimension": 0.000555555555555544
+        },
+        {
+          "period_samples": 3,
+          "dimension": 2,
+          "energy_fraction": 0.001576130781288908,
+          "energy_fraction_per_dimension": 0.000788065390644454
+        },
+        {
+          "period_samples": 4,
+          "dimension": 2,
+          "energy_fraction": 0.002690811357891754,
+          "energy_fraction_per_dimension": 0.001345405678945877
+        },
+        {
+          "period_samples": 5,
+          "dimension": 4,
+          "energy_fraction": 0.005946121894080485,
+          "energy_fraction_per_dimension": 0.0014865304735201213
+        },
+        {
+          "period_samples": 6,
+          "dimension": 2,
+          "energy_fraction": 0.008376583251866267,
+          "energy_fraction_per_dimension": 0.004188291625933134
+        },
+        {
+          "period_samples": 10,
+          "dimension": 4,
+          "energy_fraction": 0.4395420471788558,
+          "energy_fraction_per_dimension": 0.10988551179471395
+        },
+        {
+          "period_samples": 12,
+          "dimension": 4,
+          "energy_fraction": 0.3735360213737924,
+          "energy_fraction_per_dimension": 0.0933840053434481
+        },
+        {
+          "period_samples": 15,
+          "dimension": 8,
+          "energy_fraction": 0.05983022187047857,
+          "energy_fraction_per_dimension": 0.007478777733809821
+        },
+        {
+          "period_samples": 20,
+          "dimension": 8,
+          "energy_fraction": 0.024789067948304672,
+          "energy_fraction_per_dimension": 0.003098633493538084
+        },
+        {
+          "period_samples": 30,
+          "dimension": 8,
+          "energy_fraction": 0.009282199975893966,
+          "energy_fraction_per_dimension": 0.0011602749969867457
+        },
+        {
+          "period_samples": 60,
+          "dimension": 16,
+          "energy_fraction": 0.07331968325643598,
+          "energy_fraction_per_dimension": 0.004582480203527249
+        }
+      ]
+    },
+    {
+      "name": "offset 0.5, periodic Hann",
+      "n_samples": 60,
+      "cycles_per_60_samples": 5.5,
+      "window": "periodic Hann",
+      "period_12_subspace_exists": true,
+      "period_12_energy_fraction": 0.4806495633402772,
+      "periodic_embedding_applicable_to_underlying_tone": false,
+      "bands": [
+        {
+          "period_samples": 1,
+          "dimension": 1,
+          "energy_fraction": 1.0845558260099874e-31,
+          "energy_fraction_per_dimension": 1.0845558260099874e-31
+        },
+        {
+          "period_samples": 2,
+          "dimension": 1,
+          "energy_fraction": 7.202810138995258e-33,
+          "energy_fraction_per_dimension": 7.202810138995258e-33
+        },
+        {
+          "period_samples": 3,
+          "dimension": 2,
+          "energy_fraction": 8.624656498628745e-09,
+          "energy_fraction_per_dimension": 4.312328249314373e-09
+        },
+        {
+          "period_samples": 4,
+          "dimension": 2,
+          "energy_fraction": 1.098836100997408e-07,
+          "energy_fraction_per_dimension": 5.49418050498704e-08
+        },
+        {
+          "period_samples": 5,
+          "dimension": 4,
+          "energy_fraction": 1.029869913743471e-06,
+          "energy_fraction_per_dimension": 2.5746747843586775e-07
+        },
+        {
+          "period_samples": 6,
+          "dimension": 2,
+          "energy_fraction": 9.408059679029532e-06,
+          "energy_fraction_per_dimension": 4.704029839514766e-06
+        },
+        {
+          "period_samples": 10,
+          "dimension": 4,
+          "energy_fraction": 0.4801012625760312,
+          "energy_fraction_per_dimension": 0.1200253156440078
+        },
+        {
+          "period_samples": 12,
+          "dimension": 4,
+          "energy_fraction": 0.4806495633402772,
+          "energy_fraction_per_dimension": 0.1201623908350693
+        },
+        {
+          "period_samples": 15,
+          "dimension": 8,
+          "energy_fraction": 0.01952522689769015,
+          "energy_fraction_per_dimension": 0.002440653362211269
+        },
+        {
+          "period_samples": 20,
+          "dimension": 8,
+          "energy_fraction": 0.00042000920249615683,
+          "energy_fraction_per_dimension": 5.2501150312019604e-05
+        },
+        {
+          "period_samples": 30,
+          "dimension": 8,
+          "energy_fraction": 3.590359866508595e-05,
+          "energy_fraction_per_dimension": 4.4879498331357435e-06
+        },
+        {
+          "period_samples": 60,
+          "dimension": 16,
+          "energy_fraction": 0.01925747794698078,
+          "energy_fraction_per_dimension": 0.0012035923716862988
+        }
+      ]
+    },
+    {
+      "name": "truncate to 53 samples",
+      "n_samples": 53,
+      "cycles_per_60_samples": 5.0,
+      "window": "rectangular",
+      "period_12_subspace_exists": false,
+      "period_12_energy_fraction": null,
+      "periodic_embedding_applicable_to_underlying_tone": false,
+      "bands": [
+        {
+          "period_samples": 1,
+          "dimension": 1,
+          "energy_fraction": 0.002502821784416084,
+          "energy_fraction_per_dimension": 0.002502821784416084
+        },
+        {
+          "period_samples": 53,
+          "dimension": 52,
+          "energy_fraction": 0.9974971782155839,
+          "energy_fraction_per_dimension": 0.019182638042607385
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,7 @@
 """Exercise no-op and edited-c point tracking against a local preview server."""
+# Independent offline audit; Rust authority: runtime-core/src/point_of_interest.rs, runtime-core/src/choreography_tracking.rs.
+# Registered diagnostic scope: shared/architecture_mirrors.json.
+
 import cmath
 import json
 from pathlib import Path

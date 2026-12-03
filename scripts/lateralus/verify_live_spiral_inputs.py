@@ -1,4 +1,7 @@
 """Reconstruct the historical live spiral camera from the captured inputs."""
+# Independent offline audit; Rust authority: runtime-core/src/inverse_branch.rs.
+# Registered diagnostic scope: shared/architecture_mirrors.json.
+
 import hashlib
 import json
 from pathlib import Path

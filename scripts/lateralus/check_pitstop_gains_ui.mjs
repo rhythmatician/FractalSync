@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';
+import {chromium} from '../../frontend/node_modules/playwright/index.mjs';
+const base=process.argv[2]??'http://127.0.0.1:3289',browser=await chromium.launch({headless:true});
+try{
+ const page=await browser.newPage({viewport:{width:1400,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/choreography');await page.waitForSelector('.pitstop-gains-row svg');const row=page.locator('.pitstop-gains-row'),cyan=page.getByLabel('Pit-stop cyan gain'),magenta=page.getByLabel('Pit-stop magenta gain');assert.equal(await cyan.inputValue(),'0.03');assert.equal(await magenta.inputValue(),'0.022');assert.match(await row.locator('th').getAttribute('title'),/joint cardioid limiter/);const before=await page.locator('#position').innerText();await cyan.fill('0.031');await row.getByRole('button',{name:'Set gains'}).click();await page.waitForTimeout(1200);assert.equal(await page.getByLabel('Pit-stop cyan gain').inputValue(),'0.031');assert.equal(await page.locator('#error').innerText(),'');assert.equal(await page.locator('#position').innerText(),before);await page.keyboard.press('Control+z');await page.waitForTimeout(1000);assert.equal(await page.getByLabel('Pit-stop cyan gain').inputValue(),'0.03');assert.deepEqual(errors,[]);
+}finally{await browser.close()}
+console.log('Pit-stop gains: source, limiter-aware edit and undo passed without seeking.');

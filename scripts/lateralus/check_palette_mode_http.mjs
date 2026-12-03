@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+const base=process.argv[2]??'http://127.0.0.1:3273';
+const [score,meta,e]=await Promise.all(['/__rehearsal.json','/__choreography-metadata','/__palette-mode-nodes.json'].map(path=>fetch(base+path).then(r=>{assert.ok(r.ok);return r.json()})));
+const keys=e.nodes.map(n=>({id:`palette-${n.frame}`,time:n.time_seconds,value:n.value}));
+const plan={version:1,reference_sha256:meta.reference_sha256,bands_sha256:meta.bands_sha256,scenes:score.cues.map(([start],i)=>({start,end:score.cues[i+1]?.[0]??score.frames.length/score.fps,lanes:[]})),palette_mode:{keyframes:structuredClone(keys),reference_keyframes:structuredClone(keys)}};
+const send=p=>fetch(base+'/__choreography-preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p)});
+let r=await send(plan);assert.ok(r.ok,await r.clone().text());let result=await r.json();assert.deepEqual(result.frames,score.frames,'default Choice replay must be exact');
+const changed=structuredClone(plan);changed.palette_mode.keyframes[1].value=4;r=await send(changed);assert.ok(r.ok,await r.clone().text());result=await r.json();
+assert.equal(result.frames[e.nodes[1].frame][8],4);assert.equal(result.frames[e.nodes[2].frame][8],score.frames[e.nodes[2].frame][8]);
+const moved=structuredClone(plan);moved.palette_mode.keyframes[1].time+=.25;r=await send(moved);assert.ok(r.ok,await r.clone().text());const movedScore=await r.json();assert.equal(movedScore.frames[e.nodes[1].frame][8],e.nodes[0].value);assert.equal(movedScore.frames[e.nodes[1].frame+15][8],e.nodes[1].value);
+for(let i=0;i<score.frames.length;i++)assert.deepEqual(result.frames[i].filter((_,j)=>j!==8),score.frames[i].filter((_,j)=>j!==8));
+r=await send({...plan,palette_mode:{constant:3}});assert.ok(r.ok,await r.clone().text());result=await r.json();assert.ok(result.frames.every(frame=>frame[8]===3));
+const invalid=structuredClone(changed);invalid.palette_mode.keyframes[1].value=5;r=await send(invalid);assert.equal(r.ok,false);
+const forged=structuredClone(changed);forged.palette_mode.reference_keyframes[1].value=4;r=await send(forged);assert.equal(r.status,409);
+console.log('Palette Choice HTTP: exact default, step edit, constant choice, unrelated channels and guards passed.');

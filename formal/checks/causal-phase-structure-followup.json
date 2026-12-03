@@ -1,0 +1,3801 @@
+{
+  "schema": "phase-structure-probe/2",
+  "commit": "02791989b0774ff5a1208fde3b53b96ac6a93a44",
+  "run": 47001310254,
+  "job": 143894406647,
+  "command": "cargo test --release (runtime-core, GitHub Actions Ubuntu x86_64)",
+  "records": [
+    {
+      "benchmark": "isolated_fit_update_and_forecast",
+      "fit_available_at_end": true,
+      "harmonics": 8,
+      "max_ns": 38863,
+      "mean_ns": 1287.5415714285714,
+      "p50_ns": 902,
+      "p95_ns": 3867,
+      "p99_ns": 3928,
+      "samples": 14000
+    },
+    {
+      "bank_observes_target": false,
+      "causal_center": false,
+      "clock_epochs": 69,
+      "clock_relative_phase_error": {
+        "count": 140,
+        "rmse": 0.024295497370973338
+      },
+      "common_frequency_rmse_hz": 0.001180176726311497,
+      "eligible_origins": 1863,
+      "fixture": "steady",
+      "forecast_origins_held_clock": 0,
+      "forecast_origins_observed_clock": 0,
+      "forecasts": {
+        "bank_all_modes": {
+          "count": 1363,
+          "rmse": 0.22231873804143754
+        },
+        "bank_full": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_naive": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_pair": {
+          "count": 0,
+          "rmse": null
+        },
+        "double_clock": {
+          "count": 1863,
+          "rmse": 0.2806723266487773
+        },
+        "fixed_time": {
+          "count": 1863,
+          "rmse": 0.00010472294686295347
+        },
+        "half_clock": {
+          "count": 1863,
+          "rmse": 0.00011169327167448583
+        },
+        "oracle_full": {
+          "count": 1863,
+          "rmse": 0.00010472294685676238
+        },
+        "oracle_naive": {
+          "count": 1863,
+          "rmse": 0.166282976123789
+        },
+        "oracle_pair": {
+          "count": 1863,
+          "rmse": 0.21005884370336234
+        },
+        "persistence": {
+          "count": 1863,
+          "rmse": 0.39329501799007277
+        }
+      },
+      "held_ticks_after_warmup": 0,
+      "hold_ticks": 0,
+      "hop_seconds": 0.021333333333333333,
+      "horizon_hops": 12,
+      "horizon_seconds": 0.256,
+      "last_bank_denominator_energy": [],
+      "last_oracle_denominator_energy": [
+        [
+          10,
+          7.111857885110353e-12
+        ],
+        [
+          12,
+          1.3147108985137764e-11
+        ],
+        [
+          15,
+          0.012796817937631069
+        ],
+        [
+          20,
+          0.016195806233406156
+        ],
+        [
+          30,
+          0.007199422738343087
+        ],
+        [
+          60,
+          0.028798115404195364
+        ]
+      ],
+      "mean_observed_modes_after_warmup": 3.3216,
+      "nominated_ticks_after_warmup": 140,
+      "paired": [
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "oracle_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.21005884370336234
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.00010472294686295347
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "double_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.2806723266487773
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "half_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.00011169327167448583
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "oracle_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.166282976123789
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_pair",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_all_modes",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_naive",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "persistence",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        }
+      ],
+      "policy": "raw_q2_strict",
+      "post_split_nominations_after_30s": 0,
+      "q_cycles": 2,
+      "scored_targets": 1863
+    },
+    {
+      "bank_observes_target": false,
+      "causal_center": false,
+      "clock_epochs": 91,
+      "clock_relative_phase_error": {
+        "count": 315,
+        "rmse": 0.056479790008700494
+      },
+      "common_frequency_rmse_hz": 0.023491353236491302,
+      "eligible_origins": 1863,
+      "fixture": "tempo_drift",
+      "forecast_origins_held_clock": 0,
+      "forecast_origins_observed_clock": 0,
+      "forecasts": {
+        "bank_all_modes": {
+          "count": 1183,
+          "rmse": 0.22466863329401765
+        },
+        "bank_full": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_naive": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_pair": {
+          "count": 0,
+          "rmse": null
+        },
+        "double_clock": {
+          "count": 1863,
+          "rmse": 0.2789472827183313
+        },
+        "fixed_time": {
+          "count": 1863,
+          "rmse": 0.258139072957574
+        },
+        "half_clock": {
+          "count": 1863,
+          "rmse": 0.001663137021800238
+        },
+        "oracle_full": {
+          "count": 1863,
+          "rmse": 0.0016627586264024122
+        },
+        "oracle_naive": {
+          "count": 1863,
+          "rmse": 0.16849991103590126
+        },
+        "oracle_pair": {
+          "count": 1863,
+          "rmse": 0.20964423033749863
+        },
+        "persistence": {
+          "count": 1863,
+          "rmse": 0.3893049946714179
+        }
+      },
+      "held_ticks_after_warmup": 0,
+      "hold_ticks": 0,
+      "hop_seconds": 0.021333333333333333,
+      "horizon_hops": 12,
+      "horizon_seconds": 0.256,
+      "last_bank_denominator_energy": [],
+      "last_oracle_denominator_energy": [
+        [
+          10,
+          1.3999784539958339e-12
+        ],
+        [
+          12,
+          1.7283835472443471e-12
+        ],
+        [
+          15,
+          0.012797879783343074
+        ],
+        [
+          20,
+          0.016197342893940134
+        ],
+        [
+          30,
+          0.00719845927068321
+        ],
+        [
+          60,
+          0.028796901270138255
+        ]
+      ],
+      "mean_observed_modes_after_warmup": 3.2005333333333335,
+      "nominated_ticks_after_warmup": 315,
+      "paired": [
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "oracle_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.20964423033749863
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.258139072957574
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "double_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.2789472827183313
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "half_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.001663137021800238
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "oracle_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.16849991103590126
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_pair",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_all_modes",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_naive",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "persistence",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        }
+      ],
+      "policy": "raw_q2_strict",
+      "post_split_nominations_after_30s": 0,
+      "q_cycles": 2,
+      "scored_targets": 1863
+    },
+    {
+      "bank_observes_target": false,
+      "causal_center": false,
+      "clock_epochs": 48,
+      "clock_relative_phase_error": {
+        "count": 612,
+        "rmse": 0.05850243138873707
+      },
+      "common_frequency_rmse_hz": 0.0013917246577006604,
+      "eligible_origins": 1863,
+      "fixture": "steady",
+      "forecast_origins_held_clock": 0,
+      "forecast_origins_observed_clock": 0,
+      "forecasts": {
+        "bank_all_modes": {
+          "count": 41,
+          "rmse": 0.28218398600515787
+        },
+        "bank_full": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_naive": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_pair": {
+          "count": 0,
+          "rmse": null
+        },
+        "double_clock": {
+          "count": 1863,
+          "rmse": 0.2806723266487773
+        },
+        "fixed_time": {
+          "count": 1863,
+          "rmse": 0.00010472294686295347
+        },
+        "half_clock": {
+          "count": 1863,
+          "rmse": 0.00011169327167448583
+        },
+        "oracle_full": {
+          "count": 1863,
+          "rmse": 0.00010472294685676238
+        },
+        "oracle_naive": {
+          "count": 1863,
+          "rmse": 0.166282976123789
+        },
+        "oracle_pair": {
+          "count": 1863,
+          "rmse": 0.21005884370336234
+        },
+        "persistence": {
+          "count": 1863,
+          "rmse": 0.39329501799007277
+        }
+      },
+      "held_ticks_after_warmup": 0,
+      "hold_ticks": 0,
+      "hop_seconds": 0.021333333333333333,
+      "horizon_hops": 12,
+      "horizon_seconds": 0.256,
+      "last_bank_denominator_energy": [],
+      "last_oracle_denominator_energy": [
+        [
+          10,
+          7.111857885110353e-12
+        ],
+        [
+          12,
+          1.3147108985137764e-11
+        ],
+        [
+          15,
+          0.012796817937631069
+        ],
+        [
+          20,
+          0.016195806233406156
+        ],
+        [
+          30,
+          0.007199422738343087
+        ],
+        [
+          60,
+          0.028798115404195364
+        ]
+      ],
+      "mean_observed_modes_after_warmup": 6.3152,
+      "nominated_ticks_after_warmup": 612,
+      "paired": [
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "oracle_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.21005884370336234
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.00010472294686295347
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "double_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.2806723266487773
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "half_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.00011169327167448583
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "oracle_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.166282976123789
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_pair",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_all_modes",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_naive",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "persistence",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        }
+      ],
+      "policy": "raw_q4_strict",
+      "post_split_nominations_after_30s": 0,
+      "q_cycles": 4,
+      "scored_targets": 1863
+    },
+    {
+      "benchmark": "isolated_fit_update_and_forecast",
+      "fit_available_at_end": true,
+      "harmonics": 32,
+      "max_ns": 148390,
+      "mean_ns": 14576.22342857143,
+      "p50_ns": 3446,
+      "p95_ns": 90090,
+      "p99_ns": 98475,
+      "samples": 14000
+    },
+    {
+      "bank_observes_target": false,
+      "causal_center": false,
+      "clock_epochs": 54,
+      "clock_relative_phase_error": {
+        "count": 477,
+        "rmse": 0.07741673518243604
+      },
+      "common_frequency_rmse_hz": 0.03937444179407903,
+      "eligible_origins": 1863,
+      "fixture": "tempo_drift",
+      "forecast_origins_held_clock": 0,
+      "forecast_origins_observed_clock": 0,
+      "forecasts": {
+        "bank_all_modes": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_full": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_naive": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_pair": {
+          "count": 0,
+          "rmse": null
+        },
+        "double_clock": {
+          "count": 1863,
+          "rmse": 0.2789472827183313
+        },
+        "fixed_time": {
+          "count": 1863,
+          "rmse": 0.258139072957574
+        },
+        "half_clock": {
+          "count": 1863,
+          "rmse": 0.001663137021800238
+        },
+        "oracle_full": {
+          "count": 1863,
+          "rmse": 0.0016627586264024122
+        },
+        "oracle_naive": {
+          "count": 1863,
+          "rmse": 0.16849991103590126
+        },
+        "oracle_pair": {
+          "count": 1863,
+          "rmse": 0.20964423033749863
+        },
+        "persistence": {
+          "count": 1863,
+          "rmse": 0.3893049946714179
+        }
+      },
+      "held_ticks_after_warmup": 0,
+      "hold_ticks": 0,
+      "hop_seconds": 0.021333333333333333,
+      "horizon_hops": 12,
+      "horizon_seconds": 0.256,
+      "last_bank_denominator_energy": [],
+      "last_oracle_denominator_energy": [
+        [
+          10,
+          1.3999784539958339e-12
+        ],
+        [
+          12,
+          1.7283835472443471e-12
+        ],
+        [
+          15,
+          0.012797879783343074
+        ],
+        [
+          20,
+          0.016197342893940134
+        ],
+        [
+          30,
+          0.00719845927068321
+        ],
+        [
+          60,
+          0.028796901270138255
+        ]
+      ],
+      "mean_observed_modes_after_warmup": 6.565333333333333,
+      "nominated_ticks_after_warmup": 477,
+      "paired": [
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "oracle_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.20964423033749863
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.258139072957574
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "double_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.2789472827183313
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "half_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.001663137021800238
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "oracle_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.16849991103590126
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_pair",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_all_modes",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_naive",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "persistence",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        }
+      ],
+      "policy": "raw_q4_strict",
+      "post_split_nominations_after_30s": 0,
+      "q_cycles": 4,
+      "scored_targets": 1863
+    },
+    {
+      "bank_observes_target": false,
+      "causal_center": true,
+      "clock_epochs": 12,
+      "clock_relative_phase_error": {
+        "count": 1875,
+        "rmse": 0.05371073474452623
+      },
+      "common_frequency_rmse_hz": 0.000165930190720036,
+      "eligible_origins": 1863,
+      "fixture": "steady",
+      "forecast_origins_held_clock": 0,
+      "forecast_origins_observed_clock": 1863,
+      "forecasts": {
+        "bank_all_modes": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_full": {
+          "count": 1863,
+          "rmse": 0.007047703053744918
+        },
+        "bank_naive": {
+          "count": 1863,
+          "rmse": 0.16744897031544362
+        },
+        "bank_pair": {
+          "count": 1863,
+          "rmse": 0.210590292838008
+        },
+        "double_clock": {
+          "count": 1863,
+          "rmse": 0.2806723266487773
+        },
+        "fixed_time": {
+          "count": 1863,
+          "rmse": 0.00010472294686295347
+        },
+        "half_clock": {
+          "count": 1863,
+          "rmse": 0.00011169327167448583
+        },
+        "oracle_full": {
+          "count": 1863,
+          "rmse": 0.00010472294685676238
+        },
+        "oracle_naive": {
+          "count": 1863,
+          "rmse": 0.166282976123789
+        },
+        "oracle_pair": {
+          "count": 1863,
+          "rmse": 0.21005884370336234
+        },
+        "persistence": {
+          "count": 1863,
+          "rmse": 0.39329501799007277
+        }
+      },
+      "held_ticks_after_warmup": 0,
+      "hold_ticks": 0,
+      "hop_seconds": 0.021333333333333333,
+      "horizon_hops": 12,
+      "horizon_seconds": 0.256,
+      "last_bank_denominator_energy": [
+        [
+          10,
+          3.1053963308550376e-7
+        ],
+        [
+          12,
+          0.0000028713172810591172
+        ],
+        [
+          15,
+          0.013213935725284915
+        ],
+        [
+          20,
+          0.015743660956395206
+        ],
+        [
+          30,
+          0.007293963763862994
+        ],
+        [
+          60,
+          0.028789573937835718
+        ]
+      ],
+      "last_oracle_denominator_energy": [
+        [
+          10,
+          7.111857885110353e-12
+        ],
+        [
+          12,
+          1.3147108985137764e-11
+        ],
+        [
+          15,
+          0.012796817937631069
+        ],
+        [
+          20,
+          0.016195806233406156
+        ],
+        [
+          30,
+          0.007199422738343087
+        ],
+        [
+          60,
+          0.028798115404195364
+        ]
+      ],
+      "mean_observed_modes_after_warmup": 7.794133333333333,
+      "nominated_ticks_after_warmup": 1875,
+      "paired": [
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "oracle_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.21005884370336234
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.00010472294686295347
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "double_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.2806723266487773
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "half_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.00011169327167448583
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "oracle_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.166282976123789
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.007047703053744918
+          },
+          "b": "bank_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.210590292838008
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_all_modes",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.007047703053744918
+          },
+          "b": "bank_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.16744897031544362
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.007047703053744918
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.00010472294686295347
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.007047703053744918
+          },
+          "b": "persistence",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.39329501799007277
+          }
+        }
+      ],
+      "policy": "centered_q4_strict",
+      "post_split_nominations_after_30s": 0,
+      "q_cycles": 4,
+      "scored_targets": 1863
+    },
+    {
+      "bank_observes_target": false,
+      "causal_center": true,
+      "clock_epochs": 34,
+      "clock_relative_phase_error": {
+        "count": 1483,
+        "rmse": 0.15177010694862042
+      },
+      "common_frequency_rmse_hz": 0.03550628780258997,
+      "eligible_origins": 1863,
+      "fixture": "tempo_drift",
+      "forecast_origins_held_clock": 0,
+      "forecast_origins_observed_clock": 582,
+      "forecasts": {
+        "bank_all_modes": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_full": {
+          "count": 582,
+          "rmse": 0.08990662926060561
+        },
+        "bank_naive": {
+          "count": 582,
+          "rmse": 0.21347690300812985
+        },
+        "bank_pair": {
+          "count": 582,
+          "rmse": 0.22905796437617623
+        },
+        "double_clock": {
+          "count": 1863,
+          "rmse": 0.2789472827183313
+        },
+        "fixed_time": {
+          "count": 1863,
+          "rmse": 0.258139072957574
+        },
+        "half_clock": {
+          "count": 1863,
+          "rmse": 0.001663137021800238
+        },
+        "oracle_full": {
+          "count": 1863,
+          "rmse": 0.0016627586264024122
+        },
+        "oracle_naive": {
+          "count": 1863,
+          "rmse": 0.16849991103590126
+        },
+        "oracle_pair": {
+          "count": 1863,
+          "rmse": 0.20964423033749863
+        },
+        "persistence": {
+          "count": 1863,
+          "rmse": 0.3893049946714179
+        }
+      },
+      "held_ticks_after_warmup": 0,
+      "hold_ticks": 0,
+      "hop_seconds": 0.021333333333333333,
+      "horizon_hops": 12,
+      "horizon_seconds": 0.256,
+      "last_bank_denominator_energy": [
+        [
+          10,
+          0.000010499254073773787
+        ],
+        [
+          12,
+          0.000015183434941192823
+        ],
+        [
+          15,
+          0.013150926215292387
+        ],
+        [
+          20,
+          0.01500992392496817
+        ],
+        [
+          30,
+          0.007718242886891878
+        ],
+        [
+          60,
+          0.02636963155904983
+        ]
+      ],
+      "last_oracle_denominator_energy": [
+        [
+          10,
+          1.3999784539958339e-12
+        ],
+        [
+          12,
+          1.7283835472443471e-12
+        ],
+        [
+          15,
+          0.012797879783343074
+        ],
+        [
+          20,
+          0.016197342893940134
+        ],
+        [
+          30,
+          0.00719845927068321
+        ],
+        [
+          60,
+          0.028796901270138255
+        ]
+      ],
+      "mean_observed_modes_after_warmup": 7.8208,
+      "nominated_ticks_after_warmup": 1483,
+      "paired": [
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "oracle_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.20964423033749863
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.258139072957574
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "double_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.2789472827183313
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "half_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.001663137021800238
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "oracle_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.16849991103590126
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 582,
+            "rmse": 0.08990662926060561
+          },
+          "b": "bank_pair",
+          "b_error": {
+            "count": 582,
+            "rmse": 0.22905796437617623
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_all_modes",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 582,
+            "rmse": 0.08990662926060561
+          },
+          "b": "bank_naive",
+          "b_error": {
+            "count": 582,
+            "rmse": 0.21347690300812985
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 582,
+            "rmse": 0.08990662926060561
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 582,
+            "rmse": 0.24365884991650988
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 582,
+            "rmse": 0.08990662926060561
+          },
+          "b": "persistence",
+          "b_error": {
+            "count": 582,
+            "rmse": 0.38797194149085823
+          }
+        }
+      ],
+      "policy": "centered_q4_strict",
+      "post_split_nominations_after_30s": 0,
+      "q_cycles": 4,
+      "scored_targets": 1863
+    },
+    {
+      "bank_observes_target": false,
+      "causal_center": false,
+      "clock_epochs": 37,
+      "clock_relative_phase_error": {
+        "count": 1431,
+        "rmse": 0.051218960032191785
+      },
+      "common_frequency_rmse_hz": 0.0013917246577006604,
+      "eligible_origins": 1863,
+      "fixture": "steady",
+      "forecast_origins_held_clock": 0,
+      "forecast_origins_observed_clock": 0,
+      "forecasts": {
+        "bank_all_modes": {
+          "count": 41,
+          "rmse": 0.28218398600515787
+        },
+        "bank_full": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_naive": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_pair": {
+          "count": 0,
+          "rmse": null
+        },
+        "double_clock": {
+          "count": 1863,
+          "rmse": 0.2806723266487773
+        },
+        "fixed_time": {
+          "count": 1863,
+          "rmse": 0.00010472294686295347
+        },
+        "half_clock": {
+          "count": 1863,
+          "rmse": 0.00011169327167448583
+        },
+        "oracle_full": {
+          "count": 1863,
+          "rmse": 0.00010472294685676238
+        },
+        "oracle_naive": {
+          "count": 1863,
+          "rmse": 0.166282976123789
+        },
+        "oracle_pair": {
+          "count": 1863,
+          "rmse": 0.21005884370336234
+        },
+        "persistence": {
+          "count": 1863,
+          "rmse": 0.39329501799007277
+        }
+      },
+      "held_ticks_after_warmup": 819,
+      "hold_ticks": 32,
+      "hop_seconds": 0.021333333333333333,
+      "horizon_hops": 12,
+      "horizon_seconds": 0.256,
+      "last_bank_denominator_energy": [],
+      "last_oracle_denominator_energy": [
+        [
+          10,
+          7.111857885110353e-12
+        ],
+        [
+          12,
+          1.3147108985137764e-11
+        ],
+        [
+          15,
+          0.012796817937631069
+        ],
+        [
+          20,
+          0.016195806233406156
+        ],
+        [
+          30,
+          0.007199422738343087
+        ],
+        [
+          60,
+          0.028798115404195364
+        ]
+      ],
+      "mean_observed_modes_after_warmup": 6.3152,
+      "nominated_ticks_after_warmup": 612,
+      "paired": [
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "oracle_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.21005884370336234
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.00010472294686295347
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "double_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.2806723266487773
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "half_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.00011169327167448583
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "oracle_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.166282976123789
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_pair",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_all_modes",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_naive",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "persistence",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        }
+      ],
+      "policy": "raw_q4_hold",
+      "post_split_nominations_after_30s": 0,
+      "q_cycles": 4,
+      "scored_targets": 1863
+    },
+    {
+      "bank_observes_target": false,
+      "causal_center": false,
+      "clock_epochs": 32,
+      "clock_relative_phase_error": {
+        "count": 1346,
+        "rmse": 0.15718711337528246
+      },
+      "common_frequency_rmse_hz": 0.03194898207983989,
+      "eligible_origins": 1863,
+      "fixture": "tempo_drift",
+      "forecast_origins_held_clock": 0,
+      "forecast_origins_observed_clock": 0,
+      "forecasts": {
+        "bank_all_modes": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_full": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_naive": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_pair": {
+          "count": 0,
+          "rmse": null
+        },
+        "double_clock": {
+          "count": 1863,
+          "rmse": 0.2789472827183313
+        },
+        "fixed_time": {
+          "count": 1863,
+          "rmse": 0.258139072957574
+        },
+        "half_clock": {
+          "count": 1863,
+          "rmse": 0.001663137021800238
+        },
+        "oracle_full": {
+          "count": 1863,
+          "rmse": 0.0016627586264024122
+        },
+        "oracle_naive": {
+          "count": 1863,
+          "rmse": 0.16849991103590126
+        },
+        "oracle_pair": {
+          "count": 1863,
+          "rmse": 0.20964423033749863
+        },
+        "persistence": {
+          "count": 1863,
+          "rmse": 0.3893049946714179
+        }
+      },
+      "held_ticks_after_warmup": 893,
+      "hold_ticks": 32,
+      "hop_seconds": 0.021333333333333333,
+      "horizon_hops": 12,
+      "horizon_seconds": 0.256,
+      "last_bank_denominator_energy": [],
+      "last_oracle_denominator_energy": [
+        [
+          10,
+          1.3999784539958339e-12
+        ],
+        [
+          12,
+          1.7283835472443471e-12
+        ],
+        [
+          15,
+          0.012797879783343074
+        ],
+        [
+          20,
+          0.016197342893940134
+        ],
+        [
+          30,
+          0.00719845927068321
+        ],
+        [
+          60,
+          0.028796901270138255
+        ]
+      ],
+      "mean_observed_modes_after_warmup": 6.565333333333333,
+      "nominated_ticks_after_warmup": 453,
+      "paired": [
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "oracle_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.20964423033749863
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.258139072957574
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "double_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.2789472827183313
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "half_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.001663137021800238
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "oracle_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.16849991103590126
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_pair",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_all_modes",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_naive",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "persistence",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        }
+      ],
+      "policy": "raw_q4_hold",
+      "post_split_nominations_after_30s": 0,
+      "q_cycles": 4,
+      "scored_targets": 1863
+    },
+    {
+      "bank_observes_target": false,
+      "causal_center": true,
+      "clock_epochs": 2,
+      "clock_relative_phase_error": {
+        "count": 1875,
+        "rmse": 0.16711831278050396
+      },
+      "common_frequency_rmse_hz": 0.000165930190720036,
+      "eligible_origins": 1863,
+      "fixture": "steady",
+      "forecast_origins_held_clock": 0,
+      "forecast_origins_observed_clock": 1863,
+      "forecasts": {
+        "bank_all_modes": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_full": {
+          "count": 1863,
+          "rmse": 0.007065524219587624
+        },
+        "bank_naive": {
+          "count": 1863,
+          "rmse": 0.1674813234387984
+        },
+        "bank_pair": {
+          "count": 1863,
+          "rmse": 0.21059245583506567
+        },
+        "double_clock": {
+          "count": 1863,
+          "rmse": 0.2806723266487773
+        },
+        "fixed_time": {
+          "count": 1863,
+          "rmse": 0.00010472294686295347
+        },
+        "half_clock": {
+          "count": 1863,
+          "rmse": 0.00011169327167448583
+        },
+        "oracle_full": {
+          "count": 1863,
+          "rmse": 0.00010472294685676238
+        },
+        "oracle_naive": {
+          "count": 1863,
+          "rmse": 0.166282976123789
+        },
+        "oracle_pair": {
+          "count": 1863,
+          "rmse": 0.21005884370336234
+        },
+        "persistence": {
+          "count": 1863,
+          "rmse": 0.39329501799007277
+        }
+      },
+      "held_ticks_after_warmup": 0,
+      "hold_ticks": 32,
+      "hop_seconds": 0.021333333333333333,
+      "horizon_hops": 12,
+      "horizon_seconds": 0.256,
+      "last_bank_denominator_energy": [
+        [
+          10,
+          4.0618179314575525e-7
+        ],
+        [
+          12,
+          0.0000028735491508991876
+        ],
+        [
+          15,
+          0.013204316226624236
+        ],
+        [
+          20,
+          0.015759019181657837
+        ],
+        [
+          30,
+          0.007282958401711342
+        ],
+        [
+          60,
+          0.02877961348600499
+        ]
+      ],
+      "last_oracle_denominator_energy": [
+        [
+          10,
+          7.111857885110353e-12
+        ],
+        [
+          12,
+          1.3147108985137764e-11
+        ],
+        [
+          15,
+          0.012796817937631069
+        ],
+        [
+          20,
+          0.016195806233406156
+        ],
+        [
+          30,
+          0.007199422738343087
+        ],
+        [
+          60,
+          0.028798115404195364
+        ]
+      ],
+      "mean_observed_modes_after_warmup": 7.794133333333333,
+      "nominated_ticks_after_warmup": 1875,
+      "paired": [
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "oracle_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.21005884370336234
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.00010472294686295347
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "double_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.2806723266487773
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "half_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.00011169327167448583
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "oracle_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.166282976123789
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.007065524219587624
+          },
+          "b": "bank_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.21059245583506567
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_all_modes",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.007065524219587624
+          },
+          "b": "bank_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.1674813234387984
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.007065524219587624
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.00010472294686295347
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.007065524219587624
+          },
+          "b": "persistence",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.39329501799007277
+          }
+        }
+      ],
+      "policy": "centered_q4_hold",
+      "post_split_nominations_after_30s": 0,
+      "q_cycles": 4,
+      "scored_targets": 1863
+    },
+    {
+      "bank_observes_target": false,
+      "causal_center": true,
+      "clock_epochs": 13,
+      "clock_relative_phase_error": {
+        "count": 1832,
+        "rmse": 0.23302081266767288
+      },
+      "common_frequency_rmse_hz": 0.03338458329022831,
+      "eligible_origins": 1863,
+      "fixture": "tempo_drift",
+      "forecast_origins_held_clock": 236,
+      "forecast_origins_observed_clock": 895,
+      "forecasts": {
+        "bank_all_modes": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_full": {
+          "count": 1131,
+          "rmse": 0.13719350425579405
+        },
+        "bank_naive": {
+          "count": 1131,
+          "rmse": 0.24502640553263805
+        },
+        "bank_pair": {
+          "count": 1155,
+          "rmse": 0.24786665363463592
+        },
+        "double_clock": {
+          "count": 1863,
+          "rmse": 0.2789472827183313
+        },
+        "fixed_time": {
+          "count": 1863,
+          "rmse": 0.258139072957574
+        },
+        "half_clock": {
+          "count": 1863,
+          "rmse": 0.001663137021800238
+        },
+        "oracle_full": {
+          "count": 1863,
+          "rmse": 0.0016627586264024122
+        },
+        "oracle_naive": {
+          "count": 1863,
+          "rmse": 0.16849991103590126
+        },
+        "oracle_pair": {
+          "count": 1863,
+          "rmse": 0.20964423033749863
+        },
+        "persistence": {
+          "count": 1863,
+          "rmse": 0.3893049946714179
+        }
+      },
+      "held_ticks_after_warmup": 421,
+      "hold_ticks": 32,
+      "hop_seconds": 0.021333333333333333,
+      "horizon_hops": 12,
+      "horizon_seconds": 0.256,
+      "last_bank_denominator_energy": [
+        [
+          10,
+          0.000035271600188050174
+        ],
+        [
+          12,
+          0.0010613346060007718
+        ],
+        [
+          15,
+          0.010357993738873611
+        ],
+        [
+          20,
+          0.012243787417387362
+        ],
+        [
+          30,
+          0.005385257011720805
+        ],
+        [
+          60,
+          0.027709162914499364
+        ]
+      ],
+      "last_oracle_denominator_energy": [
+        [
+          10,
+          1.3999784539958339e-12
+        ],
+        [
+          12,
+          1.7283835472443471e-12
+        ],
+        [
+          15,
+          0.012797879783343074
+        ],
+        [
+          20,
+          0.016197342893940134
+        ],
+        [
+          30,
+          0.00719845927068321
+        ],
+        [
+          60,
+          0.028796901270138255
+        ]
+      ],
+      "mean_observed_modes_after_warmup": 7.8208,
+      "nominated_ticks_after_warmup": 1411,
+      "paired": [
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "oracle_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.20964423033749863
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.258139072957574
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "double_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.2789472827183313
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "half_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.001663137021800238
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "oracle_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.16849991103590126
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1131,
+            "rmse": 0.13719350425579405
+          },
+          "b": "bank_pair",
+          "b_error": {
+            "count": 1131,
+            "rmse": 0.24732967550077217
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_all_modes",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1131,
+            "rmse": 0.13719350425579405
+          },
+          "b": "bank_naive",
+          "b_error": {
+            "count": 1131,
+            "rmse": 0.24502640553263805
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1131,
+            "rmse": 0.13719350425579405
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1131,
+            "rmse": 0.25613593080944236
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1131,
+            "rmse": 0.13719350425579405
+          },
+          "b": "persistence",
+          "b_error": {
+            "count": 1131,
+            "rmse": 0.39389803420106323
+          }
+        }
+      ],
+      "policy": "centered_q4_hold",
+      "post_split_nominations_after_30s": 0,
+      "q_cycles": 4,
+      "scored_targets": 1863
+    },
+    {
+      "bank_observes_target": false,
+      "causal_center": true,
+      "clock_epochs": 13,
+      "clock_relative_phase_error": {
+        "count": 1832,
+        "rmse": 0.23302081266767288
+      },
+      "common_frequency_rmse_hz": 0.03338458329022831,
+      "eligible_origins": 1863,
+      "fixture": "phase_change",
+      "forecast_origins_held_clock": 236,
+      "forecast_origins_observed_clock": 895,
+      "forecasts": {
+        "bank_all_modes": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_full": {
+          "count": 1131,
+          "rmse": 0.15813865854429468
+        },
+        "bank_naive": {
+          "count": 1131,
+          "rmse": 0.2514373531985933
+        },
+        "bank_pair": {
+          "count": 1155,
+          "rmse": 0.24414369740868627
+        },
+        "double_clock": {
+          "count": 1863,
+          "rmse": 0.28027971841191024
+        },
+        "fixed_time": {
+          "count": 1863,
+          "rmse": 0.2589690792360475
+        },
+        "half_clock": {
+          "count": 1863,
+          "rmse": 0.08818235436160597
+        },
+        "oracle_full": {
+          "count": 1863,
+          "rmse": 0.06287233615766648
+        },
+        "oracle_naive": {
+          "count": 1863,
+          "rmse": 0.1781590985601796
+        },
+        "oracle_pair": {
+          "count": 1863,
+          "rmse": 0.21021261557236723
+        },
+        "persistence": {
+          "count": 1863,
+          "rmse": 0.3903964237676598
+        }
+      },
+      "held_ticks_after_warmup": 421,
+      "hold_ticks": 32,
+      "hop_seconds": 0.021333333333333333,
+      "horizon_hops": 12,
+      "horizon_seconds": 0.256,
+      "last_bank_denominator_energy": [
+        [
+          10,
+          0.00004083065877334859
+        ],
+        [
+          12,
+          0.0009196623662728227
+        ],
+        [
+          15,
+          0.00930385978611662
+        ],
+        [
+          20,
+          0.009171200003351716
+        ],
+        [
+          30,
+          0.012568906865508038
+        ],
+        [
+          60,
+          0.027391234434749466
+        ]
+      ],
+      "last_oracle_denominator_energy": [
+        [
+          10,
+          2.037752678174324e-12
+        ],
+        [
+          12,
+          3.052734071616771e-12
+        ],
+        [
+          15,
+          0.012797993997453704
+        ],
+        [
+          20,
+          0.01619751414501016
+        ],
+        [
+          30,
+          0.007199103529730128
+        ],
+        [
+          60,
+          0.02879056674280681
+        ]
+      ],
+      "mean_observed_modes_after_warmup": 7.8208,
+      "nominated_ticks_after_warmup": 1411,
+      "paired": [
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.06287233615766648
+          },
+          "b": "oracle_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.21021261557236723
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.06287233615766648
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.2589690792360475
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.06287233615766648
+          },
+          "b": "double_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.28027971841191024
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.06287233615766648
+          },
+          "b": "half_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.08818235436160597
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.06287233615766648
+          },
+          "b": "oracle_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.1781590985601796
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1131,
+            "rmse": 0.15813865854429468
+          },
+          "b": "bank_pair",
+          "b_error": {
+            "count": 1131,
+            "rmse": 0.24346950344195117
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_all_modes",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1131,
+            "rmse": 0.15813865854429468
+          },
+          "b": "bank_naive",
+          "b_error": {
+            "count": 1131,
+            "rmse": 0.2514373531985933
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1131,
+            "rmse": 0.15813865854429468
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1131,
+            "rmse": 0.25730496367139083
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1131,
+            "rmse": 0.15813865854429468
+          },
+          "b": "persistence",
+          "b_error": {
+            "count": 1131,
+            "rmse": 0.393631253980446
+          }
+        }
+      ],
+      "policy": "centered_q4_hold",
+      "post_split_nominations_after_30s": 0,
+      "q_cycles": 4,
+      "scored_targets": 1863
+    },
+    {
+      "bank_observes_target": false,
+      "causal_center": true,
+      "clock_epochs": 13,
+      "clock_relative_phase_error": {
+        "count": 1832,
+        "rmse": 0.23302081266767288
+      },
+      "common_frequency_rmse_hz": 0.03338458329022831,
+      "eligible_origins": 1863,
+      "fixture": "omissions_and_mask",
+      "forecast_origins_held_clock": 205,
+      "forecast_origins_observed_clock": 814,
+      "forecasts": {
+        "bank_all_modes": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_full": {
+          "count": 1019,
+          "rmse": 0.1804367591942014
+        },
+        "bank_naive": {
+          "count": 1019,
+          "rmse": 0.26268212681606384
+        },
+        "bank_pair": {
+          "count": 1027,
+          "rmse": 0.26245254968736587
+        },
+        "double_clock": {
+          "count": 1689,
+          "rmse": 0.28397689837001117
+        },
+        "fixed_time": {
+          "count": 1697,
+          "rmse": 0.2659977574857213
+        },
+        "half_clock": {
+          "count": 1723,
+          "rmse": 0.09981306651225842
+        },
+        "oracle_full": {
+          "count": 1697,
+          "rmse": 0.09278508216515675
+        },
+        "oracle_naive": {
+          "count": 1697,
+          "rmse": 0.2087756782668961
+        },
+        "oracle_pair": {
+          "count": 1697,
+          "rmse": 0.2229066738470498
+        },
+        "persistence": {
+          "count": 1711,
+          "rmse": 0.3885216285481384
+        }
+      },
+      "held_ticks_after_warmup": 421,
+      "hold_ticks": 32,
+      "hop_seconds": 0.021333333333333333,
+      "horizon_hops": 12,
+      "horizon_seconds": 0.256,
+      "last_bank_denominator_energy": [
+        [
+          10,
+          0.000035271600188050174
+        ],
+        [
+          12,
+          0.0010613346060007718
+        ],
+        [
+          15,
+          0.010357993738873611
+        ],
+        [
+          20,
+          0.012243787417387362
+        ],
+        [
+          30,
+          0.005385257011720805
+        ],
+        [
+          60,
+          0.027709162914499364
+        ]
+      ],
+      "last_oracle_denominator_energy": [
+        [
+          10,
+          2.6957546051439732e-12
+        ],
+        [
+          12,
+          6.366919802069923e-12
+        ],
+        [
+          15,
+          0.012797556327131343
+        ],
+        [
+          20,
+          0.016197013473558772
+        ],
+        [
+          30,
+          0.007198409734773303
+        ],
+        [
+          60,
+          0.028796400037400822
+        ]
+      ],
+      "mean_observed_modes_after_warmup": 7.8208,
+      "nominated_ticks_after_warmup": 1411,
+      "paired": [
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1697,
+            "rmse": 0.09278508216515675
+          },
+          "b": "oracle_pair",
+          "b_error": {
+            "count": 1697,
+            "rmse": 0.2229066738470498
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1697,
+            "rmse": 0.09278508216515675
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1697,
+            "rmse": 0.2659977574857213
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1689,
+            "rmse": 0.09300098933384643
+          },
+          "b": "double_clock",
+          "b_error": {
+            "count": 1689,
+            "rmse": 0.28397689837001117
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1697,
+            "rmse": 0.09278508216515675
+          },
+          "b": "half_clock",
+          "b_error": {
+            "count": 1697,
+            "rmse": 0.10055963902245366
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1697,
+            "rmse": 0.09278508216515675
+          },
+          "b": "oracle_naive",
+          "b_error": {
+            "count": 1697,
+            "rmse": 0.2087756782668961
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1019,
+            "rmse": 0.1804367591942014
+          },
+          "b": "bank_pair",
+          "b_error": {
+            "count": 1019,
+            "rmse": 0.2630653470933416
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_all_modes",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1019,
+            "rmse": 0.1804367591942014
+          },
+          "b": "bank_naive",
+          "b_error": {
+            "count": 1019,
+            "rmse": 0.26268212681606384
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1019,
+            "rmse": 0.1804367591942014
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1019,
+            "rmse": 0.26543350485975076
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1019,
+            "rmse": 0.1804367591942014
+          },
+          "b": "persistence",
+          "b_error": {
+            "count": 1019,
+            "rmse": 0.3940893636442106
+          }
+        }
+      ],
+      "policy": "centered_q4_hold",
+      "post_split_nominations_after_30s": 0,
+      "q_cycles": 4,
+      "scored_targets": 1723
+    },
+    {
+      "bank_observes_target": false,
+      "causal_center": true,
+      "clock_epochs": 16,
+      "clock_relative_phase_error": {
+        "count": 1601,
+        "rmse": 0.30134415186729413
+      },
+      "common_frequency_rmse_hz": 0.03415688996116583,
+      "eligible_origins": 1863,
+      "fixture": "anchor_loss",
+      "forecast_origins_held_clock": 187,
+      "forecast_origins_observed_clock": 592,
+      "forecasts": {
+        "bank_all_modes": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_full": {
+          "count": 779,
+          "rmse": 0.14785427207177687
+        },
+        "bank_naive": {
+          "count": 779,
+          "rmse": 0.23732679699531675
+        },
+        "bank_pair": {
+          "count": 779,
+          "rmse": 0.2574764802920581
+        },
+        "double_clock": {
+          "count": 1863,
+          "rmse": 0.2789472827183313
+        },
+        "fixed_time": {
+          "count": 1863,
+          "rmse": 0.258139072957574
+        },
+        "half_clock": {
+          "count": 1863,
+          "rmse": 0.001663137021800238
+        },
+        "oracle_full": {
+          "count": 1863,
+          "rmse": 0.0016627586264024122
+        },
+        "oracle_naive": {
+          "count": 1863,
+          "rmse": 0.16849991103590126
+        },
+        "oracle_pair": {
+          "count": 1863,
+          "rmse": 0.20964423033749863
+        },
+        "persistence": {
+          "count": 1863,
+          "rmse": 0.3893049946714179
+        }
+      },
+      "held_ticks_after_warmup": 418,
+      "hold_ticks": 32,
+      "hop_seconds": 0.021333333333333333,
+      "horizon_hops": 12,
+      "horizon_seconds": 0.256,
+      "last_bank_denominator_energy": [
+        [
+          10,
+          0.00012172814223036722
+        ],
+        [
+          12,
+          0.0015019756216516134
+        ],
+        [
+          15,
+          0.009657337943318425
+        ],
+        [
+          20,
+          0.01291047233980192
+        ],
+        [
+          30,
+          0.00479214927169613
+        ],
+        [
+          60,
+          0.025269781775795072
+        ]
+      ],
+      "last_oracle_denominator_energy": [
+        [
+          10,
+          1.3999784539958339e-12
+        ],
+        [
+          12,
+          1.7283835472443471e-12
+        ],
+        [
+          15,
+          0.012797879783343074
+        ],
+        [
+          20,
+          0.016197342893940134
+        ],
+        [
+          30,
+          0.00719845927068321
+        ],
+        [
+          60,
+          0.028796901270138255
+        ]
+      ],
+      "mean_observed_modes_after_warmup": 7.8432,
+      "nominated_ticks_after_warmup": 1183,
+      "paired": [
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "oracle_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.20964423033749863
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.258139072957574
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "double_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.2789472827183313
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "half_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.001663137021800238
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "oracle_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.16849991103590126
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 779,
+            "rmse": 0.14785427207177687
+          },
+          "b": "bank_pair",
+          "b_error": {
+            "count": 779,
+            "rmse": 0.2574764802920581
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_all_modes",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 779,
+            "rmse": 0.14785427207177687
+          },
+          "b": "bank_naive",
+          "b_error": {
+            "count": 779,
+            "rmse": 0.23732679699531675
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 779,
+            "rmse": 0.14785427207177687
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 779,
+            "rmse": 0.24955172430031156
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 779,
+            "rmse": 0.14785427207177687
+          },
+          "b": "persistence",
+          "b_error": {
+            "count": 779,
+            "rmse": 0.39409988099797433
+          }
+        }
+      ],
+      "policy": "centered_q4_hold",
+      "post_split_nominations_after_30s": 0,
+      "q_cycles": 4,
+      "scored_targets": 1863
+    },
+    {
+      "bank_observes_target": false,
+      "causal_center": true,
+      "clock_epochs": 30,
+      "clock_relative_phase_error": {
+        "count": 1382,
+        "rmse": 0.4196373753139664
+      },
+      "common_frequency_rmse_hz": 0.05659451944485373,
+      "eligible_origins": 1863,
+      "fixture": "split_relation",
+      "forecast_origins_held_clock": 115,
+      "forecast_origins_observed_clock": 282,
+      "forecasts": {
+        "bank_all_modes": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_full": {
+          "count": 397,
+          "rmse": 0.15403777423682338
+        },
+        "bank_naive": {
+          "count": 397,
+          "rmse": 0.25016017807365926
+        },
+        "bank_pair": {
+          "count": 397,
+          "rmse": 0.2598434046935299
+        },
+        "double_clock": {
+          "count": 1863,
+          "rmse": 0.2789472827183313
+        },
+        "fixed_time": {
+          "count": 1863,
+          "rmse": 0.258139072957574
+        },
+        "half_clock": {
+          "count": 1863,
+          "rmse": 0.001663137021800238
+        },
+        "oracle_full": {
+          "count": 1863,
+          "rmse": 0.0016627586264024122
+        },
+        "oracle_naive": {
+          "count": 1863,
+          "rmse": 0.16849991103590126
+        },
+        "oracle_pair": {
+          "count": 1863,
+          "rmse": 0.20964423033749863
+        },
+        "persistence": {
+          "count": 1863,
+          "rmse": 0.3893049946714179
+        }
+      },
+      "held_ticks_after_warmup": 801,
+      "hold_ticks": 32,
+      "hop_seconds": 0.021333333333333333,
+      "horizon_hops": 12,
+      "horizon_seconds": 0.256,
+      "last_bank_denominator_energy": [
+        [
+          10,
+          0.00012101205892726968
+        ],
+        [
+          12,
+          0.00010562887734690814
+        ],
+        [
+          15,
+          0.008771614872086714
+        ],
+        [
+          20,
+          0.014640541474979165
+        ],
+        [
+          30,
+          0.006244447626179478
+        ],
+        [
+          60,
+          0.031570360478474654
+        ]
+      ],
+      "last_oracle_denominator_energy": [
+        [
+          10,
+          1.3999784539958339e-12
+        ],
+        [
+          12,
+          1.7283835472443471e-12
+        ],
+        [
+          15,
+          0.012797879783343074
+        ],
+        [
+          20,
+          0.016197342893940134
+        ],
+        [
+          30,
+          0.00719845927068321
+        ],
+        [
+          60,
+          0.028796901270138255
+        ]
+      ],
+      "mean_observed_modes_after_warmup": 7.835733333333334,
+      "nominated_ticks_after_warmup": 581,
+      "paired": [
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "oracle_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.20964423033749863
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.258139072957574
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "double_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.2789472827183313
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "half_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.001663137021800238
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "oracle_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.16849991103590126
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 397,
+            "rmse": 0.15403777423682338
+          },
+          "b": "bank_pair",
+          "b_error": {
+            "count": 397,
+            "rmse": 0.2598434046935299
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_all_modes",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 397,
+            "rmse": 0.15403777423682338
+          },
+          "b": "bank_naive",
+          "b_error": {
+            "count": 397,
+            "rmse": 0.25016017807365926
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 397,
+            "rmse": 0.15403777423682338
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 397,
+            "rmse": 0.24712282519839565
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 397,
+            "rmse": 0.15403777423682338
+          },
+          "b": "persistence",
+          "b_error": {
+            "count": 397,
+            "rmse": 0.3963820953275954
+          }
+        }
+      ],
+      "policy": "centered_q4_hold",
+      "post_split_nominations_after_30s": 63,
+      "q_cycles": 4,
+      "scored_targets": 1863
+    },
+    {
+      "bank_observes_target": true,
+      "causal_center": true,
+      "clock_epochs": 3,
+      "clock_relative_phase_error": {
+        "count": 1875,
+        "rmse": 0.12438767855010174
+      },
+      "common_frequency_rmse_hz": 0.0008933037225289681,
+      "eligible_origins": 1863,
+      "fixture": "steady",
+      "forecast_origins_held_clock": 0,
+      "forecast_origins_observed_clock": 1863,
+      "forecasts": {
+        "bank_all_modes": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_full": {
+          "count": 1863,
+          "rmse": 0.03915417836009221
+        },
+        "bank_naive": {
+          "count": 1863,
+          "rmse": 0.1673413946070697
+        },
+        "bank_pair": {
+          "count": 1863,
+          "rmse": 0.20946670785711954
+        },
+        "double_clock": {
+          "count": 1863,
+          "rmse": 0.2806723266487773
+        },
+        "fixed_time": {
+          "count": 1863,
+          "rmse": 0.00010472294686295347
+        },
+        "half_clock": {
+          "count": 1863,
+          "rmse": 0.00011169327167448583
+        },
+        "oracle_full": {
+          "count": 1863,
+          "rmse": 0.00010472294685676238
+        },
+        "oracle_naive": {
+          "count": 1863,
+          "rmse": 0.166282976123789
+        },
+        "oracle_pair": {
+          "count": 1863,
+          "rmse": 0.21005884370336234
+        },
+        "persistence": {
+          "count": 1863,
+          "rmse": 0.39329501799007277
+        }
+      },
+      "held_ticks_after_warmup": 0,
+      "hold_ticks": 32,
+      "hop_seconds": 0.021333333333333333,
+      "horizon_hops": 12,
+      "horizon_seconds": 0.256,
+      "last_bank_denominator_energy": [
+        [
+          10,
+          0.000012031610101952022
+        ],
+        [
+          12,
+          0.00015261287019282852
+        ],
+        [
+          15,
+          0.007768871993103537
+        ],
+        [
+          20,
+          0.023779247656051397
+        ],
+        [
+          30,
+          0.00523895398368137
+        ],
+        [
+          60,
+          0.031030796049062944
+        ]
+      ],
+      "last_oracle_denominator_energy": [
+        [
+          10,
+          7.111857885110353e-12
+        ],
+        [
+          12,
+          1.3147108985137764e-11
+        ],
+        [
+          15,
+          0.012796817937631069
+        ],
+        [
+          20,
+          0.016195806233406156
+        ],
+        [
+          30,
+          0.007199422738343087
+        ],
+        [
+          60,
+          0.028798115404195364
+        ]
+      ],
+      "mean_observed_modes_after_warmup": 7.984533333333333,
+      "nominated_ticks_after_warmup": 1875,
+      "paired": [
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "oracle_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.21005884370336234
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.00010472294686295347
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "double_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.2806723266487773
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "half_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.00011169327167448583
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.00010472294685676238
+          },
+          "b": "oracle_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.166282976123789
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.03915417836009221
+          },
+          "b": "bank_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.20946670785711954
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_all_modes",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.03915417836009221
+          },
+          "b": "bank_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.1673413946070697
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.03915417836009221
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.00010472294686295347
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.03915417836009221
+          },
+          "b": "persistence",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.39329501799007277
+          }
+        }
+      ],
+      "policy": "centered_q4_hold",
+      "post_split_nominations_after_30s": 0,
+      "q_cycles": 4,
+      "scored_targets": 1863
+    },
+    {
+      "bank_observes_target": true,
+      "causal_center": true,
+      "clock_epochs": 15,
+      "clock_relative_phase_error": {
+        "count": 1804,
+        "rmse": 0.2914530180992812
+      },
+      "common_frequency_rmse_hz": 0.03403095594707334,
+      "eligible_origins": 1863,
+      "fixture": "tempo_drift",
+      "forecast_origins_held_clock": 304,
+      "forecast_origins_observed_clock": 650,
+      "forecasts": {
+        "bank_all_modes": {
+          "count": 0,
+          "rmse": null
+        },
+        "bank_full": {
+          "count": 954,
+          "rmse": 0.15111414162280018
+        },
+        "bank_naive": {
+          "count": 954,
+          "rmse": 0.29631518465553347
+        },
+        "bank_pair": {
+          "count": 1015,
+          "rmse": 0.22633968952065786
+        },
+        "double_clock": {
+          "count": 1863,
+          "rmse": 0.2789472827183313
+        },
+        "fixed_time": {
+          "count": 1863,
+          "rmse": 0.258139072957574
+        },
+        "half_clock": {
+          "count": 1863,
+          "rmse": 0.001663137021800238
+        },
+        "oracle_full": {
+          "count": 1863,
+          "rmse": 0.0016627586264024122
+        },
+        "oracle_naive": {
+          "count": 1863,
+          "rmse": 0.16849991103590126
+        },
+        "oracle_pair": {
+          "count": 1863,
+          "rmse": 0.20964423033749863
+        },
+        "persistence": {
+          "count": 1863,
+          "rmse": 0.3893049946714179
+        }
+      },
+      "held_ticks_after_warmup": 538,
+      "hold_ticks": 32,
+      "hop_seconds": 0.021333333333333333,
+      "horizon_hops": 12,
+      "horizon_seconds": 0.256,
+      "last_bank_denominator_energy": [
+        [
+          10,
+          0.000067264161285813
+        ],
+        [
+          12,
+          0.00024886505541528827
+        ],
+        [
+          15,
+          0.013336843489755376
+        ],
+        [
+          20,
+          0.01571032933786509
+        ],
+        [
+          30,
+          0.009035251443721467
+        ],
+        [
+          60,
+          0.023308742887009817
+        ]
+      ],
+      "last_oracle_denominator_energy": [
+        [
+          10,
+          1.3999784539958339e-12
+        ],
+        [
+          12,
+          1.7283835472443471e-12
+        ],
+        [
+          15,
+          0.012797879783343074
+        ],
+        [
+          20,
+          0.016197342893940134
+        ],
+        [
+          30,
+          0.00719845927068321
+        ],
+        [
+          60,
+          0.028796901270138255
+        ]
+      ],
+      "mean_observed_modes_after_warmup": 7.987733333333333,
+      "nominated_ticks_after_warmup": 1266,
+      "paired": [
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "oracle_pair",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.20964423033749863
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.258139072957574
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "double_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.2789472827183313
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "half_clock",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.001663137021800238
+          }
+        },
+        {
+          "a": "oracle_full",
+          "a_error": {
+            "count": 1863,
+            "rmse": 0.0016627586264024122
+          },
+          "b": "oracle_naive",
+          "b_error": {
+            "count": 1863,
+            "rmse": 0.16849991103590126
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 954,
+            "rmse": 0.15111414162280018
+          },
+          "b": "bank_pair",
+          "b_error": {
+            "count": 954,
+            "rmse": 0.22583322653273655
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 0,
+            "rmse": null
+          },
+          "b": "bank_all_modes",
+          "b_error": {
+            "count": 0,
+            "rmse": null
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 954,
+            "rmse": 0.15111414162280018
+          },
+          "b": "bank_naive",
+          "b_error": {
+            "count": 954,
+            "rmse": 0.29631518465553347
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 954,
+            "rmse": 0.15111414162280018
+          },
+          "b": "fixed_time",
+          "b_error": {
+            "count": 954,
+            "rmse": 0.2359790046249361
+          }
+        },
+        {
+          "a": "bank_full",
+          "a_error": {
+            "count": 954,
+            "rmse": 0.15111414162280018
+          },
+          "b": "persistence",
+          "b_error": {
+            "count": 954,
+            "rmse": 0.3859025660413676
+          }
+        }
+      ],
+      "policy": "centered_q4_hold",
+      "post_split_nominations_after_30s": 0,
+      "q_cycles": 4,
+      "scored_targets": 1863
+    }
+  ]
+}

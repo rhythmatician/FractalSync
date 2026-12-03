@@ -1,5 +1,12 @@
 # Mathematical research progress
 
+PR #349: [Shared perceptual phase structure](perceptual-phase-geometry.md)
+connects multiscale texture, finite-horizon phase relations and local log-polar
+Julia geometry. Independent numerical checks preserve complex asymmetry,
+separate predictable detuning from locking, and expose landmark/crop sensitivity.
+It extends the [two-stage spectra study](two-stage-perceptual-spectra.md)
+without changing runtime or training contracts.
+
 Issue #247: [Gesture execution and development](247-gesture-execution-development.md)
 derives target motion and phase-gauge dependence, distinguishes traversal clocks,
 and proposes matched tracking and perceptual comparisons. Lean checks the local
@@ -17,6 +24,14 @@ contract, primary experiment, reward, or first-training prerequisites.
 
 ## Results and decisions
 
+The [Ramanujan phase study](339-ramanujan-phase.md) connects the actual marked
+inverse-turn catalog to classical primitive-root sums and Möbius arithmetic.
+Its synthetic checks support full primitive-period subspaces as an offline
+diagnostic, with phase retained for synchronization. They expose failures of
+single-template correlations, energy-only phase summaries, and uncalibrated
+period labels. This is established arithmetic and signal processing applied
+to the chart, with no new Julia-rendering or perceptual evidence.
+
 The [dynamical-ruler decision](182-dynamical-ruler-decision.md) keeps the
 signed-distance graph baseline after matched Physics and frozen-renderer
 comparisons. The [attachment crossing](183-attachment-crossing-fixture.md)
@@ -25,6 +40,7 @@ reproduction commands and quantitative results for those experiments.
 
 | Issue | Research note | Main progress | Practical consequence |
 | --- | --- | --- | --- |
+| #343 | [Causal common-cycle phase structure](343-causal-phase-structure.md), [clock diagnosis](343-cycle-clock-diagnosis.md), [shape and acquisition](343-clock-shape-acquisition.md), [production phase calibration and Schism](cycle-bank-phase-calibration.md) | `cycle-bank/3` reduces transfer-phase amplification; native controls preserve tested rate tracking; causal held-out event predictions improve in several passages of Schism | Fast/off-center rectangular signals, some FM cases, opening/ending passages, and long-horizon coverage retain failures. One recording and feature-event oracles do not establish beat, meter, or perceptual correctness. |
 | #157/#159 | [Metric foundations](157-scale-metric.md) | Checked rank-one positive metric, two-sided inverse, arbitrary-dimensional determinant, conditional anisotropy, plane rotations, and exact impulse-energy bound | One shared metric supports the downstream proofs. Exact algebra does not certify floating-point thresholds or provider derivatives. |
 | #159 | [Differential mechanics](159-differential-mechanics.md) | Actual field Hessians and scale identities; local compact connection with Koszul uniqueness; continuous work-energy and dissipation; normalized Map differential and quadratic residual | The local geometric coefficients now connect to actual calculus. Smoothness, derivative bounds, and the equation of motion remain explicit hypotheses. |
 | #159 | [Explicit potentials and controls](159-potential-controls.md), [discrete steps](159-discrete-mechanics.md) | Actual Shore and secant-wall forces, full crest budget, momentum derivative, intrinsic drive/drag and candidate control contracts; frozen-metric step energy and sharp explicit-drag condition | Continuous energy and fixed-configuration algebra have checked assumptions. The separate changing-metric extension now handles the exact-real ordered step; executable provider and floating-point correspondence remain open. |
@@ -82,6 +98,10 @@ GeometryProvider, Julia renderer, Controls, or floating-point implementation.
 
 | Issues | Research note | Result |
 | --- | --- | --- |
+| #342 | [Sensitivity atlas round 3](342-sensitivity-atlas-round3.md), [Cauchy enclosures](342-cauchy-sensitivity-enclosures.md), [quartic response field](342-quartic-response-field.md), [provider reconciliation](342-sensitivity-provider-reconciliation.md) | Replayable 2% exterior value certificates on narrow patches toward -2; smooth quartic continuation, regional derivative bounds and an explicit cost-metric query | The experimental metric is separate from signed Shore geometry and native project path versions. Natural-gain coverage, derivative fidelity, project-planner adoption and Lean verification remain separate. |
+| #161, #271 | [Intrinsic Julia morphology geometry](julia-morphology-geometry.md) | Actual bounded-orbit Julia radial geometry and invariance; expanding inverse-derivative response series, positive motion gain, integrated Hausdorff and distance-image bounds, graph-metric comparison, and real-cusp coordinate geometry. Holomorphic-motion existence remains an explicit analytic input. |
+| #271 | [Marked Julia scale/turn contours](271-julia-scale-turn-contours.md) | Lean checks the principal branch and its global obstruction, actual scale/turn differentials, sensitivity spectrum, finite constant-rate contours, and mechanical gradients and rate costs. |
+| #264/#279 | [Effect-coordinate rhythm](264-effect-coordinate-rhythm.md) | Checked absolute chart, rational resonance and grid timing identities; sampled rational-ray period doubling; some reproducible image-change and aligned-return events, but no support for automatic regular subdivision locking. Human beat, syncopation and polyrhythm judgments remain open. |
 | #181, #167 | [Roundoff on a retained operational-field patch](181-operational-patch.md) | A rational error calculation bounds value, gradient, and Hessian error relative to the stored spline on one patch. A native Rust probe checks samples against those bounds. |
 | #182, #184 | [Main-cardioid ruler](184-main-cardioid-ruler.md) | The reciprocal hyperbolic density matches true Shore distance to leading order along smooth boundary approaches. The ratio at the cusp depends on the approach. The note compares the candidate and existing rulers on the same paths. |
 | #185 | [Fixed point-trap steering](185-orbit-trap-steering.md) | Lean checks the regular tangent and identifies the three critical points for the second critical iterate. A numerical comparison measures contour drift and near-critical angular sensitivity. |

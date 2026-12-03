@@ -1,0 +1,63 @@
+name: Rehearsal editor
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+    branches: [main, 'codex/**']
+    paths:
+      - 'scripts/lateralus/**'
+      - 'docs/research/lateralus/**'
+      - 'runtime-core/**'
+      - 'wasm-orbit/**'
+      - 'shared/shaders/**'
+      - 'frontend/src/lib/**'
+      - 'frontend/package.json'
+      - 'frontend/package-lock.json'
+      - 'frontend/.npmrc'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.cargo/**'
+      - 'rust-toolchain*'
+      - '.github/workflows/lateralus-editor.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rehearsal-editor:
+    name: Rehearsal patchbay and recovered zoom UI
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+          target: wasm32-unknown-unknown
+          cache: true
+      - name: Install browser and audio dependencies
+        run: |
+          npm ci --prefix frontend
+          frontend/node_modules/.bin/playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Build rehearsal runtime
+        run: |
+          # serve.mjs invokes the debug example for real preview requests.
+          cargo build --locked -p runtime_core --example choreography_preview
+          cargo install wasm-pack --locked
+          wasm-pack build wasm-orbit --target web --out-dir ../frontend/src/wasm
+      - name: Check patchbay controls and recovered zoom UI
+        # Uses the approved score and temporary silent audio. Original studio
+        # audio/bands remain unavailable; their evidence guards stay enabled.
+        run: node scripts/lateralus/run_patchbay_checks.mjs

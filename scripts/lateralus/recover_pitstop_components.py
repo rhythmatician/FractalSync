@@ -4,6 +4,9 @@ Arguments: pre-reactive score, five-band studio features, approved score,
 output JSON. This reproduces the saved session script; it is offline evidence
 because scipy's Gaussian filters use future samples.
 """
+# Historical recovery oracle; Rust authority: runtime-core/src/model_io.rs (fixed_point_effect_headings), runtime-core/src/choreography_pitstop_gains.rs.
+# Executable parity and its limits: backend/tests/test_lateralus_recovery_parity.py.
+
 import hashlib
 import json
 import math
@@ -11,7 +14,15 @@ from pathlib import Path
 import sys
 
 import numpy as np
+from numpy.typing import NDArray
 from scipy.ndimage import gaussian_filter1d
+
+
+def scale_heading(route: NDArray[np.complex128]) -> NDArray[np.complex128]:
+    """Historical NumPy oracle on the regular repelling fixed-point chart."""
+    lam = 1-np.sqrt(1-4*route)
+    rate = -2/(lam*(1-lam))
+    return np.conjugate(rate)/np.abs(rate)
 
 
 def main() -> None:
@@ -59,9 +70,7 @@ def main() -> None:
     route += (dest-route)*smooth((t-(end-.45))/.45)
     if np.any(inside(route)):
         raise ValueError("authored path enters cardioid")
-    lam = 1-np.sqrt(1-4*route)
-    rate = -2/(lam*(1-lam))
-    scale = np.conjugate(rate)/np.abs(rate)
+    scale = scale_heading(route)
     turn = 1j*scale
     low = gaussian_filter1d(bands[:, 0], 1.2)
     high = gaussian_filter1d(bands[:, 2], 1.2)

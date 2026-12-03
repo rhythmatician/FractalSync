@@ -1,0 +1,881 @@
+{
+  "version": 1,
+  "source_commit": "562f44ec0a81ba9320d8030605b6d34626797c45",
+  "restoration": "Original CRLF bytes recovered exactly from the LF-normalized Git files; all recorded SHA-256 identities are preserved.",
+  "approved_score": {
+    "path": "docs/research/lateralus/choreography-snapshot.json",
+    "sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565"
+  },
+  "restored": [
+    {
+      "path": "docs/research/lateralus/bridge-brightness-base-source.json",
+      "normalized_lf_sha256": "e7ad9934e828817e419ac37b9a2bf47c15d43f6587569c2d300db31dab743b52",
+      "sha256": "303986eefb851d4f1c8475151ba57a4f31bdfc5630c41047b42b0fdeaf95e103"
+    },
+    {
+      "path": "docs/research/lateralus/bridge-center-curve.json",
+      "normalized_lf_sha256": "4ba8bb3020a9d204ceb1b25f59b6b8ac3c456f9dd616c4776107ad410980edc2",
+      "sha256": "aedb4c2431e84d3853eb39fa7fffa7828e00f08afd5924956a236f34c8f1d4e8"
+    },
+    {
+      "path": "docs/research/lateralus/bridge-low-inputs.json",
+      "normalized_lf_sha256": "8c9c1796fac6d7fd1c5ede0cebcd56a2dddff525dc38cc8b1246f37c8fa8ab87",
+      "sha256": "d51038a93fed1bbd20af3fd19d149254f7a30bcf9b907308128ded2bd8cbbbba"
+    },
+    {
+      "path": "docs/research/lateralus/bridge-phase-anchor-inputs.json",
+      "normalized_lf_sha256": "82cd9bf6c8a7cf03c60aea8ec945f5776487daed46451673d0ff66620cbcfefd",
+      "sha256": "c26cd2e9b5fe4502c343515a15a1dc4c155b86e0a2a8568032368313edb8f009"
+    },
+    {
+      "path": "docs/research/lateralus/bridge-phase-components.json",
+      "normalized_lf_sha256": "ce294e5d0505bfc993d14ae1592f396c18da629d62c3bf5fbdb37f674040ade4",
+      "sha256": "db0c46eab59c7f22471784120f8593ae29e1761c122353e6c8fdea498f048d3d"
+    },
+    {
+      "path": "docs/research/lateralus/bridge-phase-curve.json",
+      "normalized_lf_sha256": "37b6ffd5860e3ca2b64b81a995feb2076350c720096ab9be167752b229e66b7c",
+      "sha256": "c8f669254095e6105f6ae61a63cb7739e76c03611ab3654ca61387478f50bc7f"
+    },
+    {
+      "path": "docs/research/lateralus/bridge-saturation-curve.json",
+      "normalized_lf_sha256": "cb45e622045906b54039d2e437118662123dd06b71e9d8dab1ecefe4c70e34f1",
+      "sha256": "b8146dc1a3b5cc1a303c74aa78d8bb2954820e3fa1c3d288703d4a287da6ac02"
+    },
+    {
+      "path": "docs/research/lateralus/bridge-swing-brightness-target.json",
+      "normalized_lf_sha256": "2c0c52864226f88e741cf1bf62db54bf36a280b44041204ea7febbe0c570a76e",
+      "sha256": "23b262d7ae8b0044417c5dae59b453def58827b48130c9b71d61a51700476636"
+    },
+    {
+      "path": "docs/research/lateralus/bridge-thump-inputs.json",
+      "normalized_lf_sha256": "50d502b77958bf04ab1f7eb3dde4c4d8477414963f7f29d96773e5447dc58ae2",
+      "sha256": "a0775e0f8e3b035aeb149f73e3442b1fa8daee2e758a266c80b78bf86bb6580e"
+    },
+    {
+      "path": "docs/research/lateralus/bridge-zoom-baseline.json",
+      "normalized_lf_sha256": "e21cf714e162581cdcb23199f49502195270b41a9047803fd30bb10f9ce374a3",
+      "sha256": "d1b3994d07654c6021500c3ecb8fdde7f2383b25e6ddf57ebaf21b542138c369"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-bridge-c-components.json",
+      "normalized_lf_sha256": "c98558166ed71037d6c2d892ff69e8083ac6650f60f713d5177756a527d5baed",
+      "sha256": "87b7d320f4e2cfd7aff9e7a5b04f85e6c7fed8bf24e080b600fb95f7b3cde08d"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-bridge-guitar-brightness-components.json",
+      "normalized_lf_sha256": "7efad429e214fcf120e36e1e33c7814b707331a199cabb9cb1a5969442c39f8d",
+      "sha256": "4b73b990c913ed09b5e75d7b24cb4c031494ce375f11e867c3c400c63529ad12"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-bridge-hihats-brightness-components.json",
+      "normalized_lf_sha256": "dd8d5ba615a18ca4a0a070ed6fd879ca7d436a9ca16eee341a0090b80ac466e1",
+      "sha256": "d2fc19f29e3d7e7bf59140c60823d0b7ed54a8739b38776e7f92b88ca7df7be1"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-bridge-kick-brightness-components.json",
+      "normalized_lf_sha256": "49b5ee0db383e5da6ea2008bdbccd7179681d80f7c742f5deb6663509332f021",
+      "sha256": "4ea17c0f75f31b6270e0156fbd9662dae4cd4197efecf53544923c9eb92c9648"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-bridge-quiet-brightness-components.json",
+      "normalized_lf_sha256": "af9d02ba08acddfc2a0e558977d114416f136dab1dd440842b0ccb33295a4e99",
+      "sha256": "c84dace1815d2e523635d5b47a52671df3831c35fe8e7514d87e2a0fda1cb794"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-bridge-vocals-brightness-components.json",
+      "normalized_lf_sha256": "09f301a76c6f805b9e8b47464b36a7b48aff13165ea782bef744f514ad8478a9",
+      "sha256": "d974f11d023f82cfefc708dbceb6c98ce5145394fc2122265c09b103d94e84ad"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-chorus1-brightness-components.json",
+      "normalized_lf_sha256": "ef344d77634f555bb87a1e7e304836ac9e1632891838d01c3c31a9f6bde5833b",
+      "sha256": "4679bc4a1c04e8bb4af039dbc8ae4a64bd03f2a604f872e85ad43d0c1ad1c485"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-chorus1-c-components.json",
+      "normalized_lf_sha256": "6b31e5aad3174672ff2a5e5943082d982f18a2404d9806ba4de8ad048a445619",
+      "sha256": "d5033e4b34594633094abf4ee822e71bc30a6857b1e3e8d5e4838ef0cefe2898"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-chorus1-full-c-components.json",
+      "normalized_lf_sha256": "a69dd93664685dd91f57362c19e685d65f06fc1cc628aadf714939eb7c86b567",
+      "sha256": "ba8592c8dc68aa4b9543f66f19904ccf3448b339fa8889b4e7326787f5b246a8"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-chorus1-source-trace.json",
+      "normalized_lf_sha256": "a37bb7522d64e56f6fd0a021aa1ef180ecfae1b942f41a59831de41c1966ae2a",
+      "sha256": "bc6902ed1ced0af51ff7c109b02679a37a08d371d13cf023d0dc0030f41545b6"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-chorus2-brightness-components.json",
+      "normalized_lf_sha256": "6a9c59e5e64fd9d28f42d54f98993bd6a0def800fd162c43d1aeddb2c96db8e6",
+      "sha256": "6ef4e35557adb55a06066bc0bb9d5634bef96760b10a498fcf8a736d5b8aae5a"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-chorus2-c-components.json",
+      "normalized_lf_sha256": "2322c590bd8b40eccc5885b28f36939c4d98c2147644619414d6af2d0f5291f0",
+      "sha256": "f87a36c9d4cad6b8b51a425f4b24f28446eab79953df5f4b1a26762f23e94af0"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-chorus2-full-c-components.json",
+      "normalized_lf_sha256": "8e3a93bce9f529c65ebaf125f97c0d2a68cef6c0506640fa3ed326c9c27ea4ec",
+      "sha256": "dfc93ba7231145396634dafcfd8ad8fffa2e69b34ede3dc235f0da82a0fe834c"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-finale-entrance-c-components.json",
+      "normalized_lf_sha256": "51116649f24b208f6831520ec96f723920b2ea11e0a5a19703fd7967f53c5df2",
+      "sha256": "4d1b611a3aeb0e7fe4b825e6a86402dd14ec6331c1b9a4b1e13fff27b67f7aab"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-finale-feet-brightness-components.json",
+      "normalized_lf_sha256": "0adc05369abdaeb70f6689b28d6eb37a2ba48abb0933726d0fee39c5719a940d",
+      "sha256": "7e8b8dc03bc21fa92e4e9c84277f01de5c7a45245d1a6cd19586ec50873e09db"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-finale-fullband-brightness-components.json",
+      "normalized_lf_sha256": "f285c01970878929791cc67974b09a3380950746695079fcb8d51311a898fdb9",
+      "sha256": "4f25db8f704b5331a3aaaeb9bd82c414cd4992ea7dbbbb28d5a3435314a7e29b"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-finale-guitar-brightness-components.json",
+      "normalized_lf_sha256": "a6f39e11b4519201a7457b5040027ac02bb072294624f162f3d1b85673c3f0f5",
+      "sha256": "c7b3098c8422873879ea268213fc0d31a5cd9db3716183db1a1ba7c7fe979a0e"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-finale-ride-brightness-components.json",
+      "normalized_lf_sha256": "bc90905c38c65999f43e56c259d7786df05d33884b94cead11f36801563b485a",
+      "sha256": "58d2054703ece80888ec94bce7f59421eed145af24c0c9a6cbd3bca10fc3dfa3"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-finale-spiral-brightness-components.json",
+      "normalized_lf_sha256": "7ce011d24a737aed2090115ee42dead8ea3f52218872314cef4955f640e10101",
+      "sha256": "8c225ecb6fb342da3ddddd300d922873353a47ce590aeef0422f73e6d29435e3"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-finale-wind-brightness-components.json",
+      "normalized_lf_sha256": "1d41031ba1ef141356b0c85eae17631f5e1e380c53a26cd6b8f3fb054470208d",
+      "sha256": "14a97b37665cfa95714b3ed049c4387576e494278714522bcc4c453645370eb5"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-fixed-spiral-c-components.json",
+      "normalized_lf_sha256": "60a9386b7c005c41e8d5ddfa81f1694d82e2dc879daa4a2800577204c3484850",
+      "sha256": "6bc91abbb4248aa6b3cd7d552b6871a084d9a340091a9064c6de222387c21b75"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-held-chords-brightness-components.json",
+      "normalized_lf_sha256": "5dc8d2509f35d8d05432fb95460585733ee8078b97e2054636d49c785186efc7",
+      "sha256": "4723cfcec21f4e0cab0b7535a526935e7ce7430db8757e2f95c29aec471ff567"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-human-full-c-components.json",
+      "normalized_lf_sha256": "4682b0182cb18479341833f51feff1de04165e511b30430c86eccfb22f83d0f3",
+      "sha256": "21be20f5908ff00ed0e17061c340bae12d55d97bbaadc78ea3172887998ca739"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-instrumental-chorus-brightness-components.json",
+      "normalized_lf_sha256": "0f9f503117c840882ecc22baec19780c2eec7af5c84b11a06d6c458ceb0979f4",
+      "sha256": "9aae064141e012c847856f26dcb21c636fc0e2108e2f85f796c59b6376fd08fb"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-intro-brightness-components.json",
+      "normalized_lf_sha256": "01f5b6e75230f013e22f8e6293ae9dd2bc7658387c2e5f298d50a751ae8a70c5",
+      "sha256": "a48ef6aa89d890ce592542714e9cb327f77412e5688f034b597ffe212f15af64"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-leadin1-brightness-components.json",
+      "normalized_lf_sha256": "ba60d3faba8e73e9f8c577f46b7276a68903b56682c1b9d2a0f4ef8bd1a857de",
+      "sha256": "f4687a36cba22de3fa9d2431adcf4559ea4a5542f511aa7820df20ff0c93f285"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-leadin2-brightness-components.json",
+      "normalized_lf_sha256": "373a1b3c552ffabfb4bd8ddf7e3a6c6f03a3785226be59fc6bd22624cc0bda72",
+      "sha256": "08bc7019355b95ee77873821bbc430878d2e29a5ac486245e556dd64ae694da5"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-live-spiral-c-components.json",
+      "normalized_lf_sha256": "6e73172ec6dee1d75fd6107ae45ba2db4dd2377d1d9e6ea4c165b6d01f2f8c2e",
+      "sha256": "07d540e3e8a8340fe1fd38b072e57e5c3daacfbc63f5ca319c0b125093224a11"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-opening-c-components.json",
+      "normalized_lf_sha256": "bbefb7f52337643357de4e1cc4944abb79a5e731a15b783e3e6151df01e62b58",
+      "sha256": "eaa2e0720f6b5d48390b1365dac11d1bb52a77078b1d6ee3930358ac8f386b11"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-pinch-held-c-components.json",
+      "normalized_lf_sha256": "29039b22ca3492af083685b1eee85e56a7783f43456b8143f98075f3d29e70fa",
+      "sha256": "0d1cd0f46daa4184d0aabc35414da4a6327e91ba82643c673addefe1c0fb0de1"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-pitstop-full-c-components.json",
+      "normalized_lf_sha256": "284bc5ae6c24f0969ecb834cbcbcc515cb6bf8b23d0a5f6aff0c62058d6f24ed",
+      "sha256": "d04bba194faa0aae57f218b099759a9e6b2e6003de8463705bdf20e59d7c7724"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-postchorus1-brightness-components.json",
+      "normalized_lf_sha256": "a9cb92401eac589ad263ba217654bf5b96d89de4a78630df91e85a6603cc5dee",
+      "sha256": "dd8b8c486751bfb6811dfc9be7fad51d504526bbd441b55edfdb5e88c2b9f5c7"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-postchorus1-c-components.json",
+      "normalized_lf_sha256": "199321e5c1dadae9ffe4c86ba4b50f43340b3889b2238606d582924c8a13255d",
+      "sha256": "d68f4b604829292035e5c5c7a742ea6acd5c6b5e4b75adc87b71b59b07d789ac"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-postchorus1-handoff-c-components.json",
+      "normalized_lf_sha256": "87e231fd67b0b877209f68da4a89931e6a8da8b957f125bc72a86526b9d6d078",
+      "sha256": "834f91c7d4baf7c055e30bcff0f9012747ed8449c605276936e3f6f5f2ceae05"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-postchorus2-brightness-components.json",
+      "normalized_lf_sha256": "9ee6b1a2fe71ea679cc734a5b0821d4611b8eead9418a78db722bad156b98892",
+      "sha256": "8f01dbf9501c63e47fc7259b87e7c5f5662bd8948490acda42b1277a2e30bc14"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-postchorus2-full-c-components.json",
+      "normalized_lf_sha256": "815343e0303ce91edae883ed8a794946daedb9780ea27a84543553f9d708ea16",
+      "sha256": "7c8df2119db3802f054e26974f49836d3b026e5d1b7a8b9afe0f44eed09b42b2"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-prechorus1-brightness-components.json",
+      "normalized_lf_sha256": "312afc5fc4078ba70e16228685216ef13e786bc45445146e1d49888293c827c0",
+      "sha256": "a474308f682a696cca7272cbac9c25eab04e537265831c0d7269da07d146ab22"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-prechorus2-brightness-components.json",
+      "normalized_lf_sha256": "42ddc49d4e66a305567ce560276f06f91b6bde1a6ff8eeb085d19c5ed5dbdd07",
+      "sha256": "428675537162c8880802d8b0609dbafa18ecda356955c1452221c873d625051e"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-prechorus2-c-components.json",
+      "normalized_lf_sha256": "022b9ba5c57fba354c7d8d872e10082f66077bf2acf32d48340777bcc49cc8be",
+      "sha256": "2ebc7df437d78db20052b87c2f64e517c6ff3880108adc4d77341ce4b6c9bb44"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-solo1-brightness-components.json",
+      "normalized_lf_sha256": "0f850803cedca253721a475de9cc1bfa7679b8e53e2f203edc7e1a3930537901",
+      "sha256": "3652b5ec7e40346ca0ae62f30a9eb756aed5343bc12d48ca5a8f736a656cb23c"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-solo1-c-components.json",
+      "normalized_lf_sha256": "36973a2cf5ee473a69a65fb1c9fdd710718eb26381874ad6907f66ad590b5f19",
+      "sha256": "eb00f8a8e2c3e69dd8403ed107beda83bc98fe41d20b5ac3bae21649efa9d896"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-solo1-full-c-components.json",
+      "normalized_lf_sha256": "581e66050ad1afd719fa22fde314fbd677433c4de8c12a585d7465de1558057f",
+      "sha256": "65b8f4b4391e7d8b5c0dc67313d1bb261d932b1e1184a7c15d50faff59f70db0"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-solo2-c-components.json",
+      "normalized_lf_sha256": "a96322436e46603c1eec2c834aaf0ce6c9aea617cc6340fba86b6dc10041e2dc",
+      "sha256": "2bcec7efdc89d31de2ba69e55e16c5c5d59d5a2f7a64bf3d2f9b61f888f935f8"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-solo2-full-c-components.json",
+      "normalized_lf_sha256": "df942aaa821d35c528ff3b27e6ff7100089f62293c0f33c70fc28b7026acfcbd",
+      "sha256": "05fc4b49b535463f3715f4743f33c872848090bb9ff96a0a55301bf314350bb2"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-swing-brightness-components.json",
+      "normalized_lf_sha256": "aaae8716155e3a053d45efce04e252564da036a09a64f5d679f5c0269b42114c",
+      "sha256": "505d55ca42a71091a60de3d0fe12faa53d55a4aa012eff3a101d6a2f8a092fd8"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-swing-c-components.json",
+      "normalized_lf_sha256": "005497413ac26ae6d5960c6dd8672e57f58f9fb9d364e735f436fc7faf3bbe2e",
+      "sha256": "b51efc5b05fed86e6e4c01f81568725a768e009cb125d9cd1ade6386dfc02e7b"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-verse1-brightness-components.json",
+      "normalized_lf_sha256": "3e1a5d04163ba48075f0f146c0e5328af63b29c47018b9d03b51035d7ba1f45b",
+      "sha256": "24740900600b6f1011dea158e2b62442fb7ed001f36b61207dd859fff3d55475"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-verse1-full-c-components.json",
+      "normalized_lf_sha256": "5209e00861b53f1b58393756988faeb5ddab65b15cdbd00ff9a92869ccb99d22",
+      "sha256": "3b8ff0b72a64b6ffaac70858f2c984c963d2cacb7c87cb6d38e385829b752470"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-verse1-prechorus-c-components.json",
+      "normalized_lf_sha256": "8103229595362d3bd8310700daf2afd24ad7173b5280eedace631da1601b1a21",
+      "sha256": "6e65ffaf7bc281b7a55e6b10509ff4bcfc833e60382a7bb442c61b9fdf468258"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-verse2-brightness-components.json",
+      "normalized_lf_sha256": "920ee7fbca10e69abea9d26c4414a6d7d213d85d005fe8fe07273c0a5592dcba",
+      "sha256": "2dffeaff61383f9612dfeb20d1832fffa9f7d8066f093f35b0fba51763157b32"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-verse2-c-components.json",
+      "normalized_lf_sha256": "d51b2ccc8b09600104039d42ff1ad5c02038b961f53459e2344ff456618636bd",
+      "sha256": "2fa5cb59116b05732f61db4a577f0cda179048aa57e8f8f243758116dec82669"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-verse2-detail-c-components.json",
+      "normalized_lf_sha256": "c5f08f190bae27cf36739ba63ba476c16d860c47da3617b98e326231d6b8e3af",
+      "sha256": "16c020ac2a9f13b00985f498878f10c02b2f61e8432b0b2ddc4d3e9d3abb0f3b"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-verse2-full-c-components.json",
+      "normalized_lf_sha256": "e62262cf102bcf4eacb8099067deeb9dad6e7ddf2b3841b0a110d7cd5a38df83",
+      "sha256": "b515b3a6a0157837f60628d2242f6d729895ef536678415a688d73cd9fa15c8b"
+    },
+    {
+      "path": "docs/research/lateralus/choreography-wind-c-components.json",
+      "normalized_lf_sha256": "670db0eb6b416ca1ae398b2a4d5814e1be1ad8189dc85753148c5ff5fdc33f4c",
+      "sha256": "b55d912fce572be3e75db458cd11ca8d59ccd365212b056f5361319a234227d5"
+    },
+    {
+      "path": "docs/research/lateralus/chorus-sweep-source.json",
+      "normalized_lf_sha256": "ffd5d27e8303f7229fa331861720144797bff931e7992a7415942e6bf020345c",
+      "sha256": "c796bad34cd5a4948b1d8d7e8346adc5f8b9de8cb4786eb9570fee8c42d9adb0"
+    },
+    {
+      "path": "docs/research/lateralus/chorus1-camera-components.json",
+      "normalized_lf_sha256": "8ab00f59ac95b0e77beb7b878322b37513fa02d362cc51a6f8b00796bb141a60",
+      "sha256": "6e56752ec8630ac0a6c655d1c6d6c8c917c0dc0b6f2d48821fe6565db1fb5261"
+    },
+    {
+      "path": "docs/research/lateralus/chorus1-leadin-kick-inputs.json",
+      "normalized_lf_sha256": "09fed501e52be74530dc61ae1e00748be0f934df22c501ce92d3d1ea95879801",
+      "sha256": "9013105655681eab3c99e0b2b5a46e3cca395278baf492b1c7a25eef6fae3325"
+    },
+    {
+      "path": "docs/research/lateralus/chorus1-post1-brightness-base-source.json",
+      "normalized_lf_sha256": "18cfe9a653b8ddbdae9574aabaf3598a2306158f7072bd6c4eec3ccf9d9409a8",
+      "sha256": "afaf136a76789daa889541972b5aae77d6a356f8b6d9eedc4bc177374c6aca27"
+    },
+    {
+      "path": "docs/research/lateralus/chorus1-post1-brightness-drives.json",
+      "normalized_lf_sha256": "c42844ae859bdcc15f2cfca8f75e1b379247d656b4f95721047f451399788d5e",
+      "sha256": "86a720b8d21fc5ceed4741f40d89a9535f24de0dfcc9e29410bd93b28e2efd22"
+    },
+    {
+      "path": "docs/research/lateralus/chorus2-brightness-high-drive.json",
+      "normalized_lf_sha256": "a69347014ee5e9289f6702fe79506f3148429858c5f42f7036791061227e5e38",
+      "sha256": "d9d98a905950496f1aee6fa7f5552c1350afcfb54cc7fafff3abc44b6b9d42ad"
+    },
+    {
+      "path": "docs/research/lateralus/chorus2-composite-inputs.json",
+      "normalized_lf_sha256": "d83cff1718ff60f9cf9ce68923d7de61af360d085b0f599350eb281147f7a78d",
+      "sha256": "8e3613147b84ac140076ec572d8e982433d7aa30abb0eef96554875c65768621"
+    },
+    {
+      "path": "docs/research/lateralus/chorus2-handoff-zoom-spline.json",
+      "normalized_lf_sha256": "7cdbe0c24203a7842a46a8cea7b581a3892d637397d56a4e485d7ebc07db987f",
+      "sha256": "4382c120b813f353f16a47af0964067cbf65ce7dfde9722ab8986437658c5a0e"
+    },
+    {
+      "path": "docs/research/lateralus/chorus2-solo-camera.json",
+      "normalized_lf_sha256": "c47baa669b08cc040d54938d4011cfa16e05379951881832c1a22af40c2d8b69",
+      "sha256": "26150ddd94ec1d8b0f4c33fef91aed769345e256fcba16f44a241413b0fd40c0"
+    },
+    {
+      "path": "docs/research/lateralus/chorus2-zoom-inputs.json",
+      "normalized_lf_sha256": "7a4581b1ff11b73c176c3bbbafbce35737ad6622508eb210b3c3b0eb47ed3917",
+      "sha256": "b08613c5adb5b8b89cc921aea2aea3273bb5695385cc7071ed412d203425313e"
+    },
+    {
+      "path": "docs/research/lateralus/constant-camera-centers.json",
+      "normalized_lf_sha256": "b4ad116629014e0f8b412067699b51fff5adedd115d34064a045ed57d774d037",
+      "sha256": "b17db8ddd9906e9926fd72c14e66c245d7f757f7b5f964d1eb127cad0731892a"
+    },
+    {
+      "path": "docs/research/lateralus/constant-palette-phase.json",
+      "normalized_lf_sha256": "13f631ffa1e334bbc0e8a534ae1ea3aa3fba92bc8657d2853e8bccf055128f2f",
+      "sha256": "0de3ee8d48ba5415c986f90cd652d7cf6d1a2d3c85831dca29e5ca253992c2f5"
+    },
+    {
+      "path": "docs/research/lateralus/constant-saturation.json",
+      "normalized_lf_sha256": "9e83180f4562abda9bee0579935b0ac3c6929656a0348cd07a20d50e898ec5e5",
+      "sha256": "d121dc8fc47eca39f57edc365b9a747b2735aae242e483f2eb722029fcc57b92"
+    },
+    {
+      "path": "docs/research/lateralus/early-phase-components.json",
+      "normalized_lf_sha256": "267edb9481d428d560e697eccba83237457ff2729045fa0db7ddf667079672a3",
+      "sha256": "22af93acc1b6da2f99e67e35da50ca4be6206627397e6756fc16aa556de8b1d9"
+    },
+    {
+      "path": "docs/research/lateralus/early-static-zoom-curves.json",
+      "normalized_lf_sha256": "e8aaeecdcd4d0a013a86ca50fb80a97343b2b63ae1320d06c8144d98af4e9532",
+      "sha256": "8f2a1dcc1e9c500c8634a87c48557dc1c86b8bf5cd1cd58d0c8b5b0b6e993658"
+    },
+    {
+      "path": "docs/research/lateralus/finale-brightness-drives.json",
+      "normalized_lf_sha256": "d298621837a8ce9488b7061f69847073d94091c004bfc92dda045ecb8110b55b",
+      "sha256": "5a66aac9bea2abe04a0cf2dd294be4433f1931703c76d04dd79c308000f596d3"
+    },
+    {
+      "path": "docs/research/lateralus/finale-camera-kick-inputs.json",
+      "normalized_lf_sha256": "d8923f4e3a40b382c9ec699e344067165cb502e72ce6b8d606cee64fb3ee1c0b",
+      "sha256": "ba350894e5210dc8e95eda552a25c5c67665280f99684a4ef88883ee07c9829e"
+    },
+    {
+      "path": "docs/research/lateralus/finale-camera-warp.json",
+      "normalized_lf_sha256": "b4b5551294c5b8579cb9a0c3cad826ad3f7e0ecc050d6ad97f4430643732bd2b",
+      "sha256": "c4ce34b6878b112682dd1b71f267989601d9ef78d5d28f3987bc93e8a9080a00"
+    },
+    {
+      "path": "docs/research/lateralus/finale-center-curve.json",
+      "normalized_lf_sha256": "5caedccd59010a64ca8f27d4cd8674b3ac0b406092035eb4bd468ffdc7a1e978",
+      "sha256": "6dda6277a8eae5c0aa57cd2922b58b14e84b47064e99c3f613e24b43e448b1dc"
+    },
+    {
+      "path": "docs/research/lateralus/finale-components.json",
+      "normalized_lf_sha256": "a3cde87c3233111db25454088baaed22846ea580dda85176b15da80c542c0630",
+      "sha256": "ec367225f3308387ff087e5df8eb1721653126c4d115188cb002f1a85758402c"
+    },
+    {
+      "path": "docs/research/lateralus/finale-phase-components.json",
+      "normalized_lf_sha256": "9158dc7db853453725db2e2f249bde0915b519b95624fb51204b5388230b42e3",
+      "sha256": "c9f1ba21966dbee5e4808a0d61b80864d70fed8bb60b00a28b85d0152d3b29f8"
+    },
+    {
+      "path": "docs/research/lateralus/finale-phase-line-nodes.json",
+      "normalized_lf_sha256": "27a07f395362f555a2710f60cd08ceae908d526cdfa0e1d07d2b5046b2cb06be",
+      "sha256": "94c257ca2355661ebb54723266086fb885d7d0179fa01005aa57508c75733f0f"
+    },
+    {
+      "path": "docs/research/lateralus/finale-saturation-curve.json",
+      "normalized_lf_sha256": "3d7af87350fd1594edae55b011043c41dd206d3bda1889ff68fece41e4e2b80a",
+      "sha256": "35befc5853c9feb745b961ca296000cabadf953d0ca95c512daa2cbb040830c2"
+    },
+    {
+      "path": "docs/research/lateralus/global-brightness-splines.json",
+      "normalized_lf_sha256": "dddf5fd567ff3e16aac17fd77f279bf4d8ae11a377c2cde500e2d6d8b8c3c78d",
+      "sha256": "01357ebb311152c5f0b19e3e29ba1bf7ef2eaaa8261bf4c5a3d8637e88560bc7"
+    },
+    {
+      "path": "docs/research/lateralus/global-palette-phase-splines.json",
+      "normalized_lf_sha256": "2062e03709823b12048510340547a719b6f2f1c5d6934d473a66aeaac49930e3",
+      "sha256": "492ad391290609091f9fb7580df83653a5fd432bc68a9fa8289f80a3e866d97d"
+    },
+    {
+      "path": "docs/research/lateralus/global-rotation-splines.json",
+      "normalized_lf_sha256": "23775d0d0cfdc707f26fec11ca6cb293fe8de60f204e4f1f5d14d35799581537",
+      "sha256": "40f731299ae6856678082ef50ac3fc935c5c717417b9ef2c0babdc7a8719ec22"
+    },
+    {
+      "path": "docs/research/lateralus/global-saturation-splines.json",
+      "normalized_lf_sha256": "552f5f6cf22934f290a8643027e01a12a692889b876de681ad0ddf9c337a34aa",
+      "sha256": "df7897949332647c8e5b508daae2a5859e55f9d8805d5d7124a618a3406b6a02"
+    },
+    {
+      "path": "docs/research/lateralus/held-brightness-fade-inputs.json",
+      "normalized_lf_sha256": "d8f5fb920dcf8c21839bfb99937ddf22d581573462174e6753c20a7b66403e28",
+      "sha256": "473155803618f781c36e6b4ba807767770cae887cf2e3c2a233e9e515d9598e4"
+    },
+    {
+      "path": "docs/research/lateralus/held-brightness-low-drive.json",
+      "normalized_lf_sha256": "7a8cc21d3c1af06ac2277eed0c811edef91bfcd5cd57bbee087be81c2fb53dd9",
+      "sha256": "cff7dfed0a3e45b3a2a7e239d5e10bc4acbbdc8a064acf2e93bd0b9e06d226e7"
+    },
+    {
+      "path": "docs/research/lateralus/human-gradient-width-nodes.json",
+      "normalized_lf_sha256": "491ce56a51d7a654ba67d2e205ac3da79fd9bb89fcec76076e40a876ec55e2da",
+      "sha256": "aad140ff238d1fe1f81d4054e47d205f0c51ff9ac78986c85194f3c256e3987e"
+    },
+    {
+      "path": "docs/research/lateralus/human-held-camera.json",
+      "normalized_lf_sha256": "e892c5666d71cfddc8dc0b6b44e1959abc5add5bd3199d88f6b9c56e99f05157",
+      "sha256": "f5aefe89fd263cdcd84ef81a4b89086c98acca119f085e37f0dee69a42ece8c3"
+    },
+    {
+      "path": "docs/research/lateralus/human-hold-phase-curve.json",
+      "normalized_lf_sha256": "1af1d1b26faadf1c112cae9c5d80c9679bcf97873b8a6a7927c21cd106264b27",
+      "sha256": "cce01b40da002b4bc3bf8e617767460a238a2a210b2fb5f3bdd6629fe396ffec"
+    },
+    {
+      "path": "docs/research/lateralus/human-palette-score.json",
+      "normalized_lf_sha256": "41eca994215847fb153f43b74e94c08bc9c272b3e8c1e4da4ef1b90c9bfdead7",
+      "sha256": "eb396832754d768cab4f80bcae0e7ab53889b2999c152ad82fa7e388b8facaa1"
+    },
+    {
+      "path": "docs/research/lateralus/human-phase-slowdown.json",
+      "normalized_lf_sha256": "766e9ddc534e2858c91aeaa7b0a4ffb5e7f779985d3ddf726298d5b265ae0e06",
+      "sha256": "6c4f344cdfa785e457456d808d8d60b0798159eca3ba4ce9f1369a84ba577743"
+    },
+    {
+      "path": "docs/research/lateralus/human-release-inputs.json",
+      "normalized_lf_sha256": "4edae506cf76396bf31ebe48d1aec3ba51265d81895ec9e82193093839e4d44e",
+      "sha256": "3f5a28d9c99bf4f88ca27423986556810365aec7ee0811754d33e57b05136604"
+    },
+    {
+      "path": "docs/research/lateralus/human-runaway-inputs.json",
+      "normalized_lf_sha256": "20f7f5b5ce1dd44ba1553604bc7f82144761f409fd9cb6cebdf22b32b6684ff0",
+      "sha256": "5206c5b2fa7bb31a879f63825d7bde14a46c3561eb73789ef9b915cb45abcd27"
+    },
+    {
+      "path": "docs/research/lateralus/human-seed-spline.json",
+      "normalized_lf_sha256": "a0f4c06eca52f5585d1428774d9d873cecd5e788119ee4ad7bee02ee13695bce",
+      "sha256": "c7085d49cd34defdbbcb9a10c9cac31e095fba5d01b7567edc862373573d7add"
+    },
+    {
+      "path": "docs/research/lateralus/human-solo-camera.json",
+      "normalized_lf_sha256": "ae02be64a522dbc56b5290dd029d84e6413f2e138ee8c01c2ed1629e3eb294d4",
+      "sha256": "ed21ddaa11c13c655036bdc24636f379f006834aa2682cd283255dd5de5bf462"
+    },
+    {
+      "path": "docs/research/lateralus/instrumental-brightness-high-drive.json",
+      "normalized_lf_sha256": "f6e9cf896049ee99963b8159ee29cb90808c245bcc27de1501842b2a27363206",
+      "sha256": "f0e0beac74ba979ceb04fb8eb1011452494f17033024473859eb6969f3db620e"
+    },
+    {
+      "path": "docs/research/lateralus/instrumental-swell-mid-inputs.json",
+      "normalized_lf_sha256": "5e0a4be5136a125f7609b6717d4ff67790a3abf9141e08a91df41e7a9f1d4aaa",
+      "sha256": "58c2b5ddb0460783f8a519402202dca8b7fae36d81bdb7d194e2054447a5ecf1"
+    },
+    {
+      "path": "docs/research/lateralus/intro-orbit-inputs.json",
+      "normalized_lf_sha256": "3016936aecb7a5ced6f42a2db496d29e605e2e9d90394ebed6f77fa1b731fa25",
+      "sha256": "aeba1697be514b01d07b785ad95255542c4e97a55b32cc3a3084044f55662150"
+    },
+    {
+      "path": "docs/research/lateralus/intro-seed-radial.json",
+      "normalized_lf_sha256": "c8a6aec10b6723ac8986849e828819a5eb9cc10e2a8a093336613f2c9220f277",
+      "sha256": "007b0bcd1a71598d4bafa60503e06d103580f6ea0d2fee5e2d82a155dcd9b465"
+    },
+    {
+      "path": "docs/research/lateralus/intro-swell-inputs.json",
+      "normalized_lf_sha256": "75c7517b87607d4b1de74789d8effc72f938ccf392957ac7dbfe6306289be5c6",
+      "sha256": "e8b5178be71812aee87e4abed3d6954d9e9f4652e57b5b2f09ab07a048569b12"
+    },
+    {
+      "path": "docs/research/lateralus/intro-zoom-hold-curve.json",
+      "normalized_lf_sha256": "617de40518337a2325ec387092a60a3418750f07ac0473dc1737dfb272943099",
+      "sha256": "1ae6590374d499b519fa627bdc603aab275a2777fd9557f1a83ccc713eec44f0"
+    },
+    {
+      "path": "docs/research/lateralus/intro-zoom-spline.json",
+      "normalized_lf_sha256": "9e01fb8abc31eb1319286b07134280aa3050ced5a1b23dd609b187520e0b3874",
+      "sha256": "e008a71822dcee1336b3d23f666ecd3a35d1f1b9d7c333620c222799afe1fd93"
+    },
+    {
+      "path": "docs/research/lateralus/live-spiral-inputs.json",
+      "normalized_lf_sha256": "68624197df633295cf21f80afac4c092b0a23bb3560c39fd4edd8323c513d44a",
+      "sha256": "522e14456ccfdde444f09e929c8a831ebc832339a7139f4e68f67b64a0589076"
+    },
+    {
+      "path": "docs/research/lateralus/middle-saturation-curve.json",
+      "normalized_lf_sha256": "4384276a1bfe1e99ed51bd9dcc09da5c5ebe7567f9d9f4f513f10e9303baab93",
+      "sha256": "cef35d987120736441c99cfebcc0ef1b1c6c3c7d9b5b3aef5edc125b6ff060af"
+    },
+    {
+      "path": "docs/research/lateralus/offline-fullhd-join-nodes.json",
+      "normalized_lf_sha256": "28f211b1a5a058c803ccee0e648822d11adb0076750b58bee93e9a1538e7ddb4",
+      "sha256": "8353eaed9305d70a959156f52126b0489af3742cc4b65b00c9296db24b9a1849"
+    },
+    {
+      "path": "docs/research/lateralus/offline-join-nodes.json",
+      "normalized_lf_sha256": "c2bb382edf3c0599ca1486c29061d6fd10827c52067057221ec573811a804ac3",
+      "sha256": "c40b175c36e1b8bff7c9e7ff145088a70b14801c0b0654f05ee4bc8f21d17147"
+    },
+    {
+      "path": "docs/research/lateralus/opening-camera-components.json",
+      "normalized_lf_sha256": "2883e2f4add2159fc379a5ba9f20a5096eb852a49b54ad2f1ff08e28a5a13126",
+      "sha256": "4974d3091af5de4d2f8b1e31a96fdcbf5f56d7ca7eb549aa0f35c60a310061c5"
+    },
+    {
+      "path": "docs/research/lateralus/opening-center-curve.json",
+      "normalized_lf_sha256": "75171af7d33d74a2ce8d0d0895519a73895d57b778601a9bbd941f34f2326832",
+      "sha256": "9c54807f1faa08d350e8ebe1b60fb897549c2ffec9ab44487a9e194d8d939f13"
+    },
+    {
+      "path": "docs/research/lateralus/opening-saturation-curve.json",
+      "normalized_lf_sha256": "c293c66b4eabbe5cbebf2668369fa6d5206d8085f52ccab639127c91c23c65fd",
+      "sha256": "d5b6f27996820e8634bc3c6b72afdc939eb9ab0b3227667d81f5e7b1e875eab2"
+    },
+    {
+      "path": "docs/research/lateralus/outro-camera-components.json",
+      "normalized_lf_sha256": "f833ad8f163dffb686c3c2b20067d43ce80f03ae850d5fbefd4e27725699dce3",
+      "sha256": "29f11c01bcd0e910319a48e9bfb6e3afd2caf554d27105ea7196085a8ba0c14d"
+    },
+    {
+      "path": "docs/research/lateralus/outro-center-curve.json",
+      "normalized_lf_sha256": "b0a6bd2a80b78f9647aa4f37ff29beaee6f5c660eb7cfd331c6ef04fb3855d1d",
+      "sha256": "c518b7a3b7fddb41f9fbf23fde5e9b8c3a504593e36acd7e39b5954adc6e185e"
+    },
+    {
+      "path": "docs/research/lateralus/outro-rotation-spline.json",
+      "normalized_lf_sha256": "e77a6ecaf7846ca764f3a8758a5a6ab806ff4ad9177f957193f271aaad1658f5",
+      "sha256": "815d1ea55cfcab1a1b09723a58762c2be6cbc6a9a3ba95ab06a6906d894ab790"
+    },
+    {
+      "path": "docs/research/lateralus/palette-mode-components.json",
+      "normalized_lf_sha256": "8f9a4513ee8b4ba324378eda29e96d201f36b121c48c54dc2f7f78a9639e9bb5",
+      "sha256": "684aed86dd6a63e29869daeff248fb288ec1340cbe9265d90d755d7ceac4d047"
+    },
+    {
+      "path": "docs/research/lateralus/palette-mode-nodes.json",
+      "normalized_lf_sha256": "a651353587bbded9a35c536ba196f52eb0829748974d2547a75563396060098c",
+      "sha256": "f9aebbd56c7af2849545ad9d9fc2fb3f19c5bf414a73320b9b14e80f6607a053"
+    },
+    {
+      "path": "docs/research/lateralus/pinch-camera.json",
+      "normalized_lf_sha256": "9c72513de4c4b3652d2a20b67756b8c895bf7cf619b00e56b580b750c8d5cab0",
+      "sha256": "d0a45ee6fe5f005c60e5ed2d0cdcaff7956380f9b6aaf4aa89d09bec61b0ddcc"
+    },
+    {
+      "path": "docs/research/lateralus/pinch-drift-inputs.json",
+      "normalized_lf_sha256": "2a64ffbc10b0bce9d519d6ec8b45217b2247da887e28b6a9b1b1f0876a1c455d",
+      "sha256": "ddb8b0a94adb6631a4a5f99282baa434f19b839cdd96edc7fa0fdace3a1db1ec"
+    },
+    {
+      "path": "docs/research/lateralus/pinch-outro-phase-components.json",
+      "normalized_lf_sha256": "bc7953f54455f7bd911666fd67c52f1d88628669ec8904a260cec4c81c2c58d4",
+      "sha256": "4eeab5e88c3b6d373fe8e7fc94f96363f1a32382af43b465dcf0ee9dc648b48a"
+    },
+    {
+      "path": "docs/research/lateralus/pinch-phase-inputs.json",
+      "normalized_lf_sha256": "b88cf43cfadb18cfc10385abfd0f03563f621ddbe010e2dc3e2d4daab1c712cb",
+      "sha256": "4b5271189c5676a0ec7ffb298799b3b679b583abcdb7fb03f097a8a0f5498882"
+    },
+    {
+      "path": "docs/research/lateralus/pinch-rotation-curve.json",
+      "normalized_lf_sha256": "f6fa6572815b5dea905e8ed5158fff675dd23f72b55dd63068040e34964f63b9",
+      "sha256": "6d9de52ff43935386434d458c000b81fbe43cc53bf5af97dfe3e71b7511055fe"
+    },
+    {
+      "path": "docs/research/lateralus/pitstop-components.json",
+      "normalized_lf_sha256": "4e867534568f4efc9c0ad5a7badc8e7260f8d8bf2490709bc929bbf96eed1d86",
+      "sha256": "d6d6dee45662cf52969ac6009c8b84aa593ecba3ffc35397990dca3615aa0bc1"
+    },
+    {
+      "path": "docs/research/lateralus/poi-tracking-weights.json",
+      "normalized_lf_sha256": "f22f0e5c8b9d1fcfd630df973dc049e6997c678df9283dacda0bb4f3730e3c3d",
+      "sha256": "c40b538cd6329f6e9ee9811a5dd83f39e8a16290748ce960ab430ab0bee9edea"
+    },
+    {
+      "path": "docs/research/lateralus/post1-entry-source.json",
+      "normalized_lf_sha256": "4f9ef036cfd7e29637831a509d5639096cc0f8b480c5d3e34bf4901c3d600818",
+      "sha256": "ddfb5731853e49c3cb887c39fce15ea2c66c756d5c3a5a951b64591f18a2f392"
+    },
+    {
+      "path": "docs/research/lateralus/post1-exit-inputs.json",
+      "normalized_lf_sha256": "30162c55adbc33cb55607fd4daab34453b8907ad8f375ed2886702d2a5a9bfcf",
+      "sha256": "eb6971f68eca211ffda61d9b5a1c9388ed076fdcda6bdfcf7d50781552993936"
+    },
+    {
+      "path": "docs/research/lateralus/post1-gain-response.json",
+      "normalized_lf_sha256": "526110fd050de8ea2a929bf26d5b0c0a71957a831fe5b25c2a9b089f8d1ab439",
+      "sha256": "3cdfcbe1e83043f4d3dfe4612d4718ae36cc79919cc55183512e7be3a80213fe"
+    },
+    {
+      "path": "docs/research/lateralus/post1-orbit-inputs.json",
+      "normalized_lf_sha256": "ea4411ed5aea0d228a9a7adbd42443244e46ba2cc665da16872d4bd2d107e794",
+      "sha256": "44f1669327a83a8760e3e310284854ae5913527c95b1c0f53d75a586897434ef"
+    },
+    {
+      "path": "docs/research/lateralus/post1-saturation-curve.json",
+      "normalized_lf_sha256": "f60adcfe83cc367c8263d3eb2eb1ba228eebd8ba074805d7a0ac748436529ef5",
+      "sha256": "c7a40dfa047734af328099977316918cc313e5b03658e3d0c253e224ccb56f90"
+    },
+    {
+      "path": "docs/research/lateralus/post2-brightness-chaos-drives.json",
+      "normalized_lf_sha256": "3a491704477258eb27fa64076ac936c6c8b4d62b6cab01b1c6910fc2cf3dc5b4",
+      "sha256": "23aa2d0d315ea9f08b59b7508b0d0cd0df26f7ec76647802d524d9ed6fe12927"
+    },
+    {
+      "path": "docs/research/lateralus/post2-brightness-raw-low-drive.json",
+      "normalized_lf_sha256": "b2c86a30036d34baeab7910cb5ef67b17e7cd96677a33c68e9761dfd92dfa746",
+      "sha256": "7345d40257a3ac77af3f403172ce10832749bd88839c33f63db60ee90fd5a957"
+    },
+    {
+      "path": "docs/research/lateralus/post2-cardioid-source.json",
+      "normalized_lf_sha256": "4123e39c28f396c814d6b4037b7838d595ae2adced0494bbad453947c4a791f0",
+      "sha256": "ffe20dd144506659963b7f3591cc70ce08c76c9a6279f1a627d9b0e3d86b953e"
+    },
+    {
+      "path": "docs/research/lateralus/post2-join-source.json",
+      "normalized_lf_sha256": "5f6e6dc15a6fa81332a384b18e6623c7eb6fa3ae32e16bf8c3dd209798b321fc",
+      "sha256": "ec18fc9482060f29cf89fe87e6c2a49264a75531a05c7c00746c4c170fc8e59a"
+    },
+    {
+      "path": "docs/research/lateralus/post2-radius-probe.json",
+      "normalized_lf_sha256": "d78ed468137d228077904b8b71e6d30b24aaa8a4bda3585be30bfd2f61a8ece7",
+      "sha256": "dc4b7c0bce1647f8533992cf9c1c4c452e0fa3c1eb6a6ae3585acf5eb1ca7348"
+    },
+    {
+      "path": "docs/research/lateralus/post2-reactive-probe.json",
+      "normalized_lf_sha256": "282143f7d5c7adaf2b4f790f774d9034dac148608af083b381b027e56ed6b186",
+      "sha256": "06165269dedb8b998f124f277cf68eb7b15bc3ea430c578078dc6b12447057f5"
+    },
+    {
+      "path": "docs/research/lateralus/post2-reactive-source.json",
+      "normalized_lf_sha256": "d00e19f7a55c9755a4413e725f5654b6e602b7e72545694fb02d463b48ff787e",
+      "sha256": "8152e4782a13b34f2530a18ca4c63865395bdb764d54311798fe8bfe5c41e1b1"
+    },
+    {
+      "path": "docs/research/lateralus/post2-saturation-curve.json",
+      "normalized_lf_sha256": "1457810a1cf58bab70547a0337b8395e231f38c9b5146e49e67ccecb8621cfb8",
+      "sha256": "3c47e5e54e697e212fddf88d6032e58d3a0e96889fef85c893282be23e78193f"
+    },
+    {
+      "path": "docs/research/lateralus/pre2-post2-camera.json",
+      "normalized_lf_sha256": "b3bf59e6c59c79f66f48aa56cf7797c06b8093288671b90b968cd565426aa74e",
+      "sha256": "d732abf9fa8c3b4305a5c82a20b7f147b1c7e24c7fdd43cff40a2e9422e2a503"
+    },
+    {
+      "path": "docs/research/lateralus/saturation-components.json",
+      "normalized_lf_sha256": "afbca42dc74642ef2c01a2b2083d1593bd474dc565bb5854b0667025a1e3941f",
+      "sha256": "e5d9198f5959923f122d33f666b865f8aabef170b8fba3b55057ae8defcc6e86"
+    },
+    {
+      "path": "docs/research/lateralus/solo1-gains-inputs.json",
+      "normalized_lf_sha256": "2282b2551310ff19b055f31a92813d7713210f636abce7a4428f070cae7e25cb",
+      "sha256": "e4bccefd6d090c377bccfab8530886d82df811299739a8471202c73f6087fc03"
+    },
+    {
+      "path": "docs/research/lateralus/solo1-zoom-curve.json",
+      "normalized_lf_sha256": "6feb800a69e729c15047a956462aa70e962d58e323d418d31bdd2753eee78aa3",
+      "sha256": "345c14f7c4639bbc6c2689be7c72797f737e25b253a5e790e98748b9a9ca20e3"
+    },
+    {
+      "path": "docs/research/lateralus/solo2-joint-source.json",
+      "normalized_lf_sha256": "38da6242dd8f6413202f89e2a2ba70e3be2b50dabea7d44a8246d98ca8f6cc72",
+      "sha256": "c200daaae571c07a30a24479a1a4563f812c8cda909282dad55d595f037109b4"
+    },
+    {
+      "path": "docs/research/lateralus/solo2-phase-components.json",
+      "normalized_lf_sha256": "99b26e4edaee789d59a5b8757171a7e86854fdf442748600f340f7f8733e6c08",
+      "sha256": "b9373eef22b3f9073a619032183555da83cd7a7f62f571169fd3eca70a82ca08"
+    },
+    {
+      "path": "docs/research/lateralus/solo2-phase-polynomial.json",
+      "normalized_lf_sha256": "fa04b702ebc0c9b60c81fe2b924d0b79637bca950c604df1b1cf74875d329007",
+      "sha256": "2bb01dfec9ea5971c9f0fa8a654257637b4723d5e4657c8326d8b54c6510d330"
+    },
+    {
+      "path": "docs/research/lateralus/solo2-rotation-curve.json",
+      "normalized_lf_sha256": "4e793039dd10887d51dcb4f1fd60abccdc77bee22582216edc55da4b03ed20ba",
+      "sha256": "b2b910e3b83ed0e95fa88af2be085260bf85f7785cc2025045a761fcc918903d"
+    },
+    {
+      "path": "docs/research/lateralus/solo2-zoom-curve.json",
+      "normalized_lf_sha256": "9faf72f7d41a048be8ce635cb369bd367e7e5bb55926cca31cde134f43a2e6ea",
+      "sha256": "d97beff7985873118d91fe0abe7a928c25d609ac4f22773cc76df715c6f1f6fb"
+    },
+    {
+      "path": "docs/research/lateralus/spiral-branch-landmark.json",
+      "normalized_lf_sha256": "2ceb74f25f462dc6ee117a330458f9662417a5fa6097ffc0ecc5e183edb1dcb7",
+      "sha256": "e76feb127adbad430dbfc2b445adff47b0b4bc206012037c8b6bea88d4355f67"
+    },
+    {
+      "path": "docs/research/lateralus/swing-brightness-low-drive.json",
+      "normalized_lf_sha256": "1e7d26ba8ed1fa8f24ed65decd33181eee62b12eccf0198cab66701ab2df4d15",
+      "sha256": "ba2e0beecd35691b63ce0222d17f90f90df59ec3bd6ab922a2423ae859174397"
+    },
+    {
+      "path": "docs/research/lateralus/swing-camera-target.json",
+      "normalized_lf_sha256": "876e6816d4269155d52a0409c2d2f79ab4a4b2f3232beb3bfb31a0ee4dbd9322",
+      "sha256": "dccc15b363d0ab071a3576f5a14b07e15945165f76cb3de18b73265dbd8bd3fb"
+    },
+    {
+      "path": "docs/research/lateralus/swing-center-envelopes.json",
+      "normalized_lf_sha256": "e93f1df265ad15a15f717ee25e4116fb32675735a6bfd74a66fbf005e00b1dd2",
+      "sha256": "4223e212b1d040192468dc5e699d3fac6549ffd23cf73f9f5612a14d3097c535"
+    },
+    {
+      "path": "docs/research/lateralus/swing-live-roll-geometry.json",
+      "normalized_lf_sha256": "8190e12e0cc94a47be83da561ec7abbfcfab9f08d02607aa444ea8f5db0d32af",
+      "sha256": "a144e03de7aa2c6cadb1fbef0114be67fcf592a5ce6fbf954350ee846f69ffcb"
+    },
+    {
+      "path": "docs/research/lateralus/swing-long-rotation-inputs.json",
+      "normalized_lf_sha256": "0c0bc83206213c3a6a99e7ccac78316eb017916699249264dd70609a2ca67ae9",
+      "sha256": "0c057227d48a11241e87a888c9c4f91d0cf2a8b7a18779e5bd505c137baf47e8"
+    },
+    {
+      "path": "docs/research/lateralus/swing-phase-components.json",
+      "normalized_lf_sha256": "1820de16bdacd66fced4047a6ba681e80caa441276cfaa4b8b928ae6e7f3f208",
+      "sha256": "0c016abc70e3bd688b9071752b0b131bd57e8e337e8ec0dedb47472cc277ff11"
+    },
+    {
+      "path": "docs/research/lateralus/swing-phase-line.json",
+      "normalized_lf_sha256": "e952289aa57e970b18b0b449cd5880dbfbcf598728e21dc16b6d27e68d9bb8f4",
+      "sha256": "53f1360e37ef874a51d2ffe6a1e39796b5379769cc4aca574cfc9608b7191cfe"
+    },
+    {
+      "path": "docs/research/lateralus/swing-saturation-curve.json",
+      "normalized_lf_sha256": "093dcb365c3227072ed67566a3c52c9bddcc1efdca1a0aac29cfc075ca872d54",
+      "sha256": "0563809714df5302fcad67c91d9e0691ddca140e97ce9c5f9b33c27052ec187d"
+    },
+    {
+      "path": "docs/research/lateralus/swing-seed-nodes.json",
+      "normalized_lf_sha256": "ffd23646ae7abe8fdbe3356280c67651348a9ef245dce58ecda76ab268fe3e7f",
+      "sha256": "e75dd8f0e8a4c4a803399a0176757c2af3ca5fa3c6f18ea2fce4dc41006bd521"
+    },
+    {
+      "path": "docs/research/lateralus/swing-seed-spline.json",
+      "normalized_lf_sha256": "9e4a7c2edb761e513acd4975d2ab29abcb5c050fec035ca211e9a0c1df8a8ae4",
+      "sha256": "a605365885f4d68e4999bbeedf1e8a18f3333f5103f9f6353893902e1397ab63"
+    },
+    {
+      "path": "docs/research/lateralus/swing-tame-inputs.json",
+      "normalized_lf_sha256": "99e19e8e58fc2a45f39ecac7c0415c100d2b09af5ca83c4df683de99cefdcd54",
+      "sha256": "27665de83b7a302245fd59e6f4972e5aa231399aa48d252b5b35de84b2923013"
+    },
+    {
+      "path": "docs/research/lateralus/swing-zoom-spline.json",
+      "normalized_lf_sha256": "86fb94b4626aff95bd97505ae4b02a76f5d6a3521de8bbbfc794cd8f15bd3f58",
+      "sha256": "8b85a2e68755bebd42103a1f6938e0ed47338ff075689fc2e43ce9bd7d2e2f48"
+    },
+    {
+      "path": "docs/research/lateralus/verse-brightness-eighth-drives.json",
+      "normalized_lf_sha256": "fcfb02571372f4d62548125aabac6cf3ac4a2d9f428315fe7dcd504703c7d46f",
+      "sha256": "c9246ae9bc8a1eee6996dab290a866a881430c67c8d3433822a2e992b976912c"
+    },
+    {
+      "path": "docs/research/lateralus/verse-brightness-low-drives.json",
+      "normalized_lf_sha256": "d9419f8a8b32a239b4d14d9c34d38f0f47d93c0199564a82006e767d3d49a3d0",
+      "sha256": "d7fa04da24dd4e6bd9bf50249d563c243c062c6e718e38e688a6ad3f9d6eb47d"
+    },
+    {
+      "path": "docs/research/lateralus/verse-rest-gain-inputs.json",
+      "normalized_lf_sha256": "94222ab4a9559817277981a82fce73ab5d5c6cf6e17aed2d880fe02b169b2e83",
+      "sha256": "c8d4f50d908415e3418ae02c2c015e8ba6d5ed8735ee00e39f02851619ef0d42"
+    },
+    {
+      "path": "docs/research/lateralus/verse1-articulation-inputs.json",
+      "normalized_lf_sha256": "2c1deb714ac28285b23f328726a25dadcf49ce033d1021e6a7e8aba5283209ac",
+      "sha256": "eac055005d4cbcca68d1fe88524e44ad30cf4feae81807f6ad8631cd35436032"
+    },
+    {
+      "path": "docs/research/lateralus/verse1-cyan-clock-proof.json",
+      "normalized_lf_sha256": "c4213ebf27cfbfccd659f3d433faaed7e897283abb5ac63c2ac08851f1cc6b30",
+      "sha256": "754dcbf4ae206c7de2d3145a2948d1b5d9201c8fef1d151b5c922d5cb1c9bcbb"
+    },
+    {
+      "path": "docs/research/lateralus/verse1-cyan-gain-inputs.json",
+      "normalized_lf_sha256": "9565f6a8141df9b14fd359e831f6dfe4743f620913d546441670377d36015d8f",
+      "sha256": "1b934dc7de48cdd8614681e378312a62c935272393bfe1b097b9df0bd8b3c14a"
+    },
+    {
+      "path": "docs/research/lateralus/verse1-magenta-gain-inputs.json",
+      "normalized_lf_sha256": "f3d79d03605573a4a29ca3ac25b82e8a41f3112508950daf5f65fa837fd6be8c",
+      "sha256": "144ecc072054aff5ff0c283c8e94c406f7746ccbe95ff4c447f786a9ab44d5e1"
+    },
+    {
+      "path": "docs/research/lateralus/verse1-wander-gain-inputs.json",
+      "normalized_lf_sha256": "73a433d6d3446abb51a6ac8e047b1486c0ed4071aa594857988445da809d8631",
+      "sha256": "2b419c29c882511f589da660dd4b0e3b27412e595bddebc779af00fb49ff6c3a"
+    },
+    {
+      "path": "docs/research/lateralus/verse2-rest-composition.json",
+      "normalized_lf_sha256": "f3e45472ce442768fbcbe6e900be0e0ac1a6e12ef1fd5febbdd352746d3249c8",
+      "sha256": "4b5b10ff6d401427d50812d7488babb3790c87adda24f9630a7adf84262490e4"
+    },
+    {
+      "path": "scripts/lateralus/rehearsal-palette.js",
+      "normalized_lf_sha256": "8826d58959dbc88ea122b79455c5ed367b02c1b9837391360a80c86c672dda03",
+      "sha256": "9a5447f7682882e2f52bcaca0432a4f2bc0a495c8eca2672189b9cbca4d3b6d2"
+    },
+    {
+      "path": "scripts/lateralus/rehearsal.html",
+      "normalized_lf_sha256": "957480923847d7033d3bcfc6df433d023081c2ba3972c523a1b5027cd593feb6",
+      "sha256": "0223468bb245803717ec50234238ec6c4dbf32ab63d5c38333848c0b1acb4902"
+    }
+  ]
+}

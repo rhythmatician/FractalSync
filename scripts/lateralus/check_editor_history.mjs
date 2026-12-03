@@ -16,7 +16,7 @@ try {
   const first=await setGain(2),second=await setGain(1.5);
   assert.notDeepEqual(first.frames,reference.frames);
   assert.notDeepEqual(second.frames,first.frames);
-  async function shortcut(key){const response=page.waitForResponse(r=>r.url().endsWith('/__choreography-preview'));await page.locator('#selection').click();await page.keyboard.press(key);const r=await response;assert.ok(r.ok(),await r.text());return r.json()}
+  async function shortcut(key){const response=page.waitForResponse(r=>r.url().endsWith('/__choreography-preview'));await page.locator('header h1').click();await page.keyboard.press(key);const r=await response;assert.ok(r.ok(),await r.text());return r.json()}
   assert.deepEqual((await shortcut('Control+z')).frames,first.frames);
   assert.deepEqual((await shortcut('Control+z')).frames,reference.frames);
   assert.deepEqual((await shortcut('Control+y')).frames,first.frames);

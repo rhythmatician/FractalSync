@@ -1,6 +1,6 @@
 #automation-panel { margin: 0 .65rem .65rem; }
-.patch-toggle { cursor: pointer; }
-#close-automation { float:right; }
+#automation-panel summary, .patch-toggle { cursor: pointer; }
+#automation-panel section { margin-top: .8rem; }
 #patchbay { min-width: 0; background: #111c20; border-color: #30444b; }
 .patch-heading { display:flex; align-items: baseline; justify-content: space-between; gap: .6rem; }
 .patch-heading span { color:#a9d7ca; font: .73rem ui-monospace, monospace; }

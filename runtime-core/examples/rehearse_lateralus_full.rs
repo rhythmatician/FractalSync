@@ -1,6 +1,6 @@
 //! Bake authored Lateralus cues against the studio recording.
 use num_complex::Complex64 as C;
-use runtime_core::choreography_solo1::solo_seed_decomposition;
+use runtime_core::choreography_solo1::{solo_seed_decomposition,solo_seed_with_gains,SoloSeedGains};
 use runtime_core::choreography_verse2::{lobe_decomposition, lobe_extent, Verse2RoutingSource};
 use runtime_core::{
     direct_steering::SteeringPath, manifold::ManifoldConfig, model_io::fixed_point_effect_headings,
@@ -132,6 +132,43 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     // Offline counterfactuals retain non-lobe routing for attribution checks.
     let verse1_trace_mode = std::env::var("FRACTALSYNC_VERSE1_TRACE").unwrap_or_default();
+    let verse1_cyan_gain = std::env::var("FRACTALSYNC_VERSE1_CYAN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(0.48);
+    let saturation_base = std::env::var("FRACTALSYNC_SATURATION_BASE").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(0.78);
+    let saturation_probe_curve = std::env::var("FRACTALSYNC_SATURATION_PROBE_CURVE").ok().is_some_and(|x| x=="1");
+    if !saturation_base.is_finite() { return Err("invalid saturation baseline".into()); }
+    if !verse1_cyan_gain.is_finite() { return Err("invalid Verse 1 cyan gain".into()); }
+    let verse1_cyan_frozen_gain = std::env::var("FRACTALSYNC_VERSE1_CYAN_FROZEN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(verse1_cyan_gain);
+    if !verse1_cyan_frozen_gain.is_finite() { return Err("invalid frozen Verse 1 cyan gain".into()); }
+    let verse1_cyan_probe_curve = std::env::var("FRACTALSYNC_VERSE1_CYAN_PROBE_CURVE").ok().as_deref()==Some("1");
+    let verse1_magenta_gain = std::env::var("FRACTALSYNC_VERSE1_MAGENTA_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(0.14);
+    if !verse1_magenta_gain.is_finite() { return Err("invalid Verse 1 magenta gain".into()); }
+    let verse1_magenta_frozen_gain = std::env::var("FRACTALSYNC_VERSE1_MAGENTA_FROZEN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(verse1_magenta_gain);
+    if !verse1_magenta_frozen_gain.is_finite() { return Err("invalid frozen Verse 1 magenta gain".into()); }
+    let verse1_magenta_probe_curve = std::env::var("FRACTALSYNC_VERSE1_MAGENTA_PROBE_CURVE").ok().as_deref()==Some("1");
+    let verse1_wander_gain = std::env::var("FRACTALSYNC_VERSE1_WANDER_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(0.38);
+    if !verse1_wander_gain.is_finite() { return Err("invalid Verse 1 wander gain".into()); }
+    let verse1_wander_frozen_gain = std::env::var("FRACTALSYNC_VERSE1_WANDER_FROZEN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(verse1_wander_gain);
+    if !verse1_wander_frozen_gain.is_finite() { return Err("invalid frozen Verse 1 wander gain".into()); }
+    let verse1_wander_probe_curve = std::env::var("FRACTALSYNC_VERSE1_WANDER_PROBE_CURVE").ok().as_deref()==Some("1");
+    let verse1_articulation_gain = std::env::var("FRACTALSYNC_VERSE1_ARTICULATION_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(0.8);
+    if !verse1_articulation_gain.is_finite() { return Err("invalid Verse 1 articulation gain".into()); }
+    let verse1_articulation_frozen_gain = std::env::var("FRACTALSYNC_VERSE1_ARTICULATION_FROZEN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(verse1_articulation_gain);
+    if !verse1_articulation_frozen_gain.is_finite() { return Err("invalid frozen Verse 1 articulation gain".into()); }
+    let verse1_articulation_probe_curve = std::env::var("FRACTALSYNC_VERSE1_ARTICULATION_PROBE_CURVE").ok().as_deref()==Some("1");
+    let verse_rest_gain = std::env::var("FRACTALSYNC_VERSE_REST_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(0.06);
+    if !verse_rest_gain.is_finite() { return Err("invalid Verse rest gain".into()); }
+    let verse_rest_frozen_gain = std::env::var("FRACTALSYNC_VERSE_REST_FROZEN_GAIN").ok().map(|x| x.parse::<f64>()).transpose()?.unwrap_or(verse_rest_gain);
+    if !verse_rest_frozen_gain.is_finite() { return Err("invalid frozen Verse rest gain".into()); }
+    let verse_rest_probe_curve = std::env::var("FRACTALSYNC_VERSE_REST_PROBE_CURVE").ok().as_deref()==Some("1");
+    let solo1_gain=|name:&str|->Result<f64,Box<dyn std::error::Error>>{let x=std::env::var(name).ok().map(|v|v.parse::<f64>()).transpose()?.unwrap_or(1.0);if !x.is_finite(){return Err("invalid Solo 1 source gain".into())}Ok(x)};
+    let solo1_scales=[solo1_gain("FRACTALSYNC_SOLO1_CYAN_SCALE")?,solo1_gain("FRACTALSYNC_SOLO1_MAGENTA_SCALE")?,solo1_gain("FRACTALSYNC_SOLO1_RADIAL_SCALE")?];
+    let solo2_scales=[solo1_gain("FRACTALSYNC_SOLO2_CYAN_SCALE")?,solo1_gain("FRACTALSYNC_SOLO2_MAGENTA_SCALE")?,solo1_gain("FRACTALSYNC_SOLO2_RADIAL_SCALE")?];
+    let solo2_frozen_scales=[std::env::var("FRACTALSYNC_SOLO2_CYAN_FROZEN").ok().map(|x|x.parse::<f64>()).transpose()?.unwrap_or(solo2_scales[0]),std::env::var("FRACTALSYNC_SOLO2_MAGENTA_FROZEN").ok().map(|x|x.parse::<f64>()).transpose()?.unwrap_or(solo2_scales[1]),std::env::var("FRACTALSYNC_SOLO2_RADIAL_FROZEN").ok().map(|x|x.parse::<f64>()).transpose()?.unwrap_or(solo2_scales[2])];
+    if solo2_frozen_scales.iter().any(|x|!x.is_finite()){return Err("invalid frozen Solo 2 source gain".into())}
+    let solo2_probe_curve=std::env::var("FRACTALSYNC_SOLO2_PROBE_CURVE").ok().as_deref()==Some("1");
+    let solo1_frozen_scales=[std::env::var("FRACTALSYNC_SOLO1_CYAN_FROZEN").ok().map(|x|x.parse::<f64>()).transpose()?.unwrap_or(solo1_scales[0]),std::env::var("FRACTALSYNC_SOLO1_MAGENTA_FROZEN").ok().map(|x|x.parse::<f64>()).transpose()?.unwrap_or(solo1_scales[1]),std::env::var("FRACTALSYNC_SOLO1_RADIAL_FROZEN").ok().map(|x|x.parse::<f64>()).transpose()?.unwrap_or(solo1_scales[2])];
+    if solo1_frozen_scales.iter().any(|x|!x.is_finite()){return Err("invalid frozen Solo 1 source gain".into())}
+    let solo1_probe_curve=std::env::var("FRACTALSYNC_SOLO1_PROBE_CURVE").ok().as_deref()==Some("1");
     if !matches!(verse1_trace_mode.as_str(), "" | "base" | "cyan" | "magenta" | "articulation") {
         return Err("invalid Verse 1 trace mode".into());
     }
@@ -488,6 +525,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let playback_time = Cell::new(0.0_f64);
     let view = |section: usize, t: f64, [low, mid, high]: [f64; 3]| -> View {
+        let verse1_cyan_gain=if verse1_cyan_probe_curve {0.24+0.24*(0.2*t).sin()} else if t!=playback_time.get(){verse1_cyan_frozen_gain}else{verse1_cyan_gain};
+        let verse1_magenta_gain=if verse1_magenta_probe_curve {0.07+0.07*(0.2*t).sin()} else if t!=playback_time.get(){verse1_magenta_frozen_gain}else{verse1_magenta_gain};
+        let verse1_wander_gain=if verse1_wander_probe_curve {0.19+0.19*(0.2*t).sin()} else if t!=playback_time.get(){verse1_wander_frozen_gain}else{verse1_wander_gain};
+        let verse1_articulation_gain=if verse1_articulation_probe_curve {0.5+0.5*(0.2*t).sin()} else if t!=playback_time.get(){verse1_articulation_frozen_gain}else{verse1_articulation_gain};
+        let verse_rest_gain=if verse_rest_probe_curve {0.03+0.03*(0.2*t).sin()} else if t!=playback_time.get(){verse_rest_frozen_gain}else{verse_rest_gain};
+        let solo1_scales=if solo1_probe_curve {[1.0+0.5*(0.2*t).sin(),1.0+0.4*(0.17*t).sin(),1.0+0.3*(0.13*t).sin()]}else if t!=playback_time.get(){solo1_frozen_scales}else{solo1_scales};
+        let solo2_scales=if solo2_probe_curve {[1.0+0.5*(0.2*t).sin(),1.0+0.4*(0.17*t).sin(),1.0+0.3*(0.13*t).sin()]}else if t!=playback_time.get(){solo2_frozen_scales}else{solo2_scales};
         let index = round_frame(t).min(slow.len() - 1);
         let color = slow[index];
         let muted_mid = color[1];
@@ -497,7 +541,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             center: C::default(),
             zoom: 1.35,
             hue: 0.58,
-            sat: 0.78,
+            sat: if saturation_probe_curve {0.75+0.1*(0.2*t).sin()} else {saturation_base},
             bright: 0.64,
             palette: 0,
             rotation: 0.,
@@ -561,7 +605,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     3 => (1.75 * hi_hat_attack[index]).min(1.),
                     7 => (0.90 * low / 1.5 + 0.25 * low_band_attack[index]).min(1.),
                     _ => 0.,
-                } * 0.8
+                } * verse1_articulation_gain
                     * smooth((cues[section + 1].0 - t) / 0.16);
                 let index = verse.partition_point(|row| row.0 <= t);
                 if index > 0 {
@@ -595,14 +639,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             }
                             return target;
                         }
-                        let wander = C::from_polar(0.38, t * 2.0 + 0.38 * (t * 0.80).sin());
+                let wander = C::from_polar(verse1_wander_gain, t * 2.0 + 0.38 * (t * 0.80).sin());
                         let response = match verse1_trace_mode.as_str() {
                             "base" | "articulation" => wander,
-                            "cyan" => wander + C::new(sx, sy) * (0.48 * low / 1.5),
-                            "magenta" => wander + C::new(rx, ry) * (0.14 * high / 1.5),
+                    "cyan" => wander + C::new(sx, sy) * (verse1_cyan_gain * low / 1.5),
+                    "magenta" => wander + C::new(rx, ry) * (verse1_magenta_gain * high / 1.5),
                             _ => wander
-                                + C::new(sx, sy) * (0.48 * low / 1.5)
-                                + C::new(rx, ry) * (0.14 * high / 1.5),
+                            + C::new(sx, sy) * (verse1_cyan_gain * low / 1.5)
+                            + C::new(rx, ry) * (verse1_magenta_gain * high / 1.5),
                         };
                         let extent = verse_targets
                             .iter()
@@ -643,7 +687,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         if t >= start {
                             let duration = next_onset - start;
                             let progress = smooth((t - start) / duration);
-                            let amplitude = (0.06 * duration).min(0.65);
+                        let amplitude = (verse_rest_gain * duration).min(0.65);
                             let bend = if matches!(detail_trace_mode.as_str(), "" | "rest") {
                                 C::from_polar(amplitude, -1.15 + 0.16 * muted_mid)
                             } else {
@@ -769,8 +813,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         0.010 + 0.007 * (age * 0.13).sin(),
                     );
                 let rotation_phase = std::f64::consts::TAU * age / four_bars;
-                let parts =
-                    solo_seed_decomposition(anchor, rotation_phase, low, high, cyan, magenta);
+                let parts = if section==9 || section==19 {let gains=if section==9{solo1_scales}else{solo2_scales};solo_seed_with_gains(anchor,rotation_phase,low,high,cyan,magenta,SoloSeedGains{cyan:0.0014*gains[0],magenta:0.005*gains[1],radial:0.004*gains[2]})} else {
+                    solo_seed_decomposition(anchor, rotation_phase, low, high, cyan, magenta)};
                 v.seed = if section == 9 && (cues[9].0..cues[10].0).contains(&playback_time.get()) {
                     match solo1_trace_mode.as_str() {
                         "base" => parts.authored,

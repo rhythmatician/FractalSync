@@ -3,6 +3,9 @@
 The initialization comes from the original shot's full future trajectory.
 This experiment does not claim that the cache fits arbitrary performances.
 """
+# Historical recovery oracle; Rust authority: runtime-core/src/seeded_inverse_branch.rs, runtime-core/src/inverse_branch.rs.
+# Executable parity and its limits: backend/tests/test_lateralus_recovery_parity.py.
+
 import cmath
 import hashlib
 import json
