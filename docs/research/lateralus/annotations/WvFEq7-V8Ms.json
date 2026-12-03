@@ -1,0 +1,256 @@
+{
+  "track_id": "WvFEq7-V8Ms",
+  "audio_sha256": "9b2fde58ba1c5367c05e232ebfc57c3ae6cf2992954496759a91672705c0db3b",
+  "duration_seconds": 851.9865833333333,
+  "annotation_scope": "offline supervision",
+  "review_status": "draft",
+  "sections": [
+    {
+      "kind": "intro",
+      "occurrence": 1,
+      "start_seconds": null,
+      "status": "unresolved",
+      "note": "Recording start is distinct from musical intro in live takes."
+    },
+    {
+      "kind": "verse",
+      "occurrence": 1,
+      "studio_reference_seconds": 97.99,
+      "start_seconds": 372.63,
+      "review_window_seconds": [
+        362.83,
+        374.63
+      ],
+      "status": "candidate",
+      "chroma_alternative_seconds": 364.83,
+      "onset_peak_seconds": 374.14,
+      "percussive_component_rms_after_vs_before_db": 1.8,
+      "stem_rms_after_vs_before_db": {
+        "vocals": 47.9,
+        "drums": 2.8,
+        "bass": -7.3,
+        "other": -3.3
+      }
+    },
+    {
+      "kind": "pre_chorus",
+      "occurrence": 1,
+      "studio_reference_seconds": 124.04,
+      "start_seconds": 397.15,
+      "review_window_seconds": [
+        395.15,
+        399.15
+      ],
+      "status": "candidate",
+      "chroma_alternative_seconds": 397.15,
+      "onset_peak_seconds": 397.41,
+      "percussive_component_rms_after_vs_before_db": 1.7,
+      "stem_rms_after_vs_before_db": {
+        "vocals": 53.0,
+        "drums": -0.4,
+        "bass": -0.7,
+        "other": -0.4
+      }
+    },
+    {
+      "kind": "chorus",
+      "occurrence": 1,
+      "studio_reference_seconds": 152.66,
+      "start_seconds": 424.09,
+      "review_window_seconds": [
+        422.09,
+        426.09
+      ],
+      "status": "candidate",
+      "chroma_alternative_seconds": 424.09,
+      "onset_peak_seconds": 423.53,
+      "percussive_component_rms_after_vs_before_db": 0.5,
+      "stem_rms_after_vs_before_db": {
+        "vocals": 49.2,
+        "drums": -0.1,
+        "bass": -1.8,
+        "other": 1.9
+      }
+    },
+    {
+      "kind": "post_chorus",
+      "occurrence": 1,
+      "studio_reference_seconds": 168.97,
+      "start_seconds": 439.88,
+      "review_window_seconds": [
+        437.88,
+        441.88
+      ],
+      "status": "candidate",
+      "chroma_alternative_seconds": 439.88,
+      "onset_peak_seconds": 439.62,
+      "percussive_component_rms_after_vs_before_db": 0.5,
+      "stem_rms_after_vs_before_db": {
+        "vocals": 0.5,
+        "drums": -0.7,
+        "bass": -3.4,
+        "other": 0.5
+      }
+    },
+    {
+      "kind": "verse",
+      "occurrence": 2,
+      "studio_reference_seconds": 177.66,
+      "start_seconds": 448.05,
+      "review_window_seconds": [
+        445.87,
+        450.05
+      ],
+      "status": "candidate",
+      "chroma_alternative_seconds": 447.87,
+      "onset_peak_seconds": 449.7,
+      "percussive_component_rms_after_vs_before_db": -1.7,
+      "stem_rms_after_vs_before_db": {
+        "vocals": -9.8,
+        "drums": 2.6,
+        "bass": -5.5,
+        "other": -1.0
+      }
+    },
+    {
+      "kind": "pre_chorus",
+      "occurrence": 2,
+      "studio_reference_seconds": 203.55,
+      "start_seconds": 472.57,
+      "review_window_seconds": [
+        470.57,
+        483.86
+      ],
+      "status": "candidate",
+      "chroma_alternative_seconds": 481.86,
+      "onset_peak_seconds": 473.55,
+      "percussive_component_rms_after_vs_before_db": 1.6,
+      "stem_rms_after_vs_before_db": {
+        "vocals": -0.6,
+        "drums": -0.4,
+        "bass": 0.7,
+        "other": 3.5
+      }
+    },
+    {
+      "kind": "chorus",
+      "occurrence": 2,
+      "studio_reference_seconds": 231.02,
+      "start_seconds": 498.86,
+      "review_window_seconds": [
+        496.76,
+        500.86
+      ],
+      "status": "candidate",
+      "chroma_alternative_seconds": 498.76,
+      "onset_peak_seconds": 498.97,
+      "percussive_component_rms_after_vs_before_db": 2.1,
+      "stem_rms_after_vs_before_db": {
+        "vocals": 53.1,
+        "drums": 1.6,
+        "bass": -2.2,
+        "other": -1.3
+      }
+    },
+    {
+      "kind": "instrumental",
+      "occurrence": 1,
+      "studio_reference_seconds": 247.93,
+      "start_seconds": 514.8,
+      "review_window_seconds": [
+        504.8,
+        524.8
+      ],
+      "status": "candidate",
+      "chroma_alternative_seconds": null,
+      "onset_peak_seconds": 506.17,
+      "percussive_component_rms_after_vs_before_db": -2.6,
+      "stem_rms_after_vs_before_db": {
+        "vocals": 4.0,
+        "drums": -1.2,
+        "bass": -3.5,
+        "other": 0.1
+      }
+    },
+    {
+      "kind": "post_chorus",
+      "occurrence": 2,
+      "studio_reference_seconds": 271.71,
+      "start_seconds": 537.22,
+      "review_window_seconds": [
+        535.22,
+        550.92
+      ],
+      "status": "candidate",
+      "chroma_alternative_seconds": 548.92,
+      "onset_peak_seconds": 536.36,
+      "percussive_component_rms_after_vs_before_db": 2.4,
+      "stem_rms_after_vs_before_db": {
+        "vocals": 51.0,
+        "drums": -0.8,
+        "bass": -4.0,
+        "other": -2.2
+      }
+    },
+    {
+      "kind": "bridge",
+      "occurrence": 1,
+      "studio_reference_seconds": 321.47,
+      "start_seconds": 587.74,
+      "review_window_seconds": [
+        585.74,
+        589.74
+      ],
+      "status": "candidate",
+      "chroma_alternative_seconds": 587.74,
+      "onset_peak_seconds": 588.0,
+      "percussive_component_rms_after_vs_before_db": 5.3,
+      "stem_rms_after_vs_before_db": {
+        "vocals": 55.1,
+        "drums": 0.6,
+        "bass": 2.0,
+        "other": 4.6
+      }
+    },
+    {
+      "kind": "instrumental",
+      "occurrence": 2,
+      "studio_reference_seconds": 405.3,
+      "start_seconds": 672.38,
+      "review_window_seconds": [
+        662.38,
+        682.38
+      ],
+      "status": "candidate",
+      "chroma_alternative_seconds": null,
+      "onset_peak_seconds": 682.3,
+      "percussive_component_rms_after_vs_before_db": 0.9,
+      "stem_rms_after_vs_before_db": {
+        "vocals": -10.1,
+        "drums": -0.6,
+        "bass": -1.0,
+        "other": -4.0
+      }
+    },
+    {
+      "kind": "outro",
+      "occurrence": 1,
+      "studio_reference_seconds": 449.97,
+      "start_seconds": 715.17,
+      "review_window_seconds": [
+        713.17,
+        717.17
+      ],
+      "status": "candidate",
+      "chroma_alternative_seconds": 715.17,
+      "onset_peak_seconds": 714.5,
+      "percussive_component_rms_after_vs_before_db": 2.3,
+      "stem_rms_after_vs_before_db": {
+        "vocals": 0.5,
+        "drums": -2.0,
+        "bass": -20.1,
+        "other": 1.5
+      }
+    }
+  ]
+}

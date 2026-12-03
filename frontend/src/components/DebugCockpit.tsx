@@ -32,7 +32,7 @@ import {
   type KeyboardState,
 } from '../lib/manualDriving';
 import { baselineVariants, explorationVariants } from '../lib/shoreCrossingVariants';
-import { initOrbitSynth } from '../lib/orbitSynthesizer';
+import { getWasmModule, initOrbitSynth } from '../lib/orbitSynthesizer';
 import { drawSpiralTexturePreview, setSpiralTexture, spiralTextureAnchor, type SpiralBand, type SpiralLayer } from '../lib/juliaSpiralTexture';
 import { setJuliaContours } from '../lib/juliaDirectionOverlay';
 import { JuliaRenderer } from '../lib/juliaRenderer';
@@ -212,6 +212,10 @@ function EnergySparkline({
   );
 }
 
+type CameraCommand = { type: 'lock' | 'unlock' }
+  | { type: 'view'; zoom: number; rotation: number }
+  | { type: 'retarget'; center: [number, number]; ticks: number };
+type CameraEvent = { tick: number; command: CameraCommand };
 const INITIAL_TETHER_POSITIONS = [0, 0, 2.5, 0];
 
 export function DebugCockpit(): JSX.Element {
@@ -230,6 +234,13 @@ export function DebugCockpit(): JSX.Element {
     tether.reel = (event.buttons & 2) !== 0;
   };
   const juliaRendererRef = useRef<JuliaRenderer | null>(null);
+  const [cameraEvents, setCameraEvents] = useState<CameraEvent[]>([]);
+  const [cameraZoom, setCameraZoom] = useState(1);
+  const [cameraRotation, setCameraRotation] = useState(0);
+  const [cameraTargetRe, setCameraTargetRe] = useState(0);
+  const [cameraTargetIm, setCameraTargetIm] = useState(0);
+  const [cameraStatus, setCameraStatus] = useState('fixed');
+  const [juliaReady, setJuliaReady] = useState(false);
   const previewScale = useRef(1);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -276,6 +287,7 @@ export function DebugCockpit(): JSX.Element {
     trail?: THREE.Line;
     terrainCenter?: [number, number];
     terrainPatch?: ReturnType<typeof sampleTerrainPatch>;
+    terrainUsesBowl?: boolean;
     /** Latest authoritative metric speed, consumed by the rAF loop. */
     lastMetricSpeed?: number;
     /** Latest effective throttle (0..1), consumed by the rAF loop to drive PushOff blending. */
@@ -512,6 +524,10 @@ export function DebugCockpit(): JSX.Element {
   const [handX, handY, ballX, ballY] = manualDriverRef.current?.tetherPositions ?? INITIAL_TETHER_POSITIONS;
   const run = cockpitMode === 'MANUAL' ? manualRun : runs?.[selected];
   const frame = run?.snapshots[Math.min(frameIdx, (run?.snapshots.length ?? 1) - 1)];
+  const cameraLocked = cameraEvents.filter(event => event.tick <= frameIdx).sort((a, b) => a.tick - b.tick)
+    .reduce((locked, event) => event.command.type === 'lock' ? true : event.command.type === 'unlock' ? false : locked, false);
+  const cameraCommand = (command: CameraCommand) => setCameraEvents(events => [...events, { tick: frameIdx, command }]);
+  useEffect(() => { setCameraEvents([]); }, [cockpitMode, selected, manualStart]);
 
   const mappedTether = useMemo(
     () => cockpitMode === 'MANUAL' && riderSpace && frame ? manualDriverRef.current?.riderSpaceTether(frame) : undefined,
@@ -522,16 +538,20 @@ export function DebugCockpit(): JSX.Element {
     : cockpitMode === 'MANUAL' ? manualDriverRef.current?.probe : undefined;
   const terrainWorker = useRef<Worker | null>(null);
   const terrainPending = useRef(false);
-  const [terrainPatch, setTerrainPatch] = useState<ReturnType<typeof sampleTerrainPatch>>();
+  const [terrainSample, setTerrainSample] = useState<{
+    patch: ReturnType<typeof sampleTerrainPatch>; usesBowl: boolean;
+  }>();
+  const usesBowl = cockpitMode === 'MANUAL';
+  const terrainPatch = terrainSample?.usesBowl === usesBowl ? terrainSample.patch : undefined;
   useEffect(() => {
     if (!ready) return;
     const worker = new Worker(new URL('../lib/cockpitTerrain.worker.ts', import.meta.url), { type: 'module' });
     terrainWorker.current = worker;
     worker.onmessage = ({ data }: MessageEvent<
-      { patch: ReturnType<typeof sampleTerrainPatch> } | { error: string }
+      { patch: ReturnType<typeof sampleTerrainPatch>; usesBowl: boolean } | { error: string }
     >) => {
       terrainPending.current = false;
-      if ('patch' in data) setTerrainPatch(data.patch);
+      if ('patch' in data) setTerrainSample(data);
       else {
         terrainWorker.current = null;
         console.warn('[debugCockpit] terrain sampling failed:', data.error);
@@ -557,6 +577,7 @@ export function DebugCockpit(): JSX.Element {
       refs.scene.add(mesh);
       refs.terrain = mesh;
       refs.terrainPatch = terrainPatch;
+      refs.terrainUsesBowl = usesBowl;
       refs.terrainCenter = terrainPatch.center;
       refs.lodHalf = terrainPatch.half;
       refs.terrainOverlays = undefined;
@@ -576,12 +597,12 @@ export function DebugCockpit(): JSX.Element {
     const center = refs.terrainCenter;
     const lodChanged = refs.lodHalf === undefined || Math.abs(refs.lodHalf - lod.half) > lod.half * 0.35;
     const moved = !center || Math.hypot(cx - center[0], cy - center[1]) > lod.half * 0.6;
-    if ((moved || lodChanged) && terrainWorker.current && !terrainPending.current) {
+    if ((moved || lodChanged || refs.terrainUsesBowl !== usesBowl) && terrainWorker.current && !terrainPending.current) {
       terrainPending.current = true;
       // Bound the preview mesh to at most 74k triangles.
-      terrainWorker.current.postMessage([cx, cy, lod.half, Math.min(lod.grid, 193)]);
+      terrainWorker.current.postMessage([cx, cy, lod.half, Math.min(lod.grid, 193), usesBowl]);
     }
-  }, [frame, overlays, terrainPatch, spiralLayer, spiralBand, scaleContours, turnContours]);
+  }, [frame, overlays, terrainPatch, terrainSample, usesBowl, spiralLayer, spiralBand, scaleContours, turnContours]);
   useEffect(() => {
     if (!ready || playerView || spiralLayer === 'off' || !spiralPreviewRef.current) return;
     const center = drawSpiralTexturePreview(spiralPreviewRef.current, spiralLayer, spiralBand);
@@ -635,9 +656,10 @@ export function DebugCockpit(): JSX.Element {
     // into the Poincaré ball centered at the camera in H^3 with orientation
     // applied.
     const smoothedHeading = getSmoothedCamHeading();
-    const hyperbolicFrame = computeHyperbolicCameraFrame(frame, smoothedHeading);
+    const hyperbolicFrame = computeHyperbolicCameraFrame(frame, smoothedHeading, usesBowl);
     if (refs.terrain && refs.terrainPatch) {
-      transformMeshToHyperbolic(refs.terrain, refs.terrainPatch, frame, smoothedHeading, hyperbolicFrame);
+      refs.terrain.visible = refs.terrainUsesBowl === usesBowl;
+      transformMeshToHyperbolic(refs.terrain, refs.terrainPatch, frame, smoothedHeading, hyperbolicFrame, usesBowl);
     }
     transformTrailToHyperbolic(refs.trail, windowTraj.snapshots, frame, smoothedHeading, hyperbolicFrame);
     transformRiderToHyperbolic(refs.rider, frame, smoothedHeading, hyperbolicFrame);
@@ -691,6 +713,7 @@ export function DebugCockpit(): JSX.Element {
         await renderer.init(juliaFragment);
         if (cancelled) return;
         juliaRendererRef.current = renderer;
+        setJuliaReady(true);
         renderer.updateParameters({
           juliaSeed: { real: 0, imag: 0 },
           colorHue: 0.58,
@@ -713,6 +736,7 @@ export function DebugCockpit(): JSX.Element {
         juliaRendererRef.current.stop();
         juliaRendererRef.current = null;
       }
+      setJuliaReady(false);
     };
   }, [ready]);
 
@@ -721,14 +745,33 @@ export function DebugCockpit(): JSX.Element {
   // view's presentation deltas remain distinct from Mandelbrot scale.
   useEffect(() => {
     const renderer = juliaRendererRef.current;
-    if (!renderer || !frame) return;
+    if (!renderer || !frame || !run) return;
     const current = renderer.getCurrentParameters();
-    renderer.updateParameters({
-      ...current,
-      juliaSeed: tetherProbe
-        ?? { real: frame.physics.c[0], imag: frame.physics.c[1] },
-    });
-  }, [frame, cockpitMode, tetherProbe?.real, tetherProbe?.imag]);
+    if (cameraEvents.length === 0) {
+      renderer.updateParameters({ ...current, juliaSeed: tetherProbe ?? { real: frame.physics.c[0], imag: frame.physics.c[1] },
+        viewCenter: { real: 0, imag: 0 }, zoom: 1, viewRotation: 0 });
+      setCameraStatus('fixed camera');
+      return;
+    }
+    const canvas = juliaCanvasRef.current;
+    if (!canvas) return;
+    renderer.resize();
+    const ticks = run.snapshots.slice(0, frameIdx + 1).map((item, tick) => ({
+      parameter: item.physics.c,
+      commands: cameraEvents.filter(event => event.tick === tick).map(event => event.command),
+    }));
+    try {
+      const s = getWasmModule().juliaCameraReplay(JSON.stringify(ticks), canvas.width, canvas.height);
+      const params = { ...current, juliaSeed: { real: s[0], imag: s[1] },
+        viewCenter: { real: s[2], imag: s[3] }, zoom: s[4], viewRotation: s[5], rotation: 0 };
+      renderer.updateCameraSnapshot(params);
+      if (Number.isNaN(s[8])) setCameraStatus('fixed camera');
+      else {
+        const error = renderer.measureCameraError(params, [s[6], s[7]], [s[9], s[10]]);
+        setCameraStatus(`Tracker confidence: ${s[11] === 1 ? 'numerical estimate' : 'unknown'}; error budget ${s[8].toPrecision(3)} px. Shader coordinate error: ${error === null ? 'unavailable or >127 px' : `${error.toFixed(3)} px (±0.003 px)`}. Does not measure iteration or feature shape.`);
+      }
+    } catch (error) { setCameraStatus(`Camera unavailable: ${String(error)}`); }
+  }, [frame, frameIdx, run, cameraEvents, juliaReady, tetherProbe?.real, tetherProbe?.imag]);
 
   // Playback loop.
   useEffect(() => {
@@ -955,6 +998,7 @@ export function DebugCockpit(): JSX.Element {
             <span style={{ color: physics.realm < 0 ? '#6af' : physics.realm > 0 ? '#7f7' : '#ff4' }}>
               {realmName(physics.realm)}
             </span>
+            {usesBowl && <span> · |c| = {Math.hypot(...physics.c).toFixed(3)}</span>}
             <span style={{ color: '#889' }}> · step {frameIdx} · t={((frame?.timeSeconds ?? 0)).toFixed(3)}s</span>
           </div>
         )}
@@ -990,6 +1034,18 @@ export function DebugCockpit(): JSX.Element {
             >
               MANUAL (WASD)
             </button>
+          <button
+            disabled={!ready}
+            onClick={() => {
+              spiralInspectRef.current = false;
+              setManualStart({ c: [-1.85, 0], velocity: [-0.65, 0] });
+              setCockpitMode('MANUAL');
+            }}
+            style={{ background: '#243b48', color: '#dde', border: 'none', padding: '6px 12px', cursor: 'pointer', fontSize: 11 }}
+            title="Start a fresh run near the exterior with outward momentum"
+          >
+            Launch at |c| = 1.85
+          </button>
           </div>
 
           <button
@@ -1099,8 +1155,21 @@ export function DebugCockpit(): JSX.Element {
             width: 250,
           }}
         >
-          <Panel title="ACTUAL JULIA AUDIENCE VIEW (fixed)">
+          <Panel title="JULIA AUDIENCE VIEW">
             <canvas ref={juliaCanvasRef} style={{ width: '100%', aspectRatio: '1 / 1', borderRadius: 4, display: 'block' }} />
+            <div style={{ fontSize: 11, color: '#ccd' }}>
+              <button disabled={!juliaReady || !frame} onClick={() => cameraCommand({ type: cameraLocked ? 'unlock' : 'lock' })}>{cameraLocked ? 'Unlock' : 'Track landmark'}</button>
+              <button disabled={!juliaReady} onClick={() => { const c = getWasmModule().juliaLandmarkReference(); setManualStart({ c: [c[0], c[1]] }); setCockpitMode('MANUAL'); }}>Landmark start</button>
+              <button onClick={() => setCameraEvents([])}>Clear camera commands</button>
+              <div>Commands are recorded at the current timeline tick.</div>
+              <label>Zoom <input type="number" min="0.000001" value={cameraZoom} onChange={event => setCameraZoom(Number(event.target.value))} style={{ width: 72 }} /></label>
+              <label> Rotation (rad) <input type="number" step="0.1" value={cameraRotation} onChange={event => setCameraRotation(Number(event.target.value))} style={{ width: 60 }} /></label>
+              <button disabled={!Number.isFinite(cameraZoom) || cameraZoom < 0.000001 || !Number.isFinite(cameraRotation)} onClick={() => cameraCommand({ type: 'view', zoom: cameraZoom, rotation: cameraRotation })}>Set view</button>
+              <div><label>Center re <input type="number" step="0.0001" value={cameraTargetRe} onChange={event => setCameraTargetRe(Number(event.target.value))} style={{ width: 75 }} /></label>
+              <label> im <input type="number" step="0.0001" value={cameraTargetIm} onChange={event => setCameraTargetIm(Number(event.target.value))} style={{ width: 75 }} /></label>
+              <button onClick={() => cameraCommand({ type: 'retarget', center: [cameraTargetRe, cameraTargetIm], ticks: 30 })}>Retarget (30 ticks)</button></div>
+              <div>{cameraStatus}</div>
+            </div>
           </Panel>
         </div>
       </div>

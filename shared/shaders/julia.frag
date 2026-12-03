@@ -6,7 +6,12 @@ uniform vec2  u_resolution;
 uniform float u_time;
 
 uniform float u_zoom;
+uniform vec2 u_viewCenter;
 uniform float u_viewRotation;
+uniform bool u_cameraProbe;
+uniform vec2 u_probePixel;
+uniform vec2 u_probeAnchorHi;
+uniform vec2 u_probeAnchorLo;
 uniform float u_hue;   // [0,1) palette phase shift
 uniform float u_sat;   // [0,1] saturation mix (0 -> gray, 1 -> full palette)
 
@@ -349,7 +354,7 @@ void smoothIterJulia(
   // bounded: leave outputs at 0 (black)
 }
 
-vec3 shadePixel(vec2 fragCoord) {
+vec2 cameraPoint(vec2 fragCoord) {
   float minRes = min(u_resolution.x, u_resolution.y);
 
   // Map pixel to complex plane like your original: normalized by min dimension,
@@ -361,7 +366,13 @@ vec3 shadePixel(vec2 fragCoord) {
   float sn = sin(u_presentation.x);
   float co = cos(u_viewRotation);
   float si = sin(u_viewRotation);
-  vec2 z0 = mat2(cs, sn, -sn, cs) * mat2(co, -si, si, co) * uv * span;
+  return u_viewCenter + mat2(cs, sn, -sn, cs) * mat2(co, -si, si, co) * uv * span;
+}
+
+vec3 shadePixel(vec2 fragCoord) {
+  float minRes = min(u_resolution.x, u_resolution.y);
+  float span = __BASE_SPAN__ / max(u_zoom, 1.0e-6);
+  vec2 z0 = cameraPoint(fragCoord);
 
   // Frame diagonal in complex-plane units (used to normalize dem like python)
   float spanX = span * (u_resolution.x / minRes);
@@ -514,6 +525,14 @@ vec3 shadePixel(vec2 fragCoord) {
 }
 
 void main() {
+  if (u_cameraProbe) {
+    vec2 error = ((cameraPoint(u_probePixel) - u_probeAnchorHi) - u_probeAnchorLo)
+      * (min(u_resolution.x, u_resolution.y) * u_zoom / __BASE_SPAN__);
+    vec2 encoded = floor(clamp((error + 128.0) * 256.0, 0.0, 65535.0) + 0.5);
+    gl_FragColor = vec4(floor(encoded.x / 256.0), mod(encoded.x, 256.0),
+                        floor(encoded.y / 256.0), mod(encoded.y, 256.0)) / 255.0;
+    return;
+  }
   // No supersampling by default (keep it fast); if you want AA, you can expand this to 4 taps.
   vec3 col = shadePixel(gl_FragCoord.xy);
   gl_FragColor = vec4(col, 1.0);

@@ -1,0 +1,5 @@
+"""Independent NumPy probe for warped Chorus1/Post1 base and audio gains."""
+from pathlib import Path
+import hashlib,json
+import numpy as np
+D=Path(__file__).resolve().parents[2]/'docs/research/lateralus';raw=(D/'chorus1-post1-brightness-base-source.json').read_bytes();s=json.loads(raw);drive=json.loads((D/'chorus1-post1-brightness-drives.json').read_bytes());v=np.asarray(s['taps']);w=np.asarray(drive['taps']);assert s['first_frame']==drive['first_frame'] and len(v)==len(w);ga=np.interp(v[:,2],[152.,180.],[.6,.7]);gb=np.interp(v[:,3],[152.,180.],[.6,.7]);base=(ga-.65)*v[:,0]+(gb-.65)*v[:,1];audio=(.1-.2)*(w[:,0]+w[:,2])+(.09-.18)*(w[:,1]+w[:,3]);out={'source_sha256':hashlib.sha256(raw).hexdigest(),'reference_sha256':s['reference_sha256'],'first_frame':s['first_frame'],'base_delta':base.tolist(),'audio_delta':audio.tolist(),'joint_delta':(base+audio).tolist()};(D/'chorus1-post1-brightness-base-probe.json').write_text(json.dumps(out,separators=(',',':'))+'\n',encoding='utf-8');print(len(v))

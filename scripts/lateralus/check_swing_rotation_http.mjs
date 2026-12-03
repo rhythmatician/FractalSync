@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const base=process.argv[2]??'http://127.0.0.1:3348';
+const read=async p=>{const r=await fetch(base+p);assert.ok(r.ok,await r.clone().text());return r.json()};
+const [score,meta,source]=await Promise.all(['/__rehearsal.json','/__choreography-metadata','/__swing-rotation-source.json'].map(read));
+assert.equal(meta.swing_rotation_available,true);assert.equal(source.scope,'live_rehearsal_only');assert.equal(source.offline_export_supported,false);
+const plan={version:1,reference_sha256:meta.reference_sha256,bands_sha256:meta.bands_sha256,scenes:score.cues.map(([start],i)=>({start,end:score.cues[i+1]?.[0]??score.frames.length/score.fps,lanes:[]})),swing_rotation:{target:-1.1,reference_target:-1.1}};
+const send=p=>fetch(base+'/__choreography-preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p)});
+let r=await send(plan);assert.ok(r.ok,await r.clone().text());assert.deepEqual((await r.json()).frames,score.frames);
+const changed=structuredClone(plan);changed.swing_rotation.target=-1.2;r=await send(changed);assert.ok(r.ok,await r.clone().text());let result=await r.json();
+const probe=JSON.parse(await readFile('docs/research/lateralus/swing-full-rotation-probe.json'));let max=0;for(let j=0;j<probe.deltas.length;j++)for(let k=0;k<3;k++){let col=[2,3,9][k],i=probe.first_frame+j;max=Math.max(max,Math.abs(result.frames[i][col]-score.frames[i][col]-probe.deltas[j][k]));}assert.ok(max<1e-11,`probe ${max}`);
+const invalid=structuredClone(changed);invalid.swing_rotation.target=-2;r=await send(invalid);assert.equal(r.status,409);
+const conflict=structuredClone(changed);conflict.scenes.find(s=>s.start===372).lanes.push({parameter:'center_real',keyframes:[{time:380,value:.1}]});r=await send(conflict);assert.equal(r.ok,false);
+console.log(`Swing rotation HTTP: exact default, full source probe ${max}, live-only metadata and conflict/range guards passed.`);

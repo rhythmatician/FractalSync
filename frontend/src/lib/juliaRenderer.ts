@@ -12,9 +12,10 @@
  * - Distance estimate + Blinn-Phong + optional stripe/step shading match the python logic closely.
  */
 
-import type { Complex } from './orbitSynthesizer';
+import { getWasmModule, initOrbitSynth, type Complex } from './orbitSynthesizer';
 
 export interface VisualParameters {
+  viewCenter?: { real: number; imag: number };
   juliaSeed: Complex;
   colorHue: number;    // treated as palette phase shift in [0,1)
   colorSat: number;    // treated as saturation mix [0,1]
@@ -47,6 +48,7 @@ export class JuliaRenderer {
 
   private uViewRotationLocation: WebGLUniformLocation | null = null;
   private uZoomLocation: WebGLUniformLocation | null = null;
+  private uViewCenterLocation: WebGLUniformLocation | null = null;
   private uPresentationLocation: WebGLUniformLocation | null = null;
   private uHueLocation: WebGLUniformLocation | null = null;
   private uSatLocation: WebGLUniformLocation | null = null;
@@ -147,7 +149,6 @@ export class JuliaRenderer {
   private readonly LIGHT_BALANCE = 0.5;  // 0=only Light1, 1=only Light2, 0.5=equal
 
   // View defaults: your old code effectively showed ~2.7 span (square) at zoom=1
-  private readonly BASE_SPAN = 2.7;
 
   constructor(canvas: HTMLCanvasElement, private readonly fixedSize?: number) {
     this.canvas = canvas;
@@ -183,6 +184,7 @@ export class JuliaRenderer {
    * Initialize WebGL program and uniforms. Must be awaited before calling `start()`.
    */
   async init(fragmentSource?: string): Promise<void> {
+    await initOrbitSynth();
     const gl = this.gl;
 
     const vertexShaderSource = `
@@ -200,7 +202,7 @@ export class JuliaRenderer {
       }
       fragmentSource = await resp.text();
     }
-    const fragmentShaderSource = fragmentSource.replace('__BASE_SPAN__', this.BASE_SPAN.toFixed(6));
+    const fragmentShaderSource = fragmentSource.split('__BASE_SPAN__').join(getWasmModule().juliaCameraSpan().toFixed(6));
 
     const vertexShader = this.compileShader(gl.VERTEX_SHADER, vertexShaderSource);
     const fragmentShader = this.compileShader(gl.FRAGMENT_SHADER, fragmentShaderSource);
@@ -220,6 +222,7 @@ export class JuliaRenderer {
     this.uTimeLocation = gl.getUniformLocation(this.program, 'u_time');
 
     this.uZoomLocation = gl.getUniformLocation(this.program, 'u_zoom');
+    this.uViewCenterLocation = gl.getUniformLocation(this.program, 'u_viewCenter');
     this.uPresentationLocation = gl.getUniformLocation(this.program, 'u_presentation');
     this.uViewRotationLocation = gl.getUniformLocation(this.program, 'u_viewRotation');
     this.uHueLocation = gl.getUniformLocation(this.program, 'u_hue');
@@ -324,6 +327,52 @@ export class JuliaRenderer {
     };
   }
 
+  /** Publish a camera and its parameter atomically, with no independent smoothing. */
+  updateCameraSnapshot(params: VisualParameters): void {
+    this.updateParameters(params);
+    this.currentParams = { ...params, juliaSeed: { ...params.juliaSeed },
+      viewCenter: params.viewCenter && { ...params.viewCenter } };
+  }
+
+  /** Measure shader coordinate error at the intended landmark pixel (1/256 px quantization). */
+  measureCameraError(params: VisualParameters, anchor: [number, number], pixel: [number, number]): number | null {
+    const gl = this.gl;
+    this.draw(params, 0);
+    const texture = gl.createTexture();
+    const framebuffer = gl.createFramebuffer();
+    if (!texture || !framebuffer) return null;
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+    let result: number | null = null;
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) {
+      gl.viewport(0, 0, 1, 1);
+      const dither = gl.isEnabled(gl.DITHER);
+      gl.disable(gl.DITHER);
+      const hi = anchor.map(Math.fround);
+      gl.uniform1i(gl.getUniformLocation(this.program, 'u_cameraProbe'), 1);
+      gl.uniform2f(gl.getUniformLocation(this.program, 'u_probePixel'), pixel[0], pixel[1]);
+      gl.uniform2f(gl.getUniformLocation(this.program, 'u_probeAnchorHi'), hi[0], hi[1]);
+      gl.uniform2f(gl.getUniformLocation(this.program, 'u_probeAnchorLo'), anchor[0] - hi[0], anchor[1] - hi[1]);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      const bytes = new Uint8Array(4);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+      const x = (bytes[0] * 256 + bytes[1]) / 256 - 128;
+      const y = (bytes[2] * 256 + bytes[3]) / 256 - 128;
+      if (bytes[0] !== 0 && bytes[0] !== 255 && bytes[2] !== 0 && bytes[2] !== 255) result = Math.hypot(x, y);
+      gl.uniform1i(gl.getUniformLocation(this.program, 'u_cameraProbe'), 0);
+      if (dither) gl.enable(gl.DITHER);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.deleteFramebuffer(framebuffer);
+    gl.deleteTexture(texture);
+    return result;
+  }
+
   getCurrentParameters(): VisualParameters {
     return {
       ...this.currentParams,
@@ -365,6 +414,14 @@ export class JuliaRenderer {
     this.currentParams.harmony = this.targetParams.harmony;
     this.currentParams.viewRotation = this.targetParams.viewRotation ?? 0;
     this.currentParams.zoom += (this.targetParams.zoom - this.currentParams.zoom) * smoothing;
+    const center = this.currentParams.viewCenter;
+    const targetCenter = this.targetParams.viewCenter;
+    const real = center?.real ?? 0;
+    const imag = center?.imag ?? 0;
+    this.currentParams.viewCenter = {
+      real: real + ((targetCenter?.real ?? 0) - real) * smoothing,
+      imag: imag + ((targetCenter?.imag ?? 0) - imag) * smoothing,
+    };
     this.currentParams.speed += (this.targetParams.speed - this.currentParams.speed) * smoothing;
   }
 
@@ -392,6 +449,7 @@ export class JuliaRenderer {
     gl.uniform1f(this.uTimeLocation!, time);
 
     gl.uniform1f(this.uZoomLocation!, Math.max(params.zoom, 1e-6));
+    gl.uniform2f(this.uViewCenterLocation, params.viewCenter?.real ?? 0, params.viewCenter?.imag ?? 0);
     const harmonyOffset = params.harmony === 'opponent' ? 0.5 : params.harmony === 'analogous' ? 1 / 12 : 0;
     gl.uniform3f(this.uPresentationLocation, params.rotation ?? 0, params.accent ?? 0, harmonyOffset);
     gl.uniform1f(this.uViewRotationLocation, params.viewRotation ?? 0);

@@ -36,3 +36,5 @@ The listener described the verses as 5/8, the chorus as a 7+8+9 eighth-note cycl
 4. In #277, assess vocal-phrase activity, recurrence, and syllabic or phonetic cues incrementally against their contribution to alignment or causal anticipation. Keep transcription optional and report missing or unreliable evidence.
 
 All teacher and stem processing here is offline. Neither this pilot nor its findings add lyrics, stems, song identity, canonical position, or future audio to runtime observations. These research directions do not block baseline RL.
+
+Follow-up evidence for the studio and three active live takes is in the [Lateralus cross-performance packet](lateralus/README.md).
