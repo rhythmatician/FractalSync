@@ -1,7 +1,8 @@
 //! Offline whole-address upper bounds for the exterior response residual.
 //!
-//! These bounds rely on the conventional common-disk contraction argument in
-//! the accompanying research note. The executable interval arithmetic is not
+//! The original modes use common-disk Euclidean contraction. CauchyBox instead
+//! uses strict disk trapping, Schwarz-Pick contraction and a parameter collar.
+//! These are conventional arguments; the executable interval arithmetic is not
 //! machine-verified. `Certified` certifies values relative to the analytic
 //! factor; it neither certifies natural-field derivatives nor removes maximizer
 //! switches. Runtime evaluation must remain separate from this search.
@@ -34,6 +35,9 @@ pub enum EnclosureMethod {
     #[default]
     Box,
     CenteredTaylor,
+    /// Direct prefix enclosures supported by a trapping-disk holomorphic
+    /// neighborhood and Cauchy response bounds, including near c=-2.
+    CauchyBox,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -50,6 +54,7 @@ pub enum CertificateError {
     InvalidTarget,
     InvalidBudget,
     OutsideCommonMotionDomain,
+    OutsideTrappingMotionDomain,
     FactorEnclosureContainsZero,
     Arithmetic(IntervalError),
 }
@@ -63,6 +68,10 @@ impl fmt::Display for CertificateError {
             Self::OutsideCommonMotionDomain => write!(
                 f,
                 "rectangle lacks the strict common left-exterior contraction guard"
+            ),
+            Self::OutsideTrappingMotionDomain => write!(
+                f,
+                "rectangle lacks a strict trapping-disk parameter neighborhood"
             ),
             Self::FactorEnclosureContainsZero => write!(
                 f,
@@ -119,6 +128,77 @@ pub fn validate_domain(c: &ComplexInterval) -> Result<DomainBounds, CertificateE
     })
 }
 
+/// Bounds supplied by a common trapping disk and an explicit parameter collar.
+/// These do not assume Euclidean one-step inverse contraction.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CauchyDomainBounds {
+    pub radius: Rational,
+    pub expanded_radius: Rational,
+    pub parameter_radius: Rational,
+    pub response_upper: Rational,
+}
+
+fn escape_radius_upper(c: &ComplexInterval) -> Result<Rational, CertificateError> {
+    Ok(Interval::integer(1)
+        .add(&Interval::integer(1).add(&c.magnitude()?.scale(4)).sqrt()?)
+        .div(&Interval::integer(2))?
+        .hi)
+}
+
+/// Establish a common analytic address family on an expanded parameter box.
+///
+/// If R(C_max)<R_work<-max Re(c), both principal inverse branches send
+/// D(R_work) into D(sqrt(C_max+R_work)) strictly inside it. Schwarz-Pick and
+/// disk inclusion give hyperbolic contraction at most
+/// sqrt(C_max+R_work)/R_work<1, even if Euclidean 1/(2a) exceeds one.
+/// The first images lie in a compact subdisk of finite hyperbolic diameter,
+/// so further contractions give uniform address limits. Disjoint inverse
+/// images and shrinking cylinders make the bounded-orbit set a Cantor set,
+/// hence equal to the Julia set. Every address limit is holomorphic on the
+/// expanded box and is bounded by
+/// its escape radius. Cauchy's formula on a radius-eta disk around every point
+/// of the original box therefore gives |dH/dc| <= R_expanded/eta.
+/// The collar also contains the vertical hull down to the real axis, so the
+/// same cap bounds the segment used for the initial near-real state support.
+pub fn validate_cauchy_domain(c: &ComplexInterval) -> Result<CauchyDomainBounds, CertificateError> {
+    if !c.is_valid() {
+        return Err(CertificateError::InvalidParameterBounds);
+    }
+    let radius = escape_radius_upper(c)?;
+    let margin = -&c.re.hi - &radius;
+    if margin <= Rational::zero() {
+        return Err(CertificateError::OutsideTrappingMotionDomain);
+    }
+    let two = Rational::from_integer(2.into());
+    let mut eta = margin / &two;
+    let anchored_im = Interval::new(
+        c.im.lo.clone().min(Rational::zero()),
+        c.im.hi.clone().max(Rational::zero()),
+    )?;
+    // Exact halving is deterministic. A refusal remains explicit if outward
+    // rounding prevents establishing a usable collar at this precision.
+    for _ in 0..16 {
+        let expanded = ComplexInterval::new(
+            Interval::new(&c.re.lo - &eta, &c.re.hi + &eta)?,
+            Interval::new(&anchored_im.lo - &eta, &anchored_im.hi + &eta)?,
+        );
+        let expanded_radius = escape_radius_upper(&expanded)?;
+        if -&expanded.re.hi > expanded_radius {
+            let response_upper = Interval::point(expanded_radius.clone())
+                .div(&Interval::point(eta.clone()))?
+                .hi;
+            return Ok(CauchyDomainBounds {
+                radius,
+                expanded_radius,
+                parameter_radius: eta,
+                response_upper,
+            });
+        }
+        eta /= &two;
+    }
+    Err(CertificateError::OutsideTrappingMotionDomain)
+}
+
 /// Uniform bounds valid for every parameter in the requested rectangle.
 ///
 /// `lower <= k(c)/|B(c)| <= upper`, where B=A' and
@@ -156,7 +236,11 @@ impl PartialOrd for Prefix {
 
 struct ExteriorEnclosure {
     c: ComplexInterval,
-    domain: DomainBounds,
+    radius: Rational,
+    response_upper: Rational,
+    imaginary_support: Option<Rational>,
+    real_anchor_in_box: bool,
+    factor_upper: Rational,
     p: ComplexInterval,
     inverse_factor: ComplexInterval,
     seed_response: ComplexInterval,
@@ -166,6 +250,20 @@ struct ExteriorEnclosure {
 impl ExteriorEnclosure {
     fn new(c: &ComplexInterval) -> Result<Self, CertificateError> {
         let domain = validate_domain(c)?;
+        Self::from_bounds(c, domain.radius, domain.response_upper, false)
+    }
+
+    fn new_cauchy(c: &ComplexInterval) -> Result<Self, CertificateError> {
+        let domain = validate_cauchy_domain(c)?;
+        Self::from_bounds(c, domain.radius, domain.response_upper, true)
+    }
+
+    fn from_bounds(
+        c: &ComplexInterval,
+        radius: Rational,
+        response_upper: Rational,
+        real_anchor: bool,
+    ) -> Result<Self, CertificateError> {
         let one = ComplexInterval::integer(1);
         let two = ComplexInterval::integer(2);
         let p = one.add(&one.sub(&c.scale(4)).sqrt_positive()?).div(&two)?;
@@ -176,18 +274,74 @@ impl ExteriorEnclosure {
             return Err(CertificateError::FactorEnclosureContainsZero);
         }
         let inverse_factor = one.div(&factor)?;
-        let normalized_upper = Interval::point(domain.response_upper.clone())
+        let normalized_upper = Interval::point(response_upper.clone())
             .mul(&inverse_factor.magnitude()?)
             .hi;
         let seed_response = vp.div(&factor)?;
+        let imaginary_support = real_anchor.then(|| {
+            Interval::point(response_upper.clone())
+                .mul(&c.im.abs())
+                .hi
+                .min(radius.clone())
+        });
         Ok(Self {
             c: c.clone(),
-            domain,
+            radius,
+            response_upper,
+            imaginary_support,
+            real_anchor_in_box: c.im.contains_zero(),
+            factor_upper: factor.magnitude()?.hi,
             p,
             inverse_factor,
             seed_response,
             normalized_upper,
         })
+    }
+
+    fn support(&self) -> Result<ComplexInterval, CertificateError> {
+        let real = Interval::symmetric(self.radius.clone())?;
+        let imaginary = Interval::symmetric(
+            self.imaginary_support
+                .as_ref()
+                .unwrap_or(&self.radius)
+                .clone(),
+        )?;
+        Ok(ComplexInterval::new(real, imaginary))
+    }
+
+    fn clip_state(&self, z: ComplexInterval) -> Result<ComplexInterval, CertificateError> {
+        let z = z.intersect_square(&self.radius)?;
+        if let Some(width) = &self.imaginary_support {
+            Ok(ComplexInterval::new(
+                z.re,
+                z.im.intersect(&Interval::symmetric(width.clone())?)?,
+            ))
+        } else {
+            Ok(z)
+        }
+    }
+
+    /// An already valid complete-cover upper bound also bounds every normalized
+    /// response. For a box spanning the real axis, H(x) is real by uniqueness
+    /// of the real inverse-address limit, so |Im H(x+iy)| <= sup|H'| |y|.
+    /// The entire vertical segment lies in the original parameter rectangle.
+    fn tighten_from_complete_cover(&mut self, upper: &Rational) {
+        self.normalized_upper = self.normalized_upper.clone().min(upper.clone());
+        let response = Interval::point(upper.clone())
+            .mul(&Interval::point(self.factor_upper.clone()))
+            .hi;
+        self.response_upper = self.response_upper.clone().min(response);
+        // An off-axis box's new bound does not cover the omitted part of its
+        // anchoring segment. Such a box retains the original collar's strip.
+        if self.real_anchor_in_box {
+            if let Some(width) = &mut self.imaginary_support {
+                *width = width.clone().min(
+                    Interval::point(self.response_upper.clone())
+                        .mul(&self.c.im.abs())
+                        .hi,
+                );
+            }
+        }
     }
 
     fn propagate(
@@ -201,7 +355,7 @@ impl ExteriorEnclosure {
             // All actual states are in the invariant disk. Intersecting its
             // bounding square prevents harmless box wrapping from erasing the
             // right-half-plane condition on a later inverse step.
-            z = z.intersect_square(&self.domain.radius)?;
+            z = self.clip_state(z)?;
             response = response
                 .sub(&self.inverse_factor)
                 .div(&z.scale(2))?
@@ -212,11 +366,10 @@ impl ExteriorEnclosure {
 
     fn prefix(&self, word: &[i8]) -> Result<(Rational, Rational), CertificateError> {
         let candidate = self.propagate(word, self.p.clone(), self.seed_response.clone())?;
-        let tail_side = Interval::symmetric(self.domain.radius.clone())?;
         let response_side = Interval::symmetric(self.normalized_upper.clone())?;
         let bound = self.propagate(
             word,
-            ComplexInterval::new(tail_side.clone(), tail_side),
+            self.support()?,
             ComplexInterval::new(response_side.clone(), response_side),
         )?;
         Ok((candidate.lo, bound.hi.min(self.normalized_upper.clone())))
@@ -482,7 +635,9 @@ pub fn certify(
 
 /// The Taylor method intersects the direct enclosure with a holomorphic
 /// centered expansion whose second derivative remainder covers the entire
-/// parameter segment. Both methods retain complete inverse-address coverage.
+/// parameter segment. CauchyBox retains direct enclosures with a separately
+/// justified response cap when Euclidean one-step contraction is unavailable.
+/// Every method retains complete inverse-address coverage.
 pub fn certify_with_method(
     c: &ComplexInterval,
     requested_upper: &Rational,
@@ -495,9 +650,13 @@ pub fn certify_with_method(
     if budget.max_prefixes == 0 || budget.max_depth == 0 {
         return Err(CertificateError::InvalidBudget);
     }
-    let enclosure = ExteriorEnclosure::new(c)?;
+    let mut enclosure = if method == EnclosureMethod::CauchyBox {
+        ExteriorEnclosure::new_cauchy(c)?
+    } else {
+        ExteriorEnclosure::new(c)?
+    };
     let mut taylor = match method {
-        EnclosureMethod::Box => None,
+        EnclosureMethod::Box | EnclosureMethod::CauchyBox => None,
         EnclosureMethod::CenteredTaylor => Some(TaylorEnclosure::new(c)?),
     };
     let (candidate_lower, direct_upper) = enclosure.prefix(&[1])?;
@@ -534,6 +693,9 @@ pub fn certify_with_method(
         }
         if let Some(taylor) = &mut taylor {
             taylor.tighten_from_complete_cover(&upper)?;
+        }
+        if method == EnclosureMethod::CauchyBox {
+            enclosure.tighten_from_complete_cover(&upper);
         }
         if budget.max_prefixes.saturating_sub(evaluated_prefixes) < 2 {
             termination = Termination::NodeBudget;
@@ -803,5 +965,156 @@ mod tests {
         )
         .unwrap();
         assert_eq!(cert, reflected);
+    }
+
+    fn near_shore_box() -> ComplexInterval {
+        let center = ratio(-65, 32);
+        let h = ratio(1, 131072);
+        ComplexInterval::new(
+            Interval::new(&center - &h, &center + &h).unwrap(),
+            Interval::new(-&h, &h * ratio(2, 1)).unwrap(),
+        )
+    }
+
+    #[test]
+    fn cauchy_parameter_collar_crosses_the_euclidean_contraction_cutoff() {
+        let c = near_shore_box();
+        assert!(validate_domain(&c).is_err());
+        let bounds = validate_cauchy_domain(&c).unwrap();
+        assert!(bounds.parameter_radius > Rational::zero());
+        assert!(&bounds.response_upper * &bounds.parameter_radius >= bounds.expanded_radius);
+        let expanded = ComplexInterval::new(
+            Interval::new(
+                &c.re.lo - &bounds.parameter_radius,
+                &c.re.hi + &bounds.parameter_radius,
+            )
+            .unwrap(),
+            Interval::new(
+                &c.im.lo - &bounds.parameter_radius,
+                &c.im.hi + &bounds.parameter_radius,
+            )
+            .unwrap(),
+        );
+        assert!(-expanded.re.hi > bounds.expanded_radius);
+        assert_eq!(
+            validate_cauchy_domain(&point(-2, 0)).unwrap_err(),
+            CertificateError::OutsideTrappingMotionDomain
+        );
+        let touching_shore = ComplexInterval::new(
+            Interval::new(ratio(-65, 32), ratio(-2, 1)).unwrap(),
+            Interval::new(ratio(-1, 131072), ratio(1, 131072)).unwrap(),
+        );
+        assert!(validate_cauchy_domain(&touching_shore).is_err());
+    }
+
+    #[test]
+    fn cauchy_box_certifies_a_two_dimensional_patch_near_minus_two() {
+        let c = near_shore_box();
+        let target = ratio(102, 100);
+        let budget = SearchBudget {
+            max_prefixes: 511,
+            max_depth: 16,
+        };
+        let cert = certify_with_method(&c, &target, budget, EnclosureMethod::CauchyBox).unwrap();
+        assert_eq!(cert.termination, Termination::Certified);
+        assert!(cert.upper <= target);
+        assert!(cert.evaluated_prefixes <= budget.max_prefixes);
+        let conjugate = ComplexInterval::new(c.re.clone(), c.im.neg());
+        let reflected =
+            certify_with_method(&conjugate, &target, budget, EnclosureMethod::CauchyBox).unwrap();
+        assert_eq!(cert, reflected);
+
+        // Independent finite-preimage derivatives, without clipping to any
+        // Cauchy/complete-cover cap, check corners, edges and the interior.
+        for x in [c.re.lo.clone(), ratio(-65, 32), c.re.hi.clone()] {
+            for y in [c.im.lo.clone(), Rational::zero(), c.im.hi.clone()] {
+                let c = ComplexInterval::new(Interval::point(x.clone()), Interval::point(y));
+                let one = ComplexInterval::integer(1);
+                let p = one
+                    .add(&one.sub(&c.scale(4)).sqrt_positive().unwrap())
+                    .div(&ComplexInterval::integer(2))
+                    .unwrap();
+                let vp = one.div(&one.sub(&p.scale(2))).unwrap();
+                let a = p.neg().sub(&c).sqrt_positive().unwrap();
+                let b = vp.neg().sub(&one).div(&a.scale(2)).unwrap();
+                for bits in 0..16 {
+                    let mut z = p.clone();
+                    let mut v = vp.clone();
+                    for bit in 0..4 {
+                        let sign = if bits & (1 << bit) == 0 { 1 } else { -1 };
+                        z = z.sub(&c).sqrt_positive().unwrap().scale(sign);
+                        v = v.sub(&one).div(&z.scale(2)).unwrap();
+                    }
+                    assert!(v.div(&b).unwrap().magnitude().unwrap().hi <= cert.upper);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn cauchy_mode_preserves_budget_refusal_and_genuine_competitors() {
+        let target = ratio(102, 100);
+        let capped = certify_with_method(
+            &near_shore_box(),
+            &target,
+            SearchBudget {
+                max_prefixes: 1,
+                max_depth: 1,
+            },
+            EnclosureMethod::CauchyBox,
+        )
+        .unwrap();
+        assert_eq!(capped.termination, Termination::NodeBudget);
+        assert!(capped.upper > target);
+        let competitor = certify_with_method(
+            &point(-5, 5),
+            &ratio(1001, 1000),
+            SearchBudget::default(),
+            EnclosureMethod::CauchyBox,
+        )
+        .unwrap();
+        assert_eq!(
+            competitor.termination,
+            Termination::BaselineExceedsTolerance
+        );
+        assert!(competitor.lower > ratio(1001, 1000));
+    }
+
+    #[test]
+    fn off_axis_edge_bootstrap_retains_the_cauchy_anchor_segment_bound() {
+        let mut c = near_shore_box();
+        c.im = Interval::point(ratio(1, 131072));
+        let mut enclosure = ExteriorEnclosure::new_cauchy(&c).unwrap();
+        let original_strip = enclosure.imaginary_support.clone();
+        let original_response = enclosure.response_upper.clone();
+        assert!(original_strip.as_ref().unwrap() > &Rational::zero());
+        let cert = certify_with_method(
+            &c,
+            &ratio(102, 100),
+            SearchBudget {
+                max_prefixes: 511,
+                max_depth: 16,
+            },
+            EnclosureMethod::CauchyBox,
+        )
+        .unwrap();
+        assert_eq!(cert.termination, Termination::Certified);
+        // This bound covers the edge, but not its vertical anchoring segment.
+        // Tightening that omitted segment would be an unjustified inference.
+        enclosure.tighten_from_complete_cover(&cert.upper);
+        assert!(enclosure.response_upper < original_response);
+        assert_eq!(enclosure.imaginary_support, original_strip);
+        let reflected = ComplexInterval::new(c.re, c.im.neg());
+        let conjugate = certify_with_method(
+            &reflected,
+            &ratio(102, 100),
+            SearchBudget {
+                max_prefixes: 511,
+                max_depth: 16,
+            },
+            EnclosureMethod::CauchyBox,
+        )
+        .unwrap();
+        assert_eq!(cert, conjugate);
     }
 }

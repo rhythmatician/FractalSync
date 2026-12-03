@@ -25,6 +25,14 @@
 use num_complex::Complex64;
 use serde::{Deserialize, Serialize};
 
+// Metric-only experimental seam. Never convert this log-gain jet into a
+// GeometryJet: signed distance, resolution and singularity semantics differ.
+#[cfg(feature = "experimental-sensitivity-atlas")]
+pub use crate::sensitivity_atlas::planning::{
+    query_quartic_sensitivity_metric, SensitivityMetricEvidence, SensitivityMetricPolicy,
+    SensitivityMetricSample, QUARTIC_METRIC_PROVIDER_VERSION,
+};
+
 /// Version of the geometry provider contract. Bump when jet shape, semantics,
 /// or validity classification changes in the same commit as manifold/debug
 /// updates and regenerated goldens/mirrors.

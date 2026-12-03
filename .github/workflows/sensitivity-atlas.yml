@@ -7,6 +7,7 @@ on:
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'docs/research/342-sensitivity-atlas/round2/combined.atlas.json'
+      - 'docs/research/342-sensitivity-atlas/round3/near-shore.atlas.json'
       - '.github/workflows/sensitivity-atlas.yml'
   workflow_dispatch:
 
@@ -24,4 +25,6 @@ jobs:
       - name: Check interval certificates, coherent jets, coverage, and artifact replay
         run: cargo test --locked -p runtime_core --release --features experimental-sensitivity-atlas --lib sensitivity_atlas
       - name: Build the reproducible offline probes
-        run: cargo build --locked -p runtime_core --release --features experimental-sensitivity-atlas --example sensitivity_atlas_probe --example sensitivity_atlas_refinement
+        run: cargo build --locked -p runtime_core --release --features experimental-sensitivity-atlas,experimental-operational-field --example sensitivity_atlas_probe --example sensitivity_atlas_refinement --example sensitivity_shore_domain_probe --example sensitivity_shore_field_probe
+      - name: Check smooth field, crossing refinement, and metric modulation work
+        run: cargo run --locked -p runtime_core --release --features experimental-sensitivity-atlas,experimental-operational-field --example sensitivity_shore_field_probe -- target/sensitivity-shore-field.json
