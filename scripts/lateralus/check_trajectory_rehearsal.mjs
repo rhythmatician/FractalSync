@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from '../../frontend/node_modules/playwright/index.mjs';
 
-const [url = 'http://127.0.0.1:3191/rehearsal', path] = process.argv.slice(2);
+const [url = 'http://127.0.0.1:3191/trajectory-rehearsal', path] = process.argv.slice(2);
 if (!path) throw new Error('Expected a rehearsal URL and a trajectory JSON path');
 const trajectoryPath = resolve(path);
 const document = JSON.parse(await readFile(trajectoryPath, 'utf8'));

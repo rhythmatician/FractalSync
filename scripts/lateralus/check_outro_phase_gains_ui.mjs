@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';
+import {chromium} from '../../frontend/node_modules/playwright/index.mjs';
+const base=process.argv[2]??'http://127.0.0.1:3293',browser=await chromium.launch({headless:true});
+try{
+ const page=await browser.newPage({viewport:{width:1400,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/choreography');await page.waitForSelector('.outro-phase-gains-row svg');const row=page.locator('.outro-phase-gains-row'),low=page.getByLabel('Outro phase low gain'),mid=page.getByLabel('Outro phase mid gain');assert.equal(await low.inputValue(),'0.18');assert.equal(await mid.inputValue(),'0.36');assert.match(await row.locator('th').getAttribute('title'),/not live inputs/);const before=await page.locator('#position').innerText();await low.fill('0.2');await row.getByRole('button',{name:'Set gains'}).click();await page.waitForTimeout(1200);assert.equal(await page.getByLabel('Outro phase low gain').inputValue(),'0.2');assert.equal(await page.locator('#error').innerText(),'');assert.equal(await page.locator('#position').innerText(),before);await page.keyboard.press('Control+z');await page.waitForTimeout(1000);assert.equal(await page.getByLabel('Outro phase low gain').inputValue(),'0.18');assert.deepEqual(errors,[]);
+}finally{await browser.close()}
+console.log('Outro phase low/mid gains: source, edit and undo passed without seeking.');

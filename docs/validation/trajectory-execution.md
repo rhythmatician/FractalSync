@@ -129,7 +129,7 @@ It is not a WebGL or real-media clock test.
 For an actual browser and renderer check, start the rehearsal server and run:
 
 ```sh
-node scripts/lateralus/check_trajectory_rehearsal.mjs http://127.0.0.1:3191/rehearsal docs/examples/trajectory-seed-demo.json
+node scripts/lateralus/check_trajectory_rehearsal.mjs http://127.0.0.1:3191/trajectory-rehearsal docs/examples/trajectory-seed-demo.json
 ```
 
 That check needs Playwright Chromium or `CHROMIUM_PATH`. No rendered comparison
@@ -137,3 +137,7 @@ was obtained in the development workspace: its Chromium executable was missing
 and the browser download returned HTTP 403. Musical quality, actual morphology,
 clock/modulation composition, the sensitivity-field candidate and broader
 consumer migration remain explicit follow-up work.
+
+### Reconciliation with the merged choreography editor
+
+The continuous seed audition is served at `/trajectory-rehearsal`, derived from the current `/rehearsal` page by the server after its presentation adapters. The captured `rehearsal.html`, evidence-byte manifest, approved score, and default editor iframe remain unchanged. On the derived page an active seed path overrides only the seed; restoring it returns to the current base (recorded score or accepted same-origin editor preview). The editor's existing automation contract is not replaced by this audition.

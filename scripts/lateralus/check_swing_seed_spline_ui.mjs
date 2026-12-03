@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';
+import {chromium} from '../../frontend/node_modules/playwright/index.mjs';
+const base=process.argv[2]??'http://127.0.0.1:3192';
+const [spline,reference]=await Promise.all([fetch(base+'/__swing-seed-spline.json').then(r=>{assert.ok(r.ok);return r.json()}),fetch(base+'/__rehearsal.json').then(r=>r.json())]);
+let error=0;for(let i=0;i<spline.frame_count;i++){const frame=spline.first_frame+i,u=(frame/spline.fps-spline.start_seconds)/(spline.end_seconds-spline.start_seconds),w=u**3*(10-15*u+6*u*u);for(let axis=0;axis<2;axis++)error=Math.max(error,Math.abs(spline.start[axis]+(spline.end[axis]-spline.start[axis])*w-reference.frames[frame][axis]))}assert.ok(error<1e-12);
+const browser=await chromium.launch({headless:true});try{const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/choreography');await page.waitForSelector('td[data-row="4"][data-scene="18"]');for(const row of [4,5])for(const scene of [17,18])assert.match(await page.locator(`td[data-row="${row}"][data-scene="${scene}"]`).getAttribute('title'),/Read-only Swing c spline/);const markers=page.locator('.source-node[data-spline="swing-seed"]');assert.equal(await markers.count(),4);for(let i=0;i<4;i++)assert.match(await markers.nth(i).getAttribute('aria-label'),/Read-only Swing c spline/);assert.deepEqual(errors,[])}finally{await browser.close()}
+console.log(`Swing c spline: ${spline.frame_count} original frames, max error ${error}; four read-only endpoint markers.`);

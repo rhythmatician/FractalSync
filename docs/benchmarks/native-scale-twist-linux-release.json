@@ -1,0 +1,106 @@
+{
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "kernel": "6.18.64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "node": "v24.22.3",
+    "binary": "/tmp/fractalsync-release/release/fractalsync_project",
+    "binary_sha256": "3d43e975707e5cc0218ce3abfc33519949a7330cd44cf0816a27e868fb69e1da",
+    "build_profile": "release (optimized)",
+    "build_command": "cargo build -p runtime_core --release --bin fractalsync_project --target-dir /tmp/fractalsync-release --jobs 8"
+  },
+  "fixture": {
+    "engine_version": "fractalsync-project/5",
+    "path_version": "scale-twist-map-path/1",
+    "coordinate_chart": "julia-scale-twist/1",
+    "anchors": 8,
+    "spans": 7,
+    "duration_seconds": 7,
+    "document_bytes": 5054,
+    "saved_document_bytes": 8757,
+    "saved_document_sha256": "d06569f162d52eb2fc588078580a0e0de47b0509471fb9d309b259e34acb3a93",
+    "serialization": "document_bytes is compact request JSON; saved_document_bytes is the actual editor-style pretty JSON file including its final newline.",
+    "native_save_roundtrip_verified": true,
+    "audio_sources": 0,
+    "geometry": {
+      "d_ref": 0.1,
+      "epsilon": 0.0001,
+      "lambda_sq": 1,
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "quality": "raster_bridge",
+      "raster_sha256": "d9ca3119d809950d235bdf4ba683f1040ceab1bb3546e9abe9e350aaadf15ac7"
+    },
+    "solver_versions": [
+      "map-control-polygon-hermite/1"
+    ],
+    "solved_steps": 512,
+    "resolution_limited_spans": 7,
+    "setup": "Eight nearby alternating c anchors by default, collapsed spatial controls, converted through native convert_coordinates before saving. Setup and conversion are outside measured samples."
+  },
+  "process_start_and_new_constant_ms": 42.640236999999985,
+  "process_start_and_fresh_path_load_ms": 145.88339999999994,
+  "constant_load": {
+    "runs": 3,
+    "median_ms": 0.34181999999998425,
+    "min_ms": 0.3380730000000085,
+    "max_ms": 0.4623900000000276,
+    "samples_ms": [
+      0.4623900000000276,
+      0.34181999999998425,
+      0.3380730000000085
+    ]
+  },
+  "warm_process_fresh_path_load": {
+    "runs": 3,
+    "median_ms": 122.19639399999994,
+    "min_ms": 119.99625200000003,
+    "max_ms": 122.35576600000002,
+    "samples_ms": [
+      122.19639399999994,
+      122.35576600000002,
+      119.99625200000003
+    ],
+    "reused_spans": 0
+  },
+  "unchanged_path_load": {
+    "runs": 3,
+    "median_ms": 0.6238250000000107,
+    "min_ms": 0.594838999999979,
+    "max_ms": 0.7304430000000366,
+    "samples_ms": [
+      0.7304430000000366,
+      0.6238250000000107,
+      0.594838999999979
+    ],
+    "reused_spans": 7
+  },
+  "node_time_authoring_draft": {
+    "runs": 3,
+    "median_ms": 67.91990899999996,
+    "min_ms": 67.62637500000005,
+    "max_ms": 68.22808600000008,
+    "samples_ms": [
+      67.62637500000005,
+      68.22808600000008,
+      67.91990899999996
+    ],
+    "reused_spans": 3,
+    "clock_offset_seconds": 0.125
+  },
+  "node_scale_control_authoring_draft": {
+    "runs": 3,
+    "median_ms": 77.77410199999986,
+    "min_ms": 77.69669900000008,
+    "max_ms": 80.98321699999997,
+    "samples_ms": [
+      80.98321699999997,
+      77.77410199999986,
+      77.69669900000008
+    ],
+    "reused_spans": 3,
+    "scale_offset": -0.00001
+  },
+  "measurement": "Node JSON serialization + local IPC + Rust deserialize/validate/compile + normalized JSON response. Draft timings also include native node/control projections and diagnostics returned by the editing API. Setup conversion, saved-file creation/read, binary hashing, reset loads and separate inspections are outside timed samples. No audio, preview raster, rendered frames or browser drawing.",
+  "limitation": "This small local path is not a worst-case geodesic solve or a realtime guarantee. Its controls initially coincide spatially with their anchors. One edit can invalidate four spans through neighboring shared acceleration and jerk. Cold and warm samples are separate observations; this is not a cross-version speed comparison. Geometry diagnostics remain resolution limited."
+}

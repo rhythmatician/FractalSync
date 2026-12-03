@@ -240,6 +240,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Verify captured evidence bytes
+        run: python3 scripts/lateralus/check_evidence_byte_identity.py
+
       - name: Set up Rust
         uses: actions-rust-lang/setup-rust-toolchain@v1
         with:

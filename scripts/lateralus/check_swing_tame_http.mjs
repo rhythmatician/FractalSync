@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import{readFile}from'node:fs/promises';
+const base=process.argv[2]??'http://127.0.0.1:3451';const read=async p=>{const r=await fetch(base+p);assert.ok(r.ok,await r.clone().text());return r.json()};
+const [score,meta,source]=await Promise.all(['/__rehearsal.json','/__choreography-metadata','/__swing-tame-source.json'].map(read));assert.equal(meta.swing_tame_available,true);assert.equal(source.offline_export_supported,false);assert.equal(source.scope,'recorded_studio_seed');
+const plan={version:1,reference_sha256:meta.reference_sha256,bands_sha256:meta.bands_sha256,audio_sha256:meta.audio_sha256,scenes:score.cues.map(([start],i)=>({start,end:score.cues[i+1]?.[0]??score.frames.length/score.fps,lanes:[]})),swing_tame:{duration_seconds:14,reference_duration_seconds:14}};
+const send=p=>fetch(base+'/__choreography-preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p)});
+let r=await send(plan);assert.ok(r.ok,await r.clone().text());assert.deepEqual((await r.json()).frames,score.frames);let probe=JSON.parse(await readFile('docs/research/lateralus/swing-tame-inputs.json'));let max=0;
+for(let j=0;j<2;j++){let changed=structuredClone(plan);changed.swing_tame.duration_seconds=probe.probe_durations[j];r=await send(changed);assert.ok(r.ok,await r.clone().text());let result=await r.json();for(let k=0;k<probe.probe_seed[j].length;k++){let i=probe.first_frame+k;for(let col=0;col<2;col++)max=Math.max(max,Math.abs(result.frames[i][col]-probe.probe_seed[j][k][col]));}assert.deepEqual(result.frames[399*60],score.frames[399*60]);}assert.ok(max<2e-12,`probe ${max}`);
+const invalid=structuredClone(plan);invalid.swing_tame.duration_seconds=19;r=await send(invalid);assert.equal(r.status,409);
+const conflict=structuredClone(plan);conflict.swing_tame.duration_seconds=10;conflict.scenes.find(s=>s.start===372).lanes.push({parameter:'seed_real',keyframes:[{time:390,value:.1}]});r=await send(conflict);assert.equal(r.ok,false);
+console.log(`Swing tame HTTP: exact default, two 1,080-frame probes max ${max}, fixed Human endpoint and source/conflict guards passed.`);

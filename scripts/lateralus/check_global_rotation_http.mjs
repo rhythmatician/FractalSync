@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+const base=process.argv[2]??'http://127.0.0.1:3261';
+const [score,meta,evidence]=await Promise.all(['/__rehearsal.json','/__choreography-metadata','/__global-rotation-splines.json'].map(path=>fetch(base+path).then(r=>{assert.ok(r.ok);return r.json()})));
+const curves=evidence.segments.map(({interpolation,keyframes,reference_keyframes})=>({interpolation,keyframes,reference_keyframes}));
+const plan={version:1,reference_sha256:meta.reference_sha256,bands_sha256:meta.bands_sha256,scenes:score.cues.map(([start],i)=>({start,end:score.cues[i+1]?.[0]??score.frames.length/score.fps,lanes:[]})),global_rotation:curves};
+const send=p=>fetch(base+'/__choreography-preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p)});
+let r=await send(plan);assert.ok(r.ok,await r.clone().text());let result=await r.json();assert.deepEqual(result.frames,score.frames,'default rotation remains exact');
+const changed=structuredClone(plan),original=curves[0].keyframes;changed.global_rotation[0].keyframes.splice(1,0,{time:529,value:(original[0].value+original[1].value)/2+.1});r=await send(changed);assert.ok(r.ok,await r.clone().text());result=await r.json();
+let count=0;for(let i=0;i<score.frames.length;i++){if(result.frames[i][9]!==score.frames[i][9]){count++;assert.ok(i/60>=527&&i/60<531)}assert.deepEqual(result.frames[i].filter((_,j)=>j!==9),score.frames[i].filter((_,j)=>j!==9));}assert.ok(count>100);assert.ok(Math.abs(result.frames[529*60][9]-score.frames[529*60][9]-.1)<1e-12);
+const invalid=structuredClone(changed);invalid.global_rotation[0].reference_keyframes[0].value+=.1;r=await send(invalid);assert.equal(r.status,409);
+const edge=structuredClone(plan);edge.global_rotation[0].keyframes[0].value+=.1;r=await send(edge);assert.equal(r.ok,false);
+const conflict=structuredClone(changed);conflict.scenes.find(s=>s.start===517.05).lanes.push({parameter:'rotation',keyframes:[{time:529,value:.1}]});r=await send(conflict);assert.equal(r.ok,false);
+const tooWide=structuredClone(changed);tooWide.scenes.find(s=>s.start===517.05).lanes.push({parameter:'zoom',keyframes:[{time:529,value:-10}]});r=await send(tooWide);assert.equal(r.ok,false,'rotation edit must retain at least 2.5x zoom');
+console.log(`Global rotation HTTP: exact default, ${count} edited frames, rotation-only changes and guards passed.`);
