@@ -1,6 +1,13 @@
 # FractalSync — Context
 
-FractalSync is a live music visualizer that renders morphing Julia sets driven by a learned model ("the Player") listening to music in real time. The experience is a "sober acid trip" amplifying song emotion for a Tool tribute band's live show.
+FractalSync is a geometry-native musical instrument for choreographing Julia
+set performances. The native project editor is the primary authoring workflow.
+Rust compiles the saved project and evaluates the performance for preview,
+seeking and export. The learned Player is a future consumer of the instrument
+interface. Existing live and training workflows retain their contracts.
+
+See [Studio convergence](docs/studio-convergence.md) for the authoring milestone
+and criteria for retiring older paths.
 
 ## Glossary (from docs/DOMAIN_CONTRACT.md)
 
