@@ -2,7 +2,8 @@
 //!
 //! A varying invariant disk proves a common analytic address family over a
 //! parameter tile. It does not justify propagating one Cartesian tail box over
-//! that entire tile. Prefix enclosures retain their stronger common-disk guard.
+//! that entire tile. Prefix enclosures establish their uniform tail supports
+//! separately, using Euclidean contraction or a trapping disk/Cauchy collar.
 
 use super::certificate::{validate_domain, CertificateError};
 use super::interval::{ComplexInterval, Interval, Rational};
@@ -16,6 +17,9 @@ pub enum MotionDomainGuard {
     CommonDisk,
     /// One consistent address alphabet with parameter-dependent invariant disks.
     PointwiseDisks,
+    /// Strict trapping disks contract in their hyperbolic metrics; no
+    /// Euclidean one-step contraction threshold is required.
+    TrappingDisks,
 }
 
 /// Check the analytic premise used by the boundary maximum principle.
@@ -23,10 +27,10 @@ pub enum MotionDomainGuard {
 /// Put x=-Re(c), C=|c|, R(C)=(1+sqrt(1+4C))/2. For x>2,
 /// x>R(C) iff x^3(x-2)>Im(c)^2. The latter has a monotone left side,
 /// so endpoint bounds prove the principal inverse-root sheet for the full box.
-/// C-R(C) is increasing; checking it at C_min gives a uniform contraction
-/// q<1 on the varying disks. Finite inverse compositions are holomorphic on
-/// the same strict parameter neighborhood and successive differences are
-/// bounded by 2 R_max q^n. Their limits therefore define one holomorphic motion.
+/// PointwiseDisks additionally checks C-R(C) at C_min for Euclidean contraction.
+/// TrappingDisks uses strictly larger local disks and Schwarz-Pick contraction
+/// in their hyperbolic metrics, without that Euclidean threshold. Both choices
+/// give a consistent holomorphic address family on a strict neighborhood.
 pub fn validate_motion_domain(
     c: &ComplexInterval,
     guard: MotionDomainGuard,
@@ -37,14 +41,27 @@ pub fn validate_motion_domain(
     if !c.is_valid() {
         return Err(CertificateError::InvalidParameterBounds);
     }
+    let outside = if guard == MotionDomainGuard::TrappingDisks {
+        CertificateError::OutsideTrappingMotionDomain
+    } else {
+        CertificateError::OutsideCommonMotionDomain
+    };
     let two = Rational::from_integer(2.into());
     let x_min = -&c.re.hi;
     if x_min <= two {
-        return Err(CertificateError::OutsideCommonMotionDomain);
+        return Err(outside);
     }
     let y_max = c.im.abs().hi;
     if &x_min * &x_min * &x_min * (&x_min - &two) <= &y_max * &y_max {
-        return Err(CertificateError::OutsideCommonMotionDomain);
+        return Err(outside);
+    }
+    if guard == MotionDomainGuard::TrappingDisks {
+        // At each parameter, x>R(|c|) leaves room for a strictly invariant
+        // disk R(|c|)<R_work<x. Schwarz-Pick makes both inverse branches
+        // contractions in that disk's hyperbolic metric. Strict inequalities
+        // supply common local parameter neighborhoods and a consistent sign
+        // alphabet, hence a holomorphic motion throughout this rectangle.
+        return Ok(());
     }
     let c_min = c.magnitude()?.lo;
     let radius_at_min = Interval::integer(1)
@@ -120,5 +137,34 @@ mod tests {
             .unwrap(),
         );
         assert!(validate_motion_domain(&off_axis, MotionDomainGuard::PointwiseDisks).is_ok());
+    }
+
+    #[test]
+    fn trapping_disks_extend_toward_but_never_include_the_shore() {
+        let c = ComplexInterval::new(
+            Interval::new(
+                Rational::new((-33).into(), 16.into()),
+                Rational::new((-65).into(), 32.into()),
+            )
+            .unwrap(),
+            Interval::new(
+                Rational::new((-1).into(), 1024.into()),
+                Rational::new(1.into(), 1024.into()),
+            )
+            .unwrap(),
+        );
+        assert!(validate_motion_domain(&c, MotionDomainGuard::TrappingDisks).is_ok());
+        assert!(validate_motion_domain(&c, MotionDomainGuard::PointwiseDisks).is_err());
+        assert!(validate_motion_domain(&c, MotionDomainGuard::CommonDisk).is_err());
+        let shore = rectangle(-3, -2, integer(0), integer(0));
+        assert_eq!(
+            validate_motion_domain(&shore, MotionDomainGuard::TrappingDisks).unwrap_err(),
+            CertificateError::OutsideTrappingMotionDomain
+        );
+        let equality = ComplexInterval::new(
+            Interval::point(Rational::new((-9).into(), 4.into())),
+            Interval::point(Rational::new(27.into(), 16.into())),
+        );
+        assert!(validate_motion_domain(&equality, MotionDomainGuard::TrappingDisks).is_err());
     }
 }

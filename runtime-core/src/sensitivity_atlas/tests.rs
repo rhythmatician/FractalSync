@@ -185,6 +185,7 @@ fn saved_corridor_evidence_replays_complete_coverage_and_boundary_queries() {
     let evidence =
         include_str!("../../../docs/research/342-sensitivity-atlas/round2/combined.atlas.json");
     let (artifact, atlas) = AtlasArtifact::verify_and_load(evidence).unwrap();
+    assert_eq!(artifact.version, PREVIOUS_ATLAS_VERSION);
     let stats = artifact.statistics();
     assert_eq!(artifact.config.bounds, [[-12.0, -3.0], [-0.25, 0.25]]);
     assert_eq!(stats.unresolved_leaves, 0);
@@ -203,6 +204,57 @@ fn saved_corridor_evidence_replays_complete_coverage_and_boundary_queries() {
     assert!(atlas
         .query(Complex64::new((-3.0_f64).next_up(), 0.0))
         .is_err());
+}
+
+#[test]
+fn saved_near_shore_evidence_replays_all_edges_and_refuses_unproved_claims() {
+    let evidence =
+        include_str!("../../../docs/research/342-sensitivity-atlas/round3/near-shore.atlas.json");
+    let (artifact, atlas) = AtlasArtifact::verify_and_load(evidence).unwrap();
+    assert_eq!(artifact.version, ATLAS_VERSION);
+    assert_eq!(artifact.config.enclosure_method, EnclosureMethod::CauchyBox);
+    assert_eq!(
+        artifact.config.motion_domain,
+        MotionDomainGuard::TrappingDisks
+    );
+    assert_eq!(artifact.to_json().unwrap(), evidence);
+    let stats = artifact.statistics();
+    assert_eq!(stats.accepted_leaves, 1);
+    assert_eq!(stats.unresolved_leaves, 0);
+    assert_eq!(stats.accepted_boundary_segments, 4);
+    assert!(stats.largest_residual_upper.unwrap() <= 1.02_f64.next_up());
+    let bounds = artifact.config.bounds;
+    let center = -2.0 - 2.0_f64.powi(-20);
+    let box_c = parameter_box(CoordinateChart::Cartesian, bounds).unwrap();
+    assert!(certificate::validate_domain(&box_c).is_err());
+    assert!(certificate::validate_cauchy_domain(&box_c).is_ok());
+    for x in [bounds[0][0], center, bounds[0][1]] {
+        for y in [bounds[1][0], 0.0, bounds[1][1]] {
+            let c = Complex64::new(x, y);
+            let sample = atlas.query(c).unwrap();
+            assert_eq!(sample.jet, exterior_preimage_jet(c).unwrap());
+            assert!(sample.residual_upper <= 1.02_f64.next_up());
+        }
+    }
+    assert!(atlas
+        .query(Complex64::new(bounds[0][1].next_up(), 0.0))
+        .is_err());
+    assert!(atlas.query(Complex64::new(-2.0, 0.0)).is_err());
+
+    // A v2 label must not silently opt into the new near-Shore proof premises.
+    let mut wrong_version = artifact.clone();
+    wrong_version.version = PREVIOUS_ATLAS_VERSION.into();
+    assert!(AtlasArtifact::verify_and_load(&wrong_version.to_json().unwrap()).is_err());
+    let mut forged = artifact;
+    if let NodeKind::Accepted { boundary, .. } = &mut forged.nodes[0].kind {
+        boundary[0].residual_upper_exact = "1".into();
+    } else {
+        panic!("near-Shore fixture must be accepted");
+    }
+    let error = AtlasArtifact::verify_and_load(&forged.to_json().unwrap())
+        .err()
+        .expect("Cauchy replay must independently establish saved exact bounds");
+    assert!(error.contains("replay"), "{error}");
 }
 
 #[test]

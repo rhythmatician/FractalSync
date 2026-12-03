@@ -1,4 +1,4 @@
-//! Experimental analytic-factor atlas for far-exterior Julia sensitivity.
+//! Experimental analytic-factor atlas for exterior Julia sensitivity.
 //!
 //! Offline, exact outward intervals cover every inverse address and every
 //! boundary segment of accepted tiles. The maximum-modulus principle transfers
@@ -13,6 +13,8 @@ pub mod field;
 pub mod interval;
 pub mod membership;
 pub mod refinement;
+pub mod shore_bounds;
+pub mod shore_field;
 #[cfg(test)]
 mod tests;
 
@@ -31,6 +33,8 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 pub const ATLAS_VERSION: &str =
+    "experimental-sensitivity-atlas/3;exterior-preimage;value-bound-only";
+const PREVIOUS_ATLAS_VERSION: &str =
     "experimental-sensitivity-atlas/2;exterior-preimage;value-bound-only";
 const LEGACY_ATLAS_VERSION: &str =
     "experimental-sensitivity-atlas/1;exterior-preimage;value-bound-only";
@@ -484,13 +488,17 @@ impl AtlasArtifact {
     fn prepare(&self, replay: bool) -> Result<PreparedAtlas, String> {
         self.config.validate()?;
         let legacy = self.version == LEGACY_ATLAS_VERSION;
-        if (self.version != ATLAS_VERSION && !legacy)
+        let previous = self.version == PREVIOUS_ATLAS_VERSION;
+        if (self.version != ATLAS_VERSION && !legacy && !previous)
             || self.nodes.is_empty()
             || self.nodes.len() > self.config.max_leaves * 2
             || (legacy
                 && (self.config.enclosure_method != EnclosureMethod::Box
                     || self.config.refinement_order != RefinementOrder::DepthFirst
                     || self.config.motion_domain != MotionDomainGuard::CommonDisk))
+            || (previous
+                && (self.config.enclosure_method == EnclosureMethod::CauchyBox
+                    || self.config.motion_domain == MotionDomainGuard::TrappingDisks))
         {
             return Err("invalid atlas version or node count".into());
         }
