@@ -23,10 +23,37 @@ DEFAULT_RESIDUAL_OMEGA_SCALE: float
 DEFAULT_BASE_OMEGA: float
 DEFAULT_ORBIT_SEED: int
 CONTROLLER_VERSION: str
+TRAJECTORY_VERSION: str
 FEATURE_VERSION: str
 ANALYSIS_PIPELINE_VERSION: str
 CYCLE_BANK_VERSION: str
 NORM_EPS: float
+
+class C3TrajectoryScore:
+
+    def __init__(self, json: str) -> None: ...
+
+    def sample(self, time: float) -> list[float]: ...
+
+    def version(self) -> str: ...
+
+
+class C3TrajectoryExecutor:
+
+    def __init__(self, time: float, position: Sequence[float]) -> None: ...
+
+    def advance(self, time: float) -> list[float]: ...
+
+    def end_time(self) -> Optional[float]: ...
+
+    def retarget(self, time: float, target: Sequence[float], duration: float) -> list[float]: ...
+
+    def state(self) -> list[float]: ...
+
+    def time(self) -> float: ...
+
+    def version(self) -> str: ...
+
 
 class FeatureExtractor:
 

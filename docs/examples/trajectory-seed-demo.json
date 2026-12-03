@@ -1,0 +1,68 @@
+{
+  "version": "trajectory/1",
+  "knots": [
+    {
+      "time": 0.0,
+      "jet": {
+        "position": [
+          -0.5,
+          0.2
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "acceleration": [
+          0.0,
+          0.0
+        ],
+        "jerk": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "time": 2.0,
+      "jet": {
+        "position": [
+          -2.0,
+          0.0
+        ],
+        "velocity": [
+          -0.1,
+          0.25
+        ],
+        "acceleration": [
+          0.02,
+          -0.04
+        ],
+        "jerk": [
+          0.003,
+          0.005
+        ]
+      }
+    },
+    {
+      "time": 5.0,
+      "jet": {
+        "position": [
+          -10.0,
+          0.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "acceleration": [
+          0.0,
+          0.0
+        ],
+        "jerk": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ]
+}
