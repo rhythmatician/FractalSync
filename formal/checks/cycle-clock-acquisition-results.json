@@ -1,0 +1,1681 @@
+{
+  "schema": "cycle-clock-research-collection/1",
+  "experiment": "acquisition",
+  "base_commit": "1e9d2dcba4ad6c88bb0a506ee9a17695da8f8369",
+  "source_state": "Source hashes identify the tested worktree, including any uncommitted research files.",
+  "source_sha256": {
+    "runtime-core/tests/test_clock_acquisition.rs": "a2712508b7220daf257e2345d55ed59c9729d63272807df52d97a7a4ccfd33d2",
+    "runtime-core/tests/support/clock_acquisition.rs": "37d52bc5768ef4b0e536dc925c100536ed4edc86e8bf5c97cc8e4e5dcaad177e",
+    "runtime-core/tests/support/joint_cycle_clock.rs": "c5fa570b3e6453f26db11aac9efe45675ba8ddb7f89e99c97a0696c1d4c2086d",
+    "runtime-core/src/controller.rs": "923b5344c9b9c6ce6154249d2cb45833092af8a0b3ec526f539b2ff545a71d62",
+    "Cargo.lock": "447397cfc6311106ba9acf2a40a6972bfad52b05a5b7da7d6cbf49a8ea3a6f05"
+  },
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "command": "cargo test -p runtime_core --release",
+  "log_sha256": "e3f8f9a9a6055732f11fbffbcd96b5a30f03b4c0d20eb1c075614e1f641bf0f3",
+  "trace_file": "cycle-clock-acquisition-results.traces.jsonl.gz",
+  "trace_sha256": "34d5848c995803cfd00c2f7f02d807e2069b51ffca60a40f05d2d7229ef13b69",
+  "trace_records": 0,
+  "records": [
+    {
+      "attempts": [
+        {
+          "alternate_cost": 8.61826748050125e-29,
+          "alternate_hz": 0.75,
+          "ambiguous": true,
+          "best_cost": 8.305230647500227e-29,
+          "best_hz": 0.5,
+          "entered_validation": false,
+          "time": 4.010666666666666
+        },
+        {
+          "alternate_cost": 1.5631251592901638e-28,
+          "alternate_hz": 0.75,
+          "ambiguous": true,
+          "best_cost": 1.4249434293826075e-28,
+          "best_hz": 0.5,
+          "entered_validation": false,
+          "time": 5.013333333333333
+        },
+        {
+          "alternate_cost": 2.0822201069924437e-28,
+          "alternate_hz": 0.5,
+          "ambiguous": true,
+          "best_cost": 1.9643303809942181e-28,
+          "best_hz": 0.75,
+          "entered_validation": false,
+          "time": 6.016
+        },
+        {
+          "alternate_cost": 2.052777761421374e-28,
+          "alternate_hz": 0.5,
+          "ambiguous": true,
+          "best_cost": 2.024191470750357e-28,
+          "best_hz": 0.75,
+          "entered_validation": false,
+          "time": 7.018666666666666
+        },
+        {
+          "alternate_cost": 2.1734263980690794e-28,
+          "alternate_hz": 0.5,
+          "ambiguous": true,
+          "best_cost": 2.133843252356391e-28,
+          "best_hz": 0.75,
+          "entered_validation": false,
+          "time": 8.021333333333333
+        },
+        {
+          "alternate_cost": 2.510696328017178e-28,
+          "alternate_hz": 0.5,
+          "ambiguous": true,
+          "best_cost": 2.4522070124957365e-28,
+          "best_hz": 0.75,
+          "entered_validation": false,
+          "time": 9.024
+        },
+        {
+          "alternate_cost": 3.550499327712785e-28,
+          "alternate_hz": 0.5,
+          "ambiguous": true,
+          "best_cost": 3.4216757011561906e-28,
+          "best_hz": 0.75,
+          "entered_validation": false,
+          "time": 10.026666666666666
+        },
+        {
+          "alternate_cost": 4.365128098223245e-28,
+          "alternate_hz": 0.75,
+          "ambiguous": true,
+          "best_cost": 4.340249951304429e-28,
+          "best_hz": 0.5,
+          "entered_validation": false,
+          "time": 11.029333333333334
+        },
+        {
+          "alternate_cost": 4.898076598252227e-28,
+          "alternate_hz": 0.5,
+          "ambiguous": true,
+          "best_cost": 4.8316039916474525e-28,
+          "best_hz": 0.75,
+          "entered_validation": false,
+          "time": 12.032
+        },
+        {
+          "alternate_cost": 5.348077058832444e-28,
+          "alternate_hz": 0.75,
+          "ambiguous": true,
+          "best_cost": 5.238010517413286e-28,
+          "best_hz": 0.5,
+          "entered_validation": false,
+          "time": 13.034666666666666
+        },
+        {
+          "alternate_cost": 9.735818724744123e-28,
+          "alternate_hz": 0.5,
+          "ambiguous": true,
+          "best_cost": 9.529486847103461e-28,
+          "best_hz": 0.75,
+          "entered_validation": false,
+          "time": 14.037333333333333
+        },
+        {
+          "alternate_cost": 1.618533131813837e-27,
+          "alternate_hz": 0.5,
+          "ambiguous": true,
+          "best_cost": 1.5962538484382932e-27,
+          "best_hz": 0.75,
+          "entered_validation": false,
+          "time": 15.04
+        },
+        {
+          "alternate_cost": 1.822007940204768e-27,
+          "alternate_hz": 0.75,
+          "ambiguous": true,
+          "best_cost": 1.798070892181449e-27,
+          "best_hz": 0.5,
+          "entered_validation": false,
+          "time": 16.042666666666666
+        },
+        {
+          "alternate_cost": 1.5704759711418944e-27,
+          "alternate_hz": 0.5,
+          "ambiguous": true,
+          "best_cost": 1.5265735609290226e-27,
+          "best_hz": 0.75,
+          "entered_validation": false,
+          "time": 17.045333333333332
+        },
+        {
+          "alternate_cost": 1.3469155597842378e-27,
+          "alternate_hz": 0.5,
+          "ambiguous": true,
+          "best_cost": 1.3113135789452434e-27,
+          "best_hz": 0.75,
+          "entered_validation": false,
+          "time": 18.048
+        },
+        {
+          "alternate_cost": 1.8014601947299203e-27,
+          "alternate_hz": 0.75,
+          "ambiguous": true,
+          "best_cost": 1.7463173634084166e-27,
+          "best_hz": 0.5,
+          "entered_validation": false,
+          "time": 19.050666666666665
+        }
+      ],
+      "continuation_frequency_rmse_hz": null,
+      "continuation_phase_rmse_rad": null,
+      "continuation_scored_ticks": 0,
+      "continuation_supported_ticks": 0,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 0.947025325,
+      "eligible_ticks_after12": 375,
+      "fixture": "harmonic_alias_050_or_075",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": false,
+      "seed": null,
+      "validation_rejections": 0,
+      "record_id": 0
+    },
+    {
+      "attempts": [
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 2.0732965299520337e-29,
+          "best_hz": 0.64,
+          "entered_validation": true,
+          "time": 4.010666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 7.332575162030087e-29,
+          "best_hz": 0.64,
+          "entered_validation": true,
+          "time": 9.130666666666666
+        }
+      ],
+      "continuation_frequency_rmse_hz": 0.0,
+      "continuation_phase_rmse_rad": 7.448078737998591e-14,
+      "continuation_scored_ticks": 375,
+      "continuation_supported_ticks": 330,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 0.281715458,
+      "eligible_ticks_after12": 375,
+      "fixture": "missing_holdout",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": true,
+      "seed": {
+        "alternate_cost": null,
+        "alternate_hz": null,
+        "frequency_error_hz": 0.0,
+        "hz": 0.64,
+        "slope": 0.0,
+        "time": 9.898666666666667,
+        "train_residual_fraction": [
+          3.994539887239164e-29,
+          3.3380352747909235e-29
+        ],
+        "validation_residual_fraction": [
+          6.286523853051667e-29,
+          8.538889876094716e-29
+        ]
+      },
+      "validation_rejections": 1,
+      "record_id": 1
+    },
+    {
+      "attempts": [
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.3630833242094842,
+          "best_hz": 0.6406799479166666,
+          "entered_validation": false,
+          "time": 4.010666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.315861041774735,
+          "best_hz": 0.6427690625,
+          "entered_validation": false,
+          "time": 5.013333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.3202841065979762,
+          "best_hz": 0.6425924479166667,
+          "entered_validation": false,
+          "time": 6.016
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.3205540607593105,
+          "best_hz": 0.6386358333333332,
+          "entered_validation": false,
+          "time": 7.018666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.399820760909093,
+          "best_hz": 0.6379915104166667,
+          "entered_validation": false,
+          "time": 8.021333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.3891710036457892,
+          "best_hz": 0.6372535937500001,
+          "entered_validation": false,
+          "time": 9.024
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.3622073729937014,
+          "best_hz": 0.6385606250000001,
+          "entered_validation": false,
+          "time": 10.026666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.3533332961254168,
+          "best_hz": 0.6426114583333333,
+          "entered_validation": false,
+          "time": 11.029333333333334
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.3199795277980373,
+          "best_hz": 0.6412270312499999,
+          "entered_validation": false,
+          "time": 12.032
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.3597439192899012,
+          "best_hz": 0.6377773958333335,
+          "entered_validation": false,
+          "time": 13.034666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.4235067858286412,
+          "best_hz": 0.6378951041666668,
+          "entered_validation": false,
+          "time": 14.037333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.3608434408171766,
+          "best_hz": 0.6428465624999999,
+          "entered_validation": false,
+          "time": 15.04
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.3016311105912513,
+          "best_hz": 0.6396494791666667,
+          "entered_validation": false,
+          "time": 16.042666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.3245199861776074,
+          "best_hz": 0.6410110416666668,
+          "entered_validation": false,
+          "time": 17.045333333333332
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.2963827098405898,
+          "best_hz": 0.6392205208333335,
+          "entered_validation": false,
+          "time": 18.048
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.3586072440765786,
+          "best_hz": 0.6353841145833333,
+          "entered_validation": false,
+          "time": 19.050666666666665
+        }
+      ],
+      "continuation_frequency_rmse_hz": null,
+      "continuation_phase_rmse_rad": null,
+      "continuation_scored_ticks": 0,
+      "continuation_supported_ticks": 0,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 1.87738816,
+      "eligible_ticks_after12": 375,
+      "fixture": "narrow_rectangle_064_d04",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": true,
+      "seed": null,
+      "validation_rejections": 0,
+      "record_id": 2
+    },
+    {
+      "attempts": [
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.7798250089270993,
+          "best_hz": 0.6393183854166669,
+          "entered_validation": false,
+          "time": 4.010666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.8066721231496339,
+          "best_hz": 0.55235125,
+          "entered_validation": false,
+          "time": 5.013333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.8022557184676011,
+          "best_hz": 0.5853627083333335,
+          "entered_validation": false,
+          "time": 6.016
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.8081217174103992,
+          "best_hz": 0.6052690625,
+          "entered_validation": false,
+          "time": 7.018666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.8022634228674133,
+          "best_hz": 0.6440567708333333,
+          "entered_validation": false,
+          "time": 8.021333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.791934329025475,
+          "best_hz": 0.6612912500000001,
+          "entered_validation": false,
+          "time": 9.024
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.8326942533962,
+          "best_hz": 0.7064019791666665,
+          "entered_validation": false,
+          "time": 10.026666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.820304284116259,
+          "best_hz": 0.46061083333333336,
+          "entered_validation": false,
+          "time": 11.029333333333334
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.8613059528496438,
+          "best_hz": 0.5917848437500001,
+          "entered_validation": false,
+          "time": 12.032
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.8515054339280759,
+          "best_hz": 0.6077626562499999,
+          "entered_validation": false,
+          "time": 13.034666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.814624501538184,
+          "best_hz": 0.5627271354166667,
+          "entered_validation": false,
+          "time": 14.037333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.8150717208411462,
+          "best_hz": 0.8024732291666665,
+          "entered_validation": false,
+          "time": 15.04
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.7953777632142025,
+          "best_hz": 0.7346865625000001,
+          "entered_validation": false,
+          "time": 16.042666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.8059418328373225,
+          "best_hz": 0.5979371875,
+          "entered_validation": false,
+          "time": 17.045333333333332
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.8156846615584485,
+          "best_hz": 0.5636111979166666,
+          "entered_validation": false,
+          "time": 18.048
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 1.7721195172165995,
+          "best_hz": 0.4989105729166665,
+          "entered_validation": false,
+          "time": 19.050666666666665
+        }
+      ],
+      "continuation_frequency_rmse_hz": null,
+      "continuation_phase_rmse_rad": null,
+      "continuation_scored_ticks": 0,
+      "continuation_supported_ticks": 0,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 2.132913184,
+      "eligible_ticks_after12": 375,
+      "fixture": "noise_only",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": false,
+      "seed": null,
+      "validation_rejections": 0,
+      "record_id": 3
+    },
+    {
+      "attempts": [
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.2772626821874662,
+          "best_hz": 0.6404099479166666,
+          "entered_validation": true,
+          "time": 4.010666666666666
+        }
+      ],
+      "continuation_frequency_rmse_hz": 0.004539649639330015,
+      "continuation_phase_rmse_rad": 0.009470121210996435,
+      "continuation_scored_ticks": 375,
+      "continuation_supported_ticks": 375,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 0.390631718,
+      "eligible_ticks_after12": 375,
+      "fixture": "noisy_rectangle_064_d18",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": true,
+      "seed": {
+        "alternate_cost": null,
+        "alternate_hz": null,
+        "frequency_error_hz": 0.00043994791666657207,
+        "hz": 0.6404399479166666,
+        "slope": 3.90625e-05,
+        "time": 4.778666666666666,
+        "train_residual_fraction": [
+          0.14059918776415414,
+          0.13666349442331205
+        ],
+        "validation_residual_fraction": [
+          0.18392215339122361,
+          0.15152963678318693
+        ]
+      },
+      "validation_rejections": 0,
+      "record_id": 4
+    },
+    {
+      "attempts": [
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 4.010666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 5.013333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 6.016
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 7.018666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 8.021333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 9.024
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 10.026666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 11.029333333333334
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 12.032
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 13.034666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 14.037333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 15.04
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 16.042666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 17.045333333333332
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 18.048
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 19.050666666666665
+        }
+      ],
+      "continuation_frequency_rmse_hz": null,
+      "continuation_phase_rmse_rad": null,
+      "continuation_scored_ticks": 0,
+      "continuation_supported_ticks": 0,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 0.476536632,
+      "eligible_ticks_after12": 375,
+      "fixture": "one_channel_silent",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": false,
+      "seed": null,
+      "validation_rejections": 0,
+      "record_id": 5
+    },
+    {
+      "attempts": [
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.38692109676151987,
+          "best_hz": 0.5347154166666667,
+          "entered_validation": false,
+          "time": 4.010666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.3900394197346424,
+          "best_hz": 0.5293214062499999,
+          "entered_validation": false,
+          "time": 5.013333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.3979549505172445,
+          "best_hz": 0.5245445833333333,
+          "entered_validation": false,
+          "time": 6.016
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.3990355973917173,
+          "best_hz": 0.5318097395833333,
+          "entered_validation": false,
+          "time": 7.018666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.3925866634216819,
+          "best_hz": 0.5350456770833335,
+          "entered_validation": false,
+          "time": 8.021333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.3438164225890391,
+          "best_hz": 0.5299076562499999,
+          "entered_validation": true,
+          "time": 9.024
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.34249002223574765,
+          "best_hz": 0.522675,
+          "entered_validation": true,
+          "time": 10.026666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.36286400212106806,
+          "best_hz": 0.5280497916666667,
+          "entered_validation": true,
+          "time": 11.029333333333334
+        }
+      ],
+      "continuation_frequency_rmse_hz": 0.002370208333333337,
+      "continuation_phase_rmse_rad": 0.06864773193757225,
+      "continuation_scored_ticks": 375,
+      "continuation_supported_ticks": 0,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 1.131158699,
+      "eligible_ticks_after12": 375,
+      "fixture": "rectangular_053_d13",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": true,
+      "seed": {
+        "alternate_cost": null,
+        "alternate_hz": null,
+        "frequency_error_hz": -0.0023702083333333457,
+        "hz": 0.5276297916666667,
+        "slope": -0.0005468749999999999,
+        "time": 11.797333333333333,
+        "train_residual_fraction": [
+          0.1755078049910294,
+          0.18735619713003868
+        ],
+        "validation_residual_fraction": [
+          0.1502217260281509,
+          0.18526745207582224
+        ]
+      },
+      "validation_rejections": 2,
+      "record_id": 6
+    },
+    {
+      "attempts": [
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.242104155487501,
+          "best_hz": 0.6403515624999999,
+          "entered_validation": true,
+          "time": 4.010666666666666
+        }
+      ],
+      "continuation_frequency_rmse_hz": 0.004594048321448301,
+      "continuation_phase_rmse_rad": 0.008986766131295162,
+      "continuation_scored_ticks": 375,
+      "continuation_supported_ticks": 375,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 0.434015749,
+      "eligible_ticks_after12": 375,
+      "fixture": "rectangular_064_d18",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": true,
+      "seed": {
+        "alternate_cost": null,
+        "alternate_hz": null,
+        "frequency_error_hz": 0.0003515624999999023,
+        "hz": 0.6403515624999999,
+        "slope": 0.0,
+        "time": 4.778666666666666,
+        "train_residual_fraction": [
+          0.11947235208492862,
+          0.12263180340257238
+        ],
+        "validation_residual_fraction": [
+          0.17112262543009396,
+          0.12837832466804472
+        ]
+      },
+      "validation_rejections": 0,
+      "record_id": 7
+    },
+    {
+      "attempts": [
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.23757424766599494,
+          "best_hz": 0.6751123958333335,
+          "entered_validation": true,
+          "time": 4.010666666666666
+        }
+      ],
+      "continuation_frequency_rmse_hz": 0.004975459443260188,
+      "continuation_phase_rmse_rad": 0.014114156220992005,
+      "continuation_scored_ticks": 375,
+      "continuation_supported_ticks": 375,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 0.471274359,
+      "eligible_ticks_after12": 375,
+      "fixture": "rectangular_0673_d21_off_grid",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": true,
+      "seed": {
+        "alternate_cost": null,
+        "alternate_hz": null,
+        "frequency_error_hz": 0.0028023958333334154,
+        "hz": 0.6758023958333335,
+        "slope": 0.0008984374999999999,
+        "time": 4.778666666666666,
+        "train_residual_fraction": [
+          0.11810881700769042,
+          0.1194654306583045
+        ],
+        "validation_residual_fraction": [
+          0.22339436295096457,
+          0.16737348555709572
+        ]
+      },
+      "validation_rejections": 0,
+      "record_id": 8
+    },
+    {
+      "attempts": [
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.23965783239336003,
+          "best_hz": 0.7111688541666668,
+          "entered_validation": true,
+          "time": 4.010666666666666
+        }
+      ],
+      "continuation_frequency_rmse_hz": 0.0020000685949135865,
+      "continuation_phase_rmse_rad": 0.003984490998595931,
+      "continuation_scored_ticks": 375,
+      "continuation_supported_ticks": 375,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 0.348398072,
+      "eligible_ticks_after12": 375,
+      "fixture": "rectangular_071_d27",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": true,
+      "seed": {
+        "alternate_cost": null,
+        "alternate_hz": null,
+        "frequency_error_hz": 0.0016038541666667516,
+        "hz": 0.7116038541666667,
+        "slope": 0.0005664062500000001,
+        "time": 4.778666666666666,
+        "train_residual_fraction": [
+          0.11613285068180389,
+          0.12352498171155613
+        ],
+        "validation_residual_fraction": [
+          0.10093750807697388,
+          0.11534440328188078
+        ]
+      },
+      "validation_rejections": 0,
+      "record_id": 9
+    },
+    {
+      "attempts": [
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.242836791426646,
+          "best_hz": 0.78838359375,
+          "entered_validation": true,
+          "time": 4.010666666666666
+        }
+      ],
+      "continuation_frequency_rmse_hz": 0.005107663153265339,
+      "continuation_phase_rmse_rad": 0.0325113918296314,
+      "continuation_scored_ticks": 375,
+      "continuation_supported_ticks": 375,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 0.387115213,
+      "eligible_ticks_after12": 375,
+      "fixture": "rectangular_079_d18",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": true,
+      "seed": {
+        "alternate_cost": null,
+        "alternate_hz": null,
+        "frequency_error_hz": -0.0022914062500000165,
+        "hz": 0.78770859375,
+        "slope": -0.00087890625,
+        "time": 4.778666666666666,
+        "train_residual_fraction": [
+          0.12112524786058451,
+          0.12171154356606148
+        ],
+        "validation_residual_fraction": [
+          0.13455954972719852,
+          0.1670911008883079
+        ]
+      },
+      "validation_rejections": 0,
+      "record_id": 10
+    },
+    {
+      "attempts": [
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 3.5413098444247827e-29,
+          "best_hz": 0.64,
+          "entered_validation": true,
+          "time": 4.010666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.10708549932854172,
+          "best_hz": 0.6481091666666666,
+          "entered_validation": true,
+          "time": 5.013333333333333
+        }
+      ],
+      "continuation_frequency_rmse_hz": 1.0911458333429079e-05,
+      "continuation_phase_rmse_rad": 0.0003160257498845351,
+      "continuation_scored_ticks": 375,
+      "continuation_supported_ticks": 375,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 0.403276744,
+      "eligible_ticks_after12": 375,
+      "fixture": "shape_change_during_holdout",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": true,
+      "seed": {
+        "alternate_cost": null,
+        "alternate_hz": null,
+        "frequency_error_hz": 0.01038916666666656,
+        "hz": 0.6503891666666666,
+        "slope": 0.0029687500000000005,
+        "time": 5.781333333333333,
+        "train_residual_fraction": [
+          0.05176697890957315,
+          0.05531852041896857
+        ],
+        "validation_residual_fraction": [
+          0.20083905004453684,
+          0.23376498630539325
+        ]
+      },
+      "validation_rejections": 1,
+      "record_id": 11
+    },
+    {
+      "attempts": [
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 4.010666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 5.013333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 6.016
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 7.018666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 8.021333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 9.024
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 10.026666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 11.029333333333334
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 12.032
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 13.034666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 14.037333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 15.04
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 16.042666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 17.045333333333332
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 18.048
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": null,
+          "best_hz": null,
+          "entered_validation": false,
+          "time": 19.050666666666665
+        }
+      ],
+      "continuation_frequency_rmse_hz": null,
+      "continuation_phase_rmse_rad": null,
+      "continuation_scored_ticks": 0,
+      "continuation_supported_ticks": 0,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 0.166683916,
+      "eligible_ticks_after12": 375,
+      "fixture": "silent",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": false,
+      "seed": null,
+      "validation_rejections": 0,
+      "record_id": 12
+    },
+    {
+      "attempts": [
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.010392130735194204,
+          "best_hz": 0.6402726041666666,
+          "entered_validation": true,
+          "time": 4.010666666666666
+        }
+      ],
+      "continuation_frequency_rmse_hz": 0.0001849072474473743,
+      "continuation_phase_rmse_rad": 0.0011342792168378183,
+      "continuation_scored_ticks": 375,
+      "continuation_supported_ticks": 375,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 0.424215756,
+      "eligible_ticks_after12": 375,
+      "fixture": "smooth_pulse_064",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": true,
+      "seed": {
+        "alternate_cost": null,
+        "alternate_hz": null,
+        "frequency_error_hz": 0.00039260416666664355,
+        "hz": 0.6403926041666667,
+        "slope": 0.00015625,
+        "time": 4.778666666666666,
+        "train_residual_fraction": [
+          0.005332674873212097,
+          0.005059455861982106
+        ],
+        "validation_residual_fraction": [
+          0.006573273844935422,
+          0.005207012198362422
+        ]
+      },
+      "validation_rejections": 0,
+      "record_id": 13
+    },
+    {
+      "attempts": [
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9686830843244236,
+          "best_hz": 0.6378715104166668,
+          "entered_validation": false,
+          "time": 4.010666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9644476887294139,
+          "best_hz": 0.6378311979166668,
+          "entered_validation": false,
+          "time": 5.013333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9621273924930925,
+          "best_hz": 0.6368175520833333,
+          "entered_validation": false,
+          "time": 6.016
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9662838331004193,
+          "best_hz": 0.6372278125000002,
+          "entered_validation": false,
+          "time": 7.018666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9687855464198526,
+          "best_hz": 0.6386896354166668,
+          "entered_validation": false,
+          "time": 8.021333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9651625478417806,
+          "best_hz": 0.6386890104166668,
+          "entered_validation": false,
+          "time": 9.024
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9624746118545208,
+          "best_hz": 0.6370715625000001,
+          "entered_validation": false,
+          "time": 10.026666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9659470262669824,
+          "best_hz": 0.6361760416666669,
+          "entered_validation": false,
+          "time": 11.029333333333334
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9686978524897863,
+          "best_hz": 0.6375595312499999,
+          "entered_validation": false,
+          "time": 12.032
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9652178351854294,
+          "best_hz": 0.6390584375,
+          "entered_validation": false,
+          "time": 13.034666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9621504360075408,
+          "best_hz": 0.6381813020833332,
+          "entered_validation": false,
+          "time": 14.037333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9656336626293169,
+          "best_hz": 0.6374228125000001,
+          "entered_validation": false,
+          "time": 15.04
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9689588850775678,
+          "best_hz": 0.63814453125,
+          "entered_validation": false,
+          "time": 16.042666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9659830622237586,
+          "best_hz": 0.6382216145833334,
+          "entered_validation": false,
+          "time": 17.045333333333332
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9621994290326723,
+          "best_hz": 0.6366035416666667,
+          "entered_validation": false,
+          "time": 18.048
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9648789011066766,
+          "best_hz": 0.6359027083333334,
+          "entered_validation": false,
+          "time": 19.050666666666665
+        }
+      ],
+      "continuation_frequency_rmse_hz": null,
+      "continuation_phase_rmse_rad": null,
+      "continuation_scored_ticks": 0,
+      "continuation_supported_ticks": 0,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 1.1813025480000001,
+      "eligible_ticks_after12": 375,
+      "fixture": "split_relation",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": false,
+      "seed": null,
+      "validation_rejections": 0,
+      "record_id": 14
+    },
+    {
+      "attempts": [
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 2.0732965299520337e-29,
+          "best_hz": 0.64,
+          "entered_validation": true,
+          "time": 4.010666666666666
+        }
+      ],
+      "continuation_frequency_rmse_hz": 0.0,
+      "continuation_phase_rmse_rad": 5.855404738054578e-13,
+      "continuation_scored_ticks": 375,
+      "continuation_supported_ticks": 375,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 1.953674646,
+      "eligible_ticks_after12": 375,
+      "fixture": "steady_cosines_064",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": true,
+      "seed": {
+        "alternate_cost": null,
+        "alternate_hz": null,
+        "frequency_error_hz": 0.0,
+        "hz": 0.64,
+        "slope": 0.0,
+        "time": 4.778666666666666,
+        "train_residual_fraction": [
+          1.1059558245639892e-29,
+          9.673407053880445e-30
+        ],
+        "validation_residual_fraction": [
+          5.408112309706411e-29,
+          4.2519181903844466e-29
+        ]
+      },
+      "validation_rejections": 0,
+      "record_id": 15
+    },
+    {
+      "attempts": [
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.00012183151883051179,
+          "best_hz": 0.7060283854166668,
+          "entered_validation": true,
+          "time": 4.010666666666666
+        }
+      ],
+      "continuation_frequency_rmse_hz": 0.001687423256548664,
+      "continuation_phase_rmse_rad": 0.01574149004169928,
+      "continuation_scored_ticks": 375,
+      "continuation_supported_ticks": 375,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 0.34530822,
+      "eligible_ticks_after12": 375,
+      "fixture": "tempo_drift_064",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": true,
+      "seed": {
+        "alternate_cost": null,
+        "alternate_hz": null,
+        "frequency_error_hz": 0.007988029304454192,
+        "hz": 0.7182533854166668,
+        "slope": 0.01591796875,
+        "time": 4.778666666666666,
+        "train_residual_fraction": [
+          4.2140696705315835e-05,
+          7.969082212519596e-05
+        ],
+        "validation_residual_fraction": [
+          0.003937801141183549,
+          0.006628867609077895
+        ]
+      },
+      "validation_rejections": 0,
+      "record_id": 16
+    },
+    {
+      "attempts": [
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9576746465272913,
+          "best_hz": 0.4824782812500001,
+          "entered_validation": false,
+          "time": 4.010666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9582821549474999,
+          "best_hz": 0.48150442708333335,
+          "entered_validation": false,
+          "time": 5.013333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9572588660171141,
+          "best_hz": 0.48072505208333327,
+          "entered_validation": false,
+          "time": 6.016
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9553115939256502,
+          "best_hz": 0.4807636979166667,
+          "entered_validation": false,
+          "time": 7.018666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.953727192255523,
+          "best_hz": 0.48111411458333336,
+          "entered_validation": false,
+          "time": 8.021333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9535102373596842,
+          "best_hz": 0.4817765104166666,
+          "entered_validation": false,
+          "time": 9.024
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9547944339433003,
+          "best_hz": 0.48253645833333336,
+          "entered_validation": false,
+          "time": 10.026666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9567936806932263,
+          "best_hz": 0.48278994791666674,
+          "entered_validation": false,
+          "time": 11.029333333333334
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9582152921856694,
+          "best_hz": 0.4818940104166667,
+          "entered_validation": false,
+          "time": 12.032
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9580500622228387,
+          "best_hz": 0.48101718749999994,
+          "entered_validation": false,
+          "time": 13.034666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9563961905193559,
+          "best_hz": 0.48078312500000003,
+          "entered_validation": false,
+          "time": 14.037333333333333
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9543866396968801,
+          "best_hz": 0.48101677083333333,
+          "entered_validation": false,
+          "time": 15.04
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9533366806229563,
+          "best_hz": 0.48156229166666664,
+          "entered_validation": false,
+          "time": 16.042666666666666
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9539015943171967,
+          "best_hz": 0.48243911458333333,
+          "entered_validation": false,
+          "time": 17.045333333333332
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9557584386892936,
+          "best_hz": 0.4829068229166667,
+          "entered_validation": false,
+          "time": 18.048
+        },
+        {
+          "alternate_cost": null,
+          "alternate_hz": null,
+          "ambiguous": false,
+          "best_cost": 0.9577465680698916,
+          "best_hz": 0.4821666145833334,
+          "entered_validation": false,
+          "time": 19.050666666666665
+        }
+      ],
+      "continuation_frequency_rmse_hz": null,
+      "continuation_phase_rmse_rad": null,
+      "continuation_scored_ticks": 0,
+      "continuation_supported_ticks": 0,
+      "duration_seconds": 20.0,
+      "elapsed_seconds": 1.360461497,
+      "eligible_ticks_after12": 375,
+      "fixture": "wrong_roles",
+      "hop_seconds": 0.021333333333333333,
+      "reference_clock_defined": false,
+      "seed": null,
+      "validation_rejections": 0,
+      "record_id": 17
+    }
+  ]
+}

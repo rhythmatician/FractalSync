@@ -32,6 +32,36 @@ SPECS = {
         ["runtime-core/src/cycle_bank.rs", "runtime-core/tests/test_joint_cycle_clock.rs",
          "runtime-core/tests/support/joint_cycle_clock.rs", "runtime-core/tests/support/phase_structure.rs"],
     ),
+    "robustness": (
+        "CLOCK_ROBUSTNESS_RESULT ",
+        22,
+        "cycle-clock-robustness-results",
+        ["runtime-core/src/cycle_bank.rs", "runtime-core/tests/test_cycle_clock_robustness.rs",
+         "runtime-core/tests/support/clock_followup_fixtures.rs",
+         "runtime-core/tests/support/clock_acquisition.rs", "runtime-core/tests/support/shape_clock.rs",
+         "runtime-core/tests/support/joint_cycle_clock.rs", "runtime-core/tests/support/phase_structure.rs"],
+    ),
+    "acquisition": (
+        "CLOCK_ACQUISITION_RESULT ",
+        18,
+        "cycle-clock-acquisition-results",
+        ["runtime-core/tests/test_clock_acquisition.rs", "runtime-core/tests/support/clock_acquisition.rs",
+         "runtime-core/tests/support/joint_cycle_clock.rs"],
+    ),
+    "shape_ablation": (
+        "SHAPE_ABLATION_RESULT ",
+        35,
+        "cycle-clock-shape-ablation-results",
+        ["runtime-core/tests/test_shape_clock.rs", "runtime-core/tests/support/shape_clock.rs",
+         "runtime-core/tests/support/joint_cycle_clock.rs"],
+    ),
+    "shape_consensus": (
+        "SHAPE_CONSENSUS_RESULT ",
+        18,
+        "cycle-clock-consensus-results",
+        ["runtime-core/tests/test_shape_clock.rs", "runtime-core/tests/support/shape_clock.rs",
+         "runtime-core/tests/support/joint_cycle_clock.rs"],
+    ),
 }
 
 
@@ -52,7 +82,7 @@ def collect(kind: str, log: Path, command: str) -> Path:
         r.get("kind", "joint"), r.get("fixture", r.get("waveform", "")),
         r.get("nominal_hz", 0.0), r.get("scale_center_hz", 0.0), r.get("q_cycles", 0.0),
         r.get("true_modulation_hz", r.get("true_drift_hz", 0.0)),
-        r.get("causal_center", False), r.get("phase_correction_gain", 0.0),
+        r.get("causal_center", False), r.get("phase_correction_gain", 0.0), r.get("method", ""),
     ))
     traces: list[dict] = []
     for record_id, record in enumerate(records):
