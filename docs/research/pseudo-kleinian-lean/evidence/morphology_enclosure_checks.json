@@ -1,0 +1,59 @@
+{
+  "all_passed": true,
+  "seed": 283360,
+  "enclosure_sha256": "1f95ea88c25e3c02e499316f8e044b39bddc3c8920c8457218811d605322cc0d",
+  "checks_sha256": "01650d12a117e345030fe8c72c7c9e28627558d36aafbc09489a41d5a49e6d8c",
+  "primitive_checks": {
+    "ceil_div_signed_denominators": 3718,
+    "non_dyadic_conversion": 256,
+    "binary_endpoint_ranges": 1788,
+    "negative_denominator_ranges": 95,
+    "positive_denominator_ranges": 65,
+    "zero_denominator_rejections": 138,
+    "unary_ranges_and_split_cover": 1048,
+    "sqrt_exact_squared_endpoint_checks": 262
+  },
+  "exact_algebraic_chart_samples": 192,
+  "exact_terminal_checks": {
+    "actual_stop_count_0": 125,
+    "actual_stop_count_1": 322,
+    "actual_stop_count_2": 118,
+    "actual_stop_count_3": 42,
+    "actual_stop_count_4": 17,
+    "actual_stop_count_5": 16,
+    "balls": 40
+  },
+  "exact_segment_tube_samples": 2048,
+  "exact_outer_checks": {
+    "exact_intermediate_ball_memberships": 384,
+    "identity_radial_steps": 95,
+    "active_inversions": 97
+  },
+  "general_orbit_checks": {
+    "accepted_ball_cases": 12,
+    "decimal_intermediate_ball_memberships": 3456,
+    "decimal_actual_terminal_memberships": 288
+  },
+  "wall_centered_rejection": {
+    "exact_zero_witness": true,
+    "zero_layer_depth": 11,
+    "inner_iterations": 5,
+    "verified_inverse_steps": 11,
+    "largest_fraction_denominator_bits": 344,
+    "ball_radius_decimal": "1e-12",
+    "point_display": [
+      -0.4429188246194578,
+      0.006702669501815143,
+      0.026221999043868186
+    ],
+    "excluded": false,
+    "reason": "terminal_zero_not_excluded"
+  },
+  "bookkeeping": {
+    "zero_budget_rejected_unprocessed_cell": true
+  },
+  "decimal_precision": 160,
+  "decimal_comparison_tolerance": "1E-120",
+  "seconds": 0.32741230399915366,
+  "scope": "Independent finite regression checks. Primitive ranges, chart size and algebraic Cx bounds, terminal values, segment coverage, selected outer steps and the constructed wall witness use exact rational arithmetic. General nonzero-r orbits use separate 160-digit Decimal evaluation with the stated tolerance. These checks do not prove the interval algorithm or certify IEEE shader computation."
+}
