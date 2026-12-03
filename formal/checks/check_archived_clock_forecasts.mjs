@@ -4,7 +4,7 @@
 // Usage: node formal/checks/check_archived_clock_forecasts.mjs [trace.json.gz] > result.json
 import {readFileSync} from "node:fs";
 import {gunzipSync} from "node:zlib";
-function evaluate(data, horizon, scramble = false) {
+function evaluate(data, horizon, scramble = false, minFrequency = 0.5, residual = false) {
   const hop=data.canonical_hop_length, sr=data.canonical_sample_rate, dt=hop/sr;
   const evidence=data.onset_evidence, trace=data.continuity.trace, stride=data.continuity.trace_stride_hops;
   if(data.continuity.trace_columns.join(",")!=="sample_index,onset,modes,relation_count,stable_relation_count" ||
@@ -19,7 +19,7 @@ function evaluate(data, horizon, scramble = false) {
     const d=s.last===null?0:Math.pow(decay,t-s.last); s.last=t;s.w=d*s.w+1;s.count++;
     for(let i=0;i<s.n;i++){s.b[i]=d*s.b[i]+x[i]*target;for(let j=0;j<s.n;j++)s.g[i*s.n+j]=d*s.g[i*s.n+j]+x[i]*x[j];}
   }
-  function predict(s,x){
+  function predict(s,x,clamp=true){
     if(s.count<24||s.w<12)return null;
     const n=s.n,L=Array(n*n).fill(0),z=Array(n).fill(0),beta=Array(n).fill(0);
     for(let i=0;i<n;i++)for(let j=0;j<=i;j++){
@@ -29,7 +29,7 @@ function evaluate(data, horizon, scramble = false) {
     }
     for(let i=0;i<n;i++){let a=s.b[i];for(let j=0;j<i;j++)a-=L[i*n+j]*z[j];z[i]=a/L[i*n+i];}
     for(let i=n-1;i>=0;i--){let a=z[i];for(let j=i+1;j<n;j++)a-=L[j*n+i]*beta[j];beta[i]=a/L[i*n+i];}
-    let v=0;for(let i=0;i<n;i++)v+=beta[i]*x[i];return Number.isFinite(v)?Math.max(0,v):null;
+    let v=0;for(let i=0;i<n;i++)v+=beta[i]*x[i];return Number.isFinite(v)?(clamp?Math.max(0,v):v):null;
   }
   function score(s,p,base,target,t){
     const d=s.last===null?0:Math.pow(decay,t-s.last);s.last=t;s.w=s.w*d+1;s.n++;
@@ -66,7 +66,7 @@ function evaluate(data, horizon, scramble = false) {
     for(const [k,p] of Object.entries(item.base))if(p!==null)score(baselineScores[k],p,item.record.pred.history,target,t);
     update(ar,item.ax,target,t);
     for(const e of item.models){
-      update(e.s,e.x,target,t);
+      update(e.s,e.x,residual?target-item.record.pred.history:target,t);
       if(e.p!==null){
         score(e.s.score,e.p,item.record.pred.history,target,t);
         if(item.record.t>=15){
@@ -87,7 +87,7 @@ function evaluate(data, horizon, scramble = false) {
     const t=timeOf(i),m=mean(i),ax=[1,m,...lags.map(l=>y[Math.max(0,i-l)])];
     const b={mean:m,persistence:y[i],ar:predict(ar,ax)};
     const basicKey=chooseBaseline(b,false),historyKey=chooseBaseline(b,true),base=b[historyKey];
-    const models=[],opts={1:[],3:[]},eligible=mm.filter(([id,f,phase,conf,missing])=>Number.isFinite(f)&&f>=0.5&&f<=6&&Number.isFinite(phase)&&conf>=0.15&&missing===0);
+    const models=[],opts={1:[],3:[]},eligible=mm.filter(([id,f,phase,conf,missing])=>Number.isFinite(f)&&f>=minFrequency&&f<=6&&Number.isFinite(phase)&&conf>=0.15&&missing===0);
     const live=new Set(eligible.map(v=>v[0]));
     for(const id of modes.keys())if(!live.has(id))modes.delete(id);
     for(const [id,f,phase] of eligible){
@@ -96,7 +96,7 @@ function evaluate(data, horizon, scramble = false) {
       if(scramble){let z=(Math.imul(ti+1,0x9e3779b1)^Math.imul(Number(id)+1,0x85ebca6b))>>>0;z=Math.imul(z^(z>>>16),0x7feb352d)>>>0;z=Math.imul(z^(z>>>15),0x846ca68b)>>>0;z=(z^(z>>>16))>>>0;phi=2*Math.PI*z/4294967296;}
       for(const k of [1,3]){
         const x=[1];for(let j=1;j<=k;j++)x.push(Math.cos(j*phi),Math.sin(j*phi));
-        const p=predict(s[k],x),q=s[k].score;
+        const raw=predict(s[k],x,!residual),p=raw===null?null:residual?Math.max(0,base+raw):raw,q=s[k].score;
         const e={id,k,freq:f,s:s[k],x,p};models.push(e);
         // Require evidence of held-out improvement against the exact history prediction.
         if(p!==null&&q.n>=24&&q.w>=12&&q.b>1e-12&&q.a<0.95*q.b)opts[k].push({...e,ratio:q.a/q.b});
@@ -152,11 +152,15 @@ function selfTest(){
   if(constant.sections.all.selected.three!==0)throw Error("constant fixture selected unsupported clock");
   return {prefix_count:a.records.length,periodic:p.sections.all,phase_scrambled:z.sections.all,noise:noise.sections.all,constant:constant.sections.all};
 }
-const path=process.argv[2]??"formal/checks/cycle-clock-music-schism.candidate.json.gz";
-const data=JSON.parse(gunzipSync(readFileSync(path)).toString("utf8"));
-const tests=selfTest();
-const runs=[];
-for(const h of [5,24])for(const scramble of [false,true]){
-  const r=evaluate(data,h,scramble);if(scramble)delete r.records;runs.push(r);
+export {evaluate, fixture, selfTest};
+import {pathToFileURL} from "node:url";
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
+ const path=process.argv[2]??"formal/checks/cycle-clock-music-schism.candidate.json.gz";
+ const data=JSON.parse(gunzipSync(readFileSync(path)).toString("utf8"));
+ const tests=selfTest();
+ const runs=[];
+ for(const h of [5,24])for(const scramble of [false,true]){
+   const r=evaluate(data,h,scramble);if(scramble)delete r.records;runs.push(r);
+ }
+ console.log(JSON.stringify({schema:"archived-clock-forecasts/1",source:path,tests,runs},null,2));
 }
-console.log(JSON.stringify({schema:"archived-clock-forecasts/1",source:path,tests,runs},null,2));
