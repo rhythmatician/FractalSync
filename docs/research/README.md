@@ -1,5 +1,12 @@
 # Mathematical research progress
 
+PR #349: [Shared perceptual phase structure](perceptual-phase-geometry.md)
+connects multiscale texture, finite-horizon phase relations and local log-polar
+Julia geometry. Independent numerical checks preserve complex asymmetry,
+separate predictable detuning from locking, and expose landmark/crop sensitivity.
+It extends the [two-stage spectra study](two-stage-perceptual-spectra.md)
+without changing runtime or training contracts.
+
 Issue #247: [Gesture execution and development](247-gesture-execution-development.md)
 derives target motion and phase-gauge dependence, distinguishes traversal clocks,
 and proposes matched tracking and perceptual comparisons. Lean checks the local

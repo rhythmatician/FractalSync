@@ -4,6 +4,11 @@ Research increment for #140, #105, #109 and #348. Related to #343/#345
 (estimator fidelity), #252 and #339 (phase relations and resonance). Independent
 offline diagnostic only; not a new runtime feature contract.
 
+The [phase and geometry continuation](perceptual-phase-geometry.md) connects
+these operations to existing auditory phase-harmonic statistics, finite-horizon
+detuning and the marked Julia multiplier, with three additional reproducible
+diagnostics and explicit landmark/crop failure controls.
+
 ## Prior art and hypothesis
 
 - Portilla & Simoncelli (2000), [A Parametric Texture Model Based on Joint
