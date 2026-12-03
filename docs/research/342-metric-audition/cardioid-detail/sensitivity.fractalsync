@@ -1,0 +1,247 @@
+{
+  "format": "fractalsync",
+  "version": 5,
+  "engine_version": "fractalsync-project/5",
+  "id": "cardioid-detail",
+  "title": "Controlled metric audition",
+  "duration_seconds": 10.0,
+  "routing": {
+    "version": 2,
+    "parameters": [
+      {
+        "id": "camera.zoom",
+        "owner": "camera",
+        "label": "Camera zoom",
+        "timeline_parameter": "zoom",
+        "unit": "zoom_factor",
+        "composition": "multiply_one_plus",
+        "edit_coordinate": "natural_log",
+        "bounds": {
+          "min": 0.05,
+          "max": 64.0
+        },
+        "automation_eligible": true,
+        "modulation_eligible": true,
+        "authored": {
+          "kind": "constant",
+          "value": 4.0
+        }
+      },
+      {
+        "id": "color.brightness",
+        "owner": "color",
+        "label": "Brightness",
+        "timeline_parameter": "brightness",
+        "unit": "brightness",
+        "composition": "add",
+        "edit_coordinate": "linear",
+        "bounds": {
+          "min": 0.0,
+          "max": 1.0
+        },
+        "automation_eligible": true,
+        "modulation_eligible": true,
+        "authored": {
+          "kind": "constant",
+          "value": 0.65
+        }
+      },
+      {
+        "id": "camera.center_real",
+        "owner": "camera",
+        "label": "Camera center: real",
+        "timeline_parameter": "camera.center_real",
+        "unit": "complex_coordinate",
+        "composition": "add",
+        "edit_coordinate": "linear",
+        "bounds": {
+          "min": -64.0,
+          "max": 64.0
+        },
+        "automation_eligible": true,
+        "modulation_eligible": true,
+        "authored": {
+          "kind": "constant",
+          "value": 0.0
+        }
+      },
+      {
+        "id": "camera.center_imag",
+        "owner": "camera",
+        "label": "Camera center: imaginary",
+        "timeline_parameter": "camera.center_imag",
+        "unit": "complex_coordinate",
+        "composition": "add",
+        "edit_coordinate": "linear",
+        "bounds": {
+          "min": -64.0,
+          "max": 64.0
+        },
+        "automation_eligible": true,
+        "modulation_eligible": true,
+        "authored": {
+          "kind": "constant",
+          "value": 0.8
+        }
+      },
+      {
+        "id": "camera.rotation",
+        "owner": "camera",
+        "label": "Camera rotation",
+        "timeline_parameter": "camera.rotation",
+        "unit": "radians",
+        "composition": "add",
+        "edit_coordinate": "linear",
+        "bounds": {
+          "min": -12867.963509103793,
+          "max": 12867.963509103793
+        },
+        "automation_eligible": true,
+        "modulation_eligible": true,
+        "authored": {
+          "kind": "constant",
+          "value": 0.0
+        }
+      },
+      {
+        "id": "color.palette_phase",
+        "owner": "color",
+        "label": "Palette phase offset",
+        "timeline_parameter": "color.palette_phase",
+        "unit": "turns",
+        "composition": "add",
+        "edit_coordinate": "linear",
+        "bounds": {
+          "min": -2048.0,
+          "max": 2048.0
+        },
+        "automation_eligible": true,
+        "modulation_eligible": true,
+        "authored": {
+          "kind": "spline",
+          "spline": {
+            "time_coordinate": "song_seconds",
+            "coordinate": "linear",
+            "continuation": "taylor",
+            "nodes": [
+              {
+                "id": "palette-drift-cancel",
+                "time": 0.0,
+                "value": 0.35,
+                "velocity": -0.02,
+                "acceleration": 0.0,
+                "jerk": 0.0
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "color.saturation",
+        "owner": "color",
+        "label": "Saturation",
+        "timeline_parameter": "color.saturation",
+        "unit": "normalized_scalar",
+        "composition": "add",
+        "edit_coordinate": "linear",
+        "bounds": {
+          "min": 0.0,
+          "max": 1.0
+        },
+        "automation_eligible": true,
+        "modulation_eligible": true,
+        "authored": {
+          "kind": "constant",
+          "value": 0.85
+        }
+      }
+    ],
+    "sources": [],
+    "routes": []
+  },
+  "source_bindings": [],
+  "assets": [],
+  "markers": [
+    {
+      "id": "marker-departure",
+      "label": "Depart",
+      "time_seconds": 1.0
+    },
+    {
+      "id": "marker-arrival",
+      "label": "Arrive",
+      "time_seconds": 9.0
+    }
+  ],
+  "workspace": {},
+  "instrument": {
+    "kind": "julia",
+    "c_path": {
+      "version": "map-path/1",
+      "time_coordinate": "song_seconds",
+      "geometry": {
+        "provider_version": "geometry-provider/1;authoring-f64/1",
+        "raster_sha256": "d9ca3119d809950d235bdf4ba683f1040ceab1bb3546e9abe9e350aaadf15ac7",
+        "d_ref": 0.1,
+        "epsilon": 0.0001,
+        "lambda_sq": 1.0,
+        "quality": "raster_bridge",
+        "sensitivity_metric": {
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "epsilon": 0.5,
+          "policy": "operational_continuation"
+        }
+      },
+      "nodes": [
+        {
+          "id": "julia.c.node.1",
+          "time": 0.0,
+          "c": [
+            -0.25,
+            0.1
+          ]
+        },
+        {
+          "id": "departure",
+          "time": 1.0,
+          "c": [
+            -0.25,
+            0.1
+          ]
+        },
+        {
+          "id": "arrival",
+          "time": 9.0,
+          "c": [
+            -0.25,
+            0.63
+          ]
+        },
+        {
+          "id": "end",
+          "time": 10.0,
+          "c": [
+            -0.25,
+            0.63
+          ]
+        }
+      ]
+    }
+  },
+  "transport": {
+    "version": "project-transport/1",
+    "tempo_changes": [
+      {
+        "quarter_notes": 0.0,
+        "quarter_notes_per_minute": 120.0
+      }
+    ],
+    "meter_changes": [
+      {
+        "quarter_notes": 0.0,
+        "beats_per_bar": 4,
+        "beat_note": 4
+      }
+    ]
+  }
+}

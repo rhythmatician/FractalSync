@@ -1,0 +1,5758 @@
+{
+  "arrival_seconds": 9.0,
+  "departure_seconds": 1.0,
+  "duration_seconds": 10.0,
+  "fps": 30,
+  "sensitivity_epsilon": 0.5,
+  "results": [
+    {
+      "candidate": {
+        "from": [
+          -1.18,
+          0.1
+        ],
+        "id": "bulb-interior-low",
+        "to": [
+          -0.82,
+          0.1
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-0.90984478, 0.23325756]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.18,
+          0.1
+        ],
+        "id": "bulb-interior-low",
+        "to": [
+          -0.82,
+          0.1
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 8.733882820378328e-07,
+          "endpoint_error": 8.733735261211656e-07,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 2.501940775938139e-10,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 7.2000000000000005e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.18,
+          0.15
+        ],
+        "id": "bulb-interior-high",
+        "to": [
+          -0.82,
+          0.15
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: geodesic left the Map provider domain |c| < 2",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.18,
+          0.15
+        ],
+        "id": "bulb-interior-high",
+        "to": [
+          -0.82,
+          0.15
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 7.516304379201284e-07,
+          "endpoint_error": 7.516172044153572e-07,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 2.427144276424368e-10,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 7.2000000000000005e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.2,
+          0.3
+        ],
+        "id": "bulb-exterior-near",
+        "to": [
+          -0.8,
+          0.3
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-1.19680071, 0.30394405]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.2,
+          0.3
+        ],
+        "id": "bulb-exterior-near",
+        "to": [
+          -0.8,
+          0.3
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 9.191510448333396e-07,
+          "endpoint_error": 9.191384972645712e-07,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 3.510611943136433e-10,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 8e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.2,
+          0.35
+        ],
+        "id": "bulb-exterior-far",
+        "to": [
+          -0.8,
+          0.35
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-1.15469800, 0.32314717]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.2,
+          0.35
+        ],
+        "id": "bulb-exterior-far",
+        "to": [
+          -0.8,
+          0.35
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 6.408449486984922e-07,
+          "endpoint_error": 6.408364169756592e-07,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 3.131199785547821e-10,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 8e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.23
+        ],
+        "id": "bulb-radial-inward",
+        "to": [
+          -1.0,
+          0.05
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-0.99807233, -0.01187139]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.23
+        ],
+        "id": "bulb-radial-inward",
+        "to": [
+          -1.0,
+          0.05
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.1504521472148404e-09,
+          "endpoint_error": 1.1501470586708954e-09,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 5.7699175666636624e-12,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 3.6000000000000003e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.27
+        ],
+        "id": "bulb-radial-outward",
+        "to": [
+          -1.0,
+          0.55
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-0.99964849, 0.28095690]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.27
+        ],
+        "id": "bulb-radial-outward",
+        "to": [
+          -1.0,
+          0.55
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 7.931299815067602e-09,
+          "endpoint_error": 7.933565171253008e-09,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 3.8824442784660763e-11,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 5.600000000000001e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.9,
+          0.03
+        ],
+        "id": "antenna-off-axis",
+        "to": [
+          -1.9,
+          0.2
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-1.90793301, 0.07961769]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.9,
+          0.03
+        ],
+        "id": "antenna-off-axis",
+        "to": [
+          -1.9,
+          0.2
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.1437000063932098e-09,
+          "endpoint_error": 1.0898322354392311e-09,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 8.771425346809182e-10,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 3.4000000000000005e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-interior",
+        "to": [
+          -0.25,
+          0.45
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 9.327145131617946e-08,
+          "endpoint_error": 1.1569979282284633e-11,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.6823009042340372e-06,
+          "steps": 256,
+          "to_node": "arrival",
+          "tolerance": 7e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-interior",
+        "to": [
+          -0.25,
+          0.45
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 3.351060978740445e-08,
+          "endpoint_error": 3.155119976142044e-08,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 3.154853230021631e-08,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 7e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-interior",
+        "to": [
+          -0.25,
+          0.45
+        ]
+      },
+      "max_parameter_separation": 0.03590572892903723,
+      "midpoint_sensitivity": [
+        -0.23883635785143445,
+        0.29383068650812927
+      ],
+      "midpoint_shore": [
+        -0.2393077836541832,
+        0.3283869839977744
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.6
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.76,
+          0.08
+        ],
+        "id": "attachment-neck",
+        "to": [
+          -0.74,
+          0.18
+        ]
+      },
+      "error": "Map geometry is singular (cut_locus) at [-0.76000000, 0.08000000]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.76,
+          0.08
+        ],
+        "id": "attachment-neck",
+        "to": [
+          -0.74,
+          0.18
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.9289676436473333e-11,
+          "endpoint_error": 1.9306930746851734e-11,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.0851200871311725e-12,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 2.039607805437114e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.8,
+          0.18
+        ],
+        "id": "upper-neck",
+        "to": [
+          -0.65,
+          0.25
+        ]
+      },
+      "error": "Map geometry is singular (cut_locus) at [-0.80000000, 0.18000000]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.8,
+          0.18
+        ],
+        "id": "upper-neck",
+        "to": [
+          -0.65,
+          0.25
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.0336544650362448e-09,
+          "endpoint_error": 1.033695625922472e-09,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.2019073394742966e-11,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 3.3105890714493704e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.03,
+          0.23
+        ],
+        "id": "radial-shift-left",
+        "to": [
+          -1.03,
+          0.07
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-0.94443656, -0.24354205]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.03,
+          0.23
+        ],
+        "id": "radial-shift-left",
+        "to": [
+          -1.03,
+          0.07
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 4.50834434618064e-10,
+          "endpoint_error": 4.506724686033336e-10,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 2.9306363949994085e-12,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 3.2000000000000003e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.97,
+          0.23
+        ],
+        "id": "radial-shift-right",
+        "to": [
+          -0.97,
+          0.07
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-0.75756300, -0.05476772]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.97,
+          0.23
+        ],
+        "id": "radial-shift-right",
+        "to": [
+          -0.97,
+          0.07
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 4.382275807162429e-10,
+          "endpoint_error": 4.380444546104595e-10,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 3.6002973047206014e-12,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 3.2000000000000003e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.23
+        ],
+        "id": "radial-upper",
+        "to": [
+          -1.0,
+          0.12
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-1.00516167, 0.00958176]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.23
+        ],
+        "id": "radial-upper",
+        "to": [
+          -1.0,
+          0.12
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 2.0925199018849517e-11,
+          "endpoint_error": 2.0896325100373858e-11,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 5.063917306785029e-13,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 2.2000000000000005e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.03,
+          0.23
+        ],
+        "id": "radial-upper-left",
+        "to": [
+          -1.03,
+          0.12
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-0.89863772, 0.22942500]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.03,
+          0.23
+        ],
+        "id": "radial-upper-left",
+        "to": [
+          -1.03,
+          0.12
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 2.1402651031994196e-11,
+          "endpoint_error": 2.13798053180506e-11,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 4.601619978118247e-13,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 2.2000000000000005e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.2
+        ],
+        "id": "radial-mid",
+        "to": [
+          -1.0,
+          0.08
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-1.00138194, 0.01022896]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.2
+        ],
+        "id": "radial-mid",
+        "to": [
+          -1.0,
+          0.08
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 4.58548458532468e-11,
+          "endpoint_error": 4.581720309202378e-11,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 7.979126043688875e-13,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 2.4000000000000003e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.13,
+          0.17
+        ],
+        "id": "bulb-short-upper",
+        "to": [
+          -0.92,
+          0.17
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geodesic shooting did not converge; add an intermediate anchor",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.13,
+          0.17
+        ],
+        "id": "bulb-short-upper",
+        "to": [
+          -0.92,
+          0.17
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 5.862112630044037e-09,
+          "endpoint_error": 5.861515519496713e-09,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.278104202714348e-11,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 4.199999999999997e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.12,
+          0.12
+        ],
+        "id": "bulb-short-interior",
+        "to": [
+          -0.9,
+          0.12
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 4.450636129803815e-07,
+          "endpoint_error": 4.3338863207820767e-07,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 4.3354701563089056e-07,
+          "steps": 512,
+          "to_node": "arrival",
+          "tolerance": 4.400000000000002e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.12,
+          0.12
+        ],
+        "id": "bulb-short-interior",
+        "to": [
+          -0.9,
+          0.12
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.0119736680738242e-08,
+          "endpoint_error": 1.0118761867418902e-08,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.756142359332375e-11,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 4.400000000000002e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.12,
+          0.12
+        ],
+        "id": "bulb-short-interior",
+        "to": [
+          -0.9,
+          0.12
+        ]
+      },
+      "max_parameter_separation": 0.011971838654164946,
+      "midpoint_sensitivity": [
+        -1.0145784803188957,
+        0.12005707299059619
+      ],
+      "midpoint_shore": [
+        -1.0192269397186609,
+        0.1287308299273363
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.366666666666666
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.17
+        ],
+        "id": "bulb-right-interior",
+        "to": [
+          -0.83,
+          0.07
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.9642610136291726e-07,
+          "endpoint_error": 2.8557431130586053e-07,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 2.861044470751427e-07,
+          "steps": 512,
+          "to_node": "arrival",
+          "tolerance": 3.944616584663205e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.17
+        ],
+        "id": "bulb-right-interior",
+        "to": [
+          -0.83,
+          0.07
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 4.006481841274089e-09,
+          "endpoint_error": 4.006951600727116e-09,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.414866172231997e-11,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 3.944616584663205e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.17
+        ],
+        "id": "bulb-right-interior",
+        "to": [
+          -0.83,
+          0.07
+        ]
+      },
+      "max_parameter_separation": 0.016925563137623674,
+      "midpoint_sensitivity": [
+        -0.9168517563656481,
+        0.123184212749304
+      ],
+      "midpoint_shore": [
+        -0.9057827663652478,
+        0.11644302568695304
+      ],
+      "status": "paired",
+      "time_of_max_separation": 5.633333333333334
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.02
+        ],
+        "id": "cardioid-tall",
+        "to": [
+          -0.25,
+          0.5
+        ]
+      },
+      "error": "Map geometry is singular (cut_locus) at [-0.25000000, 0.02000000]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.02
+        ],
+        "id": "cardioid-tall",
+        "to": [
+          -0.25,
+          0.5
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.9673660288145907e-07,
+          "endpoint_error": 1.8502746647376668e-07,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.852480903392043e-07,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 9.600000000000001e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.4,
+          0.05
+        ],
+        "id": "cardioid-vertical-left",
+        "to": [
+          -0.4,
+          0.45
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 3.118904109840745e-07,
+          "endpoint_error": 3.156966016987903e-07,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 3.163060949686453e-07,
+          "steps": 1024,
+          "to_node": "arrival",
+          "tolerance": 8.000000000000001e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.4,
+          0.05
+        ],
+        "id": "cardioid-vertical-left",
+        "to": [
+          -0.4,
+          0.45
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 6.291091390487595e-09,
+          "endpoint_error": 5.919372083430613e-09,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 6.335677990477982e-09,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 8.000000000000001e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.4,
+          0.05
+        ],
+        "id": "cardioid-vertical-left",
+        "to": [
+          -0.4,
+          0.45
+        ]
+      },
+      "max_parameter_separation": 0.07163513782906464,
+      "midpoint_sensitivity": [
+        -0.381875903120199,
+        0.26283731116771947
+      ],
+      "midpoint_shore": [
+        -0.38285089777959985,
+        0.3317281986393932
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.666666666666667
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.1,
+          0.05
+        ],
+        "id": "cardioid-vertical-right",
+        "to": [
+          -0.1,
+          0.5
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 4.07111356776957e-07,
+          "endpoint_error": 1.9768955249677047e-10,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 2.8408838358672488e-06,
+          "steps": 1024,
+          "to_node": "arrival",
+          "tolerance": 9e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.1,
+          0.05
+        ],
+        "id": "cardioid-vertical-right",
+        "to": [
+          -0.1,
+          0.5
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.439046868465717e-07,
+          "endpoint_error": 2.2811254439783657e-12,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 2.4116622058380554e-06,
+          "steps": 128,
+          "to_node": "arrival",
+          "tolerance": 9e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.1,
+          0.05
+        ],
+        "id": "cardioid-vertical-right",
+        "to": [
+          -0.1,
+          0.5
+        ]
+      },
+      "max_parameter_separation": 0.05930825200216646,
+      "midpoint_sensitivity": [
+        -0.09919978245589887,
+        0.32426689309925893
+      ],
+      "midpoint_shore": [
+        -0.08056963103448667,
+        0.3673616568287693
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.066666666666666
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.6,
+          0.05
+        ],
+        "id": "cardioid-diagonal",
+        "to": [
+          -0.15,
+          0.45
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 2.5996970982826134e-07,
+          "endpoint_error": 2.629700478886612e-10,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 5.531959852455213e-06,
+          "steps": 512,
+          "to_node": "arrival",
+          "tolerance": 1.2041594578792297e-05,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.6,
+          0.05
+        ],
+        "id": "cardioid-diagonal",
+        "to": [
+          -0.15,
+          0.45
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 5.334295935970538e-09,
+          "endpoint_error": 5.03392656203808e-09,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 2.2895885810219673e-08,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 1.2041594578792297e-05,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.6,
+          0.05
+        ],
+        "id": "cardioid-diagonal",
+        "to": [
+          -0.15,
+          0.45
+        ]
+      },
+      "max_parameter_separation": 0.06813360727841682,
+      "midpoint_sensitivity": [
+        -0.34637683932033597,
+        0.20552167820095552
+      ],
+      "midpoint_shore": [
+        -0.4119927005665165,
+        0.22372186261852892
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.966666666666667
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.6,
+          0.15
+        ],
+        "id": "cardioid-horizontal",
+        "to": [
+          -0.1,
+          0.15
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geodesic shooting did not converge; add an intermediate anchor",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.6,
+          0.15
+        ],
+        "id": "cardioid-horizontal",
+        "to": [
+          -0.1,
+          0.15
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: sensitivity planning requires Re(c) < 0 and the native authoring domain |c| < 2",
+      "metric": "sensitivity",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.45,
+          0.3
+        ],
+        "id": "cardioid-upper",
+        "to": [
+          -0.05,
+          0.3
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 4.684093665631654e-07,
+          "endpoint_error": 5.017156249884721e-07,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 5.01573060839923e-07,
+          "steps": 512,
+          "to_node": "arrival",
+          "tolerance": 8.000000000000001e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.45,
+          0.3
+        ],
+        "id": "cardioid-upper",
+        "to": [
+          -0.05,
+          0.3
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.1572590023315615e-08,
+          "endpoint_error": 1.1065800454639257e-08,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.010902677427185e-08,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 8.000000000000001e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.45,
+          0.3
+        ],
+        "id": "cardioid-upper",
+        "to": [
+          -0.05,
+          0.3
+        ]
+      },
+      "max_parameter_separation": 0.0543041037657126,
+      "midpoint_sensitivity": [
+        -0.2618482396008388,
+        0.2753044568942189
+      ],
+      "midpoint_shore": [
+        -0.30430621239799793,
+        0.30445943471866327
+      ],
+      "status": "paired",
+      "time_of_max_separation": 5.4
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.5,
+          0.12
+        ],
+        "id": "cardioid-oblique",
+        "to": [
+          -0.2,
+          0.45
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 6.102495731028898e-07,
+          "endpoint_error": 5.892409074405949e-07,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 5.903448571948909e-07,
+          "steps": 512,
+          "to_node": "arrival",
+          "tolerance": 8.919641248391105e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.5,
+          0.12
+        ],
+        "id": "cardioid-oblique",
+        "to": [
+          -0.2,
+          0.45
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 3.236022830619243e-10,
+          "endpoint_error": 2.2125322915371022e-10,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 5.177875595243138e-09,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 8.919641248391105e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.5,
+          0.12
+        ],
+        "id": "cardioid-oblique",
+        "to": [
+          -0.2,
+          0.45
+        ]
+      },
+      "max_parameter_separation": 0.04061784781925081,
+      "midpoint_sensitivity": [
+        -0.32794048992642555,
+        0.26755274816372415
+      ],
+      "midpoint_shore": [
+        -0.3403996742620678,
+        0.3061660540187404
+      ],
+      "status": "paired",
+      "time_of_max_separation": 5.066666666666666
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          -0.4
+        ],
+        "id": "cardioid-south-north",
+        "to": [
+          -0.25,
+          0.4
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 5.344593601644378e-07,
+          "endpoint_error": 6.90321584294987e-07,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 7.421237946598171e-07,
+          "steps": 1024,
+          "to_node": "arrival",
+          "tolerance": 1.6000000000000003e-05,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          -0.4
+        ],
+        "id": "cardioid-south-north",
+        "to": [
+          -0.25,
+          0.4
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geodesic integration could not meet position tolerance 1.6000000000000003e-5; add an intermediate anchor",
+      "metric": "sensitivity",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.25
+        ],
+        "id": "cardioid-near-top",
+        "to": [
+          -0.25,
+          0.5
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 3.75753078332351e-08,
+          "endpoint_error": 1.0201281022081732e-11,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.1139694468463072e-06,
+          "steps": 256,
+          "to_node": "arrival",
+          "tolerance": 5e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.25
+        ],
+        "id": "cardioid-near-top",
+        "to": [
+          -0.25,
+          0.5
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 5.24842875386128e-08,
+          "endpoint_error": 5.2592071494314146e-08,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.8723921310895997e-09,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 5e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.25
+        ],
+        "id": "cardioid-near-top",
+        "to": [
+          -0.25,
+          0.5
+        ]
+      },
+      "max_parameter_separation": 0.027673579311773257,
+      "midpoint_sensitivity": [
+        -0.24724073591985396,
+        0.3827378404802371
+      ],
+      "midpoint_shore": [
+        -0.24178466291148387,
+        0.4093675295062374
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.766666666666667
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.6,
+          0.15
+        ],
+        "id": "cardioid-upper-left",
+        "to": [
+          -0.4,
+          0.4
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 2.437445298687315e-07,
+          "endpoint_error": 1.2621552714917477e-11,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 2.1404474609189766e-06,
+          "steps": 256,
+          "to_node": "arrival",
+          "tolerance": 6.4031242374328485e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.6,
+          0.15
+        ],
+        "id": "cardioid-upper-left",
+        "to": [
+          -0.4,
+          0.4
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 2.7949233274754656e-07,
+          "endpoint_error": 2.794773305140686e-07,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 5.28217290685346e-10,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 6.4031242374328485e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.6,
+          0.15
+        ],
+        "id": "cardioid-upper-left",
+        "to": [
+          -0.4,
+          0.4
+        ]
+      },
+      "max_parameter_separation": 0.015404919983929035,
+      "midpoint_sensitivity": [
+        -0.4924169830971965,
+        0.2661761847805302
+      ],
+      "midpoint_shore": [
+        -0.5016034671282728,
+        0.2586459568861138
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.333333333333333
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.12,
+          0.4
+        ],
+        "id": "bulb-outer-high",
+        "to": [
+          -0.9,
+          0.4
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-1.06779781, 0.40127627]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.12,
+          0.4
+        ],
+        "id": "bulb-outer-high",
+        "to": [
+          -0.9,
+          0.4
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 2.392404843894016e-09,
+          "endpoint_error": 2.392354865366335e-09,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.2055245790790433e-11,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 4.400000000000002e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.35,
+          0.1
+        ],
+        "id": "bulb-outer-left",
+        "to": [
+          -1.35,
+          0.25
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-1.39185874, 0.17594801]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.35,
+          0.1
+        ],
+        "id": "bulb-outer-left",
+        "to": [
+          -1.35,
+          0.25
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 8.333172331581219e-10,
+          "endpoint_error": 8.333745400683858e-10,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.0520845304173533e-12,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 3e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.05
+        ],
+        "id": "bulb-radial-reversed",
+        "to": [
+          -1.0,
+          0.23
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 2.843498559508216e-07,
+          "endpoint_error": 3.582021904341008e-07,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 3.6962317613262697e-07,
+          "steps": 128,
+          "to_node": "arrival",
+          "tolerance": 3.6000000000000003e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.05
+        ],
+        "id": "bulb-radial-reversed",
+        "to": [
+          -1.0,
+          0.23
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.0303824856345428e-09,
+          "endpoint_error": 1.0304536674781957e-09,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 5.9281896219828605e-12,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 3.6000000000000003e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.05
+        ],
+        "id": "bulb-radial-reversed",
+        "to": [
+          -1.0,
+          0.23
+        ]
+      },
+      "max_parameter_separation": 0.04775674360680664,
+      "midpoint_sensitivity": [
+        -0.9969677143463792,
+        0.13997024139657827
+      ],
+      "midpoint_shore": [
+        -0.9999376464418114,
+        0.18604157514377673
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.666666666666667
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.08,
+          0.14
+        ],
+        "id": "bulb-short-arc",
+        "to": [
+          -0.92,
+          0.14
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.8894350116253945e-07,
+          "endpoint_error": 2.155641563362318e-07,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 2.155932478660949e-07,
+          "steps": 512,
+          "to_node": "arrival",
+          "tolerance": 3.2000000000000007e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.08,
+          0.14
+        ],
+        "id": "bulb-short-arc",
+        "to": [
+          -0.92,
+          0.14
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 6.392169425319992e-10,
+          "endpoint_error": 6.390280897625258e-10,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 3.547297660826081e-12,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 3.2000000000000007e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.08,
+          0.14
+        ],
+        "id": "bulb-short-arc",
+        "to": [
+          -0.92,
+          0.14
+        ]
+      },
+      "max_parameter_separation": 0.00601920862096256,
+      "midpoint_sensitivity": [
+        -1.0024003286234116,
+        0.140025420518623
+      ],
+      "midpoint_shore": [
+        -0.9999923481032993,
+        0.14372819141716026
+      ],
+      "status": "paired",
+      "time_of_max_separation": 5.833333333333333
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.1,
+          0.16
+        ],
+        "id": "bulb-short-high-arc",
+        "to": [
+          -0.9,
+          0.16
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.6333083813920403e-07,
+          "endpoint_error": 1.3508963836688174e-12,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 5.286490427527591e-07,
+          "steps": 512,
+          "to_node": "arrival",
+          "tolerance": 4.0000000000000015e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.1,
+          0.16
+        ],
+        "id": "bulb-short-high-arc",
+        "to": [
+          -0.9,
+          0.16
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 3.964898645231933e-09,
+          "endpoint_error": 3.964341028416138e-09,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.092187926980304e-11,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 4.0000000000000015e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.1,
+          0.16
+        ],
+        "id": "bulb-short-high-arc",
+        "to": [
+          -0.9,
+          0.16
+        ]
+      },
+      "max_parameter_separation": 0.012249631607186898,
+      "midpoint_sensitivity": [
+        -1.0037213980770348,
+        0.16004696004349248
+      ],
+      "midpoint_shore": [
+        -1.0001439134026961,
+        0.15871109102295733
+      ],
+      "status": "paired",
+      "time_of_max_separation": 5.933333333333334
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-052",
+        "to": [
+          -0.25,
+          0.52
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.2596817576887063e-07,
+          "endpoint_error": 2.2902447946605427e-10,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 3.994082743129096e-06,
+          "steps": 512,
+          "to_node": "arrival",
+          "tolerance": 8.400000000000001e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-052",
+        "to": [
+          -0.25,
+          0.52
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 9.261262013112329e-08,
+          "endpoint_error": 8.721392162638663e-08,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 8.721804130060083e-08,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 8.400000000000001e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-052",
+        "to": [
+          -0.25,
+          0.52
+        ]
+      },
+      "max_parameter_separation": 0.06220584415523616,
+      "midpoint_sensitivity": [
+        -0.23727175172011483,
+        0.33509235094557166
+      ],
+      "midpoint_shore": [
+        -0.23454765454882118,
+        0.3946494417988392
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.6
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-057",
+        "to": [
+          -0.25,
+          0.57
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 3.620127413753181e-07,
+          "endpoint_error": 1.1544228734579185e-09,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 6.322496269792675e-06,
+          "steps": 512,
+          "to_node": "arrival",
+          "tolerance": 9.4e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-057",
+        "to": [
+          -0.25,
+          0.57
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.7600198607516514e-07,
+          "endpoint_error": 1.6576938847006259e-07,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.6578182006239658e-07,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 9.4e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-057",
+        "to": [
+          -0.25,
+          0.57
+        ]
+      },
+      "max_parameter_separation": 0.0960356576073199,
+      "midpoint_sensitivity": [
+        -0.23644618381373697,
+        0.3645437678871337
+      ],
+      "midpoint_shore": [
+        -0.23308922983106653,
+        0.45559232511153375
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.566666666666666
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-060",
+        "to": [
+          -0.25,
+          0.6
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.4104016834512692e-06,
+          "endpoint_error": 1.313121817043135e-07,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 6.074417369142242e-07,
+          "steps": 512,
+          "to_node": "arrival",
+          "tolerance": 1e-05,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-060",
+        "to": [
+          -0.25,
+          0.6
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 2.515937542541159e-07,
+          "endpoint_error": 2.3699231288196107e-07,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 2.3700939825623249e-07,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 1e-05,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-060",
+        "to": [
+          -0.25,
+          0.6
+        ]
+      },
+      "max_parameter_separation": 0.13026914625484096,
+      "midpoint_sensitivity": [
+        -0.23604799608721433,
+        0.38216945681072106
+      ],
+      "midpoint_shore": [
+        -0.23386209221495952,
+        0.5029526017742988
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.466666666666667
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.4,
+          0.12
+        ],
+        "id": "cardioid-left-to-050",
+        "to": [
+          -0.4,
+          0.5
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 7.640789784767614e-07,
+          "endpoint_error": 1.188444924584656e-10,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 4.647272065954189e-06,
+          "steps": 512,
+          "to_node": "arrival",
+          "tolerance": 7.600000000000001e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.4,
+          0.12
+        ],
+        "id": "cardioid-left-to-050",
+        "to": [
+          -0.4,
+          0.5
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 7.522252188616479e-07,
+          "endpoint_error": 7.52502619515845e-07,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 4.857966879006693e-09,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 7.600000000000001e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.4,
+          0.12
+        ],
+        "id": "cardioid-left-to-050",
+        "to": [
+          -0.4,
+          0.5
+        ]
+      },
+      "max_parameter_separation": 0.08436324994040126,
+      "midpoint_sensitivity": [
+        -0.386635060581982,
+        0.32169673384835445
+      ],
+      "midpoint_shore": [
+        -0.37761815812933364,
+        0.40142190393556954
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.6
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-061",
+        "to": [
+          -0.25,
+          0.61
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 2.2885190694431145e-08,
+          "endpoint_error": 7.132687284630809e-09,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 5.33676191340194e-06,
+          "steps": 1024,
+          "to_node": "arrival",
+          "tolerance": 1.02e-05,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-061",
+        "to": [
+          -0.25,
+          0.61
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 2.822318525214797e-07,
+          "endpoint_error": 2.6586252135304213e-07,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 2.6588095454435326e-07,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 1.02e-05,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-061",
+        "to": [
+          -0.25,
+          0.61
+        ]
+      },
+      "max_parameter_separation": 0.1486385835165379,
+      "midpoint_sensitivity": [
+        -0.2359294006116185,
+        0.38803445036148093
+      ],
+      "midpoint_shore": [
+        -0.2348313453342488,
+        0.5242261462882656
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.433333333333334
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-062",
+        "to": [
+          -0.25,
+          0.62
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.0794287864568086e-07,
+          "endpoint_error": 5.797550077724282e-10,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 2.3551686017727145e-06,
+          "steps": 1024,
+          "to_node": "arrival",
+          "tolerance": 1.04e-05,
+          "unresolved_samples": 331
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-062",
+        "to": [
+          -0.25,
+          0.62
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 3.159733944066447e-07,
+          "endpoint_error": 2.976587819796136e-07,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 2.976784344555505e-07,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 1.04e-05,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-062",
+        "to": [
+          -0.25,
+          0.62
+        ]
+      },
+      "max_parameter_separation": 0.16787070692919748,
+      "midpoint_sensitivity": [
+        -0.235817310510132,
+        0.3938937098032907
+      ],
+      "midpoint_shore": [
+        -0.23573163403993008,
+        0.5451662634536597
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.4
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-0625",
+        "to": [
+          -0.25,
+          0.625
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.0405521088087723e-07,
+          "endpoint_error": 7.73227959050531e-10,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.9144533695963262e-06,
+          "steps": 1024,
+          "to_node": "arrival",
+          "tolerance": 1.0500000000000001e-05,
+          "unresolved_samples": 8587
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-0625",
+        "to": [
+          -0.25,
+          0.625
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 3.3408595642919534e-07,
+          "endpoint_error": 3.1472779639751697e-07,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 3.147480071265066e-07,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 1.0500000000000001e-05,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-0625",
+        "to": [
+          -0.25,
+          0.625
+        ]
+      },
+      "max_parameter_separation": 0.18156385205458775,
+      "midpoint_sensitivity": [
+        -0.23576360181674152,
+        0.3968210860344895
+      ],
+      "midpoint_shore": [
+        -0.2365484294648147,
+        0.5583032647710718
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.366666666666666
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-063",
+        "to": [
+          -0.25,
+          0.63
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 6.866388463862353e-06,
+          "endpoint_error": 4.1218536617519156e-09,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 9.143917163045803e-06,
+          "steps": 256,
+          "to_node": "arrival",
+          "tolerance": 1.0600000000000002e-05,
+          "unresolved_samples": 6265
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-063",
+        "to": [
+          -0.25,
+          0.63
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 3.5306986791181325e-07,
+          "endpoint_error": 3.326184474755863e-07,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 3.326391807765144e-07,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 1.0600000000000002e-05,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-to-063",
+        "to": [
+          -0.25,
+          0.63
+        ]
+      },
+      "max_parameter_separation": 0.20549410433720386,
+      "midpoint_sensitivity": [
+        -0.23571139642376457,
+        0.39974690821042674
+      ],
+      "midpoint_shore": [
+        -0.2389085388585429,
+        0.578418543976123
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.3
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.52
+        ],
+        "id": "cardioid-near-shore",
+        "to": [
+          -0.25,
+          0.625
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.3394590109854287e-08,
+          "endpoint_error": 5.751541682180228e-11,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.6143246357111903e-06,
+          "steps": 128,
+          "to_node": "arrival",
+          "tolerance": 2.1e-06,
+          "unresolved_samples": 1709
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.52
+        ],
+        "id": "cardioid-near-shore",
+        "to": [
+          -0.25,
+          0.625
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.5852445720809863e-12,
+          "endpoint_error": 1.4250628806738766e-12,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 2.5571969047451768e-12,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 2.1e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.52
+        ],
+        "id": "cardioid-near-shore",
+        "to": [
+          -0.25,
+          0.625
+        ]
+      },
+      "max_parameter_separation": 0.028561669464940383,
+      "midpoint_sensitivity": [
+        -0.24989072063177345,
+        0.5732490744024274
+      ],
+      "midpoint_shore": [
+        -0.24606199254398717,
+        0.6003277594899417
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.633333333333334
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.58
+        ],
+        "id": "cardioid-shore-detail",
+        "to": [
+          -0.25,
+          0.63
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.846666980625467e-08,
+          "endpoint_error": 1.6952037195193982e-08,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 4.31528981600744e-08,
+          "steps": 128,
+          "to_node": "arrival",
+          "tolerance": 1.000000000000001e-06,
+          "unresolved_samples": 3148
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.58
+        ],
+        "id": "cardioid-shore-detail",
+        "to": [
+          -0.25,
+          0.63
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 8.788806156136845e-08,
+          "endpoint_error": 8.788806313525293e-08,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 4.496636253465355e-14,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 1.000000000000001e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.58
+        ],
+        "id": "cardioid-shore-detail",
+        "to": [
+          -0.25,
+          0.63
+        ]
+      },
+      "max_parameter_separation": 0.013028532929475943,
+      "midpoint_sensitivity": [
+        -0.24998005503014256,
+        0.6051524839238391
+      ],
+      "midpoint_shore": [
+        -0.24791158360907894,
+        0.6175686178573334
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.666666666666667
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.18
+        ],
+        "id": "bulb-shore-detail",
+        "to": [
+          -1.0,
+          0.24
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 5.1440324940076466e-08,
+          "endpoint_error": 5.403948927902052e-08,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 6.31877223213366e-08,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 1.2000000000000002e-06,
+          "unresolved_samples": 643
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.18
+        ],
+        "id": "bulb-shore-detail",
+        "to": [
+          -1.0,
+          0.24
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.1672460395562645e-13,
+          "endpoint_error": 1.1794561303041302e-13,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 2.4849224435576617e-14,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 1.2000000000000002e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.18
+        ],
+        "id": "bulb-shore-detail",
+        "to": [
+          -1.0,
+          0.24
+        ]
+      },
+      "max_parameter_separation": 0.013099084800210532,
+      "midpoint_sensitivity": [
+        -0.9996737835965297,
+        0.20999448537745782
+      ],
+      "midpoint_shore": [
+        -0.9999699802518551,
+        0.22278558245780924
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.733333333333333
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.05
+        ],
+        "id": "bulb-to-024",
+        "to": [
+          -1.0,
+          0.24
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.1594068222022182e-07,
+          "endpoint_error": 3.2810172909901676e-11,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.713131975647898e-06,
+          "steps": 128,
+          "to_node": "arrival",
+          "tolerance": 3.8000000000000005e-06,
+          "unresolved_samples": 1299
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.05
+        ],
+        "id": "bulb-to-024",
+        "to": [
+          -1.0,
+          0.24
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.551085274647091e-09,
+          "endpoint_error": 1.5511775445625051e-09,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 7.68901035860292e-12,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 3.8000000000000005e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.05
+        ],
+        "id": "bulb-to-024",
+        "to": [
+          -1.0,
+          0.24
+        ]
+      },
+      "max_parameter_separation": 0.06190391671331187,
+      "midpoint_sensitivity": [
+        -0.996628384373913,
+        0.1449656789664835
+      ],
+      "midpoint_shore": [
+        -0.9999376599018874,
+        0.20356343544219754
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.566666666666666
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.05
+        ],
+        "id": "bulb-to-0245",
+        "to": [
+          -1.0,
+          0.245
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 2.6060987991261485e-06,
+          "endpoint_error": 2.9950270412746477e-10,
+          "from_node": "departure",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": true,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 3.063614880190876e-06,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 3.900000000000001e-06,
+          "unresolved_samples": 1515
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "geometry-provider/1;authoring-f64/1",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "shore",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.05
+        ],
+        "id": "bulb-to-0245",
+        "to": [
+          -1.0,
+          0.245
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.8864449951553697e-09,
+          "endpoint_error": 1.8865505801436262e-09,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 8.709312973996471e-12,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 3.900000000000001e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.05
+        ],
+        "id": "bulb-to-0245",
+        "to": [
+          -1.0,
+          0.245
+        ]
+      },
+      "max_parameter_separation": 0.07231180790553304,
+      "midpoint_sensitivity": [
+        -0.9964523428702565,
+        0.1474632375018241
+      ],
+      "midpoint_shore": [
+        -0.9999268594427021,
+        0.2146375258764006
+      ],
+      "status": "paired",
+      "time_of_max_separation": 4.5
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.625
+        ],
+        "id": "cardioid-cross-short",
+        "to": [
+          -0.25,
+          0.65
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geodesic shooting did not converge; add an intermediate anchor",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.625
+        ],
+        "id": "cardioid-cross-short",
+        "to": [
+          -0.25,
+          0.65
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 4.072101456002192e-09,
+          "endpoint_error": 4.0721005854057305e-09,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 2.089609621416101e-15,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 5.000000000000005e-07,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.63
+        ],
+        "id": "cardioid-cross-tiny",
+        "to": [
+          -0.25,
+          0.642
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-0.24969948, 0.63895971]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.63
+        ],
+        "id": "cardioid-cross-tiny",
+        "to": [
+          -0.25,
+          0.642
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 2.2260417146373875e-10,
+          "endpoint_error": 2.2260323664697755e-10,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 1.0370338861126152e-15,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 2.4000000000000024e-07,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.58
+        ],
+        "id": "cardioid-cross-wide",
+        "to": [
+          -0.25,
+          0.66
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geodesic shooting did not converge; add an intermediate anchor",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.58
+        ],
+        "id": "cardioid-cross-wide",
+        "to": [
+          -0.25,
+          0.66
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 4.123229159570205e-13,
+          "endpoint_error": 3.8389310564660125e-13,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 4.3024491455556937e-13,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 1.6000000000000016e-06,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-cross-to",
+        "to": [
+          -0.25,
+          0.65
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geodesic shooting did not converge; add an intermediate anchor",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.25,
+          0.1
+        ],
+        "id": "cardioid-cross-to",
+        "to": [
+          -0.25,
+          0.65
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 4.384106185886214e-07,
+          "endpoint_error": 4.1305029020579163e-07,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 4.1307274261105097e-07,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 1.1000000000000001e-05,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.235
+        ],
+        "id": "bulb-cross-short",
+        "to": [
+          -1.0,
+          0.265
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geodesic shooting did not converge; add an intermediate anchor",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.235
+        ],
+        "id": "bulb-cross-short",
+        "to": [
+          -1.0,
+          0.265
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 3.576243189239367e-08,
+          "endpoint_error": 3.576243068030641e-08,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 7.447602459741819e-16,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 6.000000000000006e-07,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.245
+        ],
+        "id": "bulb-cross-tiny",
+        "to": [
+          -1.0,
+          0.255
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-1.00007273, 0.24844447]",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.0,
+          0.245
+        ],
+        "id": "bulb-cross-tiny",
+        "to": [
+          -1.0,
+          0.255
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 4.4264355005342163e-10,
+          "endpoint_error": 4.4264287877943456e-10,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 7.791361360319881e-16,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 2.000000000000002e-07,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.83,
+          0.16
+        ],
+        "id": "bulb-oblique-cross",
+        "to": [
+          -0.8,
+          0.19
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geodesic shooting did not converge; add an intermediate anchor",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -0.83,
+          0.16
+        ],
+        "id": "bulb-oblique-cross",
+        "to": [
+          -0.8,
+          0.19
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.013352226616166e-14,
+          "endpoint_error": 1.0496159097249428e-14,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 9.522751525555094e-15,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 8.485281374238559e-07,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.23,
+          0.05
+        ],
+        "id": "bulb-side-cross",
+        "to": [
+          -1.27,
+          0.05
+        ]
+      },
+      "error": "Map span departure \u2192 arrival: Map geodesic shooting did not converge; add an intermediate anchor",
+      "metric": "shore",
+      "status": "refused"
+    },
+    {
+      "candidate": {
+        "from": [
+          -1.23,
+          0.05
+        ],
+        "id": "bulb-side-cross",
+        "to": [
+          -1.27,
+          0.05
+        ]
+      },
+      "diagnostics": [
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "julia.c.node.1",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "departure",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 1.6336156144153552e-14,
+          "endpoint_error": 1.5915506961825416e-14,
+          "from_node": "departure",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 2.241337918953692e-15,
+          "steps": 64,
+          "to_node": "arrival",
+          "tolerance": 8.000000000000008e-07,
+          "unresolved_samples": 0
+        },
+        {
+          "dense_output_error": 0.0,
+          "endpoint_error": 0.0,
+          "from_node": "arrival",
+          "provider_version": "experimental-quartic-response-field/1;conformal",
+          "raster_bridge": false,
+          "reused": false,
+          "solver_version": "map-geodesic-rk4-c3/1",
+          "step_doubling_error": 0.0,
+          "steps": 0,
+          "to_node": "end",
+          "tolerance": 2e-08,
+          "unresolved_samples": 0
+        }
+      ],
+      "metric": "sensitivity",
+      "status": "compiled"
+    }
+  ]
+}
