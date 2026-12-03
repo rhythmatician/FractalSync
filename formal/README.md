@@ -1784,3 +1784,7 @@ Activate the repository's environment or replace `python` with its explicit
 interpreter path. See the [verification record](../docs/research/verification.md),
 the [exterior jet intervals](../docs/research/184-exterior-ruler-jets.md#interval-experiment),
 and the [steering comparison](../docs/research/185-matched-metric-steering.md).
+
+## Julia effect directions and route response
+
+`JuliaEffectDirections` establishes first-order constrained response bounds in an orthonormal frame. `JuliaEffectPersistence` bounds changes to a response from covector and heading drift. `JuliaRouteRates` states composition and rate results under explicit differentiability hypotheses. These statements do not establish that rendered features can be tracked or that sampled estimates hold uniformly over a region. See `docs/research/261-262-julia-orientation.md`.

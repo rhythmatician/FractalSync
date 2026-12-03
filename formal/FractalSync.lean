@@ -198,6 +198,9 @@ import FractalSync.SampledAction
 import FractalSync.ApparentRotation
 import FractalSync.ApparentScaling
 import FractalSync.JuliaEyeDynamics
+import FractalSync.JuliaEffectDirections
+import FractalSync.JuliaEffectPersistence
+import FractalSync.JuliaRouteRates
 import FractalSync.JuliaEffectSpectrum
 import FractalSync.JuliaMarkedBranch
 import FractalSync.JuliaEffectContours
