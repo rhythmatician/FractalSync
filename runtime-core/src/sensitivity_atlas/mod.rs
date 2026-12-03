@@ -12,6 +12,7 @@ pub mod domain;
 pub mod field;
 pub mod interval;
 pub mod membership;
+pub mod planning;
 pub mod refinement;
 pub mod shore_bounds;
 pub mod shore_field;

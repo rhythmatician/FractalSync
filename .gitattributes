@@ -4,3 +4,8 @@ docs/research/342-sensitivity-atlas/round2/*.json linguist-generated=true
 docs/research/342-sensitivity-atlas/round2/coverage.svg linguist-generated=true
 docs/research/342-sensitivity-atlas/round3/*.json linguist-generated=true
 docs/research/342-sensitivity-atlas/round3/shore-field.svg linguist-generated=true
+
+# Captured evidence is authenticated as bytes, including its original newlines.
+docs/research/lateralus/**/*.json -text
+scripts/lateralus/rehearsal.html -text
+scripts/lateralus/rehearsal-palette.js -text

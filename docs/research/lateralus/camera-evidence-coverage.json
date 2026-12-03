@@ -1,0 +1,447 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "fps": 60,
+  "frame_count": 33856,
+  "channels": {
+    "center": {
+      "uncovered_frames": 0,
+      "runs": [
+        {
+          "first_frame": 0,
+          "end_frame_exclusive": 9160,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "opening-camera-components.json"
+          }
+        },
+        {
+          "first_frame": 9160,
+          "end_frame_exclusive": 10248,
+          "evidence": {
+            "kind": "hybrid",
+            "artifact": "chorus1-camera-components.json"
+          }
+        },
+        {
+          "first_frame": 10248,
+          "end_frame_exclusive": 12213,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "opening-camera-components.json"
+          }
+        },
+        {
+          "first_frame": 12213,
+          "end_frame_exclusive": 13862,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "pre2-post2-camera.json"
+          }
+        },
+        {
+          "first_frame": 13862,
+          "end_frame_exclusive": 15005,
+          "evidence": {
+            "kind": "derived_tracking",
+            "artifact": "chorus2-solo-camera.json"
+          }
+        },
+        {
+          "first_frame": 15005,
+          "end_frame_exclusive": 16303,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "chorus2-solo-camera.json"
+          }
+        },
+        {
+          "first_frame": 16303,
+          "end_frame_exclusive": 17340,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "pre2-post2-camera.json"
+          }
+        },
+        {
+          "first_frame": 17340,
+          "end_frame_exclusive": 23940,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "swing-camera-target.json"
+          }
+        },
+        {
+          "first_frame": 23940,
+          "end_frame_exclusive": 24057,
+          "evidence": {
+            "kind": "derived_tracking",
+            "artifact": "human-held-camera.json"
+          }
+        },
+        {
+          "first_frame": 24057,
+          "end_frame_exclusive": 24318,
+          "evidence": {
+            "kind": "hybrid",
+            "artifact": "human-solo-camera.json"
+          }
+        },
+        {
+          "first_frame": 24318,
+          "end_frame_exclusive": 24360,
+          "evidence": {
+            "kind": "generator_output",
+            "artifact": "human-solo-camera.json"
+          }
+        },
+        {
+          "first_frame": 24360,
+          "end_frame_exclusive": 26250,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "human-solo-camera.json"
+          }
+        },
+        {
+          "first_frame": 26250,
+          "end_frame_exclusive": 26400,
+          "evidence": {
+            "kind": "generator_output",
+            "artifact": "finale-entrance-center.json"
+          }
+        },
+        {
+          "first_frame": 26400,
+          "end_frame_exclusive": 28993,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "finale-camera-drives.json"
+          }
+        },
+        {
+          "first_frame": 28993,
+          "end_frame_exclusive": 31249,
+          "evidence": {
+            "kind": "derived_tracking",
+            "artifact": "live-spiral-inputs.json"
+          }
+        },
+        {
+          "first_frame": 31249,
+          "end_frame_exclusive": 31860,
+          "evidence": {
+            "kind": "hybrid",
+            "artifact": "pinch-camera.json"
+          }
+        },
+        {
+          "first_frame": 31860,
+          "end_frame_exclusive": 33856,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "outro-camera-components.json"
+          }
+        }
+      ]
+    },
+    "zoom": {
+      "uncovered_frames": 0,
+      "runs": [
+        {
+          "first_frame": 0,
+          "end_frame_exclusive": 9160,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "opening-camera-components.json"
+          }
+        },
+        {
+          "first_frame": 9160,
+          "end_frame_exclusive": 10248,
+          "evidence": {
+            "kind": "hybrid",
+            "artifact": "chorus1-camera-components.json"
+          }
+        },
+        {
+          "first_frame": 10248,
+          "end_frame_exclusive": 12213,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "opening-camera-components.json"
+          }
+        },
+        {
+          "first_frame": 12213,
+          "end_frame_exclusive": 13862,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "pre2-post2-camera.json"
+          }
+        },
+        {
+          "first_frame": 13862,
+          "end_frame_exclusive": 16303,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "chorus2-solo-camera.json"
+          }
+        },
+        {
+          "first_frame": 16303,
+          "end_frame_exclusive": 17340,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "pre2-post2-camera.json"
+          }
+        },
+        {
+          "first_frame": 17340,
+          "end_frame_exclusive": 22272,
+          "evidence": {
+            "kind": "hybrid",
+            "artifact": "bridge-zoom-baseline.json"
+          }
+        },
+        {
+          "first_frame": 22272,
+          "end_frame_exclusive": 22560,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "swing-zoom-spline.json"
+          }
+        },
+        {
+          "first_frame": 22560,
+          "end_frame_exclusive": 23940,
+          "evidence": {
+            "kind": "generator_output",
+            "artifact": "bridge-swing-camera.json"
+          }
+        },
+        {
+          "first_frame": 23940,
+          "end_frame_exclusive": 24057,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "human-held-camera.json"
+          }
+        },
+        {
+          "first_frame": 24057,
+          "end_frame_exclusive": 24318,
+          "evidence": {
+            "kind": "hybrid",
+            "artifact": "human-solo-camera.json"
+          }
+        },
+        {
+          "first_frame": 24318,
+          "end_frame_exclusive": 24360,
+          "evidence": {
+            "kind": "generator_output",
+            "artifact": "human-solo-camera.json"
+          }
+        },
+        {
+          "first_frame": 24360,
+          "end_frame_exclusive": 26250,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "human-solo-camera.json"
+          }
+        },
+        {
+          "first_frame": 26250,
+          "end_frame_exclusive": 26401,
+          "evidence": {
+            "kind": "hybrid",
+            "artifact": "finale-camera-warp.json"
+          }
+        },
+        {
+          "first_frame": 26401,
+          "end_frame_exclusive": 28993,
+          "evidence": {
+            "kind": "hybrid",
+            "artifact": "finale-camera-drives.json"
+          }
+        },
+        {
+          "first_frame": 28993,
+          "end_frame_exclusive": 31249,
+          "evidence": {
+            "kind": "derived_tracking",
+            "artifact": "live-spiral-inputs.json"
+          }
+        },
+        {
+          "first_frame": 31249,
+          "end_frame_exclusive": 31860,
+          "evidence": {
+            "kind": "hybrid",
+            "artifact": "pinch-camera.json"
+          }
+        },
+        {
+          "first_frame": 31860,
+          "end_frame_exclusive": 33856,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "outro-camera-components.json"
+          }
+        }
+      ]
+    },
+    "rotation": {
+      "uncovered_frames": 0,
+      "runs": [
+        {
+          "first_frame": 0,
+          "end_frame_exclusive": 9160,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "opening-camera-components.json"
+          }
+        },
+        {
+          "first_frame": 9160,
+          "end_frame_exclusive": 10248,
+          "evidence": {
+            "kind": "hybrid",
+            "artifact": "chorus1-camera-components.json"
+          }
+        },
+        {
+          "first_frame": 10248,
+          "end_frame_exclusive": 12213,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "opening-camera-components.json"
+          }
+        },
+        {
+          "first_frame": 12213,
+          "end_frame_exclusive": 13862,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "pre2-post2-camera.json"
+          }
+        },
+        {
+          "first_frame": 13862,
+          "end_frame_exclusive": 14819,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "chorus2-solo-camera.json"
+          }
+        },
+        {
+          "first_frame": 14819,
+          "end_frame_exclusive": 16303,
+          "evidence": {
+            "kind": "recorded_state",
+            "artifact": "chorus2-solo-camera.json"
+          }
+        },
+        {
+          "first_frame": 16303,
+          "end_frame_exclusive": 17340,
+          "evidence": {
+            "kind": "hybrid",
+            "artifact": "pre2-post2-camera.json"
+          }
+        },
+        {
+          "first_frame": 17340,
+          "end_frame_exclusive": 23940,
+          "evidence": {
+            "kind": "hybrid",
+            "artifact": "swing-camera-target.json"
+          }
+        },
+        {
+          "first_frame": 23940,
+          "end_frame_exclusive": 24057,
+          "evidence": {
+            "kind": "operation",
+            "artifact": "human-held-camera.json"
+          }
+        },
+        {
+          "first_frame": 24057,
+          "end_frame_exclusive": 24318,
+          "evidence": {
+            "kind": "hybrid",
+            "artifact": "human-solo-camera.json"
+          }
+        },
+        {
+          "first_frame": 24318,
+          "end_frame_exclusive": 24360,
+          "evidence": {
+            "kind": "generator_output",
+            "artifact": "human-solo-camera.json"
+          }
+        },
+        {
+          "first_frame": 24360,
+          "end_frame_exclusive": 26250,
+          "evidence": {
+            "kind": "recorded_state",
+            "artifact": "human-solo-camera.json"
+          }
+        },
+        {
+          "first_frame": 26250,
+          "end_frame_exclusive": 26401,
+          "evidence": {
+            "kind": "hybrid",
+            "artifact": "finale-camera-warp.json"
+          }
+        },
+        {
+          "first_frame": 26401,
+          "end_frame_exclusive": 28993,
+          "evidence": {
+            "kind": "hybrid",
+            "artifact": "finale-camera-drives.json"
+          }
+        },
+        {
+          "first_frame": 28993,
+          "end_frame_exclusive": 31249,
+          "evidence": {
+            "kind": "derived_tracking",
+            "artifact": "live-spiral-inputs.json"
+          }
+        },
+        {
+          "first_frame": 31249,
+          "end_frame_exclusive": 31860,
+          "evidence": {
+            "kind": "hybrid",
+            "artifact": "pinch-camera.json"
+          }
+        },
+        {
+          "first_frame": 31860,
+          "end_frame_exclusive": 33856,
+          "evidence": {
+            "kind": "recorded_state",
+            "artifact": "outro-camera-components.json"
+          }
+        }
+      ]
+    }
+  },
+  "classification_notes": {
+    "operation": "verified operation, possibly using a pinned studio feature",
+    "hybrid": "verified operation plus recorded inputs or state",
+    "derived_tracking": "verified coupled trajectory; not independent free camera controls",
+    "recorded": "opaque retained frames",
+    "recorded_state": "stateful result or initial state retained",
+    "generator_output": "verified generator samples, not decomposed into controls"
+  }
+}

@@ -294,7 +294,7 @@ impl ProfileClock {
     }
 }
 
-fn basis(phase: f64, harmonics: usize) -> Vec<f64> {
+pub(crate) fn basis(phase: f64, harmonics: usize) -> Vec<f64> {
     let mut out = vec![1.0];
     for k in 1..=harmonics {
         let (s, c) = (k as f64 * phase).sin_cos();
@@ -303,7 +303,7 @@ fn basis(phase: f64, harmonics: usize) -> Vec<f64> {
     out
 }
 
-fn solve(gram: &[f64], rhs: &[f64], d: usize, mass: f64) -> Option<Vec<f64>> {
+pub(crate) fn solve(gram: &[f64], rhs: &[f64], d: usize, mass: f64) -> Option<Vec<f64>> {
     let mut lower = vec![0.0; d * d];
     for i in 0..d {
         for j in 0..=i {

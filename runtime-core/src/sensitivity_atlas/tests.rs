@@ -241,6 +241,32 @@ fn saved_near_shore_evidence_replays_all_edges_and_refuses_unproved_claims() {
         .is_err());
     assert!(atlas.query(Complex64::new(-2.0, 0.0)).is_err());
 
+    // The same replayed evidence can authorize the metric-only query, but
+    // never claims that the analytic continuation is certified on the Shore.
+    use crate::geometry_provider::{
+        query_quartic_sensitivity_metric, SensitivityMetricEvidence, SensitivityMetricPolicy,
+    };
+    let c = Complex64::new(center, 0.0);
+    let natural = atlas.query(c).unwrap();
+    for epsilon in [0.125, 0.5] {
+        let sample = query_quartic_sensitivity_metric(
+            c, epsilon, SensitivityMetricPolicy::RequireAtlas(&atlas),
+        ).unwrap();
+        assert_eq!(sample.evidence, SensitivityMetricEvidence::NaturalGainValueBound {
+            residual_upper: natural.residual_upper,
+            intersected_tiles: natural.intersected_tiles,
+        });
+        assert!(sample.metric[0][0] > 0.0);
+    }
+    for c in [Complex64::new(-2.0, 0.0), Complex64::new(bounds[0][1].next_up(), 0.0)] {
+        assert!(query_quartic_sensitivity_metric(
+            c, 0.25, SensitivityMetricPolicy::RequireAtlas(&atlas),
+        ).is_err());
+        assert_eq!(query_quartic_sensitivity_metric(
+            c, 0.25, SensitivityMetricPolicy::OperationalContinuation,
+        ).unwrap().evidence, SensitivityMetricEvidence::OperationalOnly);
+    }
+
     // A v2 label must not silently opt into the new near-Shore proof premises.
     let mut wrong_version = artifact.clone();
     wrong_version.version = PREVIOUS_ATLAS_VERSION.into();

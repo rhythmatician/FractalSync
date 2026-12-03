@@ -137,6 +137,10 @@ fn scale_probe(wave: Wave, center: bool, hz: f64, fc: f64, q: f64, modulation: f
         prev_output: Complex64::new(0.0, 0.0),
         rho: (-DT * fc / q).exp(),
         has_previous_output: false,
+        calibration_mean: PeriodMean::default(),
+        calibration_mean_twice: PeriodMean::default(),
+        calibration_frequency_hz: None,
+        calibration_dt_seconds: DT,
     };
     let mut mean = None;
     let mut smooth_frequency = None;
@@ -160,7 +164,7 @@ fn scale_probe(wave: Wave, center: bool, hz: f64, fc: f64, q: f64, modulation: f
             *m += -(-DT / 4.0).exp_m1() * (x - *m);
             x -= *m;
         }
-        step_grid(std::slice::from_mut(&mut scale), x, DT, q);
+        step_grid(std::slice::from_mut(&mut scale), x, DT, &cfg);
         let Some(m) = scale_measurement(&scale, DT, &cfg) else {
             if j > 21600 {
                 invalid += 1;
@@ -173,8 +177,15 @@ fn scale_probe(wave: Wave, center: bool, hz: f64, fc: f64, q: f64, modulation: f
         *f += -(-DT * fc).exp_m1() * (m.frequency_hz - *f);
         let raw_phase = wrap_phase(scale.output().arg() + scale.demod_phase);
         let smooth_phase = compensated_phase(&scale, *f);
-        identity_error = identity_error
-            .max(wrap_phase(compensated_phase(&scale, m.frequency_hz) - m.phase).abs());
+        identity_error = identity_error.max(
+            wrap_phase(
+                compensated_phase(
+                    &scale,
+                    scale.calibration_frequency_hz.unwrap_or(m.frequency_hz),
+                ) - m.phase,
+            )
+            .abs(),
+        );
         if j > 21600 {
             frequency.add(m.frequency_hz);
             frequency_error.add(m.frequency_hz - true_hz);
