@@ -10,6 +10,9 @@ mod joint_cycle_clock;
 #[allow(dead_code)]
 mod phase_structure;
 #[path = "support/shape_clock.rs"]
+// The shared module also contains the rejected consensus ablation, which is
+// exercised by test_shape_clock rather than by this comparison matrix.
+#[allow(dead_code)]
 mod shape_clock;
 
 use clock_acquisition::ClockAcquisition;

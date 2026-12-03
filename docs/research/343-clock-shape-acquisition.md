@@ -34,8 +34,7 @@ The new artifacts supplement every previous record:
 | [Block-count ablation](../../formal/checks/cycle-clock-shape-ablation-results.json) | 35 records comparing the global model with one, three, four, and six shape blocks |
 | [Rejected consensus ablation](../../formal/checks/cycle-clock-consensus-results.json) | 18 records comparing global, stable-fundamental, and cross-harmonic consensus models |
 
-Each envelope records base commit
-`1e9d2dcba4ad6c88bb0a506ee9a17695da8f8369`, tested source SHA-256 hashes,
+Each envelope records its base commit, tested source SHA-256 hashes,
 compiler, host, exact command, log digest, and compressed trace digest.
 The base commit is the starting point; the source hashes identify the tested
 extension. `trace_record` is a zero-based line index in the adjacent gzip JSONL
@@ -299,6 +298,13 @@ unrelated test and the two exploratory shape sweeps. The explicit
 `--include-ignored` shape command passed all six tests, including both sweeps.
 Hosted verification is tracked separately on the accompanying PR. No new Lean theorem or
 Lean source change is included in this increment.
+
+The first hosted Rust build exposed an intentional-unused-helper warning:
+the main matrix imports the shared shape module, while its rejected consensus
+helper is exercised in the separate shape test binary. A local annotation on
+that test-module import documents the intended sharing without changing any
+estimation code. The complete native suite was then rerun with CI's
+`RUSTFLAGS='-D warnings'`; its numerical results and traces were unchanged.
 
 The meaningful new contracts cover fixed-hop/nonfinite input rejection, causal prefixes,
 support expiry, one-block/global agreement to $10^{-10}$ under the chirp fixture, weak-carrier
