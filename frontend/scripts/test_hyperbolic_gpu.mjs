@@ -12,6 +12,10 @@ const golden = JSON.parse(await readFile(resolve(root, '../shared/golden_vectors
 const server = await createServer({
   root,
   appType: 'custom',
+  optimizeDeps: {
+    force: true,
+    include: ['three', 'three/examples/jsm/loaders/GLTFLoader.js', 'three/examples/jsm/loaders/FBXLoader.js'],
+  },
   server: { host: '127.0.0.1', port: 0 },
 });
 server.middlewares.use((request, response, next) => {

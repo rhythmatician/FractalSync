@@ -327,6 +327,20 @@ FUNCTION_TYPES: dict[str, dict[str, str]] = {
 # __text_signature__ parameter names. Getters (getset_descriptor) are
 # rendered as @property with the annotation from ATTR_TYPES.
 CLASS_METHOD_TYPES: dict[str, dict[str, dict[str, str]]] = {
+    "C3TrajectoryScore": {
+        "__init__": {"json": "str", RET: "None"},
+        "sample": {"time": "float", RET: "list[float]"},
+        "version": {RET: "str"},
+    },
+    "C3TrajectoryExecutor": {
+        "__init__": {"time": "float", "position": "Sequence[float]", RET: "None"},
+        "advance": {"time": "float", RET: "list[float]"},
+        "retarget": {"time": "float", "target": "Sequence[float]", "duration": "float", RET: "list[float]"},
+        "state": {RET: "list[float]"},
+        "time": {RET: "float"},
+        "end_time": {RET: "Optional[float]"},
+        "version": {RET: "str"},
+    },
     "FeatureExtractor": {
         "__init__": {
             "sr": "int",
@@ -592,6 +606,7 @@ CONSTANT_TYPES: dict[str, str] = {
     "DEFAULT_BASE_OMEGA": "float",
     "DEFAULT_ORBIT_SEED": "int",
     "CONTROLLER_VERSION": "str",
+    "TRAJECTORY_VERSION": "str",
     "FEATURE_VERSION": "str",
     "ANALYSIS_PIPELINE_VERSION": "str",
     "CYCLE_BANK_VERSION": "str",
@@ -600,6 +615,8 @@ CONSTANT_TYPES: dict[str, str] = {
 
 # Classes to document, in stable order.
 CLASS_ORDER = [
+    "C3TrajectoryScore",
+    "C3TrajectoryExecutor",
     "FeatureExtractor",
     "AnalysisTimebase",
     "CycleMode",
