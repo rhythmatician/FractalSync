@@ -1,0 +1,233 @@
+//! Native evidence-fidelity probe for #348. Truth is used to generate PCM and
+//! score observations, never to choose or update the bank's internal state.
+use runtime_core::cycle_bank::{CycleBank, CycleBankConfig, CycleEvidenceChannel, CycleMode, CycleObservation};
+use runtime_core::features::{BaseFeature, BASE_FEATURES_PER_FRAME};
+use runtime_core::timebase::{cycle_observation_from_tick, AnalysisTick, AnalysisTimebase};
+use serde_json::{json, Value};
+use std::f64::consts::{PI, TAU};
+
+#[derive(Clone, Copy, Debug)]
+enum Fixture {
+    Am2, Am5, Pulse, Independent, Bass, Treble, Silence,
+}
+impl Fixture {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Am2 => "am_2hz", Self::Am5 => "am_5hz",
+            Self::Pulse => "pulse_2hz", Self::Independent => "independent_2_3hz",
+            Self::Bass => "am_bass_40hz", Self::Treble => "am_treble_9000hz",
+            Self::Silence => "silence",
+        }
+    }
+    fn truth(self) -> &'static [f64] {
+        match self {
+            Self::Am5 => &[5.0],
+            Self::Independent => &[2.0, 3.0],
+            Self::Silence => &[],
+            _ => &[2.0],
+        }
+    }
+    fn sample(self, t: f64) -> f32 {
+        let am = |fc: f64, fm: f64| {
+            (0.2 + 0.1 * (TAU * fm * t).cos()) * (TAU * fc * t).cos()
+        };
+        (match self {
+            Self::Am2 => am(1500.0, 2.0),
+            Self::Am5 => am(1500.0, 5.0),
+            Self::Pulse => {
+                let u = (2.0*t).fract();
+                0.6 * (u/0.008).min(1.0) * (-u/0.09).exp() * (TAU*220.0*t).cos()
+            },
+            Self::Independent => am(220.0, 2.0) + am(1500.0, 3.0),
+            Self::Bass => am(40.0, 2.0),
+            Self::Treble => am(9000.0, 2.0),
+            Self::Silence => 0.0,
+        }) as f32
+    }
+}
+
+#[derive(Clone, Copy)]
+enum Evidence { Legacy, Deduplicated, Broadband, Bands, BroadbandAndBands, Canonical }
+impl Evidence {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Legacy => "legacy", Self::Deduplicated => "dedup_flux_rms",
+            Self::Broadband => "rms", Self::Bands => "six_bands",
+            Self::BroadbandAndBands => "rms_plus_six_bands", Self::Canonical => "canonical",
+        }
+    }
+    fn observation(self, tick: &AnalysisTick) -> CycleObservation {
+        let mut obs = cycle_observation_from_tick(tick).expect("canonical tick");
+        if matches!(self, Self::Canonical) { return obs; }
+        let newest = &tick.features[tick.features.len()-BASE_FEATURES_PER_FRAME..];
+        let scalar = |bf: BaseFeature| CycleEvidenceChannel::new(bf.name(), newest[bf.index()]);
+        let mut channels = Vec::new();
+        if matches!(self, Self::Legacy) {
+            channels.push(scalar(BaseFeature::OnsetEnvelope));
+        }
+        if matches!(self, Self::Legacy | Self::Deduplicated) {
+            channels.push(scalar(BaseFeature::Flux));
+        }
+        if !matches!(self, Self::Bands) {
+            channels.push(scalar(BaseFeature::RmsEnergy));
+        }
+        if matches!(self, Self::Bands | Self::BroadbandAndBands) {
+            for (i, &a) in tick.band_envelopes.iter().enumerate() {
+                // Compare with the legacy log-compressed RMS units. The
+                // one-sided spectral-band L2 amplitude uses the Hann RMS norm;
+                // sqrt(2) converts ordinary positive-frequency bins to RMS.
+                let value = (100.0 * 2.0_f64.sqrt() * a).ln_1p() / 101.0_f64.ln();
+                channels.push(CycleEvidenceChannel::new(format!("band_{i}"), value));
+            }
+        }
+        obs.channels = channels;
+        obs
+    }
+}
+
+fn collect(fixture: Fixture, rate: usize, duration: usize, block: usize) -> Vec<AnalysisTick> {
+    let mut tb = AnalysisTimebase::new();
+    let mut ticks = Vec::new();
+    for start in (0..rate*duration).step_by(block) {
+        let pcm: Vec<f32> = (start..(start+block).min(rate*duration))
+            .map(|i| fixture.sample(i as f64/rate as f64)).collect();
+        ticks.extend(tb.ingest(&pcm, rate, start as u64).unwrap());
+    }
+    ticks.extend(tb.flush());
+    ticks
+}
+
+fn wrap(phase: f64) -> f64 {
+    (phase + PI).rem_euclid(TAU) - PI
+}
+
+fn harmonic(ticks: &[AnalysisTick], feature: BaseFeature, hz: f64) -> Value {
+    let ticks: Vec<_> = ticks.iter().filter(|t| t.time_seconds > 12.0 && t.time_seconds <= 20.0).collect();
+    let value = |t: &AnalysisTick| t.features[t.features.len()-BASE_FEATURES_PER_FRAME+feature.index()];
+    let mean = ticks.iter().map(|t| value(t)).sum::<f64>() / ticks.len() as f64;
+    let (a,b) = ticks.iter().fold((0.0,0.0), |(a,b),t| {
+        let x = value(t)-mean;
+        (a+x*(TAU*hz*t.time_seconds).cos(), b-x*(TAU*hz*t.time_seconds).sin())
+    });
+    let scale = 2.0/ticks.len() as f64;
+    json!({"amplitude":scale*a.hypot(b),"phase_rad":b.atan2(a)})
+}
+
+fn active(mode: &CycleMode) -> bool { mode.missing_observations == 0 && mode.confidence >= 0.15 }
+fn close(mode: &CycleMode, hz: f64) -> bool { (mode.frequency_hz/hz-1.0).abs() <= 0.10 }
+
+#[derive(Default)]
+struct Score {
+    id: Option<u64>, calibration: [f64; 2], cal_count: usize,
+    direct: usize, opportunities: usize, freq_ss: f64, phase_ss: f64,
+    forecast_ss: f64, strength: f64, support: f64, confidence: f64,
+    double_present: usize, double_stronger: usize,
+}
+fn measure(ticks: &[AnalysisTick], fixture: Fixture, evidence: Evidence) -> Value {
+    let mut bank = CycleBank::new(CycleBankConfig::default());
+    let mut scores: Vec<Score> = fixture.truth().iter().map(|_| Score::default()).collect();
+    let mut active_count = 0usize;
+    let mut observed_ticks = 0usize;
+    for tick in ticks {
+        bank.observe(&evidence.observation(tick)).unwrap();
+        let t = tick.time_seconds;
+        let modes = bank.modes();
+        if t > 12.0 {
+            observed_ticks += 1;
+            active_count += modes.iter().filter(|m| active(m)).count();
+        }
+        for (&hz,s) in fixture.truth().iter().zip(&mut scores) {
+            if s.id.is_none() && (6.0..8.0).contains(&t) {
+                s.id = modes.iter().filter(|m| active(m) && close(m,hz))
+                    .min_by(|a,b| (a.frequency_hz-hz).abs().total_cmp(&(b.frequency_hz-hz).abs()))
+                    .map(|m| m.id);
+            }
+            let mode = modes.iter().find(|m| Some(m.id)==s.id && active(m));
+            if (8.0..12.0).contains(&t) {
+                if let Some(m) = mode {
+                    let phase = m.phase-TAU*hz*t;
+                    s.calibration[0] += phase.cos();
+                    s.calibration[1] += phase.sin();
+                    s.cal_count += 1;
+                }
+            }
+            if t <= 12.0 { continue; }
+            s.opportunities += 1;
+            let doubled = modes.iter().filter(|m| active(m) && close(m,2.0*hz))
+                .map(|m| m.strength).fold(0.0,f64::max);
+            if doubled > 0.0 { s.double_present += 1; }
+            if let Some(m) = mode.filter(|_| s.cal_count > 0) {
+                s.direct += 1;
+                let reference = s.calibration[1].atan2(s.calibration[0]);
+                s.freq_ss += (m.frequency_hz-hz).powi(2);
+                s.phase_ss += wrap(m.phase-TAU*hz*t-reference).powi(2);
+                s.forecast_ss += wrap(m.phase_at(0.2)-TAU*hz*(t+0.2)-reference).powi(2);
+                s.strength += m.strength;
+                s.support += m.channel_support;
+                s.confidence += m.confidence;
+                if doubled > m.strength { s.double_stronger += 1; }
+            }
+        }
+    }
+    let rows: Vec<_> = fixture.truth().iter().zip(scores).map(|(&hz,s)| {
+        let n = s.direct as f64;
+        let avg = |x: f64| (n>0.0).then(|| x/n);
+        let rms = |x: f64| avg(x).map(f64::sqrt);
+        json!({"truth_hz":hz,"selected_id":s.id,"calibration":s.cal_count,
+            "opportunities":s.opportunities,"direct":s.direct,
+            "frequency_rmse_hz":rms(s.freq_ss),"phase_rmse_rad":rms(s.phase_ss),
+            "forecast_200ms_rmse_rad":rms(s.forecast_ss),"strength":avg(s.strength),
+            "channel_support":avg(s.support),"confidence":avg(s.confidence),
+            "double_present":s.double_present,"double_stronger_on_direct":s.double_stronger})
+    }).collect();
+    json!({"fixture":fixture.name(),"evidence":evidence.name(),
+        "mean_active_modes":active_count as f64/observed_ticks as f64,"scores":rows})
+}
+
+#[test]
+fn native_pcm_evidence_comparison() {
+    // Fixed choices; no per-fixture filter or score tuning. Print machine-
+    // readable rows so the hosted native job preserves all outcomes.
+    for fixture in [Fixture::Am2, Fixture::Am5, Fixture::Pulse, Fixture::Independent,
+                    Fixture::Bass, Fixture::Treble, Fixture::Silence] {
+        let ticks = collect(fixture,48_000,20,4096);
+        assert!(ticks.len()>900);
+        for tick in &ticks {
+            let f = &tick.features[tick.features.len()-BASE_FEATURES_PER_FRAME..];
+            assert_eq!(f[BaseFeature::OnsetEnvelope.index()],f[BaseFeature::Flux.index()],
+                "legacy feature identity changed; review this control");
+        }
+        if matches!(fixture, Fixture::Am2 | Fixture::Am5) {
+            let hz = fixture.truth()[0];
+            let rms = harmonic(&ticks,BaseFeature::RmsEnergy,hz);
+            let flux_f = harmonic(&ticks,BaseFeature::Flux,hz);
+            let flux_2f = harmonic(&ticks,BaseFeature::Flux,2.0*hz);
+            println!("EVIDENCE_TRANSFER {}",json!({"fixture":fixture.name(),"rms_f":rms,
+                "flux_f":flux_f,"flux_2f":flux_2f}));
+            assert!(flux_2f["amplitude"].as_f64().unwrap() >
+                5.0*flux_f["amplitude"].as_f64().unwrap());
+        }
+        for evidence in [Evidence::Legacy,Evidence::Deduplicated,Evidence::Broadband,
+                         Evidence::Bands,Evidence::BroadbandAndBands,Evidence::Canonical] {
+            println!("EVIDENCE_COMPARE {}",measure(&ticks,fixture,evidence));
+        }
+    }
+}
+
+#[test]
+fn native_observations_and_modes_are_chunk_invariant() {
+    let left = collect(Fixture::Independent,44_100,3,4096);
+    let right = collect(Fixture::Independent,44_100,3,997);
+    assert_eq!(left.len(),right.len());
+    let mut a = CycleBank::new(CycleBankConfig::default());
+    let mut b = CycleBank::new(CycleBankConfig::default());
+    for (l,r) in left.iter().zip(right.iter()) {
+        let ol = cycle_observation_from_tick(l).unwrap();
+        let or = cycle_observation_from_tick(r).unwrap();
+        assert_eq!(ol,or);
+        a.observe(&ol).unwrap();
+        b.observe(&or).unwrap();
+        assert_eq!(a.modes(),b.modes());
+        assert_eq!(a.latest_relations(),b.latest_relations());
+    }
+}
