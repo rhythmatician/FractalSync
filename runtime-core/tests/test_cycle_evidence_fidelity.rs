@@ -47,18 +47,32 @@ impl Fixture {
 }
 
 #[derive(Clone, Copy)]
-enum Evidence { Legacy, Deduplicated, Broadband, Bands, BroadbandAndBands, Canonical }
+enum Evidence { Legacy, Deduplicated, Broadband, Bands, BroadbandAndBands, EightLinear, SixFull, SixFullLinear, ThreeFull, ThreeFullLinear, Canonical }
 impl Evidence {
     fn name(self) -> &'static str {
         match self {
             Self::Legacy => "legacy", Self::Deduplicated => "dedup_flux_rms",
             Self::Broadband => "rms", Self::Bands => "six_bands",
-            Self::BroadbandAndBands => "rms_plus_six_bands", Self::Canonical => "canonical",
+            Self::BroadbandAndBands => "rms_plus_six_bands", Self::EightLinear => "eight_linear", Self::SixFull => "six_full", Self::SixFullLinear => "six_full_linear", Self::ThreeFull => "three_full", Self::ThreeFullLinear => "three_full_linear", Self::Canonical => "canonical",
         }
     }
     fn observation(self, tick: &AnalysisTick) -> CycleObservation {
         let mut obs = cycle_observation_from_tick(tick).expect("canonical tick");
         if matches!(self, Self::Canonical) { return obs; }
+        if matches!(self, Self::EightLinear | Self::SixFull | Self::SixFullLinear | Self::ThreeFull | Self::ThreeFullLinear) {
+            let a = &tick.cycle_envelopes;
+            let l2 = |slice: &[f64]| slice.iter().map(|x|x*x).sum::<f64>().sqrt();
+            let amplitudes = match self {
+                Self::EightLinear => a.to_vec(),
+                Self::SixFull | Self::SixFullLinear => vec![l2(&a[..2]),a[2],a[3],a[4],a[5],l2(&a[6..])],
+                _ => vec![l2(&a[..3]),l2(&a[3..5]),l2(&a[5..])],
+            };
+            let linear = matches!(self, Self::EightLinear | Self::SixFullLinear | Self::ThreeFullLinear);
+            obs.channels = amplitudes.iter().enumerate().map(|(i,&x)| {
+                CycleEvidenceChannel::new(format!("band_{i}"),if linear { x } else { (1.0+100.0*x).ln()/101.0_f64.ln() })
+            }).collect();
+            return obs;
+        }
         let newest = &tick.features[tick.features.len()-BASE_FEATURES_PER_FRAME..];
         let scalar = |bf: BaseFeature| CycleEvidenceChannel::new(bf.name(), newest[bf.index()]);
         let mut channels = Vec::new();
@@ -188,6 +202,7 @@ fn measure(ticks: &[AnalysisTick], fixture: Fixture, evidence: Evidence) -> Valu
 fn native_pcm_evidence_comparison() {
     // Fixed choices; no per-fixture filter or score tuning. Print machine-
     // readable rows so the hosted native job preserves all outcomes.
+    let mut failures = Vec::new();
     for fixture in [Fixture::Am2, Fixture::Am5, Fixture::Pulse, Fixture::Independent,
                     Fixture::Bass, Fixture::Treble, Fixture::Silence] {
         let ticks = collect(fixture,48_000,20,4096);
@@ -208,7 +223,7 @@ fn native_pcm_evidence_comparison() {
                 5.0*flux_f["amplitude"].as_f64().unwrap());
         }
         for evidence in [Evidence::Legacy,Evidence::Deduplicated,Evidence::Broadband,
-                         Evidence::Bands,Evidence::BroadbandAndBands,Evidence::Canonical] {
+                         Evidence::Bands,Evidence::BroadbandAndBands,Evidence::EightLinear,Evidence::SixFull,Evidence::SixFullLinear,Evidence::ThreeFull,Evidence::ThreeFullLinear,Evidence::Canonical] {
             let result = measure(&ticks,fixture,evidence);
             println!("EVIDENCE_COMPARE {}",result);
             if matches!(evidence,Evidence::Canonical) {
@@ -218,17 +233,19 @@ fn native_pcm_evidence_comparison() {
                 for row in result["scores"].as_array().unwrap() {
                     let coverage = row["direct"].as_u64().unwrap() as f64 /
                         row["opportunities"].as_u64().unwrap() as f64;
-                    assert!(coverage >= 0.95,"{fixture:?}: {row}");
-                    let error = row["forecast_200ms_rmse_rad"].as_f64().unwrap();
-                    assert!(error < 0.15,"{fixture:?}: {row}");
+                    if coverage < 0.95 || row["forecast_200ms_rmse_rad"].as_f64().is_none_or(|e| e >= 0.15) {
+                        failures.push(format!("{fixture:?}: {row}"));
+                    }
                     if matches!(fixture, Fixture::Am2 | Fixture::Bass | Fixture::Treble) {
-                        assert_eq!(row["double_stronger_on_direct"].as_u64().unwrap(),0,
-                            "a spurious double-rate ridge dominated {fixture:?}: {row}");
+                        if row["double_stronger_on_direct"].as_u64().unwrap() != 0 {
+                            failures.push(format!("doubled ridge: {fixture:?}: {row}"));
+                        }
                     }
                 }
             }
         }
     }
+    assert!(failures.is_empty(), "{failures:#?}");
 }
 
 #[test]
