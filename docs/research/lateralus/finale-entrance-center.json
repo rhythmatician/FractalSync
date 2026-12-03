@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "fps": 60,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "generator_sha256": "dba11313a1198f6a128a2df9075bfa2f306b8cdc09db1553daf5cd075c39e4c6",
+  "first_frame": 26250,
+  "end_frame_exclusive": 26400,
+  "center": [
+    0.0,
+    0.0
+  ],
+  "max_error": 0.0,
+  "source": "original generator; camera center is not modified by the finale zoom/rotation clock warp"
+}

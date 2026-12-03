@@ -1,0 +1,60 @@
+name: Native landmark authoring
+on:
+  pull_request:
+    branches:
+      - main
+      - codex/native-project-workflow
+      - codex/native-landmark-camera
+    paths:
+      - 'runtime-core/src/project*.rs'
+      - 'runtime-core/src/bin/fractalsync_project.rs'
+      - 'runtime-core/tests/project*.rs'
+      - 'scripts/project/**'
+      - 'shared/shaders/julia.frag'
+      - '.github/workflows/native-landmark-authoring.yml'
+permissions:
+  contents: read
+jobs:
+  native-landmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+      - name: Focused native regression suites
+        run: |
+          cargo test -p runtime_core --release --test project_landmark_camera --test project_document --test project_v5
+          if test -f runtime-core/tests/project_inverse_landmark.rs; then
+            cargo test -p runtime_core --release --test project_inverse_landmark
+          fi
+          if test -f runtime-core/tests/project_landmark_validation.rs; then
+            cargo test -p runtime_core --release --test project_landmark_validation
+          fi
+          cargo build -p runtime_core --release --bin fractalsync_project
+      - name: Native workflow tests
+        env:
+          FRACTALSYNC_PROJECT_BIN: ${{ github.workspace }}/target/release/fractalsync_project
+        run: |
+          node --test scripts/project/landmark-workflow.test.mjs
+          if test -f scripts/project/inverse-landmark-workflow.test.mjs; then
+            node --test scripts/project/inverse-landmark-workflow.test.mjs
+          fi
+      - name: Chromium
+        run: |
+          npm ci --prefix frontend
+          npx --prefix frontend playwright install --with-deps chromium
+      - name: Real editor interaction
+        env:
+          FRACTALSYNC_PROJECT_BIN: ${{ github.workspace }}/target/release/fractalsync_project
+        run: |
+          node scripts/project/check-landmark-editor.mjs
+          if test -f scripts/project/check-inverse-landmark-editor.mjs; then
+            node scripts/project/check-inverse-landmark-editor.mjs
+          fi

@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+const base=process.argv[2]??'http://127.0.0.1:3920';
+const get=async p=>{const r=await fetch(base+p);assert.ok(r.ok,await r.clone().text());return r.json()};
+const [score,meta,fixture]=await Promise.all([get('/__rehearsal.json'),get('/__choreography-metadata'),get('/__routing-document.json')]);
+const plan={version:1,reference_sha256:meta.reference_sha256,bands_sha256:meta.bands_sha256,audio_sha256:meta.audio_sha256,scenes:score.cues.map(([start],i)=>({start,end:score.cues[i+1]?.[0]??score.frames.length/score.fps,lanes:[]}))};
+const post=(path,value)=>fetch(base+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(value)});
+let r=await post('/__routing-migrate-chorus2',fixture.document);assert.ok(r.ok,await r.clone().text());const doc=await r.json();
+const controls={pre2_guitar_zoom:{gain:.7,reference_gain:.21,interpolation:'quintic',keyframes:[{time:204,value:.42},{time:232,value:1.2}]},chorus2_kick_zoom:{gain:.9,reference_gain:.24,interpolation:'smooth',keyframes:[{time:229,value:.5},{time:235,value:1.6}]}};
+r=await post('/__routing-import-legacy-zoom',{document:doc,controls});assert.ok(r.ok,await r.clone().text());const result=await r.json();assert.deepEqual(result.consumed_fields,Object.keys(controls));
+assert.equal(result.document.routes.find(x=>x.id==='camera.zoom.guitar').depth.authored.fallback,.7);assert.equal(result.document.routes.find(x=>x.id==='camera.zoom.kick').depth.authored.interpolation,'septic');
+r=await post('/__choreography-preview',{...plan,...controls});assert.ok(r.ok,await r.clone().text());const before=await r.json();
+r=await post('/__choreography-preview',{...plan,routing_document:result.document,routing_imported_fields:result.consumed_fields});assert.ok(r.ok,await r.clone().text());const after=await r.json();for(let i=0;i<score.frames.length;i++)for(let j=0;j<10;j++)assert.ok(Math.abs(before.frames[i][j]-after.frames[i][j])<2e-12,`frame ${i}/${j}`);
+r=await post('/__choreography-preview',{...plan,routing_document:doc,routing_imported_fields:['chorus2_kick_zoom']});assert.ok(!r.ok,'forged ownership marker must fail');
+r=await post('/__choreography-preview',{...plan,routing_document:result.document,routing_imported_fields:result.consumed_fields,...controls});assert.ok(!r.ok,'retained imported legacy fields must fail');
+r=await post('/__routing-import-legacy-zoom',{document:result.document,controls});assert.ok(!r.ok,'cannot overwrite edited route');
+const empty={chorus2_kick_zoom:{gain:.24,reference_gain:.24,interpolation:'smooth',keyframes:[]}};r=await post('/__routing-import-legacy-zoom',{document:doc,controls:empty});assert.ok(r.ok,await r.clone().text());const n=await r.json();assert.equal(n.document.routes.find(x=>x.id==='camera.zoom.kick').depth.authored.fallback,.24);
+r=await post('/__choreography-preview',{...plan,routing_document:n.document,pre2_guitar_zoom:{gain:.42,reference_gain:.21}});assert.ok(r.ok,await r.clone().text());assert.equal((await r.json()).routing_projection,undefined);
+console.log('Legacy zoom import HTTP: keyed combined parity, fallback/interpolation preservation, overwrite rejection and neutral pass-through.');

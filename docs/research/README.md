@@ -24,6 +24,14 @@ contract, primary experiment, reward, or first-training prerequisites.
 
 ## Results and decisions
 
+The [Ramanujan phase study](339-ramanujan-phase.md) connects the actual marked
+inverse-turn catalog to classical primitive-root sums and Möbius arithmetic.
+Its synthetic checks support full primitive-period subspaces as an offline
+diagnostic, with phase retained for synchronization. They expose failures of
+single-template correlations, energy-only phase summaries, and uncalibrated
+period labels. This is established arithmetic and signal processing applied
+to the chart, with no new Julia-rendering or perceptual evidence.
+
 The [dynamical-ruler decision](182-dynamical-ruler-decision.md) keeps the
 signed-distance graph baseline after matched Physics and frozen-renderer
 comparisons. The [attachment crossing](183-attachment-crossing-fixture.md)

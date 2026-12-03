@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+const base=process.argv[2]??'http://127.0.0.1:3339';
+const [score,meta,source]=await Promise.all([fetch(base+'/__rehearsal.json').then(r=>r.json()),fetch(base+'/__choreography-metadata').then(r=>r.json()),fetch(base+'/__solo1-gains.json').then(r=>r.json())]);
+const plan={version:1,reference_sha256:meta.reference_sha256,bands_sha256:meta.bands_sha256,audio_sha256:meta.audio_sha256,scenes:score.cues.map(([start],i)=>({start,end:score.cues[i+1]?.[0]??score.frames.length/score.fps,lanes:[]}))};
+const send=async gains=>{const r=await fetch(base+'/__choreography-preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...plan,solo1_gains:gains})});assert.ok(r.ok,await r.clone().text());return (await r.json()).frames};
+const defaults={cyan:{gain:.0014,reference_gain:.0014},magenta:{gain:.005,reference_gain:.005},radial:{gain:.004,reference_gain:.004}};assert.deepEqual(await send(defaults),score.frames);
+const altered={cyan:{gain:.0028,reference_gain:.0014},magenta:{gain:.01,reference_gain:.005},radial:{gain:.008,reference_gain:.004}};const out=await send(altered);let changed=0;
+for(let i=0;i<out.length;i++)for(let j=0;j<10;j++){if(i>=14876&&i<16345&&j<2){const n=i-14876;assert.ok(Math.abs(out[i][j]-score.frames[i][j]-source.cyan[n][j]-source.magenta[n][j]-source.radial[n][j])<1e-14);changed++;}else if(j===2||j===3){if(i>=14819&&i<14819+source.tracking_delta.length)assert.ok(Math.abs(out[i][j]-score.frames[i][j]-source.tracking_delta[i-14819][j-2])<2e-12);else assert.equal(out[i][j],score.frames[i][j]);}else assert.equal(out[i][j],score.frames[i][j]);}
+const keyed=structuredClone(defaults);keyed.cyan={gain:.0014,reference_gain:.0014,interpolation:'linear',keyframes:[{time:271.70,value:.0014},{time:271.72,value:.0028}]};const k=await send(keyed);const fraction=(271.71-1e-7-271.70)/.02;for(let i=16303;i<16345;i++)for(let j=0;j<2;j++)assert.ok(Math.abs(k[i][j]-score.frames[i][j]-fraction*source.cyan[i-14876][j])<1e-12);
+console.log(`Solo1 gains HTTP: exact default, ${changed} source coordinates, original camera tracker and frozen exit clock.`);

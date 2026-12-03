@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "source_sha256": "d41be2ed729a661f16b982f98005769e95797f46aafc053ab6bdd0cdeda538bc",
+  "source_evidence_sha256": "f5aefe89fd263cdcd84ef81a4b89086c98acca119f085e37f0dee69a42ece8c3",
+  "fps": 60,
+  "first_frame": 23952,
+  "frame_count": 105,
+  "start_seconds": 399.2,
+  "end_seconds": 400.95,
+  "interval": "half_open",
+  "parameter": "seed",
+  "space": "complex_parameter_plane",
+  "interpolation": "quintic_hermite",
+  "start": [
+    -0.745,
+    -0.113
+  ],
+  "end": [
+    -0.7364146890676084,
+    -0.12138031540565776
+  ],
+  "start_velocity": [
+    0.0,
+    0.0
+  ],
+  "start_acceleration": [
+    0.0,
+    0.0
+  ],
+  "end_velocity": [
+    0.013073680117492352,
+    -0.012761513678423186
+  ],
+  "end_acceleration": [
+    0.007668902920796637,
+    -0.007485788900795599
+  ],
+  "endpoint_estimator": {
+    "fit_degree": 3,
+    "frame_offsets": [
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0
+    ],
+    "seed_samples": [
+      [
+        -0.7374673609613261,
+        -0.12035277865626157
+      ],
+      [
+        -0.7372637869905183,
+        -0.12055149179515505
+      ],
+      [
+        -0.7370565778659742,
+        -0.12075375328950086
+      ],
+      [
+        -0.7368457014181913,
+        -0.1209595945406754
+      ],
+      [
+        -0.7366311254776687,
+        -0.12116904695005294
+      ],
+      [
+        -0.7364146890676084,
+        -0.12138031540565776
+      ]
+    ],
+    "time_coordinate": "(frame - round(end*fps))/fps seconds",
+    "derivatives": "velocity = coefficient 1; acceleration = 2*coefficient 2"
+  },
+  "verification": {
+    "max_absolute_seed_error": 3.3306690738754696e-16
+  },
+  "limitations": "Seed only; camera center follows the repelling fixed point and must be recomputed for changed c. This is studio choreography, not a live tracker."
+}

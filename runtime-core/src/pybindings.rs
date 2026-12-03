@@ -2410,6 +2410,8 @@ fn runtime_core(_py: Python, m: &PyModule) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(patchbay_tutorial_step_json, m)?)?;
     m.add_function(wrap_pyfunction!(patchbay_tutorial_rotating_step_json, m)?)?;
     m.add_function(wrap_pyfunction!(player_location_observation, m)?)?;
+    m.add_function(wrap_pyfunction!(principal_fixed_point, m)?)?;
+    m.add_function(wrap_pyfunction!(fixed_point_effect_headings, m)?)?;
     m.add_function(wrap_pyfunction!(controls_v2_schema_json, m)?)?;
     m.add_function(wrap_pyfunction!(audio_feature_averages_json, m)?)?;
     m.add_function(wrap_pyfunction!(legacy_audio_feature_averages_json, m)?)?;
@@ -2516,6 +2518,25 @@ fn player_location_observation(c_re: f64, c_im: f64, vx: f64, vy: f64) -> Vec<f6
     crate::model_io::player_location_observation(
         num_complex::Complex64::new(c_re, c_im), (vx, vy), &Default::default(),
     ).to_vec()
+}
+
+/// Historical principal minus fixed point; branch-point and nonfinite inputs fail.
+#[pyfunction]
+fn principal_fixed_point(py: Python, c: &Bound<'_, PyComplex>) -> PyResult<Py<PyComplex>> {
+    let point = crate::point_of_interest::principal_landmark(
+        num_complex::Complex64::new(c.real(), c.imag()),
+        crate::point_of_interest::Landmark::FixedPointMinus,
+        0.0,
+    )
+    .map_err(|error| pyo3::exceptions::PyValueError::new_err(format!("{error:?}")))?
+    .position;
+    Ok(PyComplex::from_doubles_bound(py, point.re, point.im).into())
+}
+
+/// Unit Scale/Turn headings on the regular marked repelling fixed-point chart.
+#[pyfunction]
+fn fixed_point_effect_headings(c: &Bound<'_, PyComplex>) -> Option<[f64; 4]> {
+    crate::model_io::fixed_point_effect_headings(num_complex::Complex64::new(c.real(), c.imag()))
 }
 
 #[pyclass]

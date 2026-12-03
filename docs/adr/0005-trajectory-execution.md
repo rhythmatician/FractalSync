@@ -158,3 +158,7 @@ including intentional Shore crossings, timing, retargets, and far-exterior
 phrases. Matching thrust or mechanical energy budgets is not a required comparison
 for the direct executor. Perceptual quality and sensitivity conditioning remain
 questions for rendered evidence, even when trajectory continuity is established.
+
+### Reconciliation with the merged choreography editor
+
+The continuous seed audition is served at `/trajectory-rehearsal`, derived from the current `/rehearsal` page by the server after its presentation adapters. The captured `rehearsal.html`, evidence-byte manifest, approved score, and default editor iframe remain unchanged. On the derived page an active seed path overrides only the seed; restoring it returns to the current base (recorded score or accepted same-origin editor preview). The editor's existing automation contract is not replaced by this audition.

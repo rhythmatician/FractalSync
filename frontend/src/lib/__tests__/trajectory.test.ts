@@ -101,7 +101,11 @@ describe('rehearsal DOM with the compiled Rust/WASM evaluator', () => {
     generated.initSync({ module: readFileSync(resolve(__dirname, '../../wasm/orbit_synth_wasm_bg.wasm')) });
     mock.construct.mockImplementation((json: string) => new generated.C3TrajectoryScore(json));
     const sample = vi.spyOn(generated.C3TrajectoryScore.prototype, 'sample');
-    const html = readFileSync(resolve(__dirname, '../../../../scripts/lateralus/rehearsal.html'), 'utf8');
+    const captured = readFileSync(resolve(__dirname, '../../../../scripts/lateralus/rehearsal.html'), 'utf8');
+    const adapter = readFileSync(resolve(__dirname, '../../../../scripts/lateralus/trajectory-rehearsal.mjs'), 'utf8');
+    const derive = new Function(adapter.replace('export function', 'function') + '\nreturn trajectoryRehearsalPage;')() as (source: string) => string;
+    const html = derive(captured);
+    expect(captured).not.toContain('continuous-seed-file');
     const trajectory = readFileSync(resolve(__dirname, '../../../../docs/examples/trajectory-seed-demo.json'), 'utf8');
     const parsed = new DOMParser().parseFromString(html, 'text/html');
     document.head.innerHTML = parsed.head.innerHTML;
@@ -134,13 +138,19 @@ describe('rehearsal DOM with the compiled Rust/WASM evaluator', () => {
     vi.stubGlobal('fetch', async () => new Response(JSON.stringify(score)));
     const script = html.split('<script type="module">')[1].split('</script>')[0]
       .replace(/^import .*;\r?\n/gm, '');
-    // Execute the shipped HTML module with only the renderer replaced. JSDOM
-    // supplies DOM/lifecycle behavior; the trajectory itself is compiled Rust.
-    // This does not test WebGL pixels or real-media transport accuracy.
-    const run = new Function('JuliaRenderer', 'ContinuousSeedPath', `return (async()=>{${script}})();`) as
-      (renderer: typeof Renderer, path: typeof ContinuousSeedPath) => Promise<void>;
+    // Load the actual read-only palette module and already-initialized echo
+    // exports introduced by the merged editor. Only browser rendering is mocked.
+    const paletteSource = readFileSync(resolve(__dirname, '../../../../scripts/lateralus/rehearsal-palette.js'), 'utf8');
+    const palette = new Function(paletteSource.replace(/^export /gm, '') +
+      '\nreturn {smoothHuman,humanPaletteAt,paletteCycleAt};')();
+    const run = new Function('JuliaRenderer', 'ContinuousSeedPath', 'smoothHuman',
+      'humanPaletteAt', 'paletteCycleAt', 'initEchoWasm', 'rehearsal_echo_key_rgba',
+      'rehearsal_echo_tap', `return (async()=>{${script}})();`);
     try {
-      await run(Renderer, ContinuousSeedPath);
+      await run(Renderer, ContinuousSeedPath, palette.smoothHuman, palette.humanPaletteAt,
+        palette.paletteCycleAt, async () => {}, generated.rehearsal_echo_key_rgba,
+        generated.rehearsal_echo_tap);
+      expect((window as Window & { rehearsalReady?: boolean }).rehearsalReady).toBe(true);
       const recorded = renders[renders.length - 1];
       const input = document.querySelector<HTMLInputElement>('#continuous-seed-file')!;
       const restore = document.querySelector<HTMLButtonElement>('#restore-recorded-seed')!;
@@ -179,6 +189,31 @@ describe('rehearsal DOM with the compiled Rust/WASM evaluator', () => {
       restore.click();
       expect(status.value).toBe('Recorded replay');
       expect(renders[renders.length - 1]).toEqual(recorded);
+      expect(JSON.stringify(score.frames)).toBe(unchangedFrames);
+      // The editor's same-origin preview still owns all non-audition state.
+      const previewFrames = frames.map(frame => {
+        const edited = Array.from(frame);
+        edited[0] = -1.25;
+        edited[2] = 0.4;
+        edited[7] = 0.6;
+        return edited;
+      });
+      const preview = { ...score, frames: previewFrames };
+      window.dispatchEvent(new MessageEvent('message', {
+        origin: location.origin, source: window.parent,
+        data: { type: 'choreography-preview', score: preview },
+      }));
+      const edited = renders.at(-1)!;
+      expect(edited.juliaSeed.real).toBe(-1.25);
+      expect(edited.viewCenter.real).toBe(0.4);
+      expect(edited.colorBright).toBe(0.6);
+      importFile('trajectory-seed-demo.json', trajectory);
+      await vi.waitFor(() => expect(status.value).toContain('trajectory/1'));
+      expect(renders.at(-1)!.viewCenter).toEqual(edited.viewCenter);
+      expect(renders.at(-1)!.juliaSeed).not.toEqual(edited.juliaSeed);
+      restore.click();
+      expect(status.value).toBe('Editor preview');
+      expect(renders.at(-1)).toEqual(edited);
       expect(JSON.stringify(score.frames)).toBe(unchangedFrames);
     } finally {
       window.dispatchEvent(new Event('pagehide'));

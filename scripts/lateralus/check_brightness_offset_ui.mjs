@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {chromium} from '../../frontend/node_modules/playwright/index.mjs';
+const base=process.argv[2]??'http://127.0.0.1:3253',browser=await chromium.launch({headless:true});
+try {
+ const page=await browser.newPage({viewport:{width:1400,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(base+'/choreography');await page.waitForSelector('.brightness-offset-row svg');
+ const svg=page.locator('.brightness-offset-row svg');await svg.scrollIntoViewIfNeeded();
+ const before=await page.locator('#position').innerText();
+ await svg.dblclick({position:{x:300,y:40}});await page.waitForTimeout(800);
+ assert.equal(await page.locator('.brightness-offset-row circle').count(),1);
+ await svg.dblclick({position:{x:400,y:48}});await page.waitForTimeout(800);
+ assert.equal(await page.locator('.brightness-offset-row circle').count(),2);
+ const nodes=page.locator('.brightness-offset-row circle');await nodes.first().click();await nodes.last().click({modifiers:['Shift']});
+ assert.equal(await page.locator('.brightness-offset-row circle[fill="#f1cf55"]').count(),2);
+ assert.equal(await page.locator('#position').innerText(),before);
+ const box=await svg.boundingBox();await page.mouse.move(box.x+280,box.y+25);await page.mouse.down();await page.mouse.move(box.x+420,box.y+65,{steps:4});await page.mouse.up();
+ assert.equal(await page.locator('.brightness-offset-row circle[fill="#f1cf55"]').count(),2);
+ await page.waitForTimeout(1000);const beforeMove=await nodes.evaluateAll(ns=>ns.map(n=>Number(n.getAttribute('cx'))));const first=await nodes.first().boundingBox();await page.mouse.move(first.x+6,first.y+6);await page.mouse.down();await page.mouse.move(first.x+26,first.y+1,{steps:4});await page.mouse.up();await page.waitForTimeout(700);const afterMove=await nodes.evaluateAll(ns=>ns.map(n=>Number(n.getAttribute('cx'))));assert.ok(afterMove.every((x,i)=>Math.abs(x-beforeMove[i]-20)<1e-6));
+ assert.equal(await page.locator('.brightness-offset-row circle[fill="#f1cf55"]').count(),2);
+ const original=await nodes.first().getAttribute('cx'),again=await nodes.first().boundingBox();await page.mouse.move(again.x+6,again.y+6);await page.mouse.down();await page.mouse.move(again.x+20,again.y+6,{steps:3});await page.keyboard.press('Escape');await page.mouse.up();assert.equal(await nodes.first().getAttribute('cx'),original);
+ await nodes.first().focus();await page.keyboard.press('ArrowUp');await page.waitForTimeout(700);
+ await page.keyboard.press('Control+z');await page.waitForTimeout(700);
+ assert.equal(await page.locator('.brightness-offset-row circle').count(),2);
+ await page.locator('.brightness-offset-row circle').first().focus();await page.keyboard.press('Delete');await page.waitForTimeout(700);assert.equal(await page.locator('.brightness-offset-row circle').count(),0);
+ await page.keyboard.press('Control+z');await page.waitForTimeout(700);assert.equal(await page.locator('.brightness-offset-row circle').count(),2);
+ await page.locator('.brightness-offset-row circle').first().dblclick();assert.equal(await page.getByLabel('Offset point time in seconds').count(),1);assert.equal(await page.locator('#position').innerText(),before);
+ await page.getByLabel('Brightness offset selection mode').selectOption('range');const rangeBox=await svg.boundingBox();await page.mouse.move(rangeBox.x+300,rangeBox.y+20);await page.mouse.down();await page.mouse.move(rangeBox.x+450,rangeBox.y+70,{steps:3});await page.mouse.up();assert.ok(Number(await page.locator('[data-selection="time-range"]').getAttribute('width'))>140);assert.equal(await page.locator('.brightness-offset-row circle').count(),2);assert.equal(await page.locator('#position').innerText(),before);
+ assert.deepEqual(errors,[]);
+} finally {await browser.close()}
+console.log('Song-wide offset: create, select, group nudge and undo without seeking passed.');
