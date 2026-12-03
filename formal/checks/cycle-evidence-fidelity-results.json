@@ -1,0 +1,1723 @@
+{
+  "schema": "cycle-evidence-fidelity-comparison/1",
+  "commit": "67e9dcbb522c777b72685345aa961469078069fd",
+  "native_job": 144030511947,
+  "notes": "Canonical rows at this checkpoint are the rejected eight-band implementation. The six_full rows are candidate observations constructed from the same actual AnalysisTicks; the direct bank estimator is unchanged. No candidate row is selected using scoring-time data.",
+  "transfer": [
+    {
+      "fixture": "am_2hz",
+      "flux_2f": {
+        "amplitude": 0.36446952659825704,
+        "phase_rad": 1.8011797880407052
+      },
+      "flux_f": {
+        "amplitude": 0.00446147218552068,
+        "phase_rad": 2.471386221014902
+      },
+      "rms_f": {
+        "amplitude": 0.10101388756838542,
+        "phase_rad": -0.5364269456826843
+      }
+    },
+    {
+      "fixture": "am_5hz",
+      "flux_2f": {
+        "amplitude": 0.39217141529059485,
+        "phase_rad": -0.20943951028702476
+      },
+      "flux_f": {
+        "amplitude": 0.03041728721364577,
+        "phase_rad": 1.46607657170638
+      },
+      "rms_f": {
+        "amplitude": 0.07287011090100132,
+        "phase_rad": -1.3410673656878778
+      }
+    }
+  ],
+  "comparison": [
+    {
+      "evidence": "legacy",
+      "fixture": "am_2hz",
+      "mean_active_modes": 6.997333333333334,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.895570164772488,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 375,
+          "forecast_200ms_rmse_rad": 0.039529351016805124,
+          "frequency_rmse_hz": 0.019180103566104962,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.026340225057115713,
+          "selected_id": 2,
+          "strength": 0.09307110819787535,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "dedup_flux_rms",
+      "fixture": "am_2hz",
+      "mean_active_modes": 7.698666666666667,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8968223076589658,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 375,
+          "forecast_200ms_rmse_rad": 0.03640705018096073,
+          "frequency_rmse_hz": 0.019164468744909333,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.019265194725595933,
+          "selected_id": 2,
+          "strength": 0.09494967826739795,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "rms",
+      "fixture": "am_2hz",
+      "mean_active_modes": 7.8773333333333335,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8999588286708169,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.03716114364264166,
+          "frequency_rmse_hz": 0.0191649159501599,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.01844172795420215,
+          "selected_id": 2,
+          "strength": 0.10058538847596579,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "six_bands",
+      "fixture": "am_2hz",
+      "mean_active_modes": 7.8693333333333335,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 0.833333333333333,
+          "confidence": 0.8773099705537367,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.035444444384276685,
+          "frequency_rmse_hz": 0.018237410557010246,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.01772436135398089,
+          "selected_id": 3,
+          "strength": 0.10536350647712452,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "rms_plus_six_bands",
+      "fixture": "am_2hz",
+      "mean_active_modes": 7.0986666666666665,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 0.8571428571428543,
+          "confidence": 0.8797200360763754,
+          "direct": 375,
+          "double_present": 294,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.0362825775622695,
+          "frequency_rmse_hz": 0.018690391057148193,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.018074135818304363,
+          "selected_id": 3,
+          "strength": 0.10297444747654509,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "eight_linear",
+      "fixture": "am_2hz",
+      "mean_active_modes": 6.989333333333334,
+      "scores": [
+        {
+          "calibration": 0,
+          "channel_support": null,
+          "confidence": null,
+          "direct": 0,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": null,
+          "frequency_rmse_hz": null,
+          "opportunities": 375,
+          "phase_rmse_rad": null,
+          "selected_id": 4,
+          "strength": null,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "six_full",
+      "fixture": "am_2hz",
+      "mean_active_modes": 7.874666666666666,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 0.833333333333333,
+          "confidence": 0.8773099705537367,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.03544444438426492,
+          "frequency_rmse_hz": 0.018237410557010246,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.01772436135395907,
+          "selected_id": 3,
+          "strength": 0.10536350647712454,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "six_full_linear",
+      "fixture": "am_2hz",
+      "mean_active_modes": 6.989333333333334,
+      "scores": [
+        {
+          "calibration": 0,
+          "channel_support": null,
+          "confidence": null,
+          "direct": 0,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": null,
+          "frequency_rmse_hz": null,
+          "opportunities": 375,
+          "phase_rmse_rad": null,
+          "selected_id": 4,
+          "strength": null,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "three_full",
+      "fixture": "am_2hz",
+      "mean_active_modes": 7.88,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.9023100187710015,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.03544407757374434,
+          "frequency_rmse_hz": 0.018237391874646482,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.017723645787706,
+          "selected_id": 3,
+          "strength": 0.10536360632921762,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "three_full_linear",
+      "fixture": "am_2hz",
+      "mean_active_modes": 7.701333333333333,
+      "scores": [
+        {
+          "calibration": 0,
+          "channel_support": null,
+          "confidence": null,
+          "direct": 0,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": null,
+          "frequency_rmse_hz": null,
+          "opportunities": 375,
+          "phase_rmse_rad": null,
+          "selected_id": 4,
+          "strength": null,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "canonical",
+      "fixture": "am_2hz",
+      "mean_active_modes": 7.842666666666666,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 0.75,
+          "confidence": 0.8648099705537379,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.03544444438426492,
+          "frequency_rmse_hz": 0.018237410557010246,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.01772436135395907,
+          "selected_id": 3,
+          "strength": 0.10536350647712454,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "legacy",
+      "fixture": "am_5hz",
+      "mean_active_modes": 7.16,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.864274224385795,
+          "direct": 375,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.35187258914841923,
+          "frequency_rmse_hz": 0.039451653660105605,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.34959078737826754,
+          "selected_id": 8,
+          "strength": 0.060410351454502235,
+          "truth_hz": 5
+        }
+      ]
+    },
+    {
+      "evidence": "dedup_flux_rms",
+      "fixture": "am_5hz",
+      "mean_active_modes": 7.834666666666666,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8755695563295169,
+          "direct": 375,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.14049796228080141,
+          "frequency_rmse_hz": 0.0384506708816106,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.12769849377687909,
+          "selected_id": 4,
+          "strength": 0.06284210332371436,
+          "truth_hz": 5
+        }
+      ]
+    },
+    {
+      "evidence": "rms",
+      "fixture": "am_5hz",
+      "mean_active_modes": 7.578666666666667,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8821896153941229,
+          "direct": 375,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.07139973987867262,
+          "frequency_rmse_hz": 0.03872667600297041,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.03442121393341913,
+          "selected_id": 1,
+          "strength": 0.07013735893135067,
+          "truth_hz": 5
+        }
+      ]
+    },
+    {
+      "evidence": "six_bands",
+      "fixture": "am_5hz",
+      "mean_active_modes": 7.648,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8969267737233986,
+          "direct": 375,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.05237434322159566,
+          "frequency_rmse_hz": 0.028405720475135024,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.025251814225274675,
+          "selected_id": 1,
+          "strength": 0.09429950896412906,
+          "truth_hz": 5
+        }
+      ]
+    },
+    {
+      "evidence": "rms_plus_six_bands",
+      "fixture": "am_5hz",
+      "mean_active_modes": 7.6,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 0.8571428571428543,
+          "confidence": 0.8686273893680444,
+          "direct": 375,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.060487655602732844,
+          "frequency_rmse_hz": 0.03280695554946986,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.029161636924245605,
+          "selected_id": 1,
+          "strength": 0.08221843394773985,
+          "truth_hz": 5
+        }
+      ]
+    },
+    {
+      "evidence": "eight_linear",
+      "fixture": "am_5hz",
+      "mean_active_modes": 7.618666666666667,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 0.25,
+          "confidence": 0.7647612120797078,
+          "direct": 375,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.019255524770425202,
+          "frequency_rmse_hz": 0.010431328500217135,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.009298354016865587,
+          "selected_id": 1,
+          "strength": 0.0629726800956672,
+          "truth_hz": 5
+        }
+      ]
+    },
+    {
+      "evidence": "six_full",
+      "fixture": "am_5hz",
+      "mean_active_modes": 7.648,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8969267737233986,
+          "direct": 375,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.05237434322159885,
+          "frequency_rmse_hz": 0.028405720475135048,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.025251814225275223,
+          "selected_id": 1,
+          "strength": 0.09429950896412906,
+          "truth_hz": 5
+        }
+      ]
+    },
+    {
+      "evidence": "six_full_linear",
+      "fixture": "am_5hz",
+      "mean_active_modes": 7.618666666666667,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 0.3333333333333315,
+          "confidence": 0.7772612120797083,
+          "direct": 375,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.019255524770425202,
+          "frequency_rmse_hz": 0.010431328500217135,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.009298354016865587,
+          "selected_id": 1,
+          "strength": 0.0629726800956672,
+          "truth_hz": 5
+        }
+      ]
+    },
+    {
+      "evidence": "three_full",
+      "fixture": "am_5hz",
+      "mean_active_modes": 7.648,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8969267737112356,
+          "direct": 375,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.05237434322668537,
+          "frequency_rmse_hz": 0.028405720481206344,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.025251814239222233,
+          "selected_id": 1,
+          "strength": 0.09429950894131879,
+          "truth_hz": 5
+        }
+      ]
+    },
+    {
+      "evidence": "three_full_linear",
+      "fixture": "am_5hz",
+      "mean_active_modes": 7.618666666666667,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 0.666666666666663,
+          "confidence": 0.8272612120743296,
+          "direct": 375,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.019255524711315038,
+          "frequency_rmse_hz": 0.010431328500841013,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.009298353899552154,
+          "selected_id": 1,
+          "strength": 0.06297268008853192,
+          "truth_hz": 5
+        }
+      ]
+    },
+    {
+      "evidence": "canonical",
+      "fixture": "am_5hz",
+      "mean_active_modes": 7.381333333333333,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 0.875,
+          "confidence": 0.8781767737233988,
+          "direct": 375,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.05237434322159885,
+          "frequency_rmse_hz": 0.028405720475135048,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.025251814225275223,
+          "selected_id": 1,
+          "strength": 0.09429950896412906,
+          "truth_hz": 5
+        }
+      ]
+    },
+    {
+      "evidence": "legacy",
+      "fixture": "pulse_2hz",
+      "mean_active_modes": 6.962666666666666,
+      "scores": [
+        {
+          "calibration": 0,
+          "channel_support": null,
+          "confidence": null,
+          "direct": 0,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": null,
+          "frequency_rmse_hz": null,
+          "opportunities": 375,
+          "phase_rmse_rad": null,
+          "selected_id": 8,
+          "strength": null,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "dedup_flux_rms",
+      "fixture": "pulse_2hz",
+      "mean_active_modes": 6.616,
+      "scores": [
+        {
+          "calibration": 0,
+          "channel_support": null,
+          "confidence": null,
+          "direct": 0,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": null,
+          "frequency_rmse_hz": null,
+          "opportunities": 375,
+          "phase_rmse_rad": null,
+          "selected_id": 8,
+          "strength": null,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "rms",
+      "fixture": "pulse_2hz",
+      "mean_active_modes": 7.08,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.9510076752721921,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.010601745631652606,
+          "frequency_rmse_hz": 0.0019605574060219265,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.009784843269238766,
+          "selected_id": 3,
+          "strength": 0.3082616144528675,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "six_bands",
+      "fixture": "pulse_2hz",
+      "mean_active_modes": 7.730666666666667,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.879257317587382,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.0032371007056805423,
+          "frequency_rmse_hz": 0.0013016532127295352,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.002225099457689808,
+          "selected_id": 4,
+          "strength": 0.06564418552708302,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "rms_plus_six_bands",
+      "fixture": "pulse_2hz",
+      "mean_active_modes": 7.485333333333333,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.9001488625751352,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.004847116406573333,
+          "frequency_rmse_hz": 0.001583587039406343,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.003886614879592294,
+          "selected_id": 6,
+          "strength": 0.1003038182307664,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "eight_linear",
+      "fixture": "pulse_2hz",
+      "mean_active_modes": 7.629333333333333,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 0.625,
+          "confidence": 0.7720055578847643,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.0015643944323682389,
+          "frequency_rmse_hz": 0.000777856428641419,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.000791985012474127,
+          "selected_id": 4,
+          "strength": 0.016452521915726482,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "six_full",
+      "fixture": "pulse_2hz",
+      "mean_active_modes": 7.738666666666667,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8793059537404254,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.003228906543616123,
+          "frequency_rmse_hz": 0.0013004570778794246,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.002215119423369204,
+          "selected_id": 5,
+          "strength": 0.06571093012258539,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "six_full_linear",
+      "fixture": "pulse_2hz",
+      "mean_active_modes": 7.874666666666666,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 0.666666666666663,
+          "confidence": 0.7838015657796615,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 170,
+          "forecast_200ms_rmse_rad": 0.001577739777360258,
+          "frequency_rmse_hz": 0.0007852526460266291,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.0008003574610552492,
+          "selected_id": 4,
+          "strength": 0.020338563737965953,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "three_full",
+      "fixture": "pulse_2hz",
+      "mean_active_modes": 7.552,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.9021629127789372,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.003483092707120981,
+          "frequency_rmse_hz": 0.001585449385475979,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.002133559524877876,
+          "selected_id": 4,
+          "strength": 0.10442736786418821,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "three_full_linear",
+      "fixture": "pulse_2hz",
+      "mean_active_modes": 7.792,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 0.666666666666663,
+          "confidence": 0.804038612861751,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.0016352047233058136,
+          "frequency_rmse_hz": 0.0008533633861424963,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.0007456518377164643,
+          "selected_id": 4,
+          "strength": 0.037023394622965874,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "canonical",
+      "fixture": "pulse_2hz",
+      "mean_active_modes": 7.749333333333333,
+      "scores": [
+        {
+          "calibration": 0,
+          "channel_support": null,
+          "confidence": null,
+          "direct": 0,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": null,
+          "frequency_rmse_hz": null,
+          "opportunities": 375,
+          "phase_rmse_rad": null,
+          "selected_id": 5,
+          "strength": null,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "legacy",
+      "fixture": "independent_2_3hz",
+      "mean_active_modes": 7.616,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8819352969459628,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 375,
+          "forecast_200ms_rmse_rad": 0.11933270254011295,
+          "frequency_rmse_hz": 0.04283537134645258,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.08745432639036062,
+          "selected_id": 2,
+          "strength": 0.0719931609212919,
+          "truth_hz": 2
+        },
+        {
+          "calibration": 0,
+          "channel_support": null,
+          "confidence": null,
+          "direct": 0,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": null,
+          "frequency_rmse_hz": null,
+          "opportunities": 375,
+          "phase_rmse_rad": null,
+          "selected_id": null,
+          "strength": null,
+          "truth_hz": 3
+        }
+      ]
+    },
+    {
+      "evidence": "dedup_flux_rms",
+      "fixture": "independent_2_3hz",
+      "mean_active_modes": 7.624,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.878890038941,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 375,
+          "forecast_200ms_rmse_rad": 0.221517962172159,
+          "frequency_rmse_hz": 0.03938688951513943,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.20329180617176731,
+          "selected_id": 5,
+          "strength": 0.06821619496694772,
+          "truth_hz": 2
+        },
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8602058987486403,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 375,
+          "forecast_200ms_rmse_rad": 0.2829063723174091,
+          "frequency_rmse_hz": 0.056805585916803465,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.25494816871098,
+          "selected_id": 2,
+          "strength": 0.04483138384003094,
+          "truth_hz": 3
+        }
+      ]
+    },
+    {
+      "evidence": "rms",
+      "fixture": "independent_2_3hz",
+      "mean_active_modes": 6.610666666666667,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8635002187556731,
+          "direct": 375,
+          "double_present": 71,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.18885936543472517,
+          "frequency_rmse_hz": 0.04465531988859385,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.16943304587908084,
+          "selected_id": 4,
+          "strength": 0.04854081607006307,
+          "truth_hz": 2
+        },
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8594604632913759,
+          "direct": 375,
+          "double_present": 116,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.2816152694799268,
+          "frequency_rmse_hz": 0.056966327736218875,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.2497408962743757,
+          "selected_id": 1,
+          "strength": 0.04418757800720519,
+          "truth_hz": 3
+        }
+      ]
+    },
+    {
+      "evidence": "six_bands",
+      "fixture": "independent_2_3hz",
+      "mean_active_modes": 6.784,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8538245471207573,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.03437031350836858,
+          "frequency_rmse_hz": 0.01769579835430301,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.017141299913203484,
+          "selected_id": 5,
+          "strength": 0.037091893342782414,
+          "truth_hz": 2
+        },
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8946736768721539,
+          "direct": 375,
+          "double_present": 279,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.03590186664204865,
+          "frequency_rmse_hz": 0.022257887999548427,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.013563121387646988,
+          "selected_id": 1,
+          "strength": 0.09129886236622282,
+          "truth_hz": 3
+        }
+      ]
+    },
+    {
+      "evidence": "rms_plus_six_bands",
+      "fixture": "independent_2_3hz",
+      "mean_active_modes": 7.237333333333333,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8568538225128228,
+          "direct": 375,
+          "double_present": 269,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.07183690674099469,
+          "frequency_rmse_hz": 0.025959746812791767,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.055989598552346906,
+          "selected_id": 1,
+          "strength": 0.040327101956692035,
+          "truth_hz": 2
+        },
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8817715157367998,
+          "direct": 375,
+          "double_present": 342,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.09317669225620095,
+          "frequency_rmse_hz": 0.03283149347544133,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.07330095285715094,
+          "selected_id": 4,
+          "strength": 0.0700627517221015,
+          "truth_hz": 3
+        }
+      ]
+    },
+    {
+      "evidence": "eight_linear",
+      "fixture": "independent_2_3hz",
+      "mean_active_modes": 7.8853333333333335,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 0.625,
+          "confidence": 0.7940662637698687,
+          "direct": 375,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.013040204594572514,
+          "frequency_rmse_hz": 0.006749448440769965,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.006544687858164337,
+          "selected_id": 6,
+          "strength": 0.03367044389102364,
+          "truth_hz": 2
+        },
+        {
+          "calibration": 188,
+          "channel_support": 0.75,
+          "confidence": 0.8439184992973323,
+          "direct": 375,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.015645494589231524,
+          "frequency_rmse_hz": 0.008204148682788388,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.006298537942675657,
+          "selected_id": 2,
+          "strength": 0.06870124598633282,
+          "truth_hz": 3
+        }
+      ]
+    },
+    {
+      "evidence": "six_full",
+      "fixture": "independent_2_3hz",
+      "mean_active_modes": 5.896,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8538759750480313,
+          "direct": 375,
+          "double_present": 284,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.0343670781852969,
+          "frequency_rmse_hz": 0.017695307821570853,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.017135914650737598,
+          "selected_id": 5,
+          "strength": 0.03714242566663429,
+          "truth_hz": 2
+        },
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8946736768721539,
+          "direct": 375,
+          "double_present": 313,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.035901845437307865,
+          "frequency_rmse_hz": 0.022257887999548472,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.013563229812273331,
+          "selected_id": 1,
+          "strength": 0.09129886236622278,
+          "truth_hz": 3
+        }
+      ]
+    },
+    {
+      "evidence": "six_full_linear",
+      "fixture": "independent_2_3hz",
+      "mean_active_modes": 7.8853333333333335,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 0.833333333333333,
+          "confidence": 0.8253164743480271,
+          "direct": 375,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.013039788725597683,
+          "frequency_rmse_hz": 0.006749419806341276,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.0065438681473270815,
+          "selected_id": 6,
+          "strength": 0.033670631467261763,
+          "truth_hz": 2
+        },
+        {
+          "calibration": 188,
+          "channel_support": 0.833333333333333,
+          "confidence": 0.8564184992973334,
+          "direct": 375,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.015645494589231524,
+          "frequency_rmse_hz": 0.008204148682788388,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.006298537942675657,
+          "selected_id": 2,
+          "strength": 0.06870124598633282,
+          "truth_hz": 3
+        }
+      ]
+    },
+    {
+      "evidence": "three_full",
+      "fixture": "independent_2_3hz",
+      "mean_active_modes": 6.781333333333333,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8964878481197982,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.0354691630618552,
+          "frequency_rmse_hz": 0.018237070182334336,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.017767614834084157,
+          "selected_id": 5,
+          "strength": 0.09624984521294941,
+          "truth_hz": 2
+        },
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8947487657542157,
+          "direct": 375,
+          "double_present": 282,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.035881687378865185,
+          "frequency_rmse_hz": 0.0222560531747481,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.013557563676345199,
+          "selected_id": 3,
+          "strength": 0.09143777872100203,
+          "truth_hz": 3
+        }
+      ]
+    },
+    {
+      "evidence": "three_full_linear",
+      "fixture": "independent_2_3hz",
+      "mean_active_modes": 7.8853333333333335,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8792583126801033,
+          "direct": 375,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.013037580047727992,
+          "frequency_rmse_hz": 0.006747216051765536,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.00654730303626696,
+          "selected_id": 6,
+          "strength": 0.06583795996431092,
+          "truth_hz": 2
+        },
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8814185001227275,
+          "direct": 375,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.01564549391832491,
+          "frequency_rmse_hz": 0.008204148559426786,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.006298536255239325,
+          "selected_id": 2,
+          "strength": 0.0687012471586582,
+          "truth_hz": 3
+        }
+      ]
+    },
+    {
+      "evidence": "canonical",
+      "fixture": "independent_2_3hz",
+      "mean_active_modes": 6.784,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8519139003525774,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.03436340324853827,
+          "frequency_rmse_hz": 0.01769115324646137,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.01713992083357288,
+          "selected_id": 5,
+          "strength": 0.035422470888763345,
+          "truth_hz": 2
+        },
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8946736768721539,
+          "direct": 375,
+          "double_present": 279,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.035901866642048655,
+          "frequency_rmse_hz": 0.022257887999548472,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.013563121387643819,
+          "selected_id": 4,
+          "strength": 0.09129886236622278,
+          "truth_hz": 3
+        }
+      ]
+    },
+    {
+      "evidence": "legacy",
+      "fixture": "am_bass_40hz",
+      "mean_active_modes": 7.722666666666667,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8936774743613922,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 375,
+          "forecast_200ms_rmse_rad": 0.04059351544015329,
+          "frequency_rmse_hz": 0.019340256394522606,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.029251928436572792,
+          "selected_id": 11,
+          "strength": 0.08995150037997919,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "dedup_flux_rms",
+      "fixture": "am_bass_40hz",
+      "mean_active_modes": 7.584,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8954789230144934,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 375,
+          "forecast_200ms_rmse_rad": 0.036251969387341584,
+          "frequency_rmse_hz": 0.01924521959292256,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.020006582192507873,
+          "selected_id": 2,
+          "strength": 0.09261120284895913,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "rms",
+      "fixture": "am_bass_40hz",
+      "mean_active_modes": 7.8773333333333335,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.899961333448473,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.037162060768337134,
+          "frequency_rmse_hz": 0.019163204533209792,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.018448810575480878,
+          "selected_id": 2,
+          "strength": 0.10059031025589901,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "six_bands",
+      "fixture": "am_bass_40hz",
+      "mean_active_modes": 5.370666666666667,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8186659479170989,
+          "direct": 375,
+          "double_present": 126,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.015329801293734756,
+          "frequency_rmse_hz": 0.008115464940413486,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.006892339512295652,
+          "selected_id": 4,
+          "strength": 0.010329628075640342,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "rms_plus_six_bands",
+      "fixture": "am_bass_40hz",
+      "mean_active_modes": 6.474666666666667,
+      "scores": [
+        {
+          "calibration": 0,
+          "channel_support": null,
+          "confidence": null,
+          "direct": 0,
+          "double_present": 299,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": null,
+          "frequency_rmse_hz": null,
+          "opportunities": 375,
+          "phase_rmse_rad": null,
+          "selected_id": 4,
+          "strength": null,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "eight_linear",
+      "fixture": "am_bass_40hz",
+      "mean_active_modes": 7.037333333333334,
+      "scores": [
+        {
+          "calibration": 0,
+          "channel_support": null,
+          "confidence": null,
+          "direct": 0,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": null,
+          "frequency_rmse_hz": null,
+          "opportunities": 375,
+          "phase_rmse_rad": null,
+          "selected_id": 4,
+          "strength": null,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "six_full",
+      "fixture": "am_bass_40hz",
+      "mean_active_modes": 6.261333333333333,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8688473516315762,
+          "direct": 375,
+          "double_present": 280,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.035334746795128213,
+          "frequency_rmse_hz": 0.01820322808888707,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.01759965242336551,
+          "selected_id": 4,
+          "strength": 0.05284273517682876,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "six_full_linear",
+      "fixture": "am_bass_40hz",
+      "mean_active_modes": 6.989333333333334,
+      "scores": [
+        {
+          "calibration": 0,
+          "channel_support": null,
+          "confidence": null,
+          "direct": 0,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": null,
+          "frequency_rmse_hz": null,
+          "opportunities": 375,
+          "phase_rmse_rad": null,
+          "selected_id": 9,
+          "strength": null,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "three_full",
+      "fixture": "am_bass_40hz",
+      "mean_active_modes": 7.0986666666666665,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.9023086609595314,
+          "direct": 375,
+          "double_present": 289,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.03546114267505006,
+          "frequency_rmse_hz": 0.018237936748890654,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.017757211611883345,
+          "selected_id": 1,
+          "strength": 0.10536079448023425,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "three_full_linear",
+      "fixture": "am_bass_40hz",
+      "mean_active_modes": 6.989333333333334,
+      "scores": [
+        {
+          "calibration": 0,
+          "channel_support": null,
+          "confidence": null,
+          "direct": 0,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": null,
+          "frequency_rmse_hz": null,
+          "opportunities": 375,
+          "phase_rmse_rad": null,
+          "selected_id": 8,
+          "strength": null,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "canonical",
+      "fixture": "am_bass_40hz",
+      "mean_active_modes": 5.445333333333333,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8591261216231756,
+          "direct": 375,
+          "double_present": 212,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.032213581601697336,
+          "frequency_rmse_hz": 0.016576554452878856,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.016090810887845464,
+          "selected_id": 3,
+          "strength": 0.042228584925314436,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "legacy",
+      "fixture": "am_treble_9000hz",
+      "mean_active_modes": 6.997333333333334,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8955701924852514,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 375,
+          "forecast_200ms_rmse_rad": 0.03952932478219535,
+          "frequency_rmse_hz": 0.019180090995957525,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.026340210724940073,
+          "selected_id": 2,
+          "strength": 0.0930711593438639,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "dedup_flux_rms",
+      "fixture": "am_treble_9000hz",
+      "mean_active_modes": 7.698666666666667,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8968223354538786,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 375,
+          "forecast_200ms_rmse_rad": 0.03640702735097959,
+          "frequency_rmse_hz": 0.01916445683058972,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.019265184339488647,
+          "selected_id": 2,
+          "strength": 0.09494973047380297,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "rms",
+      "fixture": "am_treble_9000hz",
+      "mean_active_modes": 7.8773333333333335,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.8999588565908331,
+          "direct": 375,
+          "double_present": 375,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.03716112194949325,
+          "frequency_rmse_hz": 0.01916490474143975,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.018441717319781455,
+          "selected_id": 2,
+          "strength": 0.10058544386362005,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "six_bands",
+      "fixture": "am_treble_9000hz",
+      "mean_active_modes": 0,
+      "scores": [
+        {
+          "calibration": 0,
+          "channel_support": null,
+          "confidence": null,
+          "direct": 0,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": null,
+          "frequency_rmse_hz": null,
+          "opportunities": 375,
+          "phase_rmse_rad": null,
+          "selected_id": null,
+          "strength": null,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "rms_plus_six_bands",
+      "fixture": "am_treble_9000hz",
+      "mean_active_modes": 6.330666666666667,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 0.5714285714285755,
+          "confidence": 0.8356731423051189,
+          "direct": 375,
+          "double_present": 253,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.03716112194949325,
+          "frequency_rmse_hz": 0.01916490474143975,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.018441717319781455,
+          "selected_id": 3,
+          "strength": 0.10058544386362005,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "eight_linear",
+      "fixture": "am_treble_9000hz",
+      "mean_active_modes": 7.8853333333333335,
+      "scores": [
+        {
+          "calibration": 0,
+          "channel_support": null,
+          "confidence": null,
+          "direct": 0,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": null,
+          "frequency_rmse_hz": null,
+          "opportunities": 375,
+          "phase_rmse_rad": null,
+          "selected_id": 3,
+          "strength": null,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "six_full",
+      "fixture": "am_treble_9000hz",
+      "mean_active_modes": 7.0986666666666665,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.9023103656513487,
+          "direct": 375,
+          "double_present": 289,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.03544144708260324,
+          "frequency_rmse_hz": 0.01823725793958925,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.017718510922307855,
+          "selected_id": 1,
+          "strength": 0.10536432468123255,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "six_full_linear",
+      "fixture": "am_treble_9000hz",
+      "mean_active_modes": 7.8853333333333335,
+      "scores": [
+        {
+          "calibration": 0,
+          "channel_support": null,
+          "confidence": null,
+          "direct": 0,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": null,
+          "frequency_rmse_hz": null,
+          "opportunities": 375,
+          "phase_rmse_rad": null,
+          "selected_id": 3,
+          "strength": null,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "three_full",
+      "fixture": "am_treble_9000hz",
+      "mean_active_modes": 7.0986666666666665,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 1,
+          "confidence": 0.9023103664784599,
+          "direct": 375,
+          "double_present": 289,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.03544144087702006,
+          "frequency_rmse_hz": 0.01823725761933817,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.017718498818097325,
+          "selected_id": 1,
+          "strength": 0.10536432639410115,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "three_full_linear",
+      "fixture": "am_treble_9000hz",
+      "mean_active_modes": 7.8853333333333335,
+      "scores": [
+        {
+          "calibration": 0,
+          "channel_support": null,
+          "confidence": null,
+          "direct": 0,
+          "double_present": 0,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": null,
+          "frequency_rmse_hz": null,
+          "opportunities": 375,
+          "phase_rmse_rad": null,
+          "selected_id": 3,
+          "strength": null,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "canonical",
+      "fixture": "am_treble_9000hz",
+      "mean_active_modes": 7.0986666666666665,
+      "scores": [
+        {
+          "calibration": 188,
+          "channel_support": 0.875,
+          "confidence": 0.8835603621911717,
+          "direct": 375,
+          "double_present": 289,
+          "double_stronger_on_direct": 0,
+          "forecast_200ms_rmse_rad": 0.03544147305027002,
+          "frequency_rmse_hz": 0.01823725927936354,
+          "opportunities": 375,
+          "phase_rmse_rad": 0.01771856157346795,
+          "selected_id": 3,
+          "strength": 0.10536431751552404,
+          "truth_hz": 2
+        }
+      ]
+    },
+    {
+      "evidence": "legacy",
+      "fixture": "silence",
+      "mean_active_modes": 0,
+      "scores": []
+    },
+    {
+      "evidence": "dedup_flux_rms",
+      "fixture": "silence",
+      "mean_active_modes": 0,
+      "scores": []
+    },
+    {
+      "evidence": "rms",
+      "fixture": "silence",
+      "mean_active_modes": 0,
+      "scores": []
+    },
+    {
+      "evidence": "six_bands",
+      "fixture": "silence",
+      "mean_active_modes": 0,
+      "scores": []
+    },
+    {
+      "evidence": "rms_plus_six_bands",
+      "fixture": "silence",
+      "mean_active_modes": 0,
+      "scores": []
+    },
+    {
+      "evidence": "eight_linear",
+      "fixture": "silence",
+      "mean_active_modes": 0,
+      "scores": []
+    },
+    {
+      "evidence": "six_full",
+      "fixture": "silence",
+      "mean_active_modes": 0,
+      "scores": []
+    },
+    {
+      "evidence": "six_full_linear",
+      "fixture": "silence",
+      "mean_active_modes": 0,
+      "scores": []
+    },
+    {
+      "evidence": "three_full",
+      "fixture": "silence",
+      "mean_active_modes": 0,
+      "scores": []
+    },
+    {
+      "evidence": "three_full_linear",
+      "fixture": "silence",
+      "mean_active_modes": 0,
+      "scores": []
+    },
+    {
+      "evidence": "canonical",
+      "fixture": "silence",
+      "mean_active_modes": 0,
+      "scores": []
+    }
+  ]
+}

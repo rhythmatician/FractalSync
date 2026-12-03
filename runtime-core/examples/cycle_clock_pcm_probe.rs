@@ -6,7 +6,10 @@
 //! This is diagnostic orchestration, not a runtime beat estimator.
 
 use runtime_core::cycle_bank::{CycleBank, CycleBankConfig, CycleMode};
-use runtime_core::timebase::{cycle_observation_from_tick, AnalysisTimebase};
+use runtime_core::timebase::AnalysisTimebase;
+#[path = "support/cycle_evidence_candidates.rs"]
+mod candidates;
+use candidates::Candidate;
 use serde_json::{json, Value};
 use std::f64::consts::{PI, TAU};
 use std::time::Instant;
@@ -104,8 +107,13 @@ fn eligible(mode: &CycleMode) -> bool {
 }
 
 fn run(fixture: Fixture) -> Value {
+    run_with(fixture, Candidate::Canonical)
+}
+
+fn run_with(fixture: Fixture, candidate: Candidate) -> Value {
     let mut timebase = AnalysisTimebase::new();
     let mut bank = CycleBank::new(CycleBankConfig::default());
+    let mut evidence_previous = None;
     let mut selected = None;
     let mut selected_at = None;
     let mut cal_sum = [0.0; 2];
@@ -134,7 +142,7 @@ fn run(fixture: Fixture) -> Value {
         }
         index = end;
         for tick in ticks {
-            bank.observe(&cycle_observation_from_tick(&tick).unwrap())
+            bank.observe(&candidate.observe(&tick,&mut evidence_previous))
                 .unwrap();
             let t = tick.time_seconds;
             let (theta, hz) = fixture.clock(t);
@@ -214,6 +222,17 @@ fn run(fixture: Fixture) -> Value {
 }
 
 fn main() {
+    if std::env::args().any(|arg| arg == "--evidence-ablation") {
+        for candidate in Candidate::ALL {
+            for fixture in [Fixture::Steady,Fixture::Drift,Fixture::Step,Fixture::Shape,Fixture::Missing,Fixture::Syncopated] {
+                let mut row = run_with(fixture,candidate);
+                row.as_object_mut().unwrap().remove("trace");
+                row["evidence"] = json!(candidate.name());
+                println!("PCM_ABLATION {}",row);
+            }
+        }
+        return;
+    }
     let cases = [
         Fixture::Steady,
         Fixture::Drift,
