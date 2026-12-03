@@ -75,6 +75,7 @@ function setBusy(value, message) {
   for (const button of document.querySelectorAll('dialog button[type=submit]')) button.disabled = value;
   if (message) status(message);
   updateHistory();
+  updateAudioDurationAction();
 }
 async function request(path, data, extra = {}) {
   const options = { ...extra };
@@ -313,6 +314,13 @@ function render() {
   landmarkEditor?.renderEvents();
 }
 function assetStatus(id) { return session.assets?.find(item => item.id === id)?.status ?? 'available'; }
+function updateAudioDurationAction() {
+  const audio = $('#audio'), button = $('#extend-to-audio');
+  const duration = audio.readyState >= 1 && Number.isFinite(audio.duration) ? Math.ceil(audio.duration * 10) / 10 : null;
+  const canExtend = duration !== null && duration <= 86400 && session && duration > project().duration_seconds;
+  button.disabled = busy || !canExtend;
+  button.title = duration === null ? 'Audio duration is unavailable' : canExtend ? `Extend the song to ${duration} seconds` : 'The recording does not extend beyond the song, or exceeds the maximum duration';
+}
 function renderAssets() {
   const assets = project().assets;
   const container = $('#audio-assets'); container.replaceChildren();
@@ -342,6 +350,7 @@ function renderAssets() {
     if (desired) audio.src = desired;
     else { audio.removeAttribute('src'); audio.load(); }
   }
+  updateAudioDurationAction();
 }
 function renderSources() {
   const container = $('#source-list'); container.replaceChildren();
@@ -1512,6 +1521,16 @@ async function initialize() {
   $('#redo').onclick = () => travelHistory(redoStack, undoStack);
   $('#import-audio').onclick = () => { delete $('#audio-file').dataset.assetId; $('#audio-file').click(); };
   $('#audio-file').onchange = event => importAudio(event.target.files[0], event.target.dataset.assetId);
+  $('#audio').addEventListener('loadedmetadata', updateAudioDurationAction);
+  $('#audio').addEventListener('emptied', updateAudioDurationAction);
+  $('#audio').addEventListener('error', updateAudioDurationAction);
+  $('#extend-to-audio').onclick = async () => {
+    const duration = Math.ceil($('#audio').duration * 10) / 10;
+    if (!Number.isFinite(duration) || duration <= project().duration_seconds || duration > 86400) return;
+    if (await transact(p => { p.duration_seconds = duration; }, 'Song extended to the monitored audio')) {
+      viewStart = 0; viewEnd = project().duration_seconds; renderTimeline(); void loadTrace();
+    }
+  };
   $('#prepare-audio').onclick = prepareAudio;
   $('#add-source').onclick = () => { $('#source-name').value = 'Modulation'; openSourceDialog(); };
   $('#source-type').onchange = sourceTypeChanged;

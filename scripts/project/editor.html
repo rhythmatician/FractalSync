@@ -36,9 +36,10 @@
       <section>
         <div class="section-heading"><h2>Audio</h2><button class="small" id="import-audio">Import…</button></div>
         <div id="audio-assets" class="compact-list"></div>
+        <button class="wide secondary" id="extend-to-audio" disabled>Extend song to monitored audio</button>
         <button class="wide secondary" id="prepare-audio" disabled>Prepare audio analysis</button>
         <p class="hint" id="audio-status">Add audio when you need an RMS source. The project can be edited without it.</p>
-        <audio id="audio" preload="none"></audio>
+        <audio id="audio" preload="metadata"></audio>
       </section>
 
       <section class="source-section">
