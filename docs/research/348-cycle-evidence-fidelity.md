@@ -1,6 +1,6 @@
 # CycleBank evidence fidelity (#348)
 
-Status: PR #356 implements the directional positive-rise candidate described below. Final native generator and binding CI remain the merge gate. The accepted #352 phase calibration is unchanged. The first two sections preserve the rejected envelope-only checkpoint for provenance.
+Status: PR #356 implements the directional positive-rise correction described below. Final native execution passed the unchanged #352 controls, transfer tests and Rust suite; Python/WASM suites also passed. A serialization-sensitive golden-comparison failure is addressed in the subsequent native-fixture capture; CI on that commit remains the merge gate. The accepted #352 phase calibration is unchanged. The first two sections preserve the rejected envelope-only checkpoint for provenance.
 
 ## Original envelope-only candidate (historical)
 
@@ -236,3 +236,11 @@ field, including cycle_tick_case, before merge; no bypass by updating
 expected values after failures without investigation. Full final native
 suite and binding parity still require a new build of the changed source.
 No real-music or full-band phase accuracy claim.
+
+## Native confirmation and golden regeneration follow-up
+
+The actual canonical positive-rise implementation at 1bf10d675d347137d75e175b745648e9c1c5e62c ran in [native Rust job 144056165226](https://github.com/rhythmatician/FractalSync/actions/runs/47049093700/job/144056165226). All six unchanged #352 PCM controls passed with 1501/1501 direct observations each, including .040228923 rad 200 ms forecast RMSE on the timbre/decay control. The complete Rust test suite and the native transfer characterization passed; the Python and compiled WASM test jobs also passed. Full CI was red only at the regeneration comparison. Complete native PCM-control and transfer rows are preserved in [cycle-evidence-fidelity-final-native.json](../../formal/checks/cycle-evidence-fidelity-final-native.json).
+
+Compared every field of the generated tick fixture with the committed reference. All 1115 numeric fields matched within the existing rel=1e-8 / abs=1e-10 tolerance; maximum absolute discrepancy 4.1147640850169864e-15. The sole serialization-sensitive failure was a relation phaseStability stored as JSON integer 0 instead of a float, compared with native 1.1102230246251565e-16. The comparator used tolerances only when the previous value had float type. The actual native generated tick fixture is now captured, preserving its numeric tokens and all unrelated golden data. The comparator applies the existing tolerance symmetrically when either operand is floating-point; integer/integer equality remains exact. No tolerance, model, estimator, or regression limit has been changed. Require final-head CI before merge.
+
+The actual native resampler probes confirm the independent reference calculation, including 44.1 kHz to 48 kHz 20 kHz tone amplitude gain .48221284 and essentially unity-gain aliasing of 30/36/47 kHz input to 18/12/1 kHz at 96 kHz to 48 kHz conversion. This is characterization, not a repaired resampler. Also observed one extra output sample on these one-second 44.1 kHz probes; the projection uses exactly 48,000 samples. The analysis/1 resampler remains unchanged. Bandlimited rate conversion and explicit filter/phase calibration are required for #109's full-band work; do not treat the current timing repair as validation of acoustic fine-structure analysis.

@@ -13724,7 +13724,7 @@
           "channels": [
             {
               "name": "band_0_180",
-              "value": 0
+              "value": 0.0
             },
             {
               "name": "band_180_360",
@@ -13732,15 +13732,15 @@
             },
             {
               "name": "band_360_720",
-              "value": 0.00000497634278465367
+              "value": 4.97634278465367e-06
             },
             {
               "name": "band_720_1440",
-              "value": 0.000013437450400919999
+              "value": 1.3437450400919999e-05
             },
             {
               "name": "band_1440_2880",
-              "value": 0.000039603318818398135
+              "value": 3.9603318818398135e-05
             },
             {
               "name": "band_2880_nyquist",
@@ -13749,7 +13749,7 @@
           ]
         },
         "envelopes": [
-          0.0000383064489434617,
+          3.83064489434617e-05,
           0.09187537044520046,
           0.20548006794472232,
           0.07504336803024655,
@@ -13783,7 +13783,7 @@
             "phase": 0.6741044157197644,
             "strength": 0.03628751872499252,
             "confidence": 0.8157041857551443,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 29,
             "missingObservations": 0,
             "frequencySlope": 0.42820712602784416,
@@ -13795,7 +13795,7 @@
             "phase": -0.8768229900712825,
             "strength": 0.037906492178040735,
             "confidence": 0.7668492509057623,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 15,
             "missingObservations": 0,
             "frequencySlope": -0.20871213105741712,
@@ -13807,7 +13807,7 @@
             "phase": -1.1292165761716841,
             "strength": 0.011587958931326324,
             "confidence": 0.5410700534215798,
-            "channelSupport": 0,
+            "channelSupport": 0.0,
             "age": 14,
             "missingObservations": 6,
             "frequencySlope": -2.20508115345366,
@@ -13859,7 +13859,7 @@
             "age": 5,
             "missingObservations": 0,
             "frequencySlope": -0.10763813591926173,
-            "frequencyUncertainty": 0.000038157530385521785
+            "frequencyUncertainty": 3.8157530385521785e-05
           }
         ],
         "relations": [
@@ -13870,7 +13870,7 @@
             "n": 5,
             "freqResidual": 0.01506299295305563,
             "generalizedPhase": 1.385210820838128,
-            "phaseStability": 0.02598109375866897
+            "phaseStability": 0.02598109375866886
           },
           {
             "iId": 2,
@@ -13906,7 +13906,7 @@
             "n": 7,
             "freqResidual": 0.016889808412426106,
             "generalizedPhase": 1.345832205651874,
-            "phaseStability": 0
+            "phaseStability": 0.0
           },
           {
             "iId": 4,
@@ -13933,7 +13933,7 @@
             "n": 7,
             "freqResidual": 0.019756469784112794,
             "generalizedPhase": 2.4275813719622548,
-            "phaseStability": 0
+            "phaseStability": 1.1102230246251565e-16
           },
           {
             "iId": 6,
@@ -13958,19 +13958,19 @@
             },
             {
               "name": "band_180_360",
-              "value": 0
+              "value": 0.0
             },
             {
               "name": "band_360_720",
-              "value": 0
+              "value": 0.0
             },
             {
               "name": "band_720_1440",
-              "value": 0
+              "value": 0.0
             },
             {
               "name": "band_1440_2880",
-              "value": 0
+              "value": 0.0
             },
             {
               "name": "band_2880_nyquist",
@@ -13979,7 +13979,7 @@
           ]
         },
         "envelopes": [
-          0.00006193450472194361,
+          6.193450472194361e-05,
           0.09191690375765853,
           0.2054615164246932,
           0.07504345155512665,
@@ -14013,23 +14013,23 @@
             "phase": 2.783459697287733,
             "strength": 0.07766806310581349,
             "confidence": 0.8814906165758783,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 125,
             "missingObservations": 0,
-            "frequencySlope": 0.2257742775326078,
-            "frequencyUncertainty": 0.0012249267588191148
+            "frequencySlope": 0.22577427753260804,
+            "frequencyUncertainty": 0.0012249267588191096
           },
           {
             "id": 2,
-            "frequencyHz": 6.00225988266674,
-            "phase": 0.5013042302627724,
+            "frequencyHz": 6.002259882666739,
+            "phase": 0.5013042302627728,
             "strength": 0.09745683462784198,
             "confidence": 0.8984231338618619,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 111,
             "missingObservations": 0,
-            "frequencySlope": -0.00895453990325979,
-            "frequencyUncertainty": 0.000035868008839830434
+            "frequencySlope": -0.00895453990325993,
+            "frequencyUncertainty": 3.586800883983211e-05
           },
           {
             "id": 3,
@@ -14037,7 +14037,7 @@
             "phase": -1.4727442106133868,
             "strength": 0.00394338880054233,
             "confidence": 0.6137922740795889,
-            "channelSupport": 0,
+            "channelSupport": 0.0,
             "age": 110,
             "missingObservations": 6,
             "frequencySlope": -0.4653642538152816,
@@ -14049,11 +14049,11 @@
             "phase": 0.20028415085780632,
             "strength": 0.05717959950923698,
             "confidence": 0.871544082986209,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 110,
             "missingObservations": 0,
-            "frequencySlope": 0.005794213580607457,
-            "frequencyUncertainty": 0.00010057365768364431
+            "frequencySlope": 0.005794213580605612,
+            "frequencyUncertainty": 0.00010057365768364172
           },
           {
             "id": 5,
@@ -14061,11 +14061,11 @@
             "phase": -1.6945941344184474,
             "strength": 0.07815629191029752,
             "confidence": 0.8874043954328606,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 103,
             "missingObservations": 0,
-            "frequencySlope": -0.03560374980127388,
-            "frequencyUncertainty": 0.00001014323866520201
+            "frequencySlope": -0.03560374980127098,
+            "frequencyUncertainty": 1.014323866520143e-05
           },
           {
             "id": 6,
@@ -14073,7 +14073,7 @@
             "phase": 2.284789967968864,
             "strength": 0.04030849816386495,
             "confidence": 0.8569098901053434,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 101,
             "missingObservations": 0,
             "frequencySlope": 0.001359676677490815,
@@ -14085,11 +14085,11 @@
             "phase": -2.4363610186252336,
             "strength": 0.003914379409191946,
             "confidence": 0.7824045019650252,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 101,
             "missingObservations": 0,
             "frequencySlope": 0.0800147973968642,
-            "frequencyUncertainty": 0.0032124432780069067
+            "frequencyUncertainty": 0.003212443278006907
           },
           {
             "id": 9,
@@ -14097,11 +14097,11 @@
             "phase": -3.033567590203986,
             "strength": 0.006563094770714311,
             "confidence": 0.7899875613258512,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 41,
             "missingObservations": 0,
-            "frequencySlope": 1.0171982461023847,
-            "frequencyUncertainty": 0.01070495692848133
+            "frequencySlope": 1.0171982461023834,
+            "frequencyUncertainty": 0.010704956928481345
           }
         ],
         "relations": [
@@ -14110,9 +14110,9 @@
             "jId": 2,
             "m": 3,
             "n": 4,
-            "freqResidual": 0.00485287587236084,
-            "generalizedPhase": 0.06197686363252419,
-            "phaseStability": 0.2921287436730532
+            "freqResidual": 0.004852875872360693,
+            "generalizedPhase": 0.061976863632522416,
+            "phaseStability": 0.2921287436730531
           },
           {
             "iId": 1,
@@ -14130,7 +14130,7 @@
             "n": 2,
             "freqResidual": 0.0032370461150012723,
             "generalizedPhase": -0.11053734105495838,
-            "phaseStability": 0.04157283916131249
+            "phaseStability": 0.0415728391613126
           },
           {
             "iId": 1,
@@ -14146,17 +14146,17 @@
             "jId": 3,
             "m": 5,
             "n": 7,
-            "freqResidual": 0.01144003421165742,
-            "generalizedPhase": 0.24936001124839713,
-            "phaseStability": 0.24992564686386542
+            "freqResidual": 0.011440034211657181,
+            "generalizedPhase": 0.2493600112483989,
+            "phaseStability": 0.24992564686386531
           },
           {
             "iId": 2,
             "jId": 4,
             "m": 1,
             "n": 2,
-            "freqResidual": 0.004309794436080326,
-            "generalizedPhase": 0.10073592854715974,
+            "freqResidual": 0.004309794436080177,
+            "generalizedPhase": 0.10073592854716018,
             "phaseStability": 0.058475908208460936
           },
           {
@@ -14164,8 +14164,8 @@
             "jId": 5,
             "m": 2,
             "n": 3,
-            "freqResidual": 0.0016237094176160046,
-            "generalizedPhase": -0.19679444339869967,
+            "freqResidual": 0.0016237094176158563,
+            "generalizedPhase": -0.1967944433986979,
             "phaseStability": 0.006069958997439562
           },
           {
@@ -14173,16 +14173,16 @@
             "jId": 6,
             "m": 1,
             "n": 3,
-            "freqResidual": 0.0009301866468603908,
+            "freqResidual": 0.0009301866468605386,
             "generalizedPhase": -0.06988036646423357,
-            "phaseStability": 0.0049036050373844065
+            "phaseStability": 0.0049036050373845175
           },
           {
             "iId": 2,
             "jId": 9,
             "m": 5,
             "n": 8,
-            "freqResidual": 0.006344679112396373,
+            "freqResidual": 0.006344679112396135,
             "generalizedPhase": 1.6423206442274036,
             "phaseStability": 0.8435523285569909
           },
@@ -14211,7 +14211,7 @@
             "n": 3,
             "freqResidual": 0.0026745582223187984,
             "generalizedPhase": -0.3982663004930185,
-            "phaseStability": 0.20066389866168455
+            "phaseStability": 0.20066389866168433
           },
           {
             "iId": 4,
@@ -14247,7 +14247,7 @@
             "n": 1,
             "freqResidual": 0.014841852043354569,
             "generalizedPhase": -0.42869117711736227,
-            "phaseStability": 0.15502747557287055
+            "phaseStability": 0.15502747557287044
           }
         ]
       },
@@ -14259,27 +14259,27 @@
           "channels": [
             {
               "name": "band_0_180",
-              "value": 0
+              "value": 0.0
             },
             {
               "name": "band_180_360",
-              "value": 0
+              "value": 0.0
             },
             {
               "name": "band_360_720",
-              "value": 0
+              "value": 0.0
             },
             {
               "name": "band_720_1440",
-              "value": 0
+              "value": 0.0
             },
             {
               "name": "band_1440_2880",
-              "value": 0
+              "value": 0.0
             },
             {
               "name": "band_2880_nyquist",
-              "value": 0
+              "value": 0.0
             }
           ]
         },
@@ -14316,13 +14316,13 @@
             "id": 1,
             "frequencyHz": 7.969701359024935,
             "phase": 1.7161827363038766,
-            "strength": 0.06629390467120827,
+            "strength": 0.06629390467120828,
             "confidence": 0.8758166264934284,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 253,
             "missingObservations": 0,
-            "frequencySlope": 0.013592433802332105,
-            "frequencyUncertainty": 0.0010384133215523518
+            "frequencySlope": 0.013592433802332092,
+            "frequencyUncertainty": 0.0010384133215523674
           },
           {
             "id": 2,
@@ -14330,11 +14330,11 @@
             "phase": 2.8855668051585717,
             "strength": 0.10365711672935979,
             "confidence": 0.9017285417903758,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 239,
             "missingObservations": 0,
-            "frequencySlope": -0.014609143811657292,
-            "frequencyUncertainty": 0.000029248673348770562
+            "frequencySlope": -0.014609143811661228,
+            "frequencyUncertainty": 2.9248673348769068e-05
           },
           {
             "id": 3,
@@ -14342,7 +14342,7 @@
             "phase": -0.726382071955836,
             "strength": 0.005154663302541593,
             "confidence": 0.6156919346129471,
-            "channelSupport": 0,
+            "channelSupport": 0.0,
             "age": 238,
             "missingObservations": 7,
             "frequencySlope": -0.7330203891215847,
@@ -14354,11 +14354,11 @@
             "phase": 1.4685680877085037,
             "strength": 0.18115913668714936,
             "confidence": 0.9288632786337754,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 238,
             "missingObservations": 0,
             "frequencySlope": 0.00182665259695823,
-            "frequencyUncertainty": 8.35467330094282e-7
+            "frequencyUncertainty": 8.35467330094282e-07
           },
           {
             "id": 5,
@@ -14366,23 +14366,23 @@
             "phase": -2.2004464633887526,
             "strength": 0.10635535684662704,
             "confidence": 0.90307358881077,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 231,
             "missingObservations": 0,
-            "frequencySlope": 0.0040245358202386835,
-            "frequencyUncertainty": 0.0000019369799500330654
+            "frequencySlope": 0.004024535820238679,
+            "frequencyUncertainty": 1.9369799500330975e-06
           },
           {
             "id": 6,
             "frequencyHz": 1.9997680943519747,
             "phase": -1.1210742423007876,
-            "strength": 0.07190845512791492,
+            "strength": 0.07190845512791494,
             "confidence": 0.8836585860044657,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 229,
             "missingObservations": 0,
-            "frequencySlope": -0.0003445605582532633,
-            "frequencyUncertainty": 1.2681736369273143e-7
+            "frequencySlope": -0.00034456055825320456,
+            "frequencyUncertainty": 1.2681736369267417e-07
           },
           {
             "id": 7,
@@ -14390,11 +14390,11 @@
             "phase": -1.9493512252050484,
             "strength": 0.003073410914368651,
             "confidence": 0.78399824654363,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 229,
             "missingObservations": 0,
-            "frequencySlope": -0.12254731318777565,
-            "frequencyUncertainty": 0.0015370240247320228
+            "frequencySlope": -0.12254731318777573,
+            "frequencyUncertainty": 0.001537024024732019
           },
           {
             "id": 10,
@@ -14402,7 +14402,7 @@
             "phase": 1.7272283758108866,
             "strength": 0.004526170514124418,
             "confidence": 0.7762756026677538,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 99,
             "missingObservations": 0,
             "frequencySlope": 0.535629909213178,
@@ -14417,7 +14417,7 @@
             "n": 4,
             "freqResidual": 0.002757641884768332,
             "generalizedPhase": -0.11053370454307032,
-            "phaseStability": 0.20717940396652934
+            "phaseStability": 0.20717940396652945
           },
           {
             "iId": 1,
@@ -14435,7 +14435,7 @@
             "n": 8,
             "freqResidual": 0.0038715513547230664,
             "generalizedPhase": -0.316811185576813,
-            "phaseStability": 0.1418481017873474
+            "phaseStability": 0.14184810178734752
           },
           {
             "iId": 1,
@@ -14534,7 +14534,7 @@
             "n": 5,
             "freqResidual": 0.010229223289668157,
             "generalizedPhase": -3.079338643830683,
-            "phaseStability": 0
+            "phaseStability": 0.0
           },
           {
             "iId": 4,
@@ -14568,7 +14568,7 @@
             "jId": 6,
             "m": 1,
             "n": 2,
-            "freqResidual": 0.00009805776457300429,
+            "freqResidual": 9.805776457300429e-05,
             "generalizedPhase": 0.041702021212822515,
             "phaseStability": 0.0002036669279845693
           },
@@ -14629,7 +14629,7 @@
             },
             {
               "name": "band_2880_nyquist",
-              "value": 0
+              "value": 0.0
             }
           ]
         },
@@ -14668,11 +14668,11 @@
             "phase": -1.951787576184163,
             "strength": 0.040898844438956194,
             "confidence": 0.8516418153645976,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 397,
             "missingObservations": 0,
-            "frequencySlope": -0.9035534399791354,
-            "frequencyUncertainty": 0.001266354015425398
+            "frequencySlope": -0.9035534399791325,
+            "frequencyUncertainty": 0.0012663540154253911
           },
           {
             "id": 2,
@@ -14680,11 +14680,11 @@
             "phase": -0.613690726022023,
             "strength": 0.10236644836771618,
             "confidence": 0.9010756858793042,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 383,
             "missingObservations": 0,
             "frequencySlope": 0.09219703126849131,
-            "frequencyUncertainty": 0.00004147590298084723
+            "frequencyUncertainty": 4.147590298084723e-05
           },
           {
             "id": 3,
@@ -14692,7 +14692,7 @@
             "phase": -2.5793369450366113,
             "strength": 0.008481689584285962,
             "confidence": 0.7970424584925012,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 382,
             "missingObservations": 0,
             "frequencySlope": -0.15347505797579225,
@@ -14704,11 +14704,11 @@
             "phase": 2.8184607686081864,
             "strength": 0.13960634803237637,
             "confidence": 0.916518141851092,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 382,
             "missingObservations": 0,
             "frequencySlope": -0.016714823988561677,
-            "frequencyUncertainty": 0.000002821789695877623
+            "frequencyUncertainty": 2.821789695877623e-06
           },
           {
             "id": 5,
@@ -14716,11 +14716,11 @@
             "phase": -0.36137079733687294,
             "strength": 0.10900576256340928,
             "confidence": 0.9043026091009795,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 375,
             "missingObservations": 0,
-            "frequencySlope": 0.031123314339482226,
-            "frequencyUncertainty": 0.0000026946005636812813
+            "frequencySlope": 0.031123314339481428,
+            "frequencyUncertainty": 2.694600563681114e-06
           },
           {
             "id": 6,
@@ -14728,11 +14728,11 @@
             "phase": -0.211991033402243,
             "strength": 0.10131093825568299,
             "confidence": 0.9006507983789209,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 373,
             "missingObservations": 0,
-            "frequencySlope": 0.005229773973262993,
-            "frequencyUncertainty": 2.125152249003395e-7
+            "frequencySlope": 0.005229773973262979,
+            "frequencyUncertainty": 2.1251522490043325e-07
           },
           {
             "id": 7,
@@ -14740,10 +14740,10 @@
             "phase": 2.578932874084927,
             "strength": 0.003990994434164087,
             "confidence": 0.7981629558540282,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 373,
             "missingObservations": 0,
-            "frequencySlope": 0.19356013003994166,
+            "frequencySlope": 0.19356013003994182,
             "frequencyUncertainty": 0.0013306607894505626
           },
           {
@@ -14752,7 +14752,7 @@
             "phase": 1.805978287687091,
             "strength": 0.002570643356588879,
             "confidence": 0.7850070994965664,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 90,
             "missingObservations": 0,
             "frequencySlope": 0.19524577421802516,
@@ -14776,7 +14776,7 @@
             "n": 7,
             "freqResidual": 0.013834660107768886,
             "generalizedPhase": -0.3663747276553835,
-            "phaseStability": 0
+            "phaseStability": 0.0
           },
           {
             "iId": 1,
@@ -14857,7 +14857,7 @@
             "n": 5,
             "freqResidual": 0.0031676073373414723,
             "generalizedPhase": -0.3948703609190325,
-            "phaseStability": 0.30656685604781
+            "phaseStability": 0.3065668560478101
           },
           {
             "iId": 3,
@@ -14866,7 +14866,7 @@
             "n": 3,
             "freqResidual": 0.016456750558535144,
             "generalizedPhase": -1.714086500918298,
-            "phaseStability": 0
+            "phaseStability": 0.0
           },
           {
             "iId": 4,
@@ -14875,7 +14875,7 @@
             "n": 3,
             "freqResidual": 0.0021495477206410793,
             "generalizedPhase": -0.20841514791580806,
-            "phaseStability": 0.004933692008329937
+            "phaseStability": 0.004933692008330048
           },
           {
             "iId": 4,
@@ -14929,7 +14929,7 @@
             "n": 5,
             "freqResidual": 0.01570350467805728,
             "generalizedPhase": 0.16052049889452213,
-            "phaseStability": 0
+            "phaseStability": 0.0
           }
         ]
       },
@@ -14941,27 +14941,27 @@
           "channels": [
             {
               "name": "band_0_180",
-              "value": 0
+              "value": 0.0
             },
             {
               "name": "band_180_360",
-              "value": 0
+              "value": 0.0
             },
             {
               "name": "band_360_720",
-              "value": 0
+              "value": 0.0
             },
             {
               "name": "band_720_1440",
-              "value": 0
+              "value": 0.0
             },
             {
               "name": "band_1440_2880",
-              "value": 0
+              "value": 0.0
             },
             {
               "name": "band_2880_nyquist",
-              "value": 0
+              "value": 0.0
             }
           ]
         },
@@ -15000,11 +15000,11 @@
             "phase": 1.0237984101265125,
             "strength": 0.06750879114215162,
             "confidence": 0.8766231942616489,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 557,
             "missingObservations": 0,
-            "frequencySlope": 0.020685196390604614,
-            "frequencyUncertainty": 0.0010786675927460774
+            "frequencySlope": 0.020685196390601023,
+            "frequencyUncertainty": 0.0010786675927460928
           },
           {
             "id": 2,
@@ -15012,11 +15012,11 @@
             "phase": 2.2980453204230726,
             "strength": 0.10371587864834851,
             "confidence": 0.9017919740648986,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 543,
             "missingObservations": 0,
             "frequencySlope": -0.02327657086383588,
-            "frequencyUncertainty": 0.00002461649677839881
+            "frequencyUncertainty": 2.461649677839881e-05
           },
           {
             "id": 3,
@@ -15024,7 +15024,7 @@
             "phase": 2.0580081843693185,
             "strength": 0.006596834309105754,
             "confidence": 0.6255521193745232,
-            "channelSupport": 0,
+            "channelSupport": 0.0,
             "age": 542,
             "missingObservations": 2,
             "frequencySlope": -0.6375613115677646,
@@ -15036,11 +15036,11 @@
             "phase": -1.9858789645670427,
             "strength": 0.1368993610628783,
             "confidence": 0.9155691784646062,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 542,
             "missingObservations": 0,
-            "frequencySlope": 0.03188354860663243,
-            "frequencyUncertainty": 0.0000031485240814401886
+            "frequencySlope": 0.031883548606636544,
+            "frequencyUncertainty": 3.1485240814401505e-06
           },
           {
             "id": 5,
@@ -15048,35 +15048,35 @@
             "phase": -2.5722134931240173,
             "strength": 0.11010515074540414,
             "confidence": 0.9048026569446439,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 535,
             "missingObservations": 0,
             "frequencySlope": -0.00042699996339876366,
-            "frequencyUncertainty": 0.0000022230192787185787
+            "frequencyUncertainty": 2.2230192787185787e-06
           },
           {
             "id": 6,
-            "frequencyHz": 2.0009399522428963,
+            "frequencyHz": 2.000939952242897,
             "phase": -1.302475941963336,
             "strength": 0.09019144539687318,
             "confidence": 0.8948424194641859,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 533,
             "missingObservations": 0,
-            "frequencySlope": 0.0007289394105411071,
-            "frequencyUncertainty": 2.0866354672140453e-7
+            "frequencySlope": 0.0007289394105437696,
+            "frequencyUncertainty": 2.0866354672143386e-07
           },
           {
             "id": 7,
             "frequencyHz": 1.1998747313068734,
             "phase": 0.5519799033867246,
-            "strength": 0.0019777168457428642,
+            "strength": 0.0019777168457428647,
             "confidence": 0.7883914287028976,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 533,
             "missingObservations": 0,
-            "frequencySlope": -0.015616997308521976,
-            "frequencyUncertainty": 0.005687828356480905
+            "frequencySlope": -0.015616997308521969,
+            "frequencyUncertainty": 0.0056878283564809045
           },
           {
             "id": 12,
@@ -15084,11 +15084,11 @@
             "phase": -1.319478630984026,
             "strength": 0.002802129588685544,
             "confidence": 0.7970174518006523,
-            "channelSupport": 1,
+            "channelSupport": 1.0,
             "age": 60,
             "missingObservations": 0,
-            "frequencySlope": 0.031431160742518685,
-            "frequencyUncertainty": 0.0003739391419585208
+            "frequencySlope": 0.031431160742519074,
+            "frequencyUncertainty": 0.00037393914195852
           }
         ],
         "relations": [
@@ -15117,14 +15117,14 @@
             "n": 2,
             "freqResidual": 0.0027756130087689896,
             "generalizedPhase": -0.1149599108050392,
-            "phaseStability": 0.04141790428307124
+            "phaseStability": 0.04141790428307135
           },
           {
             "iId": 1,
             "jId": 6,
             "m": 1,
             "n": 4,
-            "freqResidual": 0.00346937878340988,
+            "freqResidual": 0.003469378783410101,
             "generalizedPhase": -0.049483129199729525,
             "phaseStability": 0.034849495924728524
           },
@@ -15151,7 +15151,7 @@
             "jId": 6,
             "m": 1,
             "n": 3,
-            "freqResidual": 0.0015719628043446951,
+            "freqResidual": 0.0015719628043449907,
             "generalizedPhase": -0.0777121608665059,
             "phaseStability": 0.001734883253823316
           },
@@ -15187,9 +15187,9 @@
             "jId": 6,
             "m": 2,
             "n": 3,
-            "freqResidual": 0.0007168645837487387,
+            "freqResidual": 0.0007168645837484425,
             "generalizedPhase": -0.06433010324407729,
-            "phaseStability": 0.00044862895235164846
+            "phaseStability": 0.0004486289523517595
           },
           {
             "iId": 4,
@@ -15205,7 +15205,7 @@
             "jId": 6,
             "m": 1,
             "n": 2,
-            "freqResidual": 0.000695696759617042,
+            "freqResidual": 0.0006956967596172638,
             "generalizedPhase": 0.03273839080265484,
             "phaseStability": 0.0002534170681746106
           },
@@ -15214,7 +15214,7 @@
             "jId": 7,
             "m": 3,
             "n": 5,
-            "freqResidual": 0.0005744266637848657,
+            "freqResidual": 0.0005744266637851618,
             "generalizedPhase": -0.3841420356440448,
             "phaseStability": 0.05240603289299228
           },

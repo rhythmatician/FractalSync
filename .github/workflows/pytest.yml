@@ -261,7 +261,9 @@ jobs:
                   return isinstance(b, dict) and a.keys() == b.keys() and all(same(v,b[k]) for k,v in a.items())
               if isinstance(a, list):
                   return isinstance(b, list) and len(a) == len(b) and all(same(x,y) for x,y in zip(a,b))
-              if isinstance(a, float) and isinstance(b, (int, float)):
+              # JSON writers may encode an integral floating-point value as an integer.
+              # Compare floating fields symmetrically; retain exact equality for two integers.
+              if type(a) in (int, float) and type(b) in (int, float) and (isinstance(a, float) or isinstance(b, float)):
                   return math.isclose(a,b,rel_tol=1e-8,abs_tol=1e-10)
               return a == b
           assert previous.keys() == current.keys(), 'golden fields'
