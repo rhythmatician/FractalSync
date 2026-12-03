@@ -13,6 +13,11 @@ The production path is ``CycleBank.observe_tick(canonical_tick)`` (fed by
 from __future__ import annotations
 
 import math
+import json
+from pathlib import Path
+from typing import TypedDict, cast
+
+import pytest
 
 # Direct import (not pytest.importorskip): the module is required for these
 # to be meaningful, and a direct import lets mypy resolve concrete attribute
@@ -42,6 +47,63 @@ def test_cycle_bank_version_is_rust_owned_and_exposed():
     assert runtime_core.CYCLE_BANK_VERSION.startswith("cycle-bank/")
     bank = runtime_core.CycleBank()
     assert bank.version == runtime_core.CYCLE_BANK_VERSION
+
+
+class _GoldenSnapshot(TypedDict):
+    observation_count: int
+    modes: list[dict[str, float]]
+    relations: list[dict[str, float]]
+    phase_after_200ms: list[float]
+    seconds_to_phase_zero: list[float | None]
+
+
+class _GoldenCase(TypedDict):
+    name: str
+    config: dict[str, float | int]
+    dt_seconds: float
+    hop_samples: int
+    stream_epoch: int
+    channels: list[str]
+    inputs: list[list[float]]
+    snapshots: list[_GoldenSnapshot]
+
+
+class _CycleGoldens(TypedDict):
+    cycle_bank_version: str
+    cycle_bank_cases: list[_GoldenCase]
+
+
+def test_cycle_bank_replays_canonical_golden_vectors():
+    """Cross the actual PyO3 boundary with recorded Rust inputs and outputs."""
+    path = Path(__file__).resolve().parents[2] / "shared" / "golden_vectors.json"
+    golden = cast(_CycleGoldens, json.loads(path.read_text(encoding="utf-8")))
+    assert golden["cycle_bank_version"] == runtime_core.CYCLE_BANK_VERSION
+    assert len(golden["cycle_bank_cases"]) >= 2
+    for case in golden["cycle_bank_cases"]:
+        bank = runtime_core.CycleBank(case["config"])
+        snapshots = {s["observation_count"]: s for s in case["snapshots"]}
+        for count, values in enumerate(case["inputs"], start=1):
+            bank.observe(
+                count * case["hop_samples"], case["dt_seconds"], case["stream_epoch"],
+                list(zip(case["channels"], values, strict=True)),
+            )
+            expected = snapshots.get(count)
+            if expected is None:
+                continue
+            modes = bank.modes()
+            assert len(modes) == len(expected["modes"]), (case["name"], count)
+            for mode, wire in zip(modes, expected["modes"], strict=True):
+                assert mode.to_dict() == pytest.approx(wire, rel=1e-8, abs=1e-10)
+            relations = bank.latest_relations()
+            assert len(relations) == len(expected["relations"])
+            for relation, wire in zip(relations, expected["relations"], strict=True):
+                assert relation == pytest.approx(wire, rel=1e-8, abs=1e-10)
+            assert [m.phase_at(0.2) for m in modes] == pytest.approx(
+                expected["phase_after_200ms"], rel=1e-8, abs=1e-10,
+            )
+            assert [m.time_to_next(0.0) for m in modes] == pytest.approx(
+                expected["seconds_to_phase_zero"], rel=1e-8, abs=1e-10,
+            )
 
 
 def test_cycle_bank_observes_off_grid_ridge():

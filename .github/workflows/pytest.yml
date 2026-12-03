@@ -247,6 +247,7 @@ jobs:
         run: |
           cd runtime-core
           cargo test --release
+          cargo test --release --example cycle_clock_pcm_probe --example cycle_clock_music_replay
 
   wasm-orbit-build:
     name: WASM-Orbit Build (wasm-pack)
