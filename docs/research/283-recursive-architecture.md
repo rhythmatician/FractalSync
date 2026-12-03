@@ -6,7 +6,7 @@ results do not select a generator or change the current FractalSync roadmap.
 
 This increment adds **250 explicit proved theorem/lemma declarations across
 28 modules**. Counts include helper lemmas, not independent research results.
-The [formal inventory](../../formal/README.md) records the exact module counts.
+The [historical formal inventory](../../formal/HISTORICAL-INVENTORY.md) records the module counts for that snapshot.
 
 ## What the seven research directions now have
 

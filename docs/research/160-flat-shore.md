@@ -505,8 +505,8 @@ before interpreting this local bifurcation as a curved-Shore cut locus.
    argument and [1, Theorem B] give the two-sided form used here.
 
 The scalar identities and inequalities and the planar coordinate connection
-and curvature identification whose exact Lean names appear in
-`formal/README.md` are kernel checked. Arbitrary-endpoint AC minimizing
+and curvature identification whose exact Lean names appear in the
+[historical inventory](../../formal/HISTORICAL-INVENTORY.md) are kernel checked. Arbitrary-endpoint AC minimizing
 curves and the complete nearest-Shore segment classification are also now
 checked in [the intrinsic-length extension](160-intrinsic-length.md).
 The flat AC coordinate/path-metric correspondence, smooth-solution first

@@ -93,6 +93,14 @@ The \(\epsilon\)-regularization makes \(\rho>0\), but it does not make \(D\) glo
 
 The ambient space is exactly hyperbolic upper-half-space. The physical Mandelbrot world is the two-dimensional graph \(z=a\rho(x,y)\) embedded in that space. Its induced Gaussian curvature is generally not constant and depends on the first and second derivatives of \(\rho\).
 
+For equations 37 and 40, the exact-real positivity and inverse-action results
+are `FractalSync.ScaleMetric.metric_self_pos` and
+`FractalSync.ScaleMetric.metric_inverseAction`; see the
+[principal-results entry](research/principal-results.md#positive-scale-relative-metric-and-inverse)
+and [Lean source](../formal/FractalSync/ScaleMetric.lean). These algebraic
+results do not establish ruler differentiability or floating-point runtime
+correspondence.
+
 ## Local Shore, scale, and metric frames
 
 | # | Concept | Equation | Status / meaning |
