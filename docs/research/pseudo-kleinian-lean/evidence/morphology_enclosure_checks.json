@@ -1,8 +1,9 @@
 {
   "all_passed": true,
   "seed": 283360,
-  "enclosure_sha256": "1f95ea88c25e3c02e499316f8e044b39bddc3c8920c8457218811d605322cc0d",
-  "checks_sha256": "01650d12a117e345030fe8c72c7c9e28627558d36aafbc09489a41d5a49e6d8c",
+  "enclosure_sha256": "9704c9efa342118a83a86fbc1486f39774118dae2949ba59be26a6a781670fb2",
+  "checks_sha256": "2a147ab21daa2e5fcfc912286fa76f9b7d33655ea23e7239ef81565adfe5c52a",
+  "ellipse_spec_sha256": "081c703c580a79bdc330245186401a6b5a18737f78e49add91cceb5dbb38b124",
   "primitive_checks": {
     "ceil_div_signed_denominators": 3718,
     "non_dyadic_conversion": 256,
@@ -14,20 +15,28 @@
     "sqrt_exact_squared_endpoint_checks": 262
   },
   "exact_algebraic_chart_samples": 192,
+  "native_ellipse_checks": {
+    "exact_spec_ellipses": 4,
+    "rational_circle_points_retained": 272,
+    "subdivision_children_containing_circle_point_retained": 4352,
+    "center_and_outside_neighborhoods_rejected": 28,
+    "empty_parameter_intersections_pruned_without_spatial_acceptance": 4,
+    "on_ellipse_guard_failures_not_pruned": 4
+  },
   "exact_terminal_checks": {
-    "actual_stop_count_0": 125,
-    "actual_stop_count_1": 322,
-    "actual_stop_count_2": 118,
-    "actual_stop_count_3": 42,
-    "actual_stop_count_4": 17,
+    "actual_stop_count_0": 181,
+    "actual_stop_count_1": 363,
+    "actual_stop_count_2": 48,
+    "actual_stop_count_3": 16,
+    "actual_stop_count_4": 16,
     "actual_stop_count_5": 16,
     "balls": 40
   },
   "exact_segment_tube_samples": 2048,
   "exact_outer_checks": {
     "exact_intermediate_ball_memberships": 384,
-    "identity_radial_steps": 95,
-    "active_inversions": 97
+    "identity_radial_steps": 94,
+    "active_inversions": 98
   },
   "general_orbit_checks": {
     "accepted_ball_cases": 12,
@@ -50,10 +59,11 @@
     "reason": "terminal_zero_not_excluded"
   },
   "bookkeeping": {
-    "zero_budget_rejected_unprocessed_cell": true
+    "zero_budget_rejected_unprocessed_cell": true,
+    "negative_ball_radius_rejected": true
   },
   "decimal_precision": 160,
   "decimal_comparison_tolerance": "1E-120",
-  "seconds": 0.32741230399915366,
-  "scope": "Independent finite regression checks. Primitive ranges, chart size and algebraic Cx bounds, terminal values, segment coverage, selected outer steps and the constructed wall witness use exact rational arithmetic. General nonzero-r orbits use separate 160-digit Decimal evaluation with the stated tolerance. These checks do not prove the interval algorithm or certify IEEE shader computation."
+  "seconds": 0.461651780999091,
+  "scope": "Independent finite regression checks. Primitive ranges, chart size and algebraic Cx bounds, exact-spec ellipse bounding boxes and pruning, terminal values, segment coverage, selected outer steps and the constructed wall witness use exact rational arithmetic. General nonzero-r orbits use separate 160-digit Decimal evaluation with the stated tolerance. These checks do not prove the interval algorithm or certify IEEE shader computation."
 }

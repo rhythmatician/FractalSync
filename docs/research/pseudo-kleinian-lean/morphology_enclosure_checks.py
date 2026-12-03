@@ -19,7 +19,7 @@ import json
 from pathlib import Path
 import random
 import time
-from typing import Sequence, TypedDict
+from typing import Sequence, TypedDict, cast
 
 import morphology_enclosure as enc
 
@@ -30,6 +30,7 @@ SEED = 283360
 DECIMAL_PRECISION = 160
 DECIMAL_SQUARED_TOLERANCE = Decimal("1e-120")
 HERE = Path(__file__).resolve().parent
+MOTION_SPEC = HERE / "evidence" / "morphology_motion_spec.json"
 
 # Independent exact-decimal reference constants, not interval midpoints.
 CS = (Fraction("1.0084"), Fraction(1), Fraction("1.0084"))
@@ -225,6 +226,104 @@ def parameter_checks(rng: random.Random) -> int:
             contains(constant[2], C_Z, "constant z")
             count += 1
     return count
+
+
+class EllipseAmplitude(TypedDict):
+    name: str
+    a: Fraction
+    b: Fraction
+
+
+class EllipseSpec(TypedDict):
+    k0: Fraction
+    r0: Fraction
+    amplitudes: list[EllipseAmplitude]
+
+
+def native_ellipse_checks(rng: random.Random) -> dict[str, int]:
+    """Exact rational points on the circle cannot be removed by interval pruning.
+
+    t -> ((1-t²)/(1+t²), 2t/(1+t²)) supplies rational circle points;
+    all four axes are explicit, including the missing stereographic endpoint.
+    The actual saved decimal constants define the tested ellipses.
+    """
+    spec = cast(EllipseSpec, json.loads(MOTION_SPEC.read_text(), parse_float=Fraction))
+    k0, r0 = Fraction(spec["k0"]), Fraction(spec["r0"])
+    circle: list[tuple[Fraction, Fraction]] = [
+        (Fraction(1), Fraction(0)), (Fraction(-1), Fraction(0)),
+        (Fraction(0), Fraction(1)), (Fraction(0), Fraction(-1))]
+    for _ in range(64):
+        t = Fraction(rng.randrange(-1000, 1001), rng.randrange(1, 1001))
+        circle.append(((1 - t * t) / (1 + t * t), 2 * t / (1 + t * t)))
+    counts: Counter[str] = Counter()
+    for amplitude in spec["amplitudes"]:
+        a, b = Fraction(amplitude["a"]), Fraction(amplitude["b"])
+        if a == 0 or b == 0:
+            continue
+        ellipse = enc.NativeEllipse(enc.Interval.exact(k0), enc.Interval.exact(r0),
+                                    enc.Interval.exact(a), enc.Interval.exact(b))
+        k_bounds, r_bounds = ellipse.bounding_box()
+        half_width = (k0 - 1) * a
+        contains_range(k_bounds, k0 - half_width, k0 + half_width, "ellipse k bounding box")
+        contains_range(r_bounds, r0, r0 + 2 * b, "ellipse r bounding box")
+        counts["exact_spec_ellipses"] += 1
+        for u, v in circle:
+            assert u * u + v * v == 1
+            kval, rval = k0 + half_width * u, r0 + b + b * v
+            contains(k_bounds, kval, "circle point in k bounding box")
+            contains(r_bounds, rval, "circle point in r bounding box")
+            assert ellipse.may_intersect(enc.Interval.exact(kval), enc.Interval.exact(rval))
+            counts["rational_circle_points_retained"] += 1
+            current_k, current_r = k_bounds, r_bounds
+            for depth in range(16):
+                candidates = ([(child, current_r) for child in current_k.split()]
+                              if depth % 2 == 0 else
+                              [(current_k, child) for child in current_r.split()])
+                containing: list[tuple[enc.Interval, enc.Interval]] = []
+                for child_k, child_r in candidates:
+                    kl, kh = bounds(child_k)
+                    rl, rh = bounds(child_r)
+                    if kl <= kval <= kh and rl <= rval <= rh:
+                        assert ellipse.may_intersect(child_k, child_r)
+                        containing.append((child_k, child_r))
+                        counts["subdivision_children_containing_circle_point_retained"] += 1
+                assert containing
+                current_k, current_r = containing[0]
+
+        # The domain is the ellipse itself, not its filled interior.
+        off_circle = [(Fraction(0), Fraction(0))]
+        off_circle += [(Fraction(u), Fraction(v)) for u in (-1, 1) for v in (-1, 1)]
+        off_circle += [(Fraction(2), Fraction(0)), (Fraction(0), Fraction(-2))]
+        for u, v in off_circle:
+            kval, rval = k0 + half_width * u, r0 + b + b * v
+            assert u * u + v * v != 1
+            assert not ellipse.may_intersect(enc.Interval.exact(kval), enc.Interval.exact(rval))
+            # Separated small neighborhoods are rejected too, not just singleton inputs.
+            kbox = enc.Interval(enc.Interval.exact(kval - half_width / 100).lo,
+                                enc.Interval.exact(kval + half_width / 100).hi)
+            rbox = enc.Interval(enc.Interval.exact(rval - b / 100).lo,
+                                enc.Interval.exact(rval + b / 100).hi)
+            assert not ellipse.may_intersect(kbox, rbox)
+            counts["center_and_outside_neighborhoods_rejected"] += 1
+
+        origin = enc.vector((0, 0, 0))
+        outside = enc.verify_cell(
+            enc.Cell(origin, origin, enc.Interval.exact(k0), enc.Interval.exact(r0 + b)),
+            enc.Interval.exact(".0002").hi, 0, 0, 1, ellipse)
+        assert outside["complete_exclusion"] is True
+        assert outside["evaluated_cells"] == 0 and outside["accepted_leaves"] == 0
+        assert outside["boxes_disjoint_from_parameter_domain"] == 1
+        counts["empty_parameter_intersections_pruned_without_spatial_acceptance"] += 1
+        on_circle = enc.verify_cell(
+            enc.Cell(origin, origin, enc.Interval.exact(k0 + half_width), enc.Interval.exact(r0 + b)),
+            enc.Interval.exact(".0002").hi, 0, 0, 1, ellipse)
+        assert on_circle["complete_exclusion"] is False
+        assert on_circle["evaluated_cells"] == 1
+        assert on_circle["boxes_disjoint_from_parameter_domain"] == 0
+        assert on_circle["first_unknown_reason"] == "radius_floor_not_excluded"
+        counts["on_ellipse_guard_failures_not_pruned"] += 1
+    assert counts["exact_spec_ellipses"] >= 1
+    return dict(counts)
 
 
 def terminal_fraction(point: FVec) -> tuple[Fraction, int]:
@@ -480,7 +579,13 @@ def budget_check() -> dict[str, bool]:
                              enc.Interval.exact(".0002").hi, 8, 22, 0)
     assert result["complete_exclusion"] is False
     assert result["unknown_or_unprocessed_leaves"] == 1
-    return {"zero_budget_rejected_unprocessed_cell": True}
+    try:
+        enc.Ball((0, 0, 0), -1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Negative ball radius accepted")
+    return {"zero_budget_rejected_unprocessed_cell": True, "negative_ball_radius_rejected": True}
 
 
 class Report(TypedDict):
@@ -488,8 +593,10 @@ class Report(TypedDict):
     seed: int
     enclosure_sha256: str
     checks_sha256: str
+    ellipse_spec_sha256: str
     primitive_checks: dict[str, int]
     exact_algebraic_chart_samples: int
+    native_ellipse_checks: dict[str, int]
     exact_terminal_checks: dict[str, int]
     exact_segment_tube_samples: int
     exact_outer_checks: dict[str, int]
@@ -512,8 +619,10 @@ def main() -> None:
         "all_passed": True, "seed": SEED,
         "enclosure_sha256": hashlib.sha256(Path(enc.__file__).read_bytes()).hexdigest(),
         "checks_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "ellipse_spec_sha256": hashlib.sha256(MOTION_SPEC.read_bytes()).hexdigest(),
         "primitive_checks": primitive_checks(rng),
         "exact_algebraic_chart_samples": parameter_checks(rng),
+        "native_ellipse_checks": native_ellipse_checks(rng),
         "exact_terminal_checks": terminal_checks(rng),
         "exact_segment_tube_samples": segment_checks(rng),
         "exact_outer_checks": exact_outer_checks(rng),
@@ -523,7 +632,7 @@ def main() -> None:
         "decimal_precision": DECIMAL_PRECISION,
         "decimal_comparison_tolerance": str(DECIMAL_SQUARED_TOLERANCE),
         "seconds": time.monotonic() - started,
-        "scope": "Independent finite regression checks. Primitive ranges, chart size and algebraic Cx bounds, terminal values, segment coverage, selected outer steps and the constructed wall witness use exact rational arithmetic. General nonzero-r orbits use separate 160-digit Decimal evaluation with the stated tolerance. These checks do not prove the interval algorithm or certify IEEE shader computation.",
+        "scope": "Independent finite regression checks. Primitive ranges, chart size and algebraic Cx bounds, exact-spec ellipse bounding boxes and pruning, terminal values, segment coverage, selected outer steps and the constructed wall witness use exact rational arithmetic. General nonzero-r orbits use separate 160-digit Decimal evaluation with the stated tolerance. These checks do not prove the interval algorithm or certify IEEE shader computation.",
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
