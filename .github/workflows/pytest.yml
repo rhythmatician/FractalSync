@@ -273,6 +273,11 @@ jobs:
         run: |
           cd runtime-core
           cargo test --release --test test_cycle_evidence_fidelity -- --nocapture
+      - name: Native transfer characterization (#348)
+        if: ${{ !cancelled() }}
+        run: |
+          cd runtime-core
+          cargo test --release --test test_cycle_evidence_transfer -- --nocapture
       - name: Attack and envelope ablation (#348)
         if: ${{ !cancelled() }}
         run: |
