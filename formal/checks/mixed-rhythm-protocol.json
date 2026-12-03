@@ -1,0 +1,172 @@
+{
+  "config": {
+    "ablation_gain": 0.05,
+    "additional_phase_gain": 0.1,
+    "ar_order": 12,
+    "base_bounds": [
+      0.25,
+      2.0
+    ],
+    "baseline_gain": 0.2,
+    "consistent_fraction": 0.6666666666666666,
+    "harmonics": 2,
+    "history_blocks": 6,
+    "horizon_seconds": 1.0,
+    "maximum_frequency": 20.0,
+    "minimum_base_cycles": 3.0,
+    "minimum_history_blocks": 3,
+    "numerical_loss_floor": 1e-12,
+    "optimizer_iterations": 70,
+    "refine_budget": 2,
+    "relative_chirp_bound": 0.025,
+    "ridge_per_sample": 0.001,
+    "seed_budget": 5,
+    "source_bounds": [
+      0.5,
+      6.0
+    ],
+    "spectral_peaks": 14,
+    "stride_seconds": 2.0,
+    "template_harmonics": [
+      14,
+      36
+    ],
+    "train_seconds": 12.0,
+    "validation_seconds": 3.0
+  },
+  "development_history": "One first-origin smoke and11 partial development-seed fixtures were inspected before analytic mechanics regressions. That interrupted version is retained separately and excluded from the primary matrix. No held-out seed or native modeling output was inspected.",
+  "development_seeds": [
+    43
+  ],
+  "duration_quantization": {
+    "dt_seconds": 0.021333333333333333,
+    "forecast_hops": 47,
+    "inner_validation_hops": 141,
+    "rule": "nearest integer hop, halves upward, 1e-8 hop numerical tie allowance",
+    "stride_hops": 94,
+    "training_hops": 563
+  },
+  "evidence_interpretation": "Uncalibrated predictive gain states only; physical causal coupling and source separation are not identified",
+  "experiment_base_commit": "e4762d23c3662a919eb30b024571eb463b1c621a",
+  "fixture_seconds": 48.0,
+  "fixtures": [
+    "shared_3_4",
+    "uncoupled_commensurate",
+    "detuned_1pct",
+    "detuned_8pct",
+    "unrelated",
+    "shared_drift",
+    "shared_cubic",
+    "shape_change",
+    "channel_change",
+    "additive_12",
+    "additive_12_dense",
+    "weak_fundamental",
+    "absent_fundamental",
+    "rank_one",
+    "one_absent",
+    "colored_noise"
+  ],
+  "frozen_rules": "No parameter or candidate-menu tuning after this freeze. Report failures/aliases. Any substantive correction requires a new protocol and explicit disclosure of prior result access.",
+  "frozen_utc": "2026-12-03T08:59:00.842106+00:00",
+  "held_out_seeds": [
+    101,
+    211,
+    307
+  ],
+  "native_context_scope": "Targeted, partly overlapping contexts in one known recording, not independent generalization examples",
+  "native_contexts_seconds": [
+    [
+      20.0,
+      44.0
+    ],
+    [
+      352.0,
+      376.0
+    ],
+    [
+      368.0,
+      392.0
+    ],
+    [
+      380.0,
+      404.0
+    ]
+  ],
+  "native_evidence_sha256": "95dd63a9ebd608700bb619fae07d9fd8c9cff7a05b7526881229ae398fb57a48",
+  "native_input": "Untransformed six canonical band envelopes from the exact previously used wheel; no transcription/MIDI timing or roles enter inference",
+  "references": "Supplied MIDI/PDF transcriptions are fallible observations, not ground truth. Synthetic timing is known by construction without asserting performance accuracy.",
+  "schema": "mixed-rhythm-frozen-protocol/1",
+  "shared_ratio_menu": [
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      2,
+      7
+    ],
+    [
+      3,
+      7
+    ],
+    [
+      4,
+      7
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      6,
+      7
+    ]
+  ],
+  "source_sha256": {
+    "capture_schism_band_evidence.py": "6b5056d4ceca9bb9d0bca06c3a0827f64620c6c8387b350f537bada5536fb79c",
+    "mixed_rhythm_fixtures.py": "581514dd63dca00ff8bacf093371ac1fff4f1b9de1b857c549a0fcd2f63b1c7b",
+    "mixed_rhythm_models.py": "a1075953c8c1a7c12fb21340f0c4ec1f51667301e6ea1a9b5f7de3595d28614e",
+    "run_mixed_rhythm_research.py": "1f61cb0daed9e9bb1b593b522bbfbc9982128cbd4c29148980583ec8a2faba82",
+    "test_mixed_rhythm_fixtures.py": "414c693136a7b3e9238cc449a5fd0307a81e4dfe33c0672f5bd8f30090f4eed0",
+    "test_mixed_rhythm_models.py": "326df71b1d07447f2ccb39e5945a0e2afcba257cc1cd95bceec20faa0e1e07e9"
+  },
+  "validation_status_at_freeze": {
+    "fixture_tests_passed": 9,
+    "held_out_experiments_run": false,
+    "model_tests_passed": 17,
+    "native_models_run": false
+  }
+}
