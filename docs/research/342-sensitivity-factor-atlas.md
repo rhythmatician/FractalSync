@@ -75,8 +75,8 @@ gap.
 | --- | --- | --- |
 | Analytic factor | `sensitivity_atlas/field.rs` | Evaluate \(\log|B|\), its Cartesian gradient and Hessian from one analytic expression. |
 | Parameter charts | `sensitivity_atlas/membership.rs` and exact polynomial images in `mod.rs` | Build rectangular tiles in Cartesian \(c\) or marked multiplier \(m\) coordinates, with \(c=m(2-m)/4\). |
-| Adaptive address bounds | `sensitivity_atlas/interval.rs`, `certificate.rs` | Enclose all Julia addresses with 80-bit outward dyadic rational arithmetic, retaining complete prefix coverage and explicit budget outcomes. |
-| Boundary-to-interior certificates | `sensitivity_atlas/mod.rs` | Cover every edge continuously with parameter boxes, then apply maximum modulus under a whole-tile motion-domain guard. |
+| Adaptive address bounds | `sensitivity_atlas/interval.rs`, `certificate.rs` | Enclose all Julia addresses with direct boxes or centered Taylor bounds in 80-bit outward dyadic rational arithmetic, retaining complete prefix coverage and explicit budget outcomes. |
+| Boundary-to-interior certificates | `sensitivity_atlas/domain.rs`, `mod.rs`, `refinement.rs` | Cover every edge continuously with parameter boxes, apply maximum modulus under a whole-tile motion-domain guard, and allocate the tile-refinement budget deterministically. |
 
 Both the builder and runtime evaluator are Rust-owned under ADR 0001. Construction
 is offline. A prepared query performs chart membership, tree lookup and an
@@ -136,26 +136,60 @@ images. Their spatial derivatives have modulus at most \(q\). Uniform contractio
 therefore gives unique address limits, and every bounded orbit has an address.
 The filled set has empty interior: on a hypothetical interior disk, bounded
 iterates would have uniformly bounded derivatives by Cauchy's estimate, whereas
-\(|(f_c^n)'|\ge(2a)^n\). Thus \(K_c=J_c\). Choosing a common disk and root sheet on
-a parameter neighborhood gives locally uniform holomorphic address limits and
-actual parameter derivatives. Differentiated conjugacy gives
+\(|(f_c^n)'|\ge(2a)^n\). Thus \(K_c=J_c\). A consistent root sheet and uniform
+contraction on a parameter neighborhood give locally uniform holomorphic address
+limits and actual parameter derivatives. Differentiated conjugacy gives
 
 \[
 V(g_s(z))=\frac{V(z)-1}{2g_s(z)},\qquad |V|\le M.
 \]
 
-The executable guard for a compact parameter rectangle uses its outward bounds
-\(C_{\min},C_{\max}\), \(R_{\max}=R(C_{\max})\), and requires
+### Two domain guards with different jobs
+
+Both guards use outward bounds \(C_{\min},C_{\max}\) for \(|c|\) on a compact
+parameter rectangle and \(R_{\max}=R(C_{\max})\). The original `CommonDisk` guard
+requires
 
 \[
 -\max\Re c>R_{\max},\qquad C_{\min}-R_{\max}>1/4.
 \]
 
-The first condition fixes the principal inverse square root over the common disk;
-the second supplies strict contraction. Strict inequalities give a neighborhood
-of the closed tile. They are sufficient far-exterior conditions, not a global
-classification of hyperbolic parameters. Unsupported near-Shore tiles are
-reported explicitly, including the vicinity of \(c=-2\).
+The first condition fixes the principal inverse square root over one disk
+\(|z|\le R_{\max}\) for every parameter in the rectangle. That disk is invariant
+because \(R_{\max}^2=R_{\max}+C_{\max}\); the second condition gives a uniform
+contraction factor
+\(q=[2\sqrt{C_{\min}-R_{\max}}]^{-1}<1\). This stronger guard remains mandatory
+for interval prefix searches, including the Taylor method below. Those searches
+combine a whole parameter box with an independent whole-tail enclosure, so a
+pointwise disk argument alone would not justify their interval propagation.
+
+The round-2 `PointwiseDisks` guard is sufficient for the whole-tile holomorphic
+motion needed by maximum modulus. It allows the invariant disk to vary with
+the parameter: \(|z|\le R(|c|)\). Put \(x=-\Re c\), and let \(x_{\min}\) be its
+lower bound and \(y_{\max}=\max|\Im c|\). The executable conditions are
+
+\[
+x_{\min}>2,\qquad
+x_{\min}^3(x_{\min}-2)>y_{\max}^2,\qquad
+C_{\min}-R(C_{\min})>1/4.
+\]
+
+For \(x>2\), the root-sheet condition \(x>R(|c|)\) is equivalent to
+\(x^3(x-2)>(\Im c)^2\). Its left side increases with \(x\), so the displayed
+endpoint test proves the same principal inverse-root choice throughout the
+rectangle. Also, \(C-R(C)\) increases here. Its value at \(C_{\min}\) therefore
+gives a uniform \(q<1\) on all the varying disks. Finite inverse compositions
+with one fixed address are holomorphic on a common parameter neighborhood;
+successive compositions differ by at most \(2R_{\max}q^n\). Their locally uniform
+limits give the required common labelled Julia motion. One invariant disk shared
+by every parameter is unnecessary for this conclusion.
+
+All these inequalities are strict, so compactness supplies a neighborhood of the
+closed tile. They remain sufficient far-exterior conditions, not a classification
+of hyperbolic parameters. Unsupported near-Shore tiles are reported explicitly,
+including the vicinity of \(c=-2\). A tile passing `PointwiseDisks` can still need
+edge subdivision before its parameter boxes pass `CommonDisk` and admit interval
+certificates. The weaker whole-tile test never bypasses that arithmetic guard.
 
 ### Exact arithmetic and adaptive address search
 
@@ -184,6 +218,114 @@ Node/depth caps retain an enclosure and an unresolved result. The caps are work
 budgets; neither an exhausted search nor a small search gap becomes an accepted
 analytic tile.
 
+### Centered Taylor value certificates
+
+Direct boxes lose the dependence between \(V(c)\) and \(B(c)\) as the parameter
+varies. The `CenteredTaylor` method retains the original direct upper bound and
+intersects it with a centered expansion of each normalized holomorphic branch.
+It uses derivatives to certify values of \(F\); it does not infer derivatives of
+the supremum from a value bound.
+
+For each address write \(V_j=\partial_c^j z\), \(j=1,2,3\). Differentiating
+\(z_{\rm tail}=z_{\rm new}^2+c\) gives
+
+\[
+V_{1,\rm new}=\frac{V_{1,\rm tail}-1}{2z_{\rm new}},\qquad
+V_{2,\rm new}=\frac{V_{2,\rm tail}-2V_{1,\rm new}^2}{2z_{\rm new}},
+\]
+
+\[
+V_{3,\rm new}=
+\frac{V_{3,\rm tail}-6V_{1,\rm new}V_{2,\rm new}}{2z_{\rm new}}.
+\]
+
+With the common-disk contraction factor \(q\), uniform derivative caps are
+
+\[
+M_1=\frac q{1-q},\qquad
+M_2=\frac{2qM_1^2}{1-q},\qquad
+M_3=\frac{6qM_1M_2}{1-q}.
+\]
+
+The derivative suprema are finite before rearranging these recurrence
+inequalities: the common holomorphic-motion neighborhood and uniform spatial
+bound supply uniform Cauchy estimates. Starting each prefix with the complete
+tail supports \(|z|\le R_{\max}\), \(|V_j|\le M_j\), the implementation propagates
+all three recurrences with outward arithmetic. Intersections with the global
+support squares retain every genuine tail. These are parameter derivatives of
+actual address points, not derivatives of interval endpoints.
+
+Normalization uses derivatives of the same analytic factor \(B=A'\):
+
+\[
+p'=\frac1{1-2p},\quad p''=2(p')^3,\quad p'''=12(p')^5,
+\]
+
+\[
+B=\frac{-p'-1}{2A},\qquad
+B'=\frac{-p''-2B^2}{2A},\qquad
+B''=\frac{-p'''-6BB'}{2A}.
+\]
+
+Thus for \(W=V_1/B\),
+
+\[
+W'=\frac{V_2-WB'}B,\qquad
+W''=\frac{V_3-2W'B'-WB''}B.
+\]
+
+Let \(c_0\) be the exact midpoint of the parameter rectangle and
+\(\Delta=c-c_0\). Convexity keeps the whole segment from \(c_0\) to \(c\) inside
+the rectangle, so
+
+\[
+W(c)=W(c_0)+\Delta W'(c_0)+\mathcal R(c),\qquad
+|\mathcal R(c)|\le\frac{|\Delta|^2}{2}
+\sup_{\text{whole parameter box}}|W''|.
+\]
+
+The center enclosures contain \(W(c_0)\) and \(W'(c_0)\) for every tail of the
+prefix. If rounding widens the exact midpoint to an interval, that interval still
+contains \(c_0\) and stays inside the original box; the outward difference box
+contains every \(c-c_0\). A center-only bound on \(W''\) would be insufficient.
+The remainder always uses derivatives enclosed over the whole parameter box.
+
+A cheap address-independent remainder bound follows from
+\(b=\inf|B|>0\), \(b_1=\sup|B'|\), and \(b_2=\sup|B''|\), all on that box:
+
+\[
+\sup|W''|\le
+\frac{M_3}{b}+\frac{2M_2b_1}{b^2}
++\frac{M_1b_2}{b^2}+\frac{2M_1b_1^2}{b^3}.
+\]
+
+When this remainder prevents acceptance but the linear Taylor part is below the
+target, the implementation also computes a prefix-specific whole-box \(W''\)
+enclosure. Each prefix retains the minimum of its direct upper bound and the
+available valid Taylor upper bounds. Acceptance still requires a complete
+address-cover upper bound at most \(1+\delta\).
+
+The search can tighten derivative caps without assuming its desired conclusion.
+Before removing a prefix from the heap, let
+
+\[
+H=\max(\text{current uniform lower witness},\ \text{active heap maximum}).
+\]
+
+This is already an upper bound for every address on the whole parameter box:
+active prefixes remain covered by the heap, and previously pruned prefixes had
+upper bounds below a lower witness that can only increase. Consequently,
+
+\[
+\widetilde M_1=\min\!\left(M_1,\ H\sup_{\text{box}}|B|\right)
+\]
+
+is a valid new cap on \(|V_1|\). Substituting it into the displayed \(M_2,M_3\)
+formulas gives new valid derivative caps. Both children use this same pre-removal
+complete-cover bound; older heap bounds remain valid even if looser. The target
+\(1+\delta\), a sampled maximum, and a center-only response bound never enter
+this bootstrap as assumed whole-box bounds.
+
 ### Complete boundary coverage
 
 For each address, \(V_\omega(c)/B(c)\) is holomorphic on the common parameter
@@ -195,17 +337,39 @@ neighborhood. Maximum modulus gives
 \]
 
 For multiplier tiles, apply the same argument to the holomorphic composition
-with \(P(m)\). The builder first validates the entire image rectangle, then
-recursively encloses whole edge segments until each meets the target. Corner
+with \(P(m)\). The builder first validates the entire image rectangle using its
+configured motion-domain guard, then recursively encloses whole edge segments
+until each passes the stronger interval guard and meets the value target. Corner
 sampling would not suffice. If boundary refinement exhausts its budget, the
 builder can subdivide the parameter tile within a separate leaf/depth budget.
 
+By default, new builds allocate tile-refinement work by largest chart area first.
+Equal midpoint quadtree subdivision makes a depth-\(d\) tile's area exactly \(4^{-d}\)
+times the root area, so increasing depth gives this ordering without a
+floating-point area comparison; node identity breaks ties deterministically.
+This allocates work across pending tiles under a fixed budget. It does not change
+the acceptance test, fill unresolved regions, or rank tiles by area in another
+coordinate chart. The original depth-first order remains selectable for
+controlled comparisons.
+
 The artifact records every accepted segment and its exact rational upper bound.
 `verify_and_load` checks tree topology, complete edge coverage, common motion
-domains and replays each segment's address bound. It does not trust serialized
-acceptance flags. Tile midpoints must be exactly representable in binary64,
-so the runtime partition matches the rational domain. Residual upper bounds are
+domains and replays each segment's address bound. Replay uses the original
+configured target, enclosure method and search budget, then independently checks
+that the recomputed upper bound does not exceed the segment's recorded bound.
+Using the recorded bound as the search target could change the target-dependent
+Taylor work and subsequent prefix order. Serialized acceptance flags alone are
+never sufficient. Tile midpoints must be exactly representable in binary64, so
+the runtime partition matches the rational domain. Residual upper bounds are
 rounded upward when preparing the compact runtime representation.
+
+Version-2 artifacts persist `enclosure_method`, `refinement_order` and
+`motion_domain`. Fresh build defaults are `CenteredTaylor`, `LargestAreaFirst`
+and `PointwiseDisks`. Missing policy fields deserialize to `Box`, `DepthFirst`
+and `CommonDisk`, preserving version-1 evidence semantics. Version-1 artifacts
+are accepted only with those original policies; they still undergo boundary
+coverage checks and certificate replay. This compatibility does not upgrade old
+coverage claims to the new algorithms' results.
 
 ## Coherent jets, seams and regularization
 
@@ -276,12 +440,16 @@ does not assume exact dominance when accepting two-dimensional tiles.
 
 ## Reproduction and adoption boundary
 
-### Recorded prototype run
+### Recorded round-1 baseline
 
 The checked-in [report](342-sensitivity-atlas/report.json) and its three evidence
-artifacts retain the complete successful and unsuccessful results. This run used
-native x86-64 Linux, Rust 1.100.1, release optimization, seven batches of 10,000
-varying warm queries, and the budgets recorded in each artifact.
+artifacts retain the complete successful and unsuccessful round-1 results, using
+direct boxes, depth-first refinement and the common-disk whole-tile guard. The
+measurements below remain that baseline; the
+[round-2 results note](342-sensitivity-atlas-round2.md) records comparisons for
+the revised construction. This baseline run used native
+x86-64 Linux, Rust 1.100.1, release optimization, seven batches of 10,000 varying
+warm queries, and the budgets recorded in each artifact.
 
 | Fixture | Requested residual tolerance | Accepted / unresolved leaves | Covered chart area | Construction | Prepared tile data |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -297,8 +465,8 @@ comparison against a raster. The multiplier fixture contains different physical
 parameters, so its larger construction cost does not establish a general chart
 ranking.
 
-The corridor result is a construction failure at the stated budget, including
-an unresolved \(c=-10\) query in that particular artifact. The small independent
+The round-1 corridor result is a construction failure at the stated budget,
+including an unresolved \(c=-10\) query in that particular artifact. The small independent
 Cartesian artifact does cover \(-10\). The broad artifact uses only 16 leaves
 and 64 attempted boundary segments per tile; conservative box dependency and
 depth-first allocation exhaust these budgets. No unresolved region is silently
@@ -321,8 +489,8 @@ the full integration/potential/rendering paths were not benchmarked. In
 particular, this does not compare against the log bowl's analytic exterior
 handoff at \(-10\).
 
-The actionable result is local: prepared analytic-factor queries are inexpensive,
-and one shared analytic formula removes tile-fit seams. The limiting work in this
+The actionable round-1 result is local: prepared analytic-factor queries are
+inexpensive, and one shared analytic formula removes tile-fit seams. The limiting work in this
 prototype is constructing useful certified coverage. Derivative fidelity and
 near-Shore behavior remain separate unresolved requirements.
 
@@ -333,7 +501,11 @@ cargo test --locked -p runtime_core --release --features experimental-sensitivit
 cargo run --locked -p runtime_core --release --features experimental-sensitivity-atlas --example sensitivity_atlas_probe -- tmp/sensitivity-atlas
 ```
 
-The probe writes versioned evidence artifacts and a report of construction work,
+The original probe explicitly selects `Box`, `DepthFirst` and `CommonDisk` to
+retain the round-1 algorithm and budget choices despite the revised defaults.
+See the [round-2 results note](342-sensitivity-atlas-round2.md) for the new
+construction comparisons and their reproduction commands. The original probe
+writes versioned evidence artifacts and a report of construction work,
 accepted/unresolved coverage, runtime storage and native query timings. Runtime
 timings exclude construction and certificate replay. The SDF comparison runs the
 actual raster bridge on its supported domain; it is a cost comparison between

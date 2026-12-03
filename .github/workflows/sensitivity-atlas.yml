@@ -6,6 +6,7 @@ on:
       - 'runtime-core/**'
       - 'Cargo.toml'
       - 'Cargo.lock'
+      - 'docs/research/342-sensitivity-atlas/round2/combined.atlas.json'
       - '.github/workflows/sensitivity-atlas.yml'
   workflow_dispatch:
 
@@ -22,5 +23,5 @@ jobs:
           toolchain: stable
       - name: Check interval certificates, coherent jets, coverage, and artifact replay
         run: cargo test --locked -p runtime_core --release --features experimental-sensitivity-atlas --lib sensitivity_atlas
-      - name: Build the reproducible offline probe
-        run: cargo build --locked -p runtime_core --release --features experimental-sensitivity-atlas --example sensitivity_atlas_probe
+      - name: Build the reproducible offline probes
+        run: cargo build --locked -p runtime_core --release --features experimental-sensitivity-atlas --example sensitivity_atlas_probe --example sensitivity_atlas_refinement

@@ -35,7 +35,9 @@ python = ["pyo3", "pyo3/extension-module", "pythonize"]
 wasm = ["wasm-bindgen", "js-sys"]
 
 experimental-operational-field = []
-experimental-sensitivity-atlas = ["dep:num-bigint", "dep:num-rational", "dep:num-traits"]
+# Evidence domains and tolerances must retain their exact binary64 endpoints
+# across JSON round trips, before conversion to rational intervals.
+experimental-sensitivity-atlas = ["dep:num-bigint", "dep:num-rational", "dep:num-traits", "serde_json/float_roundtrip"]
 
 default = []
 
@@ -57,6 +59,10 @@ required-features = ["experimental-operational-field"]
 
 [[example]]
 name = "sensitivity_atlas_probe"
+required-features = ["experimental-sensitivity-atlas"]
+
+[[example]]
+name = "sensitivity_atlas_refinement"
 required-features = ["experimental-sensitivity-atlas"]
 
 [build-dependencies]

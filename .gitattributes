@@ -1,2 +1,4 @@
 * text=auto eol=lf
 docs/research/342-sensitivity-atlas/*.json linguist-generated=true
+docs/research/342-sensitivity-atlas/round2/*.json linguist-generated=true
+docs/research/342-sensitivity-atlas/round2/coverage.svg linguist-generated=true

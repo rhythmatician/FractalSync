@@ -8,22 +8,31 @@
 //! for derivatives of the possibly nonsmooth whole-Julia supremum.
 
 pub mod certificate;
+pub mod domain;
 pub mod field;
 pub mod interval;
 pub mod membership;
+pub mod refinement;
 #[cfg(test)]
 mod tests;
 
-use certificate::{certify, validate_domain, SearchBudget, Termination};
+pub use certificate::EnclosureMethod;
+use certificate::{certify_with_method, SearchBudget, Termination};
+use domain::validate_motion_domain;
+pub use domain::MotionDomainGuard;
 use field::{exterior_preimage_jet, SensitivityJet};
 use interval::{ComplexInterval, Interval, Rational};
 pub use membership::CoordinateChart;
 use num_complex::Complex64;
 use num_traits::{One, ToPrimitive};
+pub use refinement::RefinementOrder;
+use refinement::RefinementQueue;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 pub const ATLAS_VERSION: &str =
+    "experimental-sensitivity-atlas/2;exterior-preimage;value-bound-only";
+const LEGACY_ATLAS_VERSION: &str =
     "experimental-sensitivity-atlas/1;exterior-preimage;value-bound-only";
 pub type Box2 = [[f64; 2]; 2];
 
@@ -40,6 +49,13 @@ pub struct BuildConfig {
     pub max_boundary_segments: usize,
     pub max_prefixes: usize,
     pub max_address_depth: usize,
+    /// Missing fields in v1 artifacts select the original algorithms.
+    #[serde(default)]
+    pub enclosure_method: EnclosureMethod,
+    #[serde(default)]
+    pub refinement_order: RefinementOrder,
+    #[serde(default)]
+    pub motion_domain: MotionDomainGuard,
 }
 
 impl Default for BuildConfig {
@@ -54,6 +70,9 @@ impl Default for BuildConfig {
             max_boundary_segments: 512,
             max_prefixes: 255,
             max_address_depth: 16,
+            enclosure_method: EnclosureMethod::CenteredTaylor,
+            refinement_order: RefinementOrder::LargestAreaFirst,
+            motion_domain: MotionDomainGuard::PointwiseDisks,
         }
     }
 }
@@ -244,7 +263,8 @@ struct Builder {
 impl Builder {
     fn certify_tile(&mut self, bounds: Box2) -> Result<(Rational, Vec<EdgeEvidence>), String> {
         let c = parameter_box(self.artifact.config.chart, bounds)?;
-        validate_domain(&c).map_err(|e| e.to_string())?;
+        validate_motion_domain(&c, self.artifact.config.motion_domain)
+            .map_err(|e| e.to_string())?;
         let target = self.artifact.config.target();
         let mut upper = Rational::one();
         let mut evidence = Vec::new();
@@ -267,7 +287,12 @@ impl Builder {
                 if accepted.is_none() {
                     let parameter = parameter_box(self.artifact.config.chart, segment)?;
                     self.artifact.certificate_calls += 1;
-                    match certify(&parameter, &target, self.artifact.config.budget()) {
+                    match certify_with_method(
+                        &parameter,
+                        &target,
+                        self.artifact.config.budget(),
+                        self.artifact.config.enclosure_method,
+                    ) {
                         Ok(result) => {
                             self.artifact.evaluated_prefixes += result.evaluated_prefixes;
                             if result.termination == Termination::Certified
@@ -316,36 +341,51 @@ impl Builder {
         Ok((upper, evidence))
     }
 
-    fn tile(&mut self, bounds: Box2, depth: usize) -> usize {
-        let id = self.artifact.nodes.len();
+    fn build_tiles(&mut self, bounds: Box2) {
         self.artifact.nodes.push(Node {
             bounds,
-            depth,
+            depth: 0,
             kind: NodeKind::Unresolved {
                 reason: "not evaluated".into(),
             },
         });
-        match self.certify_tile(bounds) {
-            Ok((upper, boundary)) => {
-                self.artifact.nodes[id].kind = NodeKind::Accepted {
-                    residual_upper_exact: upper.to_string(),
-                    boundary,
-                };
-            }
-            Err(reason) => {
-                self.artifact.nodes[id].kind = NodeKind::Unresolved { reason };
-                if depth < self.artifact.config.max_tile_depth
-                    && self.leaves + 3 <= self.artifact.config.max_leaves
-                {
-                    if let Ok(boxes) = quadrants(bounds) {
-                        self.leaves += 3;
-                        let children = boxes.map(|b| self.tile(b, depth + 1));
-                        self.artifact.nodes[id].kind = NodeKind::Split { children };
+        let mut queue = RefinementQueue::new(self.artifact.config.refinement_order);
+        queue.push_root(0);
+        while let Some(id) = queue.pop() {
+            let bounds = self.artifact.nodes[id].bounds;
+            let depth = self.artifact.nodes[id].depth;
+            match self.certify_tile(bounds) {
+                Ok((upper, boundary)) => {
+                    self.artifact.nodes[id].kind = NodeKind::Accepted {
+                        residual_upper_exact: upper.to_string(),
+                        boundary,
+                    };
+                }
+                Err(reason) => {
+                    self.artifact.nodes[id].kind = NodeKind::Unresolved { reason };
+                    if depth < self.artifact.config.max_tile_depth
+                        && self.leaves + 3 <= self.artifact.config.max_leaves
+                    {
+                        if let Ok(boxes) = quadrants(bounds) {
+                            self.leaves += 3;
+                            let children = boxes.map(|bounds| {
+                                let child = self.artifact.nodes.len();
+                                self.artifact.nodes.push(Node {
+                                    bounds,
+                                    depth: depth + 1,
+                                    kind: NodeKind::Unresolved {
+                                        reason: "not evaluated".into(),
+                                    },
+                                });
+                                child
+                            });
+                            self.artifact.nodes[id].kind = NodeKind::Split { children };
+                            queue.push_children(children, depth + 1);
+                        }
                     }
                 }
             }
         }
-        id
     }
 }
 
@@ -366,7 +406,7 @@ impl AtlasArtifact {
             leaves: 1,
             edge_cache: HashMap::new(),
         };
-        builder.tile(root, 0);
+        builder.build_tiles(root);
         let artifact = builder.artifact;
         let prepared = artifact.prepare(false)?;
         Ok((artifact, prepared))
@@ -443,9 +483,14 @@ impl AtlasArtifact {
 
     fn prepare(&self, replay: bool) -> Result<PreparedAtlas, String> {
         self.config.validate()?;
-        if self.version != ATLAS_VERSION
+        let legacy = self.version == LEGACY_ATLAS_VERSION;
+        if (self.version != ATLAS_VERSION && !legacy)
             || self.nodes.is_empty()
             || self.nodes.len() > self.config.max_leaves * 2
+            || (legacy
+                && (self.config.enclosure_method != EnclosureMethod::Box
+                    || self.config.refinement_order != RefinementOrder::DepthFirst
+                    || self.config.motion_domain != MotionDomainGuard::CommonDisk))
         {
             return Err("invalid atlas version or node count".into());
         }
@@ -516,8 +561,11 @@ impl AtlasArtifact {
                 {
                     return Err("accepted tile exceeds its value tolerance".into());
                 }
-                validate_domain(&parameter_box(self.config.chart, node.bounds)?)
-                    .map_err(|e| e.to_string())?;
+                validate_motion_domain(
+                    &parameter_box(self.config.chart, node.bounds)?,
+                    self.config.motion_domain,
+                )
+                .map_err(|e| e.to_string())?;
                 for (edge, whole) in edges(node.bounds).into_iter().enumerate() {
                     let axis = if edge < 2 { 0 } else { 1 };
                     let fixed = 1 - axis;
@@ -544,10 +592,14 @@ impl AtlasArtifact {
                             return Err("invalid edge residual bound".into());
                         }
                         if replay {
-                            let checked = certify(
+                            let checked = certify_with_method(
                                 &parameter_box(self.config.chart, piece.bounds)?,
-                                &bound,
+                                // Replay the original search choices. Taylor work and
+                                // prefix priority can depend on the acceptance target.
+                                // The stored tighter bound is checked independently below.
+                                &self.config.target(),
                                 self.config.budget(),
+                                self.config.enclosure_method,
                             )
                             .map_err(|e| e.to_string())?;
                             if checked.termination != Termination::Certified

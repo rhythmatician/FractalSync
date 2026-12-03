@@ -11,6 +11,7 @@ fn small_config(chart: CoordinateChart, bounds: Box2) -> BuildConfig {
         max_boundary_segments: 8,
         max_prefixes: 63,
         max_address_depth: 12,
+        ..BuildConfig::default()
     }
 }
 
@@ -115,6 +116,93 @@ fn serialized_artifact_replays_certificates_and_preserves_runtime_results() {
         .err()
         .expect("unproved smaller bound must be rejected");
     assert!(error.contains("certificate replay"), "{error}");
+}
+
+#[test]
+fn taylor_builder_certifies_full_sized_edges_and_replays_the_original_target() {
+    let config = BuildConfig {
+        bounds: [[-10.125, -9.875], [-0.125, 0.125]],
+        max_prefixes: 127,
+        ..small_cartesian()
+    };
+    // No tile or boundary subdivision is available. This exercises the Taylor
+    // enclosure on entire edges, rather than only on nearly point-sized boxes.
+    let (artifact, original) = AtlasArtifact::build(config).unwrap();
+    let stats = artifact.statistics();
+    assert_eq!(stats.accepted_leaves, 1);
+    assert_eq!(stats.unresolved_leaves, 0);
+    assert_eq!(stats.accepted_boundary_segments, 4);
+    assert_eq!(stats.accepted_chart_area_fraction, 1.0);
+    let (_, replayed) = AtlasArtifact::verify_and_load(&artifact.to_json().unwrap()).unwrap();
+    for c in [
+        Complex64::new(-10.0, 0.0),
+        Complex64::new(-10.125, -0.125),
+        Complex64::new(-9.875, 0.125),
+        Complex64::new(-10.0, 0.0625),
+    ] {
+        let before = original.query(c).unwrap();
+        let after = replayed.query(c).unwrap();
+        assert_eq!(before.jet, after.jet);
+        assert_eq!(before.residual_upper, after.residual_upper);
+        assert!(after.residual_upper <= (1.0_f64 + 0.01).next_up());
+    }
+    assert!(replayed
+        .query(Complex64::new((-9.875_f64).next_up(), 0.0))
+        .is_err());
+}
+
+#[test]
+fn saved_evidence_preserves_exact_binary64_parameter_endpoints() {
+    let y = 1.0198521785391315;
+    let config = BuildConfig {
+        bounds: [[-10.000244140625, -9.999755859375], [y, y + 1.0 / 4096.0]],
+        ..small_cartesian()
+    };
+    let bounds = config.bounds;
+    let (artifact, original) = AtlasArtifact::build(config).unwrap();
+    assert_eq!(artifact.statistics().accepted_leaves, 1);
+    let json = artifact.to_json().unwrap();
+    // The default fast JSON parser shifted this endpoint by one ULP. The
+    // experimental feature enables float_roundtrip so evidence is replayed on
+    // precisely the parameter domain that was originally certified.
+    let parsed: AtlasArtifact = serde_json::from_str(&json).unwrap();
+    assert_eq!(parsed.config.bounds, bounds);
+    assert_eq!(parsed.nodes[0].bounds, bounds);
+    let (_, replayed) = AtlasArtifact::verify_and_load(&json).unwrap();
+    let c = Complex64::new(-10.0, y);
+    assert_eq!(
+        original.query(c).unwrap().jet,
+        replayed.query(c).unwrap().jet
+    );
+    assert_eq!(
+        original.query(c).unwrap().residual_upper,
+        replayed.query(c).unwrap().residual_upper
+    );
+}
+
+#[test]
+fn saved_corridor_evidence_replays_complete_coverage_and_boundary_queries() {
+    let evidence =
+        include_str!("../../../docs/research/342-sensitivity-atlas/round2/combined.atlas.json");
+    let (artifact, atlas) = AtlasArtifact::verify_and_load(evidence).unwrap();
+    let stats = artifact.statistics();
+    assert_eq!(artifact.config.bounds, [[-12.0, -3.0], [-0.25, 0.25]]);
+    assert_eq!(stats.unresolved_leaves, 0);
+    assert_eq!(stats.accepted_chart_area_fraction, 1.0);
+    assert!(stats.largest_residual_upper.unwrap() <= 1.02_f64.next_up());
+    // Include root corners, internal seams, and the authored exterior landmark.
+    // Coverage is proved by the replayed continuous edges, not these samples.
+    for x in [-12.0, -10.0, -7.5, -5.25, -3.0] {
+        for y in [-0.25, -0.125, 0.0, 0.125, 0.25] {
+            let c = Complex64::new(x, y);
+            let sample = atlas.query(c).unwrap();
+            assert_eq!(sample.jet, exterior_preimage_jet(c).unwrap());
+            assert!(sample.residual_upper <= 1.02_f64.next_up());
+        }
+    }
+    assert!(atlas
+        .query(Complex64::new((-3.0_f64).next_up(), 0.0))
+        .is_err());
 }
 
 #[test]
@@ -292,4 +380,44 @@ fn artifact_leaf_budget_is_checked_independently_of_the_node_count_bound() {
         evaluated_prefixes: 0,
     };
     assert!(artifact.prepare(false).is_err());
+}
+
+#[test]
+fn legacy_artifacts_select_the_original_algorithms_and_replay_their_bounds() {
+    let config = BuildConfig {
+        enclosure_method: EnclosureMethod::Box,
+        refinement_order: RefinementOrder::DepthFirst,
+        motion_domain: MotionDomainGuard::CommonDisk,
+        ..small_cartesian()
+    };
+    let (artifact, original) = AtlasArtifact::build(config).unwrap();
+    let mut value = serde_json::to_value(artifact).unwrap();
+    value["version"] = LEGACY_ATLAS_VERSION.into();
+    let config = value["config"].as_object_mut().unwrap();
+    config.remove("enclosure_method");
+    config.remove("refinement_order");
+    config.remove("motion_domain");
+    let (loaded_artifact, loaded) = AtlasArtifact::verify_and_load(&value.to_string()).unwrap();
+    assert_eq!(
+        loaded_artifact.config.enclosure_method,
+        EnclosureMethod::Box
+    );
+    assert_eq!(
+        loaded_artifact.config.refinement_order,
+        RefinementOrder::DepthFirst
+    );
+    assert_eq!(
+        loaded_artifact.config.motion_domain,
+        MotionDomainGuard::CommonDisk
+    );
+    let c = Complex64::new(-10.0, 0.0);
+    assert_eq!(original.query(c).unwrap().jet, loaded.query(c).unwrap().jet);
+    assert_eq!(
+        original.query(c).unwrap().residual_upper,
+        loaded.query(c).unwrap().residual_upper
+    );
+
+    // A v1 label cannot silently opt into a different proof algorithm.
+    value["config"]["enclosure_method"] = "centered_taylor".into();
+    assert!(AtlasArtifact::verify_and_load(&value.to_string()).is_err());
 }

@@ -10,7 +10,8 @@ use runtime_core::distance_field::load_builtin_distance_field;
 use runtime_core::geometry_provider::{GeometryProvider, RasterBridgeProvider};
 use runtime_core::sensitivity_atlas::field::{exterior_preimage_jet, SensitivityJet};
 use runtime_core::sensitivity_atlas::{
-    AtlasArtifact, BuildConfig, CoordinateChart, PreparedAtlas, ATLAS_VERSION,
+    AtlasArtifact, BuildConfig, CoordinateChart, EnclosureMethod, MotionDomainGuard, PreparedAtlas,
+    RefinementOrder, ATLAS_VERSION,
 };
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -157,6 +158,11 @@ fn main() -> Result<(), String> {
     std::fs::create_dir_all(output).map_err(|e| e.to_string())?;
 
     let compact = BuildConfig {
+        // Preserve the recorded first-round baseline after fresh-build defaults
+        // change. The refinement example compares the newer construction modes.
+        enclosure_method: EnclosureMethod::Box,
+        refinement_order: RefinementOrder::DepthFirst,
+        motion_domain: MotionDomainGuard::CommonDisk,
         max_leaves: 16,
         max_boundary_depth: 8,
         max_boundary_segments: 128,

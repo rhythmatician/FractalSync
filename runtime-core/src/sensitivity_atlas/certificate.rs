@@ -8,6 +8,7 @@
 
 use super::interval::{ComplexInterval, Interval, IntervalError, Rational};
 use num_traits::{One, Zero};
+use serde::{Deserialize, Serialize};
 use std::{cmp::Ordering, collections::BinaryHeap, fmt};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -23,6 +24,16 @@ impl Default for SearchBudget {
             max_depth: 16,
         }
     }
+}
+
+/// Construction method is persisted by the atlas, so replay can reproduce
+/// either the original direct boxes or the stronger centered Taylor bounds.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EnclosureMethod {
+    #[default]
+    Box,
+    CenteredTaylor,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -212,6 +223,248 @@ impl ExteriorEnclosure {
     }
 }
 
+#[derive(Clone)]
+struct PointJet {
+    z: ComplexInterval,
+    first: ComplexInterval,
+    second: ComplexInterval,
+    third: ComplexInterval,
+}
+
+struct RatioJet {
+    value: ComplexInterval,
+    first: ComplexInterval,
+    second: ComplexInterval,
+}
+
+/// Full parameter derivatives of genuine address points. The derivative
+/// supports are uniform over all addresses, not derivatives of interval boxes.
+struct DifferentialEnclosure {
+    c: ComplexInterval,
+    domain: DomainBounds,
+    caps: [Rational; 3],
+    factor: [ComplexInterval; 3],
+    factor_magnitudes: [Interval; 3],
+    global_ratio_second: Rational,
+}
+
+impl DifferentialEnclosure {
+    fn new(c: &ComplexInterval) -> Result<Self, CertificateError> {
+        let domain = validate_domain(c)?;
+        let one = ComplexInterval::integer(1);
+        let p = one
+            .add(&one.sub(&c.scale(4)).sqrt_positive()?)
+            .div(&ComplexInterval::integer(2))?;
+        let p_first = one.div(&one.sub(&p.scale(2)))?;
+        let p_first_squared = p_first.mul(&p_first);
+        let p_second = p_first.mul(&p_first_squared).scale(2);
+        let p_third = p_first
+            .mul(&p_first_squared)
+            .mul(&p_first_squared)
+            .scale(12);
+        let a = p.neg().sub(c).sqrt_positive()?;
+        let b = p_first.neg().sub(&one).div(&a.scale(2))?;
+        if b.norm_squared().lo <= Rational::zero() {
+            return Err(CertificateError::FactorEnclosureContainsZero);
+        }
+        let b_first = p_second.neg().sub(&b.mul(&b).scale(2)).div(&a.scale(2))?;
+        let b_second = p_third
+            .neg()
+            .sub(&b.mul(&b_first).scale(6))
+            .div(&a.scale(2))?;
+        let factor_magnitudes = [b.magnitude()?, b_first.magnitude()?, b_second.magnitude()?];
+        let mut result = Self {
+            c: c.clone(),
+            caps: [
+                domain.response_upper.clone(),
+                Rational::zero(),
+                Rational::zero(),
+            ],
+            domain,
+            factor: [b, b_first, b_second],
+            factor_magnitudes,
+            global_ratio_second: Rational::zero(),
+        };
+        result.recompute_derivative_caps()?;
+        Ok(result)
+    }
+
+    fn recompute_derivative_caps(&mut self) -> Result<(), CertificateError> {
+        // z_tail=z_new^2+c gives M2 <= q(M2+2M1^2) and
+        // M3 <= q(M3+6M1 M2). Finiteness follows from Cauchy on the
+        // common holomorphic-motion neighborhood, before rearranging.
+        let q = Interval::point(self.domain.contraction_upper.clone());
+        let denominator = Interval::integer(1).sub(&q);
+        let m1 = Interval::point(self.caps[0].clone());
+        let m2 = q.mul(&m1.square()).scale(2).div(&denominator)?;
+        let m3 = q.mul(&m1).mul(&m2).scale(6).div(&denominator)?;
+        self.caps[1] = m2.hi.clone();
+        self.caps[2] = m3.hi.clone();
+        let inverse_b = Interval::integer(1).div(&self.factor_magnitudes[0])?;
+        let inverse_b_squared = inverse_b.square();
+        let b1 = &self.factor_magnitudes[1];
+        let b2 = &self.factor_magnitudes[2];
+        // W=V1/B. This global bound is cheap; a prefix-specific second
+        // derivative enclosure can sharpen it when the remainder is decisive.
+        self.global_ratio_second = m3
+            .mul(&inverse_b)
+            .add(&m2.mul(b1).mul(&inverse_b_squared).scale(2))
+            .add(&m1.mul(b2).mul(&inverse_b_squared))
+            .add(
+                &m1.mul(&b1.square())
+                    .mul(&inverse_b_squared)
+                    .mul(&inverse_b)
+                    .scale(2),
+            )
+            .hi;
+        Ok(())
+    }
+
+    fn tighten_response(&mut self, bound: &Rational) -> Result<(), CertificateError> {
+        if bound < &self.caps[0] {
+            self.caps[0] = bound.clone();
+            self.recompute_derivative_caps()?;
+        }
+        Ok(())
+    }
+
+    fn tail(&self) -> Result<PointJet, CertificateError> {
+        let square = |radius: &Rational| -> Result<ComplexInterval, IntervalError> {
+            let side = Interval::symmetric(radius.clone())?;
+            Ok(ComplexInterval::new(side.clone(), side))
+        };
+        Ok(PointJet {
+            z: square(&self.domain.radius)?,
+            first: square(&self.caps[0])?,
+            second: square(&self.caps[1])?,
+            third: square(&self.caps[2])?,
+        })
+    }
+
+    fn ratio_prefix(&self, word: &[i8], second_order: bool) -> Result<RatioJet, CertificateError> {
+        let mut state = self.tail()?;
+        for sign in word.iter().rev() {
+            let z = state
+                .z
+                .sub(&self.c)
+                .sqrt_positive()?
+                .scale(i64::from(*sign))
+                .intersect_square(&self.domain.radius)?;
+            let first = state
+                .first
+                .sub(&ComplexInterval::integer(1))
+                .div(&z.scale(2))?
+                .intersect_square(&self.caps[0])?;
+            let second = state
+                .second
+                .sub(&first.mul(&first).scale(2))
+                .div(&z.scale(2))?
+                .intersect_square(&self.caps[1])?;
+            let third = if second_order {
+                state
+                    .third
+                    .sub(&first.mul(&second).scale(6))
+                    .div(&z.scale(2))?
+                    .intersect_square(&self.caps[2])?
+            } else {
+                ComplexInterval::integer(0)
+            };
+            state = PointJet {
+                z,
+                first,
+                second,
+                third,
+            };
+        }
+        let value = state.first.div(&self.factor[0])?;
+        let first = state
+            .second
+            .sub(&value.mul(&self.factor[1]))
+            .div(&self.factor[0])?;
+        let second = if second_order {
+            state
+                .third
+                .sub(&first.mul(&self.factor[1]).scale(2))
+                .sub(&value.mul(&self.factor[2]))
+                .div(&self.factor[0])?
+        } else {
+            ComplexInterval::integer(0)
+        };
+        Ok(RatioJet {
+            value,
+            first,
+            second,
+        })
+    }
+}
+
+struct TaylorEnclosure {
+    whole: DifferentialEnclosure,
+    center: DifferentialEnclosure,
+    delta: ComplexInterval,
+    half_radius_squared: Interval,
+}
+
+impl TaylorEnclosure {
+    fn new(c: &ComplexInterval) -> Result<Self, CertificateError> {
+        let two = Rational::from_integer(2.into());
+        let center_parameter = ComplexInterval::new(
+            Interval::point((&c.re.lo + &c.re.hi) / &two),
+            Interval::point((&c.im.lo + &c.im.hi) / &two),
+        );
+        let delta = c.sub(&center_parameter);
+        let half_radius_squared = delta.norm_squared().div(&Interval::integer(2))?;
+        Ok(Self {
+            whole: DifferentialEnclosure::new(c)?,
+            center: DifferentialEnclosure::new(&center_parameter)?,
+            delta,
+            half_radius_squared,
+        })
+    }
+
+    /// The pre-refinement heap upper is already a complete whole-address
+    /// bound. It may safely improve M1 and consequently M2/M3; the requested
+    /// acceptance target is never used as an assumed derivative bound.
+    fn tighten_from_complete_cover(
+        &mut self,
+        residual_upper: &Rational,
+    ) -> Result<(), CertificateError> {
+        let response = Interval::point(residual_upper.clone())
+            .mul(&self.whole.factor_magnitudes[0])
+            .hi;
+        self.whole.tighten_response(&response)?;
+        self.center.tighten_response(&response)?;
+        Ok(())
+    }
+
+    fn prefix_upper(
+        &self,
+        word: &[i8],
+        original: Rational,
+        target: &Rational,
+    ) -> Result<Rational, CertificateError> {
+        if original <= *target || self.half_radius_squared.hi.is_zero() {
+            return Ok(original);
+        }
+        let center = self.center.ratio_prefix(word, false)?;
+        let polynomial = center
+            .value
+            .add(&self.delta.mul(&center.first))
+            .magnitude()?
+            .hi;
+        let remainder = self
+            .half_radius_squared
+            .mul(&Interval::point(self.whole.global_ratio_second.clone()));
+        let mut upper = original.min(Interval::point(polynomial.clone()).add(&remainder).hi);
+        if upper > *target && polynomial < *target {
+            let local_second = self.whole.ratio_prefix(word, true)?.second.magnitude()?.hi;
+            let remainder = self.half_radius_squared.mul(&Interval::point(local_second));
+            upper = upper.min(Interval::point(polynomial).add(&remainder).hi);
+        }
+        Ok(upper)
+    }
+}
+
 /// Bound every inverse address with an adaptively refined complete prefix cover.
 ///
 /// The outer sign changes both a point and its response by -1 and therefore
@@ -224,6 +477,18 @@ pub fn certify(
     requested_upper: &Rational,
     budget: SearchBudget,
 ) -> Result<Certificate, CertificateError> {
+    certify_with_method(c, requested_upper, budget, EnclosureMethod::Box)
+}
+
+/// The Taylor method intersects the direct enclosure with a holomorphic
+/// centered expansion whose second derivative remainder covers the entire
+/// parameter segment. Both methods retain complete inverse-address coverage.
+pub fn certify_with_method(
+    c: &ComplexInterval,
+    requested_upper: &Rational,
+    budget: SearchBudget,
+    method: EnclosureMethod,
+) -> Result<Certificate, CertificateError> {
     if requested_upper < &Rational::one() {
         return Err(CertificateError::InvalidTarget);
     }
@@ -231,7 +496,16 @@ pub fn certify(
         return Err(CertificateError::InvalidBudget);
     }
     let enclosure = ExteriorEnclosure::new(c)?;
-    let (candidate_lower, upper) = enclosure.prefix(&[1])?;
+    let mut taylor = match method {
+        EnclosureMethod::Box => None,
+        EnclosureMethod::CenteredTaylor => Some(TaylorEnclosure::new(c)?),
+    };
+    let (candidate_lower, direct_upper) = enclosure.prefix(&[1])?;
+    let upper = if let Some(taylor) = &taylor {
+        taylor.prefix_upper(&[1], direct_upper, requested_upper)?
+    } else {
+        direct_upper
+    };
     // The reference point itself is a genuine Julia point for every parameter.
     let mut witness_word = if candidate_lower > Rational::one() {
         vec![1]
@@ -258,6 +532,9 @@ pub fn certify(
             termination = Termination::BaselineExceedsTolerance;
             break;
         }
+        if let Some(taylor) = &mut taylor {
+            taylor.tighten_from_complete_cover(&upper)?;
+        }
         if budget.max_prefixes.saturating_sub(evaluated_prefixes) < 2 {
             termination = Termination::NodeBudget;
             break;
@@ -276,7 +553,12 @@ pub fn certify(
         for sign in [1, -1] {
             let mut word = prefix.word.clone();
             word.push(sign);
-            let (candidate, upper) = enclosure.prefix(&word)?;
+            let (candidate, direct_upper) = enclosure.prefix(&word)?;
+            let upper = if let Some(taylor) = &taylor {
+                taylor.prefix_upper(&word, direct_upper, requested_upper)?
+            } else {
+                direct_upper
+            };
             evaluated_prefixes += 1;
             max_depth = max_depth.max(word.len());
             if candidate > lower {
@@ -416,5 +698,110 @@ mod tests {
             assert!(cert.upper >= cert.lower);
             assert!(cert.active_prefixes > 0);
         }
+    }
+
+    #[test]
+    fn centered_taylor_certifies_a_box_that_direct_wrapping_leaves_unresolved() {
+        let c = ComplexInterval::new(
+            Interval::new(ratio(-81, 8), ratio(-79, 8)).unwrap(),
+            Interval::new(ratio(-1, 8), ratio(1, 8)).unwrap(),
+        );
+        let target = ratio(101, 100);
+        let budget = SearchBudget {
+            max_prefixes: 127,
+            max_depth: 12,
+        };
+        let direct = certify_with_method(&c, &target, budget, EnclosureMethod::Box).unwrap();
+        let taylor =
+            certify_with_method(&c, &target, budget, EnclosureMethod::CenteredTaylor).unwrap();
+        assert_ne!(direct.termination, Termination::Certified);
+        assert_eq!(taylor.termination, Termination::Certified);
+        assert!(taylor.upper <= target);
+        assert!(taylor.evaluated_prefixes <= budget.max_prefixes);
+    }
+
+    #[test]
+    fn centered_taylor_keeps_genuine_competitors_and_budget_refusals() {
+        let target = ratio(1001, 1000);
+        let competitor = certify_with_method(
+            &point(-5, 5),
+            &target,
+            SearchBudget::default(),
+            EnclosureMethod::CenteredTaylor,
+        )
+        .unwrap();
+        assert_eq!(
+            competitor.termination,
+            Termination::BaselineExceedsTolerance
+        );
+        assert!(competitor.lower > target);
+        let capped = certify_with_method(
+            &point(-10, 0),
+            &ratio(1_000_001, 1_000_000),
+            SearchBudget {
+                max_prefixes: 1,
+                max_depth: 1,
+            },
+            EnclosureMethod::CenteredTaylor,
+        )
+        .unwrap();
+        assert_ne!(capped.termination, Termination::Certified);
+        assert!(capped.upper > ratio(1_000_001, 1_000_000));
+    }
+
+    #[test]
+    fn off_axis_taylor_box_contains_independent_finite_preimage_witnesses() {
+        let box_parameter = ComplexInterval::new(
+            Interval::new(ratio(-161, 32), ratio(-159, 32)).unwrap(),
+            Interval::new(ratio(63, 32), ratio(65, 32)).unwrap(),
+        );
+        let target = ratio(101, 100);
+        let cert = certify_with_method(
+            &box_parameter,
+            &target,
+            SearchBudget {
+                max_prefixes: 255,
+                max_depth: 16,
+            },
+            EnclosureMethod::CenteredTaylor,
+        )
+        .unwrap();
+        assert_eq!(cert.termination, Termination::Certified);
+        // These independent genuine-point enclosures exercise the box edges
+        // and interior. They are regression witnesses, never the acceptance
+        // argument: the certificate still covers every infinite address.
+        for x in [-161, -160, -159] {
+            for y in [63, 64, 65] {
+                let c = ComplexInterval::new(
+                    Interval::point(ratio(x, 32)),
+                    Interval::point(ratio(y, 32)),
+                );
+                let direct = ExteriorEnclosure::new(&c).unwrap();
+                for bits in 0..16 {
+                    let word: Vec<i8> = (0..4)
+                        .map(|i| if bits & (1 << i) == 0 { 1 } else { -1 })
+                        .collect();
+                    let witness = direct
+                        .propagate(&word, direct.p.clone(), direct.seed_response.clone())
+                        .unwrap();
+                    assert!(
+                        witness.hi <= cert.upper,
+                        "a genuine point exceeded the whole-box Taylor envelope"
+                    );
+                }
+            }
+        }
+        let conjugate = ComplexInterval::new(box_parameter.re.clone(), box_parameter.im.neg());
+        let reflected = certify_with_method(
+            &conjugate,
+            &target,
+            SearchBudget {
+                max_prefixes: 255,
+                max_depth: 16,
+            },
+            EnclosureMethod::CenteredTaylor,
+        )
+        .unwrap();
+        assert_eq!(cert, reflected);
     }
 }
