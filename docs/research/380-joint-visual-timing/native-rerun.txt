@@ -1,0 +1,186 @@
+FractalSync: exact native timing rerun
+Date: 2026-12-03
+
+Outcome
+
+The previously supplied native runner compiles and executes successfully. Rust
+source changes were not required. The release build finished in 38.36 seconds,
+using the locked dependency graph and the cached crates in offline mode.
+
+This closes the earlier missing-native-execution qualification for the sampled
+left-vertical seed routes. The original native compiler now evaluates the saved
+seed timestamps directly. The moving-camera timing experiment also reproduces
+its archived measurements, and it has now been evaluated at 555 x 490 as well.
+
+Build identity
+
+Repository: https://github.com/rhythmatician/FractalSync
+Pinned commit: 6d71d619a651976855a564d7e4b7e8fc6319d61f
+Tree: c9bcade0a97431a7f8d9bd8a05a0e47f1304c18b
+Rust: 1.100.1 (20ddd0171, 2026-11-25), x86_64-unknown-linux-gnu
+Cargo: 1.100.1 (3acc79c0c, 2026-11-05)
+Feature: experimental-sensitivity-atlas
+Command: cargo run --locked -p runtime_core --release --features
+         experimental-sensitivity-atlas --example joint_timing_query --offline
+         -- <queries.json> <native-queries.json>
+
+Rust and Cargo were already installed under /home/agent/.cargo/bin but were
+absent from PATH. GitHub access worked for fetching the exact historical commit.
+An isolated source checkout and temporary runner checkout were used. The
+existing working checkout remained clean at its original revision. No GitHub
+write was made. This was a build of the experiment's pinned implementation,
+not a build or regression certification of current main or of Windows.
+
+Cargo emitted existing workspace/profile warnings and two unused-item warnings
+in the supplied example. There were no compiler errors. Provenance hashes and
+the complete build/run output are included in native-results/evidence/.
+
+Native sample verification
+
+Three forward conditions (overview, detail, moving) contain 26 streams and
+7,800 native seed samples. Both metrics are compiled through CompiledProject.
+Every recorded seed source time is queried without interpolation of exports.
+The runner checks authored_c against runtime-resolved seed parameters and
+requires exact departure/arrival anchors.
+
+An independent audit passes these explicit checks:
+  - all expected files, streams, query tracks and sample counts are present;
+  - values and timestamps are finite, clocks strictly increase, and holds agree;
+  - exported native seeds exactly equal the native query results in binary64;
+  - every nonseed field and timestamp is unchanged from the saved experiment;
+  - maximum Euclidean seed difference from reconstruction is
+    3.91927991004036e-14, below the 1e-10 audit threshold;
+  - all 15,600 seed components have identical IEEE binary32 bits;
+  - 1,586 recorded hold frames retain their exact native anchor coordinates.
+
+The binary32 comparison matters because the EGL adapter submits the Julia seed
+through glUniform2f. It checks the actual recorded seed inputs sent to the
+shader. It does not by itself establish pixel equality across arbitrary GPUs.
+
+Additional forward/reverse verification
+
+Both metrics and both directions were also queried at a total of 6,692 times:
+a 1,001-point wall-time grid per route, all reconstructed dense-curve knots,
+and the adjacent representable wall times around those knots. All finite seed
+errors pass the numerical threshold, and all binary32 seed components match.
+
+  forward/shore: 2537 probes; max seed error 2.83106871279e-15; steps 512; resolution-limited queries 0
+  forward/sensitivity: 1193 probes; max seed error 3.91927991004e-14; steps 64; resolution-limited queries 0
+  reverse/shore: 1769 probes; max seed error 1.40472898619e-14; steps 256; resolution-limited queries 72
+  reverse/sensitivity: 1193 probes; max seed error 5.79553433517e-16; steps 64; resolution-limited queries 0
+
+All four full moving-segment diagnostics exactly match the committed native
+summary from PR #378. Reverse Shore retains 72 accepted resolution-limited
+geometry queries. This counter includes shooting and convergence queries;
+it is not 72 failed output frames or authored nodes. The pinned RasterBridge
+policy explicitly allows these counted queries. Both Shore routes use the
+raster bridge. Neither native execution nor these finite probes certify a
+globally smooth exact Mandelbrot distance field or an exact mathematical
+geodesic. Numerical native execution and mathematical exactness are distinct.
+
+Rendered verification
+
+The original shader and rendering adapter fingerprints were verified. New
+renders use Mesa llvmpipe (LLVM 19.1.7, 256 bits), OpenGL ES 3.2 Mesa
+25.0.7-2+deb13u1 via libGLESv2.so.2. Earlier archived renders used the same
+Mesa/LLVM family via libGL dispatch. The saved timing maps were held fixed;
+there was no refitting for this rerun.
+
+At 278 x 246 and 30 fps, all ten moving-camera streams exactly reproduce all
+archived Stats fields, including raw adjacent RGB sequences, half-resolution
+and half-rate diagnostics, endpoint measurements and total activity.
+
+At 555 x 490 and 30 fps, all eight original/matched static streams exactly
+reproduce every common diagnostic from the earlier full-resolution record.
+All 26 forward streams were freshly rendered at this larger size.
+
+Static original -> matched E at 555 x 490:
+  overview / shore: 3.695902670 -> 0.219531648 pp (94.06% reduction)
+  overview / sensitivity: 2.176135121 -> 0.173060396 pp (92.05% reduction)
+  detail / shore: 1.429385882 -> 0.181941042 pp (87.27% reduction)
+  detail / sensitivity: 4.367117750 -> 0.373280829 pp (91.45% reduction)
+
+Moving-camera E at 555 x 490 (percentage points):
+  original: Shore E=2.130537944, sensitivity E=2.532897034; total RGB=192.330450, 184.717882
+  static_seed: Shore E=2.215045557, sensitivity E=2.233929803; total RGB=189.737261, 188.971983
+  moving_seed: Shore E=2.106425617, sensitivity E=2.501796894; total RGB=191.316487, 184.636597
+  locked_fit: Shore E=1.767194343, sensitivity E=1.898657005; total RGB=201.108432, 197.729695
+  joint: Shore E=0.775080021, sensitivity E=0.896604905; total RGB=188.376555, 180.374598
+
+The joint seed/camera clock improves E by 63.62% for Shore and
+64.60% for sensitivity at the larger resolution. The original
+278 x 246 conclusions therefore survive exact native seed evaluation and this
+additional resolution check. Static seed-only timing transfer remains weaker
+than the jointly retimed shot. The locked-camera search remains a limited
+candidate search and is not claimed to be globally optimal.
+
+E is 100 times the integral of the absolute difference between the normalized
+cumulative adjacent-frame raw RGB MAE and S(u)=35u^4-84u^5+70u^6-20u^7 on the
+active interval. Smaller E means closer to this timing target. It does not
+establish greater perceptual quality or musical fit. No audio was evaluated.
+The active interval remains 1 to 9 seconds inside the ten-second shot.
+
+Portability correction to the archived validation
+
+The seven existing contract tests were rerun. One initially failed because
+recomputing a saved camera zoom through log/exp differed by up to
+4.440892098500626e-16. There were 123 differing binary64 camera components and
+zero differing binary32 components. The camera comparison now allows eight
+machine epsilons of relative roundoff and also requires bit-identical binary32
+camera inputs. Exact time locks, holds, stored camera tracks and native seed
+comparisons remain unchanged. All seven tests pass. The minimal patch and the
+before/after logs are included. No renderer, route, timing coefficient, native
+Rust implementation, or recorded camera data was changed to make it pass.
+
+Scope
+
+The native authority verified here is CompiledProject's seed-path compilation
+and evaluation. The bounded Bernstein clocks and moving-camera functions remain
+the offline experiment's presentation layer. This work does not add a native
+joint timing-group object to FractalSync's editor, modify live Player/Physics,
+or claim end-to-end native camera-automation compilation. Native camera-group
+integration would be a separate implementation task.
+
+Files
+
+NATIVE-RERUN.txt is this current report. experiment/ contains the recovered
+experiment plus the native audit and additional probe runner. Its README.md,
+index.html, results/ and MP4s are the historical reconstruction record; the
+old statement that native compilation was unavailable is superseded by this
+report. Videos were retained, not re-encoded. Native outputs and fresh render
+measurements are under native-results/. SHA256SUMS covers the current package;
+experiment/ORIGINAL-SHA256SUMS retains the original archive manifest.
+
+Reproduction (Linux/EGL environment)
+
+Use Python 3.12 or newer, Git, and a Rust toolchain. Native-only Python
+requirements are listed in experiment/requirements-native.txt. The older full
+requirements.txt additionally covers reconstruction and plotting.
+
+From the package root, with a local FractalSync repository containing the
+pinned commit:
+
+  export CARGO_TARGET_DIR="$PWD/native-target"
+  python experiment/native_verify.py /path/to/FractalSync native-output
+  python experiment/audit_native.py experiment/auditions native-output \
+    --output native-output/audit.json
+  python experiment/native_render.py native-output --width 555 --height 490
+  python experiment/verify_native_dense.py \
+    "$CARGO_TARGET_DIR/release/examples/joint_timing_query" native-dense \
+    --reference-summary native-results/evidence/committed-native-summary.json
+
+Use --offline on native_verify.py when the locked crates are already cached.
+The output folders must be empty. native_verify.py creates and removes its
+own temporary source checkout. An external CARGO_TARGET_DIR preserves the
+binary for the additional dense probes; remove that build directory afterward
+when no longer needed. The renderer uses Linux EGL/GLES shared libraries;
+no Windows renderer build was attempted here.
+
+Primary references
+
+Pinned source:
+https://github.com/rhythmatician/FractalSync/tree/6d71d619a651976855a564d7e4b7e8fc6319d61f
+Committed native diagnostics:
+https://github.com/rhythmatician/FractalSync/blob/243c3a5043e09d7a72ac46c338d25828b4fc7f7c/docs/research/342-metric-validation/native-summary.json
+Pinned native provider policy:
+https://github.com/rhythmatician/FractalSync/blob/6d71d619a651976855a564d7e4b7e8fc6319d61f/runtime-core/src/project_map_path.rs
