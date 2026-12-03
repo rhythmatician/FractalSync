@@ -612,6 +612,10 @@ process.once('exit',()=>{
 });
 const server=await createServer({root,configFile:false,appType:'custom',server:{host:'127.0.0.1',port,strictPort:true}});
 const files={
+  '/performance-live':['text/html; charset=utf-8',resolve(work,'performance-live.html')],
+  '/performance':['text/html; charset=utf-8',resolve(work,'performance.html')],
+  '/__performance_demo.json':['application/json',resolve('docs/examples/performance-demo.json')],
+  '/__performance_shader.frag':['text/plain',shaderPath],
   '/__parameter-contribution-canvas.mjs':['text/javascript; charset=utf-8',resolve(work,'parameter-contribution-canvas.mjs')],
   '/__routing-parameter-inspector.mjs':['text/javascript; charset=utf-8',resolve(work,'routing-parameter-inspector.mjs')],
   '/__regionless-envelope-lane.mjs':['text/javascript; charset=utf-8',resolve(work,'regionless-envelope-lane.mjs')],

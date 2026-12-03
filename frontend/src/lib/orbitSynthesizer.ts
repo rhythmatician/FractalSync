@@ -82,6 +82,21 @@ interface WasmModule {
   juliaCameraSpan(): number;
   juliaCameraReplay(ticksJson: string, width: number, height: number): Float64Array;
   juliaLandmarkReference(): Float64Array;
+  C3PerformanceExecutor?: new (time: number, position: Float64Array) => {
+    advance(time: number): Float64Array;
+    retarget(time: number, target: Float64Array, duration: number): Float64Array;
+    state(): Float64Array;
+    time(): number;
+    renderValues(): Float64Array;
+    version(): string;
+    free(): void;
+  };
+  C3PerformanceScore?: new (json: string) => {
+    sample(time: number): Float64Array;
+    renderValues(time: number): Float64Array;
+    version(): string;
+    free(): void;
+  };
   C3TrajectoryScore: new (json: string) => {
     sample(time: number): Float64Array;
     version(): string;
