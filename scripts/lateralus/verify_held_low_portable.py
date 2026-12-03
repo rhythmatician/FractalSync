@@ -1,4 +1,7 @@
 """Verify both held-chord low-band seed responses and their handoffs."""
+# Independent offline audit; Rust authority: runtime-core/src/choreography_pinch_held_drift.rs, runtime-core/src/model_io.rs.
+# Registered diagnostic scope: shared/architecture_mirrors.json.
+
 import cmath
 import hashlib
 import json

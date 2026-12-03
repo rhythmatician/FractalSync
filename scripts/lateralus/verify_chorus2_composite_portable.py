@@ -1,4 +1,7 @@
 """Verify coupled Chorus 2 cyan, additive cymbal and outgoing radial hold."""
+# Independent offline audit; Rust authority: runtime-core/src/choreography_chorus2_radial.rs.
+# Registered diagnostic scope: shared/architecture_mirrors.json.
+
 import cmath
 import hashlib
 import json

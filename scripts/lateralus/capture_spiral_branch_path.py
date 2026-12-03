@@ -1,4 +1,7 @@
 """Capture the original reverse-time inverse-branch landmark for Rust parity."""
+# Historical recovery oracle; Rust authority: runtime-core/src/inverse_branch.rs.
+# Executable parity and its limits: backend/tests/test_lateralus_recovery_parity.py.
+
 import hashlib
 import json
 from pathlib import Path

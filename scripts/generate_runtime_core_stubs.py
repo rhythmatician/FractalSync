@@ -73,6 +73,8 @@ FUNCTION_TYPES: dict[str, dict[str, str]] = {
     "player_location_observation": {
         "c_re": "float", "c_im": "float", "vx": "float", "vy": "float", RET: "list[float]",
     },
+    "principal_fixed_point": {"c": "complex", RET: "complex"},
+    "fixed_point_effect_headings": {"c": "complex", RET: "list[float] | None"},
     "tether_schema_json": {RET: "str"},
     "tether_rho": {"c": "complex", "epsilon": "float", RET: "float"},
     "controls_v2_schema_json": {RET: "str"},
@@ -518,6 +520,7 @@ CLASS_METHOD_TYPES: dict[str, dict[str, dict[str, str]]] = {
 # @property). Types inferred from a live instance where possible; this
 # table is the fallback / authority.
 ATTR_TYPES: dict[str, dict[str, str]] = {
+    "EnergyInfo": {"ledger_json": "str"},
     "ResidualParams": {
         "k_residuals": "int",
         "residual_cap": "float",
@@ -631,6 +634,8 @@ FUNCTION_ORDER = [
     "patchbay_tutorial_step_json",
     "patchbay_tutorial_rotating_step_json",
     "player_location_observation",
+    "principal_fixed_point",
+    "fixed_point_effect_headings",
     "controls_v2_schema_json",
     "legacy_visual_schema_json",
     "legacy_visual_export_ranges_json",
