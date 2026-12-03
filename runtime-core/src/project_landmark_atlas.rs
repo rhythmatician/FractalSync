@@ -131,16 +131,18 @@ pub struct MovingBranch {
 impl MovingBranch {
     pub fn from_inverse(branch: InverseBranch) -> Result<Self,String> {
         branch.sample(branch.initial_c)?;
-        let mut word=BranchWord::empty(u16::from(branch.depth))?;
-        let p=complex(branch.anchor.sample(branch.initial_c)?.position);
+        let mut p=complex(branch.anchor.sample(branch.initial_c)?.position);
         let c=complex(branch.initial_c);
-        word.set(0, choose(fixed(c,false),fixed(c,true),p)?.0);
+        let mut levels=vec![p];
         if !matches!(branch.anchor, Landmark::MarkedFixedPoint | Landmark::OtherFixedPoint) {
             return Err("moving inverse requires a fixed-point anchor".into());
         }
         for i in 0..usize::from(branch.depth) {
-            word.set(i+1, branch.word & (1u16<<i)!=0);
+            let r=principal_root(p-c);
+            p=if branch.word & (1u16<<i)!=0 {-r} else {r};
+            levels.push(p);
         }
+        let word=BranchWord::encode(branch.initial_c,&levels)?;
         let result=Self{initial_c:branch.initial_c,word};
         let decoded=word.decode(result.initial_c)?;
         let original=complex(branch.sample(branch.initial_c)?.position);
@@ -164,7 +166,7 @@ fn step(old: State, next: [f64;2], radius: f64) -> Result<State,String> {
         return Err("invalid moving landmark path enclosure".into());
     }
     let levels=old.word.decode(old.c)?;
-    let r=radius+pad(c.norm()+c0.norm());
+    let r=radius+pad(2.0*c0.norm()+radius);
     let mut motion=0.5*root_motion(2.0*levels[0]-C::new(1.0,0.0),4.0*r)?;
     if 2.0*(levels[0].norm()-motion)<=1.0+pad(levels[0].norm()) {
         return Err("moving landmark disk cannot retain a repelling anchor".into());

@@ -11,9 +11,11 @@ use serde::{Deserialize, Serialize};
 use crate::julia_landmark::{Mode, Tracker, View};
 use crate::model_io::marked_repelling_multiplier;
 use crate::project_inverse_landmark::InverseBranch;
+use crate::project_landmark_atlas::MovingBranch;
 
 pub const VERSION: &str = "landmark-camera/1";
 pub const INVERSE_VERSION: &str = "landmark-camera/2";
+pub const MOVING_VERSION: &str = "landmark-camera/3";
 const SPAN: f64 = 2.7;
 const MAX_COORDINATE: f64 = 1.0e6;
 const MAX_EVENTS: usize = 4096;
@@ -108,22 +110,25 @@ pub enum Reference {
     Fixed { offset: [f64; 2] },
     Landmark { landmark: Landmark },
     InverseBranch { branch: InverseBranch },
+    MovingInverse { branch: MovingBranch },
 }
 
 const ORIGIN: Reference = Reference::Fixed { offset: [0.0, 0.0] };
 
 impl Reference {
     pub fn is_tracking(self) -> bool {
-        matches!(self, Self::Landmark { .. } | Self::InverseBranch { .. })
+        matches!(self, Self::Landmark { .. } | Self::InverseBranch { .. } | Self::MovingInverse { .. })
     }
     pub fn is_inverse(self) -> bool {
-        matches!(self, Self::InverseBranch { .. })
+        matches!(self, Self::InverseBranch { .. } | Self::MovingInverse { .. })
     }
+    pub fn is_moving(self) -> bool { matches!(self, Self::MovingInverse { .. }) }
     fn resolve(self, c: [f64; 2]) -> Result<[f64; 2], String> {
         match self {
             Self::Fixed { offset } => Ok(offset),
             Self::Landmark { landmark } => landmark.sample(c).map(|s| s.position),
             Self::InverseBranch { branch } => branch.sample(c).map(|s| s.position),
+            Self::MovingInverse { .. } => Err("moving landmark requires its compiled path atlas".into()),
         }
     }
 }
@@ -162,7 +167,7 @@ impl Default for LandmarkCamera {
 
 impl LandmarkCamera {
     pub fn validate(&self, duration: f64) -> Result<(), String> {
-        if !matches!(self.version.as_str(), VERSION | INVERSE_VERSION) || self.events.len() > MAX_EVENTS {
+        if !matches!(self.version.as_str(), VERSION | INVERSE_VERSION | MOVING_VERSION) || self.events.len() > MAX_EVENTS {
             return Err("unsupported landmark camera version or too many reference events".into());
         }
         let mut previous_end = 0.0;
@@ -179,10 +184,16 @@ impl LandmarkCamera {
                 }
             }
             if let Reference::InverseBranch { branch } = event.target {
-                if self.version != INVERSE_VERSION {
+                if !matches!(self.version.as_str(), INVERSE_VERSION | MOVING_VERSION) {
                     return Err("inverse references require landmark-camera/2".into());
                 }
                 branch.sample(branch.initial_c)?;
+            }
+            if let Reference::MovingInverse { branch } = event.target {
+                if self.version != MOVING_VERSION {
+                    return Err("moving inverse references require landmark-camera/3".into());
+                }
+                branch.validate()?;
             }
             previous_end = end;
         }
@@ -193,7 +204,9 @@ impl LandmarkCamera {
     /// checks global persistent identities. No history-dependent replay state.
     pub fn insert(&mut self, event: ReferenceEvent, duration: f64) -> Result<(), String> {
         let mut next = self.clone();
-        if event.target.is_inverse() && next.version == VERSION {
+        if event.target.is_moving() && matches!(next.version.as_str(), VERSION | INVERSE_VERSION) {
+            next.version = MOVING_VERSION.into();
+        } else if event.target.is_inverse() && next.version == VERSION {
             next.version = INVERSE_VERSION.into();
         }
         next.events.push(event);
@@ -204,6 +217,18 @@ impl LandmarkCamera {
     }
 
     pub fn evaluate(&self, time: f64, c: [f64; 2], framing: [f64; 2]) -> Result<CameraFrame, String> {
+        self.evaluate_with_atlas(time,c,framing,|_,_,_|Err("moving landmark requires its compiled path atlas".into()))
+    }
+
+    /// The event index identifies a distinct path lift even when two events
+    /// have identical initial branch words. Ordinary references retain their
+    /// exact original evaluator.
+    pub fn evaluate_with_atlas(&self,time:f64,c:[f64;2],framing:[f64;2],
+        mut atlas:impl FnMut(usize,f64,[f64;2])->Result<[f64;2],String>) -> Result<CameraFrame,String> {
+        let mut resolve=|index:usize| {
+            let target=self.events[index].target;
+            if target.is_moving() {atlas(index,time,c)} else {target.resolve(c)}
+        };
         if !time.is_finite() || !valid_point(c) || !valid_point(framing) {
             return Err("invalid landmark camera input".into());
         }
@@ -213,11 +238,10 @@ impl LandmarkCamera {
             (ORIGIN, [0.0, 0.0])
         } else {
             let event = &self.events[index - 1];
-            let target = event.target.resolve(c)?;
+            let target = resolve(index-1)?;
             if time < event.time_seconds + event.transition_seconds {
                 transitioning = true;
-                let previous = if index > 1 { self.events[index - 2].target } else { ORIGIN };
-                let from = previous.resolve(c)?;
+                let from = if index > 1 { resolve(index-2)? } else { ORIGIN.resolve(c)? };
                 let u = (time - event.time_seconds) / event.transition_seconds;
                 // Symmetric evaluation prevents near-one cancellation. The
                 // first three derivatives vanish at each endpoint.

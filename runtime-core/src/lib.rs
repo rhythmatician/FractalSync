@@ -204,3 +204,5 @@ pub mod project_inverse_landmark;
 pub mod project_landmark_validation;
 
 pub mod project_landmark_atlas;
+
+pub mod project_landmark_path;

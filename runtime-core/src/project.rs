@@ -1387,6 +1387,18 @@ impl CompiledProject {
         time: f64,
         audio_samples: &BTreeMap<String, SignalSample>,
     ) -> Result<ProjectFrame, String> {
+        let mut frame=self.evaluate_without_camera(time,audio_samples)?;
+        frame.camera_tracking=self.project.landmark_camera.as_ref().map(|camera| {
+            camera.evaluate(time,[frame.parameters["julia.seed_real"],frame.parameters["julia.seed_imag"]],
+                [frame.parameters["camera.center_real"],frame.parameters["camera.center_imag"]])
+        }).transpose()?;
+        Ok(frame)
+    }
+
+    /// Resolve the actual routed parameter and framing independently of
+    /// landmark references. Used by the immutable atlas compiler to avoid
+    /// camera recursion. Does not imply that a camera frame is valid.
+    pub fn evaluate_without_camera(&self,time:f64,audio_samples:&BTreeMap<String,SignalSample>)->Result<ProjectFrame,String> {
         let mut authored = self.authored(time)?;
         if self.map_path.is_some() {
             authored.insert("julia.scale".into(), 0.0);
@@ -1541,12 +1553,7 @@ impl CompiledProject {
         } else {
             None
         };
-        let camera_tracking = self.project.landmark_camera.as_ref().map(|camera| {
-            camera.evaluate(time,
-                [parameters["julia.seed_real"], parameters["julia.seed_imag"]],
-                [parameters["camera.center_real"], parameters["camera.center_imag"]])
-        }).transpose()?;
-        Ok(ProjectFrame {
+         Ok(ProjectFrame {
             time_seconds: time,
             musical_position: self.transport.position_at_seconds(time)?,
             parameters,
@@ -1555,7 +1562,7 @@ impl CompiledProject {
             parameter_stacks,
             c_projection,
             scale_twist_projection,
-            camera_tracking,
+            camera_tracking:None,
         })
     }
 }
