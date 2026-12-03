@@ -247,6 +247,7 @@ jobs:
         run: |
           cd runtime-core
           cp ../shared/golden_vectors.json /tmp/fractalsync-goldens.json
+          trap 'cp /tmp/fractalsync-goldens.json ../shared/golden_vectors.json' EXIT
           cargo run --release --bin generate_golden_vectors
           python3 - <<'PY'
           import json, math
@@ -263,10 +264,10 @@ jobs:
               if isinstance(a, float) and isinstance(b, (int, float)):
                   return math.isclose(a,b,rel_tol=1e-8,abs_tol=1e-10)
               return a == b
-          for key in previous.keys() & current.keys():
-              if key != 'cycle_tick_case':
-                  assert same(previous[key], current[key]), key
-          print('GOLDEN_UNCHANGED_FIELDS_VERIFIED')
+          assert previous.keys() == current.keys(), 'golden fields'
+          for key in previous:
+              assert same(previous[key], current[key]), key
+          print('GOLDEN_ALL_FIELDS_VERIFIED')
           PY
           cp /tmp/fractalsync-goldens.json ../shared/golden_vectors.json
       - name: Native evidence comparison
@@ -278,12 +279,6 @@ jobs:
         run: |
           cd runtime-core
           cargo test --release --test test_cycle_evidence_transfer -- --nocapture
-      - name: Attack and envelope ablation (#348)
-        if: ${{ !cancelled() }}
-        run: |
-          cd runtime-core
-          cargo test --release --test test_cycle_evidence_fidelity native_attack_and_envelope_ablation -- --nocapture
-          cargo run --release --example cycle_clock_pcm_probe -- --evidence-ablation
       - name: Existing known-clock PCM controls
         if: ${{ !cancelled() }}
         run: |

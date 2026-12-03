@@ -314,6 +314,7 @@ fn canonical_evidence_is_prefix_and_epoch_safe() {
 }
 
 #[test]
+#[ignore = "offline candidate comparison; run with --ignored --nocapture"]
 fn native_attack_and_envelope_ablation() {
     for fixture in [Fixture::Am2,Fixture::Am5,Fixture::Pulse,Fixture::Independent,Fixture::Bass,Fixture::Treble,Fixture::Silence] {
         let ticks = collect(fixture,48_000,20,4096);
@@ -322,5 +323,47 @@ fn native_attack_and_envelope_ablation() {
             let row = measure_with(&ticks,fixture,candidate.name(),|tick| candidate.observe(tick,&mut previous));
             println!("AM_ABLATION {}",row);
         }
+    }
+}
+
+
+#[test]
+fn slow_weak_am_retains_the_same_near_frequency_identity() {
+    // Held-out shallow modulation at the long-period edge of the bank.
+    // Freeze the first eligible near-frequency ID in the scoring half;
+    // no replacing lost tracks to improve coverage.
+    for hz in [0.0625_f64, 0.125, 0.25] {
+        let rate = 48_000usize;
+        let duration = (10.0 / hz) as usize;
+        let mut tb = AnalysisTimebase::new();
+        let mut bank = CycleBank::new(CycleBankConfig::default());
+        let mut selected = None;
+        let mut opportunities = 0;
+        let mut near = 0;
+        for start in (0..duration*rate).step_by(8192) {
+            let pcm: Vec<f32> = (start..(start+8192).min(duration*rate))
+                .map(|i| {
+                    let t = i as f64 / rate as f64;
+                    ((0.2+0.03*(TAU*hz*t).cos())*(TAU*1500.0*t).cos()) as f32
+                }).collect();
+            for tick in tb.ingest(&pcm,rate,start as u64).unwrap() {
+                bank.observe(&cycle_observation_from_tick(&tick).unwrap()).unwrap();
+                if tick.time_seconds < duration as f64 / 2.0 { continue; }
+                opportunities+=1;
+                let modes=bank.modes();
+                if selected.is_none() {
+                    selected=modes.iter().filter(|m|active(m)&&close(m,hz))
+                        .min_by(|a,b|(a.frequency_hz-hz).abs().total_cmp(&(b.frequency_hz-hz).abs()))
+                        .map(|m|m.id);
+                }
+                if modes.iter().any(|m|Some(m.id)==selected&&active(m)&&close(m,hz)) {
+                    near+=1;
+                }
+            }
+        }
+        println!("SLOW_AM {}",
+            json!({"hz":hz,"near_fixed_id":near,"opportunities":opportunities}));
+        assert!(opportunities>0&&near as f64/opportunities as f64>=0.95,
+            "{hz} Hz: {near}/{opportunities}");
     }
 }
