@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+const base=process.argv[2]??'http://127.0.0.1:3282';
+const [score,meta,e]=await Promise.all(['/__rehearsal.json','/__choreography-metadata','/__human-gradient-width-nodes.json'].map(path=>fetch(base+path).then(r=>{assert.ok(r.ok);return r.json()})));
+const nodes=e.nodes.map(n=>({time:n.time_seconds,value:n.value}));
+const plan={version:1,reference_sha256:meta.reference_sha256,bands_sha256:meta.bands_sha256,scenes:score.cues.map(([start],i)=>({start,end:score.cues[i+1]?.[0]??score.frames.length/score.fps,lanes:[]})),gradient_width:{keyframes:structuredClone(nodes),reference_keyframes:structuredClone(nodes),handoff_seconds:1}};
+const send=p=>fetch(base+'/__choreography-preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p)});
+let r=await send(plan);assert.ok(r.ok,await r.clone().text());let result=await r.json();assert.deepEqual(result,score,'default must keep original continuous page formula and score');
+const changed=structuredClone(plan);changed.gradient_width.keyframes[1].value=200;r=await send(changed);assert.ok(r.ok,await r.clone().text());result=await r.json();assert.deepEqual(result.frames,score.frames);
+const stream=result.presentation.gradient_width;assert.equal(stream.sample_rate_hz,240);assert.equal(stream.start_seconds,394.5);assert.equal(stream.values[Math.round((399-stream.start_seconds)*240)],200);assert.equal(stream.values[0],32);assert.equal(stream.values.at(-1),32);
+const invalid=structuredClone(changed);invalid.gradient_width.keyframes[1].value=0;r=await send(invalid);assert.equal(r.ok,false,'non-positive ncycle must reject');
+const forged=structuredClone(changed);forged.gradient_width.reference_keyframes[1].value=200;r=await send(forged);assert.equal(r.status,409);
+console.log(`Gradient width HTTP: exact default, ${stream.values.length} edited presentation samples, frame isolation and guards passed.`);

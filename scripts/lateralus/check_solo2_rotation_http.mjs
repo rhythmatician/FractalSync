@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';import{readFile}from'node:fs/promises';
+const base=process.argv[2]??'http://127.0.0.1:3412';const read=async p=>{const r=await fetch(base+p);assert.ok(r.ok,await r.clone().text());return r.json()};
+const [score,meta,source]=await Promise.all(['/__rehearsal.json','/__choreography-metadata','/__solo2-rotation-source.json'].map(read));assert.equal(meta.solo2_rotation_available,true);assert.equal(source.offline_export_supported,false);assert.equal(source.unit,'radians_per_second');
+const plan={version:1,reference_sha256:meta.reference_sha256,bands_sha256:meta.bands_sha256,scenes:score.cues.map(([start],i)=>({start,end:score.cues[i+1]?.[0]??score.frames.length/score.fps,lanes:[]})),solo2_rotation:{rate:.46,reference_rate:.46}};
+const send=p=>fetch(base+'/__choreography-preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p)});
+let r=await send(plan);assert.ok(r.ok,await r.clone().text());assert.deepEqual((await r.json()).frames,score.frames);
+const changed=structuredClone(plan);changed.solo2_rotation.rate=.47;r=await send(changed);assert.ok(r.ok,await r.clone().text());let result=await r.json();let probe=JSON.parse(await readFile('docs/research/lateralus/solo2-rotation-probe.json'));let max=0;
+for(let j=0;j<probe.deltas.length;j++)for(let k=0;k<3;k++){let i=probe.first_frame+j,col=[2,3,9][k];max=Math.max(max,Math.abs(result.frames[i][col]-score.frames[i][col]-probe.deltas[j][k]));}assert.ok(max<1e-11,`probe ${max}`);
+const invalid=structuredClone(changed);invalid.solo2_rotation.rate=.8;r=await send(invalid);assert.equal(r.status,409);
+const conflict=structuredClone(changed);conflict.scenes.find(s=>s.start===405.3).lanes.push({parameter:'center_real',keyframes:[{time:410,value:.1}]});r=await send(conflict);assert.equal(r.ok,false);
+const combo=structuredClone(changed);combo.solo2_zoom={target:3.9,reference_target:3.7};r=await send(combo);assert.ok(r.ok,await r.clone().text());const joint=await r.json();const jp=JSON.parse(await readFile('docs/research/lateralus/solo2-joint-camera-probe.json'));let jm=0;for(let j=0;j<jp.deltas.length;j++)for(let k=0;k<4;k++){let i=jp.first_frame+j,col=[2,3,4,9][k];jm=Math.max(jm,Math.abs(joint.frames[i][col]-score.frames[i][col]-jp.deltas[j][k]));}assert.ok(jm<1e-11,`joint ${jm}`);
+console.log(`Solo 2 rotation HTTP: exact default, ${probe.deltas.length} full camera frames max ${max}, bounds/conflicts/live-only scope passed.`);

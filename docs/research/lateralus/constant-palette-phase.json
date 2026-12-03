@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "fps": 60,
+  "parameter": "palette_phase",
+  "space": "unwrapped_cycles",
+  "interval": "half_open",
+  "spans": [
+    {
+      "first_frame": 17373,
+      "end_frame_exclusive": 22230,
+      "start_seconds": 289.55,
+      "end_seconds": 370.5,
+      "value": 7.594799727691964,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 289.55,
+          "value": 7.594799727691964
+        },
+        {
+          "time_seconds": 370.5,
+          "value": 7.594799727691964
+        }
+      ],
+      "source_file": "bridge-phase-components.json",
+      "source_sha256": "db0c46eab59c7f22471784120f8593ae29e1761c122353e6c8fdea498f048d3d",
+      "dependency": "frozen to the recorded value at 300 seconds; future-dependent before 300"
+    },
+    {
+      "first_frame": 23940,
+      "end_frame_exclusive": 24057,
+      "start_seconds": 399.0,
+      "end_seconds": 400.95,
+      "value": 12.694799727691965,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 399.0,
+          "value": 12.694799727691965
+        },
+        {
+          "time_seconds": 400.95,
+          "value": 12.694799727691965
+        }
+      ],
+      "source_file": "human-palette-score.json",
+      "source_sha256": "eb396832754d768cab4f80bcae0e7ab53889b2999c152ad82fa7e388b8facaa1",
+      "dependency": "integrated slowdown reaches its held phase; fill handoff remains separate"
+    },
+    {
+      "first_frame": 26340,
+      "end_frame_exclusive": 26400,
+      "start_seconds": 439.0,
+      "end_seconds": 440.0,
+      "value": 18.061199736321647,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 439.0,
+          "value": 18.061199736321647
+        },
+        {
+          "time_seconds": 440.0,
+          "value": 18.061199736321647
+        }
+      ],
+      "source_file": "solo2-phase-components.json",
+      "source_sha256": "b9373eef22b3f9073a619032183555da83cd7a7f62f571169fd3eca70a82ca08",
+      "dependency": "held solo endpoint; value depends on planned later phase and rate"
+    }
+  ],
+  "limitations": "Stored score phase only; visible page overlays and offline deep zoom are separate. Holds inherit phase from prior/future-aware studio operations; editable offsets must compose with those dependencies."
+}

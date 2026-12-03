@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Verse 2 path comparison</title>
+<style>body{background:#111722;color:#f0f3f8;font:16px system-ui;margin:1rem}button{font:inherit;padding:.55rem 1rem;margin:.2rem;background:#28374d;color:white;border:1px solid #75849b;border-radius:.3rem}button[aria-pressed=true]{background:#245f83;border-color:#b4def2}iframe{width:100%;height:calc(100vh - 15rem);min-height:400px;border:0}.notice{color:#c7d4e4;max-width:75rem}#error{color:#ffaaa1}</style></head><body>
+<h1>Verse 2 path comparison</h1>
+<p class="notice">The same audio keeps playing when you switch. Full c includes the recorded audio Drive; path only removes it to reveal the difference between the original recovered route and the fitted route. Both comparisons use the existing camera and colors. Neither changes the approved choreography.</p>
+<div role="group" aria-label="Comparison"><button data-version="original" aria-pressed="true">A · original full c</button><button data-version="candidate" aria-pressed="false">B · fitted full c</button><button data-version="original_path" aria-pressed="false">A · original path only</button><button data-version="candidate_path" aria-pressed="false">B · fitted path only</button><button id="start">Go to Verse 2</button></div>
+<p id="status">Loading comparison…</p><p id="error" role="alert"></p>
+<iframe src="/rehearsal" title="Audio-synchronized Julia preview"></iframe>
+<script type="module">
+const frame=document.querySelector('iframe'),status=document.querySelector('#status'),error=document.querySelector('#error');
+let scores=null,ready=false,current='original';
+function show(){if(!scores||!ready)return;frame.contentWindow.postMessage({type:'choreography-preview',score:scores[current]},location.origin);for(const button of document.querySelectorAll('[data-version]'))button.setAttribute('aria-pressed',String(button.dataset.version===current));status.textContent=document.querySelector(`[data-version="${current}"]`).textContent+' · audio position unchanged';}
+window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===frame.contentWindow&&event.data?.type==='rehearsal-ready'){ready=true;show()}});
+for(const button of document.querySelectorAll('[data-version]'))button.addEventListener('click',()=>{current=button.dataset.version;show()});
+document.querySelector('#start').addEventListener('click',()=>frame.contentWindow.postMessage({type:'rehearsal-seek',time:178.68},location.origin));
+try{
+ const [reference,comparison]=await Promise.all([fetch('/__rehearsal.json').then(r=>r.json()),fetch('/__verse2-ab.json').then(r=>{if(!r.ok)throw Error('Comparison data unavailable');return r.json()})]);
+ if(reference.fps!==comparison.sample_rate_hz||comparison.reference_sha256!==comparison.expected_reference_sha256)throw Error('Comparison does not match this reference.');
+ const variants={};for(const [name,key] of [['candidate','full_candidate'],['original_path','original_path_only'],['candidate_path','candidate_path_only']]){const pairs=comparison[key];if(!Array.isArray(pairs)||comparison.first_frame+pairs.length>reference.frames.length)throw Error('Invalid '+name+' frames');const frames=reference.frames.slice();for(let i=0;i<pairs.length;i++){if(!Array.isArray(pairs[i])||pairs[i].length!==2||!pairs[i].every(Number.isFinite))throw Error('Invalid comparison point');const j=comparison.first_frame+i;frames[j]=reference.frames[j].slice();frames[j][0]=pairs[i][0];frames[j][1]=pairs[i][1]}variants[name]={...reference,frames}}
+ scores={original:reference,...variants};status.textContent='Comparison ready';show();
+}catch(e){status.textContent='Comparison unavailable';error.textContent=e.message}
+</script></body></html>

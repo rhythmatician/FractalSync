@@ -4,6 +4,41 @@
 
 use wasm_bindgen::prelude::*;
 
+/// Human presentation hue addition at actual playback time.
+#[wasm_bindgen]
+pub fn rehearsal_human_hue(time: f64, blue: f64, orange: f64) -> Result<f64, JsValue> {
+    runtime_core::choreography_human_hue::human_hue_addition(time, blue, orange).map_err(JsValue::from_str)
+}
+
+/// Returns the original transfer tables at actual playback time; cue selection stays in the page.
+#[wasm_bindgen]
+pub fn rehearsal_verse_palette(verse: u8, time: f64, timing: Vec<f64>) -> Result<Vec<f64>, JsValue> {
+    use runtime_core::choreography_verse_palette::{verse_palette_tables, Source, Verse};
+    use std::sync::OnceLock;
+    static SOURCE: OnceLock<Source> = OnceLock::new();
+    let source = SOURCE.get_or_init(|| serde_json::from_str(include_str!("../../docs/research/lateralus/verse-palette-source.json")).expect("checked-in verse palette source"));
+    let verse = match verse { 1 => Verse::One, 2 => Verse::Two, _ => return Err(JsValue::from_str("Invalid verse")) };
+    let timing: [f64; 5] = timing.try_into().map_err(|_| JsValue::from_str("Expected five transition times"))?;
+    verse_palette_tables(source, verse, time, Some(timing)).map(|table| table.into_iter().flatten().collect()).map_err(JsValue::from_str)
+}
+
+/// Copy a keyed RGBA frame back to JS; rendering and snapshot storage stay in the browser.
+#[wasm_bindgen]
+pub fn rehearsal_echo_key_rgba(mut pixels: Vec<u8>) -> Result<Vec<u8>, JsValue> {
+    if runtime_core::choreography_video_echo::rehearsal_echo_key_rgba(&mut pixels) {
+        Ok(pixels)
+    } else {
+        Err(JsValue::from_str("RGBA buffer length must be divisible by four"))
+    }
+}
+
+#[wasm_bindgen]
+pub fn rehearsal_echo_tap(skipped_buckets: u32) -> Vec<f64> {
+    runtime_core::choreography_video_echo::rehearsal_echo_tap(skipped_buckets)
+        .map(|tap| vec![tap.scale, tap.opacity])
+        .unwrap_or_default()
+}
+
 #[wasm_bindgen]
 pub struct CockpitRope(runtime_core::cockpit_rope::CockpitRope);
 

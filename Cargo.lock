@@ -649,8 +649,10 @@ dependencies = [
  "rustfft",
  "serde",
  "serde_json",
+ "sha2",
  "tempfile",
  "wasm-bindgen",
+ "zip",
 ]
 
 [[package]]
