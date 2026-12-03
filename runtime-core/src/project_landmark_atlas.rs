@@ -66,6 +66,7 @@ impl BranchWord {
         if !finite(p) || 2.0 * p.norm() <= 1.0 + pad(p.norm()) {
             return Err("moving landmark anchor is not strictly repelling".into());
         }
+        if (p*p+c-p).norm()>pad(p.norm_sqr()+c.norm()+p.norm()) {return Err("invalid moving fixed-point residual".into());}
         let mut levels = vec![p];
         for i in 1..=usize::from(self.depth) {
             let parent = p;

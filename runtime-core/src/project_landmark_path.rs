@@ -41,8 +41,8 @@ impl PathBounds {
             let destination=route.parameter_id.as_str();
             if !matches!(destination,"julia.scale"|"julia.twist"|"julia.turn"|"julia.seed_real"|"julia.seed_imag") || route.bypassed {continue;}
             let depth=compiled.compiled_control(&route.depth.parameter_id)?;
-            let bound=depth.absolute_bound();
             let depth_rate=depth.maximum_physical_speed()?;
+            let bound=if depth_rate==0.0 {depth.evaluate(0.0)?.abs()} else {depth.absolute_bound()};
             if bound==0.0 && depth_rate==0.0 {continue;}
             let binding=project.source_bindings.iter().find(|b|b.source_id==route.source_id).ok_or("missing route source")?;
             let source_rate=match &binding.provider {
@@ -122,15 +122,18 @@ pub struct NativeAtlasCache {
 }
 impl NativeAtlasCache {
     pub fn clear(&mut self){*self=Self::default();}
+    pub fn retain_for(&mut self,project:&Project){if self.project.as_ref()!=Some(project){self.clear();}}
     pub fn reports(&self)->Vec<AtlasReport>{self.atlases.values().map(LandmarkAtlas::report).collect()}
     pub fn evaluate(&mut self,compiled:&CompiledProject,time:f64,audio:&[(&str,&PreparedAudio)])->Result<ProjectFrame,String> {
         let mut frame=bare(compiled,time,audio)?;
         let project=compiled.project();
-        if self.project.as_ref()!=Some(project) {
-            self.clear();
-            self.project=Some(project.clone());
-        }
-        let Some(camera)=&project.landmark_camera else {return Ok(frame)};
+        let Some(camera)=&project.landmark_camera else {self.clear();return Ok(frame)};
+        if camera.events.iter().any(|event|event.target.is_moving()) {
+            if self.project.as_ref()!=Some(project) {
+                self.clear();
+                self.project=Some(project.clone());
+            }
+        } else {self.clear();}
         let c=c_of(&frame);
         let framing=[frame.parameters["camera.center_real"],frame.parameters["camera.center_imag"]];
         frame.camera_tracking=Some(camera.evaluate_with_atlas(time,c,framing,|index,time,c|{

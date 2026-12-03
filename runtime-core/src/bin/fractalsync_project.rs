@@ -290,9 +290,9 @@ impl Session {
         let result = serde_json::to_value(compiled.project()).map_err(|e| e.to_string())?;
         self.compiled = Some(compiled);
         self.map_draft = None;
-        // Preserve a preflight atlas only if the candidate is exactly the
-        // document it was compiled for; otherwise evaluate() discards it.
-        self.landmark_atlas.get_mut().clear();
+        // Prepared providers retained by load() are precisely those matched
+        // during preflight. Reuse only an exact candidate's derived atlas.
+        self.landmark_atlas.get_mut().retain_for(self.compiled.as_ref().unwrap().project());
         Ok(result)
     }
     fn frame(&self, time: f64) -> Result<Value, String> {
