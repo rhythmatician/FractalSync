@@ -43,6 +43,7 @@ pub mod operational_field;
 pub mod operational_engine;
 pub mod manifold;
 pub mod direct_steering;
+pub mod spectral_lock;
 pub mod proxies;
 pub mod controls;
 pub mod cockpit_rope;
