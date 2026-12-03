@@ -48,6 +48,10 @@ name = "analytic_band_replay"
 required-features = ["experimental-analytic-band"]
 
 [[example]]
+name = "analytic_bank_evaluation"
+required-features = ["experimental-analytic-band"]
+
+[[example]]
 name = "benchmark_bounded_engine"
 required-features = ["experimental-operational-field"]
 

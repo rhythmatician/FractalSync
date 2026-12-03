@@ -6,6 +6,8 @@ use wasm_bindgen::prelude::*;
 
 #[cfg(feature = "experimental-analytic-band")]
 mod analytic_band;
+#[cfg(feature = "experimental-analytic-band")]
+mod analytic_bank;
 
 /// Human presentation hue addition at actual playback time.
 #[wasm_bindgen]
