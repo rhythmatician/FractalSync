@@ -234,3 +234,9 @@ margins and finite unions of recursive layers. It records rational reference
 enclosures, the negative matched-coverage offset experiment, and the subsequent
 depth-window rendering study. The combined PR has 121 proved declarations in
 twelve pseudo-Kleinian modules; the inventory above records the original stage.
+
+The [continuous-morphology continuation](MORPHOLOGY_FOLLOWUP.md) adds eight checked
+declarations for passage persistence under explicit local parameter and spatial
+bounds. It proves actual path connectivity for finite-radius cameras and connects
+the obstacle set to the two-layer window. The combined pseudo-Kleinian work now
+has 129 proved declarations in thirteen modules.

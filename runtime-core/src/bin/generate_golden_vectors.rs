@@ -24,6 +24,8 @@ use runtime_core::cycle_bank::{
 use runtime_core::features::{FeatureExtractor, FEATURE_VERSION};
 use runtime_core::geometry::lobe_point_at_angle;
 use runtime_core::proxies::mandelbrot_cardioid_proximity;
+use runtime_core::trajectory::{Jet, TrajectoryExecutor, TrajectoryKnot, TRAJECTORY_VERSION};
+use runtime_core::trajectory_io::{jet_values, TrajectoryDocument};
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -68,6 +70,8 @@ struct GoldenVectors {
     /// the feature_cases. Same staleness guard as controller_version.
     feature_version: String,
     cycle_bank_version: String,
+    trajectory_version: String,
+    trajectory: TrajectoryCase,
     carrier_cases: Vec<CarrierCase>,
     orbit_cases: Vec<OrbitCase>,
     player_step_cases: Vec<PlayerStepCase>,
@@ -178,6 +182,104 @@ struct HyperbolicCase {
 }
 
 #[derive(Serialize)]
+struct TrajectorySample {
+    time: f64,
+    values: [f64; 8],
+}
+
+#[derive(Serialize)]
+struct TrajectoryEvent {
+    time: f64,
+    target: Option<[f64; 2]>,
+    duration: Option<f64>,
+    values: [f64; 8],
+}
+
+#[derive(Serialize)]
+struct TrajectoryCase {
+    document: TrajectoryDocument,
+    samples: Vec<TrajectorySample>,
+    initial_time: f64,
+    initial_position: [f64; 2],
+    events: Vec<TrajectoryEvent>,
+}
+
+fn trajectory_case() -> TrajectoryCase {
+    let document = TrajectoryDocument {
+        version: TRAJECTORY_VERSION.to_owned(),
+        knots: vec![
+            TrajectoryKnot {
+                time: 0.0,
+                jet: Jet::at_rest([-0.5, 0.2]),
+            },
+            TrajectoryKnot {
+                time: 2.0,
+                jet: Jet {
+                    position: [-2.0, 0.0],
+                    velocity: [-0.1, 0.25],
+                    acceleration: [0.02, -0.04],
+                    jerk: [0.003, 0.005],
+                },
+            },
+            TrajectoryKnot {
+                time: 5.0,
+                jet: Jet::at_rest([-10.0, 0.0]),
+            },
+        ],
+    };
+    let score = document.clone().compile().expect("golden trajectory score");
+    let samples = [
+        0.0, 0.00013, 0.317, 1.9999, 2.0, 2.0001, 2.5317, 4.99, 5.0, 8.0,
+    ]
+    .into_iter()
+    .map(|time| TrajectorySample {
+        time,
+        values: jet_values(score.sample(time).expect("golden sample")),
+    })
+    .collect();
+    let initial_time = 0.0;
+    let initial_position = [-0.5, 0.2];
+    let mut executor =
+        TrajectoryExecutor::new(initial_time, Jet::at_rest(initial_position)).unwrap();
+    let commands = [
+        (0.0, Some(([-2.125, 0.0], 2.0))),
+        (0.317, None),
+        (0.999, None),
+        (1.125, Some(([-1.875, 0.125], 0.75))),
+        (1.4, None),
+        (1.875, None),
+        (1.875, Some(([-10.0, 0.0], 3.125))),
+        (2.04231415, None),
+        (4.8, None),
+        (5.0, None),
+        (5.5, None),
+    ];
+    let events = commands
+        .into_iter()
+        .map(|(time, target)| {
+            let jet = match target {
+                Some((position, duration)) => executor.retarget(time, position, duration),
+                None => executor.advance(time),
+            }
+            .expect("golden causal execution");
+            TrajectoryEvent {
+                time,
+                target: target.map(|(p, _)| p),
+                duration: target.map(|(_, d)| d),
+                values: jet_values(jet),
+            }
+        })
+        .collect();
+    TrajectoryCase {
+        document,
+        samples,
+        initial_time,
+        initial_position,
+        events,
+    }
+}
+
+#[derive(Serialize)]
 struct CarrierCase {
     lobe: u32,
     sub_lobe: u32,
@@ -210,6 +312,8 @@ fn main() {
         controller_version: runtime_core::controller::CONTROLLER_VERSION.to_string(),
         feature_version: FEATURE_VERSION.to_string(),
         cycle_bank_version: CYCLE_BANK_VERSION.to_string(),
+        trajectory_version: TRAJECTORY_VERSION.to_owned(),
+        trajectory: trajectory_case(),
         carrier_cases: Vec::new(),
         orbit_cases: Vec::new(),
         player_step_cases: Vec::new(),

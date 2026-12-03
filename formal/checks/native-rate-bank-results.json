@@ -1,0 +1,125 @@
+{
+  "beating": [
+    {
+      "beat_amplitude": 0.49999581894653516,
+      "dc": 0.49999581733329707,
+      "half_width": 100,
+      "modulation_depth": 1.0000000032265033,
+      "output_rate": 800
+    },
+    {
+      "beat_amplitude": 8.670037411034695e-7,
+      "dc": 0.25000003429516937,
+      "half_width": 10,
+      "modulation_depth": 0.0000034680144886693006,
+      "output_rate": 400
+    }
+  ],
+  "numpy": "2.3.5",
+  "recursive": {
+    "amplitude": 0.49999815210193876,
+    "center": 40,
+    "expected_amplitude": 0.5,
+    "max_relative_complex_error": 0.00001338931501568904,
+    "total_delay_ms": 552.6875
+  },
+  "rows": [
+    {
+      "alias_db": -103.18041429714243,
+      "alias_probe_hz": 1801.818181818182,
+      "center": 1000,
+      "chunk_error": 6.684427777288334e-16,
+      "delay_ms": 50.204081632653065,
+      "fs": 44100,
+      "gain": 0.999981775220649,
+      "half_width": 100,
+      "max_relative_complex_error": 0.00001918364304374279,
+      "output_rate": 801.8181818181819,
+      "phase_error_rad": 1.5701915427586076e-10,
+      "polyphase_error": 4.330225622130344e-15,
+      "prefix_error": 0,
+      "taps": 4429
+    },
+    {
+      "alias_db": -108.34752064358624,
+      "alias_probe_hz": 11180,
+      "center": 20000,
+      "chunk_error": 4.440892098500626e-16,
+      "delay_ms": 5.034013605442177,
+      "fs": 44100,
+      "gain": 0.9999782479281375,
+      "half_width": 1000,
+      "max_relative_complex_error": 0.000027598170877486534,
+      "output_rate": 8820,
+      "phase_error_rad": 1.1277456348113011e-9,
+      "polyphase_error": 1.8881953058541512e-15,
+      "prefix_error": 0,
+      "taps": 445
+    },
+    {
+      "alias_db": -105.92267411924445,
+      "alias_probe_hz": 1800,
+      "center": 1000,
+      "chunk_error": 7.216449660063518e-16,
+      "delay_ms": 50.1875,
+      "fs": 48000,
+      "gain": 0.9999821917089776,
+      "half_width": 100,
+      "max_relative_complex_error": 0.00001927928540582648,
+      "output_rate": 800,
+      "phase_error_rad": -4.495894066122361e-9,
+      "polyphase_error": 4.775503113917686e-15,
+      "prefix_error": 0,
+      "taps": 4819
+    },
+    {
+      "alias_db": -104.07612035730581,
+      "alias_probe_hz": 12000,
+      "center": 20000,
+      "chunk_error": 4.454424009010536e-16,
+      "delay_ms": 5.020833333333333,
+      "fs": 48000,
+      "gain": 0.9999816462635122,
+      "half_width": 1000,
+      "max_relative_complex_error": 0.000024915840129540078,
+      "output_rate": 8000,
+      "phase_error_rad": 1.7336945030332083e-9,
+      "polyphase_error": 1.6736404963781187e-15,
+      "prefix_error": 0,
+      "taps": 483
+    },
+    {
+      "alias_db": -106.12028674807249,
+      "alias_probe_hz": 1800,
+      "center": 1000,
+      "chunk_error": 1.1116099371267112e-15,
+      "delay_ms": 50.1875,
+      "fs": 96000,
+      "gain": 0.999982192623962,
+      "half_width": 100,
+      "max_relative_complex_error": 0.000019419730074208985,
+      "output_rate": 800,
+      "phase_error_rad": -4.927834532088258e-9,
+      "polyphase_error": 7.661795812790935e-15,
+      "prefix_error": 0,
+      "taps": 9637
+    },
+    {
+      "alias_db": -102.60878190933585,
+      "alias_probe_hz": 28000,
+      "center": 20000,
+      "chunk_error": 4.518280359883027e-16,
+      "delay_ms": 5.020833333333333,
+      "fs": 96000,
+      "gain": 0.9999816601988524,
+      "half_width": 1000,
+      "max_relative_complex_error": 0.00001895269581497359,
+      "output_rate": 8000,
+      "phase_error_rad": 1.6355713100055398e-10,
+      "polyphase_error": 2.7758697942264674e-15,
+      "prefix_error": 0,
+      "taps": 965
+    }
+  ],
+  "scope": "offline native-rate FIR candidate; no Rust, perceptual, or performance acceptance"
+}

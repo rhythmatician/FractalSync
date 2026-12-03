@@ -382,7 +382,7 @@ function renderRoutes() {
     const source = project().routing.sources.find(item => item.id === route.source_id);
     const authored = route.depth.authored;
     const depth = Number.isFinite(lastFrame?.authored?.[route.depth.parameter_id]) ? lastFrame.authored[route.depth.parameter_id] : authored.kind === 'constant' ? authored.value : undefined;
-    const state = route.bypassed ? 'Bypassed' : depth === 0 ? 'Zero depth' : 'Connected';
+    const state = route.bypassed ? 'Bypassed' : depth === 0 ? 'Zero depth' : 'Configured';
     const row = el('tr', { className: selection.kind === 'route' && selection.id === route.id ? 'selected' : '', tabIndex: 0, onClick: () => choose('route', route.id), onKeydown: event => { if (event.key === 'Enter') choose('route', route.id); } }, [
       el('td', {}, [document.createTextNode(source?.label ?? route.source_id), el('span', { className: 'route-label', text: route.label })]),
       el('td', { text: destinationLabel(route.parameter_id) }),
@@ -392,6 +392,15 @@ function renderRoutes() {
     ]);
     container.append(row);
   }
+}
+function updateRouteInspection(frame, route) {
+  const sample = frame?.sources?.[route.source_id];
+  const state = !frame ? 'Unavailable' : sample === undefined ? 'Missing' : typeof sample === 'number' ? 'Valid' : ({ valid: 'Valid', silent: 'Silent', invalid: 'Invalid' }[sample.status] ?? 'Unavailable');
+  const layer = frame?.parameter_stacks?.[route.parameter_id]?.layers?.find(value => value.route_id === route.id);
+  $('#route-source-state').textContent = state;
+  $('#route-source-value').textContent = number(sourceSample(sample));
+  $('#route-before').textContent = number(layer?.before);
+  $('#route-after').textContent = number(layer?.after);
 }
 function inspectorSection(title, children) { return el('section', { className: 'inspector-section' }, [el('h3', { text: title }), ...children]); }
 function renderInspector() {
@@ -405,6 +414,14 @@ function renderInspector() {
   if (item.route) {
     const source = project().routing.sources.find(value => value.id === item.route.source_id);
     container.append(el('div', { className: 'connection-summary' }, [el('span', { text: source?.label ?? item.route.source_id }), document.createTextNode(' → '), el('span', { text: destinationLabel(item.route.parameter_id) })]));
+    container.append(inspectorSection('At playhead', [
+      el('div', { className: 'value-summary' }, [el('span', { text: 'Source state' }), el('output', { id: 'route-source-state' })]),
+      el('div', { className: 'value-summary' }, [el('span', { text: 'Source value' }), el('output', { id: 'route-source-value' })]),
+      el('div', { className: 'value-summary' }, [el('span', { text: 'Before connection' }), el('output', { id: 'route-before' })]),
+      el('div', { className: 'value-summary' }, [el('span', { text: 'After connection' }), el('output', { id: 'route-after' })]),
+      el('p', { className: 'hint', text: 'Values come from the compiled project at the playhead. A dash means that projection is unavailable.' }),
+    ]));
+    updateRouteInspection(lastFrame, item.route);
     container.append(field('Connection name', el('input', { value: item.route.label, maxLength: 160, onChange: event => transact(p => { selected(p).route.label = event.target.value; }, 'Connection renamed') })));
     container.append(el('label', { className: 'inline-check' }, [el('input', { type: 'checkbox', checked: item.route.bypassed, disabled: item.route.edit_policy?.bypass_editable === false, onChange: event => transact(p => { selected(p).route.bypassed = event.target.checked; }, event.target.checked ? 'Route bypassed' : 'Route enabled') }), document.createTextNode('Bypass connection')]));
   }
@@ -896,10 +913,11 @@ const previewSampler = createPreviewSampler({
     if ($('#inspector-resolved')) $('#inspector-resolved').textContent = number(selectedResolved(frame));
     for (const output of document.querySelectorAll('[data-dsp-value]')) output.textContent = number(frame.authored?.[output.dataset.dspValue]);
     if ($('#inspector-source')) $('#inspector-source').textContent = number(sourceSample(frame.sources?.[selection.id]));
+    if ($('#route-source-state')) updateRouteInspection(frame, selected().route);
     for (const cell of document.querySelectorAll('[data-route-depth]')) cell.textContent = `${number(frame.authored?.[cell.dataset.routeDepth])}${cell.dataset.automated === 'true' ? ' ∿' : ''}`;
     for (const cell of document.querySelectorAll('[data-route-state]')) {
       const route = project().routing.routes.find(item => item.id === cell.dataset.routeState);
-      if (route) cell.textContent = route.bypassed ? 'Bypassed' : frame.authored?.[route.depth.parameter_id] === 0 ? 'Zero depth' : 'Connected';
+      if (route) cell.textContent = route.bypassed ? 'Bypassed' : frame.authored?.[route.depth.parameter_id] === 0 ? 'Zero depth' : 'Configured';
     }
     if (renderer) {
       $('#preview').dataset.sampleTime = String(frame.time_seconds);

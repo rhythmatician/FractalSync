@@ -1,0 +1,2483 @@
+{
+  "am_chirp": [
+    {
+      "alignment_delay_ms": 50.1875,
+      "complex_rmse_after_dc_delay_alignment": 5.597065077585785e-06,
+      "complex_rmse_at_availability": 0.20214097780745965,
+      "design": "fir",
+      "evaluated_from_seconds": 1.405,
+      "scored_modulation_rate_end_hz": 79.96749999999999,
+      "scored_modulation_rate_start_hz": 2.0
+    },
+    {
+      "alignment_delay_ms": 7.979184751149081,
+      "complex_rmse_after_dc_delay_alignment": 0.09364877296039097,
+      "complex_rmse_at_availability": 0.14135061019957038,
+      "design": "q4",
+      "evaluated_from_seconds": 1.405,
+      "scored_modulation_rate_end_hz": 79.96749999999999,
+      "scored_modulation_rate_start_hz": 2.0
+    },
+    {
+      "alignment_delay_ms": 1.685126586620304,
+      "complex_rmse_after_dc_delay_alignment": 0.011956720838479049,
+      "complex_rmse_at_availability": 0.0643231341720282,
+      "design": "matched_bandwidth",
+      "evaluated_from_seconds": 1.405,
+      "scored_modulation_rate_end_hz": 79.96749999999999,
+      "scored_modulation_rate_start_hz": 2.0
+    },
+    {
+      "alignment_delay_ms": 50.187500000002494,
+      "complex_rmse_after_dc_delay_alignment": 0.13670202841418772,
+      "complex_rmse_at_availability": 0.14667520796113043,
+      "design": "matched_delay",
+      "evaluated_from_seconds": 1.405,
+      "scored_modulation_rate_end_hz": 79.96749999999999,
+      "scored_modulation_rate_start_hz": 2.0
+    },
+    {
+      "alignment_delay_ms": 8.222582634581531,
+      "complex_rmse_after_dc_delay_alignment": 0.04049569938005259,
+      "complex_rmse_at_availability": 0.21532635392796665,
+      "design": "elliptic",
+      "evaluated_from_seconds": 1.405,
+      "scored_modulation_rate_end_hz": 79.96749999999999,
+      "scored_modulation_rate_start_hz": 2.0
+    }
+  ],
+  "beating": [
+    {
+      "beat_amplitude": 0.499995816453035,
+      "beat_phase_at_availability_rad": -0.04712389388790673,
+      "common_warmup_seconds": 1.405,
+      "dc": 0.49999581679041283,
+      "design": "fir",
+      "modulation_depth": 0.9999999993252386,
+      "nominal_half_width_hz": 100.0,
+      "positive_branch_predicted_amplitude": 0.4999958156799408,
+      "residual_power_rms": 1.4534258531224765e-06
+    },
+    {
+      "beat_amplitude": 0.24867591991010904,
+      "beat_phase_at_availability_rad": -1.570861148731897,
+      "common_warmup_seconds": 1.405,
+      "dc": 0.3118397679143799,
+      "design": "q4",
+      "modulation_depth": 0.7974477455947395,
+      "nominal_half_width_hz": 100.0,
+      "positive_branch_predicted_amplitude": 0.24867667984323974,
+      "residual_power_rms": 0.00025252430110785334
+    },
+    {
+      "beat_amplitude": 0.478065090121247,
+      "beat_phase_at_availability_rad": -0.41709110422493695,
+      "common_warmup_seconds": 1.405,
+      "dc": 0.47855126013998633,
+      "design": "matched_bandwidth",
+      "modulation_depth": 0.9989840795349758,
+      "nominal_half_width_hz": 100.0,
+      "positive_branch_predicted_amplitude": 0.4780340281867149,
+      "residual_power_rms": 0.007505964503107703
+    },
+    {
+      "beat_amplitude": 0.012252501792391426,
+      "beat_phase_at_availability_rad": -2.821984342656599,
+      "common_warmup_seconds": 1.405,
+      "dc": 0.2501501173470778,
+      "design": "matched_delay",
+      "modulation_depth": 0.048980595821153855,
+      "nominal_half_width_hz": 100.0,
+      "positive_branch_predicted_amplitude": 0.012252501909974456,
+      "residual_power_rms": 5.913681322271099e-06
+    },
+    {
+      "beat_amplitude": 0.4999999017643688,
+      "beat_phase_at_availability_rad": -2.143921889687606,
+      "common_warmup_seconds": 1.405,
+      "dc": 0.4999998967885771,
+      "design": "elliptic",
+      "modulation_depth": 1.0000000099515856,
+      "nominal_half_width_hz": 100.0,
+      "positive_branch_predicted_amplitude": 0.4999998699363513,
+      "residual_power_rms": 2.3634959063181205e-05
+    },
+    {
+      "beat_amplitude": 8.670037415230232e-07,
+      "beat_phase_at_availability_rad": -0.6045821753117198,
+      "common_warmup_seconds": 14.0495,
+      "dc": 0.2500000342951674,
+      "design": "fir",
+      "modulation_depth": 3.468014490347543e-06,
+      "nominal_half_width_hz": 10.0,
+      "positive_branch_predicted_amplitude": 8.266011460526286e-07,
+      "residual_power_rms": 1.4613726965770027e-13
+    },
+    {
+      "beat_amplitude": 0.24863987703610757,
+      "beat_phase_at_availability_rad": -1.5717118352183232,
+      "common_warmup_seconds": 14.0495,
+      "dc": 0.31165018449632836,
+      "design": "q4",
+      "modulation_depth": 0.7978171982729465,
+      "nominal_half_width_hz": 10.0,
+      "positive_branch_predicted_amplitude": 0.24867667984323974,
+      "residual_power_rms": 6.726622832870115e-05
+    },
+    {
+      "beat_amplitude": 0.08939310019950206,
+      "beat_phase_at_availability_rad": -2.2636555523464876,
+      "common_warmup_seconds": 14.0495,
+      "dc": 0.2579441733070653,
+      "design": "matched_bandwidth",
+      "modulation_depth": 0.34655987399678745,
+      "nominal_half_width_hz": 10.0,
+      "positive_branch_predicted_amplitude": 0.08936572007967448,
+      "residual_power_rms": 5.318339720179721e-06
+    },
+    {
+      "beat_amplitude": 0.00012572291922070667,
+      "beat_phase_at_availability_rad": -3.1045589253063697,
+      "common_warmup_seconds": 14.0495,
+      "dc": 0.24999996695485271,
+      "design": "matched_delay",
+      "modulation_depth": 0.0005028917433553536,
+      "nominal_half_width_hz": 10.0,
+      "positive_branch_predicted_amplitude": 0.0001256756007305279,
+      "residual_power_rms": 8.641165098047095e-12
+    },
+    {
+      "beat_amplitude": 2.6692508381208653e-05,
+      "beat_phase_at_availability_rad": -1.003634508777062,
+      "common_warmup_seconds": 14.0495,
+      "dc": 0.25000003116539926,
+      "design": "elliptic",
+      "modulation_depth": 0.00010677002021471338,
+      "nominal_half_width_hz": 10.0,
+      "positive_branch_predicted_amplitude": 2.4619305102976133e-05,
+      "residual_power_rms": 8.687435262490606e-11
+    }
+  ],
+  "checks_passed": true,
+  "conventions": {
+    "amplitude": "2*x*exp(-i*2*pi*fc*n/fs); normalized native raw coefficients by 2*exp(+i*2*pi*fc/fs).",
+    "cost": "Same host/compiler, precomputed complex input; separate actual step_grid, extracted prefix, cached recurrence, FIR and experimental SOS kernels.",
+    "elliptic": "Separate experimental SOS, pass ripple0.01dB/stop80dB at B/1.5B; not a CycleBank retuning.",
+    "magnitude_rejection_gate": "Pass amplitude 0.998..1.002, stopband/alias/own-image below -65dB. This does not test linear phase or perceptual adequacy.",
+    "matching": "Independent matched -3 dB half-width and matched DC group delay; no claim of simultaneous bandwidth/delay/rejection equivalence.",
+    "sweep": "524288 samples on [0,fs/2] plus explicit edges; numerical sweep, not a certified supremum.",
+    "timestamp": "Retained input index n is availability; FIR phase reference n-(L-1)/2. IIR has frequency-dependent group delay."
+  },
+  "environment": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "machine": "x86_64",
+    "numpy": "2.3.5",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "scipy": "1.17.0",
+    "timing_context": "Shared host; no core affinity, frequency locking, or browser measurements."
+  },
+  "frequency_metrics": [
+    {
+      "bandwidth_3db_hz": 120.09811017605222,
+      "center_hz": 1000,
+      "complex_state_count_filter_only": 4428,
+      "dc_group_delay_ms": 50.20408163265306,
+      "decimation": 55,
+      "design": "fir",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "fullrate_reference_real_multiplies_per_input": 8858,
+        "real_multiplies_per_input_output_only": 161.05454545454546,
+        "real_multiplies_per_input_symmetric": 80.54545454545455
+      },
+      "fs_hz": 44100,
+      "full_history_first_output_ms": 101.02040816326532,
+      "gain_at_0_8_width_db": -0.00015829603756558,
+      "nominal_half_width_hz": 100,
+      "order": 4428,
+      "output_rate_hz": 801.8181818181819,
+      "own_negative_image_at_0_8_width_relative_db": -120.35336716657328,
+      "own_negative_image_worst_relative_db": -111.09751359008969,
+      "passband_gain_max": 1.0001193812923355,
+      "passband_gain_min": 0.9999324440780166,
+      "passband_group_delay_max_ms": 50.20408163265306,
+      "passband_group_delay_min_ms": 50.20408163265306,
+      "passes_reference_magnitude_and_rejection_gates": true,
+      "q_cycles": null,
+      "rho": null,
+      "sampled_alias_into_passband_worst_db": -102.23753153552985,
+      "sampled_stopband_worst_db": -79.43079421521753,
+      "step": {
+        "first_10_percent_ms": 48.41269841269841,
+        "first_50_percent_ms": 50.20408163265306,
+        "first_90_percent_ms": 51.99546485260771,
+        "overshoot_percent": 8.715549107594445,
+        "settles_within_1_percent_ms": 70.72562358276643,
+        "undershoot_percent": 8.715549107594438
+      }
+    },
+    {
+      "bandwidth_3db_hz": 25.60785016693894,
+      "center_hz": 1000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 7.977345687570756,
+      "decimation": 55,
+      "design": "q4",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 44100,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -14.05297906404888,
+      "nominal_half_width_hz": 100,
+      "order": 2,
+      "output_rate_hz": 801.8181818181819,
+      "own_negative_image_at_0_8_width_relative_db": -54.618711502578364,
+      "own_negative_image_worst_relative_db": -49.824495847109695,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.13667881055636177,
+      "passband_group_delay_max_ms": 7.977345687570756,
+      "passband_group_delay_min_ms": 1.0707576757690176,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 4.0,
+      "rho": 0.9943471038467493,
+      "sampled_alias_into_passband_worst_db": -49.87997871568681,
+      "sampled_stopband_worst_db": -23.643527256948587,
+      "step": {
+        "first_10_percent_ms": 2.1088435374149657,
+        "first_50_percent_ms": 6.6893424036281175,
+        "first_90_percent_ms": 15.532879818594106,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 26.53061224489796,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 120.09811017605243,
+      "center_hz": 1000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 1.6832879316861318,
+      "decimation": 55,
+      "design": "matched_bandwidth",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 44100,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -1.4655428928175918,
+      "nominal_half_width_hz": 100,
+      "order": 2,
+      "output_rate_hz": 801.8181818181819,
+      "own_negative_image_at_0_8_width_relative_db": -40.42676429945573,
+      "own_negative_image_worst_relative_db": -38.151418202787504,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.7768917111845849,
+      "passband_group_delay_max_ms": 1.6832879316861318,
+      "passband_group_delay_min_ms": 1.3026732967929004,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 0.8529315974904944,
+      "rho": 0.97376464184737,
+      "sampled_alias_into_passband_worst_db": -23.599507016943647,
+      "sampled_stopband_worst_db": -4.329350472651479,
+      "step": {
+        "first_10_percent_ms": 0.4308390022675737,
+        "first_50_percent_ms": 1.4058956916099772,
+        "first_90_percent_ms": 3.287981859410431,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 5.646258503401361,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 4.078751006038219,
+      "center_hz": 1000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 50.20408163265233,
+      "decimation": 55,
+      "design": "matched_delay",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 44100,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -44.10124300860094,
+      "nominal_half_width_hz": 100,
+      "order": 2,
+      "output_rate_hz": 801.8181818181819,
+      "own_negative_image_at_0_8_width_relative_db": -56.481155261399195,
+      "own_negative_image_worst_relative_db": -51.062497238405236,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.004000337182838886,
+      "passband_group_delay_max_ms": 50.20408163265233,
+      "passband_group_delay_min_ms": 0.1782482281176314,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 25.113376978581304,
+      "rho": 0.9990974729241877,
+      "sampled_alias_into_passband_worst_db": -81.7666210217632,
+      "sampled_stopband_worst_db": -54.982209958748,
+      "step": {
+        "first_10_percent_ms": 13.333333333333334,
+        "first_50_percent_ms": 42.131519274376416,
+        "first_90_percent_ms": 97.66439909297051,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 166.68934240362813,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 105.5085058822452,
+      "center_hz": 1000,
+      "complex_state_count_filter_only": 10,
+      "dc_group_delay_ms": 8.22256094954079,
+      "decimation": 55,
+      "design": "elliptic",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_generic_sos": 50
+      },
+      "fs_hz": 44100,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -0.008705710406852613,
+      "nominal_half_width_hz": 100,
+      "order": 9,
+      "output_rate_hz": 801.8181818181819,
+      "own_negative_image_at_0_8_width_relative_db": -86.59228141320759,
+      "own_negative_image_worst_relative_db": -85.8627284762501,
+      "passband_gain_max": 1.0000000000000173,
+      "passband_gain_min": 0.9988493699354561,
+      "passband_group_delay_max_ms": 33.57733063240677,
+      "passband_group_delay_min_ms": 8.22256094954079,
+      "passes_reference_magnitude_and_rejection_gates": true,
+      "q_cycles": null,
+      "rho": null,
+      "sampled_alias_into_passband_worst_db": -80.04927142576108,
+      "sampled_stopband_worst_db": -80.00000000056039,
+      "step": {
+        "first_10_percent_ms": 5.646258503401361,
+        "first_50_percent_ms": 9.070294784580499,
+        "first_90_percent_ms": 11.360544217687075,
+        "overshoot_percent": 20.639152228378798,
+        "settles_within_1_percent_ms": 83.74149659863946,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 1201.1136705002828,
+      "center_hz": 20000,
+      "complex_state_count_filter_only": 444,
+      "dc_group_delay_ms": 5.034013605442177,
+      "decimation": 5,
+      "design": "fir",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "fullrate_reference_real_multiplies_per_input": 890,
+        "real_multiplies_per_input_output_only": 178.0,
+        "real_multiplies_per_input_symmetric": 89.2
+      },
+      "fs_hz": 44100,
+      "full_history_first_output_ms": 10.090702947845806,
+      "gain_at_0_8_width_db": -0.00018893698301407252,
+      "nominal_half_width_hz": 1000,
+      "order": 444,
+      "output_rate_hz": 8820.0,
+      "own_negative_image_at_0_8_width_relative_db": -104.6622878272901,
+      "own_negative_image_worst_relative_db": -95.39828445257353,
+      "passband_gain_max": 1.0001174582283086,
+      "passband_gain_min": 0.9999227799118893,
+      "passband_group_delay_max_ms": 5.034013605442177,
+      "passband_group_delay_min_ms": 5.034013605442177,
+      "passes_reference_magnitude_and_rejection_gates": true,
+      "q_cycles": null,
+      "rho": null,
+      "sampled_alias_into_passband_worst_db": -103.92243965178481,
+      "sampled_stopband_worst_db": -79.15013581367307,
+      "step": {
+        "first_10_percent_ms": 4.852607709750567,
+        "first_50_percent_ms": 5.034013605442177,
+        "first_90_percent_ms": 5.215419501133787,
+        "overshoot_percent": 8.726488745675521,
+        "settles_within_1_percent_ms": 7.09750566893424,
+        "undershoot_percent": 8.726488745675546
+      }
+    },
+    {
+      "bandwidth_3db_hz": 512.5442724230525,
+      "center_hz": 20000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 0.3777526621367109,
+      "decimation": 5,
+      "design": "q4",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 44100,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -6.057320118475664,
+      "nominal_half_width_hz": 1000,
+      "order": 2,
+      "output_rate_hz": 8820.0,
+      "own_negative_image_at_0_8_width_relative_db": -18.982378934998323,
+      "own_negative_image_worst_relative_db": -15.821015012643224,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.38838276444730035,
+      "passband_group_delay_max_ms": 0.3777526621367109,
+      "passband_group_delay_min_ms": 0.13284375164349985,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 3.999999999999999,
+      "rho": 0.8928125015622331,
+      "sampled_alias_into_passband_worst_db": -38.87878173780559,
+      "sampled_stopband_worst_db": -13.133011903864178,
+      "step": {
+        "first_10_percent_ms": 0.09070294784580499,
+        "first_50_percent_ms": 0.31746031746031744,
+        "first_90_percent_ms": 0.7482993197278912,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 1.3151927437641724,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 1201.1136705002828,
+      "center_hz": 20000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 0.1495918853299939,
+      "decimation": 5,
+      "design": "matched_bandwidth",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 44100,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -1.467059363818306,
+      "nominal_half_width_hz": 1000,
+      "order": 2,
+      "output_rate_hz": 8820.0,
+      "own_negative_image_at_0_8_width_relative_db": -10.739775799138041,
+      "own_negative_image_worst_relative_db": -9.219971042166591,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.776801409170919,
+      "passband_group_delay_max_ms": 0.1495918853299939,
+      "passband_group_delay_min_ms": 0.11114199478906693,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 1.712680406867228,
+      "rho": 0.7673607652155575,
+      "sampled_alias_into_passband_worst_db": -24.53391376706343,
+      "sampled_stopband_worst_db": -4.323987932361552,
+      "step": {
+        "first_10_percent_ms": 0.022675736961451247,
+        "first_50_percent_ms": 0.11337868480725624,
+        "first_90_percent_ms": 0.31746031746031744,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 0.5442176870748299,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 40.51361350187956,
+      "center_hz": 20000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 5.034013605442205,
+      "decimation": 5,
+      "design": "matched_delay",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 44100,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -44.20833687355903,
+      "nominal_half_width_hz": 1000,
+      "order": 2,
+      "output_rate_hz": 8820.0,
+      "own_negative_image_at_0_8_width_relative_db": -24.415606267991897,
+      "own_negative_image_worst_relative_db": -19.49696286423763,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.003953582462214053,
+      "passband_group_delay_max_ms": 5.034013605442205,
+      "passband_group_delay_min_ms": -0.0026836986604594853,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 50.5665544724885,
+      "rho": 0.9910714285714286,
+      "sampled_alias_into_passband_worst_db": -82.8613933219964,
+      "sampled_stopband_worst_db": -55.06639118150439,
+      "step": {
+        "first_10_percent_ms": 1.3151927437641724,
+        "first_50_percent_ms": 4.217687074829931,
+        "first_90_percent_ms": 9.81859410430839,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 16.757369614512474,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 1054.8852987834507,
+      "center_hz": 20000,
+      "complex_state_count_filter_only": 10,
+      "dc_group_delay_ms": 0.8208785702317909,
+      "decimation": 5,
+      "design": "elliptic",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_generic_sos": 50
+      },
+      "fs_hz": 44100,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -0.008655363297801644,
+      "nominal_half_width_hz": 1000,
+      "order": 9,
+      "output_rate_hz": 8820.0,
+      "own_negative_image_at_0_8_width_relative_db": -109.73763108969116,
+      "own_negative_image_worst_relative_db": -80.61267064726785,
+      "passband_gain_max": 1.0000000000000009,
+      "passband_gain_min": 0.9988493699365109,
+      "passband_group_delay_max_ms": 3.3690060180400416,
+      "passband_group_delay_min_ms": 0.8208785702317909,
+      "passes_reference_magnitude_and_rejection_gates": true,
+      "q_cycles": null,
+      "rho": null,
+      "sampled_alias_into_passband_worst_db": -80.70142608044607,
+      "sampled_stopband_worst_db": -80.00000000003456,
+      "step": {
+        "first_10_percent_ms": 0.5668934240362812,
+        "first_50_percent_ms": 0.9070294784580499,
+        "first_90_percent_ms": 1.1337868480725624,
+        "overshoot_percent": 20.653520764664158,
+        "settles_within_1_percent_ms": 8.390022675736962,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 120.0964914299715,
+      "center_hz": 1000,
+      "complex_state_count_filter_only": 4818,
+      "dc_group_delay_ms": 50.1875,
+      "decimation": 60,
+      "design": "fir",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "fullrate_reference_real_multiplies_per_input": 9638,
+        "real_multiplies_per_input_output_only": 160.63333333333333,
+        "real_multiplies_per_input_symmetric": 80.33333333333333
+      },
+      "fs_hz": 48000,
+      "full_history_first_output_ms": 101.25,
+      "gain_at_0_8_width_db": -0.00015469153159010477,
+      "nominal_half_width_hz": 100,
+      "order": 4818,
+      "output_rate_hz": 800.0,
+      "own_negative_image_at_0_8_width_relative_db": -116.62808420401018,
+      "own_negative_image_worst_relative_db": -111.07626505844429,
+      "passband_gain_max": 1.0001196180289451,
+      "passband_gain_min": 0.9999331614380661,
+      "passband_group_delay_max_ms": 50.1875,
+      "passband_group_delay_min_ms": 50.1875,
+      "passes_reference_magnitude_and_rejection_gates": true,
+      "q_cycles": null,
+      "rho": null,
+      "sampled_alias_into_passband_worst_db": -102.21115948085009,
+      "sampled_stopband_worst_db": -79.45025612997367,
+      "step": {
+        "first_10_percent_ms": 48.395833333333336,
+        "first_50_percent_ms": 50.1875,
+        "first_90_percent_ms": 51.979166666666664,
+        "overshoot_percent": 8.715087365041697,
+        "settles_within_1_percent_ms": 70.70833333333333,
+        "undershoot_percent": 8.715087365041933
+      }
+    },
+    {
+      "bandwidth_3db_hz": 25.607842606932557,
+      "center_hz": 1000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 7.979184751149081,
+      "decimation": 60,
+      "design": "q4",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 48000,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -14.052993724148815,
+      "nominal_half_width_hz": 100,
+      "order": 2,
+      "output_rate_hz": 800.0,
+      "own_negative_image_at_0_8_width_relative_db": -54.62862045120577,
+      "own_negative_image_worst_relative_db": -49.832751464138134,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.13667845010741805,
+      "passband_group_delay_max_ms": 7.979184751149081,
+      "passband_group_delay_min_ms": 1.072596739285038,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 3.9999999999999627,
+      "rho": 0.9948052065178371,
+      "sampled_alias_into_passband_worst_db": -49.83579113208628,
+      "sampled_stopband_worst_db": -23.64357879662167,
+      "step": {
+        "first_10_percent_ms": 2.1041666666666665,
+        "first_50_percent_ms": 6.6875,
+        "first_90_percent_ms": 15.541666666666668,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 26.541666666666668,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 120.09649142997168,
+      "center_hz": 1000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 1.685126586620304,
+      "decimation": 60,
+      "design": "matched_bandwidth",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 48000,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -1.4655763927108025,
+      "nominal_half_width_hz": 100,
+      "order": 2,
+      "output_rate_hz": 800.0,
+      "own_negative_image_at_0_8_width_relative_db": -40.43677416128076,
+      "own_negative_image_worst_relative_db": -38.15976641284274,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.7768872409295147,
+      "passband_group_delay_max_ms": 1.685126586620304,
+      "passband_group_delay_min_ms": 1.304505162015783,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 0.8529375552056548,
+      "rho": 0.9758704948682457,
+      "sampled_alias_into_passband_worst_db": -23.558297320065424,
+      "sampled_stopband_worst_db": -4.329449640893975,
+      "step": {
+        "first_10_percent_ms": 0.4375,
+        "first_50_percent_ms": 1.4166666666666667,
+        "first_90_percent_ms": 3.2916666666666665,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 5.645833333333333,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 4.08024763741451,
+      "center_hz": 1000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 50.187500000002494,
+      "decimation": 60,
+      "design": "matched_delay",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 48000,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -44.0949241769048,
+      "nominal_half_width_hz": 100,
+      "order": 2,
+      "output_rate_hz": 800.0,
+      "own_negative_image_at_0_8_width_relative_db": -56.49102453736021,
+      "own_negative_image_worst_relative_db": -51.07072744623261,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.004003251186508532,
+      "passband_group_delay_max_ms": 50.187500000002494,
+      "passband_group_delay_min_ms": 0.18016323665595307,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 25.104165225910936,
+      "rho": 0.9991704686851929,
+      "sampled_alias_into_passband_worst_db": -81.71591830387172,
+      "sampled_stopband_worst_db": -54.975899606548005,
+      "step": {
+        "first_10_percent_ms": 13.333333333333334,
+        "first_50_percent_ms": 42.104166666666664,
+        "first_90_percent_ms": 97.625,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 166.625,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 105.50853738151143,
+      "center_hz": 1000,
+      "complex_state_count_filter_only": 10,
+      "dc_group_delay_ms": 8.222582634581531,
+      "decimation": 60,
+      "design": "elliptic",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_generic_sos": 50
+      },
+      "fs_hz": 48000,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -0.008705788949636787,
+      "nominal_half_width_hz": 100,
+      "order": 9,
+      "output_rate_hz": 800.0,
+      "own_negative_image_at_0_8_width_relative_db": -86.58308131272807,
+      "own_negative_image_worst_relative_db": -85.85520176583975,
+      "passband_gain_max": 1.0000000000009106,
+      "passband_gain_min": 0.9988493699383862,
+      "passband_group_delay_max_ms": 33.577153530493845,
+      "passband_group_delay_min_ms": 8.222582634581531,
+      "passes_reference_magnitude_and_rejection_gates": true,
+      "q_cycles": null,
+      "rho": null,
+      "sampled_alias_into_passband_worst_db": -80.04552994924222,
+      "sampled_stopband_worst_db": -80.00000001084399,
+      "step": {
+        "first_10_percent_ms": 5.645833333333333,
+        "first_50_percent_ms": 9.0625,
+        "first_90_percent_ms": 11.354166666666666,
+        "overshoot_percent": 20.63903090840624,
+        "settles_within_1_percent_ms": 83.75,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 1200.9854603650222,
+      "center_hz": 20000,
+      "complex_state_count_filter_only": 482,
+      "dc_group_delay_ms": 5.020833333333334,
+      "decimation": 6,
+      "design": "fir",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "fullrate_reference_real_multiplies_per_input": 966,
+        "real_multiplies_per_input_output_only": 161.0,
+        "real_multiplies_per_input_symmetric": 80.66666666666667
+      },
+      "fs_hz": 48000,
+      "full_history_first_output_ms": 10.125,
+      "gain_at_0_8_width_db": -0.00015942009741351238,
+      "nominal_half_width_hz": 1000,
+      "order": 482,
+      "output_rate_hz": 8000.0,
+      "own_negative_image_at_0_8_width_relative_db": -103.35561847210285,
+      "own_negative_image_worst_relative_db": -102.6173922988647,
+      "passband_gain_max": 1.0001190789756413,
+      "passband_gain_min": 0.9999280380441626,
+      "passband_group_delay_max_ms": 5.020833333333334,
+      "passband_group_delay_min_ms": 5.020833333333334,
+      "passes_reference_magnitude_and_rejection_gates": true,
+      "q_cycles": null,
+      "rho": null,
+      "sampled_alias_into_passband_worst_db": -102.61590560220485,
+      "sampled_stopband_worst_db": -79.26052804549938,
+      "step": {
+        "first_10_percent_ms": 4.833333333333334,
+        "first_50_percent_ms": 5.020833333333334,
+        "first_90_percent_ms": 5.208333333333333,
+        "overshoot_percent": 8.714174396137864,
+        "settles_within_1_percent_ms": 7.083333333333333,
+        "undershoot_percent": 8.714174396137869
+      }
+    },
+    {
+      "bandwidth_3db_hz": 512.4837077052296,
+      "center_hz": 20000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 0.37952829108861463,
+      "decimation": 6,
+      "design": "q4",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 48000,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -6.0587846850386935,
+      "nominal_half_width_hz": 1000,
+      "order": 2,
+      "output_rate_hz": 8000.0,
+      "own_negative_image_at_0_8_width_relative_db": -31.66095704495995,
+      "own_negative_image_worst_relative_db": -29.05506769238864,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.38828044310850846,
+      "passband_group_delay_max_ms": 0.37952829108861463,
+      "passband_group_delay_min_ms": 0.13461925560086285,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 4.0,
+      "rho": 0.9010751057212906,
+      "sampled_alias_into_passband_worst_db": -37.27225711916917,
+      "sampled_stopband_worst_db": -13.138163351558962,
+      "step": {
+        "first_10_percent_ms": 0.08333333333333333,
+        "first_50_percent_ms": 0.3125,
+        "first_90_percent_ms": 0.75,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 1.3125,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 1200.985460365022,
+      "center_hz": 20000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 0.15118726419868414,
+      "decimation": 6,
+      "design": "matched_bandwidth",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 48000,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -1.467061035020918,
+      "nominal_half_width_hz": 1000,
+      "order": 2,
+      "output_rate_hz": 8000.0,
+      "own_negative_image_at_0_8_width_relative_db": -21.965041929650116,
+      "own_negative_image_worst_relative_db": -20.815791272312616,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.7767847249927873,
+      "passband_group_delay_max_ms": 0.15118726419868414,
+      "passband_group_delay_min_ms": 0.11278963921366977,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 1.7117624404248535,
+      "rho": 0.7839470189707566,
+      "sampled_alias_into_passband_worst_db": -23.00987172602226,
+      "sampled_stopband_worst_db": -4.325439844720279,
+      "step": {
+        "first_10_percent_ms": 0.020833333333333332,
+        "first_50_percent_ms": 0.125,
+        "first_90_percent_ms": 0.3125,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 0.5416666666666666,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 40.63426194260235,
+      "center_hz": 20000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 5.020833333333375,
+      "decimation": 6,
+      "design": "matched_delay",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 48000,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -44.15845381027334,
+      "nominal_half_width_hz": 1000,
+      "order": 2,
+      "output_rate_hz": 8000.0,
+      "own_negative_image_at_0_8_width_relative_db": -37.47660268795241,
+      "own_negative_image_worst_relative_db": -33.1704462363965,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.003976027865074006,
+      "passband_group_delay_max_ms": 5.020833333333375,
+      "passband_group_delay_min_ms": -0.0007875261802516667,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 50.416379704845994,
+      "rho": 0.9917695473251029,
+      "sampled_alias_into_passband_worst_db": -81.18155898262665,
+      "sampled_stopband_worst_db": -55.019971583872156,
+      "step": {
+        "first_10_percent_ms": 1.3125,
+        "first_50_percent_ms": 4.208333333333333,
+        "first_90_percent_ms": 9.791666666666668,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 16.708333333333332,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 1054.9167199765875,
+      "center_hz": 20000,
+      "complex_state_count_filter_only": 10,
+      "dc_group_delay_ms": 0.8210955546641683,
+      "decimation": 6,
+      "design": "elliptic",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_generic_sos": 50
+      },
+      "fs_hz": 48000,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -0.008663351819374845,
+      "nominal_half_width_hz": 1000,
+      "order": 9,
+      "output_rate_hz": 8000.0,
+      "own_negative_image_at_0_8_width_relative_db": -80.26568919852116,
+      "own_negative_image_worst_relative_db": -80.17454131004752,
+      "passband_gain_max": 1.0000000000000053,
+      "passband_gain_min": 0.998849369936504,
+      "passband_group_delay_max_ms": 3.3672273179317336,
+      "passband_group_delay_min_ms": 0.8210955546641683,
+      "passes_reference_magnitude_and_rejection_gates": true,
+      "q_cycles": null,
+      "rho": null,
+      "sampled_alias_into_passband_worst_db": -80.18455950287473,
+      "sampled_stopband_worst_db": -80.0000000000397,
+      "step": {
+        "first_10_percent_ms": 0.5625,
+        "first_50_percent_ms": 0.8958333333333334,
+        "first_90_percent_ms": 1.125,
+        "overshoot_percent": 20.650019533967455,
+        "settles_within_1_percent_ms": 8.395833333333334,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 120.09649017880575,
+      "center_hz": 1000,
+      "complex_state_count_filter_only": 9636,
+      "dc_group_delay_ms": 50.1875,
+      "decimation": 120,
+      "design": "fir",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "fullrate_reference_real_multiplies_per_input": 19274,
+        "real_multiplies_per_input_output_only": 160.61666666666667,
+        "real_multiplies_per_input_symmetric": 80.31666666666666
+      },
+      "fs_hz": 96000,
+      "full_history_first_output_ms": 101.25,
+      "gain_at_0_8_width_db": -0.00015468448006100707,
+      "nominal_half_width_hz": 100,
+      "order": 9636,
+      "output_rate_hz": 800.0,
+      "own_negative_image_at_0_8_width_relative_db": -115.83128491646795,
+      "own_negative_image_worst_relative_db": -111.0596419653755,
+      "passband_gain_max": 1.0001196352687192,
+      "passband_gain_min": 0.9999334108587761,
+      "passband_group_delay_max_ms": 50.1875,
+      "passband_group_delay_min_ms": 50.1875,
+      "passes_reference_magnitude_and_rejection_gates": true,
+      "q_cycles": null,
+      "rho": null,
+      "sampled_alias_into_passband_worst_db": -102.17899885255733,
+      "sampled_stopband_worst_db": -79.4603796394782,
+      "step": {
+        "first_10_percent_ms": 48.40625,
+        "first_50_percent_ms": 50.1875,
+        "first_90_percent_ms": 51.96875,
+        "overshoot_percent": 8.715263215392755,
+        "settles_within_1_percent_ms": 70.70833333333333,
+        "undershoot_percent": 8.715263215393167
+      }
+    },
+    {
+      "bandwidth_3db_hz": 25.607811907119142,
+      "center_hz": 1000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 7.9895878544554835,
+      "decimation": 120,
+      "design": "q4",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 96000,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -14.053053256265173,
+      "nominal_half_width_hz": 100,
+      "order": 2,
+      "output_rate_hz": 800.0,
+      "own_negative_image_at_0_8_width_relative_db": -54.66883569825874,
+      "own_negative_image_worst_relative_db": -49.866259899960696,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.13667698639742062,
+      "passband_group_delay_max_ms": 7.9895878544554835,
+      "passband_group_delay_min_ms": 1.0829998424460543,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 4.000000000000028,
+      "rho": 0.9973992212338233,
+      "sampled_alias_into_passband_worst_db": -49.840349629589475,
+      "sampled_stopband_worst_db": -23.643788089819022,
+      "step": {
+        "first_10_percent_ms": 2.1145833333333335,
+        "first_50_percent_ms": 6.697916666666666,
+        "first_90_percent_ms": 15.552083333333332,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 26.541666666666668,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 120.0964901788059,
+      "center_hz": 1000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 1.6954346875085358,
+      "decimation": 120,
+      "design": "matched_bandwidth",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 96000,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -1.4655648333760074,
+      "nominal_half_width_hz": 100,
+      "order": 2,
+      "output_rate_hz": 800.0,
+      "own_negative_image_at_0_8_width_relative_db": -40.47660486894921,
+      "own_negative_image_worst_relative_db": -38.19292233318188,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.7768880583769512,
+      "passband_group_delay_max_ms": 1.6954346875085358,
+      "passband_group_delay_min_ms": 1.3148388797582007,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 0.8529150755363466,
+      "rho": 0.9878612588008754,
+      "sampled_alias_into_passband_worst_db": -23.562428180708302,
+      "sampled_stopband_worst_db": -4.3294792026534825,
+      "step": {
+        "first_10_percent_ms": 0.4479166666666667,
+        "first_50_percent_ms": 1.4166666666666667,
+        "first_90_percent_ms": 3.3020833333333335,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 5.65625,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 4.081094037648987,
+      "center_hz": 1000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 50.18749999999843,
+      "decimation": 120,
+      "design": "matched_delay",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 96000,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -44.09140247453878,
+      "nominal_half_width_hz": 100,
+      "order": 2,
+      "output_rate_hz": 800.0,
+      "own_negative_image_at_0_8_width_relative_db": -56.531217389214845,
+      "own_negative_image_worst_relative_db": -51.10422154825119,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.004004862916595369,
+      "passband_group_delay_max_ms": 50.18749999999843,
+      "passband_group_delay_min_ms": 0.19061910828199546,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 25.09895797306965,
+      "rho": 0.9995850622406639,
+      "sampled_alias_into_passband_worst_db": -81.71687337466494,
+      "sampled_stopband_worst_db": -54.972511597589964,
+      "step": {
+        "first_10_percent_ms": 13.333333333333334,
+        "first_50_percent_ms": 42.11458333333333,
+        "first_90_percent_ms": 97.61458333333334,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 166.60416666666666,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 105.50866529582433,
+      "center_hz": 1000,
+      "complex_state_count_filter_only": 10,
+      "dc_group_delay_ms": 8.222670693496775,
+      "decimation": 120,
+      "design": "elliptic",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_generic_sos": 50
+      },
+      "fs_hz": 96000,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -0.00870610797417623,
+      "nominal_half_width_hz": 100,
+      "order": 9,
+      "output_rate_hz": 800.0,
+      "own_negative_image_at_0_8_width_relative_db": -86.54589194746785,
+      "own_negative_image_worst_relative_db": -85.82475655331145,
+      "passband_gain_max": 1.00000000000348,
+      "passband_gain_min": 0.9988493699303165,
+      "passband_group_delay_max_ms": 33.57643436346533,
+      "passband_group_delay_min_ms": 8.222670693496775,
+      "passes_reference_magnitude_and_rejection_gates": true,
+      "q_cycles": null,
+      "rho": null,
+      "sampled_alias_into_passband_worst_db": -80.04484540431937,
+      "sampled_stopband_worst_db": -80.00000000077763,
+      "step": {
+        "first_10_percent_ms": 5.645833333333333,
+        "first_50_percent_ms": 9.072916666666666,
+        "first_90_percent_ms": 11.354166666666666,
+        "overshoot_percent": 20.63903739324551,
+        "settles_within_1_percent_ms": 83.73958333333334,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 1200.9853444980301,
+      "center_hz": 20000,
+      "complex_state_count_filter_only": 964,
+      "dc_group_delay_ms": 5.020833333333334,
+      "decimation": 12,
+      "design": "fir",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "fullrate_reference_real_multiplies_per_input": 1930,
+        "real_multiplies_per_input_output_only": 160.83333333333334,
+        "real_multiplies_per_input_symmetric": 80.5
+      },
+      "fs_hz": 96000,
+      "full_history_first_output_ms": 10.125,
+      "gain_at_0_8_width_db": -0.00015929895957431377,
+      "nominal_half_width_hz": 1000,
+      "order": 964,
+      "output_rate_hz": 8000.0,
+      "own_negative_image_at_0_8_width_relative_db": -123.84980544315773,
+      "own_negative_image_worst_relative_db": -115.15570360517953,
+      "passband_gain_max": 1.000119204007535,
+      "passband_gain_min": 0.9999303767331613,
+      "passband_group_delay_max_ms": 5.020833333333334,
+      "passband_group_delay_min_ms": 5.020833333333334,
+      "passes_reference_magnitude_and_rejection_gates": true,
+      "q_cycles": null,
+      "rho": null,
+      "sampled_alias_into_passband_worst_db": -102.45404120133445,
+      "sampled_stopband_worst_db": -79.35094491438562,
+      "step": {
+        "first_10_percent_ms": 4.84375,
+        "first_50_percent_ms": 5.020833333333334,
+        "first_90_percent_ms": 5.197916666666667,
+        "overshoot_percent": 8.717803191671925,
+        "settles_within_1_percent_ms": 7.072916666666667,
+        "undershoot_percent": 8.7178031916718
+      }
+    },
+    {
+      "bandwidth_3db_hz": 512.2379126091399,
+      "center_hz": 20000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 0.38967375169919105,
+      "decimation": 12,
+      "design": "q4",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 96000,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -6.064734542809259,
+      "nominal_half_width_hz": 1000,
+      "order": 2,
+      "output_rate_hz": 8000.0,
+      "own_negative_image_at_0_8_width_relative_db": -56.82604079407468,
+      "own_negative_image_worst_relative_db": -54.386724641793904,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.38786505575794883,
+      "passband_group_delay_max_ms": 0.38967375169919105,
+      "passband_group_delay_min_ms": 0.1447644257610278,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 3.999999999999997,
+      "rho": 0.9492497594001752,
+      "sampled_alias_into_passband_worst_db": -37.731778831953456,
+      "sampled_stopband_worst_db": -13.15908682323622,
+      "step": {
+        "first_10_percent_ms": 0.09375,
+        "first_50_percent_ms": 0.3229166666666667,
+        "first_90_percent_ms": 0.7708333333333334,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 1.3125,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 1200.9853444980306,
+      "center_hz": 20000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 0.1605235457233844,
+      "decimation": 12,
+      "design": "matched_bandwidth",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 96000,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -1.4659013928461806,
+      "nominal_half_width_hz": 1000,
+      "order": 2,
+      "output_rate_hz": 8000.0,
+      "own_negative_image_at_0_8_width_relative_db": -46.653836978857754,
+      "own_negative_image_worst_relative_db": -45.649912692297846,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.7768668583083366,
+      "passband_group_delay_max_ms": 0.1605235457233844,
+      "passband_group_delay_min_ms": 0.12238111909135209,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 1.7072841396906995,
+      "rho": 0.8851252103493803,
+      "sampled_alias_into_passband_worst_db": -23.425469464134046,
+      "sampled_stopband_worst_db": -4.328389978651312,
+      "step": {
+        "first_10_percent_ms": 0.03125,
+        "first_50_percent_ms": 0.13541666666666666,
+        "first_90_percent_ms": 0.3229166666666667,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 0.5520833333333334,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 40.7180945273219,
+      "center_hz": 20000,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 5.02083333333329,
+      "decimation": 12,
+      "design": "matched_delay",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 96000,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -44.128774893865064,
+      "nominal_half_width_hz": 1000,
+      "order": 2,
+      "output_rate_hz": 8000.0,
+      "own_negative_image_at_0_8_width_relative_db": -62.74237311316797,
+      "own_negative_image_worst_relative_db": -58.60868048592777,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.003988135174123744,
+      "passband_group_delay_max_ms": 5.02083333333329,
+      "passband_group_delay_min_ms": 0.009648638428143352,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 50.31242811125915,
+      "rho": 0.9958677685950413,
+      "sampled_alias_into_passband_worst_db": -81.60554652444928,
+      "sampled_stopband_worst_db": -55.005117536605454,
+      "step": {
+        "first_10_percent_ms": 1.3229166666666667,
+        "first_50_percent_ms": 4.208333333333333,
+        "first_90_percent_ms": 9.770833333333332,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 16.6875,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 1055.044452841923,
+      "center_hz": 20000,
+      "complex_state_count_filter_only": 10,
+      "dc_group_delay_ms": 0.8219764550450053,
+      "decimation": 12,
+      "design": "elliptic",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_generic_sos": 50
+      },
+      "fs_hz": 96000,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -0.008695560666349722,
+      "nominal_half_width_hz": 1000,
+      "order": 9,
+      "output_rate_hz": 8000.0,
+      "own_negative_image_at_0_8_width_relative_db": -101.93235790904424,
+      "own_negative_image_worst_relative_db": -99.90472939425389,
+      "passband_gain_max": 1.0000000000000286,
+      "passband_gain_min": 0.9988493699365122,
+      "passband_group_delay_max_ms": 3.3600178257713367,
+      "passband_group_delay_min_ms": 0.8219764550450053,
+      "passes_reference_magnitude_and_rejection_gates": true,
+      "q_cycles": null,
+      "rho": null,
+      "sampled_alias_into_passband_worst_db": -80.07026317686001,
+      "sampled_stopband_worst_db": -80.00000000026922,
+      "step": {
+        "first_10_percent_ms": 0.5625,
+        "first_50_percent_ms": 0.90625,
+        "first_90_percent_ms": 1.1354166666666667,
+        "overshoot_percent": 20.640687055503946,
+        "settles_within_1_percent_ms": 8.375,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 12.01025976822883,
+      "center_hz": 40,
+      "complex_state_count_filter_only": 804,
+      "dc_group_delay_ms": 502.49999999999994,
+      "decimation": 10,
+      "design": "fir",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "fullrate_reference_real_multiplies_per_input": 1610,
+        "real_multiplies_per_input_output_only": 161.0,
+        "real_multiplies_per_input_symmetric": 80.6
+      },
+      "fs_hz": 800,
+      "full_history_first_output_ms": 1012.5,
+      "gain_at_0_8_width_db": -0.000168486247457638,
+      "nominal_half_width_hz": 10,
+      "order": 804,
+      "output_rate_hz": 80.0,
+      "own_negative_image_at_0_8_width_relative_db": -104.56105261769879,
+      "own_negative_image_worst_relative_db": -102.57038626773416,
+      "passband_gain_max": 1.0001186654777185,
+      "passband_gain_min": 0.9999282807252485,
+      "passband_group_delay_max_ms": 502.49999999999994,
+      "passband_group_delay_min_ms": 502.49999999999994,
+      "passes_reference_magnitude_and_rejection_gates": true,
+      "q_cycles": null,
+      "rho": null,
+      "sampled_alias_into_passband_worst_db": -102.56808116076431,
+      "sampled_stopband_worst_db": -79.29537487499053,
+      "step": {
+        "first_10_percent_ms": 485.0,
+        "first_50_percent_ms": 502.49999999999994,
+        "first_90_percent_ms": 520.0,
+        "overshoot_percent": 8.707736553482516,
+        "settles_within_1_percent_ms": 707.5,
+        "undershoot_percent": 8.707736553482395
+      }
+    },
+    {
+      "bandwidth_3db_hz": 1.0243214980053303,
+      "center_hz": 40,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 198.75260415988475,
+      "decimation": 10,
+      "design": "q4",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 800,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -28.38508311064228,
+      "nominal_half_width_hz": 10,
+      "order": 2,
+      "output_rate_hz": 80.0,
+      "own_negative_image_at_0_8_width_relative_db": -40.9771122722756,
+      "own_negative_image_worst_relative_db": -33.37626723200942,
+      "passband_gain_max": 0.9999999999999998,
+      "passband_gain_min": 0.02471722601012613,
+      "passband_group_delay_max_ms": 198.75260415988475,
+      "passband_group_delay_min_ms": 3.6935095696336613,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 4.000000000000004,
+      "rho": 0.9875778004938814,
+      "sampled_alias_into_passband_worst_db": -65.51641560334906,
+      "sampled_stopband_worst_db": -39.05803658987822,
+      "step": {
+        "first_10_percent_ms": 52.5,
+        "first_50_percent_ms": 166.25,
+        "first_90_percent_ms": 387.5,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 662.5,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 12.010259768228826,
+      "center_hz": 40,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 15.859332958205082,
+      "decimation": 10,
+      "design": "matched_bandwidth",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 800,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -1.4659802170993381,
+      "nominal_half_width_hz": 10,
+      "order": 2,
+      "output_rate_hz": 80.0,
+      "own_negative_image_at_0_8_width_relative_db": -25.532018578135748,
+      "own_negative_image_worst_relative_db": -21.170990349363894,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.7768665319354694,
+      "passband_group_delay_max_ms": 15.859332958205082,
+      "passband_group_delay_min_ms": 12.041668158970001,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 0.34157696063138465,
+      "rho": 0.8638294754122475,
+      "sampled_alias_into_passband_worst_db": -23.36419541967587,
+      "sampled_stopband_worst_db": -4.327726978909611,
+      "step": {
+        "first_10_percent_ms": 3.75,
+        "first_50_percent_ms": 12.5,
+        "first_90_percent_ms": 32.5,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 55.0,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 0.4066761909184802,
+      "center_hz": 40,
+      "complex_state_count_filter_only": 2,
+      "dc_group_delay_ms": 502.5000000000006,
+      "decimation": 10,
+      "design": "matched_delay",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_canonical_loop": 8
+      },
+      "fs_hz": 800,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -44.149323523837445,
+      "nominal_half_width_hz": 10,
+      "order": 2,
+      "output_rate_hz": 80.0,
+      "own_negative_image_at_0_8_width_relative_db": -41.25784359793086,
+      "own_negative_image_worst_relative_db": -33.555148855617,
+      "passband_gain_max": 1.0,
+      "passband_gain_min": 0.003978914434726035,
+      "passband_group_delay_max_ms": 502.5000000000006,
+      "passband_group_delay_min_ms": 0.7543781464932314,
+      "passes_reference_magnitude_and_rejection_gates": false,
+      "q_cycles": 10.074979321719553,
+      "rho": 0.995049504950495,
+      "sampled_alias_into_passband_worst_db": -81.5599998673281,
+      "sampled_stopband_worst_db": -55.02356470820142,
+      "step": {
+        "first_10_percent_ms": 132.5,
+        "first_50_percent_ms": 421.25,
+        "first_90_percent_ms": 978.75,
+        "overshoot_percent": 0.0,
+        "settles_within_1_percent_ms": 1671.25,
+        "undershoot_percent": 0.0
+      }
+    },
+    {
+      "bandwidth_3db_hz": 10.550257049279,
+      "center_hz": 40,
+      "complex_state_count_filter_only": 10,
+      "dc_group_delay_ms": 82.18472799432672,
+      "decimation": 10,
+      "design": "elliptic",
+      "filter_cost_excludes_demodulator_and_estimator": {
+        "real_multiplies_per_input_generic_sos": 50
+      },
+      "fs_hz": 800,
+      "full_history_first_output_ms": null,
+      "gain_at_0_8_width_db": -0.008690859951679317,
+      "nominal_half_width_hz": 10,
+      "order": 9,
+      "output_rate_hz": 80.0,
+      "own_negative_image_at_0_8_width_relative_db": -80.91389532526549,
+      "own_negative_image_worst_relative_db": -80.07346608467475,
+      "passband_gain_max": 1.0000000000000244,
+      "passband_gain_min": 0.9988493699364842,
+      "passband_group_delay_max_ms": 336.10738645794345,
+      "passband_group_delay_min_ms": 82.18472799432672,
+      "passes_reference_magnitude_and_rejection_gates": true,
+      "q_cycles": null,
+      "rho": null,
+      "sampled_alias_into_passband_worst_db": -80.08348178073257,
+      "sampled_stopband_worst_db": -80.00000000029304,
+      "step": {
+        "first_10_percent_ms": 56.25,
+        "first_50_percent_ms": 91.25,
+        "first_90_percent_ms": 113.75,
+        "overshoot_percent": 20.641882852390037,
+        "settles_within_1_percent_ms": 838.75,
+        "undershoot_percent": 0.0
+      }
+    }
+  ],
+  "legacy_reference": {
+    "direct_chunk_difference": 4.177767360805209e-17,
+    "direct_vs_output_only_max_complex_difference": 1.204352933888832e-16,
+    "reference_git_blob": "61c0872a216a9feb36a2a0a24e3a985d19f41ff4",
+    "six_saved_carrier_gains_max_difference": 1.2212453270876722e-15
+  },
+  "native": {
+    "benchmarks": [
+      {
+        "cached_iir_lowpass": {
+          "median_ns_per_input_sample": 1.8957709750566893,
+          "min_ns_per_input_sample": 1.8790816326530613,
+          "p10_ns_per_input_sample": 1.8790816326530613,
+          "sorted_ns_per_input_sample": [
+            1.8790816326530613,
+            1.8837925170068026,
+            1.8926473922902494,
+            1.8957709750566893,
+            1.985017006802721,
+            1.9998356009070295,
+            2.012721088435374
+          ]
+        },
+        "canonical_filter_prefix": {
+          "median_ns_per_input_sample": 42.2988492063492,
+          "min_ns_per_input_sample": 23.382800453514736,
+          "p10_ns_per_input_sample": 23.382800453514736,
+          "sorted_ns_per_input_sample": [
+            23.382800453514736,
+            23.446218820861674,
+            26.4981179138322,
+            42.2988492063492,
+            42.71392290249433,
+            42.86363945578231,
+            42.96582199546485
+          ]
+        },
+        "decimation": 55,
+        "experimental_sos_lowpass": {
+          "median_ns_per_input_sample": 10.897738095238095,
+          "min_ns_per_input_sample": 8.371269841269841,
+          "p10_ns_per_input_sample": 8.371269841269841,
+          "sorted_ns_per_input_sample": [
+            8.371269841269841,
+            8.371836734693877,
+            10.589115646258504,
+            10.897738095238095,
+            16.330204081632655,
+            16.729659863945578,
+            16.87971088435374
+          ]
+        },
+        "experimental_sos_sections": 5,
+        "fc": 1000.0,
+        "fir_checksum_vs_scipy_error": 1.3730480466036105e-11,
+        "fir_coefficient_symmetry_error": 0.0,
+        "fir_direct_checksum": [
+          211.22557478896863,
+          -30.299845189507636
+        ],
+        "fir_direct_symmetric_checksum_difference": 1.1457157353758233e-13,
+        "fir_steady_outputs_per_pass": 721,
+        "fir_symmetric_checksum": [
+          211.22557478896852,
+          -30.29984518950765
+        ],
+        "fir_taps": 4429,
+        "fs": 44100.0,
+        "full_step_grid": {
+          "median_ns_per_input_sample": 113.99609410430838,
+          "min_ns_per_input_sample": 71.72681972789115,
+          "p10_ns_per_input_sample": 71.72681972789115,
+          "sorted_ns_per_input_sample": [
+            71.72681972789115,
+            76.81636621315192,
+            81.82098639455782,
+            113.99609410430838,
+            115.65250566893424,
+            117.07013605442177,
+            117.43201247165533
+          ]
+        },
+        "input_samples": 44100,
+        "name": "profile0",
+        "output_only_fir_lowpass": {
+          "median_ns_per_input_sample": 90.68042491489093,
+          "min_ns_per_input_sample": 67.09374605976548,
+          "p10_ns_per_input_sample": 67.09374605976548,
+          "sorted_ns_per_input_sample": [
+            67.09374605976548,
+            73.52014878325558,
+            90.25153826755769,
+            90.68042491489093,
+            92.57920817047031,
+            93.07294792586055,
+            93.5917412684403
+          ]
+        },
+        "passes": 4,
+        "q": 0.8529315974904944,
+        "repeats": 7,
+        "scope": "one scale on native host; lowpass kernels share precomputed complex inputs and exclude mixing; full step_grid includes IF/calibration but excludes ridge/tracker and scale_measurement; no browser/full-bank throughput claim",
+        "symmetric_output_only_fir_lowpass": {
+          "median_ns_per_input_sample": 60.98031143613668,
+          "min_ns_per_input_sample": 34.03713277014248,
+          "p10_ns_per_input_sample": 34.03713277014248,
+          "sorted_ns_per_input_sample": [
+            34.03713277014248,
+            34.5787227335771,
+            39.74749716303114,
+            60.98031143613668,
+            62.30889547345858,
+            62.36370571176396,
+            63.09104148278906
+          ]
+        }
+      },
+      {
+        "cached_iir_lowpass": {
+          "median_ns_per_input_sample": 1.8720975056689342,
+          "min_ns_per_input_sample": 1.867670068027211,
+          "p10_ns_per_input_sample": 1.867670068027211,
+          "sorted_ns_per_input_sample": [
+            1.867670068027211,
+            1.8689739229024944,
+            1.8716439909297051,
+            1.8720975056689342,
+            1.8748809523809524,
+            1.9471541950113378,
+            1.971111111111111
+          ]
+        },
+        "canonical_filter_prefix": {
+          "median_ns_per_input_sample": 24.572879818594103,
+          "min_ns_per_input_sample": 24.527919501133788,
+          "p10_ns_per_input_sample": 24.527919501133788,
+          "sorted_ns_per_input_sample": [
+            24.527919501133788,
+            24.548356009070293,
+            24.57078231292517,
+            24.572879818594103,
+            24.60842403628118,
+            24.64765306122449,
+            25.63607142857143
+          ]
+        },
+        "decimation": 5,
+        "experimental_sos_lowpass": {
+          "median_ns_per_input_sample": 8.31404195011338,
+          "min_ns_per_input_sample": 8.177732426303855,
+          "p10_ns_per_input_sample": 8.177732426303855,
+          "sorted_ns_per_input_sample": [
+            8.177732426303855,
+            8.1925,
+            8.198168934240362,
+            8.31404195011338,
+            8.35077664399093,
+            8.356343537414967,
+            9.386774376417234
+          ]
+        },
+        "experimental_sos_sections": 5,
+        "fc": 20000.0,
+        "fir_checksum_vs_scipy_error": 3.3521251864865367e-09,
+        "fir_coefficient_symmetry_error": 0.0,
+        "fir_direct_checksum": [
+          -2499.9149438573286,
+          -751.6607349248898
+        ],
+        "fir_direct_symmetric_checksum_difference": 6.821210263296962e-13,
+        "fir_steady_outputs_per_pass": 8731,
+        "fir_symmetric_checksum": [
+          -2499.9149438573286,
+          -751.6607349248891
+        ],
+        "fir_taps": 445,
+        "fs": 44100.0,
+        "full_step_grid": {
+          "median_ns_per_input_sample": 76.20543083900226,
+          "min_ns_per_input_sample": 74.59795351473923,
+          "p10_ns_per_input_sample": 74.59795351473923,
+          "sorted_ns_per_input_sample": [
+            74.59795351473923,
+            74.78184240362812,
+            75.52069160997732,
+            76.20543083900226,
+            76.3051814058957,
+            76.80756802721089,
+            77.13986394557823
+          ]
+        },
+        "input_samples": 44100,
+        "name": "profile1",
+        "output_only_fir_lowpass": {
+          "median_ns_per_input_sample": 74.61193448631313,
+          "min_ns_per_input_sample": 72.43462948115909,
+          "p10_ns_per_input_sample": 72.43462948115909,
+          "sorted_ns_per_input_sample": [
+            72.43462948115909,
+            73.81227808956591,
+            74.0174836788455,
+            74.61193448631313,
+            75.29442790058413,
+            75.99830489061964,
+            76.03134234337418
+          ]
+        },
+        "passes": 4,
+        "q": 1.712680406867228,
+        "repeats": 7,
+        "scope": "one scale on native host; lowpass kernels share precomputed complex inputs and exclude mixing; full step_grid includes IF/calibration but excludes ridge/tracker and scale_measurement; no browser/full-bank throughput claim",
+        "symmetric_output_only_fir_lowpass": {
+          "median_ns_per_input_sample": 37.16006757530638,
+          "min_ns_per_input_sample": 36.84635207879968,
+          "p10_ns_per_input_sample": 36.84635207879968,
+          "sorted_ns_per_input_sample": [
+            36.84635207879968,
+            36.927505440384834,
+            37.064402703012256,
+            37.16006757530638,
+            37.39194250372237,
+            37.52814683312335,
+            37.54116939640362
+          ]
+        }
+      },
+      {
+        "cached_iir_lowpass": {
+          "median_ns_per_input_sample": 1.97296875,
+          "min_ns_per_input_sample": 1.874328125,
+          "p10_ns_per_input_sample": 1.874328125,
+          "sorted_ns_per_input_sample": [
+            1.874328125,
+            1.878765625,
+            1.9425572916666667,
+            1.97296875,
+            2.026536458333333,
+            2.159234375,
+            2.6678489583333334
+          ]
+        },
+        "canonical_filter_prefix": {
+          "median_ns_per_input_sample": 24.369088541666667,
+          "min_ns_per_input_sample": 23.142489583333333,
+          "p10_ns_per_input_sample": 23.142489583333333,
+          "sorted_ns_per_input_sample": [
+            23.142489583333333,
+            23.145614583333334,
+            23.230895833333335,
+            24.369088541666667,
+            25.082645833333334,
+            28.055630208333334,
+            46.720453125
+          ]
+        },
+        "decimation": 60,
+        "experimental_sos_lowpass": {
+          "median_ns_per_input_sample": 9.129744791666667,
+          "min_ns_per_input_sample": 7.946015625,
+          "p10_ns_per_input_sample": 7.946015625,
+          "sorted_ns_per_input_sample": [
+            7.946015625,
+            8.230552083333333,
+            8.73165625,
+            9.129744791666667,
+            9.338958333333334,
+            9.919088541666667,
+            11.041421875
+          ]
+        },
+        "experimental_sos_sections": 5,
+        "fc": 1000.0,
+        "fir_checksum_vs_scipy_error": 2.2419129084013003e-11,
+        "fir_coefficient_symmetry_error": 0.0,
+        "fir_direct_checksum": [
+          210.99575986314466,
+          -27.77811918451554
+        ],
+        "fir_direct_symmetric_checksum_difference": 2.864289338439558e-14,
+        "fir_steady_outputs_per_pass": 719,
+        "fir_symmetric_checksum": [
+          210.99575986314463,
+          -27.778119184515543
+        ],
+        "fir_taps": 4819,
+        "fs": 48000.0,
+        "full_step_grid": {
+          "median_ns_per_input_sample": 71.250359375,
+          "min_ns_per_input_sample": 67.97885416666666,
+          "p10_ns_per_input_sample": 67.97885416666666,
+          "sorted_ns_per_input_sample": [
+            67.97885416666666,
+            68.611515625,
+            69.44503645833333,
+            71.250359375,
+            71.370015625,
+            75.57952083333333,
+            79.82652083333333
+          ]
+        },
+        "input_samples": 48000,
+        "name": "profile2",
+        "output_only_fir_lowpass": {
+          "median_ns_per_input_sample": 71.93809109874826,
+          "min_ns_per_input_sample": 66.7035929531757,
+          "p10_ns_per_input_sample": 66.7035929531757,
+          "sorted_ns_per_input_sample": [
+            66.7035929531757,
+            67.9415739452944,
+            68.73371580899398,
+            71.93809109874826,
+            74.29089592025962,
+            79.75540101993509,
+            130.03303198887343
+          ]
+        },
+        "passes": 4,
+        "q": 0.8529375552056548,
+        "repeats": 7,
+        "scope": "one scale on native host; lowpass kernels share precomputed complex inputs and exclude mixing; full step_grid includes IF/calibration but excludes ridge/tracker and scale_measurement; no browser/full-bank throughput claim",
+        "symmetric_output_only_fir_lowpass": {
+          "median_ns_per_input_sample": 34.73388386648122,
+          "min_ns_per_input_sample": 33.49758344923505,
+          "p10_ns_per_input_sample": 33.49758344923505,
+          "sorted_ns_per_input_sample": [
+            33.49758344923505,
+            33.81405887807139,
+            34.47404960593417,
+            34.73388386648122,
+            35.71678836346778,
+            36.991620305980526,
+            39.479363699582755
+          ]
+        }
+      },
+      {
+        "cached_iir_lowpass": {
+          "median_ns_per_input_sample": 2.0269010416666666,
+          "min_ns_per_input_sample": 1.8709947916666667,
+          "p10_ns_per_input_sample": 1.8709947916666667,
+          "sorted_ns_per_input_sample": [
+            1.8709947916666667,
+            1.8815833333333334,
+            2.025598958333333,
+            2.0269010416666666,
+            2.1170885416666665,
+            2.2234427083333332,
+            19.420473958333332
+          ]
+        },
+        "canonical_filter_prefix": {
+          "median_ns_per_input_sample": 26.314098958333332,
+          "min_ns_per_input_sample": 24.072296875,
+          "p10_ns_per_input_sample": 24.072296875,
+          "sorted_ns_per_input_sample": [
+            24.072296875,
+            24.553479166666666,
+            25.050671875,
+            26.314098958333332,
+            26.524677083333334,
+            27.383859375,
+            40.593432291666666
+          ]
+        },
+        "decimation": 6,
+        "experimental_sos_lowpass": {
+          "median_ns_per_input_sample": 8.736244791666667,
+          "min_ns_per_input_sample": 7.88696875,
+          "p10_ns_per_input_sample": 7.88696875,
+          "sorted_ns_per_input_sample": [
+            7.88696875,
+            7.917015625,
+            8.40675,
+            8.736244791666667,
+            9.143984375,
+            9.361177083333333,
+            9.938385416666666
+          ]
+        },
+        "experimental_sos_sections": 5,
+        "fc": 20000.0,
+        "fir_checksum_vs_scipy_error": 4.9619639196745075e-09,
+        "fir_coefficient_symmetry_error": 0.0,
+        "fir_direct_checksum": [
+          -2050.4727452237453,
+          -1183.8257616426397
+        ],
+        "fir_direct_symmetric_checksum_difference": 9.094947017729282e-13,
+        "fir_steady_outputs_per_pass": 7919,
+        "fir_symmetric_checksum": [
+          -2050.472745223746,
+          -1183.8257616426397
+        ],
+        "fir_taps": 483,
+        "fs": 48000.0,
+        "full_step_grid": {
+          "median_ns_per_input_sample": 76.41872395833333,
+          "min_ns_per_input_sample": 74.16367708333334,
+          "p10_ns_per_input_sample": 74.16367708333334,
+          "sorted_ns_per_input_sample": [
+            74.16367708333334,
+            75.11309895833334,
+            76.31002604166666,
+            76.41872395833333,
+            95.33449479166667,
+            105.17669791666667,
+            136.88105729166668
+          ]
+        },
+        "input_samples": 48000,
+        "name": "profile3",
+        "output_only_fir_lowpass": {
+          "median_ns_per_input_sample": 72.1603106452835,
+          "min_ns_per_input_sample": 67.67774234962327,
+          "p10_ns_per_input_sample": 67.67774234962327,
+          "sorted_ns_per_input_sample": [
+            67.67774234962327,
+            70.1193122027192,
+            70.50113650713475,
+            72.1603106452835,
+            72.53496864082165,
+            73.90969503725218,
+            97.89777749715873
+          ]
+        },
+        "passes": 4,
+        "q": 1.7117624404248535,
+        "repeats": 7,
+        "scope": "one scale on native host; lowpass kernels share precomputed complex inputs and exclude mixing; full step_grid includes IF/calibration but excludes ridge/tracker and scale_measurement; no browser/full-bank throughput claim",
+        "symmetric_output_only_fir_lowpass": {
+          "median_ns_per_input_sample": 35.28724165509113,
+          "min_ns_per_input_sample": 33.723128972513365,
+          "p10_ns_per_input_sample": 33.723128972513365,
+          "sorted_ns_per_input_sample": [
+            33.723128972513365,
+            34.8223260512691,
+            35.197662794123836,
+            35.28724165509113,
+            35.87631014016922,
+            44.0133644820474,
+            71.00789241065792
+          ]
+        }
+      },
+      {
+        "cached_iir_lowpass": {
+          "median_ns_per_input_sample": 1.9570078125,
+          "min_ns_per_input_sample": 1.8732109375,
+          "p10_ns_per_input_sample": 1.8732109375,
+          "sorted_ns_per_input_sample": [
+            1.8732109375,
+            1.8857552083333333,
+            1.9088619791666666,
+            1.9570078125,
+            1.9780286458333334,
+            2.0030651041666667,
+            2.223078125
+          ]
+        },
+        "canonical_filter_prefix": {
+          "median_ns_per_input_sample": 25.499825520833333,
+          "min_ns_per_input_sample": 23.200877604166667,
+          "p10_ns_per_input_sample": 23.200877604166667,
+          "sorted_ns_per_input_sample": [
+            23.200877604166667,
+            23.454247395833335,
+            23.624265625,
+            25.499825520833333,
+            25.603911458333332,
+            33.95763541666667,
+            55.856984375
+          ]
+        },
+        "decimation": 120,
+        "experimental_sos_lowpass": {
+          "median_ns_per_input_sample": 12.462559895833333,
+          "min_ns_per_input_sample": 7.862244791666667,
+          "p10_ns_per_input_sample": 7.862244791666667,
+          "sorted_ns_per_input_sample": [
+            7.862244791666667,
+            7.8951328125,
+            9.2859375,
+            12.462559895833333,
+            16.627963541666666,
+            16.688390625,
+            16.892700520833333
+          ]
+        },
+        "experimental_sos_sections": 5,
+        "fc": 1000.0,
+        "fir_checksum_vs_scipy_error": 2.2349146232316225e-11,
+        "fir_coefficient_symmetry_error": 0.0,
+        "fir_direct_checksum": [
+          212.36077689450468,
+          -13.918861130570926
+        ],
+        "fir_direct_symmetric_checksum_difference": 5.783398860650275e-14,
+        "fir_steady_outputs_per_pass": 719,
+        "fir_symmetric_checksum": [
+          212.36077689450462,
+          -13.918861130570916
+        ],
+        "fir_taps": 9637,
+        "fs": 96000.0,
+        "full_step_grid": {
+          "median_ns_per_input_sample": 76.64570572916666,
+          "min_ns_per_input_sample": 67.2666328125,
+          "p10_ns_per_input_sample": 67.2666328125,
+          "sorted_ns_per_input_sample": [
+            67.2666328125,
+            67.64581510416667,
+            74.8246015625,
+            76.64570572916666,
+            93.16642447916666,
+            105.47073177083334,
+            140.36484114583334
+          ]
+        },
+        "input_samples": 96000,
+        "name": "profile4",
+        "output_only_fir_lowpass": {
+          "median_ns_per_input_sample": 78.83327828001855,
+          "min_ns_per_input_sample": 68.27612714418173,
+          "p10_ns_per_input_sample": 68.27612714418173,
+          "sorted_ns_per_input_sample": [
+            68.27612714418173,
+            69.11182487250811,
+            72.50316701437181,
+            78.83327828001855,
+            82.34142037552155,
+            90.01853558182661,
+            92.5970445062587
+          ]
+        },
+        "passes": 4,
+        "q": 0.8529150755363466,
+        "repeats": 7,
+        "scope": "one scale on native host; lowpass kernels share precomputed complex inputs and exclude mixing; full step_grid includes IF/calibration but excludes ridge/tracker and scale_measurement; no browser/full-bank throughput claim",
+        "symmetric_output_only_fir_lowpass": {
+          "median_ns_per_input_sample": 49.70997624014836,
+          "min_ns_per_input_sample": 33.43031988873435,
+          "p10_ns_per_input_sample": 33.43031988873435,
+          "sorted_ns_per_input_sample": [
+            33.43031988873435,
+            34.04689962911451,
+            42.812552155771904,
+            49.70997624014836,
+            53.402700509967545,
+            60.729563630041724,
+            61.078975428836344
+          ]
+        }
+      },
+      {
+        "cached_iir_lowpass": {
+          "median_ns_per_input_sample": 1.9496276041666667,
+          "min_ns_per_input_sample": 1.8947265625,
+          "p10_ns_per_input_sample": 1.8947265625,
+          "sorted_ns_per_input_sample": [
+            1.8947265625,
+            1.9292317708333333,
+            1.9485833333333333,
+            1.9496276041666667,
+            1.9750286458333333,
+            1.9751588541666667,
+            2.0910598958333333
+          ]
+        },
+        "canonical_filter_prefix": {
+          "median_ns_per_input_sample": 37.49382552083333,
+          "min_ns_per_input_sample": 23.3011328125,
+          "p10_ns_per_input_sample": 23.3011328125,
+          "sorted_ns_per_input_sample": [
+            23.3011328125,
+            26.108559895833334,
+            37.31671614583333,
+            37.49382552083333,
+            39.97308854166667,
+            42.70535677083333,
+            42.7826328125
+          ]
+        },
+        "decimation": 12,
+        "experimental_sos_lowpass": {
+          "median_ns_per_input_sample": 8.439427083333333,
+          "min_ns_per_input_sample": 8.1810234375,
+          "p10_ns_per_input_sample": 8.1810234375,
+          "sorted_ns_per_input_sample": [
+            8.1810234375,
+            8.336411458333334,
+            8.4310546875,
+            8.439427083333333,
+            15.3949921875,
+            16.835270833333333,
+            16.863802083333333
+          ]
+        },
+        "experimental_sos_sections": 5,
+        "fc": 20000.0,
+        "fir_checksum_vs_scipy_error": 4.959524895080341e-09,
+        "fir_coefficient_symmetry_error": 0.0,
+        "fir_direct_checksum": [
+          612.7965295848434,
+          -2286.991182987663
+        ],
+        "fir_direct_symmetric_checksum_difference": 9.165725883006586e-13,
+        "fir_steady_outputs_per_pass": 7919,
+        "fir_symmetric_checksum": [
+          612.7965295848433,
+          -2286.9911829876637
+        ],
+        "fir_taps": 965,
+        "fs": 96000.0,
+        "full_step_grid": {
+          "median_ns_per_input_sample": 87.4118515625,
+          "min_ns_per_input_sample": 73.1985,
+          "p10_ns_per_input_sample": 73.1985,
+          "sorted_ns_per_input_sample": [
+            73.1985,
+            76.693875,
+            83.24029427083333,
+            87.4118515625,
+            102.3437890625,
+            107.65098177083334,
+            110.45048697916667
+          ]
+        },
+        "input_samples": 96000,
+        "name": "profile5",
+        "output_only_fir_lowpass": {
+          "median_ns_per_input_sample": 92.01623468872333,
+          "min_ns_per_input_sample": 68.80099286526077,
+          "p10_ns_per_input_sample": 68.80099286526077,
+          "sorted_ns_per_input_sample": [
+            68.80099286526077,
+            79.9679725975502,
+            90.66911594477418,
+            92.01623468872333,
+            93.264119522667,
+            95.26213063518121,
+            95.54122206086628
+          ]
+        },
+        "passes": 4,
+        "q": 1.7072841396906995,
+        "repeats": 7,
+        "scope": "one scale on native host; lowpass kernels share precomputed complex inputs and exclude mixing; full step_grid includes IF/calibration but excludes ridge/tracker and scale_measurement; no browser/full-bank throughput claim",
+        "symmetric_output_only_fir_lowpass": {
+          "median_ns_per_input_sample": 55.521535757881885,
+          "min_ns_per_input_sample": 35.093748684598225,
+          "p10_ns_per_input_sample": 35.093748684598225,
+          "sorted_ns_per_input_sample": [
+            35.093748684598225,
+            37.87570242454856,
+            46.15060298017426,
+            55.521535757881885,
+            60.86902281432841,
+            61.275505640442816,
+            63.48222102959128
+          ]
+        }
+      },
+      {
+        "cached_iir_lowpass": {
+          "median_ns_per_input_sample": 1.8715838509316771,
+          "min_ns_per_input_sample": 1.8521739130434782,
+          "p10_ns_per_input_sample": 1.8521739130434782,
+          "sorted_ns_per_input_sample": [
+            1.8521739130434782,
+            1.858307453416149,
+            1.8691770186335404,
+            1.8715838509316771,
+            1.87305900621118,
+            1.9003105590062113,
+            1.900388198757764
+          ]
+        },
+        "canonical_filter_prefix": {
+          "median_ns_per_input_sample": 23.293711180124223,
+          "min_ns_per_input_sample": 22.198214285714286,
+          "p10_ns_per_input_sample": 22.198214285714286,
+          "sorted_ns_per_input_sample": [
+            22.198214285714286,
+            22.215295031055902,
+            22.302406832298136,
+            23.293711180124223,
+            23.328804347826086,
+            42.52166149068323,
+            42.90892857142857
+          ]
+        },
+        "decimation": 10,
+        "experimental_sos_lowpass": {
+          "median_ns_per_input_sample": 7.751319875776398,
+          "min_ns_per_input_sample": 7.723369565217391,
+          "p10_ns_per_input_sample": 7.723369565217391,
+          "sorted_ns_per_input_sample": [
+            7.723369565217391,
+            7.7327639751552795,
+            7.741226708074534,
+            7.751319875776398,
+            7.75527950310559,
+            7.763819875776398,
+            18.272360248447207
+          ]
+        },
+        "experimental_sos_sections": 5,
+        "fc": 40.0,
+        "fir_checksum_vs_scipy_error": 7.920639498829411e-13,
+        "fir_coefficient_symmetry_error": 0.0,
+        "fir_direct_checksum": [
+          68.67559876428736,
+          -22.31359037629366
+        ],
+        "fir_direct_symmetric_checksum_difference": 1.5888218580782548e-14,
+        "fir_steady_outputs_per_pass": 241,
+        "fir_symmetric_checksum": [
+          68.67559876428734,
+          -22.313590376293668
+        ],
+        "fir_taps": 805,
+        "fs": 800.0,
+        "full_step_grid": {
+          "median_ns_per_input_sample": 67.08439440993789,
+          "min_ns_per_input_sample": 65.91576086956522,
+          "p10_ns_per_input_sample": 65.91576086956522,
+          "sorted_ns_per_input_sample": [
+            65.91576086956522,
+            66.63579192546584,
+            66.65364906832298,
+            67.08439440993789,
+            70.48540372670807,
+            114.76746894409938,
+            118.56413043478261
+          ]
+        },
+        "input_samples": 3220,
+        "name": "profile6",
+        "output_only_fir_lowpass": {
+          "median_ns_per_input_sample": 66.48423236514523,
+          "min_ns_per_input_sample": 64.54865145228216,
+          "p10_ns_per_input_sample": 64.54865145228216,
+          "sorted_ns_per_input_sample": [
+            64.54865145228216,
+            65.97717842323651,
+            65.9844398340249,
+            66.48423236514523,
+            66.49356846473029,
+            92.63278008298755,
+            94.0954356846473
+          ]
+        },
+        "passes": 4,
+        "q": 0.34157696063138465,
+        "repeats": 7,
+        "scope": "one scale on native host; lowpass kernels share precomputed complex inputs and exclude mixing; full step_grid includes IF/calibration but excludes ridge/tracker and scale_measurement; no browser/full-bank throughput claim",
+        "symmetric_output_only_fir_lowpass": {
+          "median_ns_per_input_sample": 33.56307053941909,
+          "min_ns_per_input_sample": 32.21670124481328,
+          "p10_ns_per_input_sample": 32.21670124481328,
+          "sorted_ns_per_input_sample": [
+            32.21670124481328,
+            32.33402489626556,
+            33.5091286307054,
+            33.56307053941909,
+            34.12406639004149,
+            37.40591286307054,
+            63.7457468879668
+          ]
+        }
+      }
+    ],
+    "cases": [
+      {
+        "max_pair_vs_scipy_error": 5.2640525477016696e-14,
+        "max_sos_vs_scipy_error": 6.730477751260758e-13,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile0_q4"
+      },
+      {
+        "max_pair_vs_scipy_error": 2.1417279294428555e-13,
+        "max_sos_vs_scipy_error": 6.683717922516022e-13,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile0_matched_bandwidth"
+      },
+      {
+        "max_pair_vs_scipy_error": 6.356705518709772e-14,
+        "max_sos_vs_scipy_error": 5.490643416790144e-13,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile0_matched_bandwidth_prefix"
+      },
+      {
+        "max_pair_vs_scipy_error": 7.875019444316662e-15,
+        "max_sos_vs_scipy_error": 8.182594128058985e-13,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile0_matched_delay"
+      },
+      {
+        "max_pair_vs_scipy_error": 8.99844101041621e-13,
+        "max_sos_vs_scipy_error": 1.5027439693036144e-12,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile1_q4"
+      },
+      {
+        "max_pair_vs_scipy_error": 2.1180407636324234e-12,
+        "max_sos_vs_scipy_error": 1.5638939374812046e-12,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile1_matched_bandwidth"
+      },
+      {
+        "max_pair_vs_scipy_error": 5.988646576043075e-13,
+        "max_sos_vs_scipy_error": 5.123600479416255e-13,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile1_matched_bandwidth_prefix"
+      },
+      {
+        "max_pair_vs_scipy_error": 5.251398609613679e-14,
+        "max_sos_vs_scipy_error": 1.4946331276657202e-12,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile1_matched_delay"
+      },
+      {
+        "max_pair_vs_scipy_error": 1.0917581159056836e-13,
+        "max_sos_vs_scipy_error": 1.082112489517361e-12,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile2_q4"
+      },
+      {
+        "max_pair_vs_scipy_error": 4.53872646077878e-13,
+        "max_sos_vs_scipy_error": 1.130635168164553e-12,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile2_matched_bandwidth"
+      },
+      {
+        "max_pair_vs_scipy_error": 1.3332876323465868e-13,
+        "max_sos_vs_scipy_error": 8.933632389736826e-13,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile2_matched_bandwidth_prefix"
+      },
+      {
+        "max_pair_vs_scipy_error": 1.2904225378839292e-14,
+        "max_sos_vs_scipy_error": 7.793459702695676e-13,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile2_matched_delay"
+      },
+      {
+        "max_pair_vs_scipy_error": 1.800097655820179e-12,
+        "max_sos_vs_scipy_error": 3.36066221934357e-12,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile3_q4"
+      },
+      {
+        "max_pair_vs_scipy_error": 3.3986948189794466e-12,
+        "max_sos_vs_scipy_error": 3.3306911024778022e-12,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile3_matched_bandwidth"
+      },
+      {
+        "max_pair_vs_scipy_error": 1.0449596649092393e-12,
+        "max_sos_vs_scipy_error": 1.0371318316267322e-12,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile3_matched_bandwidth_prefix"
+      },
+      {
+        "max_pair_vs_scipy_error": 7.465410125938903e-14,
+        "max_sos_vs_scipy_error": 3.2735215533015323e-12,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile3_matched_delay"
+      },
+      {
+        "max_pair_vs_scipy_error": 1.3360106247473423e-13,
+        "max_sos_vs_scipy_error": 1.4484878591106448e-12,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile4_q4"
+      },
+      {
+        "max_pair_vs_scipy_error": 4.973310406689986e-13,
+        "max_sos_vs_scipy_error": 1.7486588209657166e-12,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile4_matched_bandwidth"
+      },
+      {
+        "max_pair_vs_scipy_error": 3.0609757633357074e-13,
+        "max_sos_vs_scipy_error": 1.3850492522126274e-12,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile4_matched_bandwidth_prefix"
+      },
+      {
+        "max_pair_vs_scipy_error": 1.509696184779999e-14,
+        "max_sos_vs_scipy_error": 2.1094802045251167e-12,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile4_matched_delay"
+      },
+      {
+        "max_pair_vs_scipy_error": 7.171031891513694e-13,
+        "max_sos_vs_scipy_error": 1.3861136365986128e-12,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile5_q4"
+      },
+      {
+        "max_pair_vs_scipy_error": 1.233572239004322e-12,
+        "max_sos_vs_scipy_error": 1.4083180511491434e-12,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile5_matched_bandwidth"
+      },
+      {
+        "max_pair_vs_scipy_error": 8.288697065991163e-13,
+        "max_sos_vs_scipy_error": 9.42262519951941e-13,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile5_matched_bandwidth_prefix"
+      },
+      {
+        "max_pair_vs_scipy_error": 5.242713432640503e-14,
+        "max_sos_vs_scipy_error": 1.423693654273069e-12,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile5_matched_delay"
+      },
+      {
+        "max_pair_vs_scipy_error": 1.885866775441312e-14,
+        "max_sos_vs_scipy_error": 1.4655011211141518e-13,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile6_q4"
+      },
+      {
+        "max_pair_vs_scipy_error": 1.292896548947614e-13,
+        "max_sos_vs_scipy_error": 1.442855705438289e-13,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile6_matched_bandwidth"
+      },
+      {
+        "max_pair_vs_scipy_error": 3.463473250206521e-14,
+        "max_sos_vs_scipy_error": 4.877216191673743e-14,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile6_matched_bandwidth_prefix"
+      },
+      {
+        "max_pair_vs_scipy_error": 1.1069471673019068e-14,
+        "max_sos_vs_scipy_error": 1.5495059635617128e-13,
+        "max_source_extracted_kernel_error": 0.0,
+        "name": "profile6_matched_delay"
+      }
+    ],
+    "max_native_prefix_error": 0.0,
+    "metadata": {
+      "analytic_stages": 2,
+      "cached_lowpass_source_block_sha256": "4acba68021d2e7484dde3ea203d7c57ec265776ef1fc8353608402207aad8c32",
+      "canonical_filter_prefix_sha256": "3878ace94b2a75cd29c69eefa90168b005baf2ed691451021bd788b580d672e9",
+      "canonical_source_sha256": "3e6516b83c56544bc574d5550dd5462e11e0afd8f33d48cf2e6755993feaf080",
+      "cargo_lock_sha256": "ef8f69ea5ceec0a589100a4a208c8686130bdce0762f039de7a50a4be4ca17d0",
+      "compile_profile": "release; opt-level=3; no target-cpu/native or fast-math override",
+      "cycle_bank_version": "cycle-bank/3",
+      "num_complex": "0.4.6",
+      "provenance": "temporary crate contains byte-preserved canonical source with appended instrumentation; prefix/lowpass extracted from source; production files unchanged",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "serde": "1.0.228",
+      "serde_json": "1.0.149 with float_roundtrip"
+    },
+    "scope": "Actual private single-scale step_grid; no ridge/tracker, binding, browser or real-time acceptance."
+  },
+  "recursive_beating": [
+    {
+      "common_warmup_seconds": 15.47125,
+      "complex_ripple_rms": 5.249550646522894e-06,
+      "dc_group_delay_sum_ms": 552.6875,
+      "design": "fir",
+      "measured_mean_amplitude": 0.49999651526611205,
+      "oracle_phase_only_corrected_rmse_to_0_5": 7.035368460518999e-06,
+      "positive_branch_predicted_amplitude": 0.4999958156799401,
+      "predicted_envelope_dc_leak_amplitude": 5.249552235359048e-06,
+      "predicted_modulation_image_leak_amplitude": 3.2069625954724956e-06
+    },
+    {
+      "common_warmup_seconds": 15.47125,
+      "complex_ripple_rms": 0.0009939847889481176,
+      "dc_group_delay_sum_ms": 206.73178891103385,
+      "design": "q4",
+      "measured_mean_amplitude": 0.248756595809962,
+      "oracle_phase_only_corrected_rmse_to_0_5": 0.2512453861996767,
+      "positive_branch_predicted_amplitude": 0.24867667984323968,
+      "predicted_envelope_dc_leak_amplitude": 0.0009939626412484594,
+      "predicted_modulation_image_leak_amplitude": 0.000101685352819131
+    },
+    {
+      "common_warmup_seconds": 15.47125,
+      "complex_ripple_rms": 0.17218851409361824,
+      "dc_group_delay_sum_ms": 17.544459544825383,
+      "design": "matched_bandwidth",
+      "measured_mean_amplitude": 0.45329903865536453,
+      "oracle_phase_only_corrected_rmse_to_0_5": 0.1785192428533609,
+      "positive_branch_predicted_amplitude": 0.4780340281867149,
+      "predicted_envelope_dc_leak_amplitude": 0.17212115338539913,
+      "predicted_modulation_image_leak_amplitude": 0.025434742595406134
+    },
+    {
+      "common_warmup_seconds": 15.47125,
+      "complex_ripple_rms": 0.0001258488838323905,
+      "dc_group_delay_sum_ms": 552.6875000000031,
+      "design": "matched_delay",
+      "measured_mean_amplitude": 0.012252277551680386,
+      "oracle_phase_only_corrected_rmse_to_0_5": 0.4877477387081129,
+      "positive_branch_predicted_amplitude": 0.012252501909974456,
+      "predicted_envelope_dc_leak_amplitude": 0.00012584882291460998,
+      "predicted_modulation_image_leak_amplitude": 7.899955226936314e-07
+    },
+    {
+      "common_warmup_seconds": 15.47125,
+      "complex_ripple_rms": 5.1106417682697926e-05,
+      "dc_group_delay_sum_ms": 90.40731062890825,
+      "design": "elliptic",
+      "measured_mean_amplitude": 0.500035444730072,
+      "oracle_phase_only_corrected_rmse_to_0_5": 6.956585565660877e-05,
+      "positive_branch_predicted_amplitude": 0.49999986993636353,
+      "predicted_envelope_dc_leak_amplitude": 5.1106385971078396e-05,
+      "predicted_modulation_image_leak_amplitude": 4.7295936235709524e-05
+    }
+  ],
+  "schema": "cycle-filter-comparison/1",
+  "scope": "Offline primitive comparison under #109; no runtime behavior or contract changes.",
+  "source_sha256": {
+    "formal/checks/check_native_rate_bank.py": "c85a7314e78d05fd52348c7b1a489697a18e15bb1f5e97609e3b355dabaf1387",
+    "formal/checks/compare_cycle_filter_bank.py": "96632392172a41a44e9516a4d18f2a1077a17b3bf597dbbd4f2bbdf972dd11c4",
+    "formal/checks/native-cycle-filter-probe.Cargo.lock": "ef8f69ea5ceec0a589100a4a208c8686130bdce0762f039de7a50a4be4ca17d0",
+    "formal/checks/native_cycle_filter_probe.rs": "10688a173d1048124f8a6ac0a669b9e8694ef0a0adf0513382e1581542927faa",
+    "formal/checks/requirements-cycle-filter-comparison.txt": "368a612cb78f2462c69cf212f1c3ac110ed700d5778b35b83215c1b9d265cbb2",
+    "formal/checks/run_native_cycle_filter_probe.py": "c69bbacbe37b3ce4b84b9e582a93c1a5d125169ce3b6b60f9a5295c8bb45e99d",
+    "runtime-core/src/cycle_bank.rs": "3e6516b83c56544bc574d5550dd5462e11e0afd8f33d48cf2e6755993feaf080"
+  }
+}
