@@ -39,7 +39,7 @@ jobs:
             cargo test -p runtime_core --release --test project_landmark_validation
           fi
           if test -f runtime-core/tests/project_landmark_atlas.rs; then
-            cargo test -p runtime_core --release --test project_landmark_atlas
+            cargo test -p runtime_core --release --test project_landmark_atlas -- --nocapture
           fi
           if test -f runtime-core/tests/project_moving_landmark.rs; then
             cargo test -p runtime_core --release --test project_moving_landmark

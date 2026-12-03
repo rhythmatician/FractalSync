@@ -35,3 +35,34 @@ fn moving_reference_is_explicit_and_native_cache_is_order_independent() {
     let a=compiled.evaluate_without_camera(0.5,&BTreeMap::new()).unwrap();
     assert!(bounds.radius(0.5,2.5,&a).unwrap()<1e-8);
 }
+
+#[test]
+fn native_map_and_both_effect_drives_have_operational_interval_enclosures() {
+    let p=parse_json(include_str!("../../examples/native-scale-twist-project.fractalsync")).unwrap();
+    let duration=p.duration_seconds;
+    let compiled=CompiledProject::compile(p).unwrap();
+    let bounds=PathBounds::new(&compiled,&[]).unwrap();
+    let eval=|t|compiled.evaluate_without_camera(t,&BTreeMap::new()).unwrap();
+    let point=|f:&runtime_core::project::ProjectFrame|
+        [f.parameters["julia.seed_real"],f.parameters["julia.seed_imag"]];
+    assert_ne!(point(&eval(0.0)),point(&eval(4.0)));
+    let mut pending=vec![(0.0,duration,0)];
+    let mut accepted=0;
+    while let Some((a,b,depth))=pending.pop(){
+        let first=eval(a);
+        if let Ok(r)=bounds.radius(a,b,&first){
+            let c=point(&first);
+            for i in 0..=16 {
+                let t=if i==16{b}else{a+(b-a)*i as f64/16.0};
+                let q=point(&eval(t));
+                assert!((q[0]-c[0]).hypot(q[1]-c[1])<=r,"t={t} radius={r}");
+            }
+            accepted+=1;
+        }else{
+            assert!(depth<20,"enclosure never becomes conclusive");
+            let m=(a+b)*0.5;
+            pending.push((m,b,depth+1));pending.push((a,m,depth+1));
+        }
+    }
+    assert!(accepted>1);
+}

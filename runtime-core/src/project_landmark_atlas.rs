@@ -208,7 +208,9 @@ pub struct AtlasReport {
     pub charts:usize,
     pub subdivisions:usize,
     pub branch_depth:u16,
+    /// Actual fixed-width packed storage, not just the significant prefix.
     pub packed_word_bytes:usize,
+    pub significant_word_bytes:usize,
     pub start_seconds:f64,
     pub end_seconds:f64,
 }
@@ -259,7 +261,7 @@ impl LandmarkAtlas {
             }
         }
         let report=AtlasReport{charts:charts.len(),subdivisions,branch_depth:branch.word.depth,
-            packed_word_bytes:branch.word.used_bytes(),start_seconds:start,end_seconds:end};
+            packed_word_bytes:WORD_BYTES,significant_word_bytes:branch.word.used_bytes(),start_seconds:start,end_seconds:end};
         Ok(Self{charts,terminal:state,report})
     }
     pub fn report(&self)->AtlasReport { self.report }
