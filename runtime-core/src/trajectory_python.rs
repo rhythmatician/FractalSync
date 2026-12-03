@@ -92,3 +92,28 @@ impl C3PerformanceScore {
         crate::performance::PERFORMANCE_VERSION
     }
 }
+
+
+#[pyclass]
+pub struct C3PerformanceExecutor(crate::performance::PerformanceExecutor);
+#[pymethods]
+impl C3PerformanceExecutor {
+    #[new]
+    fn new(time:f64,position:Vec<f64>)->PyResult<Self>{
+        let position=crate::performance::position_values(&position).map_err(PyValueError::new_err)?;
+        crate::performance::PerformanceExecutor::new(time,position).map(Self).map_err(PyValueError::new_err)
+    }
+    fn advance(&mut self,time:f64)->PyResult<Vec<f64>>{
+        self.0.advance(time).map(|j|j.to_vec()).map_err(PyValueError::new_err)
+    }
+    fn retarget(&mut self,time:f64,target:Vec<f64>,duration:f64)->PyResult<Vec<f64>>{
+        let target=crate::performance::position_values(&target).map_err(PyValueError::new_err)?;
+        self.0.retarget(time,target,duration).map(|j|j.to_vec()).map_err(PyValueError::new_err)
+    }
+    fn state(&self)->Vec<f64>{self.0.state().to_vec()}
+    fn time(&self)->f64{self.0.time()}
+    fn render_values(&self)->PyResult<Vec<f64>>{
+        self.0.render_values().map(|j|j.to_vec()).map_err(PyValueError::new_err)
+    }
+    fn version(&self)->&'static str{crate::performance::PERFORMANCE_VERSION}
+}

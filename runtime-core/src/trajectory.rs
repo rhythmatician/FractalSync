@@ -125,6 +125,23 @@ impl SepticSegment {
         })
     }
 
+    /// Nominal control polygon hull in absolute Cartesian coordinates.
+    pub fn position_control_bounds(&self) -> [[f64;2];2] {
+        let mut bounds = [[f64::INFINITY,f64::NEG_INFINITY];2];
+        for p in &self.polygons[0] {
+            for a in 0..2 {
+                let v=self.start.position[a]+p[a];
+                bounds[a][0]=bounds[a][0].min(v);
+                bounds[a][1]=bounds[a][1].max(v);
+            }
+        }
+        for a in 0..2 {
+            bounds[a][0]=bounds[a][0].min(self.end.position[a]).min(self.start.position[a]);
+            bounds[a][1]=bounds[a][1].max(self.end.position[a]).max(self.start.position[a]);
+        }
+        bounds
+    }
+
     pub fn duration(&self) -> f64 {
         self.duration
     }
@@ -221,6 +238,14 @@ impl TrajectoryExecutor {
 
     pub fn state(&self) -> Jet {
         self.state
+    }
+
+    /// Range screen for the accepted segment, or the current stationary hold.
+    pub fn position_control_bounds(&self) -> [[f64;2];2] {
+        match &self.active {
+            Some(active)=>active.segment.position_control_bounds(),
+            None=>self.state.position.map(|p|[p,p]),
+        }
     }
 
     pub fn end_time(&self) -> Option<f64> {

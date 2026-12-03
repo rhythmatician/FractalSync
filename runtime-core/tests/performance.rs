@@ -62,3 +62,27 @@ fn saturation_is_screened_before_execution_and_invalid_docs_refuse() {
     doc["brightness_drive"]["duration"]=serde_json::json!(0.0);
     assert!(decode_performance(&doc.to_string()).is_err());
 }
+
+
+#[test]
+fn live_retarget_is_full_jet_and_transactional_across_channels(){
+    use runtime_core::performance::PerformanceExecutor;
+    let initial=[-0.5,0.2,0.0,0.0,0.0,0.0,0.9,0.8,0.35,0.1];
+    let mut live=PerformanceExecutor::new(0.0,initial).unwrap();
+    let mut target=initial;target[0]=-10.0;target[2]=2.0;target[4]=4.0_f64.ln();
+    target[5]=3.0;target[6]=1.1;target[8]=0.8;
+    live.retarget(0.0,target,4.0).unwrap();
+    let mut unchanged=live.clone();
+    let before=unchanged.advance(1.0).unwrap();
+    assert!(before[10..].iter().any(|x| *x!=0.0));
+    let mut invalid=target;invalid[9]=1.2;
+    let old=live.state();
+    assert!(live.retarget(1.0,invalid,1.0).is_err());
+    assert_eq!(live.state(),old);
+    assert_eq!(live.time(),0.0);
+    target[0]=-1.0;target[2]=0.2;
+    let joined=live.retarget(1.0,target,2.0).unwrap();
+    assert_eq!(joined,before);
+    assert_eq!(live.advance(3.0).unwrap()[..10],target);
+    assert!(live.advance(4.0).unwrap()[10..].iter().all(|x| *x==0.0));
+}

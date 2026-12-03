@@ -39,6 +39,14 @@ try{
   await page.waitForFunction(()=>document.querySelector('#status').value.startsWith('Score not loaded:'));
   await page.locator('#preview').click();
   await page.waitForFunction(()=>document.querySelector('#status').value.startsWith('performance/1'));
+  await page.goto(new URL('/performance-live',root).href);
+  await page.waitForFunction(()=>document.querySelector('#status').value==='Ready',{},{timeout:60000});
+  await page.locator('input[name=cRe]').fill('-10');
+  await page.locator('input[name=duration]').fill('0.5');
+  await page.locator('#retarget').click();
+  await page.waitForFunction(()=>document.querySelector('#status').value==='Target accepted');
+  await page.waitForFunction(()=>document.querySelector('#pose').value.includes('c = -10.00000'),{},{timeout:30000});
+  await page.locator('canvas').screenshot({path:out+'/live-target.png'});
   assert.deepEqual(errors,[]);
   const report={times:frames.map(f=>f.time),successiveRgbMeanAbsoluteChanges:changes,repeatedTimeRgbMeanAbsoluteChange:repeated,renderer:'canonical JuliaRenderer / Chromium / compiled WASM',scope:'synthetic paused audition, not real audio timing or Lateralus quality'};
   await writeFile(out+'/report.json',JSON.stringify(report,null,2));

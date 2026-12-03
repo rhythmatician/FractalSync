@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direct performance</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#10141b;color:#eef2f6}
+body{max-width:900px;margin:1rem auto;padding:0 1rem}canvas{display:block;width:min(100%,600px);aspect-ratio:1;background:#000;margin:1rem auto}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:.7rem}
+label{display:flex;flex-direction:column;gap:.2rem}input,button{font:inherit;min-width:0}output{display:block;margin:.8rem 0;overflow-wrap:anywhere}
+</style>
+<h1>Direct performance</h1>
+<p>Enter a future pose and arrival duration. A new command preserves the current position, velocity, acceleration and jerk across all channels. No thrust, gravity or force simulation. This independent context initializes at rest; it does not replace recorded playback.</p>
+<form id="targets">
+<label>Seed real<input name="cRe" type="number" step="any" value="-0.5" required></label>
+<label>Seed imaginary<input name="cIm" type="number" step="any" value="0.2" required></label>
+<label>Camera real<input name="x" type="number" step="any" value="0" required></label>
+<label>Camera imaginary<input name="y" type="number" step="any" value="0" required></label>
+<label>Log magnification<input name="zoom" type="number" step="any" value="0" required></label>
+<label>Rotation (radians)<input name="angle" type="number" step="any" value="0" required></label>
+<label>Palette phase (turns)<input name="hue" type="number" step="any" value="0.9" required></label>
+<label>Saturation<input name="sat" type="number" step="any" min="0" max="1" value="0.8" required></label>
+<label>Brightness<input name="bright" type="number" step="any" min="0" max="1" value="0.35" required></label>
+<label>Accent<input name="accent" type="number" step="any" min="0" max="1" value="0.1" required></label>
+<label>Arrival in seconds<input name="duration" type="number" step="any" min="0.001" value="2" required></label>
+<button id="retarget" disabled>Retarget</button>
+</form>
+<output id="status" aria-live="polite">Initializing…</output>
+<output id="pose"></output>
+<canvas aria-label="Direct Julia performance"></canvas>
+<script type="module">
+import {JuliaRenderer} from '/src/lib/juliaRenderer.ts';
+import {LivePerformancePath} from '/src/lib/performance.ts';
+const form=document.querySelector('form'), button=document.querySelector('#retarget');
+const status=document.querySelector('#status'), pose=document.querySelector('#pose');
+const canvas=document.querySelector('canvas');
+const names=['cRe','cIm','x','y','zoom','angle','hue','sat','bright','accent'];
+const now=()=>performance.now()/1000;
+const values=()=>Float64Array.from(names,n=>form.elements.namedItem(n).valueAsNumber);
+let renderer,live,frame=0,disposed=false;
+try{
+  renderer=new JuliaRenderer(canvas,256);
+  const shader=await fetch('/__performance_shader.frag');
+  if(!shader.ok)throw Error('Canonical shader unavailable');
+  await renderer.init(await shader.text());
+  live=await LivePerformancePath.start(now(),values());
+  button.disabled=false;status.value='Ready';
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    try{
+      live.retarget(now(),values(),form.elements.namedItem('duration').valueAsNumber);
+      status.value='Target accepted';
+    }catch(error){status.value='Target refused: '+String(error);}
+  });
+  function loop(){
+    if(disposed)return;
+    try{
+      const p=live.render(now());
+      renderer.renderFrozen(p);
+      pose.value='c = '+p.juliaSeed.real.toFixed(5)+', '+p.juliaSeed.imag.toFixed(5)+' | magnification '+p.zoom.toFixed(3);
+    }catch(error){status.value='Evaluation stopped: '+String(error);button.disabled=true;return;}
+    frame=requestAnimationFrame(loop);
+  }
+  window.addEventListener('pagehide',event=>{
+    if(event.persisted)return;
+    disposed=true;cancelAnimationFrame(frame);live.free();renderer.dispose();
+  });
+  loop();
+}catch(error){status.value='Initialization failed: '+String(error);}
+</script>
+</html>

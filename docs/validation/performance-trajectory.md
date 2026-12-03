@@ -48,3 +48,18 @@ The sampled peak is checked again after retiming; neither the speed bound nor pr
 ## Validation boundary
 
 Rust and Python tests use independent endpoint/midpoint and derivative formulas. Existing trajectory/1 and legacy golden fields are not modified by the separate score version. The rendered check is configured in CI. This work was assembled through the GitHub repository API because the development checkout/toolchain was unavailable; no local Cargo, PyO3, WASM or browser pass is claimed by this note.
+
+
+## Direct live destination audition
+
+Open http://127.0.0.1:3191/performance-live with the same server. A new explicit
+context initializes at rest. The user chooses a destination pose and duration;
+the Rust live executor stages a candidate for every coordinate pair, including
+a convex-hull screen for bounded controls. Failure in any pair rejects the
+entire command, including its clock change. The accepted plan carries its
+actual full jet into the next retarget. The UI uses monotonic browser time,
+not a simulation timestep, and renders only the Rust-evaluated pose. This
+provides a separate force-free manual alternative, not a migration of the
+legacy cockpit UI or trained Patchbay controller. There is no implicit
+geodesic or duration optimization in this live mode. Commands are explicit
+rest targets, not a high-rate stream of independent audio target commands.

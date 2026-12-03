@@ -103,3 +103,29 @@ impl C3PerformanceScore {
         runtime_core::performance::PERFORMANCE_VERSION.to_owned()
     }
 }
+
+
+#[wasm_bindgen]
+pub struct C3PerformanceExecutor(runtime_core::performance::PerformanceExecutor);
+#[wasm_bindgen]
+impl C3PerformanceExecutor {
+    #[wasm_bindgen(constructor)]
+    pub fn new(time:f64,position:&[f64])->Result<C3PerformanceExecutor,JsValue>{
+        let position=runtime_core::performance::position_values(position).map_err(error)?;
+        runtime_core::performance::PerformanceExecutor::new(time,position).map(Self).map_err(error)
+    }
+    pub fn advance(&mut self,time:f64)->Result<Vec<f64>,JsValue>{
+        self.0.advance(time).map(|j|j.to_vec()).map_err(error)
+    }
+    pub fn retarget(&mut self,time:f64,target:&[f64],duration:f64)->Result<Vec<f64>,JsValue>{
+        let target=runtime_core::performance::position_values(target).map_err(error)?;
+        self.0.retarget(time,target,duration).map(|j|j.to_vec()).map_err(error)
+    }
+    pub fn state(&self)->Vec<f64>{self.0.state().to_vec()}
+    pub fn time(&self)->f64{self.0.time()}
+    #[wasm_bindgen(js_name=renderValues)]
+    pub fn render_values(&self)->Result<Vec<f64>,JsValue>{
+        self.0.render_values().map(|j|j.to_vec()).map_err(error)
+    }
+    pub fn version(&self)->String{runtime_core::performance::PERFORMANCE_VERSION.to_owned()}
+}

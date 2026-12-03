@@ -12,6 +12,7 @@ if (!process.argv[2] || !process.argv[3]) throw Error('Expected a rehearsal JSON
 const size=(await stat(audio)).size;
 const server=await createServer({root,configFile:false,appType:'custom',server:{host:'127.0.0.1',port:3191,strictPort:true}});
 const files={
+  '/performance-live':['text/html; charset=utf-8',resolve(work,'performance-live.html')],
   '/performance':['text/html; charset=utf-8',resolve(work,'performance.html')],
   '/__performance_demo.json':['application/json',resolve('docs/examples/performance-demo.json')],
   '/__performance_shader.frag':['text/plain',shaderPath],

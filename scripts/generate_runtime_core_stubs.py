@@ -325,6 +325,15 @@ FUNCTION_TYPES: dict[str, dict[str, str]] = {
 # __text_signature__ parameter names. Getters (getset_descriptor) are
 # rendered as @property with the annotation from ATTR_TYPES.
 CLASS_METHOD_TYPES: dict[str, dict[str, dict[str, str]]] = {
+    "C3PerformanceExecutor": {
+        "__init__": {"time": "float", "position": "Sequence[float]", RET: "None"},
+        "advance": {"time": "float", RET: "list[float]"},
+        "retarget": {"time": "float", "target": "Sequence[float]", "duration": "float", RET: "list[float]"},
+        "state": {RET: "list[float]"},
+        "time": {RET: "float"},
+        "render_values": {RET: "list[float]"},
+        "version": {RET: "str"},
+    },
     "C3PerformanceScore": {
         "__init__": {"json": "str", RET: "None"},
         "sample": {"time": "float", RET: "list[float]"},
@@ -619,6 +628,7 @@ CONSTANT_TYPES: dict[str, str] = {
 # Classes to document, in stable order.
 CLASS_ORDER = [
     "C3PerformanceScore",
+    "C3PerformanceExecutor",
     "C3TrajectoryScore",
     "C3TrajectoryExecutor",
     "FeatureExtractor",
