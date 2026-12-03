@@ -59,6 +59,38 @@ the inversion center and strictly inside the active-inversion sphere of radius
 `R`. The lemma proves positivity and the squared-radius inequality required by
 the ideal regular branch. Shader-floor and bailout arithmetic are separate.
 
+## Checked finite inverse patches
+
+`PseudoKleinianPatch` proves the actual inverse branch `G` has the exact secant
+identity, away from its inversion center `C`:
+
+    dist(Gx,Gy) = K*dist(x,y)/(dist(x,C)*dist(y,C)),     K=R².
+
+Let `p` be a supplied fixed point of `G`, `d=dist(p,C)`, and `0<=r<d`. If
+
+    q = K/[d*(d-r)] < 1,
+
+then the entire closed ball of radius `r` is inverse invariant. Every point in
+it satisfies
+
+    dist(G^n(x),p) <= q^n*dist(x,p),
+
+and its inverse iterates converge to `p`. This bound concerns radial distance
+to the fixed point. A separate two-point estimate gives Lipschitz constant
+
+    L = K/(d-r)².
+
+Calling the map a contraction of all pairs requires the stronger condition
+`L<1`; the module proves that strict contraction separately. It also packages
+the bound as an actual `LipschitzOnWith` result.
+
+`PseudoKleinianDomain.inverse_iterates_in_regular_domain` combines inverse
+invariance with the explicit axis and radial margins. Every inverse iterate
+then satisfies the same strict fold tests and active-inversion conditions.
+This establishes a finite neighborhood of the branch, rather than only its
+derivative at one point. The ball is not asserted to be forward invariant,
+empty of terminal geometry, or traversable by a camera.
+
 ## Exact-rational reference enclosures
 
 `patch_bounds.py` isolates the reference scalar root using exact decimal input
@@ -77,20 +109,46 @@ For a radius `r=1/25` ball around the exact reference mark, the checks establish
 | Inversion radius `sqrt(K)` | 1.0312517 |
 | Remaining active-inversion radial margin after `r` | 0.0197949 |
 | Distance `d` from the mark to the inverse center | 1.0947271 |
-| Candidate radial contraction bound `K/[d(d-r)]` | 0.9210504 |
-| Candidate pairwise bound `K/(d-r)^2` | 0.9559807 |
+| Radial contraction bound `K/[d(d-r)]` | 0.9210504 |
+| Pairwise bound `K/(d-r)^2` | 0.9559807 |
 
 All fold margins exceed `r`. The ball avoids the inversion center and stays below
 the original outer bailout threshold; its folded squared radius stays above the
 original floor. These are exact-rational Python checks of the ideal formulas,
 not a Lean-checked numeric instantiation or a certificate for compiled floats.
-The finite-neighborhood contraction theorem is being checked separately.
+The generic finite-neighborhood theorems are checked in Lean; the rational
+calculation supplies separate exact-decimal evidence for their hypotheses.
+
+## Checked finite unions of recursive layers
+
+To add structure in the openings without increasing a single field offset,
+`PseudoKleinianWindow` defines the actual finite minimum
+
+    W_(N,w)(x) = min over j=0..w of |F_(N+j)(x)|.
+
+The window is nonempty: `w=0` contains one field and `w=1` contains two. Lean
+proves nonnegativity and the exact zero-set characterization
+
+    W_(N,w)(x)=0 iff F_(N+j)(x)=0 for some j<=w.
+
+Thus this is a union of the component surfaces. With positive scales along the
+added orbit prefix, it retains the recursive law
+
+    W_(N+m,w)(x) = W_(N,w)(T^m x)/Lambda_m(x).
+
+The entire depth range shifts together. A minimum of heuristic fields is still
+not a certified distance bound, and this finite union changes the geometry
+being rendered. The window's fixed width is not an infinite-depth construction.
+The diagnostic shader shares the outer orbit prefix and evaluates the terminal
+geometry at each requested depth. Its interpretation requires the full window
+to execute; cap and bailout behavior are recorded explicitly.
 
 ## Checkpoint verification
 
-This checkpoint adds eight proved declarations in `PseudoKleinianShell` and
-four in `PseudoKleinianDomain`. The initial 94 declarations remain unchanged.
-The full `lake build --wfail` passed with 2,953 jobs; the unchanged transitive
+The first continuation checkpoint added eight proved declarations in
+`PseudoKleinianShell` and four in `PseudoKleinianDomain`. The initial 94
+declarations remained unchanged. Its full `lake build --wfail` passed with
+2,953 jobs; the unchanged transitive
 axiom audit passed for 4,874 project declarations with only `propext`,
 `Classical.choice`, and `Quot.sound`. The exact-rational enclosure script and
 Python compilation check passed. This proof checkpoint was pushed as `60cdce0`.
@@ -103,8 +161,22 @@ wall chain starting inside the radius-0.04 neighborhood, but the visual
 improvement hypothesis fails in this preset. The note records the held-out views,
 march refinement, source code and complete evidence.
 
-The finite-neighborhood contraction proof and a finite depth-window union pilot
-continue separately. Their incomplete work is not included in this checkpoint.
+The completed formal continuation has 27 additional proved declarations:
+Shell 8, Domain 5, Patch 10 and Window 4. The PR now contains 121 pseudo-Kleinian
+theorem/lemma declarations across twelve modules, including supporting lemmas.
+The final full build passed with 2,955 jobs and warnings treated as errors. The
+unchanged axiom audit passed for 4,905 project declarations, with the same three
+allowed foundations. The package inventory is 2,178 explicit proved declarations
+across 188 result modules and fourteen analysis-support modules.
+
+The [depth-window experiment](DEPTH_WINDOW_EXPERIMENT.md) records the subsequent
+two-layer construction, selection rule, held-out views and numerical checks.
+At 480x320, the selected two-depth reference covers 97.2793% of the screen,
+against 90.0885% for the original fixed-offset reference, while preserving
+visible lattice openings. Its tighter-march coverage is 96.7227%, with two
+unresolved pixels out of 153,600; held-out higher-depth and translated-camera
+views retain the effect. This is a finite visual result, not a passage-connectivity
+or temporal-stability guarantee.
 
 Reproduce the enclosure calculation from the repository root:
 

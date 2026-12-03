@@ -1,5 +1,35 @@
 # Verification record: Lean geometry and mathematical research
 
+## 2026-12-03: #283 coherent shells and finite recursive neighborhoods
+
+The [shell continuation](pseudo-kleinian-lean/SHELL_FOLLOWUP.md) adds 27 proved
+declarations to checkpoint `35c8bf4`: Shell 8, Domain 5, Patch 10 and Window 4.
+The combined pseudo-Kleinian research now has 121 declarations in twelve modules.
+The package inventory is 2,178 explicit theorem/lemma declarations across 188
+result modules and fourteen analysis-support modules. Every module is imported
+by the umbrella.
+
+The pinned Lean 4.24.0 toolchain was restored after the environment reset;
+the existing Mathlib cache and committed pins were reused. The final
+`lake build --wfail` passed with 2,955 jobs. The unchanged transitive
+`lake env lean Audit.lean` passed for 4,905 project declarations, using only
+`propext`, `Classical.choice`, and `Quot.sound`. No pin, audit or allowlist changed.
+
+The exact-rational reference script passed all nine enclosure checks. Its ideal
+decimal parameters are distinct from rounded shader/NumPy inputs; this is not
+a Lean-checked numerical instantiation. The [terminal-offset experiment](pseudo-kleinian-lean/SHELL_EXPERIMENT.md)
+preserved wall transport but failed to restore detail at matched foreground
+coverage. The [two-depth window experiment](pseudo-kleinian-lean/DEPTH_WINDOW_EXPERIMENT.md)
+retained visible openings with 97.2793% reference foreground, against 90.0885%
+for the fixed-offset reference. Higher resolution, two held-outs, and a tighter
+march were recorded. The tighter window render has two unresolved pixels out of
+153,600; no finite-field distance or no-overshoot certificate is claimed.
+
+At 4,096 registered fully executed window points, NumPy/GLSL maximum absolute
+field discrepancy was 2.218e-7, and width-zero GLSL agreed bit for bit with the
+original zero-offset field. Shader hashes and missing-stage semantics are
+recorded in the evidence. Python compilation and final whitespace checks passed.
+
 ## 2026-12-02: #283 pseudo-Kleinian branches and finite shells
 
 The [complete research record](pseudo-kleinian-lean/README.md) adds 94 proved

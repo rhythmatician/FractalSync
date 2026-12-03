@@ -1,5 +1,5 @@
 import FractalSync.PseudoKleinianFold
-import FractalSync.PseudoKleinianGeometry
+import FractalSync.PseudoKleinianPatch
 
 /-!
 # Explicit neighborhoods inside regular fold branches
@@ -16,6 +16,7 @@ floor or bailout, or that a rendered wall is physically traversable.
 namespace FractalSync.PseudoKleinianDomain
 
 open FractalSync.PseudoKleinianBranch
+open FractalSync.PseudoKleinianGeometry
 
 noncomputable section
 
@@ -84,6 +85,27 @@ theorem regular_inversion_of_mem_closedBall (Q : E ≃ₗᵢ[ℝ] E) (t : E)
   have hsmall : ‖Q x + t‖ < R := lt_of_le_of_lt hupper hinside
   refine ⟨norm_ne_zero_iff.mp (ne_of_gt hpositive), sq_pos_of_pos hpositive, ?_⟩
   nlinarith
+
+/-- The inverse-invariant ball and explicit margins preserve every strict fold
+and active-inversion condition along every iterate of the actual inverse formula.
+No statement about terminal walls or camera clearance is made. -/
+theorem inverse_iterates_in_regular_domain (Q : E ≃ₗᵢ[ℝ] E) (t C : E) (R : ℝ)
+    (axes : Fin 3 → E) (s : Fin 3 → AxisBranch) (width : Fin 3 → ℝ)
+    {p x : E} {r : ℝ} (hp : inverseBranch Q t C R p = p)
+    (hr : 0 ≤ r) (hrd : r < dist p C)
+    (hcontract : R ^ 2 < dist p C * (dist p C - r))
+    (haxes : ∀ i, ‖axes i‖ = 1)
+    (hmargin : ∀ i, r < axisMargin (s i) (width i) (inner ℝ (axes i) p))
+    (haway : r < ‖Q p + t‖) (hinside : ‖Q p + t‖ + r < R)
+    (hx : x ∈ Metric.closedBall p r) :
+    ∀ n, InBranch s width (fun i => inner ℝ (axes i) ((inverseBranch Q t C R)^[n] x)) ∧
+      Q ((inverseBranch Q t C R)^[n] x) + t ≠ 0 ∧
+      0 < ‖Q ((inverseBranch Q t C R)^[n] x) + t‖ ^ 2 ∧
+      ‖Q ((inverseBranch Q t C R)^[n] x) + t‖ ^ 2 < R ^ 2 := by
+  intro n
+  have hmem := inverseBranch_iterate_mem_closedBall Q t C R hp hr hrd hcontract hx n
+  exact ⟨inBranch_of_mem_closedBall axes s width haxes hmargin hmem,
+    regular_inversion_of_mem_closedBall Q t haway hinside hmem⟩
 
 end
 

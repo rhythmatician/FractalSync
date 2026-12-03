@@ -8,7 +8,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**2,163 explicit proved theorem/lemma declarations** across 186 result modules
+**2,178 explicit proved theorem/lemma declarations** across 188 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -103,7 +103,9 @@ by the separate transitive audit.
 | `PseudoKleinianMark` | 11 | Chart-constructed fixed point and actual inverse-return contraction and signed rotation |
 | `PseudoKleinianRecursion` | 10 | One/multiple-stage finite fields, fixed-offset obstruction and exact pointwise offset transport |
 | `PseudoKleinianShell` | 8 | Unique coherent terminal-offset family, multistage sign transport and stationary-offset obstruction |
-| `PseudoKleinianDomain` | 4 | Explicit strict fold and active-inversion margins on a whole closed ball |
+| `PseudoKleinianDomain` | 5 | Explicit whole-ball fold/inversion margins and their preservation along every inverse iterate |
+| `PseudoKleinianPatch` | 10 | Actual secant identity, finite inverse-invariant balls, geometric convergence and pairwise Lipschitz bounds |
+| `PseudoKleinianWindow` | 4 | Actual nonempty finite minimum, union of zero sets and recursive covariance across depth windows |
 | `Ruler` | 9 | Scalar ruler calculus and conditional field chain rule |
 | `RulerDifferential` | 20 | Actual field Hessians, scale derivatives, summit and reference origin |
 | `ScaleMetric` | 31 | Rank-one metric, inverse, determinant, eigen-directions, rotations |
@@ -282,7 +284,7 @@ by the separate transitive audit.
 | `JuliaEffectRhythm` | 20 | Absolute effect coordinates, cardioid disk/circle images, primitive rational resonances, chart guards and uniform-grid timing |
 | **Result-module subtotal** | **2,002** | Includes supporting lemmas |
 | `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
-| **Total** | **2,163** | Explicit theorem and lemma declarations |
+| **Total** | **2,178** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -1568,8 +1570,8 @@ The [research note](../docs/research/pseudo-kleinian-lean/README.md) gives the
 definitions, complete theorem inventory and separate numerical wall/render
 evidence. The initial eight modules add 94 explicit proved declarations, including
 supporting lemmas. The [shell continuation](../docs/research/pseudo-kleinian-lean/SHELL_FOLLOWUP.md)
-adds twelve checked declarations for the coherent terminal-offset family and
-whole-ball fold/inversion margins.
+adds 27 checked declarations for the coherent terminal-offset family,
+finite recursive neighborhoods, whole-ball domain margins and finite layer unions.
 
 `PseudoKleinianBranch`, `PseudoKleinianEndpoint` and `PseudoKleinianFold`
 prove an exact existence/uniqueness criterion for all 27 strict fold choices.
@@ -1606,6 +1608,16 @@ These results relate depths N and N+m. They do not establish fixed-depth or
 infinite-depth self-similarity, shader IEEE arithmetic, camera clearance or
 perceptual salience.
 
+The continuation proves a unique recursively covariant offset sequence from its
+terminal seed, and the obstruction to a positive stationary offset at an expanding
+fixed point. The actual inverse-branch secant identity gives finite inverse-invariant
+balls and geometric convergence. Its separate pairwise Lipschitz bound needs the
+stronger stated inequality to be a contraction of all pairs. Explicit fold/radius
+margins hold along every inverse iterate in the certified ball. A nonempty finite
+minimum of unsigned depth fields has exactly their union of zero sets and retains
+covariance when the whole depth window shifts. These field and neighborhood
+results imply no physical wall clearance or renderer distance certificate.
+
 ## Trust boundary and audit
 
 `Audit.lean` imports the umbrella module and traverses the checked environment's
@@ -1623,7 +1635,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 2,163 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 2,178 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify
