@@ -329,9 +329,11 @@ function renderAssets() {
     container.append(row);
   }
   const audioSources = project().source_bindings.filter(item => item.provider.kind === 'audio_rms');
-  $('#prepare-audio').disabled = !audioSources.length || preparing || assets.some(asset => ['missing', 'unresolved', 'mismatch'].includes(assetStatus(asset.id)));
+  const requiredAssets = new Set(audioSources.map(item => item.provider.asset_id));
+  const missingAudio = assets.some(asset => requiredAssets.has(asset.id) && ['missing', 'unresolved', 'mismatch'].includes(assetStatus(asset.id)));
+  $('#prepare-audio').disabled = !audioSources.length || preparing || missingAudio;
   $('#prepare-audio').textContent = preparing ? 'Preparing audio…' : 'Prepare audio analysis';
-  $('#audio-status').textContent = audioSources.length ? 'Prepare after adding or changing an audio source. Authored controls remain editable while media is unresolved.' : assets.length ? 'Add an Audio RMS source to use this recording as modulation.' : 'Add audio when you need an RMS source. The project can be edited without it.';
+  $('#audio-status').textContent = missingAudio ? 'Relink the missing audio used by an RMS source before preparing analysis.' : audioSources.length ? session.prepared ? 'Audio analysis is ready.' : 'Prepare after adding or changing an audio source.' : assets.length ? 'Add an Audio RMS source to use this recording as modulation.' : 'Add audio when you need an RMS source. The project can be edited without it.';
   if (!assets.some(asset => asset.id === activeAudioId)) activeAudioId = assets[0]?.id ?? null;
   const audio = $('#audio');
   const desired = activeAudioId && !['missing', 'unresolved', 'mismatch'].includes(assetStatus(activeAudioId)) ? `/api/media/${encodeURIComponent(activeAudioId)}` : '';
