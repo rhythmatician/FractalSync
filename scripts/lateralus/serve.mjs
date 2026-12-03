@@ -6,6 +6,7 @@ import {pipeline} from 'node:stream/promises';
 import {pathToFileURL} from 'node:url';
 import {spawn,spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {trajectoryRehearsalPage} from './trajectory-rehearsal.mjs';
 const work=resolve('scripts/lateralus');
 const root=resolve('frontend');
 const {createServer}=await import(pathToFileURL(resolve('frontend/node_modules/vite/dist/node/index.js')));
@@ -1684,7 +1685,7 @@ if (url === '/__choreography-preview' && req.method === 'POST') {
   child.stdin.end('}');
   return;
 }
-if(url==='/rehearsal'){
+if(url==='/rehearsal'||url==='/trajectory-rehearsal'){
   let page=rehearsalBytes.toString('utf8');
   if(versePaletteBytes){
     const importMarker="import initEchoWasm, {rehearsal_echo_key_rgba,rehearsal_echo_tap}";
@@ -1701,6 +1702,7 @@ if(url==='/rehearsal'){
     if(page.split(marker).length!==2)throw Error('Rehearsal gradient adapter marker mismatch');
     page=page.replace(marker,marker+`\nconst widthStream=score.presentation?.gradient_width;\nif(widthStream){const index=Math.round((t-widthStream.start_seconds)*widthStream.sample_rate_hz);if(index>=0&&index<widthStream.values.length)renderer.NCYCLE_DEFAULT=widthStream.values[index];}`);
   }
+  if(url==='/trajectory-rehearsal')page=trajectoryRehearsalPage(page);
   res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(page);
 }
 if(url==='/api/shader/julia.frag'){

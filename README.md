@@ -1,19 +1,10 @@
-# FractalSync - Real-Time Julia Set Music Visualizer with ML
+# FractalSync
 
-A real-time music visualizer that renders morphing Julia sets, using machine learning to learn correlations between audio features and visual parameters.
+FractalSync is a musical instrument for choreographing Julia set performances.
+Start a new song in the native project editor, shape motion with Scale and
+Twist, route audio to instrument controls, and save and export the performance.
 
-## Architecture
-
-- **Backend (Python/PyTorch)**: Training pipeline that learns audio-to-visual mappings, exports models to ONNX
-- **Frontend (React)**: Real-time visualization with microphone input, ONNX.js inference, and WebGL Julia set rendering
-- **API Server**: FastAPI for training monitoring and model management
-  - Serves shared GLSL shaders (canonical: `shared/shaders/julia.frag`) at `/api/shader/{name}` so the frontend can fetch the shader at runtime.
-
-> Note: AI coding agents should read `.github/copilot-instructions.md` first — it contains the Rust-first policy and build/test guidance for contributors.
-
-## Setup
-
-### Native project authoring
+## Start a song
 
 Create and edit `.fractalsync` projects without loading Lateralus recovery data:
 
@@ -45,6 +36,13 @@ and from the Lateralus recovery editor.
 For responsive Map editing, build `fractalsync_project` with `--release` and
 select it with `FRACTALSYNC_PROJECT_BIN`. The workflow documentation includes
 shell commands and measured load/edit timings for the optimized binary.
+
+## Legacy live visualizer and training
+
+The React live visualizer and Python training pipeline are maintained separately
+from native project authoring. Use the setup below to reproduce existing live
+or training workflows. See the [Studio convergence plan](docs/studio-convergence.md)
+for the authoring milestone and retirement criteria.
 
 ### Backend
 

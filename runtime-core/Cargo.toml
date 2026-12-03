@@ -76,6 +76,10 @@ name = "sensitivity_shore_domain_probe"
 required-features = ["experimental-sensitivity-atlas"]
 
 [[example]]
+name = "metric_planning_audition"
+required-features = ["experimental-sensitivity-atlas"]
+
+[[example]]
 name = "sensitivity_shore_field_probe"
 required-features = ["experimental-sensitivity-atlas", "experimental-operational-field"]
 

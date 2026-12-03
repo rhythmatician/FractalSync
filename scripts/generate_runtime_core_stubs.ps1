@@ -10,7 +10,8 @@ try {
 }
 
 # Generate the stubs by introspecting the live module
-python scripts/generate_runtime_core_stubs.py -o backend/stubs/runtime_core
+python scripts/generate_runtime_core_stubs.py -o backend/stubs
 if ($LASTEXITCODE -ne 0) { throw "stub generation failed" }
+Copy-Item backend/stubs/runtime_core/__init__.pyi runtime-core/runtime_core.pyi
 
 Write-Host "Runtime core stubs generated to backend/stubs/runtime_core/"
