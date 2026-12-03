@@ -182,6 +182,10 @@ FUNCTION_TYPES: dict[str, dict[str, str]] = {
         "tick": "dict",
         RET: "list[tuple[str, float]]",
     },
+    "base_feature_channels_from_tick": {
+        "tick": "dict",
+        RET: "list[tuple[str, float]]",
+    },
     # ---- Manifold physics (issue #106) ----
     "manifold_signed_distance": {"c": "complex", RET: "float"},
     "manifold_regularized_distance": {
@@ -678,6 +682,7 @@ FUNCTION_ORDER = [
     "compute_runtime_visual_metrics",
     "lobe_point_at_angle",
     "cycle_observation_channels_from_tick",
+    "base_feature_channels_from_tick",
     "manifold_signed_distance",
     "manifold_regularized_distance",
     "manifold_mandelbrot_scale",

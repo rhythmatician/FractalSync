@@ -87,12 +87,10 @@ fn consume(
 ) -> Result<(), Box<dyn Error>> {
     for tick in ticks {
         let observation = cycle_observation_from_tick(&tick).ok_or("invalid tick layout")?;
-        let onset = observation
-            .channels
-            .iter()
-            .find(|ch| ch.name == "onset")
-            .ok_or("missing canonical onset channel")?
-            .value;
+        // Keep the legacy novelty-event oracle comparable across evidence
+        // versions; it is not a timing input and is not an annotated beat.
+        let onset = tick.newest_base_feature(runtime_core::features::BaseFeature::OnsetEnvelope)
+            .ok_or("missing legacy onset feature")?;
         let start = Instant::now();
         bank.observe(&observation)?;
         let modes = bank.modes();

@@ -20,7 +20,26 @@ interface ReplayCase {
 }
 
 let runtime: typeof import('../../wasm/orbit_synth_wasm');
-let golden: { cycle_bank_version: string; cycle_bank_cases: ReplayCase[] };
+interface TickSnapshot {
+  observation: { sample_index: number; dt_seconds: number; stream_epoch: number; channels: { name: string; value: number }[] };
+  envelopes: number[];
+  previous_envelopes: number[];
+  legacy_envelopes: number[];
+  modes: CycleMode[];
+  relations: CycleRelation[];
+}
+
+interface TickCase {
+  sample_rate: number;
+  sample_count: number;
+  carrier_periods: number[];
+  modulation_periods: number[];
+  high_amplitudes: number[];
+  low_amplitudes: number[];
+  snapshots: TickSnapshot[];
+}
+
+let golden: { cycle_bank_version: string; cycle_bank_cases: ReplayCase[]; cycle_tick_case: TickCase };
 
 beforeAll(async () => {
   runtime = await import('../../wasm/orbit_synth_wasm.js');
@@ -63,6 +82,62 @@ describe('compiled CycleBank WASM parity', () => {
       } finally {
         bank.free();
       }
+    }
+  });
+});
+
+describe('compiled CycleBank PCM tick parity', () => {
+  it('replays the native PCM recipe with different chunk boundaries', () => {
+    const fixture = golden.cycle_tick_case;
+    const snapshots = new Map(fixture.snapshots.map(s => [s.observation.sample_index, s]));
+    expect(snapshots.size).toBeGreaterThanOrEqual(5);
+    const matched = new Set<number>();
+    const tb = new runtime.AnalysisTimebase();
+    const bank = new runtime.CycleBank();
+    try {
+      for (let start = 0; start < fixture.sample_count; start += 1537) {
+        const samples = new Float32Array(Math.min(1537, fixture.sample_count - start));
+        for (let offset = 0; offset < samples.length; offset++) {
+          const i = start + offset;
+          for (let j = 0; j < 2; j++) {
+            const amp = i % fixture.modulation_periods[j] < fixture.modulation_periods[j] / 2
+              ? fixture.high_amplitudes[j] : fixture.low_amplitudes[j];
+            samples[offset] += i % fixture.carrier_periods[j] < fixture.carrier_periods[j] / 2 ? amp : -amp;
+          }
+        }
+        for (const tick of tb.ingest(samples, fixture.sample_rate, BigInt(start))) {
+          const modes: CycleMode[] = bank.observe_tick(tick);
+          const idx = Number(tick.sampleIndex);
+          const expected = snapshots.get(idx);
+          if (!expected) continue;
+          matched.add(idx);
+          expect(tick.cycleEnvelopes).toBeDefined();
+          expectNumericRecords([tick.cycleEnvelopes], [expected.envelopes]);
+          expectNumericRecords([tick.previousCycleEnvelopes], [expected.previous_envelopes]);
+          expectNumericRecords([tick.bandEnvelopes], [expected.legacy_envelopes]);
+          expectNumericRecords(modes, expected.modes);
+          expectNumericRecords(bank.latest_relations(), expected.relations);
+        }
+      }
+      expect(matched.size).toBe(snapshots.size);
+    } finally {
+      bank.free();
+      tb.free();
+    }
+  });
+
+  it('rejects a legacy tick rather than silently inventing timing envelopes', () => {
+    const tb = new runtime.AnalysisTimebase();
+    const bank = new runtime.CycleBank();
+    try {
+      const ticks = tb.ingest(new Float32Array(48000), 48000, 0n);
+      expect(ticks.length).toBeGreaterThan(0);
+      const tick = ticks[ticks.length - 1];
+      expect(() => bank.observe_tick({ ...tick, cycleEnvelopes: undefined })).toThrow();
+      expect(() => bank.observe_tick({ ...tick, previousCycleEnvelopes: undefined })).toThrow();
+    } finally {
+      bank.free();
+      tb.free();
     }
   });
 });

@@ -1,0 +1,818 @@
+{
+  "schema": "streaming-analytic-band-results/1",
+  "version": "analytic-band/1",
+  "assembled_at_utc": "2026-12-03T08:52:05.535199+00:00",
+  "repository_base_commit": "33121027012c06cf344d4b351bf7833b61115405",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "build": "Cargo release, locked dependencies; no target-cpu or fast-math override",
+  "environment_caveat": "Shared Linux host; no affinity or clock locking; timings are diagnostic, not CI or browser acceptance thresholds.",
+  "source_sha256": {
+    "runtime-core/Cargo.toml": "32fe5439afa2c98f7b32a235d557899a273f5c7546ca60c0cd6f5a8f5be309e0",
+    "runtime-core/src/lib.rs": "e067d808a068a01ad1143879ec354d909c203a77f2973f79ed0e6fe18995605b",
+    "runtime-core/src/analytic_band.rs": "e89bd3a68276ba1e5b0540654c6098be8a0b407c18b023cdeec9bd36570394a7",
+    "runtime-core/examples/analytic_band_replay.rs": "14843a4138dfd3221b5e88804b1233cf688e6e0988db7afe4de5415f2feac83e",
+    "runtime-core/tests/analytic_band_contract.rs": "57cccb334bd9193903b709411a016b2a32e4d9e709610049442df122aae2d233",
+    "runtime-core/tests/test_analytic_band_reference.rs": "69c6aaa0cb171ac5a2b8804663e07d0e6cfce46d4364e93b71d3f72b559aafe8",
+    "runtime-core/tests/support/analytic_band_fixture.rs": "5c6ff7f24ac842482318f63cce0d0965cb2497306405816adc22c1b3079ef39c",
+    "runtime-core/tests/fixtures/analytic-band-reference.json": "c5ecfc84588e43e5781204d9d5c6424559fe1bfa1fb480815441b20e10262909",
+    "runtime-core/tests/fixtures/generate_analytic_band_reference.py": "efd7c4e7713c4c07e6c0e9bcdbd173e1ba59daaaa09aac2201187e706011e161",
+    "runtime-core/tests/fixtures/requirements-analytic-band-reference.txt": "d3ba5322701d8a77f38fda067e54dde72e5b6ed1e83ac2579da10030a86ba707",
+    "wasm-orbit/Cargo.toml": "fa44cf617a50a973e3fa8755c9e755ed00839635201c578e69ec512b1e3e53b9",
+    "wasm-orbit/src/lib.rs": "4309466ef6c3a1744110f3846fba3709d875f75afe64f98c422fd650702cc1c3",
+    "wasm-orbit/src/analytic_band.rs": "145bc295569279b3b2fdce78d979a6f5eed096ebf1fb00949637edc4dab76f36",
+    "scripts/check_analytic_band_wasm.cjs": "8c240acc0993948e7bb5fb115658c9ac33fb8d2bb68a7c7440d9ec0a5bd21d50",
+    "Cargo.lock": "3cf65f4cde80309479b107ac61765a893da99bb37e0873b53cc7947af22c36a1",
+    ".github/workflows/analytic-band.yml": "88605d4172da4ba51ddca590aa19cd31634a12e30e1e9fa202d9ee8ed07d720e"
+  },
+  "validation": {
+    "native_contract_tests_passed": 15,
+    "native_reference_tests_passed": 3,
+    "reference_profiles": 7,
+    "reference_kernel_cases": 14,
+    "independent_profile_checkpoints": 1336,
+    "independent_recursive_checkpoints": 170,
+    "selected_alias_probes": 14,
+    "max_profile_complex_difference_vs_scipy": 3.3461582616556713e-12,
+    "reference_absolute_tolerance": 2e-09,
+    "chunk_invariance": "Exact equality, including all coefficient values and metadata",
+    "recursive_scope": "Three-second startup/transient composition; modulation SOS warmup is not reached. Standalone modulation profile crosses its warmup boundary.",
+    "default_wasm_export_absent": true,
+    "architecture_guardrail": "Passed; 445 files scanned, 26 manifested mirrors"
+  },
+  "native_benchmark_scope": "128-sample streaming calls including input validation, mixing, persistent filtering, decimation, timestamp/validity construction and checksum consumption; excludes initialization, input synthesis and JSON serialization",
+  "native_benchmarks": [
+    {
+      "checksum": 829.8572874593088,
+      "chunk_size": 128,
+      "input_samples": 66371,
+      "name": "44100Hz-1000Hz-100Hz-fir",
+      "ns_per_input_median": 65.53384761416883,
+      "ns_per_input_repetitions": [
+        67.633815973844,
+        65.53384761416883,
+        64.15109008452487,
+        63.95143963478025,
+        66.25481008271684,
+        63.99249672296636,
+        67.50329210046556
+      ],
+      "output_samples": 1207,
+      "path": "ingest_into_reused_output"
+    },
+    {
+      "checksum": 829.8572874593088,
+      "chunk_size": 128,
+      "input_samples": 66371,
+      "name": "44100Hz-1000Hz-100Hz-fir",
+      "ns_per_input_median": 65.77014057344321,
+      "ns_per_input_repetitions": [
+        64.19891217549834,
+        65.77014057344321,
+        78.73354326437752,
+        62.651218152506374,
+        65.0761929155806,
+        89.784228051408,
+        93.83854394238448
+      ],
+      "output_samples": 1207,
+      "path": "ingest_allocating"
+    },
+    {
+      "checksum": 852.9818187521663,
+      "chunk_size": 128,
+      "input_samples": 66371,
+      "name": "44100Hz-1000Hz-100Hz-sos",
+      "ns_per_input_median": 31.354205903180606,
+      "ns_per_input_repetitions": [
+        31.65855569450513,
+        31.646185834174563,
+        30.504075575175904,
+        30.8414669057269,
+        32.218212773651146,
+        31.354205903180606,
+        30.856413192508775
+      ],
+      "output_samples": 1207,
+      "path": "ingest_into_reused_output"
+    },
+    {
+      "checksum": 852.9818187521663,
+      "chunk_size": 128,
+      "input_samples": 66371,
+      "name": "44100Hz-1000Hz-100Hz-sos",
+      "ns_per_input_median": 31.58295038495729,
+      "ns_per_input_repetitions": [
+        32.265899263232434,
+        30.756384565548203,
+        31.86647782917238,
+        30.078257070105916,
+        32.189374877582075,
+        30.680010848111372,
+        31.58295038495729
+      ],
+      "output_samples": 1207,
+      "path": "ingest_allocating"
+    },
+    {
+      "checksum": 2053.7886264461213,
+      "chunk_size": 128,
+      "input_samples": 14700,
+      "name": "44100Hz-20000Hz-1000Hz-fir",
+      "ns_per_input_median": 108.56068027210884,
+      "ns_per_input_repetitions": [
+        108.56068027210884,
+        106.11353741496599,
+        105.6856462585034,
+        110.31360544217686,
+        113.25537414965986,
+        104.61326530612244,
+        109.4565306122449
+      ],
+      "output_samples": 2940,
+      "path": "ingest_into_reused_output"
+    },
+    {
+      "checksum": 2053.7886264461213,
+      "chunk_size": 128,
+      "input_samples": 14700,
+      "name": "44100Hz-20000Hz-1000Hz-fir",
+      "ns_per_input_median": 69.4565306122449,
+      "ns_per_input_repetitions": [
+        105.41312925170068,
+        113.93666666666667,
+        68.35897959183673,
+        68.19891156462586,
+        69.4565306122449,
+        68.65265306122448,
+        72.66877551020409
+      ],
+      "output_samples": 2940,
+      "path": "ingest_allocating"
+    },
+    {
+      "checksum": 2078.946518529407,
+      "chunk_size": 128,
+      "input_samples": 14700,
+      "name": "44100Hz-20000Hz-1000Hz-sos",
+      "ns_per_input_median": 22.98639455782313,
+      "ns_per_input_repetitions": [
+        25.039795918367346,
+        21.877278911564627,
+        23.025238095238095,
+        24.741360544217688,
+        22.080952380952382,
+        21.85,
+        22.98639455782313
+      ],
+      "output_samples": 2940,
+      "path": "ingest_into_reused_output"
+    },
+    {
+      "checksum": 2078.946518529407,
+      "chunk_size": 128,
+      "input_samples": 14700,
+      "name": "44100Hz-20000Hz-1000Hz-sos",
+      "ns_per_input_median": 22.885578231292516,
+      "ns_per_input_repetitions": [
+        22.331020408163266,
+        23.04231292517007,
+        22.2356462585034,
+        22.885578231292516,
+        23.290884353741497,
+        22.267619047619046,
+        23.329727891156463
+      ],
+      "output_samples": 2940,
+      "path": "ingest_allocating"
+    },
+    {
+      "checksum": 827.7990854304418,
+      "chunk_size": 128,
+      "input_samples": 72240,
+      "name": "48000Hz-1000Hz-100Hz-fir",
+      "ns_per_input_median": 60.83714008859358,
+      "ns_per_input_repetitions": [
+        69.5874861572536,
+        59.827754706533774,
+        63.276785714285715,
+        60.342483388704316,
+        64.44907253599114,
+        60.83714008859358,
+        59.66180786267996
+      ],
+      "output_samples": 1204,
+      "path": "ingest_into_reused_output"
+    },
+    {
+      "checksum": 827.7990854304418,
+      "chunk_size": 128,
+      "input_samples": 72240,
+      "name": "48000Hz-1000Hz-100Hz-fir",
+      "ns_per_input_median": 60.81508859357697,
+      "ns_per_input_repetitions": [
+        64.92790697674418,
+        59.75830564784053,
+        60.77862679955703,
+        87.55384828349945,
+        60.33957641196013,
+        64.70110741971207,
+        60.81508859357697
+      ],
+      "output_samples": 1204,
+      "path": "ingest_allocating"
+    },
+    {
+      "checksum": 850.9136448043091,
+      "chunk_size": 128,
+      "input_samples": 72240,
+      "name": "48000Hz-1000Hz-100Hz-sos",
+      "ns_per_input_median": 22.169573643410853,
+      "ns_per_input_repetitions": [
+        22.376273532668883,
+        25.809925249169435,
+        22.169573643410853,
+        21.060243632336654,
+        20.953626799557032,
+        22.82073643410853,
+        21.321151716500555
+      ],
+      "output_samples": 1204,
+      "path": "ingest_into_reused_output"
+    },
+    {
+      "checksum": 850.9136448043091,
+      "chunk_size": 128,
+      "input_samples": 72240,
+      "name": "48000Hz-1000Hz-100Hz-sos",
+      "ns_per_input_median": 21.34388150609081,
+      "ns_per_input_repetitions": [
+        20.968604651162792,
+        21.34388150609081,
+        20.932281284606866,
+        21.34498892580288,
+        22.43921650055371,
+        21.401827242524917,
+        21.14093300110742
+      ],
+      "output_samples": 1204,
+      "path": "ingest_allocating"
+    },
+    {
+      "checksum": 1864.285313948107,
+      "chunk_size": 128,
+      "input_samples": 16000,
+      "name": "48000Hz-20000Hz-1000Hz-fir",
+      "ns_per_input_median": 62.5025,
+      "ns_per_input_repetitions": [
+        62.5025,
+        61.368937499999994,
+        63.79443750000001,
+        63.63356249999999,
+        62.327875,
+        61.6293125,
+        68.256
+      ],
+      "output_samples": 2667,
+      "path": "ingest_into_reused_output"
+    },
+    {
+      "checksum": 1864.285313948107,
+      "chunk_size": 128,
+      "input_samples": 16000,
+      "name": "48000Hz-20000Hz-1000Hz-fir",
+      "ns_per_input_median": 65.0675,
+      "ns_per_input_repetitions": [
+        63.4426875,
+        65.0675,
+        72.4346875,
+        65.4086875,
+        68.902,
+        64.2200625,
+        63.4651875
+      ],
+      "output_samples": 2667,
+      "path": "ingest_allocating"
+    },
+    {
+      "checksum": 1887.0609418887127,
+      "chunk_size": 128,
+      "input_samples": 16000,
+      "name": "48000Hz-20000Hz-1000Hz-sos",
+      "ns_per_input_median": 23.166125,
+      "ns_per_input_repetitions": [
+        22.7925,
+        22.4313125,
+        25.0326875,
+        23.166125,
+        21.8441875,
+        25.251125,
+        23.5366875
+      ],
+      "output_samples": 2667,
+      "path": "ingest_into_reused_output"
+    },
+    {
+      "checksum": 1887.0609418887127,
+      "chunk_size": 128,
+      "input_samples": 16000,
+      "name": "48000Hz-20000Hz-1000Hz-sos",
+      "ns_per_input_median": 23.7683125,
+      "ns_per_input_repetitions": [
+        30.240375,
+        22.0013125,
+        21.94,
+        23.7683125,
+        24.4430625,
+        45.0673125,
+        22.0964375
+      ],
+      "output_samples": 2667,
+      "path": "ingest_allocating"
+    },
+    {
+      "checksum": 828.3471850757671,
+      "chunk_size": 128,
+      "input_samples": 144477,
+      "name": "96000Hz-1000Hz-100Hz-fir",
+      "ns_per_input_median": 63.11541629463513,
+      "ns_per_input_repetitions": [
+        64.67991445005087,
+        61.77114004305184,
+        65.24181011510483,
+        60.13364064868457,
+        67.80490320258588,
+        61.231836209223616,
+        63.11541629463513
+      ],
+      "output_samples": 1204,
+      "path": "ingest_into_reused_output"
+    },
+    {
+      "checksum": 828.3471850757671,
+      "chunk_size": 128,
+      "input_samples": 144477,
+      "name": "96000Hz-1000Hz-100Hz-fir",
+      "ns_per_input_median": 61.952269219322105,
+      "ns_per_input_repetitions": [
+        65.03552122483164,
+        61.94782560545969,
+        71.68822027035445,
+        63.14016071762288,
+        59.4433023941527,
+        61.952269219322105,
+        59.459851741107585
+      ],
+      "output_samples": 1204,
+      "path": "ingest_allocating"
+    },
+    {
+      "checksum": 851.4635748989695,
+      "chunk_size": 128,
+      "input_samples": 144477,
+      "name": "96000Hz-1000Hz-100Hz-sos",
+      "ns_per_input_median": 21.139503173515507,
+      "ns_per_input_repetitions": [
+        21.10935304581352,
+        21.057718529592947,
+        20.98381749344186,
+        22.71461201436907,
+        24.359662783695676,
+        21.139503173515507,
+        21.408397184326915
+      ],
+      "output_samples": 1204,
+      "path": "ingest_into_reused_output"
+    },
+    {
+      "checksum": 851.4635748989695,
+      "chunk_size": 128,
+      "input_samples": 144477,
+      "name": "96000Hz-1000Hz-100Hz-sos",
+      "ns_per_input_median": 21.163770011835794,
+      "ns_per_input_repetitions": [
+        21.018826526021442,
+        21.600815354693136,
+        22.534181911307684,
+        21.86491967579615,
+        21.09715041148418,
+        21.163770011835794,
+        21.127930397225857
+      ],
+      "output_samples": 1204,
+      "path": "ingest_allocating"
+    },
+    {
+      "checksum": 1867.1374901328186,
+      "chunk_size": 128,
+      "input_samples": 32000,
+      "name": "96000Hz-20000Hz-1000Hz-fir",
+      "ns_per_input_median": 63.21215625,
+      "ns_per_input_repetitions": [
+        61.046468749999995,
+        60.46403125,
+        70.4635,
+        63.21215625,
+        70.64909375,
+        66.56115625,
+        61.20762499999999
+      ],
+      "output_samples": 2667,
+      "path": "ingest_into_reused_output"
+    },
+    {
+      "checksum": 1867.1374901328186,
+      "chunk_size": 128,
+      "input_samples": 32000,
+      "name": "96000Hz-20000Hz-1000Hz-fir",
+      "ns_per_input_median": 61.127218750000004,
+      "ns_per_input_repetitions": [
+        60.5598125,
+        62.85725,
+        61.32059375,
+        100.90721875,
+        60.62709375,
+        61.127218750000004,
+        60.63584375
+      ],
+      "output_samples": 2667,
+      "path": "ingest_allocating"
+    },
+    {
+      "checksum": 1889.754956780941,
+      "chunk_size": 128,
+      "input_samples": 32000,
+      "name": "96000Hz-20000Hz-1000Hz-sos",
+      "ns_per_input_median": 21.5265,
+      "ns_per_input_repetitions": [
+        21.17065625,
+        21.5265,
+        21.4914375,
+        21.12403125,
+        21.67265625,
+        22.00375,
+        21.86321875
+      ],
+      "output_samples": 2667,
+      "path": "ingest_into_reused_output"
+    },
+    {
+      "checksum": 1889.754956780941,
+      "chunk_size": 128,
+      "input_samples": 32000,
+      "name": "96000Hz-20000Hz-1000Hz-sos",
+      "ns_per_input_median": 21.76621875,
+      "ns_per_input_repetitions": [
+        21.6545,
+        21.77125,
+        21.2304375,
+        22.47415625,
+        21.76621875,
+        21.25390625,
+        21.784375
+      ],
+      "output_samples": 2667,
+      "path": "ingest_allocating"
+    },
+    {
+      "checksum": 773.1956716947894,
+      "chunk_size": 128,
+      "input_samples": 11333,
+      "name": "800Hz-40Hz-10Hz-fir",
+      "ns_per_input_median": 60.9300273537457,
+      "ns_per_input_repetitions": [
+        69.3232153886879,
+        59.57098738198182,
+        60.751610341480635,
+        60.68172593311568,
+        61.05903114797494,
+        60.9300273537457,
+        120.02029471455043
+      ],
+      "output_samples": 1133,
+      "path": "ingest_into_reused_output"
+    },
+    {
+      "checksum": 773.1956716947894,
+      "chunk_size": 128,
+      "input_samples": 11333,
+      "name": "800Hz-40Hz-10Hz-fir",
+      "ns_per_input_median": 61.075002205947236,
+      "ns_per_input_repetitions": [
+        61.075002205947236,
+        61.29065560751787,
+        65.47392570369716,
+        61.99752933909821,
+        60.88767316685785,
+        59.75037501102974,
+        60.647313156269306
+      ],
+      "output_samples": 1133,
+      "path": "ingest_allocating"
+    },
+    {
+      "checksum": 797.782365754201,
+      "chunk_size": 128,
+      "input_samples": 11333,
+      "name": "800Hz-40Hz-10Hz-sos",
+      "ns_per_input_median": 20.81434748080826,
+      "ns_per_input_repetitions": [
+        21.791670343245386,
+        20.79396452836848,
+        20.81434748080826,
+        20.77455219271155,
+        21.858819377040497,
+        20.756816376952262,
+        29.218212300361774
+      ],
+      "output_samples": 1133,
+      "path": "ingest_into_reused_output"
+    },
+    {
+      "checksum": 797.782365754201,
+      "chunk_size": 128,
+      "input_samples": 11333,
+      "name": "800Hz-40Hz-10Hz-sos",
+      "ns_per_input_median": 23.8595252801553,
+      "ns_per_input_repetitions": [
+        23.8595252801553,
+        25.16121062384188,
+        20.908850260301772,
+        20.927380217065206,
+        23.78619959410571,
+        27.969557928174357,
+        37.454072178593485
+      ],
+      "output_samples": 1133,
+      "path": "ingest_allocating"
+    }
+  ],
+  "wasm": {
+    "schema": "analytic-band-wasm-check/1",
+    "version": "analytic-band/1",
+    "node": "v24.22.3",
+    "platform": "linux",
+    "architecture": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "wasm_sha256": "8de7e820c13fa13bced49b2a771d763c8a2003cc20a3338bab7d86b14de65c10",
+    "native_replay_sha256": "8665a25fd77da39110569afffa6534404a8c2dbd119f4ea8d82667035a3f4c5c",
+    "source_sha256": {
+      "Cargo.lock": "3cf65f4cde80309479b107ac61765a893da99bb37e0873b53cc7947af22c36a1",
+      "runtime-core/src/analytic_band.rs": "e89bd3a68276ba1e5b0540654c6098be8a0b407c18b023cdeec9bd36570394a7",
+      "runtime-core/examples/analytic_band_replay.rs": "14843a4138dfd3221b5e88804b1233cf688e6e0988db7afe4de5415f2feac83e",
+      "wasm-orbit/src/analytic_band.rs": "145bc295569279b3b2fdce78d979a6f5eed096ebf1fb00949637edc4dab76f36",
+      "scripts/check_analytic_band_wasm.cjs": "8c240acc0993948e7bb5fb115658c9ac33fb8d2bb68a7c7440d9ec0a5bd21d50"
+    },
+    "cases": 15,
+    "operations": 2668,
+    "compared_samples": 26666,
+    "samples_above_js_safe_integer": 5986,
+    "transport_rejections": 11,
+    "max_numeric_difference": 1.0441647546599597e-12,
+    "max_complex_difference": 1.0441647546599597e-12,
+    "numeric_tolerance": {
+      "absolute": 2e-10,
+      "relative": 2e-10
+    },
+    "timing_scope": "Node compiled-WASM ingest: PCM copy, Rust DSP, result serialization and checksum; excludes construction and source decoding",
+    "timings": [
+      {
+        "name": "44100Hz-1000Hz-100Hz-fir",
+        "input_samples": 66371,
+        "output_samples": 1207,
+        "checksum": 829.8572874593088,
+        "native_checksum_difference": 0,
+        "ns_per_input_sample": [
+          97.64005363788363,
+          96.56056108842701,
+          107.28337677600128,
+          94.042804839463,
+          208.12314113091617,
+          135.51737957843005,
+          114.34567808229535
+        ],
+        "median_ns_per_input_sample": 107.28337677600128
+      },
+      {
+        "name": "44100Hz-1000Hz-100Hz-sos",
+        "input_samples": 66371,
+        "output_samples": 1207,
+        "checksum": 852.9818187521663,
+        "native_checksum_difference": 0,
+        "ns_per_input_sample": [
+          38.870922541470634,
+          58.183649485466695,
+          39.289960976932505,
+          42.27382441126356,
+          44.57990688704349,
+          38.90322580645148,
+          45.0494794413232
+        ],
+        "median_ns_per_input_sample": 42.27382441126356
+      },
+      {
+        "name": "44100Hz-20000Hz-1000Hz-fir",
+        "input_samples": 14700,
+        "output_samples": 2940,
+        "checksum": 2053.7886264461213,
+        "native_checksum_difference": 0,
+        "ns_per_input_sample": [
+          335.2785034013589,
+          407.46952380952746,
+          337.93006802721214,
+          231.52176870748266,
+          265.55843537415296,
+          235.02156462584588,
+          286.7428571428619
+        ],
+        "median_ns_per_input_sample": 286.7428571428619
+      },
+      {
+        "name": "44100Hz-20000Hz-1000Hz-sos",
+        "input_samples": 14700,
+        "output_samples": 2940,
+        "checksum": 2078.946518529407,
+        "native_checksum_difference": 0,
+        "ns_per_input_sample": [
+          412.62068027211535,
+          187.0485034013574,
+          214.80183673469625,
+          221.18061224489728,
+          201.44326530612489,
+          217.08272108843303,
+          195.12102040816526
+        ],
+        "median_ns_per_input_sample": 214.80183673469625
+      },
+      {
+        "name": "48000Hz-1000Hz-100Hz-fir",
+        "input_samples": 72240,
+        "output_samples": 1204,
+        "checksum": 827.7990854304418,
+        "native_checksum_difference": 0,
+        "ns_per_input_sample": [
+          136.6616832779621,
+          121.27655038759582,
+          142.45764119601387,
+          141.32999723145142,
+          140.88929955703125,
+          146.23230897010066,
+          110.28967331118592
+        ],
+        "median_ns_per_input_sample": 140.88929955703125
+      },
+      {
+        "name": "48000Hz-1000Hz-100Hz-sos",
+        "input_samples": 72240,
+        "output_samples": 1204,
+        "checksum": 850.9136448043029,
+        "native_checksum_difference": 6.252776074688882e-12,
+        "ns_per_input_sample": [
+          38.355689368770356,
+          53.50362679955674,
+          36.23738925802744,
+          43.99082225913663,
+          42.75227021040861,
+          41.87653654485085,
+          44.1524501661129
+        ],
+        "median_ns_per_input_sample": 42.75227021040861
+      },
+      {
+        "name": "48000Hz-20000Hz-1000Hz-fir",
+        "input_samples": 16000,
+        "output_samples": 2667,
+        "checksum": 1864.285313948107,
+        "native_checksum_difference": 0,
+        "ns_per_input_sample": [
+          189.9838749999958,
+          173.09962499999898,
+          172.9212500000017,
+          182.3983125000055,
+          180.2419999999998,
+          178.290374999996,
+          186.32662499999952
+        ],
+        "median_ns_per_input_sample": 180.2419999999998
+      },
+      {
+        "name": "48000Hz-20000Hz-1000Hz-sos",
+        "input_samples": 16000,
+        "output_samples": 2667,
+        "checksum": 1887.0609418887127,
+        "native_checksum_difference": 0,
+        "ns_per_input_sample": [
+          148.1383125000022,
+          119.21806250000344,
+          224.03112500000333,
+          215.88281249999852,
+          118.53143749999617,
+          135.66300000000098,
+          125.72018749999359
+        ],
+        "median_ns_per_input_sample": 135.66300000000098
+      },
+      {
+        "name": "96000Hz-1000Hz-100Hz-fir",
+        "input_samples": 144477,
+        "output_samples": 1204,
+        "checksum": 828.3471850757671,
+        "native_checksum_difference": 0,
+        "ns_per_input_sample": [
+          101.00523266679137,
+          88.77327879177994,
+          97.72480048727523,
+          83.93039722585642,
+          95.51599908636024,
+          90.19355329914096,
+          94.40550399025503
+        ],
+        "median_ns_per_input_sample": 94.40550399025503
+      },
+      {
+        "name": "96000Hz-1000Hz-100Hz-sos",
+        "input_samples": 144477,
+        "output_samples": 1204,
+        "checksum": 851.4635748989695,
+        "native_checksum_difference": 0,
+        "ns_per_input_sample": [
+          31.16228188569839,
+          29.567280605217473,
+          32.82555700907388,
+          31.80470940011225,
+          32.52970368986065,
+          29.77571516573515,
+          30.88666708195747
+        ],
+        "median_ns_per_input_sample": 31.16228188569839
+      },
+      {
+        "name": "96000Hz-20000Hz-1000Hz-fir",
+        "input_samples": 32000,
+        "output_samples": 2667,
+        "checksum": 1867.1374901328186,
+        "native_checksum_difference": 0,
+        "ns_per_input_sample": [
+          153.0949687500005,
+          118.33674999999744,
+          122.16803124999844,
+          137.45499999999922,
+          155.16006250000203,
+          123.76599999999982,
+          130.84865624999864
+        ],
+        "median_ns_per_input_sample": 130.84865624999864
+      },
+      {
+        "name": "96000Hz-20000Hz-1000Hz-sos",
+        "input_samples": 32000,
+        "output_samples": 2667,
+        "checksum": 1889.754956780941,
+        "native_checksum_difference": 0,
+        "ns_per_input_sample": [
+          68.5052812500011,
+          66.06321874999921,
+          88.00878125000011,
+          80.8316249999983,
+          82.04184375000168,
+          74.46003125000189,
+          70.4043437500026
+        ],
+        "median_ns_per_input_sample": 74.46003125000189
+      },
+      {
+        "name": "800Hz-40Hz-10Hz-fir",
+        "input_samples": 11333,
+        "output_samples": 1133,
+        "checksum": 773.1956716947894,
+        "native_checksum_difference": 0,
+        "ns_per_input_sample": [
+          140.6410482661255,
+          134.79634695138108,
+          164.0551486808442,
+          137.5641048266067,
+          161.25306626665792,
+          133.94361598870188,
+          183.23462454777993
+        ],
+        "median_ns_per_input_sample": 140.6410482661255
+      },
+      {
+        "name": "800Hz-40Hz-10Hz-sos",
+        "input_samples": 11333,
+        "output_samples": 1133,
+        "checksum": 797.782365754201,
+        "native_checksum_difference": 0,
+        "ns_per_input_sample": [
+          72.62569487338192,
+          67.63813641577305,
+          68.85140739432764,
+          68.97246977852073,
+          80.78205241330136,
+          89.52960381187579,
+          77.78452307421746
+        ],
+        "median_ns_per_input_sample": 72.62569487338192
+      }
+    ]
+  }
+}

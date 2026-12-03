@@ -1,0 +1,3698 @@
+{
+  "schema": "analytic-bank-node-check/1",
+  "node": "v24.22.3",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "platform": "linux",
+  "architecture": "x64",
+  "source_commit": "9b155e36e0d0903254e2bcf2af2f4ada01fa9ade",
+  "source_dirty": true,
+  "github_sha": null,
+  "wasm_sha256": "63a83a04e228f399547a457a81301f926f5fd2ff2952660aa74d47d2be7b934d",
+  "native_replay_sha256": "abe19a1141cb2562298e24b26debd1b26885ac53f021fea80d932163e1a240f8",
+  "verified_input_f64_little_endian_sha256": "287d3717dfd5357bb0cc8ee4ba600d66ab68c36c354b61c42bf20e12caab2351",
+  "source_sha256": {
+    "Cargo.lock": "3cf65f4cde80309479b107ac61765a893da99bb37e0873b53cc7947af22c36a1",
+    "runtime-core/src/analytic_band.rs": "e89bd3a68276ba1e5b0540654c6098be8a0b407c18b023cdeec9bd36570394a7",
+    "runtime-core/src/analytic_bank.rs": "4d147b38dbe0e9dd3355a72b453ac4464b30efac0fdf81322ba2d7248a6c1780",
+    "runtime-core/examples/analytic_bank_evaluation.rs": "3c10cadac15b6746fec5d1b80bf160d81d8517f2a5a1a6a6936a09d73bac8e72",
+    "wasm-orbit/src/analytic_bank.rs": "7cade15fc0832451433640cfda07735078f70ee4e44924326ca801b292f0f350",
+    "scripts/analytic_bank_replay.mjs": "1cef040d07c0564e4182cc771a15fefbeb91530971f67fe896b467a564e27bd5",
+    "scripts/check_analytic_bank_node.mjs": "79033b3eda108e7621c64231314f351be0b575b58025c2edadb21edd7f9e2178"
+  },
+  "scope": "Compiled WASM in Node; not a browser or AudioWorklet deadline measurement.",
+  "result": {
+    "version": "analytic-bank/1",
+    "cases": 3,
+    "case_names": [
+      "fir_fir",
+      "sos_sos",
+      "fir_sos"
+    ],
+    "inputs": {
+      "music": {
+        "source_sample_rate": 48000,
+        "samples": 1344000
+      }
+    },
+    "operations": 45,
+    "ingest_calls": 17355,
+    "acoustic": 921606,
+    "modulation": 14592,
+    "above_safe_integer": 58304,
+    "transport_rejections": 11,
+    "max_selected_sample_difference": 3.9265812823430224e-13,
+    "max_aggregate_difference": 8.149072527885437e-10,
+    "sample_absolute_tolerance": 2e-9,
+    "aggregate_tolerance": "2e-9 * max(count, 1); weighted sums multiply by 17",
+    "timing_scope": "Public bank ingest, PCM transfer, result serialization, per-channel counts and complex sums; excludes construction, input preparation and detailed replay comparisons",
+    "timings": [
+      {
+        "name": "fir_fir",
+        "input_samples": 1344000,
+        "chunk_sizes": [
+          128
+        ],
+        "ns_per_input_sample": [
+          387.08260044642867,
+          533.9033139880952,
+          631.371863095238,
+          345.63890178571364,
+          343.4302217261903,
+          347.3809248511907,
+          659.9931190476195
+        ],
+        "median_ns_per_input_sample": 387.08260044642867,
+        "native_checksum_max_difference": 7.912603905424476e-11,
+        "channels": [
+          {
+            "acoustic": {
+              "count": 22400,
+              "sum_re": 3870.948341633381,
+              "sum_im": 1501.388353101529
+            },
+            "modulation": {
+              "count": 2232,
+              "sum_re": 49.03627298471889,
+              "sum_im": 3.454538024002579
+            }
+          },
+          {
+            "acoustic": {
+              "count": 22400,
+              "sum_re": 4042.5992796905484,
+              "sum_im": -946.5614430572361
+            },
+            "modulation": {
+              "count": 2232,
+              "sum_re": 14.263094636420679,
+              "sum_im": 0.8217795592316861
+            }
+          },
+          {
+            "acoustic": {
+              "count": 224000,
+              "sum_re": 30632.551542901743,
+              "sum_im": 5891.306994185458
+            },
+            "modulation": {
+              "count": 0,
+              "sum_re": 0,
+              "sum_im": 0
+            }
+          }
+        ]
+      },
+      {
+        "name": "sos_sos",
+        "input_samples": 1344000,
+        "chunk_sizes": [
+          128
+        ],
+        "ns_per_input_sample": [
+          190.85655505952357,
+          191.08317931547737,
+          189.99145833333301,
+          190.4481324404758,
+          187.55717336309527,
+          423.3182090773802,
+          237.46879241071335
+        ],
+        "median_ns_per_input_sample": 190.85655505952357,
+        "native_checksum_max_difference": 9.094947017729282e-11,
+        "channels": [
+          {
+            "acoustic": {
+              "count": 22400,
+              "sum_re": 3877.0519725424156,
+              "sum_im": 1503.7876417785615
+            },
+            "modulation": {
+              "count": 2128,
+              "sum_re": 34.42713724605171,
+              "sum_im": -33.34492727079206
+            }
+          },
+          {
+            "acoustic": {
+              "count": 22400,
+              "sum_re": 4049.0736117892347,
+              "sum_im": -948.0278992495298
+            },
+            "modulation": {
+              "count": 2128,
+              "sum_re": 10.766013778597653,
+              "sum_im": -10.728206931862756
+            }
+          },
+          {
+            "acoustic": {
+              "count": 224000,
+              "sum_re": 30638.268041749106,
+              "sum_im": 5893.059549848955
+            },
+            "modulation": {
+              "count": 0,
+              "sum_re": 0,
+              "sum_im": 0
+            }
+          }
+        ]
+      },
+      {
+        "name": "fir_sos",
+        "input_samples": 1344000,
+        "chunk_sizes": [
+          128
+        ],
+        "ns_per_input_sample": [
+          370.6800877976188,
+          396.3577425595236,
+          737.0862879464296,
+          351.07800446428564,
+          364.7925215773812,
+          355.78337648809514,
+          649.8091540178572
+        ],
+        "median_ns_per_input_sample": 370.6800877976188,
+        "native_checksum_max_difference": 7.912603905424476e-11,
+        "channels": [
+          {
+            "acoustic": {
+              "count": 22400,
+              "sum_re": 3870.948341633381,
+              "sum_im": 1501.388353101529
+            },
+            "modulation": {
+              "count": 2232,
+              "sum_re": 50.24823700871891,
+              "sum_im": 3.521422450852438
+            }
+          },
+          {
+            "acoustic": {
+              "count": 22400,
+              "sum_re": 4042.5992796905484,
+              "sum_im": -946.5614430572361
+            },
+            "modulation": {
+              "count": 2232,
+              "sum_re": 15.069810414895562,
+              "sum_im": 0.8674070414608174
+            }
+          },
+          {
+            "acoustic": {
+              "count": 224000,
+              "sum_re": 30632.551542901743,
+              "sum_im": 5891.306994185458
+            },
+            "modulation": {
+              "count": 0,
+              "sum_re": 0,
+              "sum_im": 0
+            }
+          }
+        ]
+      }
+    ],
+    "reference_fixture_sha256": "b16e446f2b7c13a0a8fb1f76558004c04cb906d25bc9d6291aff49a64c6fbf08",
+    "input_f64_little_endian_sha256": "287d3717dfd5357bb0cc8ee4ba600d66ab68c36c354b61c42bf20e12caab2351",
+    "evaluation": [
+      {
+        "8_to_40hz_change": {
+          "baseline_magnitude": 4.4695020926408844e-7,
+          "event_seconds": 18,
+          "final_magnitude": 0.023999916149119387,
+          "first_50_percent_ms": 554.1666666666672,
+          "observed_until_seconds": 20,
+          "overshoot_percent_of_increment": 11.037643116189056,
+          "settles_within_1_percent_of_increment_ms": 766.6666666666657,
+          "step_increment": 0.023999469198910123,
+          "time_grid_ms": 12.5
+        },
+        "acoustic_chirp_38_to_42hz": {
+          "acoustic_dc_delay_aligned_normalized_complex_rmse": 0.0000813868431728729,
+          "availability_time_normalized_complex_rmse": 0.20814003308536544,
+          "normalization_amplitude": 0.06,
+          "phase_reference": "remove known input carrier phase0.37rad only; no filter phase or gain correction",
+          "samples": 2400,
+          "scored_availability_seconds": [
+            18,
+            21
+          ]
+        },
+        "acoustic_dc_delay_ms": 50.1875,
+        "acoustic_group_delay_at_40_ms": 50.1875,
+        "acoustic_kernel": "fir",
+        "chirp_38_to_42hz": {
+          "availability_time_normalized_complex_rmse": 1.4379804500482667,
+          "fixed_group_delay_aligned_normalized_complex_rmse": 0.005082524012037657,
+          "normalization_amplitude": 0.024,
+          "phase_oracle": "remove exact child origin and known acoustic transfer phase at40Hz; no gain correction",
+          "samples": 240,
+          "scored_availability_seconds": [
+            18,
+            21
+          ]
+        },
+        "dc_delay_sum_ms": 552.6875,
+        "depth_step": {
+          "baseline_magnitude": 0.023999922733466975,
+          "event_seconds": 22,
+          "final_magnitude": 0.03599988574153595,
+          "first_50_percent_ms": 554.1666666666672,
+          "observed_until_seconds": 24,
+          "overshoot_percent_of_increment": 7.79541069504097,
+          "settles_within_1_percent_of_increment_ms": 729.1666666666679,
+          "step_increment": 0.011999963008068978,
+          "time_grid_ms": 12.5
+        },
+        "diagnostic_comparisons": {
+          "illustrative_dc_delay_at_most_200ms": false,
+          "rejected_8hz_relative_rms_below_minus65db": true,
+          "steady_relative_amplitude_error_at_most_0_002": true
+        },
+        "first_ready": [
+          {
+            "acoustic_seconds": 0.10041666666666667,
+            "modulation_phase_origin_seconds": 0.10041666666666667,
+            "modulation_seconds": 1.1166666666666667
+          },
+          {
+            "acoustic_seconds": 0.10041666666666667,
+            "modulation_phase_origin_seconds": 0.10041666666666667,
+            "modulation_seconds": 1.1166666666666667
+          },
+          {
+            "acoustic_seconds": 0.010041666666666667,
+            "modulation_phase_origin_seconds": null,
+            "modulation_seconds": null
+          }
+        ],
+        "modulation_curve": [
+          {
+            "magnitude": 0.024000344217190557,
+            "oracle_phase_im": -2.656851345007264e-7,
+            "oracle_phase_re": 0.02400034421571998,
+            "time_seconds": 16.004166666666666
+          },
+          {
+            "magnitude": 0.024000344217046915,
+            "oracle_phase_im": -2.6568511702577263e-7,
+            "oracle_phase_re": 0.024000344215576338,
+            "time_seconds": 16.104166666666668
+          },
+          {
+            "magnitude": 0.024000344217239608,
+            "oracle_phase_im": -2.6568516064647864e-7,
+            "oracle_phase_re": 0.024000344215769034,
+            "time_seconds": 16.204166666666666
+          },
+          {
+            "magnitude": 0.024000344217241246,
+            "oracle_phase_im": -2.65685256814344e-7,
+            "oracle_phase_re": 0.02400034421577067,
+            "time_seconds": 16.304166666666667
+          },
+          {
+            "magnitude": 0.024000344217305167,
+            "oracle_phase_im": -2.6568519413314694e-7,
+            "oracle_phase_re": 0.024000344215834593,
+            "time_seconds": 16.404166666666665
+          },
+          {
+            "magnitude": 0.024000344217182477,
+            "oracle_phase_im": -2.656851868336474e-7,
+            "oracle_phase_re": 0.0240003442157119,
+            "time_seconds": 16.504166666666666
+          },
+          {
+            "magnitude": 0.024000344217025463,
+            "oracle_phase_im": -2.656851767689986e-7,
+            "oracle_phase_re": 0.024000344215554886,
+            "time_seconds": 16.604166666666668
+          },
+          {
+            "magnitude": 0.024000344217182747,
+            "oracle_phase_im": -2.656851723059888e-7,
+            "oracle_phase_re": 0.02400034421571217,
+            "time_seconds": 16.704166666666666
+          },
+          {
+            "magnitude": 0.024000344217365,
+            "oracle_phase_im": -2.6568526135281427e-7,
+            "oracle_phase_re": 0.024000344215894424,
+            "time_seconds": 16.804166666666667
+          },
+          {
+            "magnitude": 0.024000344217305177,
+            "oracle_phase_im": -2.6568521098034766e-7,
+            "oracle_phase_re": 0.0240003442158346,
+            "time_seconds": 16.904166666666665
+          },
+          {
+            "magnitude": 0.024000344217127226,
+            "oracle_phase_im": -2.6568513581477944e-7,
+            "oracle_phase_re": 0.02400034421565665,
+            "time_seconds": 17.004166666666666
+          },
+          {
+            "magnitude": 0.02400034421703959,
+            "oracle_phase_im": -2.6568513304616077e-7,
+            "oracle_phase_re": 0.024000344215569014,
+            "time_seconds": 17.104166666666668
+          },
+          {
+            "magnitude": 0.024000344217155165,
+            "oracle_phase_im": -2.6568518519671895e-7,
+            "oracle_phase_re": 0.02400034421568459,
+            "time_seconds": 17.204166666666666
+          },
+          {
+            "magnitude": 0.02400034421736045,
+            "oracle_phase_im": -2.656851945538174e-7,
+            "oracle_phase_re": 0.024000344215889875,
+            "time_seconds": 17.304166666666667
+          },
+          {
+            "magnitude": 0.02400034421731676,
+            "oracle_phase_im": -2.6568519226419923e-7,
+            "oracle_phase_re": 0.024000344215846185,
+            "time_seconds": 17.404166666666665
+          },
+          {
+            "magnitude": 0.024000344217132905,
+            "oracle_phase_im": -2.656851404174345e-7,
+            "oracle_phase_re": 0.02400034421566233,
+            "time_seconds": 17.504166666666666
+          },
+          {
+            "magnitude": 0.024000344217035407,
+            "oracle_phase_im": -2.6568516757366316e-7,
+            "oracle_phase_re": 0.02400034421556483,
+            "time_seconds": 17.604166666666668
+          },
+          {
+            "magnitude": 0.024000344217110524,
+            "oracle_phase_im": -2.6568521325348593e-7,
+            "oracle_phase_re": 0.024000344215639947,
+            "time_seconds": 17.704166666666666
+          },
+          {
+            "magnitude": 0.024000344217283167,
+            "oracle_phase_im": -2.6568517234046643e-7,
+            "oracle_phase_re": 0.024000344215812593,
+            "time_seconds": 17.804166666666667
+          },
+          {
+            "magnitude": 0.024000344217320595,
+            "oracle_phase_im": -2.656851432168445e-7,
+            "oracle_phase_re": 0.02400034421585002,
+            "time_seconds": 17.904166666666665
+          },
+          {
+            "magnitude": 0.024000344217275593,
+            "oracle_phase_im": -2.6568531844451543e-7,
+            "oracle_phase_re": 0.024000344215805016,
+            "time_seconds": 18.004166666666666
+          },
+          {
+            "magnitude": 0.024000277373561727,
+            "oracle_phase_im": 1.7188745859595886e-8,
+            "oracle_phase_re": 0.024000277373555572,
+            "time_seconds": 18.104166666666668
+          },
+          {
+            "magnitude": 0.024000739997556038,
+            "oracle_phase_im": 0.000005919298650431488,
+            "oracle_phase_re": 0.024000739267618188,
+            "time_seconds": 18.204166666666666
+          },
+          {
+            "magnitude": 0.024004275745808365,
+            "oracle_phase_im": 0.000007936563632860057,
+            "oracle_phase_re": 0.02400427443377036,
+            "time_seconds": 18.304166666666667
+          },
+          {
+            "magnitude": 0.02400200479465338,
+            "oracle_phase_im": -0.00007027636197492787,
+            "oracle_phase_re": 0.024001901912046708,
+            "time_seconds": 18.404166666666665
+          },
+          {
+            "magnitude": 0.023964795088241522,
+            "oracle_phase_im": -0.00005443171235510087,
+            "oracle_phase_re": 0.023964733272250183,
+            "time_seconds": 18.504166666666666
+          },
+          {
+            "magnitude": 0.02409752311785294,
+            "oracle_phase_im": -0.014262486377515276,
+            "oracle_phase_re": 0.019423493577280276,
+            "time_seconds": 18.604166666666668
+          },
+          {
+            "magnitude": 0.024059660511377274,
+            "oracle_phase_im": -0.02363442916863418,
+            "oracle_phase_re": -0.004503445547082901,
+            "time_seconds": 18.704166666666666
+          },
+          {
+            "magnitude": 0.023998702419726455,
+            "oracle_phase_im": -0.008862115903380213,
+            "oracle_phase_re": -0.022302480120956054,
+            "time_seconds": 18.804166666666667
+          },
+          {
+            "magnitude": 0.024002582213614596,
+            "oracle_phase_im": 0.011490397536784049,
+            "oracle_phase_re": -0.021073554929531817,
+            "time_seconds": 18.904166666666665
+          },
+          {
+            "magnitude": 0.024000042643864215,
+            "oracle_phase_im": 0.022784268454475783,
+            "oracle_phase_re": -0.007541827225658286,
+            "time_seconds": 19.004166666666666
+          },
+          {
+            "magnitude": 0.024000375532544593,
+            "oracle_phase_im": 0.022879633238550464,
+            "oracle_phase_re": 0.007248476293165481,
+            "time_seconds": 19.104166666666668
+          },
+          {
+            "magnitude": 0.02400066743791978,
+            "oracle_phase_im": 0.01658999837294383,
+            "oracle_phase_re": 0.017343701780512255,
+            "time_seconds": 19.204166666666666
+          },
+          {
+            "magnitude": 0.024000731725633818,
+            "oracle_phase_im": 0.009081550146606627,
+            "oracle_phase_re": 0.022216223133118614,
+            "time_seconds": 19.304166666666667
+          },
+          {
+            "magnitude": 0.024000701967940817,
+            "oracle_phase_im": 0.003315212695302729,
+            "oracle_phase_re": 0.023770634399166164,
+            "time_seconds": 19.404166666666665
+          },
+          {
+            "magnitude": 0.024000651049108132,
+            "oracle_phase_im": 0.000354207377305543,
+            "oracle_phase_re": 0.023998037167962668,
+            "time_seconds": 19.504166666666666
+          },
+          {
+            "magnitude": 0.02400061760224308,
+            "oracle_phase_im": 0.0003987877202508458,
+            "oracle_phase_re": 0.023997304299509928,
+            "time_seconds": 19.604166666666668
+          },
+          {
+            "magnitude": 0.02400062897079217,
+            "oracle_phase_im": 0.0034476553557476605,
+            "oracle_phase_re": 0.02375171285489981,
+            "time_seconds": 19.704166666666666
+          },
+          {
+            "magnitude": 0.02400067709650514,
+            "oracle_phase_im": 0.00928761146569906,
+            "oracle_phase_re": 0.022130810521825035,
+            "time_seconds": 19.804166666666667
+          },
+          {
+            "magnitude": 0.02400064903891142,
+            "oracle_phase_im": 0.016814288511029188,
+            "oracle_phase_re": 0.01712632056680219,
+            "time_seconds": 19.904166666666665
+          },
+          {
+            "magnitude": 0.024000354202870115,
+            "oracle_phase_im": 0.022997677275825988,
+            "oracle_phase_re": 0.006864680748598738,
+            "time_seconds": 20.004166666666666
+          },
+          {
+            "magnitude": 0.02400017005495872,
+            "oracle_phase_im": 0.022625449635593885,
+            "oracle_phase_re": -0.00800607216143732,
+            "time_seconds": 20.104166666666668
+          },
+          {
+            "magnitude": 0.024002807353784357,
+            "oracle_phase_im": 0.010978581378307005,
+            "oracle_phase_re": -0.021344917703818276,
+            "time_seconds": 20.204166666666666
+          },
+          {
+            "magnitude": 0.024001021855644254,
+            "oracle_phase_im": -0.009484877961954035,
+            "oracle_phase_re": -0.02204736129703398,
+            "time_seconds": 20.304166666666667
+          },
+          {
+            "magnitude": 0.02407009783255058,
+            "oracle_phase_im": -0.023775170214291028,
+            "oracle_phase_re": -0.003756446585543959,
+            "time_seconds": 20.404166666666665
+          },
+          {
+            "magnitude": 0.02406987685771632,
+            "oracle_phase_im": -0.013511814229155998,
+            "oracle_phase_re": 0.01991958453839851,
+            "time_seconds": 20.504166666666666
+          },
+          {
+            "magnitude": 0.023962652758797286,
+            "oracle_phase_im": -0.00011033683960316254,
+            "oracle_phase_re": 0.023962398732608588,
+            "time_seconds": 20.604166666666668
+          },
+          {
+            "magnitude": 0.024006920533642923,
+            "oracle_phase_im": -0.00006001256829349052,
+            "oracle_phase_re": 0.024006845523731203,
+            "time_seconds": 20.704166666666666
+          },
+          {
+            "magnitude": 0.024004471021817502,
+            "oracle_phase_im": 0.000012423534140988722,
+            "oracle_phase_re": 0.02400446780691202,
+            "time_seconds": 20.804166666666667
+          },
+          {
+            "magnitude": 0.02400036573866146,
+            "oracle_phase_im": 0.000005170787840989366,
+            "oracle_phase_re": 0.024000365181648133,
+            "time_seconds": 20.904166666666665
+          },
+          {
+            "magnitude": 0.024000294906374054,
+            "oracle_phase_im": -1.4621920138937518e-7,
+            "oracle_phase_re": 0.024000294905928643,
+            "time_seconds": 21.004166666666666
+          },
+          {
+            "magnitude": 0.0240003442171196,
+            "oracle_phase_im": -2.6568507347749133e-7,
+            "oracle_phase_re": 0.024000344215649026,
+            "time_seconds": 21.104166666666668
+          },
+          {
+            "magnitude": 0.024000344217321043,
+            "oracle_phase_im": -2.6568505736559653e-7,
+            "oracle_phase_re": 0.02400034421585047,
+            "time_seconds": 21.204166666666666
+          },
+          {
+            "magnitude": 0.024000344217450988,
+            "oracle_phase_im": -2.6568518191960946e-7,
+            "oracle_phase_re": 0.024000344215980414,
+            "time_seconds": 21.304166666666667
+          },
+          {
+            "magnitude": 0.024000344217219968,
+            "oracle_phase_im": -2.656852208030025e-7,
+            "oracle_phase_re": 0.024000344215749394,
+            "time_seconds": 21.404166666666665
+          },
+          {
+            "magnitude": 0.024000344217007315,
+            "oracle_phase_im": -2.6568514412865854e-7,
+            "oracle_phase_re": 0.02400034421553674,
+            "time_seconds": 21.504166666666666
+          },
+          {
+            "magnitude": 0.02400034421711603,
+            "oracle_phase_im": -2.6568504041084295e-7,
+            "oracle_phase_re": 0.024000344215645453,
+            "time_seconds": 21.604166666666668
+          },
+          {
+            "magnitude": 0.02400034421742937,
+            "oracle_phase_im": -2.6568509757128253e-7,
+            "oracle_phase_re": 0.024000344215958796,
+            "time_seconds": 21.704166666666666
+          },
+          {
+            "magnitude": 0.024000344217431,
+            "oracle_phase_im": -2.656852234864029e-7,
+            "oracle_phase_re": 0.024000344215960426,
+            "time_seconds": 21.804166666666667
+          },
+          {
+            "magnitude": 0.024000344217202825,
+            "oracle_phase_im": -2.6568525929131226e-7,
+            "oracle_phase_re": 0.02400034421573225,
+            "time_seconds": 21.904166666666665
+          },
+          {
+            "magnitude": 0.0240003442192068,
+            "oracle_phase_im": -2.656838701184643e-7,
+            "oracle_phase_re": 0.02400034421773624,
+            "time_seconds": 22.004166666666666
+          },
+          {
+            "magnitude": 0.02399833386192453,
+            "oracle_phase_im": 6.854160871381035e-8,
+            "oracle_phase_re": 0.02399833386182665,
+            "time_seconds": 22.104166666666668
+          },
+          {
+            "magnitude": 0.023993315238182277,
+            "oracle_phase_im": -0.000003740659685796781,
+            "oracle_phase_re": 0.023993314946589916,
+            "time_seconds": 22.204166666666666
+          },
+          {
+            "magnitude": 0.024060245380776966,
+            "oracle_phase_im": -0.000011928026259142238,
+            "oracle_phase_re": 0.02406024242407771,
+            "time_seconds": 22.304166666666667
+          },
+          {
+            "magnitude": 0.02410516123115506,
+            "oracle_phase_im": 0.00004434817807158942,
+            "oracle_phase_re": 0.024105120435689232,
+            "time_seconds": 22.404166666666665
+          },
+          {
+            "magnitude": 0.023235014507213506,
+            "oracle_phase_im": 0.00015040568673739324,
+            "oracle_phase_re": 0.023234527696508467,
+            "time_seconds": 22.504166666666666
+          },
+          {
+            "magnitude": 0.03665049404255304,
+            "oracle_phase_im": 0.00017580528574503854,
+            "oracle_phase_re": 0.036650072388260305,
+            "time_seconds": 22.604166666666668
+          },
+          {
+            "magnitude": 0.0358644073615075,
+            "oracle_phase_im": 0.000033877793887455206,
+            "oracle_phase_re": 0.03586439136089214,
+            "time_seconds": 22.704166666666666
+          },
+          {
+            "magnitude": 0.03594971254223755,
+            "oracle_phase_im": -0.000014322522021800559,
+            "oracle_phase_re": 0.035949709689159864,
+            "time_seconds": 22.804166666666667
+          },
+          {
+            "magnitude": 0.036009865240367825,
+            "oracle_phase_im": -0.0000028791712773780335,
+            "oracle_phase_re": 0.036009865125265654,
+            "time_seconds": 22.904166666666665
+          },
+          {
+            "magnitude": 0.0360021325034916,
+            "oracle_phase_im": 1.1765668004194013e-7,
+            "oracle_phase_re": 0.036002132503299346,
+            "time_seconds": 23.004166666666666
+          },
+          {
+            "magnitude": 0.036000342513363814,
+            "oracle_phase_im": -3.2895396442651076e-7,
+            "oracle_phase_re": 0.0360003425118609,
+            "time_seconds": 23.104166666666668
+          },
+          {
+            "magnitude": 0.03600034251542236,
+            "oracle_phase_im": -3.289534287521413e-7,
+            "oracle_phase_re": 0.03600034251391945,
+            "time_seconds": 23.204166666666666
+          },
+          {
+            "magnitude": 0.03600034251555105,
+            "oracle_phase_im": -3.2895347223905677e-7,
+            "oracle_phase_re": 0.03600034251404814,
+            "time_seconds": 23.304166666666667
+          },
+          {
+            "magnitude": 0.036000342515440716,
+            "oracle_phase_im": -3.2895352649990606e-7,
+            "oracle_phase_re": 0.036000342513937814,
+            "time_seconds": 23.404166666666665
+          },
+          {
+            "magnitude": 0.036000342515377516,
+            "oracle_phase_im": -3.2895349907045845e-7,
+            "oracle_phase_re": 0.03600034251387461,
+            "time_seconds": 23.504166666666666
+          },
+          {
+            "magnitude": 0.036000342515384115,
+            "oracle_phase_im": -3.289535699755458e-7,
+            "oracle_phase_re": 0.036000342513881206,
+            "time_seconds": 23.604166666666668
+          },
+          {
+            "magnitude": 0.03600034251543441,
+            "oracle_phase_im": -3.2895357512030196e-7,
+            "oracle_phase_re": 0.0360003425139315,
+            "time_seconds": 23.704166666666666
+          },
+          {
+            "magnitude": 0.03600034251548539,
+            "oracle_phase_im": -3.289535822808068e-7,
+            "oracle_phase_re": 0.036000342513982486,
+            "time_seconds": 23.804166666666667
+          },
+          {
+            "magnitude": 0.036000342515389874,
+            "oracle_phase_im": -3.2895352795273697e-7,
+            "oracle_phase_re": 0.036000342513886965,
+            "time_seconds": 23.904166666666665
+          },
+          {
+            "magnitude": 0.03600034248744462,
+            "oracle_phase_im": -3.2896483205015203e-7,
+            "oracle_phase_re": 0.03600034248594161,
+            "time_seconds": 24.004166666666666
+          },
+          {
+            "magnitude": 0.036006224946497446,
+            "oracle_phase_im": -0.000004943445336595166,
+            "oracle_phase_re": 0.036006224607144297,
+            "time_seconds": 24.104166666666668
+          },
+          {
+            "magnitude": 0.03600213871783122,
+            "oracle_phase_im": 0.000040845301209694197,
+            "oracle_phase_re": 0.036002115547830386,
+            "time_seconds": 24.204166666666666
+          },
+          {
+            "magnitude": 0.03582262570493464,
+            "oracle_phase_im": 0.00013876897310590624,
+            "oracle_phase_re": 0.035822356923685905,
+            "time_seconds": 24.304166666666667
+          },
+          {
+            "magnitude": 0.035923699635939346,
+            "oracle_phase_im": -0.000538716191595612,
+            "oracle_phase_re": 0.035919660081884144,
+            "time_seconds": 24.404166666666665
+          },
+          {
+            "magnitude": 0.038385389096741586,
+            "oracle_phase_im": -0.0018164051831439315,
+            "oracle_phase_re": 0.038342388662143824,
+            "time_seconds": 24.504166666666666
+          },
+          {
+            "magnitude": 0.002505151959576916,
+            "oracle_phase_im": -0.0021536308338889606,
+            "oracle_phase_re": -0.001279711128299978,
+            "time_seconds": 24.604166666666668
+          },
+          {
+            "magnitude": 0.0005378003383989452,
+            "oracle_phase_im": -0.0003923379565744475,
+            "oracle_phase_re": 0.00036783166233075545,
+            "time_seconds": 24.704166666666666
+          },
+          {
+            "magnitude": 0.00019510893484232358,
+            "oracle_phase_im": 0.0001714344482643366,
+            "oracle_phase_re": 0.00009315431500262655,
+            "time_seconds": 24.804166666666667
+          },
+          {
+            "magnitude": 0.0000380605250438715,
+            "oracle_phase_im": 0.000028770113030550506,
+            "oracle_phase_re": -0.00002491754728749436,
+            "time_seconds": 24.904166666666665
+          },
+          {
+            "magnitude": 0.000006866674554019361,
+            "oracle_phase_im": -0.000005579881890054848,
+            "oracle_phase_re": -0.0000040020166821060275,
+            "time_seconds": 25.004166666666666
+          },
+          {
+            "magnitude": 2.4467929323853044e-16,
+            "oracle_phase_im": 6.208931453467663e-17,
+            "oracle_phase_re": 2.36670390121622e-16,
+            "time_seconds": 25.104166666666668
+          },
+          {
+            "magnitude": 0,
+            "oracle_phase_im": 0,
+            "oracle_phase_re": 0,
+            "time_seconds": 25.204166666666666
+          },
+          {
+            "magnitude": 0,
+            "oracle_phase_im": 0,
+            "oracle_phase_re": 0,
+            "time_seconds": 25.304166666666667
+          },
+          {
+            "magnitude": 0,
+            "oracle_phase_im": 0,
+            "oracle_phase_re": 0,
+            "time_seconds": 25.404166666666665
+          },
+          {
+            "magnitude": 0,
+            "oracle_phase_im": 0,
+            "oracle_phase_re": 0,
+            "time_seconds": 25.504166666666666
+          },
+          {
+            "magnitude": 0,
+            "oracle_phase_im": 0,
+            "oracle_phase_re": 0,
+            "time_seconds": 25.604166666666668
+          },
+          {
+            "magnitude": 0,
+            "oracle_phase_im": 0,
+            "oracle_phase_re": 0,
+            "time_seconds": 25.704166666666666
+          },
+          {
+            "magnitude": 0,
+            "oracle_phase_im": 0,
+            "oracle_phase_re": 0,
+            "time_seconds": 25.804166666666667
+          },
+          {
+            "magnitude": 0,
+            "oracle_phase_im": 0,
+            "oracle_phase_re": 0,
+            "time_seconds": 25.904166666666665
+          },
+          {
+            "magnitude": 2.251114341428006e-15,
+            "oracle_phase_im": -1.6322245152094859e-15,
+            "oracle_phase_re": 1.5502770430255375e-15,
+            "time_seconds": 26.004166666666666
+          },
+          {
+            "magnitude": 0.0000063931969234840285,
+            "oracle_phase_im": 0.000004733812410294645,
+            "oracle_phase_re": -0.000004296974164058478,
+            "time_seconds": 26.104166666666668
+          },
+          {
+            "magnitude": 0.00004397147390909143,
+            "oracle_phase_im": -0.000039984625706930925,
+            "oracle_phase_re": -0.000018295360745679402,
+            "time_seconds": 26.204166666666666
+          },
+          {
+            "magnitude": 0.00019034947022488402,
+            "oracle_phase_im": -0.00014405632948684947,
+            "oracle_phase_re": 0.00012442144007232143,
+            "time_seconds": 26.304166666666667
+          },
+          {
+            "magnitude": 0.0006004973568384997,
+            "oracle_phase_im": 0.0005242939408307277,
+            "oracle_phase_re": 0.00029276772222738254,
+            "time_seconds": 26.404166666666665
+          },
+          {
+            "magnitude": 0.0024961651235405353,
+            "oracle_phase_im": 0.001872133640165904,
+            "oracle_phase_re": -0.0016510469276611423,
+            "time_seconds": 26.504166666666666
+          },
+          {
+            "magnitude": 0.03816004206270043,
+            "oracle_phase_im": 0.0021269465163924407,
+            "oracle_phase_re": 0.038100720580370555,
+            "time_seconds": 26.604166666666668
+          },
+          {
+            "magnitude": 0.03579591759380487,
+            "oracle_phase_im": 0.0004109606304460709,
+            "oracle_phase_re": 0.03579355846716965,
+            "time_seconds": 26.704166666666666
+          },
+          {
+            "magnitude": 0.035842085796015395,
+            "oracle_phase_im": -0.00016903030831010393,
+            "oracle_phase_re": 0.03584168722261553,
+            "time_seconds": 26.804166666666667
+          },
+          {
+            "magnitude": 0.03601293959568297,
+            "oracle_phase_im": -0.00003062331656811072,
+            "oracle_phase_re": 0.03601292657553386,
+            "time_seconds": 26.904166666666665
+          },
+          {
+            "magnitude": 0.03600618580210664,
+            "oracle_phase_im": 0.000005206531245919438,
+            "oracle_phase_re": 0.03600618542567177,
+            "time_seconds": 27.004166666666666
+          },
+          {
+            "magnitude": 0.03600034249760156,
+            "oracle_phase_im": -3.289582040603284e-7,
+            "oracle_phase_re": 0.03600034249609862,
+            "time_seconds": 27.104166666666668
+          },
+          {
+            "magnitude": 0.036000342515432424,
+            "oracle_phase_im": -3.289534953767985e-7,
+            "oracle_phase_re": 0.03600034251392951,
+            "time_seconds": 27.204166666666666
+          },
+          {
+            "magnitude": 0.036000342515557573,
+            "oracle_phase_im": -3.2895354119865175e-7,
+            "oracle_phase_re": 0.03600034251405467,
+            "time_seconds": 27.304166666666667
+          },
+          {
+            "magnitude": 0.0360003425154243,
+            "oracle_phase_im": -3.289535861722252e-7,
+            "oracle_phase_re": 0.03600034251392139,
+            "time_seconds": 27.404166666666665
+          },
+          {
+            "magnitude": 0.036000342515168815,
+            "oracle_phase_im": -3.289535303709415e-7,
+            "oracle_phase_re": 0.03600034251366591,
+            "time_seconds": 27.504166666666666
+          },
+          {
+            "magnitude": 0.03600034251525243,
+            "oracle_phase_im": -3.2895337566916927e-7,
+            "oracle_phase_re": 0.03600034251374952,
+            "time_seconds": 27.604166666666668
+          },
+          {
+            "magnitude": 0.03600034251554521,
+            "oracle_phase_im": -3.2895338417278375e-7,
+            "oracle_phase_re": 0.0360003425140423,
+            "time_seconds": 27.704166666666666
+          },
+          {
+            "magnitude": 0.036000342515762396,
+            "oracle_phase_im": -3.289535508541226e-7,
+            "oracle_phase_re": 0.03600034251425949,
+            "time_seconds": 27.804166666666667
+          },
+          {
+            "magnitude": 0.03600034251547487,
+            "oracle_phase_im": -3.289536713610257e-7,
+            "oracle_phase_re": 0.03600034251397196,
+            "time_seconds": 27.904166666666665
+          }
+        ],
+        "modulation_dc_delay_ms": 502.49999999999994,
+        "modulation_kernel": "fir",
+        "modulation_specific_delay_sum_ms": 552.6875,
+        "onset_after_silence": {
+          "baseline_magnitude": 0,
+          "event_seconds": 26,
+          "final_magnitude": 0.03599988574152718,
+          "first_50_percent_ms": 554.1666666666672,
+          "observed_until_seconds": 28,
+          "overshoot_percent_of_increment": 6.0004532699986655,
+          "settles_within_1_percent_of_increment_ms": 729.1666666666679,
+          "step_increment": 0.03599988574152718,
+          "time_grid_ms": 12.5
+        },
+        "policy": "fir_fir",
+        "rejected_8hz_envelope": {
+          "includes_16hz_power_harmonic_dc_and_alias_probe_residuals": true,
+          "relative_to_40hz_target_db": -94.18788404699889,
+          "rms": 4.6861592089685923e-7
+        },
+        "silence_after_1_5_seconds": {
+          "relative_to_prior_0_036_amplitude": 0,
+          "rms": 0
+        },
+        "steady_40hz": {
+          "ideal_amplitude": 0.024,
+          "mean_magnitude": 0.023999923827926532,
+          "phase_error_after_steady_tone_oracle_rad": -0.000004341439333726069,
+          "relative_amplitude_error": 0.000003173836394476659
+        }
+      },
+      {
+        "8_to_40hz_change": {
+          "baseline_magnitude": 0.000004608356697832346,
+          "event_seconds": 18,
+          "final_magnitude": 0.02400151358137505,
+          "first_50_percent_ms": 109.16666666666686,
+          "observed_until_seconds": 20,
+          "overshoot_percent_of_increment": 22.314226108852566,
+          "settles_within_1_percent_of_increment_ms": 909.1666666666675,
+          "step_increment": 0.02399690522467722,
+          "time_grid_ms": 12.5
+        },
+        "acoustic_chirp_38_to_42hz": {
+          "acoustic_dc_delay_aligned_normalized_complex_rmse": 0.05496903716826465,
+          "availability_time_normalized_complex_rmse": 1.2416025471684844,
+          "normalization_amplitude": 0.06,
+          "phase_reference": "remove known input carrier phase0.37rad only; no filter phase or gain correction",
+          "samples": 2400,
+          "scored_availability_seconds": [
+            18,
+            21
+          ]
+        },
+        "acoustic_dc_delay_ms": 8.222582634581531,
+        "acoustic_group_delay_at_40_ms": 9.237624900384064,
+        "acoustic_kernel": "sos",
+        "chirp_38_to_42hz": {
+          "availability_time_normalized_complex_rmse": 0.514885453141493,
+          "fixed_group_delay_aligned_normalized_complex_rmse": 0.014527638857394174,
+          "normalization_amplitude": 0.024,
+          "phase_oracle": "remove exact child origin and known acoustic transfer phase at40Hz; no gain correction",
+          "samples": 240,
+          "scored_availability_seconds": [
+            18,
+            21
+          ]
+        },
+        "dc_delay_sum_ms": 90.40731062890825,
+        "depth_step": {
+          "baseline_magnitude": 0.02400154372093851,
+          "event_seconds": 22,
+          "final_magnitude": 0.03600289351974712,
+          "first_50_percent_ms": 109.16666666666686,
+          "observed_until_seconds": 24,
+          "overshoot_percent_of_increment": 19.619141986936402,
+          "settles_within_1_percent_of_increment_ms": 809.1666666666662,
+          "step_increment": 0.012001349798808611,
+          "time_grid_ms": 12.5
+        },
+        "diagnostic_comparisons": {
+          "illustrative_dc_delay_at_most_200ms": true,
+          "rejected_8hz_relative_rms_below_minus65db": true,
+          "steady_relative_amplitude_error_at_most_0_002": true
+        },
+        "first_ready": [
+          {
+            "acoustic_seconds": 1.4054166666666668,
+            "modulation_phase_origin_seconds": 1.4054166666666668,
+            "modulation_seconds": 15.471666666666666
+          },
+          {
+            "acoustic_seconds": 1.4054166666666668,
+            "modulation_phase_origin_seconds": 1.4054166666666668,
+            "modulation_seconds": 15.471666666666666
+          },
+          {
+            "acoustic_seconds": 0.14104166666666668,
+            "modulation_phase_origin_seconds": null,
+            "modulation_seconds": null
+          }
+        ],
+        "modulation_curve": [
+          {
+            "magnitude": 0.0240047275520262,
+            "oracle_phase_im": 0.0000049409955121277466,
+            "oracle_phase_re": 0.0240047270435131,
+            "time_seconds": 16.009166666666665
+          },
+          {
+            "magnitude": 0.024004727573991348,
+            "oracle_phase_im": 0.0000049409918065727865,
+            "oracle_phase_re": 0.024004727065479008,
+            "time_seconds": 16.109166666666667
+          },
+          {
+            "magnitude": 0.024004727695693392,
+            "oracle_phase_im": 0.000004940980856045843,
+            "oracle_phase_re": 0.02400472718718331,
+            "time_seconds": 16.20916666666667
+          },
+          {
+            "magnitude": 0.024004727748835365,
+            "oracle_phase_im": 0.000004940977829276036,
+            "oracle_phase_re": 0.02400472724032591,
+            "time_seconds": 16.309166666666666
+          },
+          {
+            "magnitude": 0.024004727660159902,
+            "oracle_phase_im": 0.000004940986905453346,
+            "oracle_phase_re": 0.024004727151648572,
+            "time_seconds": 16.409166666666668
+          },
+          {
+            "magnitude": 0.024004727552044733,
+            "oracle_phase_im": 0.000004940995468329448,
+            "oracle_phase_re": 0.02400472704353164,
+            "time_seconds": 16.509166666666665
+          },
+          {
+            "magnitude": 0.024004727574078188,
+            "oracle_phase_im": 0.000004940991781042861,
+            "oracle_phase_re": 0.024004727065565855,
+            "time_seconds": 16.609166666666667
+          },
+          {
+            "magnitude": 0.02400472769567414,
+            "oracle_phase_im": 0.000004940980871798867,
+            "oracle_phase_re": 0.024004727187164055,
+            "time_seconds": 16.70916666666667
+          },
+          {
+            "magnitude": 0.024004727748842842,
+            "oracle_phase_im": 0.000004940977767776619,
+            "oracle_phase_re": 0.024004727240333396,
+            "time_seconds": 16.809166666666666
+          },
+          {
+            "magnitude": 0.024004727660169388,
+            "oracle_phase_im": 0.000004940986879930359,
+            "oracle_phase_re": 0.024004727151658065,
+            "time_seconds": 16.909166666666668
+          },
+          {
+            "magnitude": 0.024004727552046766,
+            "oracle_phase_im": 0.000004940995470192541,
+            "oracle_phase_re": 0.024004727043533673,
+            "time_seconds": 17.009166666666665
+          },
+          {
+            "magnitude": 0.0240047275740405,
+            "oracle_phase_im": 0.000004940991786670304,
+            "oracle_phase_re": 0.024004727065528163,
+            "time_seconds": 17.109166666666667
+          },
+          {
+            "magnitude": 0.02400472769566346,
+            "oracle_phase_im": 0.000004940980876163431,
+            "oracle_phase_re": 0.024004727187153373,
+            "time_seconds": 17.20916666666667
+          },
+          {
+            "magnitude": 0.024004727748899415,
+            "oracle_phase_im": 0.000004940977868468643,
+            "oracle_phase_re": 0.024004727240389948,
+            "time_seconds": 17.309166666666666
+          },
+          {
+            "magnitude": 0.024004727660163785,
+            "oracle_phase_im": 0.00000494098691643588,
+            "oracle_phase_re": 0.02400472715165245,
+            "time_seconds": 17.409166666666668
+          },
+          {
+            "magnitude": 0.02400472755204017,
+            "oracle_phase_im": 0.000004940995467665049,
+            "oracle_phase_re": 0.02400472704352708,
+            "time_seconds": 17.509166666666665
+          },
+          {
+            "magnitude": 0.02400472757403471,
+            "oracle_phase_im": 0.0000049409917746105064,
+            "oracle_phase_re": 0.024004727065522376,
+            "time_seconds": 17.609166666666667
+          },
+          {
+            "magnitude": 0.024004727695613844,
+            "oracle_phase_im": 0.0000049409809202496935,
+            "oracle_phase_re": 0.02400472718710375,
+            "time_seconds": 17.70916666666667
+          },
+          {
+            "magnitude": 0.02400472774887452,
+            "oracle_phase_im": 0.00000494097788975717,
+            "oracle_phase_re": 0.02400472724036505,
+            "time_seconds": 17.809166666666666
+          },
+          {
+            "magnitude": 0.02400472766016558,
+            "oracle_phase_im": 0.000004940986946930584,
+            "oracle_phase_re": 0.02400472715165424,
+            "time_seconds": 17.909166666666668
+          },
+          {
+            "magnitude": 0.024004777265882467,
+            "oracle_phase_im": 0.0000049467882990757855,
+            "oracle_phase_re": 0.024004776756177366,
+            "time_seconds": 18.009166666666665
+          },
+          {
+            "magnitude": 0.023426622535971005,
+            "oracle_phase_im": -0.004515794172427992,
+            "oracle_phase_re": 0.022987262699919925,
+            "time_seconds": 18.109166666666667
+          },
+          {
+            "magnitude": 0.02433704759462994,
+            "oracle_phase_im": -0.023959207689172486,
+            "oracle_phase_re": 0.004271797341913693,
+            "time_seconds": 18.20916666666667
+          },
+          {
+            "magnitude": 0.02418731445640642,
+            "oracle_phase_im": -0.01579039600436186,
+            "oracle_phase_re": -0.018321833277227473,
+            "time_seconds": 18.309166666666666
+          },
+          {
+            "magnitude": 0.02402167615732047,
+            "oracle_phase_im": 0.005024863741060974,
+            "oracle_phase_re": -0.02349024626926992,
+            "time_seconds": 18.409166666666668
+          },
+          {
+            "magnitude": 0.02398981893321057,
+            "oracle_phase_im": 0.02030017941461052,
+            "oracle_phase_re": -0.012783353557766119,
+            "time_seconds": 18.509166666666665
+          },
+          {
+            "magnitude": 0.024009661025591298,
+            "oracle_phase_im": 0.02386882757709518,
+            "oracle_phase_re": 0.002596708042637499,
+            "time_seconds": 18.609166666666667
+          },
+          {
+            "magnitude": 0.02402279845425289,
+            "oracle_phase_im": 0.019102180105734983,
+            "oracle_phase_re": 0.014567139759805895,
+            "time_seconds": 18.70916666666667
+          },
+          {
+            "magnitude": 0.02402011763238828,
+            "oracle_phase_im": 0.011559980790704688,
+            "oracle_phase_re": 0.02105547185869528,
+            "time_seconds": 18.809166666666666
+          },
+          {
+            "magnitude": 0.02401191991475643,
+            "oracle_phase_im": 0.0050137271200511625,
+            "oracle_phase_re": 0.0234826497303507,
+            "time_seconds": 18.909166666666668
+          },
+          {
+            "magnitude": 0.024005530365135835,
+            "oracle_phase_im": 0.0010573144047424914,
+            "oracle_phase_re": 0.023982234557292252,
+            "time_seconds": 19.009166666666665
+          },
+          {
+            "magnitude": 0.02400224378683264,
+            "oracle_phase_im": 0.00007955321305059757,
+            "oracle_phase_re": 0.024002111950593836,
+            "time_seconds": 19.109166666666667
+          },
+          {
+            "magnitude": 0.024000363625809363,
+            "oracle_phase_im": 0.0021125547125955876,
+            "oracle_phase_re": 0.02390720742281213,
+            "time_seconds": 19.20916666666667
+          },
+          {
+            "magnitude": 0.023997266737523948,
+            "oracle_phase_im": 0.007057043082853879,
+            "oracle_phase_re": 0.022936149498087456,
+            "time_seconds": 19.309166666666666
+          },
+          {
+            "magnitude": 0.023990213654772285,
+            "oracle_phase_im": 0.014218123318322602,
+            "oracle_phase_re": 0.0193229221523711,
+            "time_seconds": 19.409166666666668
+          },
+          {
+            "magnitude": 0.023977868976552155,
+            "oracle_phase_im": 0.02132357747385322,
+            "oracle_phase_re": 0.01096554806534,
+            "time_seconds": 19.509166666666665
+          },
+          {
+            "magnitude": 0.023962860980609735,
+            "oracle_phase_im": 0.023812339841467512,
+            "oracle_phase_re": -0.0026816371213285953,
+            "time_seconds": 19.609166666666667
+          },
+          {
+            "magnitude": 0.023950375871694254,
+            "oracle_phase_im": 0.016254817437355792,
+            "oracle_phase_re": -0.01758980996127214,
+            "time_seconds": 19.70916666666667
+          },
+          {
+            "magnitude": 0.02394051715721323,
+            "oracle_phase_im": -0.002199072842523528,
+            "oracle_phase_re": -0.02383930452819663,
+            "time_seconds": 19.809166666666666
+          },
+          {
+            "magnitude": 0.02392839557729401,
+            "oracle_phase_im": -0.020818257609434575,
+            "oracle_phase_re": -0.01179695999021285,
+            "time_seconds": 19.909166666666668
+          },
+          {
+            "magnitude": 0.023922411315198046,
+            "oracle_phase_im": -0.020099886419706784,
+            "oracle_phase_re": 0.012972136641602353,
+            "time_seconds": 20.009166666666665
+          },
+          {
+            "magnitude": 0.02453879701128803,
+            "oracle_phase_im": 0.0004742270387502259,
+            "oracle_phase_re": 0.024534214221713244,
+            "time_seconds": 20.109166666666667
+          },
+          {
+            "magnitude": 0.024097487801472812,
+            "oracle_phase_im": -0.00036137220173806765,
+            "oracle_phase_re": 0.024094778033298875,
+            "time_seconds": 20.20916666666667
+          },
+          {
+            "magnitude": 0.024050764704268243,
+            "oracle_phase_im": -0.00021260863972756908,
+            "oracle_phase_re": 0.024049824956252557,
+            "time_seconds": 20.309166666666666
+          },
+          {
+            "magnitude": 0.0240369375731126,
+            "oracle_phase_im": -0.00010335906051176999,
+            "oracle_phase_re": 0.024036715349613026,
+            "time_seconds": 20.409166666666668
+          },
+          {
+            "magnitude": 0.024030286004363056,
+            "oracle_phase_im": -0.00003915320382295688,
+            "oracle_phase_re": 0.024030254107647663,
+            "time_seconds": 20.509166666666665
+          },
+          {
+            "magnitude": 0.02402449548321808,
+            "oracle_phase_im": 6.313956551623479e-7,
+            "oracle_phase_re": 0.024024495474921123,
+            "time_seconds": 20.609166666666667
+          },
+          {
+            "magnitude": 0.024019290698209596,
+            "oracle_phase_im": 0.000023168933344573997,
+            "oracle_phase_re": 0.024019279523866358,
+            "time_seconds": 20.70916666666667
+          },
+          {
+            "magnitude": 0.0240147251041165,
+            "oracle_phase_im": 0.000033247452031712546,
+            "oracle_phase_re": 0.024014702089203956,
+            "time_seconds": 20.809166666666666
+          },
+          {
+            "magnitude": 0.024010947343440992,
+            "oracle_phase_im": 0.00003514448863287632,
+            "oracle_phase_re": 0.024010921623178375,
+            "time_seconds": 20.909166666666668
+          },
+          {
+            "magnitude": 0.024008042007931288,
+            "oracle_phase_im": 0.00003228134962918183,
+            "oracle_phase_re": 0.024008020305078457,
+            "time_seconds": 21.009166666666665
+          },
+          {
+            "magnitude": 0.02400598303490663,
+            "oracle_phase_im": 0.00002714533240973961,
+            "oracle_phase_re": 0.024005967687288788,
+            "time_seconds": 21.109166666666667
+          },
+          {
+            "magnitude": 0.02400465994280839,
+            "oracle_phase_im": 0.000021401109788533185,
+            "oracle_phase_re": 0.024004650402835895,
+            "time_seconds": 21.20916666666667
+          },
+          {
+            "magnitude": 0.02400392017206659,
+            "oracle_phase_im": 0.000016052970499572106,
+            "oracle_phase_re": 0.024003914804237317,
+            "time_seconds": 21.309166666666666
+          },
+          {
+            "magnitude": 0.024003604165951823,
+            "oracle_phase_im": 0.000011612360722635176,
+            "oracle_phase_re": 0.024003601357062615,
+            "time_seconds": 21.409166666666668
+          },
+          {
+            "magnitude": 0.024003567991994514,
+            "oracle_phase_im": 0.000008250754556278148,
+            "oracle_phase_re": 0.02400356657397714,
+            "time_seconds": 21.509166666666665
+          },
+          {
+            "magnitude": 0.024003694709550567,
+            "oracle_phase_im": 0.000005927153006336089,
+            "oracle_phase_re": 0.024003693977764404,
+            "time_seconds": 21.609166666666667
+          },
+          {
+            "magnitude": 0.024003897493581304,
+            "oracle_phase_im": 0.0000044862150930888994,
+            "oracle_phase_re": 0.02400389707435509,
+            "time_seconds": 21.70916666666667
+          },
+          {
+            "magnitude": 0.024004117582372413,
+            "oracle_phase_im": 0.00000372787092104733,
+            "oracle_phase_re": 0.024004117292900792,
+            "time_seconds": 21.809166666666666
+          },
+          {
+            "magnitude": 0.024004319543330013,
+            "oracle_phase_im": 0.000003452219503020937,
+            "oracle_phase_re": 0.024004319295086785,
+            "time_seconds": 21.909166666666668
+          },
+          {
+            "magnitude": 0.024006014647965316,
+            "oracle_phase_im": 0.000003866416528365557,
+            "oracle_phase_re": 0.024006014336602162,
+            "time_seconds": 22.009166666666665
+          },
+          {
+            "magnitude": 0.031758973111625045,
+            "oracle_phase_im": -0.0005901265119915497,
+            "oracle_phase_re": 0.031753489946850996,
+            "time_seconds": 22.109166666666667
+          },
+          {
+            "magnitude": 0.0346713000722831,
+            "oracle_phase_im": 0.00010251413695886238,
+            "oracle_phase_re": 0.03467114851795397,
+            "time_seconds": 22.20916666666667
+          },
+          {
+            "magnitude": 0.03537124527652217,
+            "oracle_phase_im": 0.00009323024572945385,
+            "oracle_phase_re": 0.03537112240985821,
+            "time_seconds": 22.309166666666666
+          },
+          {
+            "magnitude": 0.035583829102631984,
+            "oracle_phase_im": 0.00005580103921039303,
+            "oracle_phase_re": 0.03558378535020329,
+            "time_seconds": 22.409166666666668
+          },
+          {
+            "magnitude": 0.035688376754058136,
+            "oracle_phase_im": 0.00002770070120470744,
+            "oracle_phase_re": 0.035688366003653764,
+            "time_seconds": 22.509166666666665
+          },
+          {
+            "magnitude": 0.03577166159476467,
+            "oracle_phase_im": 0.000009388367513123164,
+            "oracle_phase_re": 0.03577166036276366,
+            "time_seconds": 22.609166666666667
+          },
+          {
+            "magnitude": 0.0358421630755565,
+            "oracle_phase_im": -0.0000013442330721383233,
+            "oracle_phase_re": 0.035842163050349284,
+            "time_seconds": 22.70916666666667
+          },
+          {
+            "magnitude": 0.0359002168240678,
+            "oracle_phase_im": -0.000006409256576307698,
+            "oracle_phase_re": 0.035900216251946324,
+            "time_seconds": 22.809166666666666
+          },
+          {
+            "magnitude": 0.035945492963594894,
+            "oracle_phase_im": -0.000007636085507620183,
+            "oracle_phase_re": 0.035945492152508474,
+            "time_seconds": 22.909166666666668
+          },
+          {
+            "magnitude": 0.03597843021231082,
+            "oracle_phase_im": -0.000006558977200792765,
+            "oracle_phase_re": 0.03597842961445007,
+            "time_seconds": 23.009166666666665
+          },
+          {
+            "magnitude": 0.03600043552285945,
+            "oracle_phase_im": -0.000004330834947972179,
+            "oracle_phase_re": 0.036000435262360776,
+            "time_seconds": 23.109166666666667
+          },
+          {
+            "magnitude": 0.036013542477877004,
+            "oracle_phase_im": -0.000001742337721908488,
+            "oracle_phase_re": 0.036013542435729795,
+            "time_seconds": 23.20916666666667
+          },
+          {
+            "magnitude": 0.03601997745502905,
+            "oracle_phase_im": 7.177988898786347e-7,
+            "oracle_phase_re": 0.03601997744787698,
+            "time_seconds": 23.309166666666666
+          },
+          {
+            "magnitude": 0.0360218281747259,
+            "oracle_phase_im": 0.000002791456773877654,
+            "oracle_phase_re": 0.03602182806656605,
+            "time_seconds": 23.409166666666668
+          },
+          {
+            "magnitude": 0.03602085148213217,
+            "oracle_phase_im": 0.0000043825660386437315,
+            "oracle_phase_re": 0.0360208512155243,
+            "time_seconds": 23.509166666666665
+          },
+          {
+            "magnitude": 0.03601839847201854,
+            "oracle_phase_im": 0.000005498387298252111,
+            "oracle_phase_re": 0.036018398052340486,
+            "time_seconds": 23.609166666666667
+          },
+          {
+            "magnitude": 0.03601542067742699,
+            "oracle_phase_im": 0.000006203491393384081,
+            "oracle_phase_re": 0.036015420143165486,
+            "time_seconds": 23.70916666666667
+          },
+          {
+            "magnitude": 0.036012523235412576,
+            "oracle_phase_im": 0.00000658659269490991,
+            "oracle_phase_re": 0.03601252263307761,
+            "time_seconds": 23.809166666666666
+          },
+          {
+            "magnitude": 0.03601003857205818,
+            "oracle_phase_im": 0.000006738778279693353,
+            "oracle_phase_re": 0.03601003794152382,
+            "time_seconds": 23.909166666666668
+          },
+          {
+            "magnitude": 0.03599240861416512,
+            "oracle_phase_im": 0.0000025251140654061754,
+            "oracle_phase_re": 0.03599240852558809,
+            "time_seconds": 24.009166666666665
+          },
+          {
+            "magnitude": 0.010760285216414285,
+            "oracle_phase_im": 0.0053848526615048065,
+            "oracle_phase_re": 0.009315959411272058,
+            "time_seconds": 24.109166666666667
+          },
+          {
+            "magnitude": 0.0037651157484500496,
+            "oracle_phase_im": -0.00047696752035231876,
+            "oracle_phase_re": 0.0037347822672487265,
+            "time_seconds": 24.20916666666667
+          },
+          {
+            "magnitude": 0.002003695768990828,
+            "oracle_phase_im": -0.0005851473529691823,
+            "oracle_phase_re": 0.001916350518559928,
+            "time_seconds": 24.309166666666666
+          },
+          {
+            "magnitude": 0.0012560355522969395,
+            "oracle_phase_im": -0.0003083870448345308,
+            "oracle_phase_re": 0.0012175889040279986,
+            "time_seconds": 24.409166666666668
+          },
+          {
+            "magnitude": 0.0008394247766088547,
+            "oracle_phase_im": -0.00008425907100080473,
+            "oracle_phase_re": 0.0008351852276824027,
+            "time_seconds": 24.509166666666665
+          },
+          {
+            "magnitude": 0.0005549021474653713,
+            "oracle_phase_im": 0.00005681735126442062,
+            "oracle_phase_re": 0.0005519856717859406,
+            "time_seconds": 24.609166666666667
+          },
+          {
+            "magnitude": 0.0003616532197709842,
+            "oracle_phase_im": 0.00013129857869726005,
+            "oracle_phase_re": 0.0003369773502815867,
+            "time_seconds": 24.70916666666667
+          },
+          {
+            "magnitude": 0.00023824585740229778,
+            "oracle_phase_im": 0.00015710864492174994,
+            "oracle_phase_re": 0.00017910321677794483,
+            "time_seconds": 24.809166666666666
+          },
+          {
+            "magnitude": 0.00016685767771010116,
+            "oracle_phase_im": 0.0001516365564161498,
+            "oracle_phase_re": 0.0000696264272317617,
+            "time_seconds": 24.909166666666668
+          },
+          {
+            "magnitude": 0.00012914392905375647,
+            "oracle_phase_im": 0.00012914377107087498,
+            "oracle_phase_re": -2.020025621621345e-7,
+            "time_seconds": 25.009166666666665
+          },
+          {
+            "magnitude": 0.00010740246724206496,
+            "oracle_phase_im": 0.00009993355692574672,
+            "oracle_phase_re": -0.00003935192714278902,
+            "time_seconds": 25.109166666666667
+          },
+          {
+            "magnitude": 0.00009041900130979411,
+            "oracle_phase_im": 0.00007067281136577606,
+            "oracle_phase_re": -0.00005639990719423201,
+            "time_seconds": 25.20916666666667
+          },
+          {
+            "magnitude": 0.00007416211104289371,
+            "oracle_phase_im": 0.00004512048945896785,
+            "oracle_phase_re": -0.00005885711635241459,
+            "time_seconds": 25.309166666666666
+          },
+          {
+            "magnitude": 0.0000583600879825569,
+            "oracle_phase_im": 0.00002492091717038802,
+            "oracle_phase_re": -0.000052771656755482314,
+            "time_seconds": 25.409166666666668
+          },
+          {
+            "magnitude": 0.00004386230355796888,
+            "oracle_phase_im": 0.00001031924124743935,
+            "oracle_phase_re": -0.00004263114980256287,
+            "time_seconds": 25.509166666666665
+          },
+          {
+            "magnitude": 0.000031492303439855995,
+            "oracle_phase_im": 7.410920351794706e-7,
+            "oracle_phase_re": -0.00003148358236515279,
+            "time_seconds": 25.609166666666667
+          },
+          {
+            "magnitude": 0.000021712108521664597,
+            "oracle_phase_im": -0.0000047771858770339864,
+            "oracle_phase_re": -0.000021180041349176054,
+            "time_seconds": 25.70916666666667
+          },
+          {
+            "magnitude": 0.00001461294241889384,
+            "oracle_phase_im": -0.000007296601862652623,
+            "oracle_phase_re": -0.0000126608722999579,
+            "time_seconds": 25.809166666666666
+          },
+          {
+            "magnitude": 0.00000998266655012171,
+            "oracle_phase_im": -0.000007798382567938944,
+            "oracle_phase_re": -0.000006232083181006563,
+            "time_seconds": 25.909166666666668
+          },
+          {
+            "magnitude": 0.000007016683053441879,
+            "oracle_phase_im": -0.000006906815178377438,
+            "oracle_phase_re": 0.0000012368286721262109,
+            "time_seconds": 26.009166666666665
+          },
+          {
+            "magnitude": 0.022472440669889376,
+            "oracle_phase_im": -0.0090238559314335,
+            "oracle_phase_re": 0.02058107416512633,
+            "time_seconds": 26.109166666666667
+          },
+          {
+            "magnitude": 0.03278709148371811,
+            "oracle_phase_im": 0.0011671477682147907,
+            "oracle_phase_re": 0.032766310961853055,
+            "time_seconds": 26.20916666666667
+          },
+          {
+            "magnitude": 0.0347233374883631,
+            "oracle_phase_im": 0.001167706184381865,
+            "oracle_phase_re": 0.03470369762140223,
+            "time_seconds": 26.309166666666666
+          },
+          {
+            "magnitude": 0.0351138929883611,
+            "oracle_phase_im": 0.00064953259944402,
+            "oracle_phase_re": 0.03510788498614427,
+            "time_seconds": 26.409166666666668
+          },
+          {
+            "magnitude": 0.03525396790428956,
+            "oracle_phase_im": 0.0002487909662420365,
+            "oracle_phase_re": 0.035253090021327135,
+            "time_seconds": 26.509166666666665
+          },
+          {
+            "magnitude": 0.03538798656908686,
+            "oracle_phase_im": -0.000008559618222728216,
+            "oracle_phase_re": 0.03538798553389,
+            "time_seconds": 26.609166666666667
+          },
+          {
+            "magnitude": 0.03552576236106892,
+            "oracle_phase_im": -0.0001532788696926926,
+            "oracle_phase_re": 0.03552543169228555,
+            "time_seconds": 26.70916666666667
+          },
+          {
+            "magnitude": 0.035657913664648384,
+            "oracle_phase_im": -0.00021462996017135305,
+            "oracle_phase_re": 0.035657267714951396,
+            "time_seconds": 26.809166666666666
+          },
+          {
+            "magnitude": 0.035774352274013134,
+            "oracle_phase_im": -0.00022077462342215415,
+            "oracle_phase_re": 0.03577367103318922,
+            "time_seconds": 26.909166666666668
+          },
+          {
+            "magnitude": 0.03586874566830367,
+            "oracle_phase_im": -0.00019508853337415338,
+            "oracle_phase_re": 0.03586821512539478,
+            "time_seconds": 27.009166666666665
+          },
+          {
+            "magnitude": 0.035939279373942236,
+            "oracle_phase_im": -0.00015482831878278758,
+            "oracle_phase_re": 0.035938945868096525,
+            "time_seconds": 27.109166666666667
+          },
+          {
+            "magnitude": 0.03598757716458088,
+            "oracle_phase_im": -0.00011153145215184873,
+            "oracle_phase_re": 0.03598740433695996,
+            "time_seconds": 27.20916666666667
+          },
+          {
+            "magnitude": 0.03601723593656145,
+            "oracle_phase_im": -0.00007206000196818135,
+            "oracle_phase_re": 0.036017163850948206,
+            "time_seconds": 27.309166666666666
+          },
+          {
+            "magnitude": 0.03603260063482042,
+            "oracle_phase_im": -0.000039784632002881626,
+            "oracle_phase_re": 0.03603257867113478,
+            "time_seconds": 27.409166666666668
+          },
+          {
+            "magnitude": 0.0360379241818109,
+            "oracle_phase_im": -0.000015687101854199026,
+            "oracle_phase_re": 0.03603792076755798,
+            "time_seconds": 27.509166666666665
+          },
+          {
+            "magnitude": 0.03603688269776296,
+            "oracle_phase_im": 7.200679303098756e-7,
+            "oracle_phase_re": 0.03603688269056897,
+            "time_seconds": 27.609166666666667
+          },
+          {
+            "magnitude": 0.036032364957335465,
+            "oracle_phase_im": 0.000010690728657513499,
+            "oracle_phase_re": 0.036032363371376816,
+            "time_seconds": 27.70916666666667
+          },
+          {
+            "magnitude": 0.03602644897664962,
+            "oracle_phase_im": 0.000015752031362933905,
+            "oracle_phase_re": 0.03602644553297822,
+            "time_seconds": 27.809166666666666
+          },
+          {
+            "magnitude": 0.036020490034409984,
+            "oracle_phase_im": 0.00001739155080035179,
+            "oracle_phase_re": 0.03602048583588219,
+            "time_seconds": 27.909166666666668
+          }
+        ],
+        "modulation_dc_delay_ms": 82.18472799432672,
+        "modulation_kernel": "sos",
+        "modulation_specific_delay_sum_ms": 91.42235289471077,
+        "onset_after_silence": {
+          "baseline_magnitude": 0.000020462888552384836,
+          "event_seconds": 26,
+          "final_magnitude": 0.036003944639075046,
+          "first_50_percent_ms": 109.16666666666686,
+          "observed_until_seconds": 28,
+          "overshoot_percent_of_increment": 18.806259570429923,
+          "settles_within_1_percent_of_increment_ms": 771.6666666666683,
+          "step_increment": 0.03598348175052266,
+          "time_grid_ms": 12.5
+        },
+        "policy": "sos_sos",
+        "rejected_8hz_envelope": {
+          "includes_16hz_power_harmonic_dc_and_alias_probe_residuals": true,
+          "relative_to_40hz_target_db": -74.06542154426094,
+          "rms": 0.000004752697405093954
+        },
+        "silence_after_1_5_seconds": {
+          "relative_to_prior_0_036_amplitude": 0.0006189811071116596,
+          "rms": 0.000022283319856019746
+        },
+        "steady_40hz": {
+          "ideal_amplitude": 0.024,
+          "mean_magnitude": 0.02400159388977289,
+          "phase_error_after_steady_tone_oracle_rad": 0.00007727405131680879,
+          "relative_amplitude_error": 0.00006641207387025894
+        }
+      },
+      {
+        "8_to_40hz_change": {
+          "baseline_magnitude": 0.000004608594213920083,
+          "event_seconds": 18,
+          "final_magnitude": 0.024001497141606196,
+          "first_50_percent_ms": 141.66666666666572,
+          "observed_until_seconds": 20,
+          "overshoot_percent_of_increment": 22.069216160875772,
+          "settles_within_1_percent_of_increment_ms": 904.166666666665,
+          "step_increment": 0.023996888547392275,
+          "time_grid_ms": 12.5
+        },
+        "acoustic_chirp_38_to_42hz": {
+          "acoustic_dc_delay_aligned_normalized_complex_rmse": 0.0000813868431728729,
+          "availability_time_normalized_complex_rmse": 0.20814003308536544,
+          "normalization_amplitude": 0.06,
+          "phase_reference": "remove known input carrier phase0.37rad only; no filter phase or gain correction",
+          "samples": 2400,
+          "scored_availability_seconds": [
+            18,
+            21
+          ]
+        },
+        "acoustic_dc_delay_ms": 50.1875,
+        "acoustic_group_delay_at_40_ms": 50.1875,
+        "acoustic_kernel": "fir",
+        "chirp_38_to_42hz": {
+          "availability_time_normalized_complex_rmse": 0.7141575342571937,
+          "fixed_group_delay_aligned_normalized_complex_rmse": 0.014771548244317098,
+          "normalization_amplitude": 0.024,
+          "phase_oracle": "remove exact child origin and known acoustic transfer phase at40Hz; no gain correction",
+          "samples": 240,
+          "scored_availability_seconds": [
+            18,
+            21
+          ]
+        },
+        "dc_delay_sum_ms": 132.37222799432672,
+        "depth_step": {
+          "baseline_magnitude": 0.024001592942381626,
+          "event_seconds": 22,
+          "final_magnitude": 0.03600173897049953,
+          "first_50_percent_ms": 141.66666666666572,
+          "observed_until_seconds": 24,
+          "overshoot_percent_of_increment": 18.961973545532953,
+          "settles_within_1_percent_of_increment_ms": 854.1666666666679,
+          "step_increment": 0.012000146028117907,
+          "time_grid_ms": 12.5
+        },
+        "diagnostic_comparisons": {
+          "illustrative_dc_delay_at_most_200ms": true,
+          "rejected_8hz_relative_rms_below_minus65db": true,
+          "steady_relative_amplitude_error_at_most_0_002": true
+        },
+        "first_ready": [
+          {
+            "acoustic_seconds": 0.10041666666666667,
+            "modulation_phase_origin_seconds": 0.10041666666666667,
+            "modulation_seconds": 14.166666666666666
+          },
+          {
+            "acoustic_seconds": 0.10041666666666667,
+            "modulation_phase_origin_seconds": 0.10041666666666667,
+            "modulation_seconds": 14.166666666666666
+          },
+          {
+            "acoustic_seconds": 0.010041666666666667,
+            "modulation_phase_origin_seconds": null,
+            "modulation_seconds": null
+          }
+        ],
+        "modulation_curve": [
+          {
+            "magnitude": 0.024005865213637772,
+            "oracle_phase_im": -0.0000018179129169092634,
+            "oracle_phase_re": 0.02400586514480444,
+            "time_seconds": 16.004166666666666
+          },
+          {
+            "magnitude": 0.024005865215264353,
+            "oracle_phase_im": -0.0000018179145759187817,
+            "oracle_phase_re": 0.024005865146430896,
+            "time_seconds": 16.104166666666668
+          },
+          {
+            "magnitude": 0.024005865216647666,
+            "oracle_phase_im": -0.0000018179167796672502,
+            "oracle_phase_re": 0.024005865147814043,
+            "time_seconds": 16.204166666666666
+          },
+          {
+            "magnitude": 0.024005865216007383,
+            "oracle_phase_im": -0.00000181791646964918,
+            "oracle_phase_re": 0.02400586514717378,
+            "time_seconds": 16.304166666666667
+          },
+          {
+            "magnitude": 0.024005865214215962,
+            "oracle_phase_im": -0.0000018179141517548226,
+            "oracle_phase_re": 0.024005865145382537,
+            "time_seconds": 16.404166666666665
+          },
+          {
+            "magnitude": 0.024005865213647868,
+            "oracle_phase_im": -0.0000018179129404071771,
+            "oracle_phase_re": 0.024005865144814533,
+            "time_seconds": 16.504166666666666
+          },
+          {
+            "magnitude": 0.024005865215195283,
+            "oracle_phase_im": -0.0000018179145386721003,
+            "oracle_phase_re": 0.02400586514636183,
+            "time_seconds": 16.604166666666668
+          },
+          {
+            "magnitude": 0.024005865216619893,
+            "oracle_phase_im": -0.0000018179167693744853,
+            "oracle_phase_re": 0.02400586514778627,
+            "time_seconds": 16.704166666666666
+          },
+          {
+            "magnitude": 0.02400586521597262,
+            "oracle_phase_im": -0.0000018179165373138038,
+            "oracle_phase_re": 0.024005865147139014,
+            "time_seconds": 16.804166666666667
+          },
+          {
+            "magnitude": 0.02400586521418708,
+            "oracle_phase_im": -0.000001817914117602671,
+            "oracle_phase_re": 0.024005865145353657,
+            "time_seconds": 16.904166666666665
+          },
+          {
+            "magnitude": 0.024005865213590716,
+            "oracle_phase_im": -0.000001817912956128976,
+            "oracle_phase_re": 0.02400586514475738,
+            "time_seconds": 17.004166666666666
+          },
+          {
+            "magnitude": 0.024005865215125207,
+            "oracle_phase_im": -0.0000018179145346306283,
+            "oracle_phase_re": 0.02400586514629175,
+            "time_seconds": 17.104166666666668
+          },
+          {
+            "magnitude": 0.02400586521661757,
+            "oracle_phase_im": -0.0000018179167451831159,
+            "oracle_phase_re": 0.024005865147783946,
+            "time_seconds": 17.204166666666666
+          },
+          {
+            "magnitude": 0.02400586521598875,
+            "oracle_phase_im": -0.0000018179165185250139,
+            "oracle_phase_re": 0.024005865147155147,
+            "time_seconds": 17.304166666666667
+          },
+          {
+            "magnitude": 0.024005865214121826,
+            "oracle_phase_im": -0.000001817914130246203,
+            "oracle_phase_re": 0.0240058651452884,
+            "time_seconds": 17.404166666666665
+          },
+          {
+            "magnitude": 0.024005865213603428,
+            "oracle_phase_im": -0.0000018179129046981112,
+            "oracle_phase_re": 0.024005865144770096,
+            "time_seconds": 17.504166666666666
+          },
+          {
+            "magnitude": 0.024005865215123063,
+            "oracle_phase_im": -0.0000018179145175670208,
+            "oracle_phase_re": 0.024005865146289614,
+            "time_seconds": 17.604166666666668
+          },
+          {
+            "magnitude": 0.024005865216688224,
+            "oracle_phase_im": -0.0000018179166890112518,
+            "oracle_phase_re": 0.024005865147854605,
+            "time_seconds": 17.704166666666666
+          },
+          {
+            "magnitude": 0.0240058652160868,
+            "oracle_phase_im": -0.0000018179164735334426,
+            "oracle_phase_re": 0.024005865147253197,
+            "time_seconds": 17.804166666666667
+          },
+          {
+            "magnitude": 0.02400586521422402,
+            "oracle_phase_im": -0.0000018179140721873936,
+            "oracle_phase_re": 0.024005865145390604,
+            "time_seconds": 17.904166666666665
+          },
+          {
+            "magnitude": 0.024005865217714993,
+            "oracle_phase_im": -0.0000018179169456618554,
+            "oracle_phase_re": 0.024005865148881356,
+            "time_seconds": 18.004166666666666
+          },
+          {
+            "magnitude": 0.023971718413369925,
+            "oracle_phase_im": -0.00031402734470352585,
+            "oracle_phase_re": 0.023969661460201668,
+            "time_seconds": 18.104166666666668
+          },
+          {
+            "magnitude": 0.024167977135382237,
+            "oracle_phase_im": -0.018241802495634864,
+            "oracle_phase_re": 0.015853320173597966,
+            "time_seconds": 18.204166666666666
+          },
+          {
+            "magnitude": 0.023845338944838274,
+            "oracle_phase_im": -0.02198504100181275,
+            "oracle_phase_re": -0.009233534618055697,
+            "time_seconds": 18.304166666666667
+          },
+          {
+            "magnitude": 0.023953745081290858,
+            "oracle_phase_im": -0.004521290592287962,
+            "oracle_phase_re": -0.0235231765456869,
+            "time_seconds": 18.404166666666665
+          },
+          {
+            "magnitude": 0.02399874463637567,
+            "oracle_phase_im": 0.014747908476985197,
+            "oracle_phase_re": -0.01893248371652378,
+            "time_seconds": 18.504166666666666
+          },
+          {
+            "magnitude": 0.02398921604070991,
+            "oracle_phase_im": 0.02359141828953823,
+            "oracle_phase_re": -0.004350571150538116,
+            "time_seconds": 18.604166666666668
+          },
+          {
+            "magnitude": 0.023982956223705193,
+            "oracle_phase_im": 0.02190407686666519,
+            "oracle_phase_re": 0.009766965027447507,
+            "time_seconds": 18.704166666666666
+          },
+          {
+            "magnitude": 0.02399101260820659,
+            "oracle_phase_im": 0.01499963466473729,
+            "oracle_phase_re": 0.01872377221319302,
+            "time_seconds": 18.804166666666667
+          },
+          {
+            "magnitude": 0.024001839171681166,
+            "oracle_phase_im": 0.007679588915247575,
+            "oracle_phase_re": 0.022740101092916343,
+            "time_seconds": 18.904166666666665
+          },
+          {
+            "magnitude": 0.024007088016447117,
+            "oracle_phase_im": 0.002444169007519915,
+            "oracle_phase_re": 0.02388234311980543,
+            "time_seconds": 19.004166666666666
+          },
+          {
+            "magnitude": 0.02400571348214259,
+            "oracle_phase_im": 0.0000973941281196039,
+            "oracle_phase_re": 0.024005515911359424,
+            "time_seconds": 19.104166666666668
+          },
+          {
+            "magnitude": 0.0239997775407809,
+            "oracle_phase_im": 0.0007618673285761551,
+            "oracle_phase_re": 0.023987681842575357,
+            "time_seconds": 19.204166666666666
+          },
+          {
+            "magnitude": 0.02399144538489398,
+            "oracle_phase_im": 0.004413352977063098,
+            "oracle_phase_re": 0.023582022117625938,
+            "time_seconds": 19.304166666666667
+          },
+          {
+            "magnitude": 0.023982257327567237,
+            "oracle_phase_im": 0.01072866271165209,
+            "oracle_phase_re": 0.02144864711223667,
+            "time_seconds": 19.404166666666665
+          },
+          {
+            "magnitude": 0.023973485152485624,
+            "oracle_phase_im": 0.018294488094540096,
+            "oracle_phase_re": 0.015493214505556276,
+            "time_seconds": 19.504166666666666
+          },
+          {
+            "magnitude": 0.023965973946644178,
+            "oracle_phase_im": 0.023608422878435967,
+            "oracle_phase_re": 0.004124351634398877,
+            "time_seconds": 19.604166666666668
+          },
+          {
+            "magnitude": 0.023958334582841054,
+            "oracle_phase_im": 0.021228019300711005,
+            "oracle_phase_re": -0.011107339580295493,
+            "time_seconds": 19.704166666666666
+          },
+          {
+            "magnitude": 0.023946379334766094,
+            "oracle_phase_im": 0.00726864198522514,
+            "oracle_phase_re": -0.022816571322947166,
+            "time_seconds": 19.804166666666667
+          },
+          {
+            "magnitude": 0.023931746342742758,
+            "oracle_phase_im": -0.013463930877606415,
+            "oracle_phase_re": -0.01978512189339297,
+            "time_seconds": 19.904166666666665
+          },
+          {
+            "magnitude": 0.023927855876224088,
+            "oracle_phase_im": -0.023887572360713406,
+            "oracle_phase_re": 0.0013878665443884193,
+            "time_seconds": 20.004166666666666
+          },
+          {
+            "magnitude": 0.024081066623165424,
+            "oracle_phase_im": -0.008675596218848832,
+            "oracle_phase_re": 0.02246401121698499,
+            "time_seconds": 20.104166666666668
+          },
+          {
+            "magnitude": 0.023769368398394403,
+            "oracle_phase_im": 0.00006083295397942153,
+            "oracle_phase_re": 0.023769290553365297,
+            "time_seconds": 20.204166666666666
+          },
+          {
+            "magnitude": 0.023921841768296176,
+            "oracle_phase_im": 0.00016525897708577508,
+            "oracle_phase_re": 0.023921270933165154,
+            "time_seconds": 20.304166666666667
+          },
+          {
+            "magnitude": 0.023959656649065117,
+            "oracle_phase_im": 0.00009177827437044264,
+            "oracle_phase_re": 0.023959480868529764,
+            "time_seconds": 20.404166666666665
+          },
+          {
+            "magnitude": 0.023972900168077915,
+            "oracle_phase_im": 0.000026322206873091855,
+            "oracle_phase_re": 0.02397288571720258,
+            "time_seconds": 20.504166666666666
+          },
+          {
+            "magnitude": 0.023982530742297902,
+            "oracle_phase_im": -0.000011817181322512681,
+            "oracle_phase_re": 0.023982527830891588,
+            "time_seconds": 20.604166666666668
+          },
+          {
+            "magnitude": 0.023990144585223073,
+            "oracle_phase_im": -0.000032383546401045914,
+            "oracle_phase_re": 0.02399012272844452,
+            "time_seconds": 20.704166666666666
+          },
+          {
+            "magnitude": 0.023996083429471654,
+            "oracle_phase_im": -0.0000401753651192824,
+            "oracle_phase_re": 0.02399604979771049,
+            "time_seconds": 20.804166666666667
+          },
+          {
+            "magnitude": 0.02400053837712006,
+            "oracle_phase_im": -0.000039614103850234934,
+            "oracle_phase_re": 0.024000505684555667,
+            "time_seconds": 20.904166666666665
+          },
+          {
+            "magnitude": 0.024003680972955476,
+            "oracle_phase_im": -0.0000344172623579996,
+            "oracle_phase_re": 0.024003656298644933,
+            "time_seconds": 21.004166666666666
+          },
+          {
+            "magnitude": 0.024005717672994437,
+            "oracle_phase_im": -0.00002729403186501624,
+            "oracle_phase_re": 0.024005702156599005,
+            "time_seconds": 21.104166666666668
+          },
+          {
+            "magnitude": 0.024006883373401944,
+            "oracle_phase_im": -0.000020007669632061877,
+            "oracle_phase_re": 0.024006875036065786,
+            "time_seconds": 21.204166666666666
+          },
+          {
+            "magnitude": 0.02400741291865688,
+            "oracle_phase_im": -0.000013565266860682094,
+            "oracle_phase_re": 0.02400740908616397,
+            "time_seconds": 21.304166666666667
+          },
+          {
+            "magnitude": 0.024007516602124388,
+            "oracle_phase_im": -0.000008423445731048883,
+            "oracle_phase_re": 0.024007515124369706,
+            "time_seconds": 21.404166666666665
+          },
+          {
+            "magnitude": 0.024007366279919996,
+            "oracle_phase_im": -0.000004672590313017921,
+            "oracle_phase_re": 0.0240073658252033,
+            "time_seconds": 21.504166666666666
+          },
+          {
+            "magnitude": 0.024007091110487343,
+            "oracle_phase_im": -0.0000021860105919721193,
+            "oracle_phase_re": 0.0240070910109617,
+            "time_seconds": 21.604166666666668
+          },
+          {
+            "magnitude": 0.024006780011662423,
+            "oracle_phase_im": -7.310173006566927e-7,
+            "oracle_phase_re": 0.02400678000053252,
+            "time_seconds": 21.704166666666666
+          },
+          {
+            "magnitude": 0.024006487927877376,
+            "oracle_phase_im": -4.4790467327486885e-8,
+            "oracle_phase_re": 0.024006487927835593,
+            "time_seconds": 21.804166666666667
+          },
+          {
+            "magnitude": 0.024006243603050995,
+            "oracle_phase_im": 1.1906270275881432e-7,
+            "oracle_phase_re": 0.024006243602755738,
+            "time_seconds": 21.904166666666665
+          },
+          {
+            "magnitude": 0.024006057368801396,
+            "oracle_phase_im": -3.367314661698387e-8,
+            "oracle_phase_re": 0.024006057368777776,
+            "time_seconds": 22.004166666666666
+          },
+          {
+            "magnitude": 0.0250648892905727,
+            "oracle_phase_im": -0.0001994073851924287,
+            "oracle_phase_re": 0.025064096070742243,
+            "time_seconds": 22.104166666666668
+          },
+          {
+            "magnitude": 0.038234370140533123,
+            "oracle_phase_im": 0.0001432392367297381,
+            "oracle_phase_re": 0.03823410182761394,
+            "time_seconds": 22.204166666666666
+          },
+          {
+            "magnitude": 0.03697626960488397,
+            "oracle_phase_im": -0.000036798727241779596,
+            "oracle_phase_re": 0.036976251293860764,
+            "time_seconds": 22.304166666666667
+          },
+          {
+            "magnitude": 0.03658645753801857,
+            "oracle_phase_im": -0.00002695499775837813,
+            "oracle_phase_re": 0.03658644760849749,
+            "time_seconds": 22.404166666666665
+          },
+          {
+            "magnitude": 0.03640447441330505,
+            "oracle_phase_im": -0.000004617560622102723,
+            "oracle_phase_re": 0.03640447412045827,
+            "time_seconds": 22.504166666666666
+          },
+          {
+            "magnitude": 0.0362817918238561,
+            "oracle_phase_im": 0.000010244366070895784,
+            "oracle_phase_re": 0.03628179037757916,
+            "time_seconds": 22.604166666666668
+          },
+          {
+            "magnitude": 0.036186860697165986,
+            "oracle_phase_im": 0.000017721544894677612,
+            "oracle_phase_re": 0.03618685635783996,
+            "time_seconds": 22.704166666666666
+          },
+          {
+            "magnitude": 0.036114288223422136,
+            "oracle_phase_im": 0.000019623051123957794,
+            "oracle_phase_re": 0.03611428289223353,
+            "time_seconds": 22.804166666666667
+          },
+          {
+            "magnitude": 0.03606123163509371,
+            "oracle_phase_im": 0.000017926600913373454,
+            "oracle_phase_re": 0.036061227179296926,
+            "time_seconds": 22.904166666666665
+          },
+          {
+            "magnitude": 0.036024939374556884,
+            "oracle_phase_im": 0.000014350869361329233,
+            "oracle_phase_re": 0.03602493651615569,
+            "time_seconds": 23.004166666666666
+          },
+          {
+            "magnitude": 0.03600234376892343,
+            "oracle_phase_im": 0.000010154680584692835,
+            "oracle_phase_re": 0.03600234233682861,
+            "time_seconds": 23.104166666666668
+          },
+          {
+            "magnitude": 0.03599021951726466,
+            "oracle_phase_im": 0.000006139981675437178,
+            "oracle_phase_re": 0.03599021899351994,
+            "time_seconds": 23.204166666666666
+          },
+          {
+            "magnitude": 0.03598550668479087,
+            "oracle_phase_im": 0.0000027389508883641014,
+            "oracle_phase_re": 0.03598550658055651,
+            "time_seconds": 23.304166666666667
+          },
+          {
+            "magnitude": 0.035985567996317434,
+            "oracle_phase_im": 1.1790413850971959e-7,
+            "oracle_phase_re": 0.035985567996124276,
+            "time_seconds": 23.404166666666665
+          },
+          {
+            "magnitude": 0.0359883177617775,
+            "oracle_phase_im": -0.0000017284761431929016,
+            "oracle_phase_re": 0.035988317720269176,
+            "time_seconds": 23.504166666666666
+          },
+          {
+            "magnitude": 0.035992238814298305,
+            "oracle_phase_im": -0.000002901784223705104,
+            "oracle_phase_re": 0.03599223869732376,
+            "time_seconds": 23.604166666666668
+          },
+          {
+            "magnitude": 0.035996325232580166,
+            "oracle_phase_im": -0.00000354506945545157,
+            "oracle_phase_re": 0.03599632505801349,
+            "time_seconds": 23.704166666666666
+          },
+          {
+            "magnitude": 0.035999987024255165,
+            "oracle_phase_im": -0.0000038066153160909097,
+            "oracle_phase_re": 0.035999986823000645,
+            "time_seconds": 23.804166666666667
+          },
+          {
+            "magnitude": 0.03600294412572134,
+            "oracle_phase_im": -0.000003818819918365891,
+            "oracle_phase_re": 0.03600294392319089,
+            "time_seconds": 23.904166666666665
+          },
+          {
+            "magnitude": 0.03600512630675512,
+            "oracle_phase_im": -0.000003688230669467423,
+            "oracle_phase_re": 0.03600512611785083,
+            "time_seconds": 24.004166666666666
+          },
+          {
+            "magnitude": 0.03205494438950688,
+            "oracle_phase_im": 0.0022788642526617208,
+            "oracle_phase_re": 0.03197383676589844,
+            "time_seconds": 24.104166666666668
+          },
+          {
+            "magnitude": 0.005990228165404426,
+            "oracle_phase_im": -0.0017617039557211536,
+            "oracle_phase_re": -0.005725315069583587,
+            "time_seconds": 24.204166666666666
+          },
+          {
+            "magnitude": 0.0026206351191247522,
+            "oracle_phase_im": 0.00036566106636873926,
+            "oracle_phase_re": -0.0025949991160175915,
+            "time_seconds": 24.304166666666667
+          },
+          {
+            "magnitude": 0.0015610877299836714,
+            "oracle_phase_im": 0.00026357210650737855,
+            "oracle_phase_re": -0.001538676263993448,
+            "time_seconds": 24.404166666666665
+          },
+          {
+            "magnitude": 0.0010147833570086215,
+            "oracle_phase_im": 0.000006350733788164168,
+            "oracle_phase_re": -0.0010147634846810558,
+            "time_seconds": 24.504166666666666
+          },
+          {
+            "magnitude": 0.000685456551103698,
+            "oracle_phase_im": -0.00016514294067628224,
+            "oracle_phase_re": -0.0006652657308142113,
+            "time_seconds": 24.604166666666668
+          },
+          {
+            "magnitude": 0.0004765952500190217,
+            "oracle_phase_im": -0.0002501584689981349,
+            "oracle_phase_re": -0.0004056646062071511,
+            "time_seconds": 24.704166666666666
+          },
+          {
+            "magnitude": 0.0003463098288319185,
+            "oracle_phase_im": -0.0002698547758419744,
+            "oracle_phase_re": -0.00021704584193407266,
+            "time_seconds": 24.804166666666667
+          },
+          {
+            "magnitude": 0.000262399652998051,
+            "oracle_phase_im": -0.0002476016907145552,
+            "oracle_phase_re": -0.0000868733598336759,
+            "time_seconds": 24.904166666666665
+          },
+          {
+            "magnitude": 0.00020372981397186947,
+            "oracle_phase_im": -0.0002036947261980272,
+            "oracle_phase_re": -0.0000037809549221420394,
+            "time_seconds": 25.004166666666666
+          },
+          {
+            "magnitude": 0.0001589229307756608,
+            "oracle_phase_im": -0.00015295827167786615,
+            "oracle_phase_re": 0.00004313079006516755,
+            "time_seconds": 25.104166666666668
+          },
+          {
+            "magnitude": 0.00012278499278283844,
+            "oracle_phase_im": -0.00010478848993998951,
+            "oracle_phase_re": 0.00006399630324306555,
+            "time_seconds": 25.204166666666666
+          },
+          {
+            "magnitude": 0.00009323709188590343,
+            "oracle_phase_im": -0.00006419841918276064,
+            "oracle_phase_re": 0.00006761448275166313,
+            "time_seconds": 25.304166666666667
+          },
+          {
+            "magnitude": 0.00006943764557778281,
+            "oracle_phase_im": -0.00003306060364502619,
+            "oracle_phase_re": 0.00006106212500406665,
+            "time_seconds": 25.404166666666665
+          },
+          {
+            "magnitude": 0.000050856634012906956,
+            "oracle_phase_im": -0.000011230617950691322,
+            "oracle_phase_re": 0.00004960111332992813,
+            "time_seconds": 25.504166666666666
+          },
+          {
+            "magnitude": 0.00003690914106234057,
+            "oracle_phase_im": 0.000002557446923169876,
+            "oracle_phase_re": 0.000036820431273885477,
+            "time_seconds": 25.604166666666668
+          },
+          {
+            "magnitude": 0.000026862626385145367,
+            "oracle_phase_im": 0.000010042085484537134,
+            "oracle_phase_re": 0.000024914999807930093,
+            "time_seconds": 25.704166666666666
+          },
+          {
+            "magnitude": 0.000019865989374716496,
+            "oracle_phase_im": 0.00001300784126985387,
+            "oracle_phase_re": 0.000015015112365035277,
+            "time_seconds": 25.804166666666667
+          },
+          {
+            "magnitude": 0.000015044705978579318,
+            "oracle_phase_im": 0.000013038518145545293,
+            "oracle_phase_re": 0.0000075060124267274156,
+            "time_seconds": 25.904166666666665
+          },
+          {
+            "magnitude": 0.000011633356864534312,
+            "oracle_phase_im": 0.000011403202115568377,
+            "oracle_phase_re": 0.0000023026014525107164,
+            "time_seconds": 26.004166666666666
+          },
+          {
+            "magnitude": 0.003791186497468091,
+            "oracle_phase_im": -0.0022341584633828603,
+            "oracle_phase_re": 0.0030629448279521957,
+            "time_seconds": 26.104166666666668
+          },
+          {
+            "magnitude": 0.04245548030751406,
+            "oracle_phase_im": 0.001687588607450712,
+            "oracle_phase_re": 0.042421926557308975,
+            "time_seconds": 26.204166666666666
+          },
+          {
+            "magnitude": 0.03843742751474459,
+            "oracle_phase_im": -0.00042330932232062675,
+            "oracle_phase_re": 0.03843509650266122,
+            "time_seconds": 26.304166666666667
+          },
+          {
+            "magnitude": 0.037428518775473915,
+            "oracle_phase_im": -0.00030233579122057575,
+            "oracle_phase_re": 0.03742729766888535,
+            "time_seconds": 26.404166666666665
+          },
+          {
+            "magnitude": 0.037010620644791326,
+            "oracle_phase_im": -0.00003394152448475511,
+            "oracle_phase_re": 0.03701060508132189,
+            "time_seconds": 26.504166666666666
+          },
+          {
+            "magnitude": 0.03673276412703661,
+            "oracle_phase_im": 0.00014546795632604421,
+            "oracle_phase_re": 0.03673247608705667,
+            "time_seconds": 26.604166666666668
+          },
+          {
+            "magnitude": 0.036509747489372774,
+            "oracle_phase_im": 0.00023661627580620062,
+            "oracle_phase_re": 0.03650898073728962,
+            "time_seconds": 26.704166666666666
+          },
+          {
+            "magnitude": 0.03633075997533769,
+            "oracle_phase_im": 0.00026095309917628044,
+            "oracle_phase_re": 0.036329822788800245,
+            "time_seconds": 26.804166666666667
+          },
+          {
+            "magnitude": 0.03619268900689995,
+            "oracle_phase_im": 0.00024202190896742805,
+            "oracle_phase_re": 0.03619187979292809,
+            "time_seconds": 26.904166666666665
+          },
+          {
+            "magnitude": 0.036092531702669725,
+            "oracle_phase_im": 0.00020032034424383996,
+            "oracle_phase_re": 0.036091975790581224,
+            "time_seconds": 27.004166666666666
+          },
+          {
+            "magnitude": 0.03602553534274304,
+            "oracle_phase_im": 0.00015089934513336017,
+            "oracle_phase_re": 0.03602521930701972,
+            "time_seconds": 27.104166666666668
+          },
+          {
+            "magnitude": 0.035985460225311246,
+            "oracle_phase_im": 0.00010338316911546151,
+            "oracle_phase_re": 0.035985311719475235,
+            "time_seconds": 27.204166666666666
+          },
+          {
+            "magnitude": 0.03596558450986838,
+            "oracle_phase_im": 0.00006299256217603966,
+            "oracle_phase_re": 0.0359655293451048,
+            "time_seconds": 27.304166666666667
+          },
+          {
+            "magnitude": 0.035959616713922934,
+            "oracle_phase_im": 0.000031773119430775296,
+            "oracle_phase_re": 0.03595960267690853,
+            "time_seconds": 27.404166666666665
+          },
+          {
+            "magnitude": 0.0359622581508339,
+            "oracle_phase_im": 0.000009713201188590696,
+            "oracle_phase_re": 0.0359622568390937,
+            "time_seconds": 27.504166666666666
+          },
+          {
+            "magnitude": 0.035969428424989486,
+            "oracle_phase_im": -0.0000043594349508069286,
+            "oracle_phase_re": 0.03596942816081135,
+            "time_seconds": 27.604166666666668
+          },
+          {
+            "magnitude": 0.03597824869267917,
+            "oracle_phase_im": -0.000012123441020278191,
+            "oracle_phase_re": 0.035978246650086323,
+            "time_seconds": 27.704166666666666
+          },
+          {
+            "magnitude": 0.03598688281836409,
+            "oracle_phase_im": -0.000015330180071020626,
+            "oracle_phase_re": 0.035986879553085,
+            "time_seconds": 27.804166666666667
+          },
+          {
+            "magnitude": 0.03599431631403394,
+            "oracle_phase_im": -0.0000155495496312664,
+            "oracle_phase_re": 0.03599431295532999,
+            "time_seconds": 27.904166666666665
+          }
+        ],
+        "modulation_dc_delay_ms": 82.18472799432672,
+        "modulation_kernel": "sos",
+        "modulation_specific_delay_sum_ms": 132.37222799432672,
+        "onset_after_silence": {
+          "baseline_magnitude": 0.000027007123939795934,
+          "event_seconds": 26,
+          "final_magnitude": 0.03600075658656752,
+          "first_50_percent_ms": 141.66666666666572,
+          "observed_until_seconds": 28,
+          "overshoot_percent_of_increment": 17.942871725540318,
+          "settles_within_1_percent_of_increment_ms": 804.1666666666672,
+          "step_increment": 0.03597374946262772,
+          "time_grid_ms": 12.5
+        },
+        "policy": "fir_sos",
+        "rejected_8hz_envelope": {
+          "includes_16hz_power_harmonic_dc_and_alias_probe_residuals": true,
+          "relative_to_40hz_target_db": -74.06478472623787,
+          "rms": 0.000004753045868457448
+        },
+        "silence_after_1_5_seconds": {
+          "relative_to_prior_0_036_amplitude": 0.0008095057590329492,
+          "rms": 0.00002914220732518617
+        },
+        "steady_40hz": {
+          "ideal_amplitude": 0.024,
+          "mean_magnitude": 0.02400151092823959,
+          "phase_error_after_steady_tone_oracle_rad": -0.00006266932401850185,
+          "relative_amplitude_error": 0.00006295534331623998
+        }
+      }
+    ],
+    "evaluation_scope": {
+      "budgets": "0.2% steady amplitude and−65dB selected modulation rejection extend earlier diagnostic gates;200ms DCsum is illustrative only; no product/perceptual acceptance or arbitrary transient pass/fail",
+      "common_pre_roll_seconds": 16,
+      "phase_alignment": "each policy uses own exact root timestamps and child origin; phase-only oracle uses known acoustic response at40Hz; dynamic delay alignment uses acoustic groupdelay at40Hz plus child DC groupdelay",
+      "score_seconds": [
+        16,
+        28
+      ],
+      "topology": "48k PCM -> 1k/4k nominal±100Hz at800Hz plus20k nominal±1kHz at8000Hz; each narrow channel has40Hz nominal±10Hz squared-envelope child at80Hz"
+    },
+    "native_benchmarks": [
+      {
+        "chunk_size": 128,
+        "input_samples": 1344000,
+        "name": "fir_fir",
+        "ns_per_input_median": 207.51410416666667,
+        "repetitions": [
+          {
+            "call_us_max": 4811.085,
+            "call_us_p50": 29.114,
+            "call_us_p95": 94.054,
+            "call_us_p99": 120.303,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1501.388353101529,
+                  "sum_re": 3870.948341633381
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 3.4545380240025776,
+                  "sum_re": 49.03627298471889
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -946.5614430572466,
+                  "sum_re": 4042.5992796905452
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 0.821779559231686,
+                  "sum_re": 14.263094636420679
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5891.306994185537,
+                  "sum_re": 30632.551542901732
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 372.35274200000003,
+            "ns_per_input": 277.04817113095237
+          },
+          {
+            "call_us_max": 1694.447,
+            "call_us_p50": 22.484,
+            "call_us_p95": 32.69,
+            "call_us_p99": 66.47099999999999,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1501.388353101529,
+                  "sum_re": 3870.948341633381
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 3.4545380240025776,
+                  "sum_re": 49.03627298471889
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -946.5614430572466,
+                  "sum_re": 4042.5992796905452
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 0.821779559231686,
+                  "sum_re": 14.263094636420679
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5891.306994185537,
+                  "sum_re": 30632.551542901732
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 269.821521,
+            "ns_per_input": 200.76006026785714
+          },
+          {
+            "call_us_max": 1362.64,
+            "call_us_p50": 22.474,
+            "call_us_p95": 31.717999999999996,
+            "call_us_p99": 71.53999999999999,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1501.388353101529,
+                  "sum_re": 3870.948341633381
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 3.4545380240025776,
+                  "sum_re": 49.03627298471889
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -946.5614430572466,
+                  "sum_re": 4042.5992796905452
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 0.821779559231686,
+                  "sum_re": 14.263094636420679
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5891.306994185537,
+                  "sum_re": 30632.551542901732
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 268.710096,
+            "ns_per_input": 199.93310714285715
+          },
+          {
+            "call_us_max": 4107.429999999999,
+            "call_us_p50": 22.475,
+            "call_us_p95": 32.64,
+            "call_us_p99": 79.67200000000001,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1501.388353101529,
+                  "sum_re": 3870.948341633381
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 3.4545380240025776,
+                  "sum_re": 49.03627298471889
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -946.5614430572466,
+                  "sum_re": 4042.5992796905452
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 0.821779559231686,
+                  "sum_re": 14.263094636420679
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5891.306994185537,
+                  "sum_re": 30632.551542901732
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 278.898956,
+            "ns_per_input": 207.51410416666667
+          },
+          {
+            "call_us_max": 445.921,
+            "call_us_p50": 22.464,
+            "call_us_p95": 32.37,
+            "call_us_p99": 76.006,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1501.388353101529,
+                  "sum_re": 3870.948341633381
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 3.4545380240025776,
+                  "sum_re": 49.03627298471889
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -946.5614430572466,
+                  "sum_re": 4042.5992796905452
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 0.821779559231686,
+                  "sum_re": 14.263094636420679
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5891.306994185537,
+                  "sum_re": 30632.551542901732
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 266.237728,
+            "ns_per_input": 198.09354761904763
+          },
+          {
+            "call_us_max": 11293.621000000001,
+            "call_us_p50": 35.364000000000004,
+            "call_us_p95": 51.709,
+            "call_us_p99": 73.102,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1501.388353101529,
+                  "sum_re": 3870.948341633381
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 3.4545380240025776,
+                  "sum_re": 49.03627298471889
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -946.5614430572466,
+                  "sum_re": 4042.5992796905452
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 0.821779559231686,
+                  "sum_re": 14.263094636420679
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5891.306994185537,
+                  "sum_re": 30632.551542901732
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 448.225949,
+            "ns_per_input": 333.5014501488095
+          },
+          {
+            "call_us_max": 11217.325,
+            "call_us_p50": 25.309,
+            "call_us_p95": 49.856,
+            "call_us_p99": 88.034,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1501.388353101529,
+                  "sum_re": 3870.948341633381
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 3.4545380240025776,
+                  "sum_re": 49.03627298471889
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -946.5614430572466,
+                  "sum_re": 4042.5992796905452
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 0.821779559231686,
+                  "sum_re": 14.263094636420679
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5891.306994185537,
+                  "sum_re": 30632.551542901732
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 363.391312,
+            "ns_per_input": 270.3804404761905
+          }
+        ]
+      },
+      {
+        "chunk_size": 128,
+        "input_samples": 1344000,
+        "name": "sos_sos",
+        "ns_per_input_median": 93.56350967261905,
+        "repetitions": [
+          {
+            "call_us_max": 3262.508,
+            "call_us_p50": 8.643,
+            "call_us_p95": 11.165999999999999,
+            "call_us_p99": 30.185,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1503.787641778578,
+                  "sum_re": 3877.051972542441
+                },
+                "modulation": {
+                  "count": 2128,
+                  "sum_im": -33.34492727079194,
+                  "sum_re": 34.427137246051814
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -948.0278992495421,
+                  "sum_re": 4049.0736117892193
+                },
+                "modulation": {
+                  "count": 2128,
+                  "sum_im": -10.728206931861465,
+                  "sum_re": 10.766013778596998
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5893.059549849046,
+                  "sum_re": 30638.268041749092
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 102.846352,
+            "ns_per_input": 76.52258333333333
+          },
+          {
+            "call_us_max": 11217.361,
+            "call_us_p50": 11.838000000000001,
+            "call_us_p95": 14.852,
+            "call_us_p99": 35.562999999999995,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1503.787641778578,
+                  "sum_re": 3877.051972542441
+                },
+                "modulation": {
+                  "count": 2128,
+                  "sum_im": -33.34492727079194,
+                  "sum_re": 34.427137246051814
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -948.0278992495421,
+                  "sum_re": 4049.0736117892193
+                },
+                "modulation": {
+                  "count": 2128,
+                  "sum_im": -10.728206931861465,
+                  "sum_re": 10.766013778596998
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5893.059549849046,
+                  "sum_re": 30638.268041749092
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 145.18365699999998,
+            "ns_per_input": 108.02355431547619
+          },
+          {
+            "call_us_max": 11201.546999999999,
+            "call_us_p50": 12.468,
+            "call_us_p95": 14.481000000000002,
+            "call_us_p99": 36.033,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1503.787641778578,
+                  "sum_re": 3877.051972542441
+                },
+                "modulation": {
+                  "count": 2128,
+                  "sum_im": -33.34492727079194,
+                  "sum_re": 34.427137246051814
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -948.0278992495421,
+                  "sum_re": 4049.0736117892193
+                },
+                "modulation": {
+                  "count": 2128,
+                  "sum_im": -10.728206931861465,
+                  "sum_re": 10.766013778596998
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5893.059549849046,
+                  "sum_re": 30638.268041749092
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 148.605772,
+            "ns_per_input": 110.56977083333334
+          },
+          {
+            "call_us_max": 11199.268,
+            "call_us_p50": 8.572000000000001,
+            "call_us_p95": 13.190000000000001,
+            "call_us_p99": 31.476999999999997,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1503.787641778578,
+                  "sum_re": 3877.051972542441
+                },
+                "modulation": {
+                  "count": 2128,
+                  "sum_im": -33.34492727079194,
+                  "sum_re": 34.427137246051814
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -948.0278992495421,
+                  "sum_re": 4049.0736117892193
+                },
+                "modulation": {
+                  "count": 2128,
+                  "sum_im": -10.728206931861465,
+                  "sum_re": 10.766013778596998
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5893.059549849046,
+                  "sum_re": 30638.268041749092
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 125.64298900000001,
+            "ns_per_input": 93.4843668154762
+          },
+          {
+            "call_us_max": 11194.327000000001,
+            "call_us_p50": 13.030000000000001,
+            "call_us_p95": 14.932,
+            "call_us_p99": 42.042,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1503.787641778578,
+                  "sum_re": 3877.051972542441
+                },
+                "modulation": {
+                  "count": 2128,
+                  "sum_im": -33.34492727079194,
+                  "sum_re": 34.427137246051814
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -948.0278992495421,
+                  "sum_re": 4049.0736117892193
+                },
+                "modulation": {
+                  "count": 2128,
+                  "sum_im": -10.728206931861465,
+                  "sum_re": 10.766013778596998
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5893.059549849046,
+                  "sum_re": 30638.268041749092
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 151.747992,
+            "ns_per_input": 112.90773214285714
+          },
+          {
+            "call_us_max": 11182.199,
+            "call_us_p50": 8.522,
+            "call_us_p95": 16.644,
+            "call_us_p99": 40.040000000000006,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1503.787641778578,
+                  "sum_re": 3877.051972542441
+                },
+                "modulation": {
+                  "count": 2128,
+                  "sum_im": -33.34492727079194,
+                  "sum_re": 34.427137246051814
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -948.0278992495421,
+                  "sum_re": 4049.0736117892193
+                },
+                "modulation": {
+                  "count": 2128,
+                  "sum_im": -10.728206931861465,
+                  "sum_re": 10.766013778596998
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5893.059549849046,
+                  "sum_re": 30638.268041749092
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 125.749357,
+            "ns_per_input": 93.56350967261905
+          },
+          {
+            "call_us_max": 11217.27,
+            "call_us_p50": 8.663,
+            "call_us_p95": 13.35,
+            "call_us_p99": 31.866999999999997,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1503.787641778578,
+                  "sum_re": 3877.051972542441
+                },
+                "modulation": {
+                  "count": 2128,
+                  "sum_im": -33.34492727079194,
+                  "sum_re": 34.427137246051814
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -948.0278992495421,
+                  "sum_re": 4049.0736117892193
+                },
+                "modulation": {
+                  "count": 2128,
+                  "sum_im": -10.728206931861465,
+                  "sum_re": 10.766013778596998
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5893.059549849046,
+                  "sum_re": 30638.268041749092
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 119.106045,
+            "ns_per_input": 88.62056919642858
+          }
+        ]
+      },
+      {
+        "chunk_size": 128,
+        "input_samples": 1344000,
+        "name": "fir_sos",
+        "ns_per_input_median": 257.60747395833334,
+        "repetitions": [
+          {
+            "call_us_max": 4642.651,
+            "call_us_p50": 22.643,
+            "call_us_p95": 48.472,
+            "call_us_p99": 92.287,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1501.388353101529,
+                  "sum_re": 3870.948341633381
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 3.521422450852439,
+                  "sum_re": 50.24823700871886
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -946.5614430572466,
+                  "sum_re": 4042.5992796905452
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 0.8674070414608187,
+                  "sum_re": 15.069810414895608
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5891.306994185537,
+                  "sum_re": 30632.551542901732
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 331.15155699999997,
+            "ns_per_input": 246.3925275297619
+          },
+          {
+            "call_us_max": 2018.442,
+            "call_us_p50": 22.444,
+            "call_us_p95": 46.509,
+            "call_us_p99": 79.00699999999999,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1501.388353101529,
+                  "sum_re": 3870.948341633381
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 3.521422450852439,
+                  "sum_re": 50.24823700871886
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -946.5614430572466,
+                  "sum_re": 4042.5992796905452
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 0.8674070414608187,
+                  "sum_re": 15.069810414895608
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5891.306994185537,
+                  "sum_re": 30632.551542901732
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 302.710972,
+            "ns_per_input": 225.2313779761905
+          },
+          {
+            "call_us_max": 416.867,
+            "call_us_p50": 22.494,
+            "call_us_p95": 45.077000000000005,
+            "call_us_p99": 74.199,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1501.388353101529,
+                  "sum_re": 3870.948341633381
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 3.521422450852439,
+                  "sum_re": 50.24823700871886
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -946.5614430572466,
+                  "sum_re": 4042.5992796905452
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 0.8674070414608187,
+                  "sum_re": 15.069810414895608
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5891.306994185537,
+                  "sum_re": 30632.551542901732
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 299.159992,
+            "ns_per_input": 222.58927976190475
+          },
+          {
+            "call_us_max": 11251.473,
+            "call_us_p50": 28.642,
+            "call_us_p95": 50.584,
+            "call_us_p99": 67.459,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1501.388353101529,
+                  "sum_re": 3870.948341633381
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 3.521422450852439,
+                  "sum_re": 50.24823700871886
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -946.5614430572466,
+                  "sum_re": 4042.5992796905452
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 0.8674070414608187,
+                  "sum_re": 15.069810414895608
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5891.306994185537,
+                  "sum_re": 30632.551542901732
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 346.224445,
+            "ns_per_input": 257.60747395833334
+          },
+          {
+            "call_us_max": 11262.559,
+            "call_us_p50": 22.473,
+            "call_us_p95": 46.649,
+            "call_us_p99": 75.262,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1501.388353101529,
+                  "sum_re": 3870.948341633381
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 3.521422450852439,
+                  "sum_re": 50.24823700871886
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -946.5614430572466,
+                  "sum_re": 4042.5992796905452
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 0.8674070414608187,
+                  "sum_re": 15.069810414895608
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5891.306994185537,
+                  "sum_re": 30632.551542901732
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 347.39389,
+            "ns_per_input": 258.4775967261905
+          },
+          {
+            "call_us_max": 11237.122000000001,
+            "call_us_p50": 32.909,
+            "call_us_p95": 50.825,
+            "call_us_p99": 75.612,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1501.388353101529,
+                  "sum_re": 3870.948341633381
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 3.521422450852439,
+                  "sum_re": 50.24823700871886
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -946.5614430572466,
+                  "sum_re": 4042.5992796905452
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 0.8674070414608187,
+                  "sum_re": 15.069810414895608
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5891.306994185537,
+                  "sum_re": 30632.551542901732
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 387.325041,
+            "ns_per_input": 288.18827455357143
+          },
+          {
+            "call_us_max": 11201.068,
+            "call_us_p50": 29.233,
+            "call_us_p95": 52.998999999999995,
+            "call_us_p99": 116.552,
+            "consumed": [
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": 1501.388353101529,
+                  "sum_re": 3870.948341633381
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 3.521422450852439,
+                  "sum_re": 50.24823700871886
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 22400,
+                  "sum_im": -946.5614430572466,
+                  "sum_re": 4042.5992796905452
+                },
+                "modulation": {
+                  "count": 2232,
+                  "sum_im": 0.8674070414608187,
+                  "sum_re": 15.069810414895608
+                }
+              },
+              {
+                "acoustic": {
+                  "count": 224000,
+                  "sum_im": 5891.306994185537,
+                  "sum_re": 30632.551542901732
+                },
+                "modulation": {
+                  "count": 0,
+                  "sum_im": 0,
+                  "sum_re": 0
+                }
+              }
+            ],
+            "elapsed_ms": 405.71554399999997,
+            "ns_per_input": 301.8716845238095
+          }
+        ]
+      }
+    ],
+    "native_benchmark_scope": "128-frame public bank ingestion, mixed-rate output allocation, root timestamps, readiness and count/complex-sum consumption; one warmup+seven measured repeats; excludes construction/input synthesis/JSON serialization; per-call timers included"
+  }
+}

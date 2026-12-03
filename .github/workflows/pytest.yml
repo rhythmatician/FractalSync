@@ -247,11 +247,63 @@ jobs:
         with:
           toolchain: stable
 
+      - name: Regenerate Rust parity vectors
+        run: |
+          cd runtime-core
+          cp ../shared/golden_vectors.json /tmp/fractalsync-goldens.json
+          trap 'cp /tmp/fractalsync-goldens.json ../shared/golden_vectors.json' EXIT
+          cargo run --release --bin generate_golden_vectors
+          python3 - <<'PY'
+          import json, math
+          with open('/tmp/fractalsync-goldens.json') as f:
+              previous = json.load(f)
+          with open('../shared/golden_vectors.json') as f:
+              current = json.load(f)
+          print('CYCLE_TICK_GOLDEN ' + json.dumps(current['cycle_tick_case'], separators=(',', ':')))
+          def same(a, b):
+              if isinstance(a, dict):
+                  return isinstance(b, dict) and a.keys() == b.keys() and all(same(v,b[k]) for k,v in a.items())
+              if isinstance(a, list):
+                  return isinstance(b, list) and len(a) == len(b) and all(same(x,y) for x,y in zip(a,b))
+              # JSON writers may encode an integral floating-point value as an integer.
+              # Compare floating fields symmetrically; retain exact equality for two integers.
+              if type(a) in (int, float) and type(b) in (int, float) and (isinstance(a, float) or isinstance(b, float)):
+                  return math.isclose(a,b,rel_tol=1e-8,abs_tol=1e-10)
+              return a == b
+          assert previous.keys() == current.keys(), 'golden fields'
+          for key in previous:
+              assert same(previous[key], current[key]), key
+          print('GOLDEN_ALL_FIELDS_VERIFIED')
+          PY
+          cp /tmp/fractalsync-goldens.json ../shared/golden_vectors.json
+      - name: Native evidence comparison
+        run: |
+          cd runtime-core
+          cargo test --release --test test_cycle_evidence_fidelity -- --nocapture
+      - name: Native transfer characterization (#348)
+        if: ${{ !cancelled() }}
+        run: |
+          cd runtime-core
+          cargo test --release --test test_cycle_evidence_transfer -- --nocapture
+      - name: Existing known-clock PCM controls
+        if: ${{ !cancelled() }}
+        run: |
+          cd runtime-core
+          cargo run --release --example cycle_clock_pcm_probe > /tmp/cycle-clock-pcm.json
+          python3 - <<'PY'
+          import json
+          with open('/tmp/cycle-clock-pcm.json') as f:
+              report = json.load(f)
+          for row in report['cases']:
+              row.pop('trace', None)
+              print('PCM_CONTROL ' + json.dumps(row, separators=(',', ':')))
+          PY
+          cargo test --release --example cycle_clock_pcm_probe --example cycle_clock_music_replay
       - name: Run cargo tests
+        if: ${{ !cancelled() }}
         run: |
           cd runtime-core
           cargo test --release
-          cargo test --release --example cycle_clock_pcm_probe --example cycle_clock_music_replay
 
   wasm-orbit-build:
     name: WASM-Orbit Build (wasm-pack)

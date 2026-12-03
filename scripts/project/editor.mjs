@@ -75,6 +75,7 @@ function setBusy(value, message) {
   for (const button of document.querySelectorAll('dialog button[type=submit]')) button.disabled = value;
   if (message) status(message);
   updateHistory();
+  updateAudioDurationAction();
 }
 async function request(path, data, extra = {}) {
   const options = { ...extra };
@@ -313,6 +314,13 @@ function render() {
   landmarkEditor?.renderEvents();
 }
 function assetStatus(id) { return session.assets?.find(item => item.id === id)?.status ?? 'available'; }
+function updateAudioDurationAction() {
+  const audio = $('#audio'), button = $('#extend-to-audio');
+  const duration = audio.readyState >= 1 && Number.isFinite(audio.duration) ? Math.ceil(audio.duration * 10) / 10 : null;
+  const canExtend = duration !== null && duration <= 86400 && session && duration > project().duration_seconds;
+  button.disabled = busy || !canExtend;
+  button.title = duration === null ? 'Audio duration is unavailable' : canExtend ? `Extend the song to ${duration} seconds` : 'The recording does not extend beyond the song, or exceeds the maximum duration';
+}
 function renderAssets() {
   const assets = project().assets;
   const container = $('#audio-assets'); container.replaceChildren();
@@ -329,9 +337,11 @@ function renderAssets() {
     container.append(row);
   }
   const audioSources = project().source_bindings.filter(item => item.provider.kind === 'audio_rms');
-  $('#prepare-audio').disabled = !audioSources.length || preparing || assets.some(asset => ['missing', 'unresolved', 'mismatch'].includes(assetStatus(asset.id)));
+  const requiredAssets = new Set(audioSources.map(item => item.provider.asset_id));
+  const missingAudio = assets.some(asset => requiredAssets.has(asset.id) && ['missing', 'unresolved', 'mismatch'].includes(assetStatus(asset.id)));
+  $('#prepare-audio').disabled = !audioSources.length || preparing || missingAudio;
   $('#prepare-audio').textContent = preparing ? 'Preparing audio…' : 'Prepare audio analysis';
-  $('#audio-status').textContent = audioSources.length ? 'Prepare after adding or changing an audio source. Authored controls remain editable while media is unresolved.' : assets.length ? 'Add an Audio RMS source to use this recording as modulation.' : 'Add audio when you need an RMS source. The project can be edited without it.';
+  $('#audio-status').textContent = missingAudio ? 'Relink the missing audio used by an RMS source before preparing analysis.' : audioSources.length ? session.prepared ? 'Audio analysis is ready.' : 'Prepare after adding or changing an audio source.' : assets.length ? 'Add an Audio RMS source to use this recording as modulation.' : 'Add audio when you need an RMS source. The project can be edited without it.';
   if (!assets.some(asset => asset.id === activeAudioId)) activeAudioId = assets[0]?.id ?? null;
   const audio = $('#audio');
   const desired = activeAudioId && !['missing', 'unresolved', 'mismatch'].includes(assetStatus(activeAudioId)) ? `/api/media/${encodeURIComponent(activeAudioId)}` : '';
@@ -340,6 +350,7 @@ function renderAssets() {
     if (desired) audio.src = desired;
     else { audio.removeAttribute('src'); audio.load(); }
   }
+  updateAudioDurationAction();
 }
 function renderSources() {
   const container = $('#source-list'); container.replaceChildren();
@@ -1510,6 +1521,16 @@ async function initialize() {
   $('#redo').onclick = () => travelHistory(redoStack, undoStack);
   $('#import-audio').onclick = () => { delete $('#audio-file').dataset.assetId; $('#audio-file').click(); };
   $('#audio-file').onchange = event => importAudio(event.target.files[0], event.target.dataset.assetId);
+  $('#audio').addEventListener('loadedmetadata', updateAudioDurationAction);
+  $('#audio').addEventListener('emptied', updateAudioDurationAction);
+  $('#audio').addEventListener('error', updateAudioDurationAction);
+  $('#extend-to-audio').onclick = async () => {
+    const duration = Math.ceil($('#audio').duration * 10) / 10;
+    if (!Number.isFinite(duration) || duration <= project().duration_seconds || duration > 86400) return;
+    if (await transact(p => { p.duration_seconds = duration; }, 'Song extended to the monitored audio')) {
+      viewStart = 0; viewEnd = project().duration_seconds; renderTimeline(); void loadTrace();
+    }
+  };
   $('#prepare-audio').onclick = prepareAudio;
   $('#add-source').onclick = () => { $('#source-name').value = 'Modulation'; openSourceDialog(); };
   $('#source-type').onchange = sourceTypeChanged;
