@@ -62,9 +62,9 @@ try {
   };
   const mapNode = () => page.locator('#timeline .node').last();
   const beginDrag = async () => {
-    // Undo and cancellation refresh the installed preview asynchronously.
-    // Await that refresh before reading a node that its redraw replaces.
-    await readyMapPreview();
+    // Undo and cancellation refresh an already-open preview asynchronously.
+    // Drain that redraw before reading its node; the first drag opens the preview.
+    if (await page.locator('#map-preview').isVisible()) await readyMapPreview();
     await mapNode().waitFor({ state: 'visible' });
     const box = await mapNode().boundingBox();
     assert(box, 'The projected Map node must be visible before dragging.');
