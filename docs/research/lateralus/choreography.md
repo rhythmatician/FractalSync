@@ -66,6 +66,23 @@ only inputs available at playback.
 
 ## Rebuild and watch
 
+### Captured evidence byte identities
+
+The evidence hashes authenticate the original file bytes, including line
+endings. Git's former text normalization changed captured CRLF files to LF
+without updating their recorded identities. The source fixtures and archived
+renderer files now retain their original bytes through scoped `-text`
+attributes. The approved `choreography-snapshot.json` remains unchanged.
+
+`evidence-byte-identities.json` records the restored SHA-256 and the prior
+LF-normalized SHA-256 for each affected artifact. Every difference is a line
+ending; the JSON values, recorded provenance, evaluator pins, and renderer
+source remain unchanged. Run `python scripts/lateralus/check_evidence_byte_identity.py`
+to check the exact restored bytes, unchanged normalized contents, and approved
+score identity. This audit does not relax any runtime authentication check.
+
+### Serve the approved score
+
 For the latest reviewed rehearsal, serve the checked-in
 `choreography-snapshot.json` directly. It includes the later chorus, bridge,
 palette, and post-chorus revisions; rebuilding from the Rust example below

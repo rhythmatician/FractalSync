@@ -1,4 +1,7 @@
 """Verify high-band pinch seed motion through the recorded spiral release."""
+# Independent offline audit; Rust authority: runtime-core/src/choreography_pinch_seed_high.rs.
+# Registered diagnostic scope: shared/architecture_mirrors.json.
+
 import cmath
 import hashlib
 import json

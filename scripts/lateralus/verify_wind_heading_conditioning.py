@@ -1,4 +1,7 @@
 """Audit the strict repelling threshold for the wind shore heading."""
+# Independent offline audit; Rust authority: runtime-core/src/model_io.rs (fixed_point_inverse_response).
+# Registered diagnostic scope: shared/architecture_mirrors.json.
+
 import cmath
 import hashlib
 import json

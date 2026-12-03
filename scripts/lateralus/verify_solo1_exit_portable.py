@@ -1,4 +1,7 @@
 """Verify Solo 1 source responses through the original Post 2 blend."""
+# Independent offline audit; Rust authority: runtime-core/src/choreography_solo1.rs, runtime-core/src/choreography_solo1_gains.rs.
+# Registered diagnostic scope: shared/architecture_mirrors.json.
+
 import cmath
 import hashlib
 import json
