@@ -1,13 +1,24 @@
 import assert from 'node:assert/strict';
 import {chromium} from '../../frontend/node_modules/playwright/index.mjs';
-const base=process.argv[2]??'http://127.0.0.1:3224',browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH}:{})});
+const base=process.argv[2]??'http://127.0.0.1:3224',browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH}:{}),args:['--enable-unsafe-swiftshader']});
+let page;
+const errors=[],browserMessages=[];
+const remember=message=>{if(browserMessages.length<20)browserMessages.push(message.slice(0,500))};
 try{
- const page=await browser.newPage({viewport:{width:1600,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ page=await browser.newPage({viewport:{width:1600,height:1000}});page.on('pageerror',e=>errors.push(e.message));
+ page.on('console',message=>{if(['warning','error'].includes(message.type()))remember(`${message.type()}: ${message.text()}`)});
+ page.on('requestfailed',request=>remember(`Request failed: ${request.url()} ${request.failure()?.errorText}`));
  await page.goto(base+'/choreography');await page.waitForSelector('[data-cable="0"]',{state:'attached'});
  assert.match(await page.locator('#patchbay').innerText(),/Prototype data/);
  assert.match(await page.locator('#patchbay').innerText(),/session/);
  await page.locator('#grid td[data-row="4"]').first().waitFor();
  const reference=await page.evaluate(()=>fetch('/__rehearsal.json').then(r=>r.json()));
+ // The audio element exists before WASM/WebGL initialization installs its
+ // timeupdate listener. Seek only after that listener and media metadata exist.
+ await page.waitForFunction(()=>{
+  const preview=document.querySelector('#preview')?.contentWindow,audio=preview?.document.querySelector('audio');
+  return preview?.rehearsalReady===true&&audio?.readyState>=1&&Number.isFinite(audio.duration)&&audio.duration>10;
+ });
  const frame=page.frameLocator('#preview');await frame.locator('audio').evaluate(a=>{a.currentTime=10});
  await page.waitForFunction(()=>document.querySelector('[data-cable="0"]')?.classList.contains('is-active'));
  assert.match(await page.locator('[data-cable="0"]').getAttribute('class'),/is-active/);
@@ -90,4 +101,17 @@ try{
  if(!response.ok())assert.fail(`Choreography preview returned HTTP ${response.status()}: ${(await response.text()).slice(-16000)}`);
  const result=await response.json();assert.deepEqual(result.frames,reference.frames);
  assert.deepEqual(errors,[]);console.log('Session-only patch bay: Controls visibility, Crossover readouts, cable relayout, keyboard lane focus, active and zero-gain states; approved reference unchanged.');
+}catch(error){
+ let state;
+ try{state=await page?.evaluate(()=>{
+  const preview=document.querySelector('#preview'),frame=preview?.contentWindow,documentInFrame=preview?.contentDocument,audio=documentInFrame?.querySelector('audio');
+  const ranges=value=>value?Array.from({length:value.length},(_,i)=>[value.start(i),value.end(i)]):[];
+  return {
+   parent:{readyState:document.readyState,position:document.querySelector('#position')?.textContent,playhead:document.querySelector('#timeline-ruler')?.getAttribute('aria-valuenow'),error:document.querySelector('#error')?.textContent?.slice(0,1000),cableClass:document.querySelector('[data-cable="0"]')?.getAttribute('class')},
+   preview:{url:preview?.src,readyState:documentInFrame?.readyState,rehearsalReady:frame?.rehearsalReady===true,cue:documentInFrame?.querySelector('#cue')?.textContent?.slice(0,1000)},
+   audio:audio&&{readyState:audio.readyState,networkState:audio.networkState,currentTime:audio.currentTime,duration:audio.duration,paused:audio.paused,seeking:audio.seeking,error:audio.error&&{code:audio.error.code,message:audio.error.message},seekable:ranges(audio.seekable),buffered:ranges(audio.buffered)},
+  };
+ })}catch(diagnosticError){state={unavailable:diagnosticError.message}}
+ console.error('Patchbay browser diagnostics: '+JSON.stringify({pageErrors:errors.slice(0,20).map(message=>message.slice(0,500)),browserMessages,state}).slice(0,16000));
+ throw error;
 }finally{await browser.close()}
