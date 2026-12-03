@@ -1531,6 +1531,12 @@ impl std::fmt::Display for CycleBankError {
 
 impl std::error::Error for CycleBankError {}
 
+// Research instrumentation has private-stage access without changing the
+// production estimator or its public contract.
+#[cfg(test)]
+#[path = "../tests/support/cycle_measurement_probe.rs"]
+mod cycle_measurement_probe;
+
 #[cfg(test)]
 mod tests {
     use super::*;

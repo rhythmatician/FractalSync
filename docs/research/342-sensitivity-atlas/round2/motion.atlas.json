@@ -1,0 +1,412 @@
+{
+  "version": "experimental-sensitivity-atlas/2;exterior-preimage;value-bound-only",
+  "config": {
+    "chart": "cartesian",
+    "bounds": [
+      [
+        -12.0,
+        -3.0
+      ],
+      [
+        -0.25,
+        0.25
+      ]
+    ],
+    "residual_tolerance": 0.02,
+    "max_tile_depth": 6,
+    "max_leaves": 16,
+    "max_boundary_depth": 8,
+    "max_boundary_segments": 64,
+    "max_prefixes": 127,
+    "max_address_depth": 12,
+    "enclosure_method": "box",
+    "refinement_order": "largest_area_first",
+    "motion_domain": "pointwise_disks"
+  },
+  "nodes": [
+    {
+      "bounds": [
+        [
+          -12.0,
+          -3.0
+        ],
+        [
+          -0.25,
+          0.25
+        ]
+      ],
+      "depth": 0,
+      "kind": {
+        "status": "split",
+        "children": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "bounds": [
+        [
+          -12.0,
+          -7.5
+        ],
+        [
+          -0.25,
+          0.0
+        ]
+      ],
+      "depth": 1,
+      "kind": {
+        "status": "split",
+        "children": [
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "bounds": [
+        [
+          -7.5,
+          -3.0
+        ],
+        [
+          -0.25,
+          0.0
+        ]
+      ],
+      "depth": 1,
+      "kind": {
+        "status": "split",
+        "children": [
+          9,
+          10,
+          11,
+          12
+        ]
+      }
+    },
+    {
+      "bounds": [
+        [
+          -12.0,
+          -7.5
+        ],
+        [
+          0.0,
+          0.25
+        ]
+      ],
+      "depth": 1,
+      "kind": {
+        "status": "split",
+        "children": [
+          13,
+          14,
+          15,
+          16
+        ]
+      }
+    },
+    {
+      "bounds": [
+        [
+          -7.5,
+          -3.0
+        ],
+        [
+          0.0,
+          0.25
+        ]
+      ],
+      "depth": 1,
+      "kind": {
+        "status": "split",
+        "children": [
+          17,
+          18,
+          19,
+          20
+        ]
+      }
+    },
+    {
+      "bounds": [
+        [
+          -12.0,
+          -9.75
+        ],
+        [
+          -0.25,
+          -0.125
+        ]
+      ],
+      "depth": 2,
+      "kind": {
+        "status": "unresolved",
+        "reason": "continuous boundary cover exceeded its segment budget"
+      }
+    },
+    {
+      "bounds": [
+        [
+          -9.75,
+          -7.5
+        ],
+        [
+          -0.25,
+          -0.125
+        ]
+      ],
+      "depth": 2,
+      "kind": {
+        "status": "unresolved",
+        "reason": "continuous boundary cover exceeded its segment budget"
+      }
+    },
+    {
+      "bounds": [
+        [
+          -12.0,
+          -9.75
+        ],
+        [
+          -0.125,
+          0.0
+        ]
+      ],
+      "depth": 2,
+      "kind": {
+        "status": "unresolved",
+        "reason": "continuous boundary cover exceeded its segment budget"
+      }
+    },
+    {
+      "bounds": [
+        [
+          -9.75,
+          -7.5
+        ],
+        [
+          -0.125,
+          0.0
+        ]
+      ],
+      "depth": 2,
+      "kind": {
+        "status": "unresolved",
+        "reason": "continuous boundary cover exceeded its segment budget"
+      }
+    },
+    {
+      "bounds": [
+        [
+          -7.5,
+          -5.25
+        ],
+        [
+          -0.25,
+          -0.125
+        ]
+      ],
+      "depth": 2,
+      "kind": {
+        "status": "unresolved",
+        "reason": "continuous boundary cover exceeded its segment budget"
+      }
+    },
+    {
+      "bounds": [
+        [
+          -5.25,
+          -3.0
+        ],
+        [
+          -0.25,
+          -0.125
+        ]
+      ],
+      "depth": 2,
+      "kind": {
+        "status": "unresolved",
+        "reason": "boundary search DepthBudget"
+      }
+    },
+    {
+      "bounds": [
+        [
+          -7.5,
+          -5.25
+        ],
+        [
+          -0.125,
+          0.0
+        ]
+      ],
+      "depth": 2,
+      "kind": {
+        "status": "unresolved",
+        "reason": "continuous boundary cover exceeded its segment budget"
+      }
+    },
+    {
+      "bounds": [
+        [
+          -5.25,
+          -3.0
+        ],
+        [
+          -0.125,
+          0.0
+        ]
+      ],
+      "depth": 2,
+      "kind": {
+        "status": "unresolved",
+        "reason": "boundary search DepthBudget"
+      }
+    },
+    {
+      "bounds": [
+        [
+          -12.0,
+          -9.75
+        ],
+        [
+          0.0,
+          0.125
+        ]
+      ],
+      "depth": 2,
+      "kind": {
+        "status": "unresolved",
+        "reason": "continuous boundary cover exceeded its segment budget"
+      }
+    },
+    {
+      "bounds": [
+        [
+          -9.75,
+          -7.5
+        ],
+        [
+          0.0,
+          0.125
+        ]
+      ],
+      "depth": 2,
+      "kind": {
+        "status": "unresolved",
+        "reason": "continuous boundary cover exceeded its segment budget"
+      }
+    },
+    {
+      "bounds": [
+        [
+          -12.0,
+          -9.75
+        ],
+        [
+          0.125,
+          0.25
+        ]
+      ],
+      "depth": 2,
+      "kind": {
+        "status": "unresolved",
+        "reason": "continuous boundary cover exceeded its segment budget"
+      }
+    },
+    {
+      "bounds": [
+        [
+          -9.75,
+          -7.5
+        ],
+        [
+          0.125,
+          0.25
+        ]
+      ],
+      "depth": 2,
+      "kind": {
+        "status": "unresolved",
+        "reason": "continuous boundary cover exceeded its segment budget"
+      }
+    },
+    {
+      "bounds": [
+        [
+          -7.5,
+          -5.25
+        ],
+        [
+          0.0,
+          0.125
+        ]
+      ],
+      "depth": 2,
+      "kind": {
+        "status": "unresolved",
+        "reason": "continuous boundary cover exceeded its segment budget"
+      }
+    },
+    {
+      "bounds": [
+        [
+          -5.25,
+          -3.0
+        ],
+        [
+          0.0,
+          0.125
+        ]
+      ],
+      "depth": 2,
+      "kind": {
+        "status": "unresolved",
+        "reason": "boundary search DepthBudget"
+      }
+    },
+    {
+      "bounds": [
+        [
+          -7.5,
+          -5.25
+        ],
+        [
+          0.125,
+          0.25
+        ]
+      ],
+      "depth": 2,
+      "kind": {
+        "status": "unresolved",
+        "reason": "continuous boundary cover exceeded its segment budget"
+      }
+    },
+    {
+      "bounds": [
+        [
+          -5.25,
+          -3.0
+        ],
+        [
+          0.125,
+          0.25
+        ]
+      ],
+      "depth": 2,
+      "kind": {
+        "status": "unresolved",
+        "reason": "boundary search DepthBudget"
+      }
+    }
+  ],
+  "certificate_calls": 899,
+  "evaluated_prefixes": 19812
+}
