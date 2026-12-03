@@ -4,6 +4,8 @@
 
 use wasm_bindgen::prelude::*;
 
+mod trajectory;
+
 #[wasm_bindgen]
 pub struct CockpitRope(runtime_core::cockpit_rope::CockpitRope);
 

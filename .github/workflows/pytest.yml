@@ -42,6 +42,7 @@ jobs:
           cargo install wasm-pack --locked
           wasm-pack build wasm-orbit --target nodejs --out-dir ../tmp/final-wasm -- --features experimental-operational-field
           node scripts/check_bounded_wasm.cjs tmp/final-wasm/orbit_synth_wasm.js
+          node scripts/check_trajectory_wasm.cjs tmp/final-wasm/orbit_synth_wasm.js
 
   backend-tests:
     name: Backend Tests (Python)

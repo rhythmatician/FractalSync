@@ -17,6 +17,9 @@ select,button{font:inherit;padding:.45rem;background:#17202e;color:inherit;borde
 #annotation-panel p{margin:.2rem 0 .55rem}
 #annotation-panel output{display:block;margin-top:.55rem;color:#a5b9d1}
 #mark-mode[aria-pressed="true"]{border-color:#8fcdf6}
+#trajectory-panel{margin-top:.8rem;padding:.75rem;border:1px solid #37465f;border-radius:5px}
+#trajectory-panel p{margin:.2rem 0 .55rem}
+#trajectory-status{display:block;margin-top:.55rem;color:#a5b9d1}
 </style>
 <header><h1>Lateralus Ãƒâ€šÃ‚Â· Studio rehearsal</h1><span id="cue">Loading</span></header>
 <div class="video"><canvas aria-label="Julia rehearsal render"></canvas><canvas id="echo" aria-hidden="true"></canvas></div>
@@ -25,6 +28,13 @@ select,button{font:inherit;padding:.45rem;background:#17202e;color:inherit;borde
 <label><input id="chorus-background" type="checkbox" checked> Chorus fractal background</label>
 <label><input id="video-echo" type="checkbox" checked> Post-chorus video echo</label>
 <button id="mark-mode" aria-pressed="false">Annotate lyrics</button></div>
+<section id="trajectory-panel" aria-label="Continuous seed path audition">
+  <p>Continuous seed path: audition a separate path for the Julia parameter. Camera and presentation keep the recorded rehearsal.</p>
+  <label>Load path <input id="continuous-seed-file" type="file" accept=".json,application/json"></label>
+  <button id="restore-recorded-seed" disabled>Restore recorded replay</button>
+  <p>Pause playback to load or restore a path. Seeking starts a new audition position.</p>
+  <output id="trajectory-status" aria-live="polite">Recorded replay</output>
+</section>
 <section id="annotation-panel" hidden aria-label="Lyric annotation">
   <p>Play the track. Hold Space from the start of each phrase until it ends, then release during the rest.</p>
   <button id="undo-mark" disabled>Undo last</button>
@@ -44,6 +54,7 @@ select,button{font:inherit;padding:.45rem;background:#17202e;color:inherit;borde
 </filter></svg>
 <script type="module">
 import {JuliaRenderer} from '/src/lib/juliaRenderer.ts';
+import {ContinuousSeedPath} from '/src/lib/trajectory.ts';
 const canvas=document.querySelector('canvas');
 const echoCanvas=document.querySelector('#echo');
 const echo=echoCanvas.getContext('2d');
@@ -73,6 +84,16 @@ try {
   const score=await fetch('/__rehearsal.json').then(r=>{if(!r.ok)throw Error('Rehearsal data unavailable');return r.json()});
   const renderer=new JuliaRenderer(canvas);
   await renderer.init();
+  const trajectoryFile=document.querySelector('#continuous-seed-file');
+  const restoreRecorded=document.querySelector('#restore-recorded-seed');
+  const trajectoryStatus=document.querySelector('#trajectory-status');
+  let seedPath=null,trajectoryLoading=false,trajectoryRequest=0;
+  const updateTrajectoryControls=()=>{
+    trajectoryFile.disabled=!audio.paused||trajectoryLoading;
+    restoreRecorded.disabled=!audio.paused||trajectoryLoading||seedPath===null;
+  };
+  audio.addEventListener('play',updateTrajectoryControls);
+  audio.addEventListener('pause',updateTrajectoryControls);
   const backgroundToggle=document.querySelector('#chorus-background');
   const gl=canvas.getContext('webgl');
   let backgroundUniform,timeUniform;
@@ -138,13 +159,22 @@ for(const [time,label] of score.cues){
   let previous=-1,lastCue=-1;
   const draw=()=>{
     const t=audio.currentTime,k=Math.min(score.frames.length-1,Math.floor(t*score.fps));
-    if(k===previous)return;
+    if(k===previous&&!seedPath)return;
+    let seedJet;
+    if(seedPath){
+      try{seedJet=seedPath.sample(t);}
+      catch(error){
+        audio.pause();
+        trajectoryStatus.value='Path evaluation stopped: '+error.message;
+        return;
+      }
+    }
     previous=k;
     const index=score.cues.findLastIndex(([time])=>time<=t);
     if(index!==lastCue){lastCue=index;cue.textContent=score.cues[index][1];sections.selectedIndex=index;}
     const [real,imag,x,y,zoom,colorHue,colorSat,colorBright,palette,viewRotation=0]=score.frames[k];
     canvas.style.filter=filters[palette];
-    const params={juliaSeed:{real,imag},viewCenter:{real:x,imag:y},zoom,colorHue,colorSat,colorBright,viewRotation,speed:0};
+    const params={juliaSeed:seedJet?{real:seedJet[0],imag:seedJet[1]}:{real,imag},viewCenter:{real:x,imag:y},zoom,colorHue,colorSat,colorBright,viewRotation,speed:0};
     if(backgroundUniform===undefined){
       renderer.renderFrozen(params);
       const program=gl.getParameter(gl.CURRENT_PROGRAM);
@@ -162,6 +192,62 @@ const end=score.cues[index+1]?.[0]??Infinity;
     renderer.renderFrozen(params);
   drawEcho(k,echoToggle.checked&&label.startsWith('Post-chorus')&&!audio.seeking);
   };
+  trajectoryFile.addEventListener('change',async()=>{
+    const file=trajectoryFile.files?.[0];
+    if(!file)return;
+    if(!audio.paused){
+      trajectoryStatus.value='Pause playback before loading a path.';
+      trajectoryFile.value='';
+      return;
+    }
+    const request=++trajectoryRequest;
+    trajectoryLoading=true;
+    updateTrajectoryControls();
+    let candidate=null;
+    try{
+      candidate=await ContinuousSeedPath.load(await file.text(),audio.currentTime);
+      if(request!==trajectoryRequest)return;
+      if(!audio.paused)throw Error('Playback resumed. Pause and load the path again.');
+      // Loading is an explicit offline initialization, never a live retarget.
+      // Evaluate after asynchronous loading in case the paused playhead moved.
+      candidate.sample(audio.currentTime);
+      const oldPath=seedPath;
+      seedPath=candidate;
+      candidate=null;
+      oldPath?.free();
+      trajectoryStatus.value=file.name+' ('+seedPath.version+')';
+      previous=-1;
+      clearEcho();
+      draw();
+    }catch(error){
+      if(request===trajectoryRequest)trajectoryStatus.value='Path not loaded: '+error.message;
+    }finally{
+      candidate?.free();
+      if(request===trajectoryRequest){
+        trajectoryLoading=false;
+        trajectoryFile.value='';
+        updateTrajectoryControls();
+      }
+    }
+  });
+  restoreRecorded.addEventListener('click',()=>{
+    if(!audio.paused||trajectoryLoading)return;
+    ++trajectoryRequest;
+    seedPath?.free();
+    seedPath=null;
+    trajectoryStatus.value='Recorded replay';
+    updateTrajectoryControls();
+    previous=-1;
+    clearEcho();
+    draw();
+  });
+  window.addEventListener('pagehide',event=>{
+    if(event.persisted)return;
+    ++trajectoryRequest;
+    seedPath?.free();
+    seedPath=null;
+  });
+  updateTrajectoryControls();
   backgroundToggle.addEventListener('change',()=>{previous=-1;draw();});
   sections.addEventListener('change',()=>{audio.currentTime=Number(sections.value);draw();});
   document.querySelector('#full-screen').addEventListener('click',()=>document.documentElement.requestFullscreen());
