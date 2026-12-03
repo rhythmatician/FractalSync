@@ -33,11 +33,42 @@ derivative and nondegeneracy statements, rather than only checking substitutions
 
 ## Verification record
 
-Initial checkpoint: research contract and source provenance recorded. No new
-Lean theorem or rendering result is claimed at this checkpoint. The pinned
-environment is Lean 4.24.0 and the Mathlib revision in `formal/lake-manifest.json`.
-Accepted modules must be imported by `formal/FractalSync.lean`, pass
-`lake build --wfail`, and pass the unchanged transitive axiom audit.
+The first proof increment establishes the exact inverse of an orthogonal-affine
+inversion branch, its actual Fréchet derivative and conformal scale, the finite
+normalized-field recurrence, and the obstruction from a positive fixed terminal
+offset. It also proves the scalar branch equation's derivative, strict
+antitonicity, explicit tail bound and unique admissible scale criterion for
+`L > 1`. These are imported in `formal/FractalSync.lean`. The coordinatewise fold
+identification and complete effect-chart proofs remain in progress at this
+checkpoint.
+
+The pinned environment is Lean 4.24.0 and the Mathlib revision in
+`formal/lake-manifest.json`. Accepted increments run `lake build --wfail` and
+the unchanged `lake env lean Audit.lean` transitive axiom audit.
+
+| Module | Checked statements in this increment |
+| --- | --- |
+| `PseudoKleinianGeometry` | Two exact inverse identities; actual Fréchet derivative of the regular branch formula; exact norm of that derivative on every vector |
+| `PseudoKleinianRecursion` | Finite normalized-field recurrence; signed-shell recurrence and inverse transport; exact wall residual; strictly negative residual for positive offset and expansion; zero-offset wall correspondence |
+| `PseudoKleinianBranch` | Actual derivative and strict antitonicity of H; explicit upper bracket; unique scalar root above L>1 iff 0<K<H(L), under A,B≥0 and A+B>0 |
+
+The geometry module uses inversion radius `R`, so the shader's inversion size is
+`K = R²`. Its formula is an extension of one branch; it is not a proof that a
+point belongs to that branch. The recurrence module quantifies over the map,
+the local scale and the terminal function, with the accumulated scale defined
+along the actual finite orbit. Applying it to a shader requires the stated
+execution/guard conditions, rather than a numerical field being assumed to be
+a true signed distance function.
+
+## Relationship to rendered structures
+
+[VISIBLE_FINDINGS.md](VISIBLE_FINDINGS.md) records the targeted wall-point and
+unchanged-shader experiments, complete source, JSON results and registered images.
+Zero-offset walls transport exactly from depth N to N+1 on the admissible inverse
+branch. A positive fixed offset introduces the predicted nonzero field residual.
+The original shader also shows the associated local visual tradeoff: more small
+openings at zero offset, with more background. This does not justify a global
+offset policy or identify a perceptual control law.
 
 Numerical diagnostics will remain isolated here, with explicit finite-precision
 and branch-domain qualifications. They cannot establish perceptual salience,

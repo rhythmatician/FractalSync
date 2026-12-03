@@ -8,7 +8,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**2,057 explicit proved theorem/lemma declarations** across 176 result modules
+**2,072 explicit proved theorem/lemma declarations** across 179 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -94,6 +94,9 @@ by the separate transitive audit.
 
 | Module | Theorem/lemma declarations | Main scope |
 | --- | ---: | --- |
+| `PseudoKleinianBranch` | 5 | Actual H derivative, strict antitonicity, explicit tail bound, and unique admissible scalar root above L>1 |
+| `PseudoKleinianGeometry` | 4 | Exact orthogonal-affine inversion branch inverse, actual Fréchet derivative and conformal norm |
+| `PseudoKleinianRecursion` | 6 | Finite normalized-field recurrence, inverse wall transport and fixed-offset obstruction |
 | `Ruler` | 9 | Scalar ruler calculus and conditional field chain rule |
 | `RulerDifferential` | 20 | Actual field Hessians, scale derivatives, summit and reference origin |
 | `ScaleMetric` | 31 | Rank-one metric, inverse, determinant, eigen-directions, rotations |
@@ -272,7 +275,7 @@ by the separate transitive audit.
 | `JuliaEffectRhythm` | 20 | Absolute effect coordinates, cardioid disk/circle images, primitive rational resonances, chart guards and uniform-grid timing |
 | **Result-module subtotal** | **2,002** | Includes supporting lemmas |
 | `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
-| **Total** | **2,057** | Explicit theorem and lemma declarations |
+| **Total** | **2,072** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -1552,6 +1555,27 @@ PSD/holonomy criterion, epoch-pooling interval, perturbation estimates, or
 perceptual fit. Common-reference positivity itself needs no unit-modulus
 assumption; the gauge and magnitude theorems state their unit hypotheses.
 
+### #283: pseudo-Kleinian branch geometry and finite shells
+
+The [research note](../docs/research/pseudo-kleinian-lean/README.md) distinguishes
+these checked identities from the numerical wall/render experiments.
+`PseudoKleinianGeometry` proves both inverse identities for an orthogonal-affine
+inversion branch, its actual Fréchet derivative off the inversion center, and its
+conformal norm on every tangent vector. Its radius parameter R corresponds to
+shader inversion size R²; branch-domain membership is a separate obligation.
+
+`PseudoKleinianRecursion` defines the finite orbit-scale product and normalized
+terminal field. It proves the one-step field and shell recurrences, their inverse
+transport, the exact wall residual, strict negativity of that residual when the
+fixed offset is positive and the local scale exceeds one, and zero-offset zero-set
+correspondence. This relates consecutive depths. It does not prove exact
+self-similarity of a fixed-depth shell, shader IEEE arithmetic, camera clearance,
+or perceptual salience. `PseudoKleinianBranch` also proves the actual derivative
+and strict antitonicity of H, its explicit tail bound and upper bracket, and
+existence of a unique scalar root above L>1 iff K<H(L), for nonnegative A,B
+with A+B>0 and positive K. Identifying these scalars with the full coordinatewise
+fold branch and completing the native effect chart remain subsequent targets.
+
 ## Trust boundary and audit
 
 `Audit.lean` imports the umbrella module and traverses the checked environment's
@@ -1569,7 +1593,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 2,057 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 2,072 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify

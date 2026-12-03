@@ -176,4 +176,7 @@ import FractalSync.JuliaEffectContours
 import FractalSync.JuliaEffectMetric
 import FractalSync.JuliaBranchMonodromy
 import FractalSync.JuliaEffectRhythm
+import FractalSync.PseudoKleinianGeometry
+import FractalSync.PseudoKleinianRecursion
+import FractalSync.PseudoKleinianBranch
 /-! Development-time mathematical research for FractalSync. -/
