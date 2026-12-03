@@ -15,7 +15,7 @@
 
 use crate::choreography_routing::Bounds;
 #[cfg(test)]
-use crate::manifold;
+use crate::manifold_geometry as manifold;
 use crate::project_map_path::{
     Connection, ConnectionSample, MapGeometry, MapJets, MapNode, MapPath, MapSegmentDiagnostics,
 };

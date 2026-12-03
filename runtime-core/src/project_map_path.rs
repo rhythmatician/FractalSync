@@ -29,7 +29,7 @@ use crate::choreography_routing::Bounds;
 use crate::geometry_provider::{
     GeometryJet, GeometryValidity, AUTHORING_GEOMETRY_PROVIDER_VERSION, GEOMETRY_PROVIDER_VERSION,
 };
-use crate::manifold::{self, ManifoldConfig};
+use crate::manifold_geometry::{self as manifold, ManifoldConfig};
 use crate::project_spline::{
     CompiledSpline, EndpointContinuation, JetNode, Spline, SplineCoordinate,
 };
