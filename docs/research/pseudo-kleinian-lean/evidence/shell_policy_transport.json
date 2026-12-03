@@ -1,0 +1,483 @@
+{
+  "epsilon": 0.009333333333333334,
+  "source_depth": 11,
+  "target_depth": 12,
+  "sample_grid": {
+    "resolution": 401,
+    "plane_half_extent": 0.3,
+    "bisection_steps": 42
+  },
+  "source_root_count": 1706,
+  "rejected_sign_jumps": 0,
+  "all_bisection_abs_residual": {
+    "min": 8.673617379884035e-19,
+    "median": 9.519295074422729e-17,
+    "p95": 3.120333852413282e-16,
+    "max": 5.776629175002768e-16
+  },
+  "admissible_pulled_roots": 1260,
+  "source_abs_field": {
+    "min": 1.3010426069826053e-18,
+    "median": 1.0278236595162582e-16,
+    "p95": 3.3267659460545214e-16,
+    "max": 5.776629175002768e-16
+  },
+  "transport_identity_abs_error": {
+    "min": 4.51750887520305e-22,
+    "median": 1.8829027457476575e-17,
+    "p95": 2.1735019069434357e-16,
+    "max": 4.2460309921309524e-16
+  },
+  "next_depth_abs_field": {
+    "min": 6.505213034913027e-19,
+    "median": 9.020562075079397e-17,
+    "p95": 2.945126781339624e-16,
+    "max": 4.77048955893622e-16
+  },
+  "same_depth_abs_field": {
+    "min": 6.5864027266615294e-06,
+    "median": 0.032453301993684666,
+    "p95": 0.06796020424507808,
+    "max": 0.07771567663869244
+  },
+  "inverse_forward_roundtrip": {
+    "min": 0.0,
+    "median": 1.2412670766236366e-16,
+    "p95": 3.3766115072321297e-16,
+    "max": 5.881301029635769e-16
+  },
+  "inverse_forward_scale_max_error": 6.661338147750939e-16,
+  "scale_quantiles": {
+    "min": 1.0009514669742392,
+    "median": 1.2338791634235542,
+    "p95": 1.7943413689946244,
+    "max": 1.8517939301238084
+  },
+  "minimum_x_fold_margin": 0.792021149819641,
+  "minimum_yz_fold_margin": 0.010031589780413519,
+  "minimum_multiplier_margin": 0.0009514669742392012,
+  "source_trace": {
+    "minimum_executed_outer_steps": 11,
+    "maximum_executed_outer_steps": 11,
+    "maximum_outer_norm_inf": 2.5681585388576234,
+    "minimum_folded_radius_squared": 0.7156501745096737,
+    "guard_floor_activated": false
+  },
+  "target_trace": {
+    "minimum_executed_outer_steps": 12,
+    "maximum_executed_outer_steps": 12,
+    "maximum_outer_norm_inf": 2.5681585388576234,
+    "minimum_folded_radius_squared": 0.5742971627134004,
+    "guard_floor_activated": false
+  },
+  "nearest_seed_chain": [
+    {
+      "depth": 11,
+      "point": [
+        2.0057924283078616,
+        0.24163345696322847,
+        0.9453156868089608
+      ],
+      "abs_field": 8.543513119185775e-17,
+      "distance_from_numerical_mark": 0.011811910475968582,
+      "trace": {
+        "minimum_executed_outer_steps": 11,
+        "maximum_executed_outer_steps": 11,
+        "maximum_outer_norm_inf": 2.0336394953596173,
+        "minimum_folded_radius_squared": 0.9354531194064852,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.1367930453052508
+    },
+    {
+      "depth": 12,
+      "point": [
+        1.9854553076173211,
+        0.23940457595793083,
+        0.9365958836624164
+      ],
+      "abs_field": 7.502679033599691e-17,
+      "distance_from_numerical_mark": 0.010436100387068445,
+      "trace": {
+        "minimum_executed_outer_steps": 12,
+        "maximum_executed_outer_steps": 12,
+        "maximum_outer_norm_inf": 2.0336394953596173,
+        "minimum_folded_radius_squared": 0.9354531194064849,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.1172946641715356
+    },
+    {
+      "depth": 13,
+      "point": [
+        2.003110408428682,
+        0.24158763539614467,
+        0.9451364241906841
+      ],
+      "abs_field": 8.933825901280557e-17,
+      "distance_from_numerical_mark": 0.009300647634329244,
+      "trace": {
+        "minimum_executed_outer_steps": 13,
+        "maximum_executed_outer_steps": 13,
+        "maximum_outer_norm_inf": 2.0336394953596177,
+        "minimum_folded_radius_squared": 0.9354531194064831,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.136237722463221
+    },
+    {
+      "depth": 14,
+      "point": [
+        1.9878004273073686,
+        0.23948125468519865,
+        0.9368958653149646
+      ],
+      "abs_field": 7.892991815694472e-17,
+      "distance_from_numerical_mark": 0.008219348491782819,
+      "trace": {
+        "minimum_executed_outer_steps": 14,
+        "maximum_executed_outer_steps": 14,
+        "maximum_outer_norm_inf": 2.0336394953596177,
+        "minimum_folded_radius_squared": 0.9354531194064831,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.1180020473244987
+    },
+    {
+      "depth": 15,
+      "point": [
+        2.0010214713742394,
+        0.24150336337159778,
+        0.9448067361261067
+      ],
+      "abs_field": 2.0079424234431542e-16,
+      "distance_from_numerical_mark": 0.00732276168208113,
+      "trace": {
+        "minimum_executed_outer_steps": 15,
+        "maximum_executed_outer_steps": 15,
+        "maximum_outer_norm_inf": 2.033639495359619,
+        "minimum_folded_radius_squared": 0.9354531194064835,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.1354093333692785
+    },
+    {
+      "depth": 16,
+      "point": [
+        1.9896190790164994,
+        0.23958175732480558,
+        0.9372890506088397
+      ],
+      "abs_field": 2.250803710079907e-16,
+      "distance_from_numerical_mark": 0.006473773129217966,
+      "trace": {
+        "minimum_executed_outer_steps": 16,
+        "maximum_executed_outer_steps": 16,
+        "maximum_outer_norm_inf": 2.0336394953596195,
+        "minimum_folded_radius_squared": 0.9354531194064827,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.1188977364339054
+    },
+    {
+      "depth": 17,
+      "point": [
+        1.999408706423414,
+        0.24139986035333338,
+        0.944401812784666
+      ],
+      "abs_field": 1.5807667674838655e-16,
+      "distance_from_numerical_mark": 0.0057652890133703515,
+      "trace": {
+        "minimum_executed_outer_steps": 17,
+        "maximum_executed_outer_steps": 17,
+        "maximum_outer_norm_inf": 2.033639495359619,
+        "minimum_folded_radius_squared": 0.9354531194064832,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.1344549913171482
+    },
+    {
+      "depth": 18,
+      "point": [
+        1.9910178344250966,
+        0.23969206573600896,
+        0.9377205979318306
+      ],
+      "abs_field": 6.136584296267955e-17,
+      "distance_from_numerical_mark": 0.005099014576453742,
+      "trace": {
+        "minimum_executed_outer_steps": 18,
+        "maximum_executed_outer_steps": 18,
+        "maximum_outer_norm_inf": 2.0336394953596177,
+        "minimum_folded_radius_squared": 0.9354531194064849,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.1198645656692905
+    },
+    {
+      "depth": 19,
+      "point": [
+        1.998174681310118,
+        0.2412899506062288,
+        0.9439718251108687
+      ],
+      "abs_field": 5.4860629927766524e-17,
+      "distance_from_numerical_mark": 0.004539022203946483,
+      "trace": {
+        "minimum_executed_outer_steps": 19,
+        "maximum_executed_outer_steps": 19,
+        "maximum_outer_norm_inf": 2.0336394953596177,
+        "minimum_folded_radius_squared": 0.9354531194064849,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.1334722891423328
+    },
+    {
+      "depth": 20,
+      "point": [
+        1.9920841939070992,
+        0.23980290758753342,
+        0.9381542321740332
+      ],
+      "abs_field": 7.914675859144182e-18,
+      "distance_from_numerical_mark": 0.0040162030255179075,
+      "trace": {
+        "minimum_executed_outer_steps": 20,
+        "maximum_executed_outer_steps": 20,
+        "maximum_outer_norm_inf": 2.033639495359617,
+        "minimum_folded_radius_squared": 0.9354531194064862,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.120826060324842
+    },
+    {
+      "depth": 21,
+      "point": [
+        1.997239253972427,
+        0.241181854309479,
+        0.94354893199711
+      ],
+      "abs_field": 7.047314121155779e-18,
+      "distance_from_numerical_mark": 0.0035735951839638773,
+      "trace": {
+        "minimum_executed_outer_steps": 21,
+        "maximum_executed_outer_steps": 21,
+        "maximum_outer_norm_inf": 2.033639495359617,
+        "minimum_folded_radius_squared": 0.9354531194064862,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.1325230523044243
+    },
+    {
+      "depth": 22,
+      "point": [
+        1.992889445669713,
+        0.23990845374549166,
+        0.9385671486635552
+      ],
+      "abs_field": 6.179952383167375e-18,
+      "distance_from_numerical_mark": 0.0031633018408494537,
+      "trace": {
+        "minimum_executed_outer_steps": 22,
+        "maximum_executed_outer_steps": 22,
+        "maximum_outer_norm_inf": 2.033639495359617,
+        "minimum_folded_radius_squared": 0.9354531194064862,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.1217349305552742
+    },
+    {
+      "depth": 23,
+      "point": [
+        1.9965372400104704,
+        0.24108053193246456,
+        0.9431525397357885
+      ],
+      "abs_field": 5.637851296924623e-18,
+      "distance_from_numerical_mark": 0.002813547926550471,
+      "trace": {
+        "minimum_executed_outer_steps": 23,
+        "maximum_executed_outer_steps": 23,
+        "maximum_outer_norm_inf": 2.033639495359617,
+        "minimum_folded_radius_squared": 0.9354531194064862,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.1316437614581771
+    },
+    {
+      "depth": 24,
+      "point": [
+        1.9934912159914333,
+        0.2400053278096053,
+        0.9389461382852841
+      ],
+      "abs_field": 4.87890977618477e-18,
+      "distance_from_numerical_mark": 0.002491484879875465,
+      "trace": {
+        "minimum_executed_outer_steps": 24,
+        "maximum_executed_outer_steps": 24,
+        "maximum_outer_norm_inf": 2.033639495359617,
+        "minimum_folded_radius_squared": 0.9354531194064862,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.1225644554194787
+    },
+    {
+      "depth": 25,
+      "point": [
+        1.9960161457822794,
+        0.2409886813212126,
+        0.9427932028097241
+      ],
+      "abs_field": 2.6725583551767684e-17,
+      "distance_from_numerical_mark": 0.0022151922219734955,
+      "trace": {
+        "minimum_executed_outer_steps": 25,
+        "maximum_executed_outer_steps": 25,
+        "maximum_outer_norm_inf": 2.0336394953596177,
+        "minimum_folded_radius_squared": 0.9354531194064855,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.1308533347149714
+    },
+    {
+      "depth": 26,
+      "point": [
+        1.9939357213278268,
+        0.24009186070945762,
+        0.9392846713207482
+      ],
+      "abs_field": 2.3635607360183997e-17,
+      "distance_from_numerical_mark": 0.0019623075806730972,
+      "trace": {
+        "minimum_executed_outer_steps": 26,
+        "maximum_executed_outer_steps": 26,
+        "maximum_outer_norm_inf": 2.0336394953596177,
+        "minimum_folded_radius_squared": 0.9354531194064855,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.1233020812528813
+    },
+    {
+      "depth": 27,
+      "point": [
+        1.9956340805873798,
+        0.2409074684590891,
+        0.9424754827658989
+      ],
+      "abs_field": 2.108773225484306e-17,
+      "distance_from_numerical_mark": 0.001744124991480571,
+      "trace": {
+        "minimum_executed_outer_steps": 27,
+        "maximum_executed_outer_steps": 27,
+        "maximum_outer_norm_inf": 2.0336394953596177,
+        "minimum_folded_radius_squared": 0.9354531194064855,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.1301588561281766
+    },
+    {
+      "depth": 28,
+      "point": [
+        1.9942597345769144,
+        0.24016753661425563,
+        0.9395807297425333
+      ],
+      "abs_field": 1.3948260949026015e-16,
+      "distance_from_numerical_mark": 0.001545491653929905,
+      "trace": {
+        "minimum_executed_outer_steps": 28,
+        "maximum_executed_outer_steps": 28,
+        "maximum_outer_norm_inf": 2.033639495359624,
+        "minimum_folded_radius_squared": 0.935453119406482,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.123944715134276
+    },
+    {
+      "depth": 29,
+      "point": [
+        1.9953579003554143,
+        0.2408370562798696,
+        0.9422000170319929
+      ],
+      "abs_field": 1.135701775678566e-16,
+      "distance_from_numerical_mark": 0.0013732607095495275,
+      "trace": {
+        "minimum_executed_outer_steps": 29,
+        "maximum_executed_outer_steps": 29,
+        "maximum_outer_norm_inf": 2.033639495359623,
+        "minimum_folded_radius_squared": 0.9354531194064855,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.129559730636707
+    },
+    {
+      "depth": 30,
+      "point": [
+        1.9944922816279835,
+        0.2402325870159269,
+        0.939835219190749
+      ],
+      "abs_field": 1.4690939437178585e-17,
+      "distance_from_numerical_mark": 0.0012171867029377116,
+      "trace": {
+        "minimum_executed_outer_steps": 30,
+        "maximum_executed_outer_steps": 30,
+        "maximum_outer_norm_inf": 2.0336394953596177,
+        "minimum_folded_radius_squared": 0.9354531194064856,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": true,
+      "next_step_scale": 1.1244953105644815
+    },
+    {
+      "depth": 31,
+      "point": [
+        1.995161597954758,
+        0.24077698187999805,
+        0.9419649946419317
+      ],
+      "abs_field": 9.223849982420429e-17,
+      "distance_from_numerical_mark": 0.0010812775355925832,
+      "trace": {
+        "minimum_executed_outer_steps": 31,
+        "maximum_executed_outer_steps": 31,
+        "maximum_outer_norm_inf": 2.0336394953596235,
+        "minimum_folded_radius_squared": 0.9354531194064813,
+        "guard_floor_activated": false
+      },
+      "next_step_admissible": null,
+      "next_step_scale": null
+    }
+  ],
+  "chain_summary": {
+    "seed_radius_from_numerical_mark": 0.011811910475968582,
+    "maximum_radius_from_numerical_mark": 0.011811910475968582,
+    "final_radius_from_numerical_mark": 0.0010812775355925832,
+    "all_20_inverse_steps_admissible": true,
+    "maximum_abs_field": 2.250803710079907e-16,
+    "inside_radius_0_04_about_numerical_mark": true
+  },
+  "mark_multiplier": 1.1268922430225832
+}

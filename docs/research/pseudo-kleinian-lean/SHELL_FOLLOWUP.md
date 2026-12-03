@@ -93,9 +93,18 @@ four in `PseudoKleinianDomain`. The initial 94 declarations remain unchanged.
 The full `lake build --wfail` passed with 2,953 jobs; the unchanged transitive
 axiom audit passed for 4,874 project declarations with only `propext`,
 `Classical.choice`, and `Quot.sound`. The exact-rational enclosure script and
-Python compilation check passed. The
-render calibration and finite-neighborhood contraction work are in progress;
-no completed visual improvement or final experiment result is asserted here.
+Python compilation check passed. This proof checkpoint was pushed as `60cdce0`.
+
+The [matched-coverage experiment](SHELL_EXPERIMENT.md) is now complete. A terminal
+offset of 0.009333333333333334 gives 89.59% foreground at the reference view,
+against 90.09% for the original world offset. It still produces the broad smooth
+panels. The exact transport prediction succeeds, including an admitted 20-step
+wall chain starting inside the radius-0.04 neighborhood, but the visual
+improvement hypothesis fails in this preset. The note records the held-out views,
+march refinement, source code and complete evidence.
+
+The finite-neighborhood contraction proof and a finite depth-window union pilot
+continue separately. Their incomplete work is not included in this checkpoint.
 
 Reproduce the enclosure calculation from the repository root:
 
