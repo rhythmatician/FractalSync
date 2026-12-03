@@ -7,6 +7,11 @@ separate predictable detuning from locking, and expose landmark/crop sensitivity
 It extends the [two-stage spectra study](two-stage-perceptual-spectra.md)
 without changing runtime or training contracts.
 
+Issue #283, post-#284: [Observable complexity and laptop deployment](283-observable-complexity.md)
+connects recursive enclosures to visibility, proves sufficient refinement budgets,
+checks actual LOD transition motion, and separates authoritative execution from
+rendering schedules. Performance still requires measurements on the live laptop.
+
 Issue #283: [Recursive architecture and flight](283-recursive-architecture.md)
 develops proof contracts for the prospective 3D exploration. This work leaves
 the current Julia renderer, Player, and runtime contracts unchanged.

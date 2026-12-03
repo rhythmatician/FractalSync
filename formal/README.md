@@ -1,5 +1,13 @@
 # Lean research contracts
 
+Issue #283, post-#284: the [observable-complexity note](../docs/research/283-observable-complexity.md)
+adds 167 checked declarations across seventeen modules: local/cached visibility,
+constructive tolerance depths and work scaling, output-sensitive traversal,
+screen covering/packing, actual infinite-geometry derivatives, LOD transitions,
+hysteresis, render-independent authoritative traces, feedback drift, an
+occlusion obstruction and conserved-mass filtered aggregation. An explicit sinusoidal affine fixture discharges the
+infinite-motion hypotheses.
+
 Issue #283: the [recursive architecture and flight note](../docs/research/283-recursive-architecture.md)
 maps 250 new explicit proved declarations across 28 modules to the seven
 prospective 3D research directions. These include the complete binary
@@ -14,7 +22,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**2,428 explicit proved theorem/lemma declarations** across 218 result modules
+**2,595 explicit proved theorem/lemma declarations** across 235 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -100,6 +108,23 @@ by the separate transitive audit.
 
 | Module | Theorem/lemma declarations | Main scope |
 | --- | ---: | --- |
+| `AdaptiveLODCompleteness` | 3 | Positive decreasing work potential gives actual scheduler acceptance and whole-frontier Hausdorff fidelity under sufficient fuel/capacity |
+| `DepthCertifiedLOD` | 8 | Constructed full-tree work potential, actual scheduler completeness from geometric error, least natural logarithmic cutoff and explicit tree budget |
+| `FilteredLOD` | 8 | Conserved-mass additive observation aggregation, normalized error independent of sample count, and spatial-kernel/material-summary error separation |
+| `GeometricWorkScaling` | 4 | Positive branching exponent and worst-case tolerance scaling below 2b(C/epsilon)^d, without a dimension/optimality claim |
+| `ObservableTraversal` | 5 | Actual scheduler inspections/expansions/generated references bounded by frontier size under nonunary branching, abstract cost and exact unary-chain obstruction |
+| `OcclusionStability` | 5 | Depth-gap visibility stability, arbitrarily small labeled-layer perturbations with fixed color jump, and failure of a vanishing color modulus from projected Hausdorff distance |
+| `RecursiveLocalProjection` | 8 | Sharper centered perspective bound, inverted scalar radius acceptance test and two-sided projected certificate for an actual nonempty infinite subtree |
+| `RecursiveMotionLimit` | 17 | Constructed actual infinite affine motion with fixed linear parts, first/second derivatives, uniform derivative convergence and geometric jet tails |
+| `RecursiveMotionLimitFixture` | 9 | Literal x/2+sin(t) fixture with discharged bounds, exact 2sin/2cos/-2sin jets, nonzero velocity and actual jet truncation bounds |
+| `RecursiveVisibility` | 10 | Generator-derived subtree frustum exclusion, shrinking infinite-subtree enclosures and ball-derived near-plane/projected-error certificates |
+| `RecursiveVisibilityMotion` | 3 | Cached culling remains valid under quantified center/camera motion, plane rotation and threshold variation; generator-derived closure exclusion |
+| `RenderBudgetIndependence` | 12 | Exact authoritative state/output trace, causal prefixes, batching and integer sample-clock invariance under arbitrary presentation interleavings |
+| `RenderBudgetFeedback` | 11 | Actual observation/policy/Physics sensitivity composition, trajectory accumulation, contractive bound and attained unbounded linear budget-bias drift |
+| `ScreenCovering` | 11 | Internal screen covers indexed by occupied floor cells, exact finite cardinality, packing lower bound and two-sided Hausdorff certificates in the product maximum metric |
+| `TemporalLOD` | 12 | Actual matched-blend position/velocity/acceleration, quantitative transition error, inherited positive depth and projected motion |
+| `TemporalLODHysteresis` | 12 | Defined two-state hysteresis, noise-adjusted dwell time, finite-window switch count and exclusion of finite-time switch accumulation |
+| `TemporalLODTransition` | 29 | Actual held quintic transition with globally C² joins, sharp speed and conservative acceleration bounds, matched-curve error budgets and exact feasibility of sufficient speed/dwell budgets |
 | `RecursiveContraction` | 14 | Actual recursive limit set, fixed-set identity, two-sided Hausdorff truncation, seed independence, ball enclosure and common solid-thickening bounds |
 | `RecursiveFiniteGeometry` | 4 | Finite-word/address identification, actual finite approximations for finite alphabets and cardinality at most branching^depth |
 | `RecursiveParameterStability` | 5 | Local generator perturbations, parameter-Lipschitz address limits and Hausdorff stability of whole morphology families |
@@ -1686,7 +1711,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 2,178 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 2,595 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify

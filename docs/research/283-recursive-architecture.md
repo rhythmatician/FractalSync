@@ -1,5 +1,11 @@
 # Recursive architecture and flight: mathematical research for #283
 
+Follow-up: [observable complexity and laptop deployment](283-observable-complexity.md)
+extends these results with certified visibility, sufficient refinement resources,
+temporal LOD, rendering noninterference and actual infinite-address derivatives
+for fixed linear generators with moving translations. The counts and scope below
+describe the original #284 increment.
+
 Status: development-time Lean research for the candidate architecture in
 [issue #283](https://github.com/rhythmatician/FractalSync/issues/283). These
 results do not select a generator or change the current FractalSync roadmap.
