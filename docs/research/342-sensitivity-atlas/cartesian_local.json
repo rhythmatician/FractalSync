@@ -1,0 +1,1102 @@
+{
+  "version": "experimental-sensitivity-atlas/1;exterior-preimage;value-bound-only",
+  "config": {
+    "chart": "cartesian",
+    "bounds": [
+      [
+        -10.125,
+        -9.875
+      ],
+      [
+        -0.125,
+        0.125
+      ]
+    ],
+    "residual_tolerance": 0.01,
+    "max_tile_depth": 6,
+    "max_leaves": 16,
+    "max_boundary_depth": 8,
+    "max_boundary_segments": 128,
+    "max_prefixes": 127,
+    "max_address_depth": 12
+  },
+  "nodes": [
+    {
+      "bounds": [
+        [
+          -10.125,
+          -9.875
+        ],
+        [
+          -0.125,
+          0.125
+        ]
+      ],
+      "depth": 0,
+      "kind": {
+        "status": "accepted",
+        "residual_upper_exact": "1219143362543250150885781/1208925819614629174706176",
+        "boundary": [
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -10.125,
+                -10.1171875
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "304321716822049589007663/302231454903657293676544",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -10.1171875,
+                -10.109375
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "608648869552814724346395/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -10.109375,
+                -10.1015625
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "304327158985213314214793/302231454903657293676544",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -10.1015625,
+                -10.09375
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "304329889468862524277335/302231454903657293676544",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -10.09375,
+                -10.0859375
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "1217330504991344025754959/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -10.0859375,
+                -10.078125
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "1217341477370804616565531/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -10.078125,
+                -10.0703125
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "152169059387056093676583/151115727451828646838272",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -10.0703125,
+                -10.0625
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "608681749125621204954895/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -10.0625,
+                -10.0546875
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "304343636729625625031285/302231454903657293676544",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -10.0546875,
+                -10.046875
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "1217385621181898660448573/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -10.046875,
+                -10.0390625
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "1217396721125455102690257/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -10.0390625,
+                -10.03125
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "608703923416776227246633/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -10.03125,
+                -10.0234375
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "608709499195464807569651/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -10.0234375,
+                -10.015625
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "1217430175882685622831067/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -10.015625,
+                -10.0078125
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "608720689697140766766105/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -10.0078125,
+                -10.0
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "38045394031610697232743/37778931862957161709568",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -10.0,
+                -9.9921875
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "608731932410329365615391/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -9.9921875,
+                -9.984375
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "608737573454094645998505/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -9.984375,
+                -9.9765625
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "1217486455361062143233971/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -9.9765625,
+                -9.96875
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "608748895133288511345131/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -9.96875,
+                -9.9609375
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "608754575856203603165619/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -9.9609375,
+                -9.953125
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "304380134946650367612117/302231454903657293676544",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -9.953125,
+                -9.9453125
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "1217531954577586066010159/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -9.9453125,
+                -9.9375
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "304385849043541676335691/302231454903657293676544",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -9.9375,
+                -9.9296875
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "1217554864665530561231089/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -9.9296875,
+                -9.921875
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "1217566360141248278528907/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -9.921875,
+                -9.9140625
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "608788941345637999184861/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -9.9140625,
+                -9.90625
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "1217589432405957395069331/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -9.90625,
+                -9.8984375
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "38050031543000803931665/37778931862957161709568",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -9.8984375,
+                -9.890625
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "608806306846302946611039/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -9.890625,
+                -9.8828125
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "608812122723608260443511/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 0,
+            "bounds": [
+              [
+                -9.8828125,
+                -9.875
+              ],
+              [
+                -0.125,
+                -0.125
+              ]
+            ],
+            "residual_upper_exact": "608817952365886020986613/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -10.125,
+                -10.1171875
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "304321716822049589007663/302231454903657293676544",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -10.1171875,
+                -10.109375
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "608648869552814724346395/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -10.109375,
+                -10.1015625
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "304327158985213314214793/302231454903657293676544",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -10.1015625,
+                -10.09375
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "304329889468862524277335/302231454903657293676544",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -10.09375,
+                -10.0859375
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "1217330504991344025754959/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -10.0859375,
+                -10.078125
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "1217341477370804616565531/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -10.078125,
+                -10.0703125
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "152169059387056093676583/151115727451828646838272",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -10.0703125,
+                -10.0625
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "608681749125621204954895/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -10.0625,
+                -10.0546875
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "304343636729625625031285/302231454903657293676544",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -10.0546875,
+                -10.046875
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "1217385621181898660448573/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -10.046875,
+                -10.0390625
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "1217396721125455102690257/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -10.0390625,
+                -10.03125
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "608703923416776227246633/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -10.03125,
+                -10.0234375
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "608709499195464807569651/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -10.0234375,
+                -10.015625
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "1217430175882685622831067/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -10.015625,
+                -10.0078125
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "608720689697140766766105/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -10.0078125,
+                -10.0
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "38045394031610697232743/37778931862957161709568",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -10.0,
+                -9.9921875
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "608731932410329365615391/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -9.9921875,
+                -9.984375
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "608737573454094645998505/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -9.984375,
+                -9.9765625
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "1217486455361062143233971/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -9.9765625,
+                -9.96875
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "608748895133288511345131/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -9.96875,
+                -9.9609375
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "608754575856203603165619/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -9.9609375,
+                -9.953125
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "304380134946650367612117/302231454903657293676544",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -9.953125,
+                -9.9453125
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "1217531954577586066010159/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -9.9453125,
+                -9.9375
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "304385849043541676335691/302231454903657293676544",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -9.9375,
+                -9.9296875
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "1217554864665530561231089/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -9.9296875,
+                -9.921875
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "1217566360141248278528907/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -9.921875,
+                -9.9140625
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "608788941345637999184861/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -9.9140625,
+                -9.90625
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "1217589432405957395069331/1208925819614629174706176",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -9.90625,
+                -9.8984375
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "38050031543000803931665/37778931862957161709568",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -9.8984375,
+                -9.890625
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "608806306846302946611039/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -9.890625,
+                -9.8828125
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "608812122723608260443511/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 1,
+            "bounds": [
+              [
+                -9.8828125,
+                -9.875
+              ],
+              [
+                0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "608817952365886020986613/604462909807314587353088",
+            "evaluated_prefixes": 13,
+            "address_depth": 5
+          },
+          {
+            "edge": 2,
+            "bounds": [
+              [
+                -10.125,
+                -10.125
+              ],
+              [
+                -0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "609278476028896227936945/604462909807314587353088",
+            "evaluated_prefixes": 11,
+            "address_depth": 4
+          },
+          {
+            "edge": 3,
+            "bounds": [
+              [
+                -9.875,
+                -9.875
+              ],
+              [
+                -0.125,
+                0.125
+              ]
+            ],
+            "residual_upper_exact": "1219143362543250150885781/1208925819614629174706176",
+            "evaluated_prefixes": 11,
+            "address_depth": 4
+          }
+        ]
+      }
+    }
+  ],
+  "certificate_calls": 128,
+  "evaluated_prefixes": 2524
+}
