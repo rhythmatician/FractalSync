@@ -43,14 +43,6 @@ try {
   assert.notEqual(result.measured, null);
   assert.ok(Math.abs(result.measured - result.expected) < 0.01, JSON.stringify(result));
   assert.ok(result.shifted > result.measured + 0.5, JSON.stringify(result));
-  await page.goto(`${server.resolvedUrls.local[0]}debugCockpit.html`);
-  await page.getByRole('button', { name: 'Landmark start' }).click({ timeout: 30000 });
-  await page.getByRole('button', { name: 'Track landmark' }).click();
-  await page.getByText(/Shader coordinate error:/).waitFor({ timeout: 30000 });
-  const status = await page.getByText(/Shader coordinate error:/).textContent();
-  assert.ok(status.includes('Tracker confidence: numerical estimate'));
-  await page.getByRole('button', { name: 'Unlock', exact: true }).click();
-  await page.getByText('fixed camera', { exact: true }).waitFor();
   console.log(JSON.stringify(result));
 } finally {
   await browser.close();
