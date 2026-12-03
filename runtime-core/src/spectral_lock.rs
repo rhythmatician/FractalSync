@@ -241,6 +241,18 @@ impl SpectralPath {
         }
         // Use the observed angle (within roundoff of target), so no snap
         // or tiny angular drift is introduced by the radial excursion.
+        Self::scale_excursion(start, scale, max_speed, config)
+    }
+
+    /// Same radial gesture for the unlocked and partial-bias controls, so
+    /// the comparison can differ only in the acquired turn coordinate.
+    pub fn scale_excursion(
+        start: SteeringState,
+        scale: f64,
+        max_speed: f64,
+        config: &ManifoldConfig,
+    ) -> Result<Self, String> {
+        let from = coordinates(start.position).ok_or("invalid starting chart position")?;
         let to = EffectPoint { scale, turn: from.turn };
         Self::plan(start, from, to, max_speed, config)
     }
@@ -457,8 +469,9 @@ mod tests {
 
     #[test]
     fn acquire_then_sweep_preserves_contour_and_matches_analytic_velocity() {
-        let _guard = crate::distance_field::global_test_mutex().lock()
-            .unwrap_or_else(|error| error.into_inner());
+        // Use the existing analytic provider fixture rather than assuming a
+        // raster asset remains loaded by another test.
+        crate::geometry_provider::with_test_plane(|| {
         let cfg = ManifoldConfig::default();
         let target = SpectralTarget::from_ratio(2, 3).unwrap();
         let start = SteeringState {
@@ -485,5 +498,6 @@ mod tests {
         assert!((fd - radial.sample(t).unwrap().velocity).norm() < 1e-6 * (1.0 + fd.norm()));
         assert!(radial.sampled_peak_speed(4099, &cfg).unwrap() <= 100.0);
         assert!(radial.sample(f64::NAN).is_err());
+        });
     }
 }
