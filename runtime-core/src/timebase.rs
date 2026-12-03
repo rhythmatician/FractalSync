@@ -76,6 +76,10 @@ pub struct AnalysisTick {
     /// Linear RMS amplitudes of disjoint full-range FFT bands. Required by
     /// cycle-bank/4; never reconstructed from the legacy novelty features.
     pub cycle_envelopes: [f64; CYCLE_ENVELOPE_COUNT],
+    /// Previous hop's envelopes in this epoch (equal to current at the first
+    /// hop, so no fabricated onset). Carried through both bindings so the
+    /// timing adapter remains stateless and replayable.
+    pub previous_cycle_envelopes: [f64; CYCLE_ENVELOPE_COUNT],
     /// Normalized pitch-class magnitudes of the newest causal FFT frame.
     pub reprise_chroma: [f64; 12],
     /// Canonical 48 kHz sample index of this tick's hop boundary.
@@ -136,11 +140,9 @@ impl std::error::Error for TimebaseError {}
 // frame-major feature WINDOW (WINDOW_FRAMES consecutive STFT frames of 6
 // features each).  A CycleBank, by contrast, must consume exactly ONE new
 // causal observation per authoritative hop — the overlapping history is NOT
-// 60 new temporal samples.  The newest frame is the LAST frame of the
-// frame-major window.  That fact ("the newest frame is the last frame, and
-// which of the six feature slots are rhythmic evidence") must be known in
-// exactly one place: here, in Rust.  Python and TypeScript call the binding
-// and never compute window offsets themselves.
+// 60 new temporal samples. Legacy scalar diagnostics read only the newest
+// frame; timing uses current and preceding disjoint band envelopes. Python
+// and TypeScript pass the Rust-owned tick through unchanged.
 // ---------------------------------------------------------------------------
 
 /// Canonical timing channel identities, low-inclusive acoustic bands.
@@ -169,34 +171,47 @@ impl AnalysisTick {
     }
 }
 
-/// Build the canonical per-hop CycleObservation. The legacy feature window
-/// is validated but its RMS, flux and copied onset are not timing channels.
-/// The measured linear subband envelopes receive the same fixed compression
-/// used by features/2 RMS; no differentiation or unsigned change-energy
-/// operation is introduced here. This compression is not asserted linear.
+/// Fold the two frequency tails into adjacent bands before compression.
+/// This partitions the full one-sided spectrum without a broadband vote.
+fn timing_band_amplitudes(a: &[f64; CYCLE_ENVELOPE_COUNT]) -> [f64; 6] {
+    [
+        (a[0] * a[0] + a[1] * a[1]).sqrt(),
+        a[2], a[3], a[4], a[5],
+        (a[6] * a[6] + a[7] * a[7]).sqrt(),
+    ]
+}
+
+/// Fixed gain in RMS-amplitude units per canonical hop. Not a physical
+/// derivative in units/second, perceptual calibration, or extra evidence vote.
+/// Chosen in the predeclared #348 native fixture ablation.
+const TIMING_RISE_GAIN: f64 = 4.0;
+
+/// Build the canonical per-hop CycleObservation. One directional positive
+/// rise per disjoint band, computed BEFORE level compression. Unlike the
+/// squared unsigned flux, a small sinusoidal amplitude variation produces
+/// a positive half-wave of the signed difference with a fundamental; it
+/// need not have a dominant doubled-rate component. The nonlinear transform
+/// can still introduce harmonics. Absolute envelope levels and legacy
+/// novelty features remain available to their own consumers.
 pub fn cycle_observation_from_tick(
     tick: &AnalysisTick,
 ) -> Option<crate::cycle_bank::CycleObservation> {
     use crate::cycle_bank::{CycleEvidenceChannel, CycleObservation};
 
     tick.newest_base_frame()?;
-    if tick.cycle_envelopes.iter().any(|a| !a.is_finite() || *a < 0.0) {
+    if tick.cycle_envelopes.iter().chain(&tick.previous_cycle_envelopes)
+        .any(|a| !a.is_finite() || *a < 0.0) {
         return None;
     }
-    // Fold the tails into the adjacent bands in power units, before log
-    // compression. The measured eight-band candidate lost the pulse mode
-    // identity; this six-band partition retains all FFT bins without adding
-    // overlapping evidence or increasing the channel count further.
-    let a = &tick.cycle_envelopes;
-    let amplitudes = [
-        (a[0] * a[0] + a[1] * a[1]).sqrt(),
-        a[2], a[3], a[4], a[5],
-        (a[6] * a[6] + a[7] * a[7]).sqrt(),
-    ];
-    let channels: Vec<_> = CYCLE_OBSERVATION_CHANNELS
-        .iter()
-        .zip(amplitudes)
-        .map(|(&name, amplitude)| CycleEvidenceChannel::new(name, compress_energy(amplitude)))
+    let current = timing_band_amplitudes(&tick.cycle_envelopes);
+    let previous = timing_band_amplitudes(&tick.previous_cycle_envelopes);
+    if current.iter().chain(&previous).any(|v| !v.is_finite()) {
+        return None;
+    }
+    let channels: Vec<_> = CYCLE_OBSERVATION_CHANNELS.iter().zip(current).zip(previous)
+        .map(|((&name, now), before)| {
+            CycleEvidenceChannel::new(name, compress_energy((TIMING_RISE_GAIN * (now - before)).max(0.0)))
+        })
         .collect();
     if channels.iter().any(|channel| !channel.value.is_finite()) {
         return None;
@@ -371,6 +386,7 @@ pub struct AnalysisTimebase {
     resampler: Option<StreamingResampler>,
     source_sample_rate: Option<usize>,
     extractor: FeatureExtractor,
+    previous_cycle_envelopes: Option<[f64; CYCLE_ENVELOPE_COUNT]>,
 
     /// Canonical samples ingested since stream start (this epoch).
     canonical_pos: u64,
@@ -406,6 +422,7 @@ impl AnalysisTimebase {
             resampler: None,
             source_sample_rate: None,
             extractor: FeatureExtractor::default(),
+            previous_cycle_envelopes: None,
             canonical_pos: 0,
             next_hop_sample: 0,
             epoch: 0,
@@ -497,6 +514,7 @@ impl AnalysisTimebase {
         self.next_hop_sample = 0;
         self.expected_source_frame = 0;
         self.history.clear();
+        self.previous_cycle_envelopes = None;
         if let Some(r) = self.resampler.as_mut() {
             r.reset();
         }
@@ -536,7 +554,7 @@ impl AnalysisTimebase {
         }
     }
 
-    fn emit_tick(&self, hop_sample: u64) -> AnalysisTick {
+    fn emit_tick(&mut self, hop_sample: u64) -> AnalysisTick {
         // Anchor the feature window to the ABSOLUTE hop boundary: the
         // window ENDS at the hop sample and is TICK_WINDOW_SAMPLES long
         // (a multiple of the hop). The extractor's last window over any
@@ -553,10 +571,13 @@ impl AnalysisTimebase {
         let (windows, band_envelopes, reprise_chroma, cycle_envelopes) =
             self.extractor.extract_windows_and_spectrum_cues(slice, WINDOW_FRAMES);
         let features = windows.into_iter().last().unwrap_or_default();
+        let previous_cycle_envelopes = self.previous_cycle_envelopes
+            .replace(cycle_envelopes).unwrap_or(cycle_envelopes);
         AnalysisTick {
             features,
             band_envelopes,
             cycle_envelopes,
+            previous_cycle_envelopes,
             reprise_chroma,
             sample_index: hop_sample,
             time_seconds: hop_sample as f64 / CANONICAL_SAMPLE_RATE as f64,

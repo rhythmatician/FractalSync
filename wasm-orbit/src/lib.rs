@@ -1027,6 +1027,8 @@ export interface AnalysisTick {
   bandEnvelopes?: number[];
   /** Required for CycleBank.observe_tick; omitted only in legacy feature-only records. */
   cycleEnvelopes?: number[];
+  /** Previous same-epoch hop (current at epoch start); required for timing. */
+  previousCycleEnvelopes?: number[];
   repriseChroma?: number[];
     sampleIndex: number;
     timeSeconds: number;
@@ -1062,6 +1064,7 @@ struct AnalysisTickJs {
     features: Vec<f64>,
     band_envelopes: [f64; 6],
     cycle_envelopes: [f64; runtime_core::features::CYCLE_ENVELOPE_COUNT],
+    previous_cycle_envelopes: [f64; runtime_core::features::CYCLE_ENVELOPE_COUNT],
     reprise_chroma: [f64; 12],
     sample_index: u64,
     time_seconds: f64,
@@ -1105,6 +1108,7 @@ impl AnalysisTimebase {
                 features: t.features,
                 band_envelopes: t.band_envelopes,
                 cycle_envelopes: t.cycle_envelopes,
+                previous_cycle_envelopes: t.previous_cycle_envelopes,
                 reprise_chroma: t.reprise_chroma,
                 sample_index: t.sample_index,
                 time_seconds: t.time_seconds,
@@ -1127,6 +1131,7 @@ impl AnalysisTimebase {
                 features: t.features,
                 band_envelopes: t.band_envelopes,
                 cycle_envelopes: t.cycle_envelopes,
+                previous_cycle_envelopes: t.previous_cycle_envelopes,
                 reprise_chroma: t.reprise_chroma,
                 sample_index: t.sample_index,
                 time_seconds: t.time_seconds,
@@ -1675,6 +1680,7 @@ struct AnalysisTickJsIn {
     #[serde(default)]
     band_envelopes: [f64; 6],
     cycle_envelopes: [f64; runtime_core::features::CYCLE_ENVELOPE_COUNT],
+    previous_cycle_envelopes: [f64; runtime_core::features::CYCLE_ENVELOPE_COUNT],
     #[serde(default)]
     reprise_chroma: [f64; 12],
     sample_index: u64,
@@ -1734,6 +1740,7 @@ impl CycleBank {
             features: js_in.features,
             band_envelopes: js_in.band_envelopes,
             cycle_envelopes: js_in.cycle_envelopes,
+            previous_cycle_envelopes: js_in.previous_cycle_envelopes,
             reprise_chroma: js_in.reprise_chroma,
             sample_index: js_in.sample_index,
             time_seconds: js_in.time_seconds,

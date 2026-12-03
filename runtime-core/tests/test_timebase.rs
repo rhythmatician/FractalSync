@@ -326,6 +326,7 @@ fn synthetic_tick(newest_frame: [f64; BASE_FEATURES_PER_FRAME]) -> AnalysisTick 
         features,
         band_envelopes: [0.0; 6],
         cycle_envelopes: [0.01,0.02,0.03,0.04,0.05,0.06,0.07,0.08],
+        previous_cycle_envelopes: [0.005,0.01,0.04,0.04,0.025,0.02,0.08,0.09],
         reprise_chroma: [0.0; 12],
         sample_index: 1024,
         time_seconds: 1024.0 / 48_000.0,
@@ -345,17 +346,21 @@ fn seam_uses_only_the_newest_frame_not_the_whole_window() {
         *v = 999.0;
     }
     let obs = cycle_observation_from_tick(&tick).expect("well-formed window");
-    let a = &tick.cycle_envelopes;
-    let full_band_amplitudes = [
-        (a[0] * a[0] + a[1] * a[1]).sqrt(),
-        a[2], a[3], a[4], a[5],
-        (a[6] * a[6] + a[7] * a[7]).sqrt(),
+    let levels = |a: &[f64;8]| [
+        (a[0]*a[0]+a[1]*a[1]).sqrt(), a[2], a[3], a[4], a[5],
+        (a[6]*a[6]+a[7]*a[7]).sqrt(),
     ];
-    assert_eq!(obs.channels.len(), full_band_amplitudes.len());
-    for (channel, &amplitude) in obs.channels.iter().zip(&full_band_amplitudes) {
-        let expected = (1.0 + 100.0 * amplitude).ln() / 101.0_f64.ln();
-        assert_eq!(channel.value, expected);
+    let current = levels(&tick.cycle_envelopes);
+    let previous = levels(&tick.previous_cycle_envelopes);
+    assert_eq!(obs.channels.len(), current.len());
+    for ((channel, now), before) in obs.channels.iter().zip(current).zip(previous) {
+        let rise = (4.0_f64*(now-before)).max(0.0);
+        assert_eq!(channel.value,(1.0+100.0*rise).ln()/101.0_f64.ln());
     }
+    // Positive, falling and unchanged bands exercise directional rectification.
+    assert!(obs.channels[0].value > 0.0);
+    assert_eq!(obs.channels[1].value, 0.0);
+    assert_eq!(obs.channels[2].value, 0.0);
     use runtime_core::features::BaseFeature;
     assert_eq!(tick.newest_base_feature(BaseFeature::Flux),Some(newest[1]));
     assert_eq!(tick.newest_base_feature(BaseFeature::RmsEnergy),Some(newest[2]));
@@ -429,7 +434,7 @@ fn tick_features_are_chunk_invariant() {
         for &c in chunks {
             let end = (pos + c).min(total);
             for t in tb.ingest(&source[pos..end], 48_000, pos as u64).unwrap() {
-                feats.push(t.features.into_iter().chain(t.band_envelopes).chain(t.cycle_envelopes).collect());
+                feats.push(t.features.into_iter().chain(t.band_envelopes).chain(t.cycle_envelopes).chain(t.previous_cycle_envelopes).collect());
             }
             pos = end;
             if pos >= total {
@@ -438,7 +443,7 @@ fn tick_features_are_chunk_invariant() {
         }
         if pos < total {
             for t in tb.ingest(&source[pos..], 48_000, pos as u64).unwrap() {
-                feats.push(t.features.into_iter().chain(t.band_envelopes).chain(t.cycle_envelopes).collect());
+                feats.push(t.features.into_iter().chain(t.band_envelopes).chain(t.cycle_envelopes).chain(t.previous_cycle_envelopes).collect());
             }
         }
         feats
@@ -468,4 +473,27 @@ fn seam_rejects_invalid_timing_envelopes() {
     assert!(cycle_observation_from_tick(&tick).is_none());
     tick.cycle_envelopes[0] = f64::NAN;
     assert!(cycle_observation_from_tick(&tick).is_none());
+}
+
+#[test]
+fn previous_envelope_is_exactly_previous_emitted_tick_and_resets() {
+    let mut tb = AnalysisTimebase::new();
+    let pcm: Vec<f32> = (0..48_000).map(|i| {
+        let t = i as f64 / 48_000.0;
+        ((0.2+0.1*(std::f64::consts::TAU*2.0*t).cos())*
+            (std::f64::consts::TAU*220.0*t).cos()) as f32
+    }).collect();
+    let ticks = tb.ingest(&pcm,48_000,0).unwrap();
+    assert_eq!(ticks[0].previous_cycle_envelopes,ticks[0].cycle_envelopes);
+    assert!(cycle_observation_from_tick(&ticks[0]).unwrap().channels.iter().all(|c|c.value==0.0));
+    for pair in ticks.windows(2) {
+        assert_eq!(pair[1].previous_cycle_envelopes,pair[0].cycle_envelopes);
+    }
+    tb.reset(ResetReason::SourceReplacement);
+    let ticks = tb.ingest(&pcm,48_000,0).unwrap();
+    assert_eq!(ticks[0].previous_cycle_envelopes,ticks[0].cycle_envelopes);
+    assert!(cycle_observation_from_tick(&ticks[0]).unwrap().channels.iter().all(|c|c.value==0.0));
+    let mut invalid = synthetic_tick([0.0; BASE_FEATURES_PER_FRAME]);
+    invalid.previous_cycle_envelopes[0]=f64::NAN;
+    assert!(cycle_observation_from_tick(&invalid).is_none());
 }

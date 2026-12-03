@@ -51,7 +51,14 @@ fn envelope_probe(source_rate:usize,carrier:f64,rate:f64)->Value {
     let mut sum_raw=0.0;
     let mut sum_compressed=0.0;
     let mut count=0;
-    let mut observed_band=None;
+    let observed_band = match carrier {
+        f if f < 180.0 => "band_0_180",
+        f if f < 360.0 => "band_180_360",
+        f if f < 720.0 => "band_360_720",
+        f if f < 1440.0 => "band_720_1440",
+        f if f < 2880.0 => "band_1440_2880",
+        _ => "band_2880_nyquist",
+    };
     for start in (0..source_rate*duration).step_by(4096) {
         let pcm:Vec<f32>=(start..(start+4096).min(source_rate*duration)).map(|i|{
             let t=i as f64/source_rate as f64;
@@ -64,17 +71,16 @@ fn envelope_probe(source_rate:usize,carrier:f64,rate:f64)->Value {
             // it does not add a seventh timing vote.
             let v=tick.cycle_envelopes.iter().map(|x|x*x).sum::<f64>().sqrt();
             let obs=cycle_observation_from_tick(&tick).unwrap();
-            let ch=obs.channels.iter().enumerate().max_by(|a,b| a.1.value.total_cmp(&b.1.value)).unwrap();
-            if observed_band.is_none(){observed_band=Some(ch.1.name.clone());}
+            let ch=obs.channels.iter().find(|c|c.name==observed_band).unwrap();
             // Remove means in projection using integer-period support below.
             // 375 hops span exactly eight seconds. The selected half-open
             // window has this many observations at the canonical cadence.
             let phase=TAU*rate*tick.time_seconds;
             raw.push(v,phase);
-            compressed.push(ch.1.value,phase);
-            harmonic.push(ch.1.value,2.0*phase);
+            compressed.push(ch.value,phase);
+            harmonic.push(ch.value,2.0*phase);
             sum_raw+=v;
-            sum_compressed+=ch.1.value;
+            sum_compressed+=ch.value;
             count+=1;
         }
     }
@@ -88,7 +94,7 @@ fn envelope_probe(source_rate:usize,carrier:f64,rate:f64)->Value {
         "measured_raw_broadband_amplitude":raw.amplitude(),
         "raw_gain":raw.amplitude()/input_amp,
         "raw_phase_rad":phase,"raw_apparent_delay_seconds":-phase/(TAU*rate),
-        "dominant_compressed_band_initial":observed_band,
+        "compressed_band":observed_band,
         "compressed_f_amplitude":compressed.amplitude(),"compressed_phase_rad":compressed.phase(),
         "compressed_2f_amplitude":harmonic.amplitude(),
         "raw_mean":sum_raw/count as f64,"compressed_mean":sum_compressed/count as f64})

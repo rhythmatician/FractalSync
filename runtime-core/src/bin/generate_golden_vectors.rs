@@ -186,6 +186,7 @@ struct CycleTickCase {
 struct CycleTickSnapshot {
     observation: CycleObservation,
     envelopes: Vec<f64>,
+    previous_envelopes: Vec<f64>,
     legacy_envelopes: Vec<f64>,
     modes: Vec<CycleMode>,
     relations: Vec<CycleRelation>,
@@ -220,6 +221,7 @@ fn cycle_tick_case() -> CycleTickCase {
                 case.snapshots.push(CycleTickSnapshot {
                     observation,
                     envelopes: tick.cycle_envelopes.to_vec(),
+                    previous_envelopes: tick.previous_cycle_envelopes.to_vec(),
                     legacy_envelopes: tick.band_envelopes.to_vec(),
                     modes: bank.modes(),
                     relations: bank.latest_relations(),

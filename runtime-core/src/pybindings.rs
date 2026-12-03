@@ -1955,6 +1955,9 @@ fn tick_from_pydict(
         cycle_envelopes: dict.get_item("cycleEnvelopes")?
             .ok_or_else(|| pyo3::exceptions::PyKeyError::new_err("cycleEnvelopes (required for current CycleBank)"))?
             .extract()?,
+        previous_cycle_envelopes: dict.get_item("previousCycleEnvelopes")?
+            .ok_or_else(|| pyo3::exceptions::PyKeyError::new_err("previousCycleEnvelopes (required for current CycleBank)"))?
+            .extract()?,
         reprise_chroma: dict.get_item("repriseChroma")?
             .map(|chroma| chroma.extract())
             .transpose()?
@@ -2139,6 +2142,7 @@ fn tick_to_pydict(py: Python, t: crate::timebase::AnalysisTick) -> PyResult<PyOb
     dict.set_item("features", t.features)?;
     dict.set_item("bandEnvelopes", t.band_envelopes)?;
     dict.set_item("cycleEnvelopes", t.cycle_envelopes)?;
+    dict.set_item("previousCycleEnvelopes", t.previous_cycle_envelopes)?;
     dict.set_item("repriseChroma", t.reprise_chroma)?;
     dict.set_item("sampleIndex", t.sample_index)?;
     dict.set_item("timeSeconds", t.time_seconds)?;

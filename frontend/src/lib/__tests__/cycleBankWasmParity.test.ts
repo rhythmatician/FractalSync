@@ -23,6 +23,7 @@ let runtime: typeof import('../../wasm/orbit_synth_wasm');
 interface TickSnapshot {
   observation: { sample_index: number; dt_seconds: number; stream_epoch: number; channels: { name: string; value: number }[] };
   envelopes: number[];
+  previous_envelopes: number[];
   legacy_envelopes: number[];
   modes: CycleMode[];
   relations: CycleRelation[];
@@ -112,6 +113,7 @@ describe('compiled CycleBank PCM tick parity', () => {
           matched.add(idx);
           expect(tick.cycleEnvelopes).toBeDefined();
           expectNumericRecords([tick.cycleEnvelopes], [expected.envelopes]);
+          expectNumericRecords([tick.previousCycleEnvelopes], [expected.previous_envelopes]);
           expectNumericRecords([tick.bandEnvelopes], [expected.legacy_envelopes]);
           expectNumericRecords(modes, expected.modes);
           expectNumericRecords(bank.latest_relations(), expected.relations);
@@ -130,8 +132,9 @@ describe('compiled CycleBank PCM tick parity', () => {
     try {
       const ticks = tb.ingest(new Float32Array(48000), 48000, 0n);
       expect(ticks.length).toBeGreaterThan(0);
-      const tick = { ...ticks[ticks.length - 1], cycleEnvelopes: undefined };
-      expect(() => bank.observe_tick(tick)).toThrow();
+      const tick = ticks[ticks.length - 1];
+      expect(() => bank.observe_tick({ ...tick, cycleEnvelopes: undefined })).toThrow();
+      expect(() => bank.observe_tick({ ...tick, previousCycleEnvelopes: undefined })).toThrow();
     } finally {
       bank.free();
       tb.free();

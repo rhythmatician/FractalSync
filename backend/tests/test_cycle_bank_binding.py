@@ -84,6 +84,7 @@ class _TickObservation(TypedDict):
 class _TickSnapshot(TypedDict):
     observation: _TickObservation
     envelopes: list[float]
+    previous_envelopes: list[float]
     legacy_envelopes: list[float]
     modes: list[dict[str, float]]
     relations: list[dict[str, float]]
@@ -254,6 +255,7 @@ def test_cycle_bank_native_pcm_tick_goldens():
                 continue
             matched.add(idx)
             assert tick["cycleEnvelopes"] == pytest.approx(expected["envelopes"], rel=1e-8, abs=1e-10)
+            assert tick["previousCycleEnvelopes"] == pytest.approx(expected["previous_envelopes"], rel=1e-8, abs=1e-10)
             assert tick["bandEnvelopes"] == pytest.approx(expected["legacy_envelopes"], rel=1e-8, abs=1e-10)
             actual = runtime_core.cycle_observation_channels_from_tick(tick)
             assert [name for name, _ in actual] == [c["name"] for c in expected["observation"]["channels"]]
@@ -272,7 +274,8 @@ def test_cycle_tick_rejects_missing_envelopes():
     tb = runtime_core.AnalysisTimebase()
     ticks = tb.ingest([0.0] * (runtime_core.HOP_LENGTH * 20), runtime_core.SAMPLE_RATE, 0)
     assert ticks
-    old_tick = dict(ticks[-1])
-    old_tick.pop("cycleEnvelopes")
-    with pytest.raises((ValueError, KeyError)):
-        runtime_core.CycleBank().observe_tick(old_tick)
+    for field in ("cycleEnvelopes", "previousCycleEnvelopes"):
+        old_tick = dict(ticks[-1])
+        old_tick.pop(field)
+        with pytest.raises((ValueError, KeyError)):
+            runtime_core.CycleBank().observe_tick(old_tick)
