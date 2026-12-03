@@ -1,0 +1,50 @@
+name: Experimental analytic band
+
+on:
+  pull_request:
+    paths:
+      - 'runtime-core/**'
+      - 'wasm-orbit/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'scripts/check_analytic_band_wasm.cjs'
+      - '.github/workflows/analytic-band.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analytic-band:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+          target: wasm32-unknown-unknown
+      - name: Check streaming contracts and independent reference vectors
+        run: cargo test --locked --release -p runtime_core --features experimental-analytic-band --test analytic_band_contract --test test_analytic_band_reference
+      - name: Generate native binding replay
+        run: cargo run --locked --release -p runtime_core --features experimental-analytic-band --example analytic_band_replay -- target/analytic-band-replay.json
+      - name: Install the binding generator pinned by Cargo.lock
+        shell: bash
+        run: |
+          analytic_bindgen_version=$(python -c 'import tomllib; print(next(p["version"] for p in tomllib.load(open("Cargo.lock", "rb"))["package"] if p["name"] == "wasm-bindgen"))')
+          cargo install --locked wasm-bindgen-cli --version "$analytic_bindgen_version"
+      - name: Verify the experiment is absent from the default WASM build
+        run: |
+          cargo build --locked --release -p orbit-synth-wasm --target wasm32-unknown-unknown
+          wasm-bindgen --target nodejs --out-dir target/analytic-band-default target/wasm32-unknown-unknown/release/orbit_synth_wasm.wasm
+          node -e 'const assert = require("node:assert/strict"); const api = require("./target/analytic-band-default/orbit_synth_wasm.js"); assert.equal("AnalyticBand" in api, false);'
+      - name: Check compiled WASM against the same native pipeline
+        run: |
+          cargo build --locked --release -p orbit-synth-wasm --target wasm32-unknown-unknown --features experimental-analytic-band
+          wasm-bindgen --target nodejs --out-dir target/analytic-band-wasm target/wasm32-unknown-unknown/release/orbit_synth_wasm.wasm
+          node scripts/check_analytic_band_wasm.cjs target/analytic-band-wasm/orbit_synth_wasm.js target/analytic-band-replay.json

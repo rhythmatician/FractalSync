@@ -29,6 +29,8 @@ pub mod features;
 pub mod timebase;
 pub mod musical_transport;
 pub mod julia_spiral_overlay;
+#[cfg(feature = "experimental-analytic-band")]
+pub mod analytic_band;
 pub mod cycle_bank;
 pub mod two_source_gesture;
 pub mod visual_metrics;

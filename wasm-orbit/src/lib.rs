@@ -4,6 +4,9 @@
 
 use wasm_bindgen::prelude::*;
 
+#[cfg(feature = "experimental-analytic-band")]
+mod analytic_band;
+
 /// Human presentation hue addition at actual playback time.
 #[wasm_bindgen]
 pub fn rehearsal_human_hue(time: f64, blue: f64, orange: f64) -> Result<f64, JsValue> {
