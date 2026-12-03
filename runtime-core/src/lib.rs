@@ -52,6 +52,8 @@ pub mod debug;
 pub mod hyperbolic;
 pub mod model_io;
 pub mod map_certificates;
+#[cfg(feature = "experimental-sensitivity-atlas")]
+pub mod sensitivity_atlas;
 
 // Conditional bindings.  Only compile the Python or WASM API if the
 // corresponding feature flag has been enabled.
@@ -71,6 +73,7 @@ pub mod patchbay_tutorial;
 pub mod map_budget;
 
 pub mod julia_landmark;
+pub mod julia_camera;
 
 
 

@@ -1,0 +1,342 @@
+{
+  "environment": {
+    "architecture": "x86_64",
+    "debug_assertions": false,
+    "os": "linux",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+  },
+  "fixtures": [
+    {
+      "artifact": "cartesian_local.json",
+      "build_seconds": 5.971982285,
+      "center_query": {
+        "analytic_gain": 0.1681150539888009,
+        "gradient": [
+          0.0579587458402894,
+          -0.0
+        ],
+        "hessian": [
+          [
+            0.006967021894317184,
+            -0.0
+          ],
+          [
+            -0.0,
+            -0.006967021894317184
+          ]
+        ],
+        "intersected_tiles": 1,
+        "log_gain": -1.7831066888068865,
+        "residual_upper": 1.0084517534184836,
+        "status": "accepted"
+      },
+      "configuration": {
+        "bounds": [
+          [
+            -10.125,
+            -9.875
+          ],
+          [
+            -0.125,
+            0.125
+          ]
+        ],
+        "chart": "cartesian",
+        "max_address_depth": 12,
+        "max_boundary_depth": 8,
+        "max_boundary_segments": 128,
+        "max_leaves": 16,
+        "max_prefixes": 127,
+        "max_tile_depth": 6,
+        "residual_tolerance": 0.01
+      },
+      "evidence_json_bytes": 27944,
+      "name": "cartesian_local",
+      "prepared_runtime_bytes": 96,
+      "statistics": {
+        "accepted_boundary_segments": 66,
+        "accepted_chart_area_fraction": 1.0,
+        "accepted_leaves": 1,
+        "certificate_calls": 128,
+        "deepest_leaf": 0,
+        "evaluated_prefixes": 2524,
+        "largest_accepted_chart_width": 0.25,
+        "largest_residual_upper": 1.0084517534184836,
+        "nodes": 1,
+        "smallest_accepted_chart_width": 0.25,
+        "unresolved_leaves": 0
+      },
+      "value_scope": "Upper envelope for k/|B| from exact rational boundary arithmetic and conventional analytic premises. Binary64 field-evaluation error is not included; no supremum-derivative certificate."
+    },
+    {
+      "artifact": "multiplier_local.json",
+      "build_seconds": 53.188432948,
+      "center_query": {
+        "analytic_gain": 0.1681150539888009,
+        "gradient": [
+          0.0579587458402894,
+          -0.0
+        ],
+        "hessian": [
+          [
+            0.006967021894317184,
+            -0.0
+          ],
+          [
+            -0.0,
+            -0.006967021894317184
+          ]
+        ],
+        "intersected_tiles": 2,
+        "log_gain": -1.7831066888068865,
+        "residual_upper": 1.0099427704956125,
+        "status": "accepted"
+      },
+      "configuration": {
+        "bounds": [
+          [
+            -5.5,
+            -5.25
+          ],
+          [
+            -0.03125,
+            0.03125
+          ]
+        ],
+        "chart": "multiplier",
+        "max_address_depth": 12,
+        "max_boundary_depth": 8,
+        "max_boundary_segments": 128,
+        "max_leaves": 16,
+        "max_prefixes": 127,
+        "max_tile_depth": 6,
+        "residual_tolerance": 0.01
+      },
+      "evidence_json_bytes": 225360,
+      "name": "multiplier_local",
+      "prepared_runtime_bytes": 960,
+      "statistics": {
+        "accepted_boundary_segments": 532,
+        "accepted_chart_area_fraction": 1.0,
+        "accepted_leaves": 10,
+        "certificate_calls": 1036,
+        "deepest_leaf": 2,
+        "evaluated_prefixes": 23408,
+        "largest_accepted_chart_width": 0.125,
+        "largest_residual_upper": 1.0099992394931565,
+        "nodes": 13,
+        "smallest_accepted_chart_width": 0.0625,
+        "unresolved_leaves": 0
+      },
+      "value_scope": "Upper envelope for k/|B| from exact rational boundary arithmetic and conventional analytic premises. Binary64 field-evaluation error is not included; no supremum-derivative certificate."
+    },
+    {
+      "artifact": "cartesian_corridor.json",
+      "build_seconds": 49.700516641,
+      "center_query": {
+        "reason": "query intersects an unresolved atlas tile",
+        "status": "unresolved"
+      },
+      "configuration": {
+        "bounds": [
+          [
+            -12.0,
+            -3.0
+          ],
+          [
+            -0.25,
+            0.25
+          ]
+        ],
+        "chart": "cartesian",
+        "max_address_depth": 12,
+        "max_boundary_depth": 8,
+        "max_boundary_segments": 64,
+        "max_leaves": 16,
+        "max_prefixes": 127,
+        "max_tile_depth": 6,
+        "residual_tolerance": 0.02
+      },
+      "evidence_json_bytes": 64097,
+      "name": "cartesian_corridor",
+      "prepared_runtime_bytes": 1536,
+      "statistics": {
+        "accepted_boundary_segments": 136,
+        "accepted_chart_area_fraction": 0.00390625,
+        "accepted_leaves": 4,
+        "certificate_calls": 961,
+        "deepest_leaf": 5,
+        "evaluated_prefixes": 19667,
+        "largest_accepted_chart_width": 0.28125,
+        "largest_residual_upper": 1.0192437749531142,
+        "nodes": 21,
+        "smallest_accepted_chart_width": 0.28125,
+        "unresolved_leaves": 12
+      },
+      "value_scope": "Upper envelope for k/|B| from exact rational boundary arithmetic and conventional analytic premises. Binary64 field-evaluation error is not included; no supremum-derivative certificate."
+    }
+  ],
+  "limitations": [
+    "Build and load costs are excluded from warm prepared-query timings; results describe this native process, not a browser or frame budget.",
+    "The atlas and raster measure different fields over different supported domains. Timings do not establish equal quality, global memory savings, or faster complete Physics.",
+    "The two compact chart fixtures cover different physical sets; their build counts are not a controlled chart-efficiency comparison.",
+    "Accepted area is measured in each chart. Unresolved leaves remain unsupported and are not filled or extrapolated.",
+    "The analytic operational field is smooth within its branch domain; the certificate controls gain values only, not derivatives of the exact supremum.",
+    "This probe does not modify the logarithmic exterior bowl, Shore authority, live provider, controls, or integrator."
+  ],
+  "real_axis_reference": {
+    "absolute_difference": 2.7755575615628914e-17,
+    "analytic_branch_evaluated_in_binary64": 0.1681150539888009,
+    "conventional_exact_formula_evaluated_in_binary64": 0.16811505398880092,
+    "parameter": [
+      -10.0,
+      0.0
+    ],
+    "scope": "Regression against the conventional real-axis formula, not a new proof."
+  },
+  "timings": {
+    "analytic_log_gain_jet_without_atlas": {
+      "batches": 7,
+      "max_ns_per_query": 115.1567,
+      "median_ns_per_query": 94.0466,
+      "min_ns_per_query": 92.7136,
+      "ns_per_query_batches": [
+        115.1567,
+        102.0333,
+        94.0466,
+        98.0594,
+        93.5959,
+        92.8498,
+        92.7136
+      ],
+      "queries_per_batch": 10000
+    },
+    "cartesian_atlas": {
+      "epsilon": 0.25,
+      "parameter_center": [
+        -10.0,
+        0.0
+      ],
+      "parameter_half_width": 0.001,
+      "prepared_log_gain_jet": {
+        "batches": 7,
+        "max_ns_per_query": 122.9882,
+        "median_ns_per_query": 107.279,
+        "min_ns_per_query": 104.1865,
+        "ns_per_query_batches": [
+          104.1865,
+          111.9299,
+          107.1359,
+          122.9882,
+          112.8362,
+          104.2336,
+          107.279
+        ],
+        "queries_per_batch": 10000
+      },
+      "prepared_regularized_metric_and_connection": {
+        "batches": 7,
+        "max_ns_per_query": 159.0453,
+        "median_ns_per_query": 151.0305,
+        "min_ns_per_query": 148.8353,
+        "ns_per_query_batches": [
+          151.0305,
+          148.8353,
+          150.3685,
+          151.6745,
+          149.5883,
+          159.0453,
+          156.9222
+        ],
+        "queries_per_batch": 10000
+      },
+      "scope": "Immutable prepared lookup plus the analytic field; no integration, potential, rendering, address search, or allocation in atlas query."
+    },
+    "multiplier_atlas": {
+      "epsilon": 0.25,
+      "parameter_center": [
+        -10.0,
+        0.0
+      ],
+      "parameter_half_width": 0.001,
+      "prepared_log_gain_jet": {
+        "batches": 7,
+        "max_ns_per_query": 219.5164,
+        "median_ns_per_query": 211.5396,
+        "min_ns_per_query": 201.8154,
+        "ns_per_query_batches": [
+          214.5331,
+          214.9096,
+          219.5164,
+          205.7721,
+          206.7556,
+          201.8154,
+          211.5396
+        ],
+        "queries_per_batch": 10000
+      },
+      "prepared_regularized_metric_and_connection": {
+        "batches": 7,
+        "max_ns_per_query": 285.4736,
+        "median_ns_per_query": 256.9885,
+        "min_ns_per_query": 255.5645,
+        "ns_per_query_batches": [
+          285.4736,
+          280.3741,
+          256.9885,
+          255.8129,
+          268.6027,
+          256.3767,
+          255.5645
+        ],
+        "queries_per_batch": 10000
+      },
+      "scope": "Immutable prepared lookup plus the analytic field; no integration, potential, rendering, address search, or allocation in atlas query."
+    },
+    "raster_bridge": {
+      "epsilon": 0.25,
+      "load_seconds_excluded_from_query_timings": 0.014227849,
+      "parameter_center": [
+        0.4,
+        0.1
+      ],
+      "parameter_half_width": 0.001,
+      "provider_version": "geometry-provider/1",
+      "raster_bounds": [
+        [
+          -2.0,
+          0.4711
+        ],
+        [
+          -1.122,
+          1.122
+        ]
+      ],
+      "raster_shape": [
+        1024,
+        1024
+      ],
+      "raster_values_bytes": 4194304,
+      "signed_distance_jet": {
+        "batches": 7,
+        "max_ns_per_query": 598.9012,
+        "median_ns_per_query": 574.7457,
+        "min_ns_per_query": 565.9096,
+        "ns_per_query_batches": [
+          574.7457,
+          572.6296,
+          565.9096,
+          568.6828,
+          598.5438,
+          580.2498,
+          598.9012
+        ],
+        "queries_per_batch": 10000
+      },
+      "validity_counts_for_101_distinct_points": {
+        "regular": 101
+      }
+    }
+  },
+  "version": "experimental-sensitivity-atlas/1;exterior-preimage;value-bound-only"
+}
