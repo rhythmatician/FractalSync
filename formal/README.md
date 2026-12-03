@@ -8,7 +8,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**2,090 explicit proved theorem/lemma declarations** across 180 result modules
+**2,151 explicit proved theorem/lemma declarations** across 184 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -95,9 +95,13 @@ by the separate transitive audit.
 | Module | Theorem/lemma declarations | Main scope |
 | --- | ---: | --- |
 | `PseudoKleinianBranch` | 6 | Actual H derivative, strict antitonicity, explicit tail bound, unique scale above L>1, and unrestricted root for A>0 |
-| `PseudoKleinianGeometry` | 5 | Exact orthogonal-affine inversion branch inverse, forward/inverse Fréchet derivatives and forward conformal norm |
-| `PseudoKleinianRecursion` | 7 | One/multiple-stage normalized-field recurrence, inverse wall transport and fixed-offset obstruction |
-| `PseudoKleinianChart` | 15 | Actual parameter/effect derivatives, nondegenerate Jacobians, smooth parameterization and signed-angle plane-matrix identities |
+| `PseudoKleinianEndpoint` | 4 | Finite L=1 endpoint, positive-size uniqueness and degenerate-coefficient cases |
+| `PseudoKleinianFold` | 20 | All 27 fold choices, literal clamp correspondence and complete regular inverted fixed-point existence/uniqueness criterion |
+| `PseudoKleinianChart` | 25 | Global coordinates, actual parameter/effect derivatives, invertible differentials, smooth local inverses and explicit effect round trips |
+| `PseudoKleinianGeometry` | 8 | Actual orthogonal-affine inversion maps and inverse, forward/inverse Fréchet derivatives and conformal scales |
+| `PseudoKleinianPlane` | 10 | Actual spatial reflection products, signed rotation, orthogonal complement and derivative interpretation |
+| `PseudoKleinianMark` | 11 | Chart-constructed fixed point and actual inverse-return contraction and signed rotation |
+| `PseudoKleinianRecursion` | 10 | One/multiple-stage finite fields, fixed-offset obstruction and exact pointwise offset transport |
 | `Ruler` | 9 | Scalar ruler calculus and conditional field chain rule |
 | `RulerDifferential` | 20 | Actual field Hessians, scale derivatives, summit and reference origin |
 | `ScaleMetric` | 31 | Rank-one metric, inverse, determinant, eigen-directions, rotations |
@@ -276,7 +280,7 @@ by the separate transitive audit.
 | `JuliaEffectRhythm` | 20 | Absolute effect coordinates, cardioid disk/circle images, primitive rational resonances, chart guards and uniform-grid timing |
 | **Result-module subtotal** | **2,002** | Includes supporting lemmas |
 | `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
-| **Total** | **2,090** | Explicit theorem and lemma declarations |
+| **Total** | **2,151** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -1558,29 +1562,45 @@ assumption; the gauge and magnitude theorems state their unit hypotheses.
 
 ### #283: pseudo-Kleinian branch geometry and finite shells
 
-The [research note](../docs/research/pseudo-kleinian-lean/README.md) distinguishes
-these checked identities from the numerical wall/render experiments.
-`PseudoKleinianGeometry` proves both inverse identities for an orthogonal-affine
-inversion branch, its actual Fréchet derivative off the inversion center, and its
-conformal norm on every tangent vector. Its radius parameter R corresponds to
-shader inversion size R²; branch-domain membership is a separate obligation.
+The [research note](../docs/research/pseudo-kleinian-lean/README.md) gives the
+definitions, complete theorem inventory and separate numerical wall/render
+evidence. These eight modules add 94 explicit proved declarations, including
+supporting lemmas.
+
+`PseudoKleinianBranch`, `PseudoKleinianEndpoint` and `PseudoKleinianFold`
+prove an exact existence/uniqueness criterion for all 27 strict fold choices.
+For positive widths and inversion size K, a regular inverted fixed point exists
+exactly when either L=1 and K<B/4, or L>1 and K<H(L), with H, A, B and L
+defined from the actual fold data. There is at most one on each branch. The
+proof includes the degenerate coefficients, the fact that L=1 forces A=0, and
+correspondence to the literal coordinate clamp. Fold seams, neutral inversion,
+numerical floors and bailout remain outside this regular-branch statement.
+
+`PseudoKleinianChart` proves global injectivity and unique coordinates for every
+Cx in R and K>0 before imposing fold admissibility. It checks the actual
+Fréchet derivatives, negative parameter Jacobian, invertible effect differential,
+smooth local two-sided inverse, and explicit log-scale/signed-angle round trips.
+The coordinate domain is k>1, rho>0. The inverse angle has a continuous lift
+through the half-turn.
+
+`PseudoKleinianGeometry` proves the actual orthogonal-affine inversion maps,
+inverse identities, Fréchet derivatives off the inversion center and conformal
+scales. `PseudoKleinianPlane` derives the plane matrices from actual spatial
+reflections and identifies their signed angles and fixed orthogonal complement.
+`PseudoKleinianMark` constructs the chart's fixed point and proves that its actual
+inverse derivative contracts every tangent vector by 1/k and rotates its marked
+plane through the stated angle. The radius parameter R corresponds to shader
+inversion size R². The extended inverse is totalized at its center; the regular
+branch and derivative exclude that center. Strict fold membership is supplied
+separately by the proved branch criterion.
 
 `PseudoKleinianRecursion` defines the finite orbit-scale product and normalized
-terminal field. It proves the one-step field and shell recurrences, their inverse
-transport, the exact wall residual, strict negativity of that residual when the
-fixed offset is positive and the local scale exceeds one, and zero-offset zero-set
-correspondence. This relates consecutive depths. It does not prove exact
-self-similarity of a fixed-depth shell, shader IEEE arithmetic, camera clearance,
-or perceptual salience. `PseudoKleinianBranch` also proves the actual derivative
-and strict antitonicity of H, its explicit tail bound and upper bracket, and
-existence of a unique scalar root above L>1 iff K<H(L), for nonnegative A,B
-with A+B>0 and positive K. It also proves a unique root above 1 for A>0,K>0.
-`PseudoKleinianChart` checks actual Fréchet derivatives of the rational parameter
-map and log-scale/signed-angle map, their invertibility, smooth parameterization,
-and the signed angle of the concrete plane reflection matrices. Full fold
-identification, global chart bijectivity, and the spatial reflection-to-plane
-bridge remain subsequent targets. The extended branch inverse is totalized at
-its center; the regular shader branch and derivative exclude that center.
+terminal field. It proves one/multiple-stage field and shell recurrences, exact
+wall residuals, the obstruction from a positive fixed offset at scale k>1,
+zero-offset zero-set correspondence, and exact pointwise offset transport.
+These results relate depths N and N+m. They do not establish fixed-depth or
+infinite-depth self-similarity, shader IEEE arithmetic, camera clearance or
+perceptual salience.
 
 ## Trust boundary and audit
 
@@ -1599,7 +1619,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 2,090 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 2,151 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify

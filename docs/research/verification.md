@@ -1,5 +1,29 @@
 # Verification record: Lean geometry and mathematical research
 
+## 2026-12-02: #283 pseudo-Kleinian branches and finite shells
+
+The [complete research record](pseudo-kleinian-lean/README.md) adds 94 proved
+theorem/lemma declarations in eight modules to the three-map research base
+`124c009a2efd55fc764bce0b2100d0624ec9e27d`. The full package now contains
+2,151 explicit proved declarations across 184 result modules and fourteen
+analysis-support modules. All eight new modules are imported by the umbrella.
+
+With the existing Lean 4.24.0 and Mathlib
+`f897ebcf72cd16f89ab4577d0c826cd14afaafc7` pins, `lake build --wfail` passed
+with 2,951 jobs. `lake env lean Audit.lean` passed for 4,845 project declarations;
+the only transitive axioms were `propext`, `Classical.choice`, and `Quot.sound`.
+No toolchain, dependency pin, audit implementation or allowlist was changed.
+
+Both offline research scripts ran successfully. The evidence includes finite
+wall-root transport, four inverse-orbit probes, four registered renders of the
+unchanged shader, and 4,096 registered NumPy/GLSL field comparisons. The maximum
+observed field discrepancy in that comparison was 2.38e-7. Source scans found
+no proof placeholders or added axioms in the new modules; Python compilation
+checks passed. These floating-point experiments are separate from the exact-real
+proofs and do not certify infinite-depth geometry or perceptual usefulness.
+
+## Retained verification record: 2026-11-25
+
 Verified 2026-11-25 (America/Chicago) in the supplied Linux environment. The
 final increment starts from PR #164 at
 `6e3fea1725246787fc4e56dac3724c8ff2235f07`, with actual `main` at

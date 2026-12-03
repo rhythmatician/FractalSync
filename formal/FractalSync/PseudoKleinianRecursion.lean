@@ -1,7 +1,6 @@
 import Mathlib.Logic.Function.Iterate
 import Mathlib.Data.Real.Basic
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
 
 /-!
 # Finite normalized fields and the shell-offset obstruction
@@ -94,6 +93,30 @@ theorem normalizedField_add (T : X → X) (scale : X → ℝ) (terminal : X → 
   | succ m ih =>
       rw [Nat.succ_add, normalizedField_succ, ih]
       simp [Function.iterate_succ_apply, orbitScale, div_div, mul_comm]
+
+/-- The exact fixed-offset residual over an arbitrary number of extra stages. -/
+theorem shellField_add (T : X → X) (scale : X → ℝ) (terminal : X → ℝ)
+    (m n : ℕ) (offset : ℝ) (x : X) :
+    shellField T scale terminal (m + n) offset x =
+      shellField T scale terminal n offset (T^[m] x) / orbitScale T scale m x -
+        offset * (1 - 1 / orbitScale T scale m x) := by
+  simp only [shellField, normalizedField_add]
+  ring
+
+/-- Transporting the offset by the orbit-scale product restores exact covariance.
+The target offset depends on the point, so this is not a uniform shell policy. -/
+theorem shellField_transported_offset (T : X → X) (scale : X → ℝ)
+    (terminal : X → ℝ) (m n : ℕ) (offset : ℝ) (x : X) :
+    shellField T scale terminal (m + n) (offset / orbitScale T scale m x) x =
+      shellField T scale terminal n offset (T^[m] x) / orbitScale T scale m x := by
+  simp only [shellField, normalizedField_add, sub_div]
+
+/-- Pointwise transported offsets send actual source walls to target walls. -/
+theorem transported_wall (T : X → X) (scale : X → ℝ) (terminal : X → ℝ)
+    (m n : ℕ) (offset : ℝ) {x z : X} (hT : T^[m] x = z)
+    (hwall : shellField T scale terminal n offset z = 0) :
+    shellField T scale terminal (m + n) (offset / orbitScale T scale m x) x = 0 := by
+  simp only [shellField_transported_offset, hT, hwall, zero_div]
 
 end
 

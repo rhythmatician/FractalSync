@@ -66,6 +66,32 @@ theorem hasFDerivAt_inverseBranch (Q : E ≃ₗᵢ[ℝ] E) (t C : E)
       (((EuclideanGeometry.hasFDerivAt_inversion (R := R) hz).comp z
         ((hasFDerivAt_id z).sub_const C)).sub_const t)
 
+/-- Exact local scale of the inverse formula, off its center. -/
+theorem norm_fderiv_inverseBranch (Q : E ≃ₗᵢ[ℝ] E) (t C : E)
+    (R : ℝ) {z : E} (hz : z - C ≠ 0) (v : E) :
+    ‖fderiv ℝ (inverseBranch Q t C R) z v‖ =
+      (R / ‖z - C‖) ^ 2 * ‖v‖ := by
+  rw [(hasFDerivAt_inverseBranch Q t C R hz).fderiv]
+  simp [norm_smul, Real.norm_eq_abs, div_pow]
+
+/-- The scale of the inverse at the forward image is the reciprocal forward scale. -/
+theorem inverse_scale_at_image (Q : E ≃ₗᵢ[ℝ] E) (t C : E)
+    {R : ℝ} (hR : R ≠ 0) {x : E} (hx : Q x + t ≠ 0) :
+    (R / ‖branchMap Q t C R x - C‖) ^ 2 =
+      1 / (R / ‖Q x + t‖) ^ 2 := by
+  have hnorm : ‖EuclideanGeometry.inversion (0 : E) R (Q x + t)‖ =
+      R ^ 2 / ‖Q x + t‖ := by
+    simpa using EuclideanGeometry.dist_inversion_center (0 : E) (Q x + t) R
+  simp only [branchMap, add_sub_cancel_right, hnorm, div_pow]
+  field_simp [hR, norm_ne_zero_iff.mpr hx]
+
+/-- Literal real inversion formula with the shader's positive size parameter. -/
+theorem branchMap_sqrt_size (Q : E ≃ₗᵢ[ℝ] E) (t C : E)
+    {K : ℝ} (hK : 0 ≤ K) (x : E) :
+    branchMap Q t C (Real.sqrt K) x =
+      (K / ‖Q x + t‖ ^ 2) • (Q x + t) + C := by
+  simp [branchMap, EuclideanGeometry.inversion, div_pow, Real.sq_sqrt hK]
+
 end
 
 end FractalSync.PseudoKleinianGeometry

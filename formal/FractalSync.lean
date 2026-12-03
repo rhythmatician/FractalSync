@@ -180,4 +180,8 @@ import FractalSync.PseudoKleinianGeometry
 import FractalSync.PseudoKleinianRecursion
 import FractalSync.PseudoKleinianBranch
 import FractalSync.PseudoKleinianChart
+import FractalSync.PseudoKleinianEndpoint
+import FractalSync.PseudoKleinianFold
+import FractalSync.PseudoKleinianPlane
+import FractalSync.PseudoKleinianMark
 /-! Development-time mathematical research for FractalSync. -/

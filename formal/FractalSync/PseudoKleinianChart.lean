@@ -1,7 +1,8 @@
+import FractalSync.PseudoKleinianBranch
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -25,6 +26,8 @@ feature, certify the finite shader's shell, or verify floating-point code.
 -/
 
 namespace FractalSync.PseudoKleinianChart
+
+open scoped Topology ContDiff
 
 noncomputable section
 
@@ -193,6 +196,101 @@ theorem inverse_reflections_eq_rotation (r : ℝ) :
     cos_inverseAngle, sin_inverseAngle]
   all_goals field_simp
   all_goals ring
+
+/-- The rational parameterization satisfies the exact single-reflection fixed-scale equation. -/
+theorem fixed_scale_equation (m ρ k r : ℝ) (hk : 1 < k) :
+    PseudoKleinianBranch.H (ρ ^ 2) ((m - parameterX m ρ k r) ^ 2) k =
+      parameterSize ρ k r := by
+  unfold PseudoKleinianBranch.H parameterX parameterSize axisCoefficient sizeCoefficient
+  field_simp [(sub_pos.mpr hk).ne', (show k + 1 ≠ 0 by linarith)]
+  ring
+
+theorem ratioFromParameter_parameterX (m ρ k r : ℝ) (hρ : ρ ≠ 0) (hk : 1 < k) :
+    ratioFromParameter m ρ k (parameterX m ρ k r) = r := by
+  unfold ratioFromParameter parameterX axisCoefficient
+  field_simp [hρ, (sub_pos.mpr hk).ne', (show k + 1 ≠ 0 by linarith)]
+  ring
+
+theorem parameterX_ratioFromParameter (m ρ k x : ℝ) (hρ : ρ ≠ 0) (hk : 1 < k) :
+    parameterX m ρ k (ratioFromParameter m ρ k x) = x := by
+  unfold ratioFromParameter parameterX axisCoefficient
+  field_simp [hρ, (sub_pos.mpr hk).ne', (show k + 1 ≠ 0 by linarith)]
+  ring
+
+theorem parameterSize_ratioFromParameter (m ρ k x : ℝ) (hρ : ρ ≠ 0) (hk : 1 < k) :
+    parameterSize ρ k (ratioFromParameter m ρ k x) =
+      PseudoKleinianBranch.H (ρ ^ 2) ((m - x) ^ 2) k := by
+  simpa only [parameterX_ratioFromParameter m ρ k x hρ hk] using
+    (fixed_scale_equation m ρ k (ratioFromParameter m ρ k x) hk).symm
+
+/-- Global uniqueness before restricting to a fold-admissible subdomain. -/
+theorem parameterMap_injective (m ρ : ℝ) (hρ : 0 < ρ) {p q : ℝ × ℝ}
+    (hp : 1 < p.1) (hq : 1 < q.1) (hpq : parameterMap m ρ p = parameterMap m ρ q) :
+    p = q := by
+  have hx : parameterX m ρ p.1 p.2 = parameterX m ρ q.1 q.2 := congrArg Prod.fst hpq
+  have hs : parameterSize ρ p.1 p.2 = parameterSize ρ q.1 q.2 := congrArg Prod.snd hpq
+  have hqe := fixed_scale_equation m ρ q.1 q.2 hq
+  rw [← hx] at hqe
+  have hscale : p.1 = q.1 :=
+    (PseudoKleinianBranch.H_strictAntiOn (sq_nonneg ρ)
+      (sq_nonneg (m - parameterX m ρ p.1 p.2))
+      (add_pos_of_pos_of_nonneg (sq_pos_of_pos hρ) (sq_nonneg _))).injOn hp hq
+      ((fixed_scale_equation m ρ p.1 p.2 hp).trans (hs.trans hqe.symm))
+  apply Prod.ext hscale
+  calc
+    p.2 = ratioFromParameter m ρ p.1 (parameterX m ρ p.1 p.2) :=
+      (ratioFromParameter_parameterX m ρ p.1 p.2 hρ.ne' hp).symm
+    _ = ratioFromParameter m ρ q.1 (parameterX m ρ q.1 q.2) :=
+      congrArg₂ (ratioFromParameter m ρ) hscale hx
+    _ = q.2 := ratioFromParameter_parameterX m ρ q.1 q.2 hρ.ne' hq
+
+/-- Every positive inversion size has exactly one scale/ratio coordinate pair.
+This is before applying the strict fold-domain inequalities. -/
+theorem existsUnique_parameter_coordinates (m ρ x K : ℝ) (hρ : 0 < ρ) (hK : 0 < K) :
+    ∃! p : ℝ × ℝ, 1 < p.1 ∧ parameterMap m ρ p = (x, K) := by
+  obtain ⟨k, hk, _⟩ := PseudoKleinianBranch.existsUnique_scale_of_A_pos
+    (sq_pos_of_pos hρ) (sq_nonneg (m - x)) hK
+  have hm : parameterMap m ρ (k, ratioFromParameter m ρ k x) = (x, K) :=
+    Prod.ext (parameterX_ratioFromParameter m ρ k x hρ.ne' hk.1)
+      ((parameterSize_ratioFromParameter m ρ k x hρ.ne' hk.1).trans hk.2)
+  exact ⟨(k, ratioFromParameter m ρ k x), ⟨hk.1, hm⟩, fun q hq =>
+    parameterMap_injective m ρ hρ hq.1 hk.1 (hq.2.trans hm.symm)⟩
+
+theorem parameterSize_pos (ρ k r : ℝ) (hρ : 0 < ρ) (hk : 1 < k) :
+    0 < parameterSize ρ k r := by
+  exact mul_pos (div_pos (mul_pos (lt_trans zero_lt_one hk) (sq_pos_of_pos hρ))
+    (sq_pos_of_pos (sub_pos.mpr hk))) (by positivity)
+
+/-- Explicit inverse from signed log scale and signed inverse angle to `(k,r)`. -/
+def effectInverse (e : ℝ × ℝ) : ℝ × ℝ :=
+  (Real.exp (-e.1), Real.tan ((e.2 + Real.pi) / 2))
+
+theorem effectInverse_effectMap (k r : ℝ) (hk : 0 < k) :
+    effectInverse (effectMap (k, r)) = (k, r) := by
+  simp [effectInverse, effectMap, inverseLogScale, inverseAngle, Real.exp_log hk]
+
+theorem effectMap_effectInverse (e : ℝ × ℝ)
+    (hlo : -2 * Real.pi < e.2) (hhi : e.2 < 0) :
+    effectMap (effectInverse e) = e := by
+  have ha : -(Real.pi / 2) < (e.2 + Real.pi) / 2 := by linarith
+  have hb : (e.2 + Real.pi) / 2 < Real.pi / 2 := by linarith
+  simp [effectMap, effectInverse, inverseLogScale, inverseAngle, Real.arctan_tan ha hb]
+  convert (show (e.1, e.2) = e from rfl) using 2
+  ring
+
+/-- The literal parameter map has a smooth local two-sided inverse. -/
+theorem exists_smooth_local_inverse (m ρ k r : ℝ) (hρ : 0 < ρ) (hk : 1 < k) :
+    ∃ g : (ℝ × ℝ) → (ℝ × ℝ),
+      ContDiffAt ℝ ∞ g (parameterMap m ρ (k, r)) ∧
+      (∀ᶠ p in 𝓝 (k, r), g (parameterMap m ρ p) = p) ∧
+      (∀ᶠ q in 𝓝 (parameterMap m ρ (k, r)), parameterMap m ρ (g q) = q) := by
+  obtain ⟨L, hL⟩ := isInvertible_fderiv_parameterMap m ρ k r hρ hk
+  have hf := contDiffAt_parameterMap ∞ m ρ k r (sub_pos.mpr hk).ne'
+  have hd : HasFDerivAt (parameterMap m ρ) (L : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) (k, r) :=
+    hL.symm ▸ (hasFDerivAt_parameterMap m ρ k r (sub_pos.mpr hk).ne').differentiableAt.hasFDerivAt
+  exact ⟨hf.localInverse hd (by simp), hf.to_localInverse hd (by simp),
+    (hf.hasStrictFDerivAt' hd (by simp)).eventually_left_inverse,
+    (hf.hasStrictFDerivAt' hd (by simp)).eventually_right_inverse⟩
 
 end
 
