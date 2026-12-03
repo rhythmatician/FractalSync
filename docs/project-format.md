@@ -1267,10 +1267,12 @@ should remain projections of the saved graph. None requires ordinary projects
 to depend on the recovery archive.
 
 
-## Landmark-relative camera (draft extension)
+## Landmark-relative camera
 
 The optional native v5 root field **landmark_camera** is independently versioned
-as **landmark-camera/1**. It is authored state, not a workspace preference.
+as **landmark-camera/1** for the named catalog and **landmark-camera/2** for
+tracks containing recursive inverse branches. Version 2 also accepts the named
+catalog and fixed references. It is authored state, not a workspace preference.
 Omitting it retains the previous camera evaluator and frame serialization.
 The field is not accepted by the v1–v4 migrations. This is an additive
 extension of the as-yet unmerged v5 format in #330; pre-extension v5 binaries
@@ -1316,26 +1318,138 @@ adapter using the same period-two tracker, not a port of the discrete cockpit
 command replay in #306.
 
 The revision-checked **/api/landmark-authoring** endpoint supports candidates,
-latch and release. Drafts validate identity and interval structure plus resolved
-frames at both transition endpoints, including prepared audio. They never
-install a candidate; /api/update is the normal transaction boundary. Subsequent
+latch, release and validate_path. Ordinary named-landmark drafts validate identity,
+interval structure and the resolved transition endpoints, including prepared
+audio. Inverse drafts additionally run the sampled path check described below.
+They never install a candidate; /api/update is the normal transaction boundary. Subsequent
 frames check that all needed landmarks remain available. If a needed landmark
 becomes invalid, frame evaluation fails explicitly, the preview retains the
 last completed render and pauses, and export fails. The user can remove the
 offending event or author an earlier release. This is not a whole-path
 landmark-validity proof or a confidence-aware automatic recovery policy.
 Fixed-point residuals and the existing period-two numerical estimate do not
-certify shader pixel accuracy. Arbitrary deep preimage discovery, causal
+certify shader pixel accuracy. General deep preimage continuation, causal
 initialization and live tracker loss/reacquisition remain #323/#309 work.
 
-Focused verification commands (not executed in the draft-authoring environment):
+### Bounded recursive inverse catalog
 
-```sh
-cargo test -p runtime_core --test project_landmark_camera
-cargo build -p runtime_core --release --bin fractalsync_project
-FRACTALSYNC_PROJECT_BIN=target/release/fractalsync_project node --test scripts/project/landmark-workflow.test.mjs
-FRACTALSYNC_PROJECT_BIN=target/release/fractalsync_project node scripts/project/check-landmark-editor.mjs
+Enable **Inverse branches** before choosing a landmark to include the finite
+preimage trees rooted at the two supported fixed points. The browser submits the
+resolved preview pose and its CSS dimensions; Rust selects a depth limit that
+grows with zoom, filters against the viewport, deduplicates nearby markers, and
+returns at most 40 inverse candidates. The depth limit is
+`min(12, 4 + floor(log2(max(1, zoom))))`. With the current native camera zoom cap
+of 64, the picker reaches depth 10. The general catalog API caps depth at 12 and
+examines at most 8,190 branches. Candidate markers have at least 20 CSS pixels
+of separation from previously retained markers. Offscreen parents are still
+searched because their children may be visible.
+
+This catalog extends the set of mathematical points available for a human to
+select. It does not classify visible spiral eyes, and a selected point does not
+imply a uniform rendering-error bound. A higher zoom exposes a bounded deeper
+search, not a complete catalog at arbitrary magnification. Existing named
+landmarks remain available with the inverse option disabled.
+
+An inverse reference stores the repelling fixed-point anchor, initialization
+parameter, finite depth, and an explicit inverse sign word. For example, a
+reference target can be:
+
+```json
+{
+  "kind": "inverse_branch",
+  "branch": {
+    "anchor": "marked_fixed_point",
+    "initial_c": [-1.5, 0.0],
+    "depth": 3,
+    "word": 2
+  }
+}
 ```
 
-The browser regression requires frontend dependencies and Chromium as described
-above. The runtime and renderer changes are still draft until those checks pass.
+At inverse level `i + 1`, bit `i` chooses the negative principal root when it is
+one. Unused high bits must be zero. The initial principal root of a negative real
+radicand has positive imaginary part regardless of the sign of zero, so browser
+JSON normalization cannot introduce an implicit branch-sign bit. All ancestors
+are reconstructed from the saved word. The picker ID and rounded endpoint are
+not persistent identity. Inserting an inverse target upgrades its camera track
+to `/2`; `/1` rejects inverse targets, and unknown camera versions are rejected.
+Removing inverse events does not silently downgrade an existing `/2` track.
+
+Each evaluated parameter must lie in a conservatively guarded disk about the
+saved initialization. The anchor remains on the marked repelling chart, and each
+inverse root remains in the same local analytic branch. Root signs are chosen
+relative to the corresponding initialized ancestor, never the last rendered
+frame. This makes arbitrary seeking deterministic within the accepted domain.
+The implementation uses padded f64 inequalities and residual checks; the padding
+is an operational margin, **not an outward-rounded numerical certificate**.
+A failed disk check can be inconclusive even at a regular point. It does not
+establish that the mathematical landmark has disappeared. No implicit chart
+reinitialization, different-root substitution, or monodromy recovery occurs.
+The local analytic reasoning is informed by #324; general multi-chart continuation
+and certified numerical error propagation remain separate work.
+
+### Checking the intended tracking passage
+
+For an inverse latch, **Release at (s)** optionally creates both the latch and
+its release in one ordinary undoable transaction. It gives the start of the
+release blend, using the same transition duration as the latch. The release
+must start after the latch blend and end within the project, without crossing
+another reference event. Its fixed offset is captured at the requested release
+time from the candidate's actual resolved frame. Leaving the field blank tracks
+until the next stored reference transition completes, or the project ends.
+A rejected whole-passage check leaves the selection available so the release can
+be moved earlier before retrying.
+
+Before returning the draft, Rust evaluates the resolved trajectory through the
+end of the next release or retarget blend. The old branch contributes during
+that outgoing blend and must remain valid throughout it. The check uses a grid
+no coarser than 1/120 second, augmented by actual authored knots, tempo changes,
+reference boundaries, and prepared RMS reconstruction observations. Discrete
+boundaries also include their immediately adjacent representable times. It
+uses the same compiled project and authenticated prepared audio providers as
+preview/export; missing active sources are errors, never substituted baselines.
+A candidate initialized at a stale resolved parameter is rejected even if the
+project revision has not changed.
+
+The result explicitly reports `method: "sampled"`, checked intervals, sample
+count, and maximum sample gap within those intervals. A failure identifies a
+song time. The 250,000-sample budget rejects an oversized check without silently
+coarsening it. Sampling can miss a violation between samples, especially for
+rapid analytic modulation. **It is not a continuous-time validity proof.**
+Ordinary frame evaluation still applies the branch guard at every requested
+preview/export time and fails explicitly if that time is outside the domain.
+
+**Check path** rechecks every stored inverse passage against the current project
+and prepared audio. Released gaps are excluded and the report identifies
+disjoint intervals. No approval flag or frame cache is persisted. Editing a
+path, source, route depth, or audio recipe therefore cannot preserve a stale
+validation status in the file. The runtime preserves lazy project loading:
+opening a document validates its structure and initialized identities but does
+not decode media or scan its whole timeline. Prepare the audio and recheck after
+changes that affect a saved inverse passage. Performance export checks its
+actual output frames and removes an incomplete output on failure.
+
+### Verification
+
+The native landmark workflow is covered by Rust document/camera/inverse/interval
+tests, native host tests, and real Chromium interactions. The named-landmark
+parent #335 passed its focused CI on `0483268`; #337 adds the inverse regressions.
+The inverse tests cover saved identity and arbitrary seeking, signed-zero JSON
+normalization, root-cut continuation, critical-root rejection, camera version
+compatibility, atomic planned release, valid endpoints with an invalid interior,
+and actual decoded PCM through Rust resampling, crossover and RMS. A later
+Drive edit can invalidate the trajectory while leaving the stored branch intact.
+
+```sh
+cargo test -p runtime_core --release --test project_landmark_camera --test project_inverse_landmark --test project_landmark_validation --test project_document --test project_v5
+cargo build -p runtime_core --release --bin fractalsync_project
+FRACTALSYNC_PROJECT_BIN=target/release/fractalsync_project node --test scripts/project/landmark-workflow.test.mjs scripts/project/inverse-landmark-workflow.test.mjs
+FRACTALSYNC_PROJECT_BIN=target/release/fractalsync_project node scripts/project/check-landmark-editor.mjs
+FRACTALSYNC_PROJECT_BIN=target/release/fractalsync_project node scripts/project/check-inverse-landmark-editor.mjs
+```
+
+The browser checks require the frontend dependencies and Chromium as described
+above. The focused `Native landmark authoring` workflow includes the stacked
+base branches explicitly and runs these checks on changes to the native editor.
+These checks cover the native authoring slice, not the separate historical
+Lateralus recovery suite or general live landmark tracking.

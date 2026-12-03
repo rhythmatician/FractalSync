@@ -90,10 +90,13 @@ pub fn validate(
     for (index, event) in camera.events.iter().enumerate() {
         if !event.target.is_inverse() { continue; }
         let from = event.time_seconds.max(start_seconds);
-        let to = camera.events.get(index + 1)
-            .map_or(project.duration_seconds, |next| next.time_seconds + next.transition_seconds)
-            .min(end_seconds);
-        if from > to { continue; }
+        let next = camera.events.get(index + 1);
+        let active_end = next.map_or(project.duration_seconds,
+            |event| event.time_seconds + event.transition_seconds);
+        let to = active_end.min(end_seconds);
+        // At an outgoing transition's exact end the old reference no longer
+        // contributes. A check starting there must not resurrect that interval.
+        if from > to || (next.is_some() && from >= active_end) { continue; }
         if let Some(last) = intervals.last_mut().filter(|last| from <= last.end_seconds) {
             last.end_seconds = last.end_seconds.max(to);
         } else {
