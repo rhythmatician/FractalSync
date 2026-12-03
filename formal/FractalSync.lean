@@ -179,4 +179,5 @@ import FractalSync.JuliaEffectRhythm
 import FractalSync.PseudoKleinianGeometry
 import FractalSync.PseudoKleinianRecursion
 import FractalSync.PseudoKleinianBranch
+import FractalSync.PseudoKleinianChart
 /-! Development-time mathematical research for FractalSync. -/

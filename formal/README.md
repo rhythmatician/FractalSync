@@ -8,7 +8,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**2,072 explicit proved theorem/lemma declarations** across 179 result modules
+**2,090 explicit proved theorem/lemma declarations** across 180 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -94,9 +94,10 @@ by the separate transitive audit.
 
 | Module | Theorem/lemma declarations | Main scope |
 | --- | ---: | --- |
-| `PseudoKleinianBranch` | 5 | Actual H derivative, strict antitonicity, explicit tail bound, and unique admissible scalar root above L>1 |
-| `PseudoKleinianGeometry` | 4 | Exact orthogonal-affine inversion branch inverse, actual Fréchet derivative and conformal norm |
-| `PseudoKleinianRecursion` | 6 | Finite normalized-field recurrence, inverse wall transport and fixed-offset obstruction |
+| `PseudoKleinianBranch` | 6 | Actual H derivative, strict antitonicity, explicit tail bound, unique scale above L>1, and unrestricted root for A>0 |
+| `PseudoKleinianGeometry` | 5 | Exact orthogonal-affine inversion branch inverse, forward/inverse Fréchet derivatives and forward conformal norm |
+| `PseudoKleinianRecursion` | 7 | One/multiple-stage normalized-field recurrence, inverse wall transport and fixed-offset obstruction |
+| `PseudoKleinianChart` | 15 | Actual parameter/effect derivatives, nondegenerate Jacobians, smooth parameterization and signed-angle plane-matrix identities |
 | `Ruler` | 9 | Scalar ruler calculus and conditional field chain rule |
 | `RulerDifferential` | 20 | Actual field Hessians, scale derivatives, summit and reference origin |
 | `ScaleMetric` | 31 | Rank-one metric, inverse, determinant, eigen-directions, rotations |
@@ -275,7 +276,7 @@ by the separate transitive audit.
 | `JuliaEffectRhythm` | 20 | Absolute effect coordinates, cardioid disk/circle images, primitive rational resonances, chart guards and uniform-grid timing |
 | **Result-module subtotal** | **2,002** | Includes supporting lemmas |
 | `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
-| **Total** | **2,072** | Explicit theorem and lemma declarations |
+| **Total** | **2,090** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -1573,8 +1574,13 @@ self-similarity of a fixed-depth shell, shader IEEE arithmetic, camera clearance
 or perceptual salience. `PseudoKleinianBranch` also proves the actual derivative
 and strict antitonicity of H, its explicit tail bound and upper bracket, and
 existence of a unique scalar root above L>1 iff K<H(L), for nonnegative A,B
-with A+B>0 and positive K. Identifying these scalars with the full coordinatewise
-fold branch and completing the native effect chart remain subsequent targets.
+with A+B>0 and positive K. It also proves a unique root above 1 for A>0,K>0.
+`PseudoKleinianChart` checks actual Fréchet derivatives of the rational parameter
+map and log-scale/signed-angle map, their invertibility, smooth parameterization,
+and the signed angle of the concrete plane reflection matrices. Full fold
+identification, global chart bijectivity, and the spatial reflection-to-plane
+bridge remain subsequent targets. The extended branch inverse is totalized at
+its center; the regular shader branch and derivative exclude that center.
 
 ## Trust boundary and audit
 
@@ -1593,7 +1599,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 2,072 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 2,090 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify

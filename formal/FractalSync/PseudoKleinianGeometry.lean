@@ -54,6 +54,18 @@ theorem norm_fderiv_branchMap (Q : E ≃ₗᵢ[ℝ] E) (t C : E)
   rw [(hasFDerivAt_branchMap Q t C R hx).fderiv]
   simp [norm_smul, Real.norm_eq_abs, div_pow]
 
+/-- Actual derivative of the inverse branch, with the orthogonal factors reversed. -/
+theorem hasFDerivAt_inverseBranch (Q : E ≃ₗᵢ[ℝ] E) (t C : E)
+    (R : ℝ) {z : E} (hz : z - C ≠ 0) :
+    HasFDerivAt (inverseBranch Q t C R)
+      ((Q.symm.toContinuousLinearEquiv : E →L[ℝ] E).comp
+        ((R / ‖z - C‖) ^ 2 •
+          ((ℝ ∙ (z - C))ᗮ.reflection : E →L[ℝ] E))) z := by
+  simpa +unfoldPartialApp [inverseBranch, Function.comp_def] using
+    Q.symm.toContinuousLinearEquiv.hasFDerivAt.comp z
+      (((EuclideanGeometry.hasFDerivAt_inversion (R := R) hz).comp z
+        ((hasFDerivAt_id z).sub_const C)).sub_const t)
+
 end
 
 end FractalSync.PseudoKleinianGeometry

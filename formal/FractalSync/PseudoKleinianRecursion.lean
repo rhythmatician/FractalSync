@@ -84,6 +84,17 @@ theorem zero_offset_inverse_iff (T : X → X) (scale : X → ℝ) (terminal : X 
       shellField T scale terminal n 0 z = 0 := by
   simp [shellField_inverse T scale terminal n 0 hT, hscale]
 
+/-- The finite recurrence over any number of additional stages. -/
+theorem normalizedField_add (T : X → X) (scale : X → ℝ) (terminal : X → ℝ)
+    (m n : ℕ) (x : X) :
+    normalizedField T scale terminal (m + n) x =
+      normalizedField T scale terminal n (T^[m] x) / orbitScale T scale m x := by
+  induction m generalizing x with
+  | zero => simp [orbitScale]
+  | succ m ih =>
+      rw [Nat.succ_add, normalizedField_succ, ih]
+      simp [Function.iterate_succ_apply, orbitScale, div_div, mul_comm]
+
 end
 
 end FractalSync.PseudoKleinianRecursion

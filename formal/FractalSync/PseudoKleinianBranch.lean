@@ -105,4 +105,24 @@ theorem existsUnique_scale_iff {A B K L : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
       (H_strictAntiOn hA hB hAB).injOn (hL.trans hj.1) (hL.trans hLk)
         (hj.2.trans heq.symm)⟩
 
+/-- A positive inside-axis coefficient gives a unique inverted scale for every
+positive inversion size, before the separate fold-admissibility test. -/
+theorem existsUnique_scale_of_A_pos {A B K : ℝ} (hA : 0 < A) (hB : 0 ≤ B)
+    (hK : 0 < K) : ∃! k : ℝ, 1 < k ∧ H A B k = K := by
+  let L := 1 + A / K
+  have hL : 1 < L := lt_add_of_pos_right 1 (div_pos hA hK)
+  have heq : A * L / (L - 1) ^ 2 = K + K ^ 2 / A := by
+    dsimp [L]
+    field_simp [hA.ne', hK.ne']
+    ring
+  have hbracket : K < H A B L := by
+    dsimp [H]
+    linarith [div_pos (pow_pos hK 2) hA,
+      div_nonneg (mul_nonneg hB (show 0 ≤ L by linarith)) (sq_nonneg (L + 1))]
+  obtain ⟨k, hk, _⟩ := (existsUnique_scale_iff hA.le hB
+    (add_pos_of_pos_of_nonneg hA hB) hK hL).mpr hbracket
+  exact ⟨k, ⟨hL.trans hk.1, hk.2⟩, fun j hj =>
+    (H_strictAntiOn hA.le hB (add_pos_of_pos_of_nonneg hA hB)).injOn hj.1
+      (hL.trans hk.1) (hj.2.trans hk.2.symm)⟩
+
 end FractalSync.PseudoKleinianBranch

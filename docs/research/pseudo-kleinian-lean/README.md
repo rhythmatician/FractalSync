@@ -38,9 +38,12 @@ inversion branch, its actual Fréchet derivative and conformal scale, the finite
 normalized-field recurrence, and the obstruction from a positive fixed terminal
 offset. It also proves the scalar branch equation's derivative, strict
 antitonicity, explicit tail bound and unique admissible scale criterion for
-`L > 1`. These are imported in `formal/FractalSync.lean`. The coordinatewise fold
-identification and complete effect-chart proofs remain in progress at this
-checkpoint.
+`L > 1`, plus an unrestricted unique root for `A > 0` and every `K > 0`.
+The native parameter and effect maps now have checked actual derivatives,
+invertibility of those derivatives, smooth parameterization, and exact angle
+formulas. These are imported in `formal/FractalSync.lean`. The coordinatewise
+fold identification, global chart bijectivity, and the link from plane matrices
+to the spatial reflection operator remain in progress at this checkpoint.
 
 The pinned environment is Lean 4.24.0 and the Mathlib revision in
 `formal/lake-manifest.json`. Accepted increments run `lake build --wfail` and
@@ -48,9 +51,10 @@ the unchanged `lake env lean Audit.lean` transitive axiom audit.
 
 | Module | Checked statements in this increment |
 | --- | --- |
-| `PseudoKleinianGeometry` | Two exact inverse identities; actual Fréchet derivative of the regular branch formula; exact norm of that derivative on every vector |
-| `PseudoKleinianRecursion` | Finite normalized-field recurrence; signed-shell recurrence and inverse transport; exact wall residual; strictly negative residual for positive offset and expansion; zero-offset wall correspondence |
-| `PseudoKleinianBranch` | Actual derivative and strict antitonicity of H; explicit upper bracket; unique scalar root above L>1 iff 0<K<H(L), under A,B≥0 and A+B>0 |
+| `PseudoKleinianGeometry` | Two exact inverse identities of the extended formula; actual Fréchet derivatives of the forward and inverse branches off their inversion centers; exact forward conformal norm |
+| `PseudoKleinianRecursion` | Finite normalized-field recurrence over one or any number of additional stages; signed-shell recurrence and inverse transport; exact wall residual; strictly negative residual for positive offset and expansion; zero-offset wall correspondence |
+| `PseudoKleinianBranch` | Actual derivative and strict antitonicity of H; explicit upper bracket; unique scalar root above L>1 iff 0<K<H(L), under A,B≥0 and A+B>0; unique root above 1 for A>0,K>0 |
+| `PseudoKleinianChart` | Actual parameter/effect Fréchet derivatives, exact parameter determinant and its strict negativity, invertible differentials, smooth parameterization, signed angle range and sine/cosine identities, concrete plane-matrix rotation identity |
 
 The geometry module uses inversion radius `R`, so the shader's inversion size is
 `K = R²`. Its formula is an extension of one branch; it is not a proof that a
