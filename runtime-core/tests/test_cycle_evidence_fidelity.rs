@@ -47,23 +47,23 @@ impl Fixture {
 }
 
 #[derive(Clone, Copy)]
-enum Evidence { Legacy, Deduplicated, Broadband, Bands, BroadbandAndBands, EightLinear, SixFull, SixFullLinear, ThreeFull, ThreeFullLinear, Canonical }
+enum Evidence { Legacy, Deduplicated, Broadband, Bands, BroadbandAndBands, EightLog, EightLinear, SixFull, SixFullLinear, ThreeFull, ThreeFullLinear, Canonical }
 impl Evidence {
     fn name(self) -> &'static str {
         match self {
             Self::Legacy => "legacy", Self::Deduplicated => "dedup_flux_rms",
             Self::Broadband => "rms", Self::Bands => "six_bands",
-            Self::BroadbandAndBands => "rms_plus_six_bands", Self::EightLinear => "eight_linear", Self::SixFull => "six_full", Self::SixFullLinear => "six_full_linear", Self::ThreeFull => "three_full", Self::ThreeFullLinear => "three_full_linear", Self::Canonical => "canonical",
+            Self::BroadbandAndBands => "rms_plus_six_bands", Self::EightLog => "eight_log", Self::EightLinear => "eight_linear", Self::SixFull => "six_full", Self::SixFullLinear => "six_full_linear", Self::ThreeFull => "three_full", Self::ThreeFullLinear => "three_full_linear", Self::Canonical => "canonical",
         }
     }
     fn observation(self, tick: &AnalysisTick) -> CycleObservation {
         let mut obs = cycle_observation_from_tick(tick).expect("canonical tick");
         if matches!(self, Self::Canonical) { return obs; }
-        if matches!(self, Self::EightLinear | Self::SixFull | Self::SixFullLinear | Self::ThreeFull | Self::ThreeFullLinear) {
+        if matches!(self, Self::EightLog | Self::EightLinear | Self::SixFull | Self::SixFullLinear | Self::ThreeFull | Self::ThreeFullLinear) {
             let a = &tick.cycle_envelopes;
             let l2 = |slice: &[f64]| slice.iter().map(|x|x*x).sum::<f64>().sqrt();
             let amplitudes = match self {
-                Self::EightLinear => a.to_vec(),
+                Self::EightLog | Self::EightLinear => a.to_vec(),
                 Self::SixFull | Self::SixFullLinear => vec![l2(&a[..2]),a[2],a[3],a[4],a[5],l2(&a[6..])],
                 _ => vec![l2(&a[..3]),l2(&a[3..5]),l2(&a[5..])],
             };
@@ -223,7 +223,7 @@ fn native_pcm_evidence_comparison() {
                 5.0*flux_f["amplitude"].as_f64().unwrap());
         }
         for evidence in [Evidence::Legacy,Evidence::Deduplicated,Evidence::Broadband,
-                         Evidence::Bands,Evidence::BroadbandAndBands,Evidence::EightLinear,Evidence::SixFull,Evidence::SixFullLinear,Evidence::ThreeFull,Evidence::ThreeFullLinear,Evidence::Canonical] {
+                         Evidence::Bands,Evidence::BroadbandAndBands,Evidence::EightLog,Evidence::EightLinear,Evidence::SixFull,Evidence::SixFullLinear,Evidence::ThreeFull,Evidence::ThreeFullLinear,Evidence::Canonical] {
             let result = measure(&ticks,fixture,evidence);
             println!("EVIDENCE_COMPARE {}",result);
             if matches!(evidence,Evidence::Canonical) {

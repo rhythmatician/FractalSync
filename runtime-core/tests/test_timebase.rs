@@ -345,7 +345,14 @@ fn seam_uses_only_the_newest_frame_not_the_whole_window() {
         *v = 999.0;
     }
     let obs = cycle_observation_from_tick(&tick).expect("well-formed window");
-    for (channel, &amplitude) in obs.channels.iter().zip(&tick.cycle_envelopes) {
+    let a = &tick.cycle_envelopes;
+    let full_band_amplitudes = [
+        (a[0] * a[0] + a[1] * a[1]).sqrt(),
+        a[2], a[3], a[4], a[5],
+        (a[6] * a[6] + a[7] * a[7]).sqrt(),
+    ];
+    assert_eq!(obs.channels.len(), full_band_amplitudes.len());
+    for (channel, &amplitude) in obs.channels.iter().zip(&full_band_amplitudes) {
         let expected = (1.0 + 100.0 * amplitude).ln() / 101.0_f64.ln();
         assert_eq!(channel.value, expected);
     }

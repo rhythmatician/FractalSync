@@ -147,9 +147,9 @@ impl std::error::Error for TimebaseError {}
 /// Each FFT bin is assigned once, including the low and high tails. The
 /// bands can be correlated (including through leakage and a shared source);
 /// channel support is a fraction of contributing bands, not independence.
-pub const CYCLE_OBSERVATION_CHANNELS: [&str; CYCLE_ENVELOPE_COUNT] = [
-    "band_0_60", "band_60_180", "band_180_360", "band_360_720",
-    "band_720_1440", "band_1440_2880", "band_2880_5760", "band_5760_nyquist",
+pub const CYCLE_OBSERVATION_CHANNELS: [&str; 6] = [
+    "band_0_180", "band_180_360", "band_360_720", "band_720_1440",
+    "band_1440_2880", "band_2880_nyquist",
 ];
 
 impl AnalysisTick {
@@ -183,11 +183,24 @@ pub fn cycle_observation_from_tick(
     if tick.cycle_envelopes.iter().any(|a| !a.is_finite() || *a < 0.0) {
         return None;
     }
-    let channels = CYCLE_OBSERVATION_CHANNELS
+    // Fold the tails into the adjacent bands in power units, before log
+    // compression. The measured eight-band candidate lost the pulse mode
+    // identity; this six-band partition retains all FFT bins without adding
+    // overlapping evidence or increasing the channel count further.
+    let a = &tick.cycle_envelopes;
+    let amplitudes = [
+        (a[0] * a[0] + a[1] * a[1]).sqrt(),
+        a[2], a[3], a[4], a[5],
+        (a[6] * a[6] + a[7] * a[7]).sqrt(),
+    ];
+    let channels: Vec<_> = CYCLE_OBSERVATION_CHANNELS
         .iter()
-        .zip(tick.cycle_envelopes.iter())
-        .map(|(&name, &amplitude)| CycleEvidenceChannel::new(name, compress_energy(amplitude)))
+        .zip(amplitudes)
+        .map(|(&name, amplitude)| CycleEvidenceChannel::new(name, compress_energy(amplitude)))
         .collect();
+    if channels.iter().any(|channel| !channel.value.is_finite()) {
+        return None;
+    }
 
     Some(CycleObservation {
         sample_index: tick.sample_index,
