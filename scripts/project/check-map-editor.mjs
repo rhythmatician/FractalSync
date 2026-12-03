@@ -62,8 +62,9 @@ try {
   };
   const mapNode = () => page.locator('#timeline .node').last();
   const beginDrag = async () => {
-    // Undo installs the project before its asynchronous native projections
-    // redraw. Start the next gesture only after the actual node is visible.
+    // Undo and cancellation refresh the installed preview asynchronously.
+    // Await that refresh before reading a node that its redraw replaces.
+    await readyMapPreview();
     await mapNode().waitFor({ state: 'visible' });
     const box = await mapNode().boundingBox();
     assert(box, 'The projected Map node must be visible before dragging.');
