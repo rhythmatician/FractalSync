@@ -120,8 +120,8 @@ For depth 250 the 251 bits occupy 32 packed bytes, versus 4,016 bytes for
 8-byte time/index adds 24 bytes to either representation; metadata and
 provenance are additional. For the recorded shot, 18 checkpoints
 (every 120 samples and the terminal sample) decode with zero observed
-complex-coordinate discrepancy at all levels. Replay checks all 2014
-non-checkpoint samples between those checkpoints with zero observed
+complex-coordinate discrepancy at all levels. Replay checks 2014 samples (all non-checkpoint samples plus the terminal
+checkpoint) with zero observed
 discrepancy against uninterrupted continuation. The perturbed run also has
 zero observed checkpoint and replay discrepancy. This is same-evaluator
 determinism, not cross-platform bitwise or exact-arithmetic certification.
