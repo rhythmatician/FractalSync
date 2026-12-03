@@ -13,6 +13,7 @@ use crate::model_io::marked_repelling_multiplier;
 use crate::project_inverse_landmark::InverseBranch;
 
 pub const VERSION: &str = "landmark-camera/1";
+pub const INVERSE_VERSION: &str = "landmark-camera/2";
 const SPAN: f64 = 2.7;
 const MAX_COORDINATE: f64 = 1.0e6;
 const MAX_EVENTS: usize = 4096;
@@ -161,7 +162,7 @@ impl Default for LandmarkCamera {
 
 impl LandmarkCamera {
     pub fn validate(&self, duration: f64) -> Result<(), String> {
-        if self.version != VERSION || self.events.len() > MAX_EVENTS {
+        if !matches!(self.version.as_str(), VERSION | INVERSE_VERSION) || self.events.len() > MAX_EVENTS {
             return Err("unsupported landmark camera version or too many reference events".into());
         }
         let mut previous_end = 0.0;
@@ -178,6 +179,9 @@ impl LandmarkCamera {
                 }
             }
             if let Reference::InverseBranch { branch } = event.target {
+                if self.version != INVERSE_VERSION {
+                    return Err("inverse references require landmark-camera/2".into());
+                }
                 branch.sample(branch.initial_c)?;
             }
             previous_end = end;
@@ -189,6 +193,9 @@ impl LandmarkCamera {
     /// checks global persistent identities. No history-dependent replay state.
     pub fn insert(&mut self, event: ReferenceEvent, duration: f64) -> Result<(), String> {
         let mut next = self.clone();
+        if event.target.is_inverse() && next.version == VERSION {
+            next.version = INVERSE_VERSION.into();
+        }
         next.events.push(event);
         next.events.sort_by(|a,b| a.time_seconds.total_cmp(&b.time_seconds));
         next.validate(duration)?;
