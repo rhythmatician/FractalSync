@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import{readFile}from'node:fs/promises';
+const base=process.argv[2]??'http://127.0.0.1:3378';const read=async p=>{const r=await fetch(base+p);assert.ok(r.ok,await r.clone().text());return r.json()};
+const [score,meta,source]=await Promise.all(['/__rehearsal.json','/__choreography-metadata','/__bridge-phase-anchor-source.json'].map(read));assert.equal(meta.bridge_phase_anchor_available,true);assert.equal(source.sample_seconds,300);assert.equal(source.offline_export_supported,false);
+const plan={version:1,reference_sha256:meta.reference_sha256,bands_sha256:meta.bands_sha256,scenes:score.cues.map(([start],i)=>({start,end:score.cues[i+1]?.[0]??score.frames.length/score.fps,lanes:[]})),bridge_phase_anchor:{gain:.05,reference_gain:.05}};
+const send=p=>fetch(base+'/__choreography-preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p)});
+let r=await send(plan);assert.ok(r.ok,await r.clone().text());assert.deepEqual((await r.json()).frames,score.frames);
+const changed=structuredClone(plan);changed.bridge_phase_anchor.gain=.1;r=await send(changed);assert.ok(r.ok,await r.clone().text());let result=await r.json();let probe=JSON.parse(await readFile('docs/research/lateralus/bridge-phase-anchor-probe.json'));let max=0;
+for(let j=0;j<probe.deltas[1].length;j++){let i=probe.first_frame+j;max=Math.max(max,Math.abs(result.frames[i][5]-score.frames[i][5]-probe.deltas[1][j]));}assert.ok(max<1e-12,`probe ${max}`);assert.deepEqual(result.frames[24318],score.frames[24318]);
+const invalid=structuredClone(changed);invalid.bridge_phase_anchor.gain=2;r=await send(invalid);assert.equal(r.status,409);
+const conflict=structuredClone(changed);conflict.scenes.find(s=>s.start===372).lanes.push({parameter:'palette_phase',keyframes:[{time:380,value:.1}]});r=await send(conflict);assert.equal(r.ok,false);
+console.log(`Bridge anchor HTTP: exact default, ${probe.deltas[1].length} source frames max ${max}, range/conflict and recorded-studio scope passed.`);

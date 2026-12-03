@@ -29,6 +29,11 @@ use serde::{Deserialize, Serialize};
 /// or validity classification changes in the same commit as manifold/debug
 /// updates and regenerated goldens/mirrors.
 pub const GEOMETRY_PROVIDER_VERSION: &str = "geometry-provider/1";
+/// Opt-in project-authoring precision policy. Raster resolution, stencil and
+/// quality classification are unchanged; the interpolation result is retained
+/// in f64 instead of quantized to f32 before differentiating it. Existing
+/// Physics and map-path/1 still use GEOMETRY_PROVIDER_VERSION.
+pub const AUTHORING_GEOMETRY_PROVIDER_VERSION: &str = "geometry-provider/1;authoring-f64/1";
 
 /// Scale-relative resolution law factor: local cell size <= alpha * max(rho, epsilon).
 /// The exact refinement/error criterion is derived and validated (ADR 0004 does
@@ -271,6 +276,22 @@ pub fn query_bridge_geometry_with_alpha(
     epsilon: f64,
     alpha: f64,
 ) -> Result<GeometryJet, String> {
+    query_bridge_geometry_sampled(c, epsilon, alpha, sample_many_legacy)
+}
+
+/// Project-authoring-only bridge. This does not claim more distance-field
+/// resolution or smoothness than the original raster provider.
+pub fn query_authoring_geometry(c: Complex64, epsilon: f64) -> Result<GeometryJet, String> {
+    let mut jet = query_bridge_geometry_sampled(c, epsilon, GEOMETRY_SCALE_ALPHA, sample_many_precise)?;
+    jet.provider_version = AUTHORING_GEOMETRY_PROVIDER_VERSION.into();
+    jet.tile_id = format!("{}:{}", AUTHORING_GEOMETRY_PROVIDER_VERSION,
+        jet.tile_id.strip_prefix(GEOMETRY_PROVIDER_VERSION).unwrap_or(&jet.tile_id));
+    Ok(jet)
+}
+
+fn query_bridge_geometry_sampled(c: Complex64, epsilon: f64, alpha: f64,
+    sample_many: fn(&[Complex64]) -> Vec<f64>) -> Result<GeometryJet, String> {
+    let sample_d_or_nan = |point| sample_many(&[point]).first().copied().unwrap_or(f64::NAN);
     // Hard domain check: canonical valid disk |c| < 2
     let r2 = c.re * c.re + c.im * c.im;
     if !r2.is_finite() {
@@ -314,7 +335,7 @@ pub fn query_bridge_geometry_with_alpha(
     // Ensure distance field is available to derive resolved_scale
     let resolved = resolved_scale_from_field().unwrap_or_else(|| {
         // Attempt to auto-load builtin if not loaded
-        let _ = crate::distance_field::load_builtin_distance_field("mandelbrot_default");
+        let _ = crate::distance_field::ensure_distance_field_loaded();
         resolved_scale_from_field().unwrap_or(GEOMETRY_MAX_STEP)
     });
 
@@ -593,18 +614,15 @@ fn resolved_scale_from_field() -> Option<f64> {
     crate::distance_field::distance_field_metadata().map(|(_, _, _, _, _, _, dx, dy)| dx.max(dy))
 }
 
-fn sample_d_or_nan(c: Complex64) -> f64 {
-    match crate::distance_field::sample_signed_distance_field(&[c]) {
-        Ok(v) if !v.is_empty() => v[0] as f64,
-        _ => f64::NAN,
+fn sample_many_legacy(points: &[Complex64]) -> Vec<f64> {
+    match crate::distance_field::sample_signed_distance_field(points) {
+        Ok(v) => v.into_iter().map(f64::from).collect(),
+        Err(_) => vec![f64::NAN; points.len()],
     }
 }
 
-fn sample_many(points: &[Complex64]) -> Vec<f32> {
-    match crate::distance_field::sample_signed_distance_field(points) {
-        Ok(v) => v,
-        Err(_) => vec![f32::NAN; points.len()],
-    }
+fn sample_many_precise(points: &[Complex64]) -> Vec<f64> {
+    crate::distance_field::sample_signed_distance_field_f64(points).unwrap_or_else(|_| vec![f64::NAN; points.len()])
 }
 
 fn failure_jet(d: f64, resolved: f64, validity: GeometryValidity, sing: SingularityKind) -> GeometryJet {

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "source_recovery_sha256": "69f9a5f956dcefdb668258539d0390caf43dd4174323a4dd27df6d67ebe2538b",
+  "first_frame": 16303,
+  "end_frame_exclusive": 17340,
+  "input_scale_experiment": {
+    "low": {
+      "max_linear_prediction_error": 0.0006644414595473576,
+      "max_original_to_zero": 0.01938030135743049,
+      "peak_frame": 17216
+    },
+    "high": {
+      "max_linear_prediction_error": 0.19358497192977248,
+      "max_original_to_zero": 0.3065349641668384,
+      "peak_frame": 16801
+    }
+  },
+  "scope": "Offline studio replay; scales smoothed source input, not a calibrated live control."
+}

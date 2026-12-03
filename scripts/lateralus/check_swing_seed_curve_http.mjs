@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import{readFile}from'node:fs/promises';
+const base=process.argv[2]??'http://127.0.0.1:3462';const read=async p=>{const r=await fetch(base+p);assert.ok(r.ok,await r.clone().text());return r.json()};
+const [score,meta,source]=await Promise.all(['/__rehearsal.json','/__choreography-metadata','/__swing-seed-curve-source.json'].map(read));assert.equal(meta.swing_seed_curve_available,true);assert.equal(source.offline_export_supported,false);
+const plan={version:1,reference_sha256:meta.reference_sha256,bands_sha256:meta.bands_sha256,audio_sha256:meta.audio_sha256,scenes:score.cues.map(([start],i)=>({start,end:score.cues[i+1]?.[0]??score.frames.length/score.fps,lanes:[]})),swing_seed_curve:{nodes:[{time:371,value:source.reference_start},{time:377,value:source.reference_end}]}};
+const send=p=>fetch(base+'/__choreography-preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p)});
+let r=await send(plan);assert.ok(r.ok,await r.clone().text());assert.deepEqual((await r.json()).frames,score.frames);
+let probe=JSON.parse(await readFile('docs/research/lateralus/swing-seed-nodes.json'));const changed=structuredClone(plan);changed.swing_seed_curve.nodes.splice(1,0,{time:probe.probe_time,value:probe.probe_value});r=await send(changed);assert.ok(r.ok,await r.clone().text());let result=await r.json();let max=0;
+for(let j=0;j<probe.probe_seed.length;j++){let i=probe.first_frame+j;for(let k=0;k<2;k++)max=Math.max(max,Math.abs(result.frames[i][k]-probe.probe_seed[j][k]));assert.deepEqual(result.frames[i].slice(2),score.frames[i].slice(2));}assert.ok(max<2e-12,`probe ${max}`);assert.deepEqual(result.frames[377*60],score.frames[377*60]);
+const invalid=structuredClone(changed);invalid.swing_seed_curve.nodes[0].value[0]+=.1;r=await send(invalid);assert.equal(r.ok,false);
+const conflict=structuredClone(changed);conflict.scenes.find(s=>s.start===372).lanes.push({parameter:'seed_real',keyframes:[{time:374,value:.1}]});r=await send(conflict);assert.equal(r.ok,false);
+console.log(`Swing seed C2 HTTP: exact default, 360-frame SciPy source probe max ${max}, endpoint and overlap guards passed.`);

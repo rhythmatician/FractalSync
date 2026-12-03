@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "input_sha256": "e76feb127adbad430dbfc2b445adff47b0b4bc206012037c8b6bea88d4355f67",
+  "fps": 60,
+  "first_frame": 28993,
+  "frames": 2031,
+  "depth": 250,
+  "algorithm": "forward nearest algebraic root at every inverse level, initialized from fixed final-seed branch",
+  "max_complex_error": 0.019717698051409563,
+  "mean_complex_error": 0.0019437216720113576,
+  "first_errors_over_threshold": {
+    "1e-12": 250,
+    "1e-09": 261,
+    "1e-06": 271,
+    "0.001": 286
+  },
+  "minimum_radicand": 0.004254620826461607,
+  "initial_branch_state_vs_oracle": {
+    "levels_different_over_1e-9": 160,
+    "max_level_difference": 2.29011406965549,
+    "final_landmark_difference": 1.1102230246251565e-16
+  },
+  "forward_reconstruction_from_double_precision_endpoint": {
+    "first_level_error_over_1e-6": 27,
+    "first_escape_radius_16": 121,
+    "first_nonfinite": 129,
+    "levels_attempted": 129
+  },
+  "oracle_first_frame_initialization": {
+    "uses_future": true,
+    "max_complex_error": 6.087272963323595e-16,
+    "first_errors_over_threshold": {
+      "1e-12": null,
+      "1e-09": null,
+      "1e-06": null,
+      "0.001": null
+    },
+    "minimum_radicand": 0.005816637565816422
+  },
+  "straight_path_initialization_trials": [
+    {
+      "steps": 16,
+      "max_complex_error": 0.029001355216732434,
+      "first_error_over_1e-6": 271,
+      "minimum_radicand": 0.001147809736053307
+    },
+    {
+      "steps": 64,
+      "max_complex_error": 0.019609030435849974,
+      "first_error_over_1e-6": 271,
+      "minimum_radicand": 0.004254620826461607
+    },
+    {
+      "steps": 256,
+      "max_complex_error": 0.019717698051409563,
+      "first_error_over_1e-6": 271,
+      "minimum_radicand": 0.004254620826461607
+    },
+    {
+      "steps": 1024,
+      "max_complex_error": 0.01971770352657025,
+      "first_error_over_1e-6": 271,
+      "minimum_radicand": 0.004254620826461607
+    }
+  ],
+  "limitations": "One known path only; no image visibility, branch identity guarantee or live performance evaluation."
+}
