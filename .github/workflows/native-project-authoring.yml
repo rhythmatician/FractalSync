@@ -71,6 +71,10 @@ jobs:
             scripts/project/bezier-workflow.test.mjs
       - name: Project editor interaction
         run: node scripts/project/check-editor.mjs
+      - name: Continuous editor preview and transport
+        run: |
+          node --test scripts/project/editor-playback.test.mjs
+          node scripts/project/check-continuous-editor.mjs
       - name: Advanced authoring interaction
         run: node scripts/project/check-advanced-editor.mjs
       - name: Bezier authoring interaction
