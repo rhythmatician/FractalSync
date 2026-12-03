@@ -1,5 +1,7 @@
 import { createProjectRenderer } from './render.mjs';
+import { createPreviewSampler, readPreviewClock } from './editor-playback.mjs';
 import { renderTransportEditor } from './editor-transport.mjs';
+import { createLandmarkEditor } from './editor-landmark.mjs';
 import { renderBezierInspector, renderSplineInspector } from './editor-spline.mjs';
 import { createMapPreview, mapAxis, mapHandleKey, mapLayerColor, renderMapHandles, renderMapStack, stackAreaPath } from './editor-map.mjs';
 
@@ -37,11 +39,10 @@ let selectedKeys = new Set();
 let playhead = 0;
 let busy = false;
 let playing = false;
-let startedAt = 0;
-let startedTime = 0;
-let frameRequest = 0;
+let playbackClock = null;
+let playbackStart = 0;
+let starting = false;
 let traceRequest = 0;
-let framePending = false;
 let lastFrame = null;
 let traceFrames = [];
 let projectedNodes = [];
@@ -59,6 +60,7 @@ let viewStart = 0;
 let viewEnd = 60;
 let mapPreview;
 let legacySplineOpen = false;
+let landmarkEditor;
 
 function errorMessage(error) { return error instanceof Error ? error.message : String(error); }
 function showError(error) { $('#error-message').textContent = errorMessage(error); $('#error').hidden = false; }
@@ -66,6 +68,8 @@ function clearError() { $('#error').hidden = true; }
 function status(text) { $('#status').textContent = text; }
 function setBusy(value, message) {
   busy = value;
+  if (value) landmarkEditor?.clearSelection();
+  landmarkEditor?.sync();
   $('#workspace').setAttribute('aria-busy', String(value));
   for (const selector of ['#new-project', '#open-project', '#save-project', '#save-as', '#export']) $(selector).disabled = value;
   for (const button of document.querySelectorAll('dialog button[type=submit]')) button.disabled = value;
@@ -191,17 +195,28 @@ function setPlayIcon(active) {
   icon.append(svgEl('path', { fill: 'currentColor', d: active ? 'M3 2h4v12H3zm6 0h4v12H9z' : 'M4 2l10 6-10 6z' }));
   $('#play').replaceChildren(icon);
 }
-function pause() {
+function pause({ capture = true } = {}) {
+  // Preserve the actual song position, not the last rendered sample.
+  if (capture && playing && playbackClock && session) {
+    try { playhead = readPreviewClock(playbackClock, performance.now(), $('#audio'), project().duration_seconds).time; }
+    catch { /* Keep the last valid transport position. */ }
+  }
+  playbackStart++;
+  starting = false;
   playing = false;
+  playbackClock = null;
+  previewSampler.invalidate();
   $('#audio').pause();
   setPlayIcon(false);
   $('#play').classList.remove('playing');
   $('#play').setAttribute('aria-label', 'Play');
+  if (session) updateTransport();
 }
 async function accept(next, message, { reset = false } = {}) {
   if (!next?.project) throw new Error('The server returned an invalid project session.');
   if (session) startupRecovery = false;
-  if (next.revision !== session?.revision) { lastFrame = null; traceFrames = []; projectedNodes = []; projectedHandles = []; frameRequest++; mapPreviewRequest++; mapPreview.pending(); }
+  if (reset || next.revision !== session?.revision) landmarkEditor?.clearSelection();
+  if (next.revision !== session?.revision) { pause(); lastFrame = null; $('#preview-sample-time').textContent = '—'; delete $('#preview').dataset.sampleTime; delete $('#preview').dataset.revision; traceFrames = []; projectedNodes = []; projectedHandles = []; mapPreviewRequest++; mapPreview.pending(); }
   session = next;
   if (!next.recovery_available) startupRecovery = false;
   if (reset) {
@@ -295,6 +310,7 @@ function render() {
   $('#import-audio').disabled = session.capabilities?.audio_decode === false;
   renderTransportEditor($('#reference-transport'), { project: p, transact, el, field, numericInput, selectInput });
   renderAssets(); renderSources(); renderMarkers(); renderLanes(); renderRoutes(); renderInspector(); renderTimeline(); updateTransport(); updateHistory();
+  landmarkEditor?.renderEvents();
 }
 function assetStatus(id) { return session.assets?.find(item => item.id === id)?.status ?? 'available'; }
 function renderAssets() {
@@ -313,14 +329,16 @@ function renderAssets() {
     container.append(row);
   }
   const audioSources = project().source_bindings.filter(item => item.provider.kind === 'audio_rms');
-  $('#prepare-audio').disabled = !audioSources.length || preparing || assets.some(asset => ['missing', 'unresolved', 'mismatch'].includes(assetStatus(asset.id)));
+  const requiredAssets = new Set(audioSources.map(item => item.provider.asset_id));
+  const missingAudio = assets.some(asset => requiredAssets.has(asset.id) && ['missing', 'unresolved', 'mismatch'].includes(assetStatus(asset.id)));
+  $('#prepare-audio').disabled = !audioSources.length || preparing || missingAudio;
   $('#prepare-audio').textContent = preparing ? 'Preparing audio…' : 'Prepare audio analysis';
-  $('#audio-status').textContent = audioSources.length ? 'Prepare after adding or changing an audio source. Authored controls remain editable while media is unresolved.' : assets.length ? 'Add an Audio RMS source to use this recording as modulation.' : 'Add audio when you need an RMS source. The project can be edited without it.';
+  $('#audio-status').textContent = missingAudio ? 'Relink the missing audio used by an RMS source before preparing analysis.' : audioSources.length ? session.prepared ? 'Audio analysis is ready.' : 'Prepare after adding or changing an audio source.' : assets.length ? 'Add an Audio RMS source to use this recording as modulation.' : 'Add audio when you need an RMS source. The project can be edited without it.';
   if (!assets.some(asset => asset.id === activeAudioId)) activeAudioId = assets[0]?.id ?? null;
   const audio = $('#audio');
   const desired = activeAudioId && !['missing', 'unresolved', 'mismatch'].includes(assetStatus(activeAudioId)) ? `/api/media/${encodeURIComponent(activeAudioId)}` : '';
   if (audio.dataset.source !== desired) {
-    audio.pause(); audio.dataset.source = desired;
+    pause(); audio.dataset.source = desired;
     if (desired) audio.src = desired;
     else { audio.removeAttribute('src'); audio.load(); }
   }
@@ -366,7 +384,7 @@ function renderRoutes() {
     const source = project().routing.sources.find(item => item.id === route.source_id);
     const authored = route.depth.authored;
     const depth = Number.isFinite(lastFrame?.authored?.[route.depth.parameter_id]) ? lastFrame.authored[route.depth.parameter_id] : authored.kind === 'constant' ? authored.value : undefined;
-    const state = route.bypassed ? 'Bypassed' : depth === 0 ? 'Zero depth' : 'Connected';
+    const state = route.bypassed ? 'Bypassed' : depth === 0 ? 'Zero depth' : 'Configured';
     const row = el('tr', { className: selection.kind === 'route' && selection.id === route.id ? 'selected' : '', tabIndex: 0, onClick: () => choose('route', route.id), onKeydown: event => { if (event.key === 'Enter') choose('route', route.id); } }, [
       el('td', {}, [document.createTextNode(source?.label ?? route.source_id), el('span', { className: 'route-label', text: route.label })]),
       el('td', { text: destinationLabel(route.parameter_id) }),
@@ -376,6 +394,15 @@ function renderRoutes() {
     ]);
     container.append(row);
   }
+}
+function updateRouteInspection(frame, route) {
+  const sample = frame?.sources?.[route.source_id];
+  const state = !frame ? 'Unavailable' : sample === undefined ? 'Missing' : typeof sample === 'number' ? 'Valid' : ({ valid: 'Valid', silent: 'Silent', invalid: 'Invalid' }[sample.status] ?? 'Unavailable');
+  const layer = frame?.parameter_stacks?.[route.parameter_id]?.layers?.find(value => value.route_id === route.id);
+  $('#route-source-state').textContent = state;
+  $('#route-source-value').textContent = number(sourceSample(sample));
+  $('#route-before').textContent = number(layer?.before);
+  $('#route-after').textContent = number(layer?.after);
 }
 function inspectorSection(title, children) { return el('section', { className: 'inspector-section' }, [el('h3', { text: title }), ...children]); }
 function renderInspector() {
@@ -389,6 +416,14 @@ function renderInspector() {
   if (item.route) {
     const source = project().routing.sources.find(value => value.id === item.route.source_id);
     container.append(el('div', { className: 'connection-summary' }, [el('span', { text: source?.label ?? item.route.source_id }), document.createTextNode(' → '), el('span', { text: destinationLabel(item.route.parameter_id) })]));
+    container.append(inspectorSection('At playhead', [
+      el('div', { className: 'value-summary' }, [el('span', { text: 'Source state' }), el('output', { id: 'route-source-state' })]),
+      el('div', { className: 'value-summary' }, [el('span', { text: 'Source value' }), el('output', { id: 'route-source-value' })]),
+      el('div', { className: 'value-summary' }, [el('span', { text: 'Before connection' }), el('output', { id: 'route-before' })]),
+      el('div', { className: 'value-summary' }, [el('span', { text: 'After connection' }), el('output', { id: 'route-after' })]),
+      el('p', { className: 'hint', text: 'Values come from the compiled project at the playhead. A dash means that projection is unavailable.' }),
+    ]));
+    updateRouteInspection(lastFrame, item.route);
     container.append(field('Connection name', el('input', { value: item.route.label, maxLength: 160, onChange: event => transact(p => { selected(p).route.label = event.target.value; }, 'Connection renamed') })));
     container.append(el('label', { className: 'inline-check' }, [el('input', { type: 'checkbox', checked: item.route.bypassed, disabled: item.route.edit_policy?.bypass_editable === false, onChange: event => transact(p => { selected(p).route.bypassed = event.target.checked; }, event.target.checked ? 'Route bypassed' : 'Route enabled') }), document.createTextNode('Bypass connection')]));
   }
@@ -805,6 +840,12 @@ function renderTimeline() {
     const x = scale.x(marker.time_seconds);
     svg.append(svgEl('line', { class: 'marker-line', x1: x, x2: x, y1: 27, y2: plot.bottom }), svgEl('text', { class: 'marker-label', x: x + 4, y: 39 }, marker.label));
   }
+  for (const event of project().landmark_camera?.events ?? []) {
+    if (event.time_seconds < viewStart || event.time_seconds > viewEnd) continue;
+    const x = scale.x(event.time_seconds);
+    svg.append(svgEl('line', { class: 'landmark-event-line', x1: x, x2: x, y1: 27, y2: plot.bottom }),
+      svgEl('path', { class: 'landmark-event-marker', d: 'M'+(x-4)+' 28 L'+x+' 35 L'+(x+4)+' 28 Z' }));
+  }
   if (item) {
     const defs = svgEl('defs'); const clip = svgEl('clipPath', { id: 'plot-clip' }); clip.append(svgEl('rect', { x: plot.left, y: plot.top, width: plot.right - plot.left, height: plot.bottom - plot.top })); defs.append(clip); svg.append(defs);
     const paths = svgEl('g', { 'clip-path': 'url(#plot-clip)' });
@@ -856,36 +897,50 @@ async function loadTrace() {
     $('#timeline-help').textContent = errorMessage(error);
   }
 }
-async function refreshFrame() {
-  if (!session || framePending) return;
-  const serial = ++frameRequest, revision = session.revision, time = playhead;
-  framePending = true;
-  try {
-    const frame = await request('/api/frame', { time_seconds: time, revision });
-    if (serial !== frameRequest || revision !== session.revision || (!playing && time !== playhead)) return;
+// The installed native CompiledProject is the continuous score authority.
+// Preview and export use the same Rust evaluation, at arbitrary seconds.
+// This adapter only transports exact sample requests and paints replies.
+const previewSampler = createPreviewSampler({
+  fetchFrame: requestBody => request('/api/frame', requestBody),
+  present(frame, { revision, time_seconds: time }) {
+    if (revision !== session?.revision || (!playing && time !== playhead)) return;
     lastFrame = frame;
     showMusicalPosition(frame.musical_position);
     renderer?.draw(frame, project());
     $('#preview-state').textContent = !renderer ? 'RENDERER UNAVAILABLE' : playing ? 'PLAYING' : 'READY';
+    landmarkEditor?.sync();
     $('#zoom-value').textContent = number(frame.parameters?.['camera.zoom']);
     $('#brightness-value').textContent = number(frame.parameters?.['color.brightness']);
     if ($('#inspector-authored')) $('#inspector-authored').textContent = number(authoredAt(frame));
     if ($('#inspector-resolved')) $('#inspector-resolved').textContent = number(selectedResolved(frame));
     for (const output of document.querySelectorAll('[data-dsp-value]')) output.textContent = number(frame.authored?.[output.dataset.dspValue]);
     if ($('#inspector-source')) $('#inspector-source').textContent = number(sourceSample(frame.sources?.[selection.id]));
+    if ($('#route-source-state')) updateRouteInspection(frame, selected().route);
     for (const cell of document.querySelectorAll('[data-route-depth]')) cell.textContent = `${number(frame.authored?.[cell.dataset.routeDepth])}${cell.dataset.automated === 'true' ? ' ∿' : ''}`;
     for (const cell of document.querySelectorAll('[data-route-state]')) {
       const route = project().routing.routes.find(item => item.id === cell.dataset.routeState);
-      if (route) cell.textContent = route.bypassed ? 'Bypassed' : frame.authored?.[route.depth.parameter_id] === 0 ? 'Zero depth' : 'Connected';
+      if (route) cell.textContent = route.bypassed ? 'Bypassed' : frame.authored?.[route.depth.parameter_id] === 0 ? 'Zero depth' : 'Configured';
     }
-  } catch (error) {
-    if (revision !== session.revision) return;
+    if (renderer) {
+      $('#preview').dataset.sampleTime = String(frame.time_seconds);
+      $('#preview').dataset.revision = String(revision);
+      $('#preview-sample-time').textContent = frame.time_seconds.toFixed(6) + ' s';
+    }
+  },
+  refuse(error, { revision, time_seconds: time }) {
+    if (revision !== session?.revision || (!playing && time !== playhead)) return;
     pause(); $('#preview-state').textContent = 'PREVIEW UNAVAILABLE'; status(errorMessage(error));
-    try { const position = await request('/api/transport', { revision, time_seconds: time }); if (revision === session.revision && time === playhead) showMusicalPosition(position); } catch { /* The project changed while the transport query was pending. */ }
-  } finally {
-    framePending = false;
-    if (session && !playing && (revision !== session.revision || time !== playhead)) void refreshFrame();
-  }
+    landmarkEditor?.clearSelection(); landmarkEditor?.sync();
+    // Musical position remains inspectable even when a resolved frame refuses.
+    const positionTime = playhead;
+    void request('/api/transport', { revision, time_seconds: positionTime }).then(position => {
+      if (revision === session?.revision && positionTime === playhead && !playing) showMusicalPosition(position);
+    }).catch(() => { /* A later revision/seek superseded this query. */ });
+  },
+});
+function refreshFrame() {
+  if (!session) return Promise.resolve(false);
+  return previewSampler.sample(session.revision, playhead);
 }
 function updateTransport() {
   $('#time-display').textContent = timeLabel(playhead);
@@ -907,31 +962,68 @@ function timelineNodes(item = selected()) {
 }
 function seek(time) {
   if (!session || !Number.isFinite(time)) return;
-  pause(); playhead = Math.max(0, Math.min(project().duration_seconds, time));
+  pause(); landmarkEditor?.clearSelection(); playhead = Math.max(0, Math.min(project().duration_seconds, time));
+  landmarkEditor?.sync();
   if (activeAudioId && Number.isFinite($('#audio').duration)) $('#audio').currentTime = Math.min(playhead, $('#audio').duration);
   updateTransport(); void refreshFrame();
 }
 async function togglePlay() {
   if (!session || busy) return;
-  if (playing) { pause(); return; }
+  if (playing || starting) { pause(); void refreshFrame(); landmarkEditor?.sync(); return; }
+  landmarkEditor?.clearSelection();
   if (playhead >= project().duration_seconds) playhead = 0;
+  previewSampler.invalidate();
+  const serial = ++playbackStart, revision = session.revision;
   const audio = $('#audio');
-  if (audio.dataset.source) {
-    try { audio.currentTime = playhead; await audio.play(); }
-    catch (error) { showError(`Audio playback could not start: ${errorMessage(error)}`); return; }
+  const source = audio.dataset.source ? 'media' : 'monotonic';
+  starting = true;
+  try {
+    if (source === 'media') {
+      if (Number.isFinite(audio.duration) && playhead >= audio.duration)
+        throw Error('The monitored recording has ended. Seek within it before playing.');
+      audio.currentTime = playhead;
+      await audio.play();
+    }
+    if (serial !== playbackStart || revision !== session?.revision) return;
+    if (source === 'media' && (audio.paused || audio.ended))
+      throw Error('The monitored recording is not playing.');
+    playbackClock = { source, now: performance.now(), time: playhead };
+    playing = true;
+    playhead = readPreviewClock(playbackClock, performance.now(), audio, project().duration_seconds).time;
+    updateTransport();
+    landmarkEditor?.sync();
+    setPlayIcon(true); $('#play').classList.add('playing'); $('#play').setAttribute('aria-label', 'Pause');
+    status('Previewing the current project');
+    // An immediate first request, then coalesce at animation cadence.
+    void refreshFrame();
+  } catch (error) {
+    if (serial !== playbackStart) return;
+    pause();
+    showError('Playback could not start: ' + errorMessage(error));
+  } finally {
+    if (serial === playbackStart) starting = false;
   }
-  playing = true; startedAt = performance.now(); startedTime = playhead;
-  setPlayIcon(true); $('#play').classList.add('playing'); $('#play').setAttribute('aria-label', 'Pause');
-  status('Previewing the current project');
 }
 let lastAnimationRequest = 0;
 function tick(now) {
   if (playing) {
-    const audio = $('#audio');
-    playhead = audio.dataset.source && !audio.paused ? audio.currentTime : startedTime + (now - startedAt) / 1000;
-    if (playhead >= project().duration_seconds) { playhead = project().duration_seconds; pause(); }
-    updateTransport();
-    if (now - lastAnimationRequest > 32) { lastAnimationRequest = now; void refreshFrame(); }
+    try {
+      const position = readPreviewClock(playbackClock, now, $('#audio'), project().duration_seconds);
+      playhead = position.time;
+      if (position.stopped) {
+        pause({ capture: false });
+        if (position.mediaEnded) status('Monitored recording ended · seek to resume');
+        void refreshFrame();
+      } else {
+        updateTransport();
+        // Requests may complete slower than rendering cadence. Keep at most
+        // one active and one latest request, with no synthetic interpolation.
+        if (now - lastAnimationRequest >= 16) { lastAnimationRequest = now; void refreshFrame(); }
+      }
+    } catch (error) {
+      pause({ capture: false });
+      showError(error);
+    }
   }
   requestAnimationFrame(tick);
 }
@@ -940,6 +1032,7 @@ function eventPoint(event) {
   return { x: (event.clientX - bounds.left) / bounds.width * 900, y: (event.clientY - bounds.top) / bounds.height * 240 };
 }
 function startDrag(event) {
+  landmarkEditor?.clearSelection();
   if (busy || drag || event.button !== 0) return;
   const point = eventPoint(event), item = selected();
   if (point.y <= plot.rulerBottom) { seek(scales().time(point.x)); return; }
@@ -970,6 +1063,7 @@ function startDrag(event) {
 }
 
 function startHandleDrag(event, key, surface) {
+  landmarkEditor?.clearSelection();
   const item = selected();
   if (busy || drag || event.button !== 0 || !(item?.map && mapHasControls(item.path)) && item?.authored?.kind !== 'bezier') return;
   if (surface === 'map' && mapPreview.response?.revision !== session.revision) return;
@@ -1014,6 +1108,7 @@ function mapGestureRequest(gesture) {
 }
 
 function startMapNodeDrag(event, id) {
+  landmarkEditor?.clearSelection();
   if (busy || drag || event.button !== 0 || !mapSelection() || mapPreview.response?.revision !== session.revision) return;
   const node = mapPreview.response?.nodes.find(value => value.id === id);
   if (!node) return;
@@ -1305,7 +1400,7 @@ async function prepareAudio() {
     const result = await request('/api/prepare', { revision: session.revision });
     if (result.project) session = result;
     else session = await request('/api/session');
-    renderAssets(); await refreshFrame(); await loadTrace(); status('Audio analysis ready');
+    previewSampler.invalidate(); renderAssets(); await refreshFrame(); await loadTrace(); status('Audio analysis ready');
   } catch (error) { showError(error); status('Audio preparation failed'); }
   finally { preparing = false; setBusy(false); renderAssets(); }
 }
@@ -1376,6 +1471,10 @@ async function initialize() {
   };
   window.projectRendererReady = !!renderer;
   if (exportMode) return;
+  landmarkEditor = createLandmarkEditor({
+    state: () => ({ session, playhead, busy, playing, drag, frame: lastFrame }),
+    request, transact, seek, uid, el, timeLabel, showError, status,
+  });
 
   for (const button of document.querySelectorAll('[data-close]')) button.onclick = () => document.getElementById(button.dataset.close).close();
   $('#new-project').onclick = () => { if (confirmReplace()) { pause(); $('#new-dialog').showModal(); $('#new-title').select(); } };
@@ -1471,7 +1570,7 @@ async function initialize() {
   });
   window.addEventListener('beforeunload', event => { if (session?.dirty || busy) { event.preventDefault(); event.returnValue = ''; } });
   window.addEventListener('blur', () => { if (drag) endDrag({ pointerId: drag.pointerId }, true); });
-  window.addEventListener('resize', () => { if (lastFrame) renderer?.draw(lastFrame, project()); });
+  window.addEventListener('resize', () => { if (lastFrame) renderer?.draw(lastFrame, project()); landmarkEditor?.resize(); });
   try { const initial = await request('/api/session'); startupRecovery = !!initial.recovery_available; await accept(initial, startupRecovery ? 'An unsaved project is available to recover' : 'Project ready', { reset: true }); }
   catch (error) { showError(error); status('Project could not be opened'); }
   finally { setBusy(false); }

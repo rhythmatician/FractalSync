@@ -1,0 +1,787 @@
+{
+  "width": 320,
+  "height": 216,
+  "renderer": {
+    "egl": "1.5",
+    "vendor": "Mesa",
+    "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "version": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+    "shading_language": "4.50"
+  },
+  "trials": [
+    {
+      "name": "modest",
+      "a": 0.015,
+      "b": 0.015,
+      "records": [
+        {
+          "phase": 0.0,
+          "a": 0.015,
+          "b": 0.015,
+          "k": 1.1268922430225832,
+          "r": 0.022578768943496443,
+          "size": 1.063479999999958,
+          "constant_x": 1.97016,
+          "marked_point": [
+            1.9948712915038334,
+            0.2405190362547876,
+            0.9409558626743656
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.9864712915038334,
+            "y_inside_fold": 0.7594809637452125,
+            "z_inside_fold": 0.06744413732563437,
+            "inversion_size_minus_radius_squared": 0.11975178944145681,
+            "folded_radius_squared_minus_floor": 0.9437282105585012,
+            "bailout_margin": 58.005128708496166,
+            "multiplier_minus_one": 0.12689224302258317,
+            "fixed_point_error": 1.1102230246251565e-16,
+            "multiplier_error": 0.0
+          },
+          "camera_signed_layers": [
+            0.014275934509564683,
+            0.015557605091249685
+          ],
+          "camera_min_abs_field": 0.014275934509564683,
+          "coverage": {
+            "positive_hit": 0.9765914351851852,
+            "background": 0.023408564814814816,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.05289434269070625,
+            "p95_steps": 169.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        },
+        {
+          "phase": 0.125,
+          "a": 0.015,
+          "b": 0.015,
+          "k": 1.1282381385054019,
+          "r": 0.02697216722569823,
+          "size": 1.0427445728216689,
+          "constant_x": 1.9616346053576386,
+          "marked_point": [
+            1.99087931300343,
+            0.23799472103780092,
+            0.9310802651347783
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.9824793130034299,
+            "y_inside_fold": 0.762005278962199,
+            "z_inside_fold": 0.0773197348652217,
+            "inversion_size_minus_radius_squared": 0.11852074344198504,
+            "folded_radius_squared_minus_floor": 0.9242238293796838,
+            "bailout_margin": 58.00912068699657,
+            "multiplier_minus_one": 0.1282381385054019,
+            "fixed_point_error": 2.3714374201337736e-16,
+            "multiplier_error": 2.220446049250313e-16
+          },
+          "camera_signed_layers": [
+            0.009855783086923687,
+            0.016420990433137467
+          ],
+          "camera_min_abs_field": 0.009855783086923687,
+          "coverage": {
+            "positive_hit": 0.975318287037037,
+            "background": 0.024681712962962964,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.053525522351264954,
+            "p95_steps": 161.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        },
+        {
+          "phase": 0.25,
+          "a": 0.015,
+          "b": 0.015,
+          "k": 1.128795626667922,
+          "r": 0.03757876894349644,
+          "size": 1.0349555223440292,
+          "constant_x": 1.9402538642989875,
+          "marked_point": [
+            1.9808425155228144,
+            0.23696456773870683,
+            0.9270501110092266
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.9724425155228145,
+            "y_inside_fold": 0.7630354322612931,
+            "z_inside_fold": 0.08134988899077333,
+            "inversion_size_minus_radius_squared": 0.11808846696829056,
+            "folded_radius_squared_minus_floor": 0.9168670553757386,
+            "bailout_margin": 58.019157484477184,
+            "multiplier_minus_one": 0.128795626667922,
+            "fixed_point_error": 2.220446049250313e-16,
+            "multiplier_error": 0.0
+          },
+          "camera_signed_layers": [
+            0.012274017827445086,
+            0.011700042276507486
+          ],
+          "camera_min_abs_field": 0.011700042276507486,
+          "coverage": {
+            "positive_hit": 0.9807581018518519,
+            "background": 0.019241898148148147,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.0583626851439476,
+            "p95_steps": 153.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        },
+        {
+          "phase": 0.375,
+          "a": 0.015,
+          "b": 0.015,
+          "k": 1.1282381385054019,
+          "r": 0.04818537066129465,
+          "size": 1.0444058454367027,
+          "constant_x": 1.9182478530302833,
+          "marked_point": [
+            1.970493082937172,
+            0.23799472103780092,
+            0.9310802651347783
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.9620930829371721,
+            "y_inside_fold": 0.762005278962199,
+            "z_inside_fold": 0.0773197348652217,
+            "inversion_size_minus_radius_squared": 0.11870956750352935,
+            "folded_radius_squared_minus_floor": 0.9256962779331733,
+            "bailout_margin": 58.029506917062825,
+            "multiplier_minus_one": 0.1282381385054019,
+            "fixed_point_error": 2.237726045655905e-16,
+            "multiplier_error": 0.0
+          },
+          "camera_signed_layers": [
+            0.01987285728545087,
+            0.004387950488092265
+          ],
+          "camera_min_abs_field": 0.004387950488092265,
+          "coverage": {
+            "positive_hit": 0.9609375,
+            "background": 0.0390625,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.06123486906290054,
+            "p95_steps": 161.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        },
+        {
+          "phase": 0.5,
+          "a": 0.015,
+          "b": 0.015,
+          "k": 1.1268922430225832,
+          "r": 0.052578768943496446,
+          "size": 1.0658766343455963,
+          "constant_x": 1.908190279529344,
+          "marked_point": [
+            1.9657350150074797,
+            0.2405190362547876,
+            0.9409558626743656
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.9573350150074798,
+            "y_inside_fold": 0.7594809637452125,
+            "z_inside_fold": 0.06744413732563437,
+            "inversion_size_minus_radius_squared": 0.12002165935111864,
+            "folded_radius_squared_minus_floor": 0.9458549749944777,
+            "bailout_margin": 58.03426498499252,
+            "multiplier_minus_one": 0.12689224302258317,
+            "fixed_point_error": 2.482534153247273e-16,
+            "multiplier_error": 0.0
+          },
+          "camera_signed_layers": [
+            0.01888680549124259,
+            0.007664230584755417
+          ],
+          "camera_min_abs_field": 0.007664230584755417,
+          "coverage": {
+            "positive_hit": 0.9808738425925926,
+            "background": 0.019126157407407408,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.05009625852108002,
+            "p95_steps": 161.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        },
+        {
+          "phase": 0.625,
+          "a": 0.015,
+          "b": 0.015,
+          "k": 1.1255463475397645,
+          "r": 0.048185370661294656,
+          "size": 1.0870715901418457,
+          "constant_x": 1.9162621554223658,
+          "marked_point": [
+            1.9695002341332135,
+            0.2430974743437547,
+            0.95104319910368
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.9611002341332135,
+            "y_inside_fold": 0.7569025256562453,
+            "z_inside_fold": 0.057356800896320004,
+            "inversion_size_minus_radius_squared": 0.12125477369711857,
+            "folded_radius_squared_minus_floor": 0.9658168164447272,
+            "bailout_margin": 58.030499765866786,
+            "multiplier_minus_one": 0.12554634753976446,
+            "fixed_point_error": 2.498001805406602e-16,
+            "multiplier_error": 0.0
+          },
+          "camera_signed_layers": [
+            0.018058707421086506,
+            0.010784588553621275
+          ],
+          "camera_min_abs_field": 0.010784588553621275,
+          "coverage": {
+            "positive_hit": 0.9836516203703703,
+            "background": 0.01634837962962963,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.043931856751441956,
+            "p95_steps": 160.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        },
+        {
+          "phase": 0.75,
+          "a": 0.015,
+          "b": 0.015,
+          "k": 1.1249888593772444,
+          "r": 0.037578768943496446,
+          "size": 1.0952523993792114,
+          "constant_x": 1.9380635606760117,
+          "marked_point": [
+            1.9797473637113265,
+            0.24418176269521596,
+            0.9552851397709301
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.9713473637113266,
+            "y_inside_fold": 0.755818237304784,
+            "z_inside_fold": 0.05311486022906986,
+            "inversion_size_minus_radius_squared": 0.12168507002316242,
+            "folded_radius_squared_minus_floor": 0.973567329356049,
+            "bailout_margin": 58.020252636288674,
+            "multiplier_minus_one": 0.12498885937724435,
+            "fixed_point_error": 3.188872858294072e-16,
+            "multiplier_error": 2.220446049250313e-16
+          },
+          "camera_signed_layers": [
+            0.018147630405196707,
+            0.012425783402734068
+          ],
+          "camera_min_abs_field": 0.012425783402734068,
+          "coverage": {
+            "positive_hit": 0.9963686342592593,
+            "background": 0.0036313657407407406,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.04328955337405205,
+            "p95_steps": 122.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        },
+        {
+          "phase": 0.875,
+          "a": 0.015,
+          "b": 0.015,
+          "k": 1.1255463475397645,
+          "r": 0.026972167225698233,
+          "size": 1.085342451731548,
+          "constant_x": 1.960523094390609,
+          "marked_point": [
+            1.990323557519915,
+            0.2430974743437547,
+            0.95104319910368
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.981923557519915,
+            "y_inside_fold": 0.7569025256562453,
+            "z_inside_fold": 0.057356800896320004,
+            "inversion_size_minus_radius_squared": 0.12106190113147242,
+            "folded_radius_squared_minus_floor": 0.9642805506000756,
+            "bailout_margin": 58.009676442480085,
+            "multiplier_minus_one": 0.12554634753976446,
+            "fixed_point_error": 2.498001805406602e-16,
+            "multiplier_error": 0.0
+          },
+          "camera_signed_layers": [
+            0.01897992083817648,
+            0.012005495590664175
+          ],
+          "camera_min_abs_field": 0.012005495590664175,
+          "coverage": {
+            "positive_hit": 0.9872251157407408,
+            "background": 0.012774884259259258,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.04857364669442177,
+            "p95_steps": 151.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        },
+        {
+          "phase": 1.0,
+          "a": 0.015,
+          "b": 0.015,
+          "k": 1.1268922430225832,
+          "r": 0.022578768943496443,
+          "size": 1.063479999999958,
+          "constant_x": 1.97016,
+          "marked_point": [
+            1.9948712915038334,
+            0.2405190362547876,
+            0.9409558626743656
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.9864712915038334,
+            "y_inside_fold": 0.7594809637452125,
+            "z_inside_fold": 0.06744413732563437,
+            "inversion_size_minus_radius_squared": 0.11975178944145681,
+            "folded_radius_squared_minus_floor": 0.9437282105585012,
+            "bailout_margin": 58.005128708496166,
+            "multiplier_minus_one": 0.12689224302258317,
+            "fixed_point_error": 1.1102230246251565e-16,
+            "multiplier_error": 0.0
+          },
+          "camera_signed_layers": [
+            0.014275934509564683,
+            0.015557605091249685
+          ],
+          "camera_min_abs_field": 0.014275934509564683,
+          "coverage": {
+            "positive_hit": 0.9765914351851852,
+            "background": 0.023408564814814816,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.05289434269070625,
+            "p95_steps": 169.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        }
+      ],
+      "closure_pixels_identical": true
+    },
+    {
+      "name": "larger",
+      "a": 0.04,
+      "b": 0.04,
+      "records": [
+        {
+          "phase": 0.0,
+          "a": 0.04,
+          "b": 0.04,
+          "k": 1.1268922430225832,
+          "r": 0.022578768943496443,
+          "size": 1.063479999999958,
+          "constant_x": 1.97016,
+          "marked_point": [
+            1.9948712915038334,
+            0.2405190362547876,
+            0.9409558626743656
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.9864712915038334,
+            "y_inside_fold": 0.7594809637452125,
+            "z_inside_fold": 0.06744413732563437,
+            "inversion_size_minus_radius_squared": 0.11975178944145681,
+            "folded_radius_squared_minus_floor": 0.9437282105585012,
+            "bailout_margin": 58.005128708496166,
+            "multiplier_minus_one": 0.12689224302258317,
+            "fixed_point_error": 1.1102230246251565e-16,
+            "multiplier_error": 0.0
+          },
+          "camera_signed_layers": [
+            0.014275934509564683,
+            0.015557605091249685
+          ],
+          "camera_min_abs_field": 0.014275934509564683,
+          "coverage": {
+            "positive_hit": 0.9765914351851852,
+            "background": 0.023408564814814816,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.05289434269070625,
+            "p95_steps": 169.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        },
+        {
+          "phase": 0.125,
+          "a": 0.04,
+          "b": 0.04,
+          "k": 1.1304812976434326,
+          "r": 0.03429449769603454,
+          "size": 1.009655151510197,
+          "constant_x": 1.9477916291653357,
+          "marked_point": [
+            1.9844090229419071,
+            0.23390325319573588,
+            0.9150736707592027
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.9760090229419072,
+            "y_inside_fold": 0.7660967468042641,
+            "z_inside_fold": 0.09332632924079731,
+            "inversion_size_minus_radius_squared": 0.11653542134314898,
+            "folded_radius_squared_minus_floor": 0.893119730167048,
+            "bailout_margin": 58.015590977058096,
+            "multiplier_minus_one": 0.13048129764343264,
+            "fixed_point_error": 2.3714374201337736e-16,
+            "multiplier_error": 2.220446049250313e-16
+          },
+          "camera_signed_layers": [
+            0.004207666330099121,
+            0.0150825534347848
+          ],
+          "camera_min_abs_field": 0.004207666330099121,
+          "coverage": {
+            "positive_hit": 0.9601996527777777,
+            "background": 0.03980034722222222,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.07420863211154938,
+            "p95_steps": 153.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        },
+        {
+          "phase": 0.25,
+          "a": 0.04,
+          "b": 0.04,
+          "k": 1.1319679327434864,
+          "r": 0.06257876894349644,
+          "size": 0.9910383389404311,
+          "constant_x": 1.8922088658205078,
+          "marked_point": [
+            1.9583605027327196,
+            0.2312683040911421,
+            0.9047652525715062
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.9499605027327196,
+            "y_inside_fold": 0.7687316959088579,
+            "z_inside_fold": 0.10363474742849377,
+            "inversion_size_minus_radius_squared": 0.11553797336160432,
+            "folded_radius_squared_minus_floor": 0.8755003655788268,
+            "bailout_margin": 58.04163949726728,
+            "multiplier_minus_one": 0.1319679327434864,
+            "fixed_point_error": 2.237726045655905e-16,
+            "multiplier_error": 0.0
+          },
+          "camera_signed_layers": [
+            0.020260908992833296,
+            0.013153329404076788
+          ],
+          "camera_min_abs_field": 0.013153329404076788,
+          "coverage": {
+            "positive_hit": 0.947511574074074,
+            "background": 0.052488425925925924,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.16474786400794983,
+            "p95_steps": 151.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        },
+        {
+          "phase": 0.375,
+          "a": 0.04,
+          "b": 0.04,
+          "k": 1.1304812976434326,
+          "r": 0.09086304019095835,
+          "size": 1.0167950919118127,
+          "constant_x": 1.8339627872133057,
+          "marked_point": [
+            1.9309803248923452,
+            0.23390325319573588,
+            0.9150736707592027
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.9225803248923452,
+            "y_inside_fold": 0.7660967468042641,
+            "z_inside_fold": 0.09332632924079731,
+            "inversion_size_minus_radius_squared": 0.11735952050395915,
+            "folded_radius_squared_minus_floor": 0.8994355714078536,
+            "bailout_margin": 58.069019675107654,
+            "multiplier_minus_one": 0.13048129764343264,
+            "fixed_point_error": 2.7755575615628914e-17,
+            "multiplier_error": 0.0
+          },
+          "camera_signed_layers": [
+            0.018226047709056767,
+            0.0050116967208524875
+          ],
+          "camera_min_abs_field": 0.0050116967208524875,
+          "coverage": {
+            "positive_hit": 0.9334780092592593,
+            "background": 0.06652199074074074,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.11772830784320831,
+            "p95_steps": 174.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        },
+        {
+          "phase": 0.5,
+          "a": 0.04,
+          "b": 0.04,
+          "k": 1.1268922430225832,
+          "r": 0.10257876894349645,
+          "size": 1.074122777374828,
+          "constant_x": 1.804907412078251,
+          "marked_point": [
+            1.9171745541802236,
+            0.2405190362547876,
+            0.9409558626743656
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.9087745541802237,
+            "y_inside_fold": 0.7594809637452125,
+            "z_inside_fold": 0.06744413732563437,
+            "inversion_size_minus_radius_squared": 0.12095020561784753,
+            "folded_radius_squared_minus_floor": 0.9531725717569806,
+            "bailout_margin": 58.08282544581978,
+            "multiplier_minus_one": 0.12689224302258317,
+            "fixed_point_error": 4.041272810440265e-16,
+            "multiplier_error": 2.220446049250313e-16
+          },
+          "camera_signed_layers": [
+            0.01324892698113942,
+            0.004878614916716072
+          ],
+          "camera_min_abs_field": 0.004878614916716072,
+          "coverage": {
+            "positive_hit": 0.9743200231481481,
+            "background": 0.025679976851851853,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.07614839822053909,
+            "p95_steps": 186.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        },
+        {
+          "phase": 0.625,
+          "a": 0.04,
+          "b": 0.04,
+          "k": 1.1233031884017335,
+          "r": 0.09086304019095835,
+          "size": 1.131396866312753,
+          "constant_x": 1.8239707827729532,
+          "marked_point": [
+            1.925984322672169,
+            0.24751995788270248,
+            0.9683447893576237
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.9175843226721689,
+            "y_inside_fold": 0.7524800421172975,
+            "z_inside_fold": 0.04005521064237627,
+            "inversion_size_minus_radius_squared": 0.12419161843792481,
+            "folded_radius_squared_minus_floor": 1.0072052478748281,
+            "bailout_margin": 58.07401567732783,
+            "multiplier_minus_one": 0.12330318840173349,
+            "fixed_point_error": 3.3766115072321297e-16,
+            "multiplier_error": 2.220446049250313e-16
+          },
+          "camera_signed_layers": [
+            0.010120687191095023,
+            0.011970447788597783
+          ],
+          "camera_min_abs_field": 0.010120687191095023,
+          "coverage": {
+            "positive_hit": 0.9770543981481481,
+            "background": 0.022945601851851852,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.07176558673381805,
+            "p95_steps": 172.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        },
+        {
+          "phase": 0.75,
+          "a": 0.04,
+          "b": 0.04,
+          "k": 1.12181655330168,
+          "r": 0.06257876894349645,
+          "size": 1.1526630946335517,
+          "constant_x": 1.8824689496092946,
+          "marked_point": [
+            1.9534905446271131,
+            0.2505406627654035,
+            0.9801623569524632
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.9450905446271132,
+            "y_inside_fold": 0.7494593372345966,
+            "z_inside_fold": 0.02823764304753673,
+            "inversion_size_minus_radius_squared": 0.12516613780840458,
+            "folded_radius_squared_minus_floor": 1.027496956825147,
+            "bailout_margin": 58.046509455372885,
+            "multiplier_minus_one": 0.12181655330167995,
+            "fixed_point_error": 2.482534153247273e-16,
+            "multiplier_error": 0.0
+          },
+          "camera_signed_layers": [
+            0.005639446769650775,
+            0.009680365617770043
+          ],
+          "camera_min_abs_field": 0.005639446769650775,
+          "coverage": {
+            "positive_hit": 0.9556568287037037,
+            "background": 0.044343171296296294,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.054029274731874466,
+            "p95_steps": 177.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        },
+        {
+          "phase": 0.875,
+          "a": 0.04,
+          "b": 0.04,
+          "k": 1.1233031884017335,
+          "r": 0.03429449769603455,
+          "size": 1.1234521916577456,
+          "constant_x": 1.9440203402833185,
+          "marked_point": [
+            1.9825233785008984,
+            0.24751995788270248,
+            0.9683447893576237
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.9741233785008985,
+            "y_inside_fold": 0.7524800421172975,
+            "z_inside_fold": 0.04005521064237627,
+            "inversion_size_minus_radius_squared": 0.12331954425003744,
+            "folded_radius_squared_minus_floor": 1.0001326474077081,
+            "bailout_margin": 58.0174766214991,
+            "multiplier_minus_one": 0.12330318840173349,
+            "fixed_point_error": 4.041272810440265e-16,
+            "multiplier_error": 2.220446049250313e-16
+          },
+          "camera_signed_layers": [
+            0.01608394321323985,
+            0.01594616560752421
+          ],
+          "camera_min_abs_field": 0.01594616560752421,
+          "coverage": {
+            "positive_hit": 0.9999565972222222,
+            "background": 4.340277777777778e-05,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.0383329913020134,
+            "p95_steps": 72.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        },
+        {
+          "phase": 1.0,
+          "a": 0.04,
+          "b": 0.04,
+          "k": 1.1268922430225832,
+          "r": 0.022578768943496443,
+          "size": 1.063479999999958,
+          "constant_x": 1.97016,
+          "marked_point": [
+            1.9948712915038334,
+            0.2405190362547876,
+            0.9409558626743656
+          ],
+          "mark_margins": {
+            "x_positive_fold": 0.9864712915038334,
+            "y_inside_fold": 0.7594809637452125,
+            "z_inside_fold": 0.06744413732563437,
+            "inversion_size_minus_radius_squared": 0.11975178944145681,
+            "folded_radius_squared_minus_floor": 0.9437282105585012,
+            "bailout_margin": 58.005128708496166,
+            "multiplier_minus_one": 0.12689224302258317,
+            "fixed_point_error": 1.1102230246251565e-16,
+            "multiplier_error": 0.0
+          },
+          "camera_signed_layers": [
+            0.014275934509564683,
+            0.015557605091249685
+          ],
+          "camera_min_abs_field": 0.014275934509564683,
+          "coverage": {
+            "positive_hit": 0.9765914351851852,
+            "background": 0.023408564814814816,
+            "unresolved": 0.0,
+            "invalid": 0.0,
+            "zero_distance_hit": 0.0,
+            "median_hit_depth": 0.05289434269070625,
+            "p95_steps": 169.0
+          },
+          "full_window_at_last_evaluation": 1.0,
+          "partial_window_at_last_evaluation": 0.0,
+          "empty_window_at_last_evaluation": 0.0
+        }
+      ],
+      "closure_pixels_identical": true
+    }
+  ],
+  "scene_sha256": "8d85219ff6a3bc056c5fd18a2741f8f039eae862bcd6af046ffc4fc655a8d052",
+  "scope": "Two predeclared amplitudes, same fixed world camera; camera field proximity is not physical clearance."
+}

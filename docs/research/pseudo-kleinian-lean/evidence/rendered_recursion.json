@@ -1,0 +1,73 @@
+{
+  "renderer": {
+    "egl": "1.5",
+    "vendor": "Mesa",
+    "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "version": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+    "shading_language": "4.50"
+  },
+  "width": 480,
+  "height": 320,
+  "shader_sha256": "68a0cb4c7b85558f40ce2dd8ef9343ce804bcdf9a9fd9a31172653b5fac8aa98",
+  "views": [
+    {
+      "depth": 11,
+      "delta": 0.0,
+      "positive_distance_hit_fraction": 0.7019661458333334,
+      "far_limit_background_fraction": 0.29803385416666667,
+      "unresolved_fraction": 0.0,
+      "nonfinite_fraction": 0.0,
+      "median_hit_depth": 0.05398838222026825
+    },
+    {
+      "depth": 12,
+      "delta": 0.0,
+      "positive_distance_hit_fraction": 0.6482747395833334,
+      "far_limit_background_fraction": 0.3517252604166667,
+      "unresolved_fraction": 0.0,
+      "nonfinite_fraction": 0.0,
+      "median_hit_depth": 0.059581104665994644
+    },
+    {
+      "depth": 11,
+      "delta": 0.00262,
+      "positive_distance_hit_fraction": 0.9008854166666667,
+      "far_limit_background_fraction": 0.09911458333333334,
+      "unresolved_fraction": 0.0,
+      "nonfinite_fraction": 0.0,
+      "median_hit_depth": 0.03849337249994278
+    },
+    {
+      "depth": 12,
+      "delta": 0.00262,
+      "positive_distance_hit_fraction": 0.7833333333333333,
+      "far_limit_background_fraction": 0.21666666666666667,
+      "unresolved_fraction": 0.0,
+      "nonfinite_fraction": 0.0,
+      "median_hit_depth": 0.045309051871299744
+    }
+  ],
+  "fixed_camera_depth_comparisons": [
+    {
+      "delta": 0.0,
+      "common_hit_fraction": 0.3774869791666667,
+      "relative_depth_change_median": 0.5232498645782471,
+      "fraction_common_hits_depth_change_over_1pct": 0.9857369528474355
+    },
+    {
+      "delta": 0.00262,
+      "common_hit_fraction": 0.68421875,
+      "relative_depth_change_median": 0.1995272934436798,
+      "fraction_common_hits_depth_change_over_1pct": 0.9991246098804902
+    }
+  ],
+  "cpu_source_shader_check": {
+    "samples": 4096,
+    "comparison": "original GLSL float32 unsigned DE vs independent NumPy float64",
+    "median_absolute_error": 3.618917361614127e-08,
+    "p95_absolute_error": 1.1295394899621392e-07,
+    "max_absolute_error": 2.3717442998449911e-07,
+    "all_finite": true
+  },
+  "scope": "Registered finite-formula renders; floating DE is not physical clearance; no target-GPU timing."
+}

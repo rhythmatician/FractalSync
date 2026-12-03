@@ -17,6 +17,7 @@ use crate::choreography_routing::{
     Provenance, Semantic, SignalSample, Unit,
 };
 use crate::project_map_drive::{self, DriveAxis, DriveSample, MapDriveFrame};
+use crate::project_landmark_camera::{CameraFrame, LandmarkCamera};
 use crate::project_map_path::{CompiledMapPath, MapPath};
 use crate::project_scale_twist::{self, ScaleTwistFrame};
 use crate::project_scale_twist_path::ScaleTwistPath;
@@ -52,6 +53,9 @@ pub struct Project {
     pub workspace: Value,
     pub instrument: Instrument,
     pub transport: ProjectTransport,
+    /// Optional versioned camera reference track; absent retains the old evaluator.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub landmark_camera: Option<LandmarkCamera>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -205,6 +209,7 @@ impl Project {
                 scale_twist_path: Some(ScaleTwistPath::constant([-0.745, 0.186])?),
             },
             transport: ProjectTransport::default(),
+            landmark_camera: None,
         };
         project.validate()?;
         Ok(project)
@@ -249,6 +254,12 @@ impl Project {
         }
 
         let mut ids = BTreeSet::new();
+        if let Some(camera) = &self.landmark_camera {
+            camera.validate(self.duration_seconds)?;
+            for event in &camera.events {
+                register_id(&mut ids, &event.id)?;
+            }
+        }
         if let Some(path) = &map_path {
             path.validate_shape(
                 transport.clock_position(path.time_coordinate, self.duration_seconds)?,
@@ -585,6 +596,12 @@ pub fn parse_value(value: Value) -> Result<Project, String> {
 }
 
 fn reject_legacy_scale_twist(value: &Value) -> Result<(), String> {
+    if value.pointer("/instrument/c_path/geometry/sensitivity_metric").is_some() {
+        return Err("sensitivity planning requires native project v5".into());
+    }
+    if value.get("landmark_camera").is_some() {
+        return Err("landmark camera requires native project v5 with the landmark-camera/1 extension".into());
+    }
     if value.get("instrument").and_then(|i| i.get("scale_twist_path")).is_some() {
         return Err("Scale/Twist path coordinates require native project v5".into());
     }
@@ -781,6 +798,7 @@ fn migrate_v1(value: Value) -> Result<Project, String> {
             scale_twist_path: None,
         },
         transport: ProjectTransport::default(),
+            landmark_camera: None,
     })
 }
 
@@ -925,7 +943,36 @@ enum CompiledAuthoredValue {
         transport: CompiledTransport,
     },
 }
+/// Global derivative bound for the continuous native septic envelope.
+pub(crate) fn septic_envelope_speed(value:&Authored)->Result<f64,String> {
+    let speed=match value {
+        Authored::Constant{..}=>0.0,
+        Authored::Envelope{interpolation:Interpolation::Septic,keys,..}=>keys.windows(2)
+            .map(|p|(35.0/16.0)*(p[1].value-p[0].value).abs()/(p[1].time-p[0].time))
+            .fold(0.0,f64::max),
+        _=>return Err("unsupported continuous speed provider".into()),
+    };
+    if !speed.is_finite(){return Err("nonfinite septic speed bound".into());}
+    Ok(speed)
+}
 impl CompiledAuthored {
+    pub(crate) fn maximum_physical_speed(&self)->Result<f64,String> {
+        let speed=match &self.value {
+            CompiledAuthoredValue::Legacy(value)=>septic_envelope_speed(value)?,
+            CompiledAuthoredValue::Spline{clock,spline,transport}=>spline.maximum_physical_speed()?*transport.maximum_clock_rate(*clock),
+            CompiledAuthoredValue::Bezier{clock,curve,transport}=>curve.maximum_physical_speed()?*transport.maximum_clock_rate(*clock),
+        };
+        if !speed.is_finite(){return Err("nonfinite authored speed bound".into());}
+        Ok(speed)
+    }
+    pub(crate) fn absolute_bound(&self)->f64 {
+        // Constants need not inherit the much wider registry bounds.
+        match &self.value {
+            CompiledAuthoredValue::Legacy(Authored::Constant{value})=>value.abs(),
+            _=>self.bounds.min.abs().max(self.bounds.max.abs()),
+        }
+    }
+
     pub fn compile(
         value: &Authored,
         bounds: &Bounds,
@@ -1082,6 +1129,8 @@ pub struct ProjectFrame {
     pub c_projection: Option<MapDriveFrame>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scale_twist_projection: Option<ScaleTwistFrame>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub camera_tracking: Option<CameraFrame>,
 }
 
 /// Structural zero detection keeps a neutral route neutral when its depth is
@@ -1283,6 +1332,21 @@ impl CompiledProject {
         self.map_path.as_ref()
     }
 
+    /// Whole-trajectory derivative estimate for the baseline, in song seconds.
+    pub(crate) fn maximum_authored_c_speed(&self)->Result<f64,String> {
+        let speed=if let (Some(clock),Some(compiled))=(self.project.instrument.map_clock(),&self.map_path) {
+            compiled.maximum_coordinate_speed()?*self.transport.maximum_clock_rate(clock)
+        } else {
+            self.authored["julia.seed_real"].maximum_physical_speed()?
+                .hypot(self.authored["julia.seed_imag"].maximum_physical_speed()?)
+        };
+        if !speed.is_finite(){return Err("nonfinite authored c speed bound".into());}
+        Ok(speed)
+    }
+    pub(crate) fn compiled_control(&self,id:&str)->Result<&CompiledAuthored,String> {
+        self.authored.get(id).ok_or_else(||format!("unknown compiled control {id}"))
+    }
+
     pub fn authored_c(&self, time: f64) -> Result<[f64; 2], String> {
         if !self.project.contains_time(time) {
             return Err("sample time must be within the project duration".into());
@@ -1326,6 +1390,18 @@ impl CompiledProject {
         time: f64,
         audio_samples: &BTreeMap<String, SignalSample>,
     ) -> Result<ProjectFrame, String> {
+        let mut frame=self.evaluate_without_camera(time,audio_samples)?;
+        frame.camera_tracking=self.project.landmark_camera.as_ref().map(|camera| {
+            camera.evaluate(time,[frame.parameters["julia.seed_real"],frame.parameters["julia.seed_imag"]],
+                [frame.parameters["camera.center_real"],frame.parameters["camera.center_imag"]])
+        }).transpose()?;
+        Ok(frame)
+    }
+
+    /// Resolve the actual routed parameter and framing independently of
+    /// landmark references. Used by the immutable atlas compiler to avoid
+    /// camera recursion. Does not imply that a camera frame is valid.
+    pub fn evaluate_without_camera(&self,time:f64,audio_samples:&BTreeMap<String,SignalSample>)->Result<ProjectFrame,String> {
         let mut authored = self.authored(time)?;
         if self.map_path.is_some() {
             authored.insert("julia.scale".into(), 0.0);
@@ -1480,7 +1556,7 @@ impl CompiledProject {
         } else {
             None
         };
-        Ok(ProjectFrame {
+         Ok(ProjectFrame {
             time_seconds: time,
             musical_position: self.transport.position_at_seconds(time)?,
             parameters,
@@ -1489,6 +1565,7 @@ impl CompiledProject {
             parameter_stacks,
             c_projection,
             scale_twist_projection,
+            camera_tracking:None,
         })
     }
 }

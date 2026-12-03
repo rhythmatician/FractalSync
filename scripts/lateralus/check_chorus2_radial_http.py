@@ -1,4 +1,7 @@
 """Check the no-low-radius counterfactual and tracked camera end to end."""
+# Independent offline audit; Rust authority: runtime-core/src/choreography_chorus2_radial.rs.
+# Registered diagnostic scope: shared/architecture_mirrors.json.
+
 import cmath
 import json
 import math

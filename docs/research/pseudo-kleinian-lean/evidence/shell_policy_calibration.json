@@ -1,0 +1,296 @@
+{
+  "width": 320,
+  "height": 216,
+  "baseline": {
+    "positive_hit": 0.9038917824074074,
+    "background": 0.0961082175925926,
+    "unresolved": 0.0,
+    "invalid": 0.0,
+    "zero_distance_hit": 0.0,
+    "median_hit_depth": 0.038407813757658005,
+    "p95_steps": 94.0
+  },
+  "samples": [
+    {
+      "epsilon": 0.0,
+      "stage": "coarse",
+      "coverage": {
+        "positive_hit": 0.7076533564814815,
+        "background": 0.2923466435185185,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.05343203246593475,
+        "p95_steps": 152.0
+      }
+    },
+    {
+      "epsilon": 0.001,
+      "stage": "coarse",
+      "coverage": {
+        "positive_hit": 0.7345052083333333,
+        "background": 0.2654947916666667,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.048945970833301544,
+        "p95_steps": 117.0
+      }
+    },
+    {
+      "epsilon": 0.002,
+      "stage": "coarse",
+      "coverage": {
+        "positive_hit": 0.7549913194444444,
+        "background": 0.24500868055555555,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.046001870185136795,
+        "p95_steps": 107.0
+      }
+    },
+    {
+      "epsilon": 0.004,
+      "stage": "coarse",
+      "coverage": {
+        "positive_hit": 0.8071180555555556,
+        "background": 0.19288194444444445,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.04287615418434143,
+        "p95_steps": 97.0
+      }
+    },
+    {
+      "epsilon": 0.008,
+      "stage": "coarse",
+      "coverage": {
+        "positive_hit": 0.8782841435185185,
+        "background": 0.12171585648148148,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.03955749049782753,
+        "p95_steps": 90.0
+      }
+    },
+    {
+      "epsilon": 0.016,
+      "stage": "coarse",
+      "coverage": {
+        "positive_hit": 0.9691984953703704,
+        "background": 0.03080150462962963,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.03448108583688736,
+        "p95_steps": 25.0
+      }
+    },
+    {
+      "epsilon": 0.032,
+      "stage": "coarse",
+      "coverage": {
+        "positive_hit": 1.0,
+        "background": 0.0,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.02454746887087822,
+        "p95_steps": 26.0
+      }
+    },
+    {
+      "epsilon": 0.064,
+      "stage": "coarse",
+      "coverage": {
+        "positive_hit": 1.0,
+        "background": 0.0,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.19825038313865662,
+        "p95_steps": 81.0
+      }
+    },
+    {
+      "epsilon": 0.128,
+      "stage": "coarse",
+      "coverage": {
+        "positive_hit": 1.0,
+        "background": 0.0,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.3705660104751587,
+        "p95_steps": 59.0
+      }
+    },
+    {
+      "epsilon": 0.256,
+      "stage": "coarse",
+      "coverage": {
+        "positive_hit": 0.8613136574074074,
+        "background": 0.1386863425925926,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 1.0835131406784058,
+        "p95_steps": 116.0
+      }
+    },
+    {
+      "epsilon": 0.512,
+      "stage": "coarse",
+      "coverage": {
+        "positive_hit": 0.3332175925925926,
+        "background": 0.6667824074074075,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 1.8903169631958008,
+        "p95_steps": 86.0
+      }
+    },
+    {
+      "epsilon": 1.024,
+      "stage": "coarse",
+      "coverage": {
+        "positive_hit": 0.11604456018518519,
+        "background": 0.8839554398148148,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 2.147225856781006,
+        "p95_steps": 31.0
+      }
+    },
+    {
+      "epsilon": 0.006,
+      "stage": "refine1",
+      "coverage": {
+        "positive_hit": 0.846556712962963,
+        "background": 0.15344328703703702,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.041040919721126556,
+        "p95_steps": 90.0
+      }
+    },
+    {
+      "epsilon": 0.01,
+      "stage": "refine1",
+      "coverage": {
+        "positive_hit": 0.9087962962962963,
+        "background": 0.0912037037037037,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.038203563541173935,
+        "p95_steps": 74.0
+      }
+    },
+    {
+      "epsilon": 0.012,
+      "stage": "refine1",
+      "coverage": {
+        "positive_hit": 0.9343315972222223,
+        "background": 0.06566840277777777,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.03692769631743431,
+        "p95_steps": 71.0
+      }
+    },
+    {
+      "epsilon": 0.014,
+      "stage": "refine1",
+      "coverage": {
+        "positive_hit": 0.9556423611111111,
+        "background": 0.04435763888888889,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.035680729895830154,
+        "p95_steps": 61.0
+      }
+    },
+    {
+      "epsilon": 0.008666666666666666,
+      "stage": "refine2",
+      "coverage": {
+        "positive_hit": 0.8889033564814814,
+        "background": 0.11109664351851851,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.039103154093027115,
+        "p95_steps": 92.0
+      }
+    },
+    {
+      "epsilon": 0.009333333333333334,
+      "stage": "refine2",
+      "coverage": {
+        "positive_hit": 0.899074074074074,
+        "background": 0.10092592592592593,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.03864813968539238,
+        "p95_steps": 97.0
+      }
+    },
+    {
+      "epsilon": 0.010666666666666666,
+      "stage": "refine2",
+      "coverage": {
+        "positive_hit": 0.9176938657407407,
+        "background": 0.08230613425925926,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.03777855262160301,
+        "p95_steps": 73.0
+      }
+    },
+    {
+      "epsilon": 0.011333333333333334,
+      "stage": "refine2",
+      "coverage": {
+        "positive_hit": 0.9262152777777778,
+        "background": 0.07378472222222222,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.037355244159698486,
+        "p95_steps": 72.0
+      }
+    }
+  ],
+  "selected_epsilon": 0.009333333333333334,
+  "selected_coverage": {
+    "positive_hit": 0.899074074074074,
+    "background": 0.10092592592592593,
+    "unresolved": 0.0,
+    "invalid": 0.0,
+    "zero_distance_hit": 0.0,
+    "median_hit_depth": 0.03864813968539238,
+    "p95_steps": 97.0
+  },
+  "absolute_coverage_error": 0.0048177083333333925,
+  "selection_rule": "Smallest absolute coverage error among usable sampled candidates, epsilon breaks ties; no detail or visual-score selection.",
+  "renderer": {
+    "egl": "1.5",
+    "vendor": "Mesa",
+    "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "version": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+    "shading_language": "4.50"
+  },
+  "fixed_field_sha256": "da524b7c89109e5cd026ddc44eb24a3826725c438b7b7c53928357046b49ff73",
+  "terminal_field_sha256": "7177d0b985b2758c398cd334851e714c641b55aac1c7ea637080682f3e8db79f"
+}

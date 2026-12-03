@@ -16,11 +16,11 @@
 //! These tests deliberately stop at directly observed ridges.  Latent temporal
 //! undertones / missing fundamentals belong to issue #97.
 
+use runtime_core::controller::{HOP_LENGTH, SAMPLE_RATE};
 use runtime_core::cycle_bank::{
     CycleBank, CycleBankConfig, CycleBankError, CycleEvidenceChannel, CycleMode,
     CycleObservation, CycleRelation, CYCLE_BANK_VERSION,
 };
-use runtime_core::controller::{HOP_LENGTH, SAMPLE_RATE};
 use std::f64::consts::{PI, TAU};
 
 const DT: f64 = HOP_LENGTH as f64 / SAMPLE_RATE as f64;
@@ -205,7 +205,7 @@ fn relation_for_pair<'a>(
 fn cycle_bank_contract_version_is_explicit() {
     let bank = CycleBank::new(CycleBankConfig::default());
     assert_eq!(bank.version(), CYCLE_BANK_VERSION);
-    assert_eq!(CYCLE_BANK_VERSION, "cycle-bank/2");
+    assert_eq!(CYCLE_BANK_VERSION, "cycle-bank/4");
 }
 
 #[test]
@@ -1039,6 +1039,8 @@ fn stream_epoch_change_clears_old_modes_and_allows_new_channel_schema() {
     config.f_min_hz = 0.5;
     config.f_max_hz = 4.0;
     config.birth_persistence = 2;
+    let mut fresh = Harness::new(config.clone());
+    fresh.change_epoch(2, true);
     let mut harness = Harness::new(config);
 
     acquire_sinusoid(&mut harness, "old", 1.5, 0.8, 0.0, 14.0);
@@ -1050,23 +1052,33 @@ fn stream_epoch_change_clears_old_modes_and_allows_new_channel_schema() {
 
     harness.change_epoch(2, true);
     let first_new = harness.observe_one("new", 0.0);
+    assert_eq!(first_new, fresh.observe_one("new", 0.0));
 
     assert!(
         first_new.is_empty(),
         "old epoch modes leaked through the epoch boundary: {first_new:?}"
     );
 
-    acquire_sinusoid(&mut harness, "new", 3.4, 0.8, 0.5, 14.0);
+    // A new stream can independently generate a weak side ridge near an old
+    // frequency. Equality with a fresh bank tests actual state hygiene rather
+    // than assuming that coincident frequency is evidence of leaked state.
+    for _ in 0..hops(14.0) {
+        let value = 0.8 * (TAU * 3.4 * harness.next_time() + 0.5).cos();
+        assert_eq!(
+            harness.observe_one("new", value),
+            fresh.observe_one("new", value),
+        );
+        assert_eq!(
+            harness.bank.latest_relations(),
+            fresh.bank.latest_relations()
+        );
+    }
     let new_modes = harness.bank.modes();
 
-    let has_old = new_modes
-        .iter()
-        .any(|mode| (mode.frequency_hz - 1.5).abs() / 1.5 < 0.05);
     let has_new = new_modes
         .iter()
         .any(|mode| (mode.frequency_hz - 3.4).abs() / 3.4 < 0.06);
 
-    assert!(!has_old, "epoch-1 ridge leaked into epoch 2: {new_modes:?}");
     assert!(has_new, "epoch-2 ridge was not acquired: {new_modes:?}");
 }
 

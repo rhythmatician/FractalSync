@@ -60,6 +60,22 @@ pub enum GeometryQuality {
     RegularOnly,
 }
 
+/// Explicit versioned authoring-only metric selection. The legacy raster
+/// remains a project dependency, not a source of sensitivity derivatives.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PlanningSensitivityPolicy {
+    OperationalContinuation,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PlanningSensitivityMetric {
+    pub provider_version: String,
+    pub epsilon: f64,
+    pub policy: PlanningSensitivityPolicy,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MapGeometry {
@@ -69,6 +85,8 @@ pub struct MapGeometry {
     pub epsilon: f64,
     pub lambda_sq: f64,
     pub quality: GeometryQuality,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sensitivity_metric: Option<PlanningSensitivityMetric>,
 }
 
 impl Default for MapGeometry {
@@ -81,6 +99,7 @@ impl Default for MapGeometry {
             epsilon: config.epsilon,
             lambda_sq: config.lambda_sq,
             quality: GeometryQuality::RasterBridge,
+            sensitivity_metric: None,
         }
     }
 }
@@ -111,6 +130,59 @@ impl MapGeometry {
             || self.lambda_sq < 0.0
         {
             return Err("Map geometry requires positive finite d_ref/epsilon and nonnegative finite lambda_sq".into());
+        }
+        if let Some(metric) = &self.sensitivity_metric {
+            if !metric.epsilon.is_finite() || metric.epsilon <= 0.0 {
+                return Err("sensitivity planning requires a positive finite fixed floor".into());
+            }
+            #[cfg(not(feature = "experimental-sensitivity-atlas"))]
+            return Err("sensitivity planning requires the experimental-sensitivity-atlas build feature".into());
+            #[cfg(feature = "experimental-sensitivity-atlas")]
+            if metric.provider_version != crate::geometry_provider::QUARTIC_METRIC_PROVIDER_VERSION {
+                return Err("unsupported sensitivity planning metric provider".into());
+            }
+        }
+        Ok(())
+    }
+
+    pub(crate) fn planning_provider_version(&self) -> &str {
+        self.sensitivity_metric.as_ref().map_or(self.provider_version.as_str(),
+            |metric| metric.provider_version.as_str())
+    }
+
+    #[cfg(feature = "experimental-sensitivity-atlas")]
+    fn sensitivity_sample(&self, point: [f64; 2]) -> Result<crate::geometry_provider::SensitivityMetricSample, String> {
+        use crate::geometry_provider::{query_quartic_sensitivity_metric, SensitivityMetricPolicy};
+        let metric = self.sensitivity_metric.as_ref().ok_or("sensitivity metric not selected")?;
+        if point.iter().any(|v| !v.is_finite()) || norm(point) >= 2.0 || point[0] >= 0.0 {
+            return Err("sensitivity planning requires Re(c) < 0 and the native authoring domain |c| < 2".into());
+        }
+        let policy = match metric.policy {
+            PlanningSensitivityPolicy::OperationalContinuation => SensitivityMetricPolicy::OperationalContinuation,
+        };
+        let sample = query_quartic_sensitivity_metric(Complex64::new(point[0], point[1]), metric.epsilon, policy)
+            .map_err(str::to_owned)?;
+        if sample.provider_version != metric.provider_version {
+            return Err("sensitivity planning provider identity mismatch".into());
+        }
+        Ok(sample)
+    }
+
+    pub(crate) fn check_planning_point(&self, point: [f64; 2]) -> Result<(), String> {
+        if self.sensitivity_metric.is_none() {
+            return Ok(());
+        }
+        #[cfg(feature = "experimental-sensitivity-atlas")]
+        { self.sensitivity_sample(point).map(|_| ()) }
+        #[cfg(not(feature = "experimental-sensitivity-atlas"))]
+        { let _ = point; Err("sensitivity planning requires the experimental-sensitivity-atlas build feature".into()) }
+    }
+
+    pub(crate) fn check_planning_hull(&self, hull: [[f64; 2]; 2]) -> Result<(), String> {
+        // The compiled polynomial must remain in the open analytic domain,
+        // not merely at the RK stages and dense-output check samples.
+        if self.sensitivity_metric.is_some() && !(hull[0][1] < 0.0) {
+            return Err("cannot certify compiled Map curve remains in Re(c) < 0".into());
         }
         Ok(())
     }
@@ -298,6 +370,14 @@ impl MapPath {
             }
             crate::project_map_bezier::validate_controls(self)?;
         }
+        if self.geometry.sensitivity_metric.is_some() {
+            for node in &self.nodes {
+                self.geometry.check_planning_point(node.c)?;
+                for control in [&node.incoming, &node.outgoing].into_iter().flatten() {
+                    self.geometry.check_planning_point(control.c)?;
+                }
+            }
+        }
         Ok(())
     }
 }
@@ -363,6 +443,16 @@ impl CompiledMapPath {
         duration: f64,
         previous: Option<&Self>,
     ) -> Result<Self, String> {
+        let compiled = Self::compile_inner(path, duration, previous)?;
+        if path.geometry.sensitivity_metric.is_some() {
+            for hull in compiled.coordinate_hulls() {
+                path.geometry.check_planning_hull(hull)?;
+            }
+        }
+        Ok(compiled)
+    }
+
+    fn compile_inner(path: &MapPath, duration: f64, previous: Option<&Self>) -> Result<Self, String> {
         path.validate_shape(duration)?;
         if path.version == VERSION_V3 {
             let bezier = crate::project_map_bezier::CompiledMapBezier::compile_reusing(
@@ -567,6 +657,21 @@ impl CompiledMapPath {
         hulls
     }
 
+    /// Speed estimate for the compiled Map trajectory, including its
+    /// monotone clock and finite continuations.
+    pub fn maximum_coordinate_speed(&self) -> Result<f64,String> {
+        if let Some(bezier)=&self.bezier {return bezier.maximum_coordinate_speed();}
+        if let Some(intrinsic)=&self.intrinsic {return intrinsic.maximum_coordinate_speed();}
+        let mut maximum=0.0_f64;
+        for segment in &self.segments {
+            let x=segment.axes[0].maximum_coordinate_derivatives()?[0];
+            let y=segment.axes[1].maximum_coordinate_derivatives()?[0];
+            // max derivative of septic timing is 35/16.
+            maximum=maximum.max(x.hypot(y)*(35.0/16.0)/(segment.end-segment.start));
+        }
+        if !maximum.is_finite(){return Err("nonfinite Map speed bound".into());}
+        Ok(maximum)
+    }
     pub fn covariant_jet(&self, time: f64) -> Result<MapJets, String> {
         if let Some(bezier) = &self.bezier {
             return bezier.covariant_jet(time);
@@ -615,6 +720,27 @@ impl State {
     }
 }
 
+pub(crate) type ConnectionGamma = [[[f64; 2]; 2]; 2];
+
+pub(crate) enum ConnectionSample {
+    Raster(GeometryJet),
+    #[cfg(feature = "experimental-sensitivity-atlas")]
+    Sensitivity(crate::geometry_provider::SensitivityMetricSample),
+}
+
+#[cfg(feature = "experimental-sensitivity-atlas")]
+pub(crate) fn conformal_christoffel(gradient: [f64; 2]) -> Result<ConnectionGamma, String> {
+    let gamma: ConnectionGamma = std::array::from_fn(|i| std::array::from_fn(|j|
+        std::array::from_fn(|k| {
+            let delta = |a: usize, b: usize| if a == b { 1.0 } else { 0.0 };
+            delta(i, j) * gradient[k] + delta(i, k) * gradient[j] - delta(j, k) * gradient[i]
+        })));
+    if gamma.iter().flatten().flatten().any(|v| !v.is_finite()) {
+        return Err("sensitivity connection exceeds finite arithmetic".into());
+    }
+    Ok(gamma)
+}
+
 pub(crate) struct Connection<'a> {
     geometry: &'a MapGeometry,
     pub(crate) config: ManifoldConfig,
@@ -632,7 +758,13 @@ impl<'a> Connection<'a> {
         }
     }
 
-    pub(crate) fn query(&mut self, p: [f64; 2]) -> Result<GeometryJet, String> {
+    pub(crate) fn query(&mut self, p: [f64; 2]) -> Result<ConnectionSample, String> {
+        if self.geometry.sensitivity_metric.is_some() {
+            #[cfg(feature = "experimental-sensitivity-atlas")]
+            return self.geometry.sensitivity_sample(p).map(ConnectionSample::Sensitivity);
+            #[cfg(not(feature = "experimental-sensitivity-atlas"))]
+            return Err("sensitivity planning requires the experimental-sensitivity-atlas build feature".into());
+        }
         if p.iter().any(|x| !x.is_finite()) || p[0].hypot(p[1]) >= 2.0 {
             return Err("geodesic left the Map provider domain |c| < 2".into());
         }
@@ -666,12 +798,19 @@ impl<'a> Connection<'a> {
                 ))
             }
         }
-        Ok(jet)
+        Ok(ConnectionSample::Raster(jet))
+    }
+
+    pub(crate) fn gamma(&mut self, p: [f64; 2]) -> Result<ConnectionGamma, String> {
+        match self.query(p)? {
+            ConnectionSample::Raster(jet) => manifold::christoffel_symbols_from_jet(&jet, &self.config),
+            #[cfg(feature = "experimental-sensitivity-atlas")]
+            ConnectionSample::Sensitivity(sample) => conformal_christoffel(sample.log_gain_jet.gradient),
+        }
     }
 
     fn derivative(&mut self, state: State) -> Result<State, String> {
-        let jet = self.query(state.p)?;
-        let gamma = manifold::christoffel_symbols_from_jet(&jet, &self.config)?;
+        let gamma = self.gamma(state.p)?;
         let mut acceleration = [0.0; 2];
         for (i, value) in acceleration.iter_mut().enumerate() {
             for j in 0..2 {
@@ -821,7 +960,7 @@ pub(crate) fn solve_segment(
         dense_output_error: 0.0,
         tolerance,
         unresolved_samples: 0,
-        provider_version: geometry.provider_version.clone(),
+        provider_version: geometry.planning_provider_version().into(),
         raster_bridge: false,
         reused: false,
         endpoint_jet_error: None,
@@ -865,6 +1004,11 @@ pub(crate) fn solve_segment(
                 .map(|s| connection.derivative(*s).map(|d| d.v))
                 .collect::<Result<Vec<_>, _>>()?;
             let axes = dense_curve(&states, &accelerations)?;
+            if geometry.sensitivity_metric.is_some() {
+                for (real, imag) in axes[0].coordinate_hulls().into_iter().zip(axes[1].coordinate_hulls()) {
+                    geometry.check_planning_hull([real, imag])?;
+                }
+            }
             let reference = connection.integrate(start.c, velocity, steps * 4)?;
             let mut dense_error: f64 = 0.0;
             // Validate the actual C³ dense path, not just the integration grid.

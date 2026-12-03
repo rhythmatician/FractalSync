@@ -1,4 +1,7 @@
 """Recompute the historical inverse chain at high precision, offline only."""
+# Independent offline audit; Rust authority: runtime-core/src/inverse_branch.rs, runtime-core/src/seeded_inverse_branch.rs.
+# Registered diagnostic scope: shared/architecture_mirrors.json.
+
 import hashlib
 import json
 from pathlib import Path

@@ -79,6 +79,23 @@ interface WasmOrbitController {
 }
 
 interface WasmModule {
+  juliaCameraSpan(): number;
+  juliaCameraReplay(ticksJson: string, width: number, height: number): Float64Array;
+  juliaLandmarkReference(): Float64Array;
+  C3TrajectoryScore: new (json: string) => {
+    sample(time: number): Float64Array;
+    version(): string;
+    free(): void;
+  };
+  C3TrajectoryExecutor: new (time: number, position: Float64Array) => {
+    advance(time: number): Float64Array;
+    retarget(time: number, target: Float64Array, duration: number): Float64Array;
+    state(): Float64Array;
+    time(): number;
+    endTime(): number | undefined;
+    version(): string;
+    free(): void;
+  };
   CockpitRope?: new () => {
     positions?(): Float64Array;
     step_analog?(x: number, y: number, rho: number, aimX: number, aimY: number, grip: number, reel: number, dt: number): Float64Array;

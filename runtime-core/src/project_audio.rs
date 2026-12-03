@@ -115,6 +115,23 @@ impl PreparedAudio {
         keys.len().saturating_sub(3)
     }
 
+    /// Times of the compact reconstruction knots, for sampled trajectory
+    /// validation. This exposes the actual prepared clock without duplicating
+    /// the hop/availability recipe in a host.
+    pub fn observation_times(&self) -> impl Iterator<Item = f64> + '_ {
+        let keys = match &self.envelope {
+            Authored::Envelope { keys, .. } => keys.as_slice(),
+            _ => &[],
+        };
+        keys.iter().map(|key| key.time)
+    }
+
+    /// Derivative estimate for the exact prepared RMS reconstruction,
+    /// not the raw waveform or its analysis frame rate.
+    pub(crate) fn maximum_physical_speed(&self)->Result<f64,String> {
+        crate::project::septic_envelope_speed(&self.envelope)
+    }
+
     /// Added reconstruction/availability delay. RMS also has its configured
     /// causal window; this is not a claim of zero analysis latency.
     pub fn reconstruction_delay_seconds(&self) -> f64 {

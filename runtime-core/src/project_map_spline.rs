@@ -9,13 +9,15 @@
 //!
 //! Numerical convergence and provider validity remain explicit. Shared node
 //! Cartesian jets are computed once in the persisted clock and reused at both
-//! adjacent polynomial boundaries. Gamma's directional derivative is estimated
-//! numerically because the current provider supplies only a second-order jet.
+//! adjacent polynomial boundaries. The raster connection's directional
+//! derivative uses a numerical stencil; the optional conformal sensitivity
+//! connection differentiates analytically using its log-gain Hessian.
 
 use crate::choreography_routing::Bounds;
+#[cfg(test)]
 use crate::manifold;
 use crate::project_map_path::{
-    Connection, MapGeometry, MapJets, MapNode, MapPath, MapSegmentDiagnostics,
+    Connection, ConnectionSample, MapGeometry, MapJets, MapNode, MapPath, MapSegmentDiagnostics,
 };
 use crate::project_spline::{
     CompiledSpline, EndpointContinuation, JetNode, Spline, SplineCoordinate,
@@ -65,8 +67,7 @@ fn contract(g: Gamma, u: Vector, v: Vector) -> Vector {
     })
 }
 fn gamma(connection: &mut Connection<'_>, p: Vector) -> Result<Gamma, String> {
-    let jet = connection.query(p)?;
-    manifold::christoffel_symbols_from_jet(&jet, &connection.config)
+    connection.gamma(p)
 }
 
 fn gamma_direction(connection: &mut Connection<'_>, p: Vector, v: Vector) -> Result<Gamma, String> {
@@ -74,7 +75,16 @@ fn gamma_direction(connection: &mut Connection<'_>, p: Vector, v: Vector) -> Res
     if speed == 0.0 {
         return Ok([[[0.0; 2]; 2]; 2]);
     }
-    let jet = connection.query(p)?;
+    let jet = match connection.query(p)? {
+        ConnectionSample::Raster(jet) => jet,
+        #[cfg(feature = "experimental-sensitivity-atlas")]
+        ConnectionSample::Sensitivity(sample) => {
+            // D_v Gamma is the same linear conformal expression with H(h)v
+            // in place of grad h. No raster stencil or finite differences.
+            let derivative = multiply(sample.log_gain_jet.hessian, v);
+            return crate::project_map_path::conformal_christoffel(derivative);
+        }
+    };
     // A fixed spatial stencil for this provider, independent of adjacent span
     // durations. The estimate is not a certified third-order geometry jet.
     // The connection can vary rapidly within one raster cell. A stencil at
@@ -101,6 +111,7 @@ pub fn covariant_to_coordinate(
         return Err("Map coordinate jet requires a finite point inside |c| < 2".into());
     }
     ensure_geometry(geometry)?;
+    geometry.check_planning_point(c)?;
     covariant_to_coordinate_with(c, jets, &mut Connection::new(geometry))
 }
 
@@ -144,6 +155,7 @@ pub fn coordinate_to_covariant(
         return Err("Map Cartesian jets must be finite".into());
     }
     ensure_geometry(geometry)?;
+    geometry.check_planning_point(coordinates.map(|a| a[0]))?;
     coordinate_to_covariant_with(coordinates, &mut Connection::new(geometry))
 }
 
@@ -749,6 +761,19 @@ impl CompiledIntrinsicPath {
             && self.nodes[index - 1].jets.unwrap().is_zero()
             && self.nodes[index].jets.unwrap().is_zero()
     }
+    /// Global speed estimate of the actual compiled dense polynomials in
+    /// their saved clock. This inherits maximum_coordinate_derivatives'
+    /// rounded-coefficient evidence, not a formal interval certificate.
+    pub fn maximum_coordinate_speed(&self) -> Result<f64,String> {
+        let mut maximum=0.0_f64;
+        for piece in &self.pieces {
+            let x=piece.data.axes[0].maximum_coordinate_derivatives()?[0];
+            let y=piece.data.axes[1].maximum_coordinate_derivatives()?[0];
+            maximum=maximum.max(x.hypot(y));
+        }
+        if !maximum.is_finite(){return Err("nonfinite intrinsic Map speed bound".into());}
+        Ok(maximum)
+    }
     pub fn coordinate_hulls(&self) -> Vec<[[f64; 2]; 2]> {
         let mut result: Vec<_> = self
             .nodes
@@ -839,7 +864,7 @@ fn solve_piece(
         dense_output_error: 0.0,
         tolerance,
         unresolved_samples: 0,
-        provider_version: geometry.provider_version.clone(),
+        provider_version: geometry.planning_provider_version().into(),
         raster_bridge: false,
         reused: false,
         endpoint_jet_error: Some([0.0; 3]),
@@ -1198,6 +1223,8 @@ pub fn parallel_transport_jets(
                 .into(),
         );
     }
+    geometry.check_planning_point(from)?;
+    geometry.check_planning_point(to)?;
     if from == to || jets.is_zero() {
         return Ok(jets);
     }

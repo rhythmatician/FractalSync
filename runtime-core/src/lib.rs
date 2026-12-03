@@ -27,6 +27,7 @@ pub mod geometry;
 pub mod controller;
 pub mod features;
 pub mod timebase;
+pub mod musical_transport;
 pub mod julia_spiral_overlay;
 pub mod cycle_bank;
 pub mod two_source_gesture;
@@ -43,6 +44,10 @@ pub mod operational_field;
 pub mod operational_engine;
 pub mod manifold;
 pub mod direct_steering;
+pub mod trajectory;
+pub mod trajectory_io;
+#[cfg(feature = "python")]
+mod trajectory_python;
 pub mod proxies;
 pub mod controls;
 pub mod cockpit_rope;
@@ -52,6 +57,8 @@ pub mod debug;
 pub mod hyperbolic;
 pub mod model_io;
 pub mod map_certificates;
+#[cfg(feature = "experimental-sensitivity-atlas")]
+pub mod sensitivity_atlas;
 
 // Conditional bindings.  Only compile the Python or WASM API if the
 // corresponding feature flag has been enabled.
@@ -71,6 +78,7 @@ pub mod patchbay_tutorial;
 pub mod map_budget;
 
 pub mod julia_landmark;
+pub mod julia_camera;
 
 
 
@@ -197,3 +205,12 @@ pub mod project_spline;
 pub mod project_bezier;
 pub mod project_bezier_authoring;
 pub mod project_transport;
+
+pub mod project_landmark_camera;
+
+pub mod project_inverse_landmark;
+pub mod project_landmark_validation;
+
+pub mod project_landmark_atlas;
+
+pub mod project_landmark_path;

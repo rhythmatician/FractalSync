@@ -39,6 +39,8 @@ pub fn rehearsal_echo_tap(skipped_buckets: u32) -> Vec<f64> {
         .unwrap_or_default()
 }
 
+mod trajectory;
+
 #[wasm_bindgen]
 pub struct CockpitRope(runtime_core::cockpit_rope::CockpitRope);
 
@@ -79,6 +81,34 @@ mod operational_engine;
 use js_sys::Array;
 use serde::Serialize;
 use num_complex::Complex64 as RustComplex;
+
+#[wasm_bindgen(js_name = "juliaCameraSpan")]
+pub fn julia_camera_span() -> f64 { runtime_core::julia_camera::SPAN }
+
+#[wasm_bindgen(js_name = "juliaLandmarkReference")]
+pub fn julia_landmark_reference() -> Result<Vec<f64>, JsValue> {
+    let tracker = runtime_core::julia_landmark::Tracker::new()
+        .map_err(|e| JsValue::from_str(&format!("{e:?}")))?;
+    let c = tracker.frame().parameter;
+    Ok(vec![c.re, c.im])
+}
+
+/// Reconstruct a Julia camera at a recorded tick; commands belong to the recording.
+#[wasm_bindgen(js_name = "juliaCameraReplay")]
+pub fn julia_camera_replay(ticks_json: &str, width: u32, height: u32) -> Result<Vec<f64>, JsValue> {
+    let ticks: Vec<runtime_core::julia_camera::ReplayTick> = serde_json::from_str(ticks_json)
+        .map_err(|e| JsValue::from_str(&e.to_string()))?;
+    let frames = runtime_core::julia_camera::replay(&ticks, width.min(height))
+        .map_err(|e| JsValue::from_str(&format!("{e:?}")))?;
+    let s = frames.last().ok_or_else(|| JsValue::from_str("No camera ticks"))?;
+    let (anchor, error, confidence) = match (s.anchor, s.tracking) {
+        (Some(anchor), Some((error, runtime_core::julia_landmark::Confidence::NumericalEstimate))) => (anchor, error, 1.0),
+        _ => (RustComplex::new(f64::NAN, f64::NAN), f64::NAN, 0.0),
+    };
+    let pixel = runtime_core::julia_camera::landmark_pixel(s, width, height);
+    Ok(vec![s.parameter.re, s.parameter.im, s.center.re, s.center.im, s.zoom, s.rotation,
+        anchor.re, anchor.im, error, pixel[0], pixel[1], confidence])
+}
 use runtime_core::controller::{
     OrbitState as RustOrbitState,
     PlayerState as RustPlayerState,
@@ -1032,6 +1062,10 @@ const TS_TYPES: &'static str = r#"
 export interface AnalysisTick {
     features: number[];
   bandEnvelopes?: number[];
+  /** Required for CycleBank.observe_tick; omitted only in legacy feature-only records. */
+  cycleEnvelopes?: number[];
+  /** Previous same-epoch hop (current at epoch start); required for timing. */
+  previousCycleEnvelopes?: number[];
   repriseChroma?: number[];
     sampleIndex: number;
     timeSeconds: number;
@@ -1066,6 +1100,8 @@ export interface TimebaseDiagnostics {
 struct AnalysisTickJs {
     features: Vec<f64>,
     band_envelopes: [f64; 6],
+    cycle_envelopes: [f64; runtime_core::features::CYCLE_ENVELOPE_COUNT],
+    previous_cycle_envelopes: [f64; runtime_core::features::CYCLE_ENVELOPE_COUNT],
     reprise_chroma: [f64; 12],
     sample_index: u64,
     time_seconds: f64,
@@ -1108,6 +1144,8 @@ impl AnalysisTimebase {
             .map(|t| AnalysisTickJs {
                 features: t.features,
                 band_envelopes: t.band_envelopes,
+                cycle_envelopes: t.cycle_envelopes,
+                previous_cycle_envelopes: t.previous_cycle_envelopes,
                 reprise_chroma: t.reprise_chroma,
                 sample_index: t.sample_index,
                 time_seconds: t.time_seconds,
@@ -1129,6 +1167,8 @@ impl AnalysisTimebase {
             .map(|t| AnalysisTickJs {
                 features: t.features,
                 band_envelopes: t.band_envelopes,
+                cycle_envelopes: t.cycle_envelopes,
+                previous_cycle_envelopes: t.previous_cycle_envelopes,
                 reprise_chroma: t.reprise_chroma,
                 sample_index: t.sample_index,
                 time_seconds: t.time_seconds,
@@ -1676,6 +1716,8 @@ struct AnalysisTickJsIn {
     features: Vec<f64>,
     #[serde(default)]
     band_envelopes: [f64; 6],
+    cycle_envelopes: [f64; runtime_core::features::CYCLE_ENVELOPE_COUNT],
+    previous_cycle_envelopes: [f64; runtime_core::features::CYCLE_ENVELOPE_COUNT],
     #[serde(default)]
     reprise_chroma: [f64; 12],
     sample_index: u64,
@@ -1734,6 +1776,8 @@ impl CycleBank {
         let tick = RustAnalysisTick {
             features: js_in.features,
             band_envelopes: js_in.band_envelopes,
+            cycle_envelopes: js_in.cycle_envelopes,
+            previous_cycle_envelopes: js_in.previous_cycle_envelopes,
             reprise_chroma: js_in.reprise_chroma,
             sample_index: js_in.sample_index,
             time_seconds: js_in.time_seconds,
@@ -1741,14 +1785,12 @@ impl CycleBank {
             stream_epoch: js_in.stream_epoch,
         };
         let obs = cycle_observation_from_tick(&tick).ok_or_else(|| {
-            JsValue::from_str("tick feature window is not the expected frame-major shape")
+            JsValue::from_str("invalid tick feature window or timing envelopes")
         })?;
         self.inner
             .observe(&obs)
             .map_err(|e| JsValue::from_str(&e.to_string()))?;
-        self.patchbay_rms = obs.channels.iter()
-            .find(|channel| channel.name == runtime_core::features::BaseFeature::RmsEnergy.name())
-            .map(|channel| channel.value);
+        self.patchbay_rms = tick.newest_base_feature(runtime_core::features::BaseFeature::RmsEnergy);
         let phases = if let Some(bands) = self.patchbay_attack_bands.as_mut() {
             bands.each_mut().map(|(band, clock)| {
                 clock.observe(tick.time_seconds, tick.band_envelopes[*band]).map(|(phase, _)| phase)

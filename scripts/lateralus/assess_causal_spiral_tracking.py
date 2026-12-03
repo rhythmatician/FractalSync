@@ -3,6 +3,9 @@
 This is an experiment against one prerecorded trajectory, not a claim of
 visual salience, live robustness, or general branch identity.
 """
+# Independent offline audit; Rust authority: runtime-core/src/seeded_inverse_branch.rs.
+# Registered diagnostic scope: shared/architecture_mirrors.json.
+
 import cmath
 import hashlib
 import json

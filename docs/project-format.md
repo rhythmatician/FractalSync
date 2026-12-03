@@ -397,6 +397,14 @@ not claim greater underlying Mandelbrot accuracy or provider smoothness. New
 projects keep `geometry-provider/1` and its previous sampling behavior. The
 canonical realtime physics provider is unchanged.
 
+Native v5 projects may explicitly opt into the experimental quartic
+sensitivity metric using the optional `geometry.sensitivity_metric` object
+on either Map path representation. See
+[selection, pacing and domain limits](research/342-native-sensitivity-planning.md).
+The default and older saved paths retain their original metric and clock.
+A feature-disabled host refuses the extension rather than silently choosing
+raster geometry.
+
 The intrinsic solver uses a degree-seven **Riemannian polynomial** for the
 induced Map metric, with position, covariant velocity, acceleration and jerk
 prescribed at both ends. This is the polynomial definition in
@@ -1265,3 +1273,265 @@ revisions. Bounds-certified C³ control curves are not a proof of pixel-level
 regularity or completion of #308. Patchbay, matrix and richer timeline layouts
 should remain projections of the saved graph. None requires ordinary projects
 to depend on the recovery archive.
+
+
+## Landmark-relative camera
+
+The optional native v5 root field **landmark_camera** is independently versioned
+as **landmark-camera/1** for the named catalog and **landmark-camera/2** for
+tracks containing recursive inverse branches. Version 2 also accepts the named
+catalog and fixed references. It is authored state, not a workspace preference.
+Omitting it retains the previous camera evaluator and frame serialization.
+The field is not accepted by the v1–v4 migrations. This is an additive
+extension of the as-yet unmerged v5 format in #330; pre-extension v5 binaries
+reject the unfamiliar field rather than silently discarding it.
+
+At a paused resolved Julia preview, choose **Choose landmark**, select one of
+the visible highlighted points, set a positive transition duration, and choose
+**Latch** or **Retarget**. The first supported catalog contains both repelling
+fixed-point branches and their opposite preimages on the marked repelling
+chart, and the existing #291 period-two tracker within its rehearsal disk.
+This is explicit analytic landmark picking, not arbitrary feature discovery.
+The marker projection is computed by Rust against the same resolved c and
+camera snapshot used for rendering. The browser only places the controls in
+CSS pixels. A marker is not proof of perceptually recognizable spiral structure.
+
+The reference event track has stable IDs and nonoverlapping transition intervals
+in song seconds. At a latch or retarget the destination is a named landmark,
+not a pixel or a rounded point used to infer a branch. For source and destination
+references a(t), b(t), the resolved center is the independent routed camera
+center plus (1-w(u)) a(t) + w(u) b(t), where u is normalized transition time
+and w(u)=35u^4-84u^5+70u^6-20u^7. The first three endpoint derivatives of w
+vanish. Under smooth valid reference and framing inputs this preserves pose and
+derivatives at both joins, without introducing tick-history dependence or
+assuming that arbitrary external audio is C³.
+
+Camera center Real/Imaginary controls become Julia-plane framing offsets relative
+to the reference. Zoom and rotation remain independent. A zero framing offset
+centers the landmark after the transition; nonzero offsets retain intentional
+composition. Release records the current reference displacement as a fixed
+offset and smoothly transitions to it. That retains the current reference
+position instead of jumping to the origin. A moving landmark can move slightly
+during release. Later edits can change the path into the stored fixed reference.
+There is no overlap of reference transitions; remove an event or seek outside a
+transition before adding another. Events are shown on the timeline and in a
+seekable/removable list, and changes use the normal revision/undo/save mechanism.
+
+The resolved center lives in the optional frame.camera_tracking snapshot,
+separate from the parameter stacks for the framing channels. Preview and
+performance/video export consume that same center; the old parameter binding
+is retained when the optional snapshot is absent. Seeking directly to any time
+does not require replaying earlier frames. This is a native authored-camera
+adapter using the same period-two tracker, not a port of the discrete cockpit
+command replay in #306.
+
+The revision-checked **/api/landmark-authoring** endpoint supports candidates,
+latch, release and validate_path. Ordinary named-landmark drafts validate identity,
+interval structure and the resolved transition endpoints, including prepared
+audio. Inverse drafts additionally run the sampled path check described below.
+They never install a candidate; /api/update is the normal transaction boundary. Subsequent
+frames check that all needed landmarks remain available. If a needed landmark
+becomes invalid, frame evaluation fails explicitly, the preview retains the
+last completed render and pauses, and export fails. The user can remove the
+offending event or author an earlier release. This is not a whole-path
+landmark-validity proof or a confidence-aware automatic recovery policy.
+Fixed-point residuals and the existing period-two numerical estimate do not
+certify shader pixel accuracy. General deep preimage continuation, causal
+initialization and live tracker loss/reacquisition remain #323/#309 work.
+
+### Bounded recursive inverse catalog
+
+Enable **Inverse branches** before choosing a landmark to include the finite
+preimage trees rooted at the two supported fixed points. The browser submits the
+resolved preview pose and its CSS dimensions; Rust selects a depth limit that
+grows with zoom, filters against the viewport, deduplicates nearby markers, and
+returns at most 40 inverse candidates. The depth limit is
+`min(12, 4 + floor(log2(max(1, zoom))))`. With the current native camera zoom cap
+of 64, the picker reaches depth 10. The general catalog API caps depth at 12 and
+examines at most 8,190 branches. Candidate markers have at least 20 CSS pixels
+of separation from previously retained markers. Offscreen parents are still
+searched because their children may be visible.
+
+This catalog extends the set of mathematical points available for a human to
+select. It does not classify visible spiral eyes, and a selected point does not
+imply a uniform rendering-error bound. A higher zoom exposes a bounded deeper
+search, not a complete catalog at arbitrary magnification. Existing named
+landmarks remain available with the inverse option disabled.
+
+An inverse reference stores the repelling fixed-point anchor, initialization
+parameter, finite depth, and an explicit inverse sign word. For example, a
+reference target can be:
+
+```json
+{
+  "kind": "inverse_branch",
+  "branch": {
+    "anchor": "marked_fixed_point",
+    "initial_c": [-1.5, 0.0],
+    "depth": 3,
+    "word": 2
+  }
+}
+```
+
+At inverse level `i + 1`, bit `i` chooses the negative principal root when it is
+one. Unused high bits must be zero. The initial principal root of a negative real
+radicand has positive imaginary part regardless of the sign of zero, so browser
+JSON normalization cannot introduce an implicit branch-sign bit. All ancestors
+are reconstructed from the saved word. The picker ID and rounded endpoint are
+not persistent identity. Inserting an inverse target upgrades its camera track
+to `/2`; `/1` rejects inverse targets, and unknown camera versions are rejected.
+Removing inverse events does not silently downgrade an existing `/2` track.
+
+Each evaluated parameter must lie in a conservatively guarded disk about the
+saved initialization. The anchor remains on the marked repelling chart, and each
+inverse root remains in the same local analytic branch. Root signs are chosen
+relative to the corresponding initialized ancestor, never the last rendered
+frame. This makes arbitrary seeking deterministic within the accepted domain.
+The implementation uses padded f64 inequalities and residual checks; the padding
+is an operational margin, **not an outward-rounded numerical certificate**.
+A failed disk check can be inconclusive even at a regular point. It does not
+establish that the mathematical landmark has disappeared. No implicit chart
+reinitialization, different-root substitution, or monodromy recovery occurs.
+The local analytic reasoning is informed by #324; general multi-chart continuation
+and certified numerical error propagation remain separate work.
+
+### Checking the intended tracking passage
+
+For an inverse latch, **Release at (s)** optionally creates both the latch and
+its release in one ordinary undoable transaction. It gives the start of the
+release blend, using the same transition duration as the latch. The release
+must start after the latch blend and end within the project, without crossing
+another reference event. Its fixed offset is captured at the requested release
+time from the candidate's actual resolved frame. Leaving the field blank tracks
+until the next stored reference transition completes, or the project ends.
+A rejected whole-passage check leaves the selection available so the release can
+be moved earlier before retrying.
+
+Before returning the draft, Rust evaluates the resolved trajectory through the
+end of the next release or retarget blend. The old branch contributes during
+that outgoing blend and must remain valid throughout it. The check uses a grid
+no coarser than 1/120 second, augmented by actual authored knots, tempo changes,
+reference boundaries, and prepared RMS reconstruction observations. Discrete
+boundaries also include their immediately adjacent representable times. It
+uses the same compiled project and authenticated prepared audio providers as
+preview/export; missing active sources are errors, never substituted baselines.
+A candidate initialized at a stale resolved parameter is rejected even if the
+project revision has not changed.
+
+The result explicitly reports `method: "sampled"`, checked intervals, sample
+count, and maximum sample gap within those intervals. A failure identifies a
+song time. The 250,000-sample budget rejects an oversized check without silently
+coarsening it. Sampling can miss a violation between samples, especially for
+rapid analytic modulation. **It is not a continuous-time validity proof.**
+Ordinary frame evaluation still applies the branch guard at every requested
+preview/export time and fails explicitly if that time is outside the domain.
+
+**Check path** rechecks every stored inverse passage against the current project
+and prepared audio. Released gaps are excluded and the report identifies
+disjoint intervals. No approval flag or frame cache is persisted. Editing a
+path, source, route depth, or audio recipe therefore cannot preserve a stale
+validation status in the file. The runtime preserves lazy project loading:
+opening a document validates its structure and initialized identities but does
+not decode media or scan its whole timeline. Prepare the audio and recheck after
+changes that affect a saved inverse passage. Performance export checks its
+actual output frames and removes an incomplete output on failure.
+
+### Verification
+
+The native landmark workflow is covered by Rust document/camera/inverse/interval
+tests, native host tests, and real Chromium interactions. The named-landmark
+parent #335 passed its focused CI on `0483268`; #337 adds the inverse regressions.
+The inverse tests cover saved identity and arbitrary seeking, signed-zero JSON
+normalization, root-cut continuation, critical-root rejection, camera version
+compatibility, atomic planned release, valid endpoints with an invalid interior,
+and actual decoded PCM through Rust resampling, crossover and RMS. A later
+Drive edit can invalidate the trajectory while leaving the stored branch intact.
+
+```sh
+cargo test -p runtime_core --release --test project_landmark_camera --test project_inverse_landmark --test project_landmark_validation --test project_document --test project_v5
+cargo build -p runtime_core --release --bin fractalsync_project
+FRACTALSYNC_PROJECT_BIN=target/release/fractalsync_project node --test scripts/project/landmark-workflow.test.mjs scripts/project/inverse-landmark-workflow.test.mjs
+FRACTALSYNC_PROJECT_BIN=target/release/fractalsync_project node scripts/project/check-landmark-editor.mjs
+FRACTALSYNC_PROJECT_BIN=target/release/fractalsync_project node scripts/project/check-inverse-landmark-editor.mjs
+```
+
+The browser checks require the frontend dependencies and Chromium as described
+above. The focused `Native landmark authoring` workflow includes the stacked
+base branches explicitly and runs these checks on changes to the native editor.
+These checks cover the native authoring slice, not the separate historical
+Lateralus recovery suite or general live landmark tracking.
+
+
+### Moving-chart inverse references
+
+Enable **Moving charts** alongside **Inverse branches** to select the new
+tracking semantics explicitly. The catalog itself still has the bounded
+depth/zoom policy described above. The runtime identity supports depth 255;
+a depth-250 identity can be imported at the Rust seam from a complete
+selected chain, not from a rounded deepest endpoint. New moving references
+use camera version **landmark-camera/3**; existing /1 and /2 tracks retain
+their original behavior. A /3 track can mix named, fixed-chart and moving
+references. Opening an old file never converts its saved tracking mode.
+
+The moving target stores its initial resolved c and a word with a depth
+and 32 bytes (one fixed-point sign bit, then one bit per inverse level,
+low bits first, zero unused bits). The principal negative-real square root
+is defined independently of signed zero. At each accepted chart boundary
+the sign word is re-encoded relative to the new parameter. The identity
+is not a global function of c; paths winding around a degeneracy may return
+to a different local word.
+
+Rust's LandmarkAtlas compiler requires a parameter evaluator and a
+whole-subpath enclosure radius. The native provider estimates the radius
+using Bernstein derivative controls of the actual compiled dense Map
+polynomials, scalar curves and their clock chain rules. For a normalized
+source v and depth d, |(vd)'| is bounded by |d'| + sup|d| sup|v'|.
+Prepared RMS uses its actual septic reconstruction, not render samples.
+For Scale/Twist Drive the multiplier m=m0 exp(-D), D=scale+i twist,
+propagates the baseline and cumulative Drive displacement bounds through
+c=m(2-m)/4. All cumulative layers must stay within their marked chart.
+Adaptive bisection evaluates the actual native path rather than replacing
+it with a straight segment. Legacy local Scale/Turn Drive is not yet
+supported for moving references; ordinary fixed-chart references remain
+available.
+
+The estimates inherit the rounded-polynomial derivative bounds, clock
+estimates and heuristic f64 margins of existing evaluators. They are
+operational whole-interval bounds in the mathematical model, not rigorous
+IEEE or shader-error certificates. Inconclusive intervals subdivide within
+explicit chart and recursion budgets; exhausted budgets reject. Global
+speed estimates may be unnecessarily conservative. Ordinary sampled path
+checks still run for missing sources and other frame-domain errors, and
+each actual evaluated frame can fail explicitly.
+
+Each accepted local interval stores a start time, end time, c, packed
+word and enclosing radius, not its entire ancestor chain or per-frame
+camera samples. Arbitrary-time seeking binary-searches the chart and
+continues within it to the actual routed c. Preview and performance/video
+export use the same native camera evaluator. The native host lazily
+compiles an immutable atlas for each moving event through its outgoing
+release/retarget transition. An exact candidate can reuse the preflight
+atlas on installation; a changed document or newly prepared audio
+invalidates it. Derived atlases are never persisted or imported from
+workspace data. Direct low-level evaluation without the prepared atlas
+fails for moving references instead of falling back to the old mode.
+
+A planned release is inserted before compiling the candidate's atlas;
+its offset is captured from the outgoing reference at the release start,
+and then committed with the latch as one transaction. A changed initial c
+requires explicit reselection, not a silent identity change. Check path
+reports atlas counts and ordinary sample coverage. These are authored
+trajectory features; arbitrary visual reassociation, live stream recovery,
+multi-chart Scale/Twist authoring itself, and rigorous numerical error
+certification are separate work.
+
+## Continuous native preview execution
+
+The native editor's installed `CompiledProject` is the authored performance authority. Its immutable Map path, scalar curves, musical-clock mapping, prepared causal RMS curves, route composition and resolved landmark camera are evaluated together at the requested song seconds. Preview and sampled performance/video export enter the same Rust frame evaluator. A `performance/1` interchange conversion or independent interpolation of the editor lanes is not required, and the captured Lateralus rehearsal stays separate. The native registry has its own presentation controls; this does not add the standalone experimental score's accent channel.
+
+The browser's playback adapter selects the media clock when monitoring an asset, or a monotonic clock when playing without monitored media. Buffering retains media time. If monitored media pauses or ends, playback stops at its actual position, even when the project extends beyond the asset. Seek within the monitored recording to resume; offline preview and export can still inspect the entire project. No wall-clock fallback jumps across a pause or EOF. Starting, pausing, editing and seeking are explicit transport contexts, not live C3 retargets.
+
+At most one preview request is in flight and one latest request is waiting. Requests carry the installed revision and exact unrounded song seconds. Seek/pause/revision replacement invalidates obsolete replies and errors. During uninterrupted playback slow evaluations may drop intermediate samples but never interpolate missing frames. The Rendered readout reports the actual accepted sample time separately from the playhead. The renderer receives the resolved native parameters directly. This does not establish a minimum real-time frame rate, display/audio latency bound or numerical C3 certificate for every rendered pixel; unsupported geometry, out-of-range routes and missing sources still refuse under the native project rules. Existing project versions, curve semantics, routing, evidence and default geometry are unchanged.
+
+Regression: `node --test scripts/project/editor-playback.test.mjs` and `node scripts/project/check-continuous-editor.mjs` after the native build and Chromium/FFmpeg setup. The latter edits a zoom curve through the editor, uses real prepared PCM modulation and Scale drive, compares actual WebGL uniforms at fractional times in one 60 Hz frame interval, tests a delayed obsolete seek, matches preview to export, and checks monitored-media EOF. It does not depend on studio recordings.

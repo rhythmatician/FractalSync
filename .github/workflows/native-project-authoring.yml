@@ -1,0 +1,96 @@
+name: Native project authoring
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+    branches:
+      - main
+      - 'codex/**'
+    paths:
+      - 'runtime-core/**'
+      - 'shared/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'wasm-orbit/Cargo.toml'
+      - '.cargo/**'
+      - 'rust-toolchain*'
+      - 'scripts/project/**'
+      - 'examples/native*.fractalsync'
+      - 'frontend/package.json'
+      - 'frontend/package-lock.json'
+      - 'frontend/.npmrc'
+      - 'docs/project-format.md'
+      - '.github/workflows/native-project-authoring.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native-project:
+    name: Native project workflow, editor and export
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      FRACTALSYNC_PROJECT_BIN: ${{ github.workspace }}/target/release/fractalsync_project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+          cache: true
+      - name: Build native project binary
+        run: cargo build --locked -p runtime_core --release --bin fractalsync_project
+      - name: Install audio and browser dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version
+          ffprobe -version
+          npm ci --prefix frontend
+          frontend/node_modules/.bin/playwright install --with-deps chromium
+      # The main Rust workflow covers the unit and integration suites. These
+      # checks exercise the native host, browser authoring and encoded output.
+      - name: Native filesystem and HTTP workflow tests
+        run: |
+          node --test \
+            scripts/project/project-files.test.mjs \
+            scripts/project/workflow.test.mjs \
+            scripts/project/advanced-workflow.test.mjs \
+            scripts/project/map-workflow.test.mjs \
+            scripts/project/map-jets-workflow.test.mjs \
+            scripts/project/bezier-workflow.test.mjs
+      - name: Project editor interaction
+        run: node scripts/project/check-editor.mjs
+      - name: Continuous editor preview and transport
+        run: |
+          node --test scripts/project/editor-playback.test.mjs
+          node scripts/project/check-continuous-editor.mjs
+      - name: Advanced authoring interaction
+        run: node scripts/project/check-advanced-editor.mjs
+      - name: Bezier authoring interaction
+        run: node scripts/project/check-bezier-editor.mjs
+      - name: Map authoring interaction
+        run: node scripts/project/check-map-editor.mjs
+      - name: Map control point interaction
+        run: node scripts/project/check-map-handles.mjs
+      - name: Scale and Twist authoring interaction
+        run: node scripts/project/check-scale-twist-editor.mjs
+      - name: H.264 and AAC video export
+        run: node scripts/project/check-video.mjs
+      - name: Upload Map editor failure screenshot
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-project-map-editor-failure
+          path: ${{ runner.temp }}/fractalsync-map-editor-failure-*/*.png
+          if-no-files-found: ignore

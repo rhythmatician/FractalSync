@@ -1,0 +1,175 @@
+{
+  "schema": "pseudo-kleinian-static-flight-control/1",
+  "bits": 128,
+  "specification_sha256": "ca98d8f0eb0363b26c54ad2d17f9d22b32de9caefd3824b2be9206b759b8d9f8",
+  "probes_sha256": "1cc6c709f4306500df0a69c7f3d0241e8df44d98c3635e00f1fec716896bb32e",
+  "static_control_sha256": "640e320ade7a218bcbc84da6d2c2415fb95e060e23eaf6e6553ec05bd5963dc4",
+  "flight_enclosure_sha256": "c5bca5ced35b16afa8df7c2792efe757f8a656db405b1754cd396e069a40abae",
+  "orbit_enclosure_sha256": "9704c9efa342118a83a86fbc1486f39774118dae2949ba59be26a6a781670fb2",
+  "trace_observer_sha256": "2a147ab21daa2e5fcfc912286fa76f9b7d33655ea23e7239ef81565adfe5c52a",
+  "result": {
+    "intersection_established": true,
+    "exact_time_fraction": "431/2048",
+    "exact_time_seconds": "431/256",
+    "camera_center_exact": [
+      "180642925774448218135098915725323/90071992547409920000000000000000",
+      "32756869788522039073665097130613/180143985094819840000000000000000",
+      "173483872709870416875342648588723/180143985094819840000000000000000"
+    ],
+    "camera_radius_exact": "3/2000",
+    "native_held_at_exact": [
+      "1408615303778229/1250000000000000",
+      "22578768943496443/1000000000000000000"
+    ],
+    "proposed_radial_fraction_exact": "4870262002372341/5000000000000000",
+    "radial_bracket_half_width_exact": "1/1000000",
+    "radial_bracket_exact": [
+      "4870257002372341/5000000000000000",
+      "4870267002372341/5000000000000000"
+    ],
+    "bracket_endpoints": [
+      {
+        "world_point_exact": [
+          "180684761536869205019205379517336562300311271909/90071992547409920000000000000000000000000000000",
+          "821959668317124826707259963322817269405029802531/4503599627370496000000000000000000000000000000000",
+          "866329533445679512756563545501721223474803438513/900719925474099200000000000000000000000000000000"
+        ],
+        "world_point_display": [
+          2.0060038245713807,
+          0.18251170981578577,
+          0.961818994944163
+        ],
+        "depth_11_terminal_interval_encoded": [
+          "1430128706228933723228276351435",
+          "1430128706228933723228276357274"
+        ],
+        "depth_11_terminal_interval_display": [
+          4.202770537802246e-09,
+          4.202770537802246e-09
+        ],
+        "terminal_sign": 1,
+        "distance_squared_exact": "21648899369663200170716432206502073008298021657342625615178195931904620361368081918202993843/10141204801825835211973625643008000000000000000000000000000000000000000000000000000000000000000000",
+        "distance_interval_encoded": [
+          "497178774084134140321561270410325555",
+          "497178774084134140321561270410325899"
+        ],
+        "distance_interval_display": [
+          0.001461077100711625,
+          0.001461077100711625
+        ]
+      },
+      {
+        "world_point_exact": [
+          "180684761622769728134532457360805554790311271909/90071992547409920000000000000000000000000000000",
+          "821959674554831794931017081196152165315029802531/4503599627370496000000000000000000000000000000000",
+          "866329531207953447906789311598829412404803438513/900719925474099200000000000000000000000000000000"
+        ],
+        "world_point_display": [
+          2.006003825525068,
+          0.18251171120083493,
+          0.961818992459788
+        ],
+        "depth_11_terminal_interval_encoded": [
+          "-1430128022999582675767573666780",
+          "-1430128022999582675767573660957"
+        ],
+        "depth_11_terminal_interval_display": [
+          -4.20276852997164e-09,
+          -4.20276852997164e-09
+        ],
+        "terminal_sign": -1,
+        "distance_squared_exact": "21648988272247128456235197813237403493891812865874223893370468958889951543572682378202993843/10141204801825835211973625643008000000000000000000000000000000000000000000000000000000000000000000",
+        "distance_interval_encoded": [
+          "497179794931234903082945596736964964",
+          "497179794931234903082945596736965308"
+        ],
+        "distance_interval_display": [
+          0.001461080100711625,
+          0.001461080100711625
+        ]
+      }
+    ],
+    "common_inner_stopping_count": 5,
+    "whole_bracket_inner_guards": [
+      {
+        "count": 0,
+        "norm_interval_encoded": [
+          "634253305580168890689130803283947233074",
+          "634253309287131632255295668747416048394"
+        ],
+        "norm_interval_display": [
+          1.8639029442496264,
+          1.8639029551434108
+        ],
+        "outcome": "all_continue_strictly_below_guard"
+      },
+      {
+        "count": 1,
+        "norm_interval_encoded": [
+          "515204697800173826611219259884051543242",
+          "515204708921062051309713856274457989206"
+        ],
+        "norm_interval_display": [
+          1.5140505294530204,
+          1.5140505621343736
+        ],
+        "outcome": "all_continue_strictly_below_guard"
+      },
+      {
+        "count": 2,
+        "norm_interval_encoded": [
+          "610755120115051027112135734506052079937",
+          "610755153477715701207619523677271417832"
+        ],
+        "norm_interval_display": [
+          1.7948479835775752,
+          1.794848081621635
+        ],
+        "outcome": "all_continue_strictly_below_guard"
+      },
+      {
+        "count": 3,
+        "norm_interval_encoded": [
+          "729297041123071299554988317517016580058",
+          "729297141211065321841439685030674593749"
+        ],
+        "norm_interval_display": [
+          2.1432113797789496,
+          2.143211673911128
+        ],
+        "outcome": "all_continue_strictly_below_guard"
+      },
+      {
+        "count": 4,
+        "norm_interval_encoded": [
+          "626889014139387057908764712426906790668",
+          "626889314403369124768118814967880831747"
+        ],
+        "norm_interval_display": [
+          1.8422612367835065,
+          1.8422621191800432
+        ],
+        "outcome": "all_continue_strictly_below_guard"
+      },
+      {
+        "count": 5,
+        "norm_interval_encoded": [
+          "660580769449997819764309793834942015022",
+          "660581670241944020342372101457864138266"
+        ],
+        "norm_interval_display": [
+          1.941272406875781,
+          1.941275054065391
+        ],
+        "outcome": "stop_at_fixed_iteration_cap"
+      }
+    ],
+    "whole_bracket_minimum_folded_norm_encoded": "327793229266599447092294020395268971370",
+    "whole_bracket_maximum_outer_coordinate_encoded": "693721401388300489312283479562705137552",
+    "strict_squared_camera_radius_margin_exact": "1168722531861000770705459883530596506108187134125776106629531041110048456427317621797006157/10141204801825835211973625643008000000000000000000000000000000000000000000000000000000000000000000",
+    "argument": "Both endpoints, hence their complete straight segment by convexity, lie strictly inside the exact camera ball. Outward terminal intervals have opposite signs. Outer floor and bailout guards are excluded over the complete bracket, and the inner stop count is constant, so the actual depth-11 field is continuous there. Positive outer normalization preserves signs. The intermediate value theorem supplies a depth-11 zero inside this camera ball for the static native parameters.",
+    "limitation": "This establishes one static-world surface intersection with the finite-radius camera. It does not say the point-camera center collides, measure maximum clearance, prove the morph is uniquely necessary, or certify a visible shader collision."
+  },
+  "seconds": 0.0042796569996426115,
+  "trust_boundary": "Conventional exact-real interval and continuity argument; neither a Lean proof of the program nor a shader floating-point certificate. Numerical root data only proposes the rational bracket; acceptance uses exact arithmetic and outward interval guards."
+}

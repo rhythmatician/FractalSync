@@ -1,0 +1,337 @@
+{
+  "schema": "cycle-clock-research-collection/1",
+  "experiment": "shape_ablation",
+  "base_commit": "1e9d2dcba4ad6c88bb0a506ee9a17695da8f8369",
+  "source_state": "Source hashes identify the tested worktree, including any uncommitted research files.",
+  "source_sha256": {
+    "runtime-core/tests/test_shape_clock.rs": "7f83fa6bb587a0c4c6605267eeb1f58bd5a3ae1ea6efaaf7b014a5da397c0078",
+    "runtime-core/tests/support/shape_clock.rs": "78a05a5f99abc8219ca92b9ace5a928f9e2051628ee57be98fc4afbb845826a4",
+    "runtime-core/tests/support/joint_cycle_clock.rs": "c5fa570b3e6453f26db11aac9efe45675ba8ddb7f89e99c97a0696c1d4c2086d",
+    "runtime-core/src/controller.rs": "923b5344c9b9c6ce6154249d2cb45833092af8a0b3ec526f539b2ff545a71d62",
+    "Cargo.lock": "447397cfc6311106ba9acf2a40a6972bfad52b05a5b7da7d6cbf49a8ea3a6f05"
+  },
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "command": "cargo test -p runtime_core --release --test test_shape_clock -- --include-ignored --nocapture",
+  "log_sha256": "c90794159ff1339c2c7a40bca4edbd6a8285afdb60527acb3a4f5828192aa06d",
+  "trace_file": "cycle-clock-shape-ablation-results.traces.jsonl.gz",
+  "trace_sha256": "34d5848c995803cfd00c2f7f02d807e2069b51ffca60a40f05d2d7229ef13b69",
+  "trace_records": 0,
+  "records": [
+    {
+      "fixture": "drift",
+      "frequency_rmse": 0.003080564336894746,
+      "max_event_error": 0.0033998769830779763,
+      "method": "block1",
+      "phase_rmse": 0.10918429470070579,
+      "supported": 1875.0,
+      "record_id": 0
+    },
+    {
+      "fixture": "drift",
+      "frequency_rmse": 0.002961632779535931,
+      "max_event_error": 0.003383783233073645,
+      "method": "block3",
+      "phase_rmse": 0.1046761260629908,
+      "supported": 1875.0,
+      "record_id": 1
+    },
+    {
+      "fixture": "drift",
+      "frequency_rmse": 0.0029773658652246884,
+      "max_event_error": 0.003328001983075257,
+      "method": "block4",
+      "phase_rmse": 0.10597677143840079,
+      "supported": 1875.0,
+      "record_id": 2
+    },
+    {
+      "fixture": "drift",
+      "frequency_rmse": 0.003040357683273573,
+      "max_event_error": 0.0034558144830716397,
+      "method": "block6",
+      "phase_rmse": 0.10891274567523042,
+      "supported": 1875.0,
+      "record_id": 3
+    },
+    {
+      "fixture": "drift",
+      "frequency_rmse": 0.003080564336894746,
+      "max_event_error": 0.0033998769830779763,
+      "method": "global",
+      "phase_rmse": 0.10918429470070579,
+      "supported": 1875.0,
+      "record_id": 4
+    },
+    {
+      "fixture": "fundamental_phase",
+      "frequency_rmse": 0.0025630171274265948,
+      "max_event_error": 0.01890820312500041,
+      "method": "block1",
+      "phase_rmse": 0.0631920311955003,
+      "supported": 1875.0,
+      "record_id": 5
+    },
+    {
+      "fixture": "fundamental_phase",
+      "frequency_rmse": 0.0034216242342866095,
+      "max_event_error": 0.026500546875000475,
+      "method": "block3",
+      "phase_rmse": 0.08738515712996997,
+      "supported": 1875.0,
+      "record_id": 6
+    },
+    {
+      "fixture": "fundamental_phase",
+      "frequency_rmse": 0.003833368661752881,
+      "max_event_error": 0.02877531250000076,
+      "method": "block4",
+      "phase_rmse": 0.10015430487999165,
+      "supported": 1875.0,
+      "record_id": 7
+    },
+    {
+      "fixture": "fundamental_phase",
+      "frequency_rmse": 0.0044520046284343955,
+      "max_event_error": 0.031163593750001106,
+      "method": "block6",
+      "phase_rmse": 0.11103698886216612,
+      "supported": 1875.0,
+      "record_id": 8
+    },
+    {
+      "fixture": "fundamental_phase",
+      "frequency_rmse": 0.0025630171274265948,
+      "max_event_error": 0.01890820312500041,
+      "method": "global",
+      "phase_rmse": 0.0631920311955003,
+      "supported": 1875.0,
+      "record_id": 9
+    },
+    {
+      "fixture": "shape",
+      "frequency_rmse": 0.0025507413165060063,
+      "max_event_error": 0.021696171875001058,
+      "method": "block1",
+      "phase_rmse": 0.054477688856948155,
+      "supported": 1875.0,
+      "record_id": 10
+    },
+    {
+      "fixture": "shape",
+      "frequency_rmse": 0.0015493246457567152,
+      "max_event_error": 0.01640132812500006,
+      "method": "block3",
+      "phase_rmse": 0.03390322532656464,
+      "supported": 1875.0,
+      "record_id": 11
+    },
+    {
+      "fixture": "shape",
+      "frequency_rmse": 0.0010748010766199487,
+      "max_event_error": 0.011598359374999867,
+      "method": "block4",
+      "phase_rmse": 0.022844555951982256,
+      "supported": 1875.0,
+      "record_id": 12
+    },
+    {
+      "fixture": "shape",
+      "frequency_rmse": 0.00048515119666581066,
+      "max_event_error": 0.004043124999999592,
+      "method": "block6",
+      "phase_rmse": 0.012193242834387545,
+      "supported": 1875.0,
+      "record_id": 13
+    },
+    {
+      "fixture": "shape",
+      "frequency_rmse": 0.0025507413165060063,
+      "max_event_error": 0.021696171875001058,
+      "method": "global",
+      "phase_rmse": 0.054477688856948155,
+      "supported": 1875.0,
+      "record_id": 14
+    },
+    {
+      "fixture": "shape_drift",
+      "frequency_rmse": 0.003755327532097219,
+      "max_event_error": 0.014604977110411754,
+      "method": "block1",
+      "phase_rmse": 0.08755615448195446,
+      "supported": 1875.0,
+      "record_id": 15
+    },
+    {
+      "fixture": "shape_drift",
+      "frequency_rmse": 0.003177953593996856,
+      "max_event_error": 0.011776441563336348,
+      "method": "block3",
+      "phase_rmse": 0.09204261666160378,
+      "supported": 1875.0,
+      "record_id": 16
+    },
+    {
+      "fixture": "shape_drift",
+      "frequency_rmse": 0.0030941686502804393,
+      "max_event_error": 0.008373863438335016,
+      "method": "block4",
+      "phase_rmse": 0.09591311204710794,
+      "supported": 1875.0,
+      "record_id": 17
+    },
+    {
+      "fixture": "shape_drift",
+      "frequency_rmse": 0.0030797443904761143,
+      "max_event_error": 0.005329486244486814,
+      "method": "block6",
+      "phase_rmse": 0.10714547448276647,
+      "supported": 1875.0,
+      "record_id": 18
+    },
+    {
+      "fixture": "shape_drift",
+      "frequency_rmse": 0.003755327532097219,
+      "max_event_error": 0.014604977110411754,
+      "method": "global",
+      "phase_rmse": 0.08755615448195446,
+      "supported": 1875.0,
+      "record_id": 19
+    },
+    {
+      "fixture": "shape_step",
+      "frequency_rmse": 0.010894802768115233,
+      "max_event_error": 0.07998796874999947,
+      "method": "block1",
+      "phase_rmse": 0.051041869659181956,
+      "supported": 1875.0,
+      "record_id": 20
+    },
+    {
+      "fixture": "shape_step",
+      "frequency_rmse": 0.01068636929398545,
+      "max_event_error": 0.07998796874999947,
+      "method": "block3",
+      "phase_rmse": 0.05515415530971354,
+      "supported": 1875.0,
+      "record_id": 21
+    },
+    {
+      "fixture": "shape_step",
+      "frequency_rmse": 0.011208706425418378,
+      "max_event_error": 0.07998796874999947,
+      "method": "block4",
+      "phase_rmse": 0.05590745879380952,
+      "supported": 1875.0,
+      "record_id": 22
+    },
+    {
+      "fixture": "shape_step",
+      "frequency_rmse": 0.011413401429593963,
+      "max_event_error": 0.07998796874999947,
+      "method": "block6",
+      "phase_rmse": 0.05956295409538681,
+      "supported": 1875.0,
+      "record_id": 23
+    },
+    {
+      "fixture": "shape_step",
+      "frequency_rmse": 0.010894802768115233,
+      "max_event_error": 0.07998796874999947,
+      "method": "global",
+      "phase_rmse": 0.051041869659181956,
+      "supported": 1875.0,
+      "record_id": 24
+    },
+    {
+      "fixture": "steady",
+      "frequency_rmse": 1.2031250000488338e-05,
+      "max_event_error": 1.2031250000488214e-05,
+      "method": "block1",
+      "phase_rmse": 0.0017450835565395399,
+      "supported": 1875.0,
+      "record_id": 25
+    },
+    {
+      "fixture": "steady",
+      "frequency_rmse": 1.2031250000488338e-05,
+      "max_event_error": 1.2031250000488214e-05,
+      "method": "block3",
+      "phase_rmse": 0.0017450835565395399,
+      "supported": 1875.0,
+      "record_id": 26
+    },
+    {
+      "fixture": "steady",
+      "frequency_rmse": 1.2031250000488338e-05,
+      "max_event_error": 1.2031250000488214e-05,
+      "method": "block4",
+      "phase_rmse": 0.0017450835565395399,
+      "supported": 1875.0,
+      "record_id": 27
+    },
+    {
+      "fixture": "steady",
+      "frequency_rmse": 1.2031250000488338e-05,
+      "max_event_error": 1.2031250000488214e-05,
+      "method": "block6",
+      "phase_rmse": 0.0017450835565395399,
+      "supported": 1875.0,
+      "record_id": 28
+    },
+    {
+      "fixture": "steady",
+      "frequency_rmse": 1.2031250000488338e-05,
+      "max_event_error": 1.2031250000488214e-05,
+      "method": "global",
+      "phase_rmse": 0.0017450835565395399,
+      "supported": 1875.0,
+      "record_id": 29
+    },
+    {
+      "fixture": "step",
+      "frequency_rmse": 0.01082157361874525,
+      "max_event_error": 0.07998796874999947,
+      "method": "block1",
+      "phase_rmse": 0.05447516657277533,
+      "supported": 1875.0,
+      "record_id": 30
+    },
+    {
+      "fixture": "step",
+      "frequency_rmse": 0.010338507164335825,
+      "max_event_error": 0.07998796874999947,
+      "method": "block3",
+      "phase_rmse": 0.05195944784192325,
+      "supported": 1875.0,
+      "record_id": 31
+    },
+    {
+      "fixture": "step",
+      "frequency_rmse": 0.010320632422650876,
+      "max_event_error": 0.07998796874999947,
+      "method": "block4",
+      "phase_rmse": 0.0514885704716456,
+      "supported": 1875.0,
+      "record_id": 32
+    },
+    {
+      "fixture": "step",
+      "frequency_rmse": 0.010469018030326249,
+      "max_event_error": 0.07998796874999947,
+      "method": "block6",
+      "phase_rmse": 0.052385118207815856,
+      "supported": 1875.0,
+      "record_id": 33
+    },
+    {
+      "fixture": "step",
+      "frequency_rmse": 0.01082157361874525,
+      "max_event_error": 0.07998796874999947,
+      "method": "global",
+      "phase_rmse": 0.05447516657277533,
+      "supported": 1875.0,
+      "record_id": 34
+    }
+  ]
+}

@@ -1,0 +1,1225 @@
+{
+  "scope": "Visible-opening ray classifications are heuristic. These independent signed-field samples and numerical entry roots test the actual selected ray, not Euclidean clearance. No alternative traversal timing was searched.",
+  "records": [
+    {
+      "name": "background_opening",
+      "reference_pixel_top_left_480x320": [
+        315,
+        115
+      ],
+      "selection": "Background pixel after eroding the reference background mask by two pixels",
+      "reference_reported_ray_depth": 3.01149,
+      "eye": [
+        1.9948712915038336,
+        0.1436340554860071,
+        0.9657207673063857
+      ],
+      "direction": [
+        0.268971931189768,
+        0.9596787805083742,
+        -0.08167458891238147
+      ],
+      "sampled_length": 0.6,
+      "sample_count": 6001,
+      "step": 0.0001,
+      "trials": [
+        {
+          "name": "static",
+          "a": 0.0,
+          "b": 0.0,
+          "phase": 0.0,
+          "violating_samples": 0,
+          "signed_minima": [
+            0.0002780778252949023,
+            0.0013393937073222846
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.3348958323454356,
+            "minimum_folded_radius_squared": 0.8353229797166106,
+            "floor_touched": false
+          },
+          "first_violation_distance": null,
+          "first_violation_world": null
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 0.0,
+          "violating_samples": 0,
+          "signed_minima": [
+            0.0002780778252949023,
+            0.0013393937073222846
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.3348958323454356,
+            "minimum_folded_radius_squared": 0.8353229797166106,
+            "floor_touched": false
+          },
+          "first_violation_distance": null,
+          "first_violation_world": null
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 0.125,
+          "violating_samples": 0,
+          "signed_minima": [
+            0.0016878382211306074,
+            0.004825199254619027
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.330213854610348,
+            "minimum_folded_radius_squared": 0.8130581025312601,
+            "floor_touched": false
+          },
+          "first_violation_distance": null,
+          "first_violation_world": null
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 0.25,
+          "violating_samples": 12,
+          "signed_minima": [
+            -0.00010299225185302764,
+            0.007864576306207025
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.3258526920084392,
+            "minimum_folded_radius_squared": 0.796207132139694,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.28919999999999996,
+          "first_violation_world": [
+            2.0726579740039144,
+            0.4211731588090289,
+            0.9421004761929249
+          ],
+          "first_entry_root": {
+            "depth": 11,
+            "ray_distance": 0.28915179335716873,
+            "world": [
+              2.072645007770096,
+              0.42112689591682423,
+              0.9421044134506611
+            ],
+            "signed_residual": 2.243267968328657e-16
+          }
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 0.375,
+          "violating_samples": 19,
+          "signed_minima": [
+            -0.0002440138838767698,
+            0.004356061682161423
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.335098027162181,
+            "minimum_folded_radius_squared": 0.7868499438789153,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.2577,
+          "first_violation_world": [
+            2.0641853581714367,
+            0.39094327722301514,
+            0.944673225743665
+          ],
+          "first_entry_root": {
+            "depth": 11,
+            "ray_distance": 0.257690113867881,
+            "world": [
+              2.064182699079389,
+              0.3909337897117992,
+              0.9446740331894418
+            ],
+            "signed_residual": -1.2354132908687535e-16
+          }
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 0.5,
+          "violating_samples": 58,
+          "signed_minima": [
+            -0.00046601685718942483,
+            0.004348466254007167
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.3326722674126708,
+            "minimum_folded_radius_squared": 0.8003569275687765,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.038599999999999995,
+          "first_violation_world": [
+            2.0052536080477585,
+            0.18067765641363034,
+            0.9625681281743678
+          ],
+          "first_entry_root": {
+            "depth": 11,
+            "ray_distance": 0.03852352419863999,
+            "world": [
+              2.0052330382037775,
+              0.18060426420984277,
+              0.9625743743040056
+            ],
+            "signed_residual": 1.5317929651614485e-17
+          }
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 0.625,
+          "violating_samples": 237,
+          "signed_minima": [
+            -0.0004790934285650094,
+            0.0027919482264503544
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.335099384782697,
+            "minimum_folded_radius_squared": 0.8235653957766644,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.06219999999999999,
+          "first_violation_world": [
+            2.0116013456238373,
+            0.20332607563362798,
+            0.9606406078760356
+          ],
+          "first_entry_root": {
+            "depth": 11,
+            "ray_distance": 0.062172887430598026,
+            "world": [
+              2.0115940531036856,
+              0.20330005627608785,
+              0.9606428222839958
+            ],
+            "signed_residual": -1.3142543722924857e-17
+          }
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 0.75,
+          "violating_samples": 112,
+          "signed_minima": [
+            -0.0004756601757564539,
+            0.0009290952590325959
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.3610621363808724,
+            "minimum_folded_radius_squared": 0.8376496640244511,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.0375,
+          "first_violation_world": [
+            2.00495773892345,
+            0.17962200975507114,
+            0.9626579702221714
+          ],
+          "first_entry_root": {
+            "depth": 11,
+            "ray_distance": 0.037415690808989585,
+            "world": [
+              2.004935062117527,
+              0.1795411000134566,
+              0.9626648561406886
+            ],
+            "signed_residual": 8.168520547137371e-16
+          }
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 0.875,
+          "violating_samples": 131,
+          "signed_minima": [
+            -0.00041454796011126905,
+            0.0012710356651268928
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.3412741228042346,
+            "minimum_folded_radius_squared": 0.8527625249855084,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.039299999999999995,
+          "first_violation_world": [
+            2.0054418883995915,
+            0.1813494315599862,
+            0.9625109559621291
+          ],
+          "first_entry_root": {
+            "depth": 11,
+            "ray_distance": 0.039242862518039254,
+            "world": [
+              2.005426520020725,
+              0.1812945979309768,
+              0.9625156226424797
+            ],
+            "signed_residual": 3.598000242477608e-17
+          }
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 1.0,
+          "violating_samples": 0,
+          "signed_minima": [
+            0.0002780778252949023,
+            0.0013393937073222846
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.3348958323454356,
+            "minimum_folded_radius_squared": 0.8353229797166106,
+            "floor_touched": false
+          },
+          "first_violation_distance": null,
+          "first_violation_world": null
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 0.0,
+          "violating_samples": 0,
+          "signed_minima": [
+            0.0002780778252949023,
+            0.0013393937073222846
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.3348958323454356,
+            "minimum_folded_radius_squared": 0.8353229797166106,
+            "floor_touched": false
+          },
+          "first_violation_distance": null,
+          "first_violation_world": null
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 0.125,
+          "violating_samples": 0,
+          "signed_minima": [
+            3.893832650043281e-05,
+            0.011426671467622277
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.317582449867719,
+            "minimum_folded_radius_squared": 0.7776776952276696,
+            "floor_touched": false
+          },
+          "first_violation_distance": null,
+          "first_violation_world": null
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 0.25,
+          "violating_samples": 20,
+          "signed_minima": [
+            -0.0002199313424441962,
+            0.013153329404076788
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.3113297549183507,
+            "minimum_folded_radius_squared": 0.7167795439875941,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.27499999999999997,
+          "first_violation_world": [
+            2.06883857258102,
+            0.40754572012581,
+            0.9432602553554807
+          ],
+          "first_entry_root": {
+            "depth": 11,
+            "ray_distance": 0.2749355715805334,
+            "world": [
+              2.0688212431446122,
+              0.4074838895387862,
+              0.943265517520155
+            ],
+            "signed_residual": -2.231500246473269e-16
+          }
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 0.375,
+          "violating_samples": 0,
+          "signed_minima": [
+            0.001836908199915567,
+            0.0050116967208524875
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.3174145671707334,
+            "minimum_folded_radius_squared": 0.7187725617138883,
+            "floor_touched": false
+          },
+          "first_violation_distance": null,
+          "first_violation_world": null
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 0.5,
+          "violating_samples": 0,
+          "signed_minima": [
+            0.00116210786753421,
+            0.004878614916716072
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.321391615221387,
+            "minimum_folded_radius_squared": 0.7497470592384117,
+            "floor_touched": false
+          },
+          "first_violation_distance": null,
+          "first_violation_world": null
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 0.625,
+          "violating_samples": 50,
+          "signed_minima": [
+            -0.000444603261985907,
+            0.008811783721968777
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.36155998308779,
+            "minimum_folded_radius_squared": 0.8174640644760734,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.26849999999999996,
+          "first_violation_world": [
+            2.0670902550282864,
+            0.40130780805250554,
+            0.9437911401834113
+          ],
+          "first_entry_root": {
+            "depth": 11,
+            "ray_distance": 0.2684304041140477,
+            "world": [
+              2.067071535688439,
+              0.4012410183575465,
+              0.9437968243987864
+            ],
+            "signed_residual": 1.3804169183018655e-17
+          }
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 0.75,
+          "violating_samples": 30,
+          "signed_minima": [
+            -0.0003185313626272272,
+            0.009265471197777033
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.3833672943285857,
+            "minimum_folded_radius_squared": 0.8685340584166353,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.2517,
+          "first_violation_world": [
+            2.062571526584298,
+            0.38518520453996485,
+            0.9451632732771392
+          ],
+          "first_entry_root": {
+            "depth": 11,
+            "ray_distance": 0.2516432523846706,
+            "world": [
+              2.0625562630686125,
+              0.38513074505768885,
+              0.945167908115293
+            ],
+            "signed_residual": -1.9973605776413204e-16
+          }
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 0.875,
+          "violating_samples": 143,
+          "signed_minima": [
+            -0.0005029346900457673,
+            0.0002933213395216037
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.363359143983552,
+            "minimum_folded_radius_squared": 0.8650366835191164,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.0486,
+          "first_violation_world": [
+            2.0079433273596563,
+            0.1902744442187141,
+            0.9617513822852439
+          ],
+          "first_entry_root": {
+            "depth": 11,
+            "ray_distance": 0.04856766573730001,
+            "world": [
+              2.007934630350574,
+              0.19024341371291753,
+              0.9617540231728577
+            ],
+            "signed_residual": -2.1450092232217797e-16
+          }
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 1.0,
+          "violating_samples": 0,
+          "signed_minima": [
+            0.0002780778252949023,
+            0.0013393937073222846
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.3348958323454356,
+            "minimum_folded_radius_squared": 0.8353229797166106,
+            "floor_touched": false
+          },
+          "first_violation_distance": null,
+          "first_violation_world": null
+        }
+      ]
+    },
+    {
+      "name": "long_hit_opening",
+      "reference_pixel_top_left_480x320": [
+        200,
+        181
+      ],
+      "selection": "Reference pixel with a distant reported first hit",
+      "reference_reported_ray_depth": 1.963758,
+      "eye": [
+        1.9948712915038336,
+        0.1436340554860071,
+        0.9657207673063857
+      ],
+      "direction": [
+        -0.1460624518574217,
+        0.9356704985532605,
+        -0.3212265217794
+      ],
+      "sampled_length": 0.6,
+      "sample_count": 6001,
+      "step": 0.0001,
+      "trials": [
+        {
+          "name": "static",
+          "a": 0.0,
+          "b": 0.0,
+          "phase": 0.0,
+          "violating_samples": 0,
+          "signed_minima": [
+            6.284678348353218e-05,
+            0.00025546761913879226
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.169817875997327,
+            "minimum_folded_radius_squared": 0.8426920844052972,
+            "floor_touched": false
+          },
+          "first_violation_distance": null,
+          "first_violation_world": null
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 0.0,
+          "violating_samples": 0,
+          "signed_minima": [
+            6.284678348353218e-05,
+            0.00025546761913879226
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.169817875997327,
+            "minimum_folded_radius_squared": 0.8426920844052972,
+            "floor_touched": false
+          },
+          "first_violation_distance": null,
+          "first_violation_world": null
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 0.125,
+          "violating_samples": 119,
+          "signed_minima": [
+            -0.0003655801144866814,
+            -0.0002548906289632992
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.1455442716516506,
+            "minimum_folded_radius_squared": 0.8209809753970787,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.0491,
+          "first_violation_world": [
+            1.9876996251176342,
+            0.18957547696497218,
+            0.9499485450870171
+          ],
+          "first_entry_root": {
+            "depth": 12,
+            "ray_distance": 0.049003545520041734,
+            "world": [
+              1.9877137134954694,
+              0.18948522735362194,
+              0.9499795288241242
+            ],
+            "signed_residual": 1.2687818839728344e-16
+          }
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 0.25,
+          "violating_samples": 205,
+          "signed_minima": [
+            -0.00039212707739432514,
+            -0.00034428538975588295
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.1015872320534834,
+            "minimum_folded_radius_squared": 0.8118759723664092,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.064,
+          "first_violation_world": [
+            1.9855232945849586,
+            0.2035169673934158,
+            0.9451622699125041
+          ],
+          "first_entry_root": {
+            "depth": 12,
+            "ray_distance": 0.06390774754584908,
+            "world": [
+              1.9855367692046018,
+              0.20343064949364761,
+              0.9451919038474766
+            ],
+            "signed_residual": -2.886048819814377e-16
+          }
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 0.375,
+          "violating_samples": 324,
+          "signed_minima": [
+            -0.00036994056259200854,
+            -0.0004917740995183217
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.0607831902716454,
+            "minimum_folded_radius_squared": 0.8208309472132699,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.047999999999999994,
+          "first_violation_world": [
+            1.9878602938146774,
+            0.1885462394165636,
+            0.9503018942609744
+          ],
+          "first_entry_root": {
+            "depth": 12,
+            "ray_distance": 0.04793696210095627,
+            "world": [
+              1.9878695012847716,
+              0.1884872567141376,
+              0.9503221437060245
+            ],
+            "signed_residual": -1.556088346983211e-17
+          }
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 0.5,
+          "violating_samples": 150,
+          "signed_minima": [
+            -0.00038926397743734085,
+            -0.00044627347966226587
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.052205849861949,
+            "minimum_folded_radius_squared": 0.8340232460991935,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.048299999999999996,
+          "first_violation_world": [
+            1.98781647507912,
+            0.1888269405661296,
+            0.9502055263044407
+          ],
+          "first_entry_root": {
+            "depth": 11,
+            "ray_distance": 0.04826053005578458,
+            "world": [
+              1.9878222401559469,
+              0.18879000970374768,
+              0.9502182050973358
+            ],
+            "signed_residual": -3.572106435310195e-18
+          }
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 0.625,
+          "violating_samples": 108,
+          "signed_minima": [
+            -0.00039294947765843805,
+            -0.00044544785329739023
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.083656664931284,
+            "minimum_folded_radius_squared": 0.7859807688545216,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.036699999999999997,
+          "first_violation_world": [
+            1.9895107995206662,
+            0.17797316278291175,
+            0.9539317539570817
+          ],
+          "first_entry_root": {
+            "depth": 11,
+            "ray_distance": 0.03667003086794895,
+            "world": [
+              1.9895151768855737,
+              0.17794512155018435,
+              0.9539413808371312
+            ],
+            "signed_residual": -3.1486950236691657e-18
+          }
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 0.75,
+          "violating_samples": 163,
+          "signed_minima": [
+            -0.00031446757467866227,
+            -0.0003500488688813736
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.1390011140448366,
+            "minimum_folded_radius_squared": 0.7985104851584174,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.0481,
+          "first_violation_world": [
+            1.9878456875694916,
+            0.18863980646641892,
+            0.9502697716087966
+          ],
+          "first_entry_root": {
+            "depth": 12,
+            "ray_distance": 0.048037258129522836,
+            "world": [
+              1.9878548518009276,
+              0.1885811007491894,
+              0.9502899259616199
+            ],
+            "signed_residual": -9.269026763816262e-18
+          }
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 0.875,
+          "violating_samples": 182,
+          "signed_minima": [
+            -0.00045610631262294724,
+            -0.00046159122315218517
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.1732210709871183,
+            "minimum_folded_radius_squared": 0.8600209002715867,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.056299999999999996,
+          "first_violation_world": [
+            1.9866479754642608,
+            0.19631230455455567,
+            0.9476357141302054
+          ],
+          "first_entry_root": {
+            "depth": 11,
+            "ray_distance": 0.05627541698032485,
+            "world": [
+              1.9866515661203885,
+              0.1962893029482803,
+              0.9476436108481106
+            ],
+            "signed_residual": 3.068824244256015e-17
+          }
+        },
+        {
+          "name": "modest",
+          "a": 0.015,
+          "b": 0.015,
+          "phase": 1.0,
+          "violating_samples": 0,
+          "signed_minima": [
+            6.284678348353218e-05,
+            0.00025546761913879226
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.169817875997327,
+            "minimum_folded_radius_squared": 0.8426920844052972,
+            "floor_touched": false
+          },
+          "first_violation_distance": null,
+          "first_violation_world": null
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 0.0,
+          "violating_samples": 0,
+          "signed_minima": [
+            6.284678348353218e-05,
+            0.00025546761913879226
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.169817875997327,
+            "minimum_folded_radius_squared": 0.8426920844052972,
+            "floor_touched": false
+          },
+          "first_violation_distance": null,
+          "first_violation_world": null
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 0.125,
+          "violating_samples": 208,
+          "signed_minima": [
+            -0.00022927196366503923,
+            -0.00041963713438883843
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.1146340305814877,
+            "minimum_folded_radius_squared": 0.7811747864096822,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.09,
+          "first_violation_world": [
+            1.9817256708366657,
+            0.22784440035580056,
+            0.9368103803462396
+          ],
+          "first_entry_root": {
+            "depth": 12,
+            "ray_distance": 0.08991606195423489,
+            "world": [
+              1.9817379310334342,
+              0.2277658620026719,
+              0.9368373434727257
+            ],
+            "signed_residual": -6.880367195265448e-17
+          }
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 0.25,
+          "violating_samples": 87,
+          "signed_minima": [
+            -0.0004545164244138416,
+            0.0026339989440358333
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.1499139993774987,
+            "minimum_folded_radius_squared": 0.7480854252397134,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.0919,
+          "first_violation_world": [
+            1.9814481521781366,
+            0.22962217430305173,
+            0.9362000499548588
+          ],
+          "first_entry_root": {
+            "depth": 11,
+            "ray_distance": 0.09180944545936699,
+            "world": [
+              1.9814613787963682,
+              0.2295374450908714,
+              0.9362291384749777
+            ],
+            "signed_residual": 1.195524489657495e-16
+          }
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 0.375,
+          "violating_samples": 196,
+          "signed_minima": [
+            -0.0005004193238683398,
+            -0.00022641121092008547
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.091037100508001,
+            "minimum_folded_radius_squared": 0.7482904661592713,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.0602,
+          "first_violation_world": [
+            1.9860783319020168,
+            0.19996141949891338,
+            0.9463829306952658
+          ],
+          "first_entry_root": {
+            "depth": 12,
+            "ray_distance": 0.06016599479228074,
+            "world": [
+              1.9860832987860322,
+              0.1999296018292533,
+              0.9463938540698639
+            ],
+            "signed_residual": -1.0935556348246234e-16
+          }
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 0.5,
+          "violating_samples": 99,
+          "signed_minima": [
+            -0.0003113730849898051,
+            -0.0003832421762152913
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.092127607273957,
+            "minimum_folded_radius_squared": 0.7980825318752882,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.0462,
+          "first_violation_world": [
+            1.9881232062280207,
+            0.18686203251916772,
+            0.9508801020001774
+          ],
+          "first_entry_root": {
+            "depth": 12,
+            "ray_distance": 0.04614045032554329,
+            "world": [
+              1.9881319041994792,
+              0.18680631364558015,
+              0.9508992309349762
+            ],
+            "signed_residual": -1.9366097380055565e-17
+          }
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 0.625,
+          "violating_samples": 256,
+          "signed_minima": [
+            -0.0004485122632829886,
+            -0.0004723789282499796
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.2591205553491274,
+            "minimum_folded_radius_squared": 0.49661556658155137,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.06839999999999999,
+          "first_violation_world": [
+            1.9848806197967859,
+            0.2076339175870501,
+            0.9437488732166747
+          ],
+          "first_entry_root": {
+            "depth": 12,
+            "ray_distance": 0.06837901495762097,
+            "world": [
+              1.984883684923528,
+              0.20761428250198516,
+              0.9437556141688476
+            ],
+            "signed_residual": 4.112700247200194e-18
+          }
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 0.75,
+          "violating_samples": 218,
+          "signed_minima": [
+            -0.0002675400479867076,
+            -0.0004007998263987245
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.14576152435941,
+            "minimum_folded_radius_squared": 0.3289958633985911,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.029699999999999997,
+          "first_violation_world": [
+            1.990533236683668,
+            0.17142346929303895,
+            0.9561803396095375
+          ],
+          "first_entry_root": {
+            "depth": 11,
+            "ray_distance": 0.02967038123820893,
+            "world": [
+              1.9905375628726363,
+              0.17139575589142736,
+              0.956189853941367
+            ],
+            "signed_residual": 1.1039839634853651e-16
+          }
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 0.875,
+          "violating_samples": 289,
+          "signed_minima": [
+            -0.00047453341159341757,
+            -0.0005201412243381443
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.2178772893157994,
+            "minimum_folded_radius_squared": 0.6655986321775081,
+            "floor_touched": false
+          },
+          "first_violation_distance": 0.0326,
+          "first_violation_world": [
+            1.9901096555732816,
+            0.17413691373884338,
+            0.9552487826963773
+          ],
+          "first_entry_root": {
+            "depth": 11,
+            "ray_distance": 0.03256625211668142,
+            "world": [
+              1.9901145848718642,
+              0.1741053368400336,
+              0.9552596234115531
+            ],
+            "signed_residual": -3.218074776834737e-18
+          }
+        },
+        {
+          "name": "larger",
+          "a": 0.04,
+          "b": 0.04,
+          "phase": 1.0,
+          "violating_samples": 0,
+          "signed_minima": [
+            6.284678348353218e-05,
+            0.00025546761913879226
+          ],
+          "trace": {
+            "samples": 6001,
+            "all_full_finite": true,
+            "minimum_executed_depth": 12,
+            "maximum_executed_depth": 12,
+            "maximum_outer_norm_inf": 2.169817875997327,
+            "minimum_folded_radius_squared": 0.8426920844052972,
+            "floor_touched": false
+          },
+          "first_violation_distance": null,
+          "first_violation_world": null
+        }
+      ]
+    }
+  ]
+}

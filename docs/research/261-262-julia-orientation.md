@@ -1,0 +1,49 @@
+# Can the Map separate apparent turn and scale?
+
+Research follow-up for #261 and #262, after the first eye measurements in #265.
+
+Let L be the log of the chosen radius and let θ be a locally unwrapped angle. At a resolved anchor let a = dL and b = dθ be row covectors in Cartesian coordinates of c. For an intrinsic unit tangent T traversed at speed v, the instantaneous rates are v aT and v bT. This is a chain rule. Even constant v does not fix the output rates because the covectors, metric and heading may vary along the route. Along a unit-speed geodesic, the derivative of aT with respect to arclength is the metric Hessian of L evaluated on (T,T), provided the data are smooth. Along a curved route add the contribution of a applied to the change of heading under parallel transport. The same holds for θ on a local angle branch.
+
+## Two different pairs of directions
+
+The directions of fastest increase are the metric gradients G⁻¹aᵀ and G⁻¹bᵀ, normalized to unit length. Their signed inner product before normalization is aG⁻¹bᵀ. This is the orthogonality test. Compare angles only where both rates are resolved above noise.
+
+For pure scaling, project the scaling gradient onto the kernel of b, then normalize and orient toward increasing L. For pure rotation, reverse the roles. If a and b are independent both directions exist. Their angle as unoriented lines is the acute angle between the maximizers, because in two dimensions taking orthogonal complements preserves angles between lines. The best pure scaling rate is the unconstrained scaling rate times the sine of that angle, and likewise for turn. Nearly parallel gradients can give a strong mixed response and weak pure responses.
+
+In an oriented G-orthonormal frame E, record each direction as atan2 of its two components in that frame. A directed increase uses an angle modulo 2π. An axis uses an angle modulo π. Orientations at different points require a common frame convention or parallel transport. For comparing render patches, record the frame and use the rank and smallest singular value of [a;b]E alongside the directions. Singular values require an explicit output normalization.
+
+## What forces perpendicularity?
+
+If a single nonzero marked displacement w(c) is holomorphic, log |w| and its local argument are harmonic conjugates. Their Euclidean gradients are perpendicular and have equal lengths wherever w′ is nonzero. If g = w′/w, their respective directions of increase have Euclidean headings −arg g and π/2 − arg g. Every conformal metric on the parameter plane preserves this perpendicularity. A full anisotropic metric need not. In that case the Euclidean-perpendicular pair remains perpendicular in G precisely when its two Euclidean gradient directions are principal axes of G, including the isotropic case where every direction qualifies.
+
+The observed aperture is an area-derived radius and the observed turn can come from a different arm region. Neither property implies a common holomorphic w. For a counterexample even using one displacement, take w(x+iy) = 1+x+i(x+y) near zero. Then d log |w| = (1,0) and d arg w = (1,1) at zero. Their Euclidean directions are 45 degrees apart. Independent coordinate controls or an orthonormal navigation frame therefore do not imply orthogonal visual effects.
+
+The fixed-point multiplier gives a contrasting exact model. For a nonzero simple multiplier λ(c), the logarithmic derivative is g = 2/[λ(1−λ)]. This defines Euclidean orientation directions at infinitely many points on any regular branch, but measures the response of the multiplier, which the frozen render did not show to be a proxy for apparent turn. The two fixed-point branches meet at c = 1/4 and a loop around that point exchanges them. A marked branch, even in this algebraic example, cannot be assigned globally by a single continuous choice on the punctured plane.
+
+## A local check with the available renderer samples
+
+At the left eye and Cartesian step 0.0005, the aperture covector was approximately (366.6, −287.3), while the middle-annulus turn estimate was (50.0, 186.4). These give about 113 degrees between the directed Euclidean gradients, or 67 degrees between their axes. At step 0.00025 the directed angle is about 102 degrees, and at 0.001 it is about 116 degrees. The fitted turn varies by annulus and step size. These angles show what to compute and why uncertainty matters. They do not resolve perpendicularity at this anchor, and none uses the full Map metric.
+
+The current Rust geometry provider reports this anchor as `unresolved` at the default epsilon of 0.0001. The requested scale is about 0.000135 and the resolved scale is about 0.00242. The binding can still return a metric matrix, so callers need to check validity independently. Keep this anchor for Cartesian renderer diagnostics and leave its intrinsic angles unreported until a provider resolves the geometry at the requested scale.
+
+A nearby candidate at `−0.7569 + 0.1439i` has visible spiral centers and a provider-regular metric at the center and all endpoints for Cartesian steps 0.00025 and 0.0005. The positive real endpoint at 0.001 is unresolved. In an exploratory capture with the same presentation and left-eye mark (288, 283), the dark-aperture test found no measurable opening. Fitting common turn and scale in the middle annulus instead yielded candidate intrinsic angles of about 82° and 77° at the two resolved steps, with large fit residuals. These are diagnostics for a different pair of observables and do not establish a stable orientation. This contrast motivates separate masks for provider validity, landmark availability, and fit reliability in the atlas.
+
+## What to map and what to ask next
+
+1. Map small patches with tracked landmarks and convergent derivatives. At identical anchors compare Euclidean, conformal and full Map angles. Mark weak responses, feature loss, ambiguous eye identity and missing geometry. Compare aperture versus arm angle and a common inner or outer landmark's own log radius and angle. This distinguishes anisotropy of the metric from a failure of the holomorphic observable model.
+2. Ask whether the headings persist at playable excursion. Integrate the local prediction along steady routes, then compare with frozen rendered replays over the same parameter traces. Compare a geodesic, a route that follows the pure-scale direction, and a route following the pure-turn direction. The latter routes may need steering.
+3. Ask whether an eye can be continued around a closed route. A tracked eye can disappear, exchange identity with another, or accumulate a full angular winding even though the screen state returns. Map measured directions as a field on tracked patches before expecting a globally continuous angle.
+4. Ask whether two separate controls survive across the image. The two large eyes are symmetry-related at the default anchor. Other features may have incompatible preferred directions. Compare per-eye and pooled fits, and use the residual in #263 to test whether any single turn-and-scale model describes the whole output.
+5. Ask whether the natural changes along a route have repeatable event spacing. Record continuous turn, repeated shape events, and beat perception separately as in #264.
+
+First formal targets are the metric-angle criterion, the constrained rate formula, and the holomorphic/conformal special case. The empirical target is a small orientation map with uncertainty, followed by a Julia-only comparison at a patch with clear separation and a patch where separation fails.
+
+## What a playable patch needs to report
+
+The response at a point answers whether an effect can be isolated there. A route needs more evidence. Compare the starting and current covectors in a shared frame, together with the starting and current unit headings. If the covector changes by at most δ in operator norm and the heading changes by at most η, the response changes by at most δ + ‖a₀‖η. For an unwanted effect that starts at zero, that budget bounds leakage. For the intended effect, subtract its own budget from its starting rate to see whether a positive response is guaranteed along the route. To claim a whole patch, the bounds must cover the route between samples. Point estimates alone cannot supply them.
+
+This gives three questions for an initial atlas. Where do the directional measurements resolve and provide a usable pure response? Over what distance does that response stay above a chosen floor while unwanted motion stays below a chosen ceiling? Does reparameterizing the very same route at constant Map Surface speed reduce the variation in the observed response? The first two can guide route selection. The last compares rulers without conflating speed with navigation.
+
+The Lean work separates those questions by hypothesis. [Pointwise directions](../../formal/FractalSync/JuliaEffectDirections.lean) uses two measured rows in an orthonormal frame. [Effect persistence](../../formal/FractalSync/JuliaEffectPersistence.lean) needs uniform bounds on covector drift and heading variation expressed in a shared frame. [Route rates](../../formal/FractalSync/JuliaRouteRates.lean) needs actual observable and route derivatives and takes the intrinsic frame as input. The bounds do not establish feature correspondence, certify the provider, or infer regional uniformity from sampled frames.
+
+An atlas should also distinguish the heading that maximizes a measurement from the heading that isolates it. For intended row a and nonzero suppressed row b, the maximum absolute isolated rate at unit intrinsic speed is `|det(a,b)| / ‖b‖`. If the estimated rows could be dependent within measurement error, decline to report a reliable positive isolated rate. When b is measured as weak, report its uncertainty before dropping the constraint.

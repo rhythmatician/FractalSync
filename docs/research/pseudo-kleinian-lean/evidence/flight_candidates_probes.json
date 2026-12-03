@@ -1,0 +1,451 @@
+{
+  "scope": "Bounded candidate selection only; independent time-domain enclosure required.",
+  "source_sha256": "79d98515e77aac42d9b19169584d9c936bc7b91c864a0f1b578069d9aa041bf2",
+  "selection_context": {
+    "original_reference_pixels": [
+      [
+        315,
+        115
+      ],
+      [
+        200,
+        181
+      ]
+    ],
+    "bounded_static_neighborhood": {
+      "x_start": 299,
+      "x_stop_inclusive": 332,
+      "x_step": 3,
+      "y_start": 91,
+      "y_stop_inclusive": 112,
+      "y_step": 3,
+      "pixel_count": 96,
+      "radius": 0.002,
+      "ray_length": 0.6,
+      "arclength_samples": 601,
+      "sphere_directions": 26,
+      "sample_clean_rays": 19
+    },
+    "interpretation": "Exploratory search notes explain candidate choice. This report's fully reproducible records are the selected candidates and their matched controls, not a global optimization or clearance result."
+  },
+  "earlier_control": "Same native curve evaluated at min(1,t+.15); this is a timing stress comparison, not a proposed smooth endpoint schedule.",
+  "candidates": [
+    {
+      "schema": "pseudo-kleinian-flight/1",
+      "name": "wider_opening",
+      "camera_radius": "0.002",
+      "segments": [
+        {
+          "name": "opening",
+          "duration": "8",
+          "position_controls": [
+            [
+              "1.9948712915038336",
+              "0.1436340554860071",
+              "0.9657207673063857"
+            ],
+            [
+              "1.9948712915038336",
+              "0.1436340554860071",
+              "0.9657207673063857"
+            ],
+            [
+              "1.9948712915038336",
+              "0.1436340554860071",
+              "0.9657207673063857"
+            ],
+            [
+              "2.1523519709194097",
+              "0.7224823308166393",
+              "0.9541229331309338"
+            ],
+            [
+              "2.1523519709194097",
+              "0.7224823308166393",
+              "0.9541229331309338"
+            ],
+            [
+              "2.1523519709194097",
+              "0.7224823308166393",
+              "0.9541229331309338"
+            ]
+          ],
+          "native_controls": [
+            [
+              "1.1268922430225832",
+              "0.022578768943496443"
+            ],
+            [
+              "1.1268922430225832",
+              "0.022578768943496443"
+            ],
+            [
+              "1.127272919751651",
+              "0.025578768943496442"
+            ],
+            [
+              "1.127272919751651",
+              "0.025578768943496442"
+            ],
+            [
+              "1.1268922430225832",
+              "0.022578768943496443"
+            ],
+            [
+              "1.1268922430225832",
+              "0.022578768943496443"
+            ]
+          ]
+        }
+      ],
+      "reference_pixel_top_left_480x320": [
+        314,
+        97
+      ],
+      "reference_direction": [
+        0.26246779902596,
+        0.9647471255510537,
+        -0.01932972362575315
+      ],
+      "travel_length": 0.6
+    },
+    {
+      "schema": "pseudo-kleinian-flight/1",
+      "name": "near_original_opening",
+      "camera_radius": "0.0015",
+      "segments": [
+        {
+          "name": "opening",
+          "duration": "8",
+          "position_controls": [
+            [
+              "1.9948712915038336",
+              "0.1436340554860071",
+              "0.9657207673063857"
+            ],
+            [
+              "1.9948712915038336",
+              "0.1436340554860071",
+              "0.9657207673063857"
+            ],
+            [
+              "1.9948712915038336",
+              "0.1436340554860071",
+              "0.9657207673063857"
+            ],
+            [
+              "2.155874823594443",
+              "0.7201992779522544",
+              "0.9250955670386352"
+            ],
+            [
+              "2.155874823594443",
+              "0.7201992779522544",
+              "0.9250955670386352"
+            ],
+            [
+              "2.155874823594443",
+              "0.7201992779522544",
+              "0.9250955670386352"
+            ]
+          ],
+          "native_controls": [
+            [
+              "1.1268922430225832",
+              "0.022578768943496443"
+            ],
+            [
+              "1.1268922430225832",
+              "0.022578768943496443"
+            ],
+            [
+              "1.1276535964807186",
+              "0.028578768943496445"
+            ],
+            [
+              "1.1276535964807186",
+              "0.028578768943496445"
+            ],
+            [
+              "1.1268922430225832",
+              "0.022578768943496443"
+            ],
+            [
+              "1.1268922430225832",
+              "0.022578768943496443"
+            ]
+          ]
+        }
+      ],
+      "reference_pixel_top_left_480x320": [
+        315,
+        111
+      ],
+      "reference_direction": [
+        0.2683392201510159,
+        0.9609420374437455,
+        -0.06770866711291756
+      ],
+      "travel_length": 0.6
+    }
+  ],
+  "records": [
+    {
+      "name": "wider_opening",
+      "control": "synchronized",
+      "radius": 0.002,
+      "time_samples": 2049,
+      "samples_per_time": 181,
+      "sampled_points": 370869,
+      "sphere_sample_directions": 90,
+      "radial_shells": [
+        0.0,
+        0.001,
+        0.002
+      ],
+      "signed_layer_minima": [
+        0.00010573803050441342,
+        0.0014876564241181989
+      ],
+      "violating_samples": 0,
+      "invalid_samples": 0,
+      "sampled_clean": true,
+      "first_failure": null,
+      "numerical_radial_zero": null,
+      "minimum_record": {
+        "time_fraction": 0.49365234375,
+        "native_fraction": 0.49365234375,
+        "eye": [
+          2.071737520306166,
+          0.4261695648482998,
+          0.9600598711339144
+        ],
+        "values": [
+          0.00010573803050441342,
+          0.03575955303847352
+        ]
+      },
+      "scope": "Finite samples of center, half-radius and full-radius shells; no claim between points, between times, or throughout the ball interior."
+    },
+    {
+      "name": "wider_opening",
+      "control": "static",
+      "radius": 0.002,
+      "time_samples": 2049,
+      "samples_per_time": 181,
+      "sampled_points": 370869,
+      "sphere_sample_directions": 90,
+      "radial_shells": [
+        0.0,
+        0.001,
+        0.002
+      ],
+      "signed_layer_minima": [
+        0.0004886316618194203,
+        0.0010772859912089397
+      ],
+      "violating_samples": 0,
+      "invalid_samples": 0,
+      "sampled_clean": true,
+      "first_failure": null,
+      "numerical_radial_zero": null,
+      "minimum_record": {
+        "time_fraction": 0.2109375,
+        "native_fraction": 0.0,
+        "eye": [
+          2.0053697294641255,
+          0.18222293336952147,
+          0.9649475985404354
+        ],
+        "values": [
+          0.0004886316618194203,
+          0.0028251932307540874
+        ]
+      },
+      "scope": "Finite samples of center, half-radius and full-radius shells; no claim between points, between times, or throughout the ball interior."
+    },
+    {
+      "name": "wider_opening",
+      "control": "earlier",
+      "radius": 0.002,
+      "time_samples": 2049,
+      "samples_per_time": 181,
+      "sampled_points": 370869,
+      "sphere_sample_directions": 90,
+      "radial_shells": [
+        0.0,
+        0.001,
+        0.002
+      ],
+      "signed_layer_minima": [
+        0.00035361770081153096,
+        0.0018182745187844535
+      ],
+      "violating_samples": 0,
+      "invalid_samples": 0,
+      "sampled_clean": true,
+      "first_failure": null,
+      "numerical_radial_zero": null,
+      "minimum_record": {
+        "time_fraction": 0.49365234375,
+        "native_fraction": 0.64365234375,
+        "eye": [
+          2.071737520306166,
+          0.4261695648482998,
+          0.9600598711339144
+        ],
+        "values": [
+          0.00035361770081153096,
+          0.03579783975607527
+        ]
+      },
+      "scope": "Finite samples of center, half-radius and full-radius shells; no claim between points, between times, or throughout the ball interior."
+    },
+    {
+      "name": "near_original_opening",
+      "control": "synchronized",
+      "radius": 0.0015,
+      "time_samples": 2049,
+      "samples_per_time": 181,
+      "sampled_points": 370869,
+      "sphere_sample_directions": 90,
+      "radial_shells": [
+        0.0,
+        0.00075,
+        0.0015
+      ],
+      "signed_layer_minima": [
+        0.00023342611606035874,
+        0.0016629608871965942
+      ],
+      "violating_samples": 0,
+      "invalid_samples": 0,
+      "sampled_clean": true,
+      "first_failure": null,
+      "numerical_radial_zero": null,
+      "minimum_record": {
+        "time_fraction": 0.22119140625,
+        "native_fraction": 0.22119140625,
+        "eye": [
+          2.0070255053381754,
+          0.1871591689559154,
+          0.9626539565059907
+        ],
+        "values": [
+          0.00023342611606035874,
+          0.0018257814482630203
+        ]
+      },
+      "scope": "Finite samples of center, half-radius and full-radius shells; no claim between points, between times, or throughout the ball interior."
+    },
+    {
+      "name": "near_original_opening",
+      "control": "static",
+      "radius": 0.0015,
+      "time_samples": 2049,
+      "samples_per_time": 181,
+      "sampled_points": 370869,
+      "sphere_sample_directions": 90,
+      "radial_shells": [
+        0.0,
+        0.00075,
+        0.0015
+      ],
+      "signed_layer_minima": [
+        -0.00012063663865994626,
+        0.0008894045423819584
+      ],
+      "violating_samples": 82,
+      "invalid_samples": 0,
+      "sampled_clean": false,
+      "first_failure": {
+        "time_fraction": 0.21044921875,
+        "native_fraction": 0.0,
+        "sample_index": 85,
+        "sample_point": [
+          2.0060161979974054,
+          0.18252967985902543,
+          0.9617867619181899
+        ],
+        "values": [
+          -1.5014029598528658e-05,
+          0.003390169647264528
+        ]
+      },
+      "numerical_radial_zero": {
+        "depth": 11,
+        "time_fraction": 0.21044921875,
+        "native_fraction": 0.0,
+        "camera_center": [
+          2.0055393543044553,
+          0.18183715526932673,
+          0.96302894941819
+        ],
+        "radial_fraction": 0.9740524004744682,
+        "world_point": [
+          2.0060038250482246,
+          0.18251171050831036,
+          0.9618189937019755
+        ],
+        "distance_from_camera": 0.0014610786007117496,
+        "signed_residual": -1.4720830939351494e-17,
+        "bracket_values": [
+          0.0005660159524837549,
+          -1.5014029598528658e-05
+        ],
+        "scope": "Conventional floating-point root refinement, not an exact root enclosure or a proof that the field is continuous across every intervening stopping branch."
+      },
+      "minimum_record": {
+        "time_fraction": 0.2119140625,
+        "native_fraction": 0.0,
+        "eye": [
+          2.0057356967975806,
+          0.18254027185166727,
+          0.9629794073180837
+        ],
+        "values": [
+          -0.00012063663865994626,
+          0.0027458835405657946
+        ]
+      },
+      "scope": "Finite samples of center, half-radius and full-radius shells; no claim between points, between times, or throughout the ball interior."
+    },
+    {
+      "name": "near_original_opening",
+      "control": "earlier",
+      "radius": 0.0015,
+      "time_samples": 2049,
+      "samples_per_time": 181,
+      "sampled_points": 370869,
+      "sphere_sample_directions": 90,
+      "radial_shells": [
+        0.0,
+        0.00075,
+        0.0015
+      ],
+      "signed_layer_minima": [
+        0.0004041068120002283,
+        0.002322622968369329
+      ],
+      "violating_samples": 0,
+      "invalid_samples": 0,
+      "sampled_clean": true,
+      "first_failure": null,
+      "numerical_radial_zero": null,
+      "minimum_record": {
+        "time_fraction": 0.21142578125,
+        "native_fraction": 0.36142578125,
+        "eye": [
+          2.005670027677236,
+          0.18230510601096125,
+          0.9629959772723622
+        ],
+        "values": [
+          0.0004041068120002283,
+          0.003015689233997499
+        ]
+      },
+      "scope": "Finite samples of center, half-radius and full-radius shells; no claim between points, between times, or throughout the ball interior."
+    }
+  ]
+}

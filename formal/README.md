@@ -1,5 +1,11 @@
 # Lean research contracts
 
+Issue #283: the [recursive architecture and flight note](../docs/research/283-recursive-architecture.md)
+maps 250 new explicit proved declarations across 28 modules to the seven
+prospective 3D research directions. These include the complete binary
+connectedness criterion, actual uniform-address metric derivation, recursive
+motion/clearance, coherent localized deformation and bounded LOD contracts.
+
 Issue #247: [GestureExecution.lean](FractalSync/GestureExecution.lean) checks
 the actual derivative of a time-varying continuous linear map applied to a
 time-varying vector, and its specialization to a parameterized curve with an
@@ -8,7 +14,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**1,899 explicit proved theorem/lemma declarations** across 169 result modules
+**2,557 explicit proved theorem/lemma declarations** across 231 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -27,7 +33,7 @@ what was machine checked in this increment.
 | Mathlib | `f897ebcf72cd16f89ab4577d0c826cd14afaafc7` (v4.24.0) |
 | Source snapshot for the AC analysis backport | Mathlib `aad247f928b1eb7c58478742119fdd15a37f0ffd`; not a dependency-pin change |
 | Transitive Lean dependencies | `lake-manifest.json` |
-| Installer used in this environment | Elan 4.4.0 |
+| Toolchain installation | Original setup: Elan 4.4.0. Julia-morphology verification: official Lean 4.24.0 Linux binary release directly. |
 | Authoring guidance consulted | `leanprover/skills`, commit `7d3da0282e7b724b07620e45cf212f2e05e19334`, especially `lean-proof` and `mathlib-build` |
 | Optional Lean LSP/MCP server | `lean-lsp-mcp` 0.33.0, source commit `7932203d79db213852db215835bd79c943bb99b0` |
 
@@ -94,6 +100,48 @@ by the separate transitive audit.
 
 | Module | Theorem/lemma declarations | Main scope |
 | --- | ---: | --- |
+| `PseudoKleinianBranch` | 6 | Actual H derivative, strict antitonicity, explicit tail bound, unique scale above L>1, and unrestricted root for A>0 |
+| `PseudoKleinianEndpoint` | 4 | Finite L=1 endpoint, positive-size uniqueness and degenerate-coefficient cases |
+| `PseudoKleinianFold` | 20 | All 27 fold choices, literal clamp correspondence and complete regular inverted fixed-point existence/uniqueness criterion |
+| `PseudoKleinianChart` | 25 | Global coordinates, actual parameter/effect derivatives, invertible differentials, smooth local inverses and explicit effect round trips |
+| `PseudoKleinianGeometry` | 8 | Actual orthogonal-affine inversion maps and inverse, forward/inverse Fréchet derivatives and conformal scales |
+| `PseudoKleinianPlane` | 10 | Actual spatial reflection products, signed rotation, orthogonal complement and derivative interpretation |
+| `PseudoKleinianMark` | 11 | Chart-constructed fixed point and actual inverse-return contraction and signed rotation |
+| `PseudoKleinianRecursion` | 10 | One/multiple-stage finite fields, fixed-offset obstruction and exact pointwise offset transport |
+| `PseudoKleinianShell` | 8 | Unique coherent terminal-offset family, multistage sign transport and stationary-offset obstruction |
+| `PseudoKleinianDomain` | 5 | Explicit whole-ball fold/inversion margins and their preservation along every inverse iterate |
+| `PseudoKleinianPatch` | 10 | Actual secant identity, finite inverse-invariant balls, geometric convergence and pairwise Lipschitz bounds |
+| `PseudoKleinianWindow` | 4 | Actual nonempty finite minimum, union of zero sets and recursive covariance across depth windows |
+| `PseudoKleinianPassage` | 8 | Local two-variable residual bounds, whole-ball and swept-camera zero exclusion, actual path connectivity, affine-edge certificates and exact depth-window obstacle correspondence |
+| `RecursiveContraction` | 14 | Actual recursive limit set, fixed-set identity, two-sided Hausdorff truncation, seed independence, ball enclosure and common solid-thickening bounds |
+| `RecursiveFiniteGeometry` | 4 | Finite-word/address identification, actual finite approximations for finite alphabets and cardinality at most branching^depth |
+| `RecursiveParameterStability` | 5 | Local generator perturbations, parameter-Lipschitz address limits and Hausdorff stability of whole morphology families |
+| `RecursiveFlightProjection` | 15 | Perspective error, actual optical derivatives, changing-scale rebasing, flow and metric covariance, fixed-epsilon defect and world-error adapter |
+| `RecursiveCameraFrames` | 7 | Invertible full similarity frames, distance covariance, corresponding camera-axis transformation and exact observation continuity/derivatives across arbitrary root-frame changes |
+| `RecursiveRendering` | 3 | Two-sided world matches transferred through actual pinhole projection, recursive projected Hausdorff error and its convergence under uniform camera bounds |
+| `RecursiveFlightGesture` | 10 | Odd-dimensional quarter-turn obstruction, actual heading tangent plane and cross-product quarter turn, Rodrigues rotation preserving Euclidean speed and axial motion |
+| `RecursiveClearance` | 11 | Root-ball hereditary enclosure, swept-envelope exclusion, deformation inflation and continuous-time clearance from buffered endpoint samples |
+| `ClearanceDeformation` | 7 | Constructed minimal rigid opening, exact budget feasibility, conjugated generators and distortion-free descendant motion |
+| `SmoothClearanceOpening` | 13 | Smooth conservative opening with explicit overhead, actual first/second derivatives, velocity/acceleration bounds, subtree clearance and shift budget |
+| `RecursiveMotionBounds` | 10 | Actual affine recursion derivatives and uniform depth-independent position/velocity/acceleration bounds, including a static-seed corollary |
+| `RecursiveMotionClearance` | 4 | Actual generator derivatives and sampled child enclosures imply continuous-time clearance for every finite affine address |
+| `MovingClearanceBarrier` | 4 | Actual joint camera/morphology chain rule, exponential margin bound and continuous-time clearance invariance |
+| `ClearanceControl` | 6 | Constructed minimum-norm rate correction, least change from proposed velocity, exact speed-budget feasibility and actual-trajectory clearance preservation |
+| `GlobalDeformation` | 17 | Constructed ambient homeomorphism and contraction inverse, two-sided distortion, clearance transfer, preserved free-space routes, conjugated recursion and inverse-iteration error |
+| `LocalizedDeformation` | 10 | Explicit ball-plateau cutoff, constructed localized rigid-shift homeomorphism, transition-width/displacement budget and fixed-camera membership obstruction |
+| `BinaryRecursiveGeometry` | 17 | Convergent signed/ternary address series, exact simultaneous-root overlap criterion, affine recursion, axial gap and robust separation below scale one half |
+| `BinaryRecursiveTopology` | 8 | Continuous address map, compact attractor and first pieces, connectedness requiring overlap and actual disconnectedness below scale one half |
+| `BinaryRecursiveIFS` | 12 | Actual affine generators and invariant compact connected cylinder; full attractor connectedness iff first-level overlap iff shared ternary-series roots |
+| `BinaryMetricCoordinates` | 6 | Exact complex-power/Cartesian coordinate and finite-address correspondence, radial contraction norm and explicit Euclidean coordinate energy |
+| `BinaryScaleTwist` | 3 | Coupled zeta=r exp(i theta) specialization: actual contraction, exact connectedness locus and twist-independent disconnectedness below one half |
+| `RecursiveAddressMetric` | 22 | Actual generation/address derivatives, convergent Euclidean Gram energies, finite sign-ensemble energy and exact metric limit with explicit moment hypotheses |
+| `RecursiveUniformAddressMetric` | 12 | Literal equiprobable Boolean address ensemble, proved moment cancellation and normalization, actual derivative arithmetic averages converging to the metric |
+| `RecursiveAddressLength` | 10 | Actual metric path integrals, logarithmic radial length barrier, finite-budget boundary gap and divergent length as radius approaches one |
+| `RecursiveConnectedLimit` | 2 | General nested compact connected-limit lemmas for the binary topology extension |
+| `RecursiveConnectedIFS` | 9 | Constructed two-map approximants, geometric approach to the invariant set, compact connected stages and overlap sufficiency |
+| `RecursiveLOD` | 6 | Executable fuel/capacity-limited frontier scheduler, semantic coverage preservation and derived inspection/expansion/child-production bounds |
+| `RecursiveLODCertificates` | 3 | Whole-frontier Hausdorff fidelity conditional on acceptance, explicit operation-cost bound and a capacity-obstruction counterexample |
+| `GestureExecution` | 2 | Actual moving-map product rule and parameterized target derivative with independent phase (#247; preexisting inventory omission corrected) |
 | `Ruler` | 9 | Scalar ruler calculus and conditional field chain rule |
 | `RulerDifferential` | 20 | Actual field Hessians, scale derivatives, summit and reference origin |
 | `ScaleMetric` | 31 | Rank-one metric, inverse, determinant, eigen-directions, rotations |
@@ -254,8 +302,6 @@ by the separate transitive audit.
 | `ShoreCrossingWorkBound` | 8 | Force and path-length work caps, crest energy deficits, and impulse-adjusted travel |
 | `StableRadialProfile` | 10 | Exact positive-sum radial formula, zero cases, and scaled second argument |
 | `TwoEndedDisplacement` | 8 | Stronger displacement bound, compatible ruler enclosures, and fixed-goal consistency |
-| **Result-module subtotal** | **1,766** | Includes supporting lemmas |
-| `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
 | `KeplerKinematics` | 11 | Focus-relative ellipse identities, classical mean-anomaly derivative and period integral |
 | `KeplerAreaDensity` | 7 | Radial pullback-density averaging, bounds, and the signed fan-area rate |
 | `KeplerAreaClock` | 14 | Normalized integral clock, exact inverse existence and uniqueness, stability, and distortion |
@@ -265,7 +311,30 @@ by the separate transitive audit.
 | `ApparentRotation` | 3 | Local angle derivative and velocity-error sensitivity |
 | `ApparentScaling` | 7 | Log-radius and aperture-ratio derivatives and common-scale cancellation |
 | `JuliaEyeDynamics` | 6 | Quadratic branch derivative, logarithmic multiplier derivative and opposite preimage identity |
-| **Total** | **1,899** | Explicit theorem and lemma declarations |
+| `GestureExecution` | 2 | Actual derivative of a time-varying linear map applied to a moving vector, and parameterized-curve specialization |
+| `JuliaEffectSpectrum` | 31 | Centered inverse-log differential, sensitivity eigendirections, isotropic Gram matrix, unit headings and real-eigenvector obstruction |
+| `JuliaMarkedBranch` | 37 | Principal-square-root domain and inverse, actual scale/turn differentials, circle-valued turn and competing branch |
+| `JuliaEffectContours` | 20 | Exact constant-rate multiplier/parameter paths, finite scale/turn laws, level sets and local repelling-domain persistence |
+| `JuliaEffectMetric` | 35 | Metric-independent contour kernels, raised gradients, steepest headings, principal-direction criterion and intrinsic rate budgets |
+| `JuliaBranchMonodromy` | 13 | Explicit branch-exchanging loop and nonexistence of a continuous global multiplier or fixed-point selection |
+| `JuliaEffectRhythm` | 20 | Absolute effect coordinates, cardioid disk/circle images, primitive rational resonances, chart guards and uniform-grid timing |
+| `RamanujanPhase` | 14 | Actual primitive-root moments, Möbius divisor formula, totient/first harmonic, conjugation, periodicity and cusp correction |
+| `JuliaRamanujanPhase` | 12 | Distinct chart-valid rational resonance catalogs, cardinality/disjointness, actual inverse-turn moments, completeness and excluded cusp |
+| `RamanujanSummatory` | 5 | Finite divisor/quotient reindexing and all nonzero natural-harmonic Mertens formulas, including the actual satellite-order chart catalog |
+| `QuadraticJuliaSet` | 13 | Actual bounded-orbit set/frontier, invariant disk, real escape, Julia radial witness and distance, conditional Hausdorff sharpness |
+| `QuadraticJuliaInvariance` | 5 | Filled-set preimage identity, forward Julia invariance, and radial exclusion at every actual Julia orbit point |
+| `JuliaCuspGeometry` | 18 | Actual cusp coordinate/inverse, derivatives, density, interval integral, finite endpoint length, divergent density and scheduled parameter path |
+| `JuliaMotionSeries` | 10 | Actual orbit-product expansion, finite infinitesimal recurrence, convergent response series, geometric truncation error and radial response bound |
+| `JuliaMotionDifferential` | 4 | Actual spatial derivative of the quadratic orbit, local quadratic parameter derivative, and response recurrence from a normalized local conjugacy |
+| `JuliaMorphologyMetric` | 15 | Positive and continuous supremum response under stated hypotheses, finite-cover certificate, reciprocal graph comparison, actual marked-effect and finite-landmark energies |
+| `JuliaDistanceImage` | 5 | Finite-Hausdorff distance-field control, compact-set instances, Lipschitz profile and finite-grid maximum-pixel bounds |
+| `JuliaMorphologyTransport` | 7 | Actual AC derivative integration, whole-set Hausdorff control and finiteness, distance-field and image/grid transfer |
+| `JuliaMotionTransport` | 5 | Complex-to-real path chain rule, actual derivative bounds, supremum-gain and graph-length Hausdorff estimates, and grid image control |
+| `JuliaMorphologyObstruction` | 2 | Separated output sequences obstruct finite Lipschitz control for vanishing or locally dominated parameter distances |
+| `JuliaRealMotion` | 6 | Actual-Julia supremum response bound and exact real-arc Hausdorff equality from bounded infinitesimal conjugacy and AC onto-motion hypotheses |
+| **Result-module subtotal** | **2,123** | Includes supporting lemmas |
+| `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
+| **Total** | **2,557** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -283,6 +352,122 @@ the pinned bounded-continuous-function Arzelà–Ascoli and compact sequential
 extraction APIs. It upgrades the existing bounded-speed endpoint family to
 uniform subsequence convergence. It is project support, not an upstream
 backport or a new compactness assumption.
+
+### Intrinsic Julia morphology geometry
+
+The [research note](../docs/research/julia-morphology-geometry.md) records the
+actual Julia-set definitions, the dynamical assumptions, and the connection
+to an explicit distance-field image. The eleven modules add 90 explicit
+theorem/lemma declarations, including one private helper. This increment has three different
+proof boundaries:
+
+- `QuadraticJuliaSet` and `QuadraticJuliaInvariance` define the actual
+  bounded-orbit set and its frontier, prove the invariant real disk,
+  real-point escape, the larger fixed point's Julia membership, radial
+  distance, and forward Julia invariance. For `c = r-r²`, `1/2 ≤ r ≤ 1`,
+  every actual Julia orbit point has norm at least `r`.
+- `JuliaMotionSeries` proves the inverse-orbit response series and its
+  truncation bound under explicit expansion and bounded-response premises.
+  `JuliaMorphologyMetric`, `JuliaMorphologyTransport`, and
+  `JuliaMotionTransport` connect actual derivatives to a positive supremum
+  gain, finite-cover certificates, graph length, and whole-set Hausdorff
+  bounds. The AC transport inequality is derived by integration, not assumed
+  as an endpoint estimate. `JuliaRealMotion` specializes these ingredients
+  to the actual real-arc Julia sets while retaining motion existence and
+  regularity as hypotheses.
+- `JuliaDistanceImage` bounds the specific observable
+  `ψ (Metric.infDist x A / r)`, for a Lipschitz `ψ` and positive `r`, including
+  the maximum pixel distance on a finite grid. `JuliaMorphologyObstruction`
+  proves generic implications from a separated output sequence; it does not
+  construct a Julia parabolic-discontinuity example.
+
+`JuliaCuspGeometry` proves the actual square-root coordinate and its inverse,
+derivative, integral, divergent density, and finite limit of length to the
+cusp. The metric module also connects the previously checked marked
+scale/turn derivatives to their exact conformal energy and proves the finite
+complex-landmark quadratic-form identity and its positivity criterion.
+
+**Not formalized by this increment:** existence of hyperbolic Julia
+holomorphic motion; parabolic implosion; an unconditional all-pairs
+Hausdorff formula for the Julia family; a globally smooth motion-gain tensor;
+or an instance for the current escape-time renderer or IEEE arithmetic.
+No new axiom supplies any of these missing analytic inputs. The graph-metric
+comparison accepts a certified response majorant and any supplied rank-one
+vector field; it does not prove that a runtime ruler has that majorant or
+that the vector field is its actual gradient.
+
+### #271: marked Julia scale/turn geometry
+
+The [research note](../docs/research/271-julia-scale-turn-contours.md) records
+the exact branch, finite-path and mechanical-metric hypotheses for the five
+`JuliaEffect*`, `JuliaMarkedBranch` and `JuliaBranchMonodromy` modules above
+(136 explicit theorem declarations). The inventory also includes the two
+existing `GestureExecution` declarations that were missing from the previous
+table and headline count.
+
+The principal branch is valid off the real ray `[1/4, ∞)` and corresponds
+exactly to multipliers with real part below one. Its repelling subdomain adds
+`1 < ‖markedMultiplier c‖`. The actual inverse-return observables are
+`S = -log ‖m‖` and `U = conj m / ‖m‖`; a centered local turn lifts `U` and has
+the same differential as the imaginary part of the centered negative logarithm.
+
+The response is complex multiplication by `g = -2 / (m * (1-m))`.
+The two pure-effect axes are eigendirections of their individual rank-one
+sensitivity tensors. Their combined Gram matrix is `‖g‖² I`. Complex
+multiplication by a nonreal `g` has no nonzero real eigenvector.
+
+For `m₀ ≠ 0`, the exact finite path `m(τ) = m₀ * exp (-r * τ)` has scale increment `r.re * τ`
+and circle-valued turn factor `exp (i * r.im * τ)`, wherever its multiplier
+remains in the marked half-plane. Repelling interpretation additionally
+requires `1 < ‖m(τ)‖`; local admissibility follows from openness at every
+repelling starting point. An explicit closed discriminant loop proves that
+no continuous multiplier or fixed-point selection exists over the entire
+parameter plane with `1/4` removed.
+
+For a positive-definite mechanical matrix `G`, the contour kernels remain
+the same lines, while steepest increase uses `G⁻¹` to raise each covector.
+The effect pair stays `G`-orthogonal exactly when both axes are principal
+directions of `G`. The rate cost is the actual quadratic form
+`A⁻ᵀ G A⁻¹`, with a circular rate budget for positive conformal `G`.
+These exact-real statements do not certify rendered landmarks, screen-space
+angles, floating-point execution, or numerical validity masks.
+
+### #264/#279: absolute effect coordinates and rational resonances
+
+[JuliaEffectRhythm.lean](FractalSync/JuliaEffectRhythm.lean) checks the marked
+absolute exponential coordinate chart, the open-disk and unit-circle image
+correspondences for the main cardioid, the admissibility condition, primitive
+root-of-unity order and signed turn of rational multipliers, and equal angular
+grid-crossing time differences. The [research note](../docs/research/264-effect-coordinate-rhythm.md)
+records the numerical recurrence and radial-period sweeps and their limitations.
+The disk/circle image statements do not formalize a new topological-frontier or
+satellite bifurcation theorem. No perceptual rhythm result follows from the
+coordinate identities alone.
+
+### #339: primitive rational phases and Ramanujan sums
+
+[RamanujanPhase.lean](FractalSync/RamanujanPhase.lean) defines a Fourier moment
+as a sum over actual primitive complex roots, partitions the full root set by
+exact order, and derives the integer divisor formula through Möbius inversion.
+It checks the totient count, first-harmonic Möbius value, conjugation invariance,
+harmonic periodicity, cumulative first harmonic and denominator-one correction.
+[JuliaRamanujanPhase.lean](FractalSync/JuliaRamanujanPhase.lean) transfers this
+to the existing `inverseTurn` observable on distinct actual resonance
+parameters. Proper orders give disjoint, chart-valid catalogs of size `φ(q)`
+with `inverseScale = 0`; the reduced rational representatives are complete,
+and denominator one is exactly the excluded cusp.
+[RamanujanSummatory.lean](FractalSync/RamanujanSummatory.lean) proves the finite
+formula at every nonzero natural harmonic: summing denominator orders through
+`N` gives `∑ d ∣ k, d M(N/d)`. Removing denominator one subtracts 1 for `N ≥ 1`;
+the final theorem applies this directly to the actual inverse-turn moments
+of all proper-order parameter catalogs.
+
+The [research note](../docs/research/339-ramanujan-phase.md) gives the exact
+theorem boundary and the synthetic signal checks. Harmonic indices in these
+Lean statements are natural numbers. Classical satellite identification,
+general signal-projector theorems, negative-harmonic extensions, RH and its
+asymptotic consequences, runtime floating-point correspondence, and perceptual
+interpretations remain distinct from these checked finite statements.
 
 ### #157/#159: ruler and local metric foundations
 
@@ -1497,6 +1682,70 @@ PSD/holonomy criterion, epoch-pooling interval, perturbation estimates, or
 perceptual fit. Common-reference positivity itself needs no unit-modulus
 assumption; the gauge and magnitude theorems state their unit hypotheses.
 
+### #283: pseudo-Kleinian branch geometry and finite shells
+
+The [research note](../docs/research/pseudo-kleinian-lean/README.md) gives the
+definitions, complete theorem inventory and separate numerical wall/render
+evidence. The initial eight modules add 94 explicit proved declarations, including
+supporting lemmas. The [shell continuation](../docs/research/pseudo-kleinian-lean/SHELL_FOLLOWUP.md)
+adds 27 checked declarations for the coherent terminal-offset family,
+finite recursive neighborhoods, whole-ball domain margins and finite layer unions.
+
+`PseudoKleinianBranch`, `PseudoKleinianEndpoint` and `PseudoKleinianFold`
+prove an exact existence/uniqueness criterion for all 27 strict fold choices.
+For positive widths and inversion size K, a regular inverted fixed point exists
+exactly when either L=1 and K<B/4, or L>1 and K<H(L), with H, A, B and L
+defined from the actual fold data. There is at most one on each branch. The
+proof includes the degenerate coefficients, the fact that L=1 forces A=0, and
+correspondence to the literal coordinate clamp. Fold seams, neutral inversion,
+numerical floors and bailout remain outside this regular-branch statement.
+
+`PseudoKleinianChart` proves global injectivity and unique coordinates for every
+Cx in R and K>0 before imposing fold admissibility. It checks the actual
+Fréchet derivatives, negative parameter Jacobian, invertible effect differential,
+smooth local two-sided inverse, and explicit log-scale/signed-angle round trips.
+The coordinate domain is k>1, rho>0. The inverse angle has a continuous lift
+through the half-turn.
+
+`PseudoKleinianGeometry` proves the actual orthogonal-affine inversion maps,
+inverse identities, Fréchet derivatives off the inversion center and conformal
+scales. `PseudoKleinianPlane` derives the plane matrices from actual spatial
+reflections and identifies their signed angles and fixed orthogonal complement.
+`PseudoKleinianMark` constructs the chart's fixed point and proves that its actual
+inverse derivative contracts every tangent vector by 1/k and rotates its marked
+plane through the stated angle. The radius parameter R corresponds to shader
+inversion size R². The extended inverse is totalized at its center; the regular
+branch and derivative exclude that center. Strict fold membership is supplied
+separately by the proved branch criterion.
+
+`PseudoKleinianRecursion` defines the finite orbit-scale product and normalized
+terminal field. It proves one/multiple-stage field and shell recurrences, exact
+wall residuals, the obstruction from a positive fixed offset at scale k>1,
+zero-offset zero-set correspondence, and exact pointwise offset transport.
+These results relate depths N and N+m. They do not establish fixed-depth or
+infinite-depth self-similarity, shader IEEE arithmetic, camera clearance or
+perceptual salience.
+
+The continuation proves a unique recursively covariant offset sequence from its
+terminal seed, and the obstruction to a positive stationary offset at an expanding
+fixed point. The actual inverse-branch secant identity gives finite inverse-invariant
+balls and geometric convergence. Its separate pairwise Lipschitz bound needs the
+stronger stated inequality to be a contraction of all pairs. Explicit fold/radius
+margins hold along every inverse iterate in the certified ball. A nonempty finite
+minimum of unsigned depth fields has exactly their union of zero sets and retains
+covariance when the whole depth window shifts. These field and neighborhood
+results imply no physical wall clearance or renderer distance certificate.
+
+The [morphology continuation](../docs/research/pseudo-kleinian-lean/MORPHOLOGY_FOLLOWUP.md)
+adds eight checked declarations. Given separately uniform parameter and spatial
+Lipschitz bounds on stated domains, endpoint residual margins imply that a whole
+finite-radius camera can traverse the affine edge throughout a parameter budget.
+The conclusion is an actual `JoinedIn` relation in the camera-free set. Finite
+sample covers similarly certify swept envelopes of arbitrary supplied paths.
+The obstacle set is exactly the union of component zero sets, identified with
+the previously defined finite depth window. The constants and domain inclusion
+are explicit hypotheses, not numerical conclusions about a chosen preset.
+
 ## Trust boundary and audit
 
 `Audit.lean` imports the umbrella module and traverses the checked environment's
@@ -1514,7 +1763,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 1,899 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 2,557 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify
@@ -1539,9 +1788,14 @@ python formal/checks/check_exterior_ruler_jets.py
 python formal/checks/check_trap_steering_budget.py
 python formal/checks/check_navigation_fields.py --images tmp/navigation-185
 python formal/checks/check_exterior_navigation.py
+python formal/checks/check_effect_rhythm.py --out tmp/effect-rhythm --stimuli
 ```
 
 Activate the repository's environment or replace `python` with its explicit
 interpreter path. See the [verification record](../docs/research/verification.md),
 the [exterior jet intervals](../docs/research/184-exterior-ruler-jets.md#interval-experiment),
 and the [steering comparison](../docs/research/185-matched-metric-steering.md).
+
+## Julia effect directions and route response
+
+`JuliaEffectDirections` establishes first-order constrained response bounds in an orthonormal frame. `JuliaEffectPersistence` bounds changes to a response from covector and heading drift. `JuliaRouteRates` states composition and rate results under explicit differentiability hypotheses. These statements do not establish that rendered features can be tracked or that sampled estimates hold uniformly over a region. See `docs/research/261-262-julia-orientation.md`.

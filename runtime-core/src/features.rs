@@ -90,6 +90,12 @@ impl BaseFeature {
 /// delta-delta are enabled; cycle-bank consumers rely on the base count.
 pub const BASE_FEATURES_PER_FRAME: usize = 6;
 
+/// Disjoint FFT-bin timing envelope bands, including both frequency tails.
+/// These are not the six legacy patch-bay bands or features/2 slots.
+pub const CYCLE_ENVELOPE_COUNT: usize = 8;
+const CYCLE_ENVELOPE_EDGES_HZ: [f64; CYCLE_ENVELOPE_COUNT - 1] =
+    [60.0, 180.0, 360.0, 720.0, 1440.0, 2880.0, 5760.0];
+
 /// Extractor configuration.  Mirrors the Python `AudioFeatureExtractor`
 /// parameters and defaults to a 48 kHz sample rate with an FFT size
 /// of 4096 and a hop length of 1024 samples (≈46.9 Hz frame rate).
@@ -418,26 +424,21 @@ impl FeatureExtractor {
         &self,
         audio: &[f32],
         window_frames: usize,
-    ) -> (Vec<Vec<f64>>, [f64; 6], [f64; 12]) {
+    ) -> (Vec<Vec<f64>>, [f64; 6], [f64; 12], [f64; CYCLE_ENVELOPE_COUNT]) {
         let frames = self.stft_magnitude(audio);
-        let mut band_power = [0.0; 6];
-        if let Some(latest) = frames.last() {
-            let edges = [60.0, 180.0, 360.0, 720.0, 1440.0, 2880.0, 5760.0];
-            for (bin, &magnitude) in latest.iter().enumerate() {
-                let hz = bin as f64 * self.sr as f64 / self.n_fft as f64;
-                if let Some(band) = edges.windows(2).position(|edge| hz >= edge[0] && hz < edge[1]) {
-                    band_power[band] += magnitude * magnitude;
-                }
-            }
-        }
+        let (band_envelopes, cycle_envelopes) = frames.last().map_or(
+            ([0.0; 6], [0.0; CYCLE_ENVELOPE_COUNT]),
+            |spectrum| spectrum_envelopes(spectrum, self.sr, self.n_fft),
+        );
         let chroma = frames.last().map_or([0.0; 12], |spectrum| {
             reprise_chroma(spectrum, self.sr as f64 / self.n_fft as f64)
         });
         let features = self.features_from_spectra(audio, frames);
         (
             self.feature_windows(features, window_frames),
-            band_power.map(|power| power.sqrt() / self.n_fft as f64),
+            band_envelopes,
             chroma,
+            cycle_envelopes,
         )
     }
 
@@ -568,16 +569,42 @@ impl FeatureExtractor {
     /// dynamic range of raw energies into roughly [0, 1] while keeping
     /// zero mapped to zero.
     fn causal_transform_in_place(vec: &mut Vec<f64>) {
-        const K: f64 = 100.0;
-        let denom = (1.0 + K).ln();
         for v in vec.iter_mut() {
-            *v = if *v > 0.0 {
-                (1.0 + K * *v).ln() / denom
-            } else {
-                0.0
-            };
+            *v = compress_energy(*v);
         }
     }
+}
+
+/// Existing features/2 compression; keep its arithmetic and legacy output.
+pub(crate) fn compress_energy(value: f64) -> f64 {
+    const K: f64 = 100.0;
+    if value > 0.0 {
+        (1.0 + K * value).ln() / (1.0 + K).ln()
+    } else {
+        0.0
+    }
+}
+
+/// Allocate each one-sided FFT bin exactly once. With an RMS-normalized Hann
+/// window, the squared timing amplitudes sum to the windowed mean square by
+/// Parseval. DC and (for even FFT length) Nyquist have no conjugate partner.
+/// The interior six values retain the previous patch-bay normalization.
+fn spectrum_envelopes(
+    spectrum: &[f64],
+    sample_rate: usize,
+    n_fft: usize,
+) -> ([f64; 6], [f64; CYCLE_ENVELOPE_COUNT]) {
+    let mut power = [0.0; CYCLE_ENVELOPE_COUNT];
+    for (bin, &magnitude) in spectrum.iter().enumerate() {
+        let hz = bin as f64 * sample_rate as f64 / n_fft as f64;
+        let band = CYCLE_ENVELOPE_EDGES_HZ.partition_point(|edge| hz >= *edge);
+        let endpoint = bin == 0 || (n_fft % 2 == 0 && bin == n_fft / 2);
+        let magnitude_squared = magnitude * magnitude;
+        power[band] += if endpoint { 0.5 * magnitude_squared } else { magnitude_squared };
+    }
+    let legacy = std::array::from_fn(|i| power[i + 1].sqrt() / n_fft as f64);
+    let timing = power.map(|p| (2.0 * p).sqrt() / n_fft as f64);
+    (legacy, timing)
 }
 
 /// The offline and live reprise paths use the same spectrum-to-chroma transform.
@@ -611,5 +638,43 @@ mod reprise_chroma_tests {
         assert_eq!(chroma[9], 0.6);
         assert_eq!(chroma[4], 0.8);
         assert_eq!(reprise_chroma(&[0.0; 100], 10.0), [0.0; 12]);
+    }
+}
+
+#[cfg(test)]
+mod cycle_envelope_tests {
+    use super::*;
+
+    #[test]
+    fn timing_envelopes_partition_full_one_sided_power_and_preserve_legacy_bands() {
+        let n_fft = 4096;
+        let sr = 48_000;
+        let spectrum: Vec<f64> = (0..=n_fft/2).map(|k| (k % 13) as f64 + 1.0).collect();
+        let (legacy, timing) = spectrum_envelopes(&spectrum, sr, n_fft);
+        let expected = spectrum.iter().enumerate().map(|(k, a)| {
+            let weight = if k == 0 || k == n_fft/2 { 1.0 } else { 2.0 };
+            weight * a * a / (n_fft as f64).powi(2)
+        }).sum::<f64>();
+        let got = timing.iter().map(|a| a*a).sum::<f64>();
+        assert!((got-expected).abs() < 1e-12);
+        assert!(timing[0] > 0.0 && timing[7] > 0.0);
+        let edges = CYCLE_ENVELOPE_EDGES_HZ;
+        let mut old_power = [0.0_f64; 6];
+        for (bin, &magnitude) in spectrum.iter().enumerate() {
+            let hz = bin as f64 * sr as f64 / n_fft as f64;
+            if let Some(band) = edges.windows(2).position(|e| hz >= e[0] && hz < e[1]) {
+                old_power[band] += magnitude*magnitude;
+            }
+        }
+        assert_eq!(legacy,old_power.map(|p| p.sqrt()/n_fft as f64));
+    }
+
+    #[test]
+    fn dc_and_nyquist_are_not_doubled() {
+        let mut spectrum = vec![0.0; 2049];
+        spectrum[0] = 4096.0;
+        spectrum[2048] = 8192.0;
+        let (_, timing) = spectrum_envelopes(&spectrum, 48_000, 4096);
+        assert_eq!(timing,[1.0,0.0,0.0,0.0,0.0,0.0,0.0,2.0]);
     }
 }

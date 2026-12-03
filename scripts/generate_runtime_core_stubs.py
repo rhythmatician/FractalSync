@@ -73,6 +73,8 @@ FUNCTION_TYPES: dict[str, dict[str, str]] = {
     "player_location_observation": {
         "c_re": "float", "c_im": "float", "vx": "float", "vy": "float", RET: "list[float]",
     },
+    "principal_fixed_point": {"c": "complex", RET: "complex"},
+    "fixed_point_effect_headings": {"c": "complex", RET: "list[float] | None"},
     "tether_schema_json": {RET: "str"},
     "tether_rho": {"c": "complex", "epsilon": "float", RET: "float"},
     "controls_v2_schema_json": {RET: "str"},
@@ -177,6 +179,10 @@ FUNCTION_TYPES: dict[str, dict[str, str]] = {
         RET: "complex",
     },
     "cycle_observation_channels_from_tick": {
+        "tick": "dict",
+        RET: "list[tuple[str, float]]",
+    },
+    "base_feature_channels_from_tick": {
         "tick": "dict",
         RET: "list[tuple[str, float]]",
     },
@@ -325,6 +331,20 @@ FUNCTION_TYPES: dict[str, dict[str, str]] = {
 # __text_signature__ parameter names. Getters (getset_descriptor) are
 # rendered as @property with the annotation from ATTR_TYPES.
 CLASS_METHOD_TYPES: dict[str, dict[str, dict[str, str]]] = {
+    "C3TrajectoryScore": {
+        "__init__": {"json": "str", RET: "None"},
+        "sample": {"time": "float", RET: "list[float]"},
+        "version": {RET: "str"},
+    },
+    "C3TrajectoryExecutor": {
+        "__init__": {"time": "float", "position": "Sequence[float]", RET: "None"},
+        "advance": {"time": "float", RET: "list[float]"},
+        "retarget": {"time": "float", "target": "Sequence[float]", "duration": "float", RET: "list[float]"},
+        "state": {RET: "list[float]"},
+        "time": {RET: "float"},
+        "end_time": {RET: "Optional[float]"},
+        "version": {RET: "str"},
+    },
     "FeatureExtractor": {
         "__init__": {
             "sr": "int",
@@ -518,6 +538,7 @@ CLASS_METHOD_TYPES: dict[str, dict[str, dict[str, str]]] = {
 # @property). Types inferred from a live instance where possible; this
 # table is the fallback / authority.
 ATTR_TYPES: dict[str, dict[str, str]] = {
+    "EnergyInfo": {"ledger_json": "str"},
     "ResidualParams": {
         "k_residuals": "int",
         "residual_cap": "float",
@@ -589,6 +610,7 @@ CONSTANT_TYPES: dict[str, str] = {
     "DEFAULT_BASE_OMEGA": "float",
     "DEFAULT_ORBIT_SEED": "int",
     "CONTROLLER_VERSION": "str",
+    "TRAJECTORY_VERSION": "str",
     "FEATURE_VERSION": "str",
     "ANALYSIS_PIPELINE_VERSION": "str",
     "CYCLE_BANK_VERSION": "str",
@@ -597,6 +619,8 @@ CONSTANT_TYPES: dict[str, str] = {
 
 # Classes to document, in stable order.
 CLASS_ORDER = [
+    "C3TrajectoryScore",
+    "C3TrajectoryExecutor",
     "FeatureExtractor",
     "AnalysisTimebase",
     "CycleMode",
@@ -631,6 +655,8 @@ FUNCTION_ORDER = [
     "patchbay_tutorial_step_json",
     "patchbay_tutorial_rotating_step_json",
     "player_location_observation",
+    "principal_fixed_point",
+    "fixed_point_effect_headings",
     "controls_v2_schema_json",
     "legacy_visual_schema_json",
     "legacy_visual_export_ranges_json",
@@ -656,6 +682,7 @@ FUNCTION_ORDER = [
     "compute_runtime_visual_metrics",
     "lobe_point_at_angle",
     "cycle_observation_channels_from_tick",
+    "base_feature_channels_from_tick",
     "manifold_signed_distance",
     "manifold_regularized_distance",
     "manifold_mandelbrot_scale",

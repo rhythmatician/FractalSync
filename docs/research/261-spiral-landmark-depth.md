@@ -1,0 +1,11 @@
+# How landmark depth changes the measured spiral motion
+
+Run `.venv/Scripts/python.exe formal/checks/check_julia_spiral_robustness.py` from the repository root. The script evaluates the same nearest-root selection rule at nine Cartesian parameters on a 3 × 3 grid spaced by 0.00025 around the default anchor. It uses the quadratic dynamics and 60-digit arithmetic. The grid does not certify branch continuation between samples.
+
+For positive real motion, the original broad selection leaves 30–43% of squared relative landmark motion after a common turn-and-scale fit. Shifting all the depths by 32 leaves 22–32%. Restricting the selection to depths 768–1024 leaves roughly 1%. These are displacement-weighted fits, so the result depends on the radial span and weighting. The broad band's turn rates have both signs at eight of the nine points. At the default anchor its fitted angular rate changes from about 2.1 to 12.6 radians per unit of real parameter motion when the depths shift. A single fitted arrow is sensitive to the selection even when the broad-band deformation persists.
+
+There is a renderer-independent explanation worth proving. For relative displacement w at successive pullbacks, wₙ = wₙ₊₁(λ + wₙ₊₁), with λ = 2p. If Rₙ = wₙ′/wₙ, differentiating this identity gives
+`Rₙ₊₁ − Rₙ = −(λ′ + wₙ₊₁′)/(λ + wₙ₊₁)`.
+When the marked branch converges to the center locally uniformly in parameter on a complex neighborhood, the derivative of the relative displacement goes to zero there as well. The per-step difference then approaches −λ′/λ. The measured average difference between depths 1024 and 1088 agrees with that prediction within 2.4% at all nine samples. This is evidence for the deep-branch approximation, with the convergence hypothesis stated separately.
+
+For an atlas, expose the scale band with each result and distinguish the deep multiplier prediction from the fit over a broader spiral. The observed rates are Cartesian and the finite set of marked preimages has not been matched to visible arms. A further comparison should continue a second inverse-branch sequence and sample matching radii, then check which differences are due to depth and which are due to the selected branch.

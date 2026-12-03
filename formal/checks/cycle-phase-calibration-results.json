@@ -1,0 +1,5610 @@
+{
+  "schema": "cycle-clock-research-collection/1",
+  "experiment": "phase_calibration",
+  "base_commit": "3a50d9e143445fc679d791354b0da11a1beecad8",
+  "source_state": "Source hashes identify the tested worktree, including any uncommitted research files.",
+  "source_sha256": {
+    "runtime-core/src/cycle_bank.rs": "3e6516b83c56544bc574d5550dd5462e11e0afd8f33d48cf2e6755993feaf080",
+    "runtime-core/tests/support/cycle_phase_calibration.rs": "380dbdec841107e30b291b15fb5aaa5502d322ff49003f44fcd3b6b4cd22a639",
+    "runtime-core/src/controller.rs": "923b5344c9b9c6ce6154249d2cb45833092af8a0b3ec526f539b2ff545a71d62",
+    "Cargo.lock": "447397cfc6311106ba9acf2a40a6972bfad52b05a5b7da7d6cbf49a8ea3a6f05"
+  },
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "command": "cargo test -p runtime_core --release --lib cycle_phase_calibration -- --nocapture",
+  "log_sha256": "b07762219799a8e1444fce3d1737af7e0ac7b3bbc6799d82199d20985b4202f7",
+  "trace_file": "cycle-phase-calibration-results.traces.jsonl.gz",
+  "trace_sha256": "34d5848c995803cfd00c2f7f02d807e2069b51ffca60a40f05d2d7229ef13b69",
+  "trace_records": 0,
+  "records": [
+    {
+      "case": "amplitude_step",
+      "center_hz": 0.125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 3000,
+          "mean": 0.018254475039435267,
+          "peak": 0.4431515499738765,
+          "rms": 0.20210885505354484,
+          "sd": 0.2012827946747795
+        },
+        "late": {
+          "count": 15000,
+          "mean": -0.008959959653846682,
+          "peak": 1.6243699366071667,
+          "rms": 1.0340046023190974,
+          "sd": 1.0339657812229939
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 3000,
+          "mean": 0.017648179505056122,
+          "peak": 0.046643559139575075,
+          "rms": 0.022347473990440018,
+          "sd": 0.013709535145682733
+        },
+        "late": {
+          "count": 15000,
+          "mean": 0.0004549105868630117,
+          "peak": 0.05658739341951957,
+          "rms": 0.032099028187436415,
+          "sd": 0.03209580450675442
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 3000,
+          "mean": 2.700863890548133e-05,
+          "peak": 0.0010922598115670756,
+          "rms": 0.0005046629346736754,
+          "sd": 0.0005039396899014005
+        },
+        "late": {
+          "count": 15000,
+          "mean": -3.7038396468028793e-06,
+          "peak": 0.005244709866164016,
+          "rms": 0.003031480116783353,
+          "sd": 0.0030314778541207722
+        }
+      },
+      "record_id": 0
+    },
+    {
+      "case": "amplitude_step",
+      "center_hz": 0.5,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 750,
+          "mean": 0.018394788245936326,
+          "peak": 0.44269413303861427,
+          "rms": 0.20221550259536233,
+          "sd": 0.20137711204424935
+        },
+        "late": {
+          "count": 3750,
+          "mean": -0.008750533257278467,
+          "peak": 1.6234702775768426,
+          "rms": 1.033715932616296,
+          "sd": 1.0336788947794626
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 750,
+          "mean": 0.017662294857864906,
+          "peak": 0.046499690102344005,
+          "rms": 0.022344520502143694,
+          "sd": 0.013686523913125598
+        },
+        "late": {
+          "count": 3750,
+          "mean": 0.00045409418724765184,
+          "peak": 0.056758700011059204,
+          "rms": 0.032252392556902355,
+          "sd": 0.03224919571266295
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 750,
+          "mean": 0.00010940819287493116,
+          "peak": 0.004367412196718989,
+          "rms": 0.0020206315332695415,
+          "sd": 0.0020176673760992072
+        },
+        "late": {
+          "count": 3750,
+          "mean": -1.1789027522608509e-05,
+          "peak": 0.02097577675439144,
+          "rms": 0.01213086561750439,
+          "sd": 0.012130859889091964
+        }
+      },
+      "record_id": 1
+    },
+    {
+      "case": "amplitude_step",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.018768548051247096,
+          "peak": 0.43815690303470944,
+          "rms": 0.20291070877789974,
+          "sd": 0.2020408308753398
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.008004662856818527,
+          "peak": 1.6171734271134426,
+          "rms": 1.0336508246436844,
+          "sd": 1.0336198298499877
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.017216751022712806,
+          "peak": 0.044803206867875645,
+          "rms": 0.021790739159888963,
+          "sd": 0.013357387370149744
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.00044468278311331487,
+          "peak": 0.05675210679650888,
+          "rms": 0.03222917595418851,
+          "sd": 0.03222610804779947
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.0004499508160893592,
+          "peak": 0.016951815910857704,
+          "rms": 0.00793366018194049,
+          "sd": 0.007920890615682592
+        },
+        "late": {
+          "count": 960,
+          "mean": 1.3753252729927872e-06,
+          "peak": 0.08203128340203314,
+          "rms": 0.04753074277334941,
+          "sd": 0.04753074275345156
+        }
+      },
+      "record_id": 2
+    },
+    {
+      "case": "amplitude_step",
+      "center_hz": 6.0,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 63,
+          "mean": 0.024181861521897746,
+          "peak": 0.42957120415421457,
+          "rms": 0.21108803265482406,
+          "sd": 0.209698343110812
+        },
+        "late": {
+          "count": 313,
+          "mean": -0.0063002315829844046,
+          "peak": 1.6329751257592804,
+          "rms": 1.0474924998102857,
+          "sd": 1.047473553003035
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 63,
+          "mean": 0.019634118775536467,
+          "peak": 0.04871042722283647,
+          "rms": 0.025604245708445154,
+          "sd": 0.01643407369481342
+        },
+        "late": {
+          "count": 313,
+          "mean": 0.0005551799308474896,
+          "peak": 0.08134039707447727,
+          "rms": 0.05214227839716078,
+          "sd": 0.05213932270073523
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 63,
+          "mean": 0.001924598179165881,
+          "peak": 0.05066489058039991,
+          "rms": 0.02546605575164289,
+          "sd": 0.025393225817027174
+        },
+        "late": {
+          "count": 313,
+          "mean": 0.0003066574060205693,
+          "peak": 0.25854198063908473,
+          "rms": 0.14990034163607424,
+          "sd": 0.14990002796479762
+        }
+      },
+      "record_id": 3
+    },
+    {
+      "case": "amplitude_step",
+      "center_hz": 8.0,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 47,
+          "mean": 0.013566709511112543,
+          "peak": 0.43702486880873437,
+          "rms": 0.2143218838674736,
+          "sd": 0.21389206225931795
+        },
+        "late": {
+          "count": 234,
+          "mean": -0.011359028814410824,
+          "peak": 1.648976050288752,
+          "rms": 1.0612521992743558,
+          "sd": 1.061191407300799
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 47,
+          "mean": 0.011594570618701207,
+          "peak": 0.039111930904219605,
+          "rms": 0.020343910743072218,
+          "sd": 0.016716477992987634
+        },
+        "late": {
+          "count": 234,
+          "mean": 0.00014116990379456422,
+          "peak": 0.09508375279516912,
+          "rms": 0.061611994048379005,
+          "sd": 0.061611832318766116
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 47,
+          "mean": 0.001404748706709017,
+          "peak": 0.07069160681473008,
+          "rms": 0.034689459785194235,
+          "sd": 0.03466100548540979
+        },
+        "late": {
+          "count": 234,
+          "mean": -0.00022819050845667696,
+          "peak": 0.35136076266334193,
+          "rms": 0.20434065478333802,
+          "sd": 0.20434052737128575
+        }
+      },
+      "record_id": 4
+    },
+    {
+      "case": "dc_step",
+      "center_hz": 0.125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 3000,
+          "mean": -0.21651891097760217,
+          "peak": 1.342331880614168,
+          "rms": 0.7092634592517564,
+          "sd": 0.6754067040079192
+        },
+        "late": {
+          "count": 15000,
+          "mean": 0.0005601123168304232,
+          "peak": 0.9758318412268849,
+          "rms": 0.6645666966867376,
+          "sd": 0.6645664606488315
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 3000,
+          "mean": -0.21946844466712004,
+          "peak": 1.0654345649618833,
+          "rms": 0.34297536618668795,
+          "sd": 0.2635634716843136
+        },
+        "late": {
+          "count": 15000,
+          "mean": 0.004839218177970017,
+          "peak": 0.040074492511863014,
+          "rms": 0.016286366720596076,
+          "sd": 0.015550810537838338
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 3000,
+          "mean": -0.00026938639038401796,
+          "peak": 0.0037806737758698528,
+          "rms": 0.0018458165624194653,
+          "sd": 0.0018260530536591431
+        },
+        "late": {
+          "count": 15000,
+          "mean": 4.136508826124749e-05,
+          "peak": 0.0028627987451978476,
+          "rms": 0.0017519623053284645,
+          "sd": 0.0017514739075318727
+        }
+      },
+      "record_id": 5
+    },
+    {
+      "case": "dc_step",
+      "center_hz": 0.5,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 750,
+          "mean": -0.21624833039916289,
+          "peak": 1.3422116191944866,
+          "rms": 0.7100223066845827,
+          "sd": 0.6762901267867734
+        },
+        "late": {
+          "count": 3750,
+          "mean": 0.0005546151236440342,
+          "peak": 0.9757229073690823,
+          "rms": 0.6643771535393163,
+          "sd": 0.6643769220458134
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 750,
+          "mean": -0.2196977383003594,
+          "peak": 1.0631036110127567,
+          "rms": 0.34268762204149883,
+          "sd": 0.26299754768089373
+        },
+        "late": {
+          "count": 3750,
+          "mean": 0.0048352817360956864,
+          "peak": 0.04020821728052226,
+          "rms": 0.01636729305209352,
+          "sd": 0.01563676220915597
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 750,
+          "mean": -0.0010726574404448955,
+          "peak": 0.015132064644338972,
+          "rms": 0.007397566836381258,
+          "sd": 0.007319385296197079
+        },
+        "late": {
+          "count": 3750,
+          "mean": 0.00016539895623360286,
+          "peak": 0.011406721452745683,
+          "rms": 0.007009443165385977,
+          "sd": 0.007007491467997162
+        }
+      },
+      "record_id": 6
+    },
+    {
+      "case": "dc_step",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.2148355217343787,
+          "peak": 1.3438972282704214,
+          "rms": 0.722039051526744,
+          "sd": 0.6893374286448962
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.0005141885729757453,
+          "peak": 0.9736656533495065,
+          "rms": 0.6654846130622046,
+          "sd": 0.6654844144175456
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.2216171798329087,
+          "peak": 1.0565392848093254,
+          "rms": 0.34323406382102184,
+          "sd": 0.2620981651404708
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.0048667354612482875,
+          "peak": 0.040374745642445475,
+          "rms": 0.01636016650960944,
+          "sd": 0.015619536938474673
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.004059979623630615,
+          "peak": 0.059496194436056804,
+          "rms": 0.029550951459404947,
+          "sd": 0.02927072424132706
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.0006452673948490389,
+          "peak": 0.04464041575350519,
+          "rms": 0.027489930881541197,
+          "sd": 0.027482356701364917
+        }
+      },
+      "record_id": 7
+    },
+    {
+      "case": "dc_step",
+      "center_hz": 6.0,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 63,
+          "mean": -0.20499259432642117,
+          "peak": 1.3482198764722995,
+          "rms": 0.7178170974627477,
+          "sd": 0.6879239941164773
+        },
+        "late": {
+          "count": 313,
+          "mean": 0.0014838069293920072,
+          "peak": 0.9876827684162208,
+          "rms": 0.6750741086694811,
+          "sd": 0.6750724779702478
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 63,
+          "mean": -0.21936374203505388,
+          "peak": 1.0404171983951116,
+          "rms": 0.3363558427707683,
+          "sd": 0.2549800024441371
+        },
+        "late": {
+          "count": 313,
+          "mean": 0.004780472484683422,
+          "peak": 0.05677730358503652,
+          "rms": 0.02730286084885683,
+          "sd": 0.026881095464196095
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 63,
+          "mean": -0.011312956506780842,
+          "peak": 0.18442456893240067,
+          "rms": 0.09093949282630809,
+          "sd": 0.09023307802896799
+        },
+        "late": {
+          "count": 313,
+          "mean": 0.0021891738172821074,
+          "peak": 0.1392930245000965,
+          "rms": 0.08636183828545427,
+          "sd": 0.08633408730067564
+        }
+      },
+      "record_id": 8
+    },
+    {
+      "case": "dc_step",
+      "center_hz": 8.0,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 47,
+          "mean": -0.18429578417880702,
+          "peak": 1.2592169821564454,
+          "rms": 0.6870170213479724,
+          "sd": 0.6618364235638281
+        },
+        "late": {
+          "count": 234,
+          "mean": -0.0024188432307757544,
+          "peak": 1.0023483137267704,
+          "rms": 0.6824468812022277,
+          "sd": 0.6824425945528843
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 47,
+          "mean": -0.1907836565504252,
+          "peak": 0.9215877444940404,
+          "rms": 0.29406061377024045,
+          "sd": 0.2237705095944949
+        },
+        "late": {
+          "count": 234,
+          "mean": 0.003878729683533012,
+          "peak": 0.05968374840068691,
+          "rms": 0.032258035568202004,
+          "sd": 0.032023995921206735
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 47,
+          "mean": -0.014425424988607313,
+          "peak": 0.22861599810217115,
+          "rms": 0.11596891916563405,
+          "sd": 0.11506822900498395
+        },
+        "late": {
+          "count": 234,
+          "mean": 0.0020535922793799366,
+          "peak": 0.18237428529266708,
+          "rms": 0.1168997234364312,
+          "sd": 0.11688168418646341
+        }
+      },
+      "record_id": 9
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.23054664669348332,
+          "peak": 0.7260927430056725,
+          "rms": 0.3634720989276342,
+          "sd": 0.28099859500938806
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.035821050793732864,
+          "peak": 0.7260927432441306,
+          "rms": 0.34681904712593425,
+          "sd": 0.344964206504637
+        }
+      },
+      "q_cycles": 2.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.21360433711293347,
+          "peak": 0.2703016958365083,
+          "rms": 0.21557373111323605,
+          "sd": 0.029072679832207814
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.038379789895247235,
+          "peak": 0.2703016958226385,
+          "rms": 0.19542607301587142,
+          "sd": 0.19162030618387338
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.0552583046452793,
+          "peak": 0.11537655673745739,
+          "rms": 0.06389699004830374,
+          "sd": 0.03208340856209843
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.012165395063920186,
+          "peak": 0.11537655675799119,
+          "rms": 0.06267571441104847,
+          "sd": 0.061483724186763886
+        }
+      },
+      "record_id": 10
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 2.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -9.765836845065934e-05,
+          "peak": 0.2773478645999887,
+          "rms": 0.14579131674973653,
+          "sd": 0.14579128404148542
+        },
+        "late": {
+          "count": 960,
+          "mean": -9.959340642134625e-05,
+          "peak": 0.2773383672416827,
+          "rms": 0.1457882352104957,
+          "sd": 0.1457882011924978
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.02,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 1.9905830178264714e-06,
+          "peak": 0.04855617275698876,
+          "rms": 0.03356826404589103,
+          "sd": 0.03356826398687069
+        },
+        "late": {
+          "count": 960,
+          "mean": 4.6696678879243335e-08,
+          "peak": 0.04855228529444844,
+          "rms": 0.03356817652586164,
+          "sd": 0.033568176525829156
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 1.7399445418828097e-07,
+          "peak": 0.045348609368800696,
+          "rms": 0.028347928008148036,
+          "sd": 0.028347928007614064
+        },
+        "late": {
+          "count": 960,
+          "mean": 4.065562271097593e-09,
+          "peak": 0.045348623947067734,
+          "rms": 0.028347911162088173,
+          "sd": 0.02834791116208788
+        }
+      },
+      "record_id": 11
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 2.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -9.331943753151013e-05,
+          "peak": 0.35715075943809893,
+          "rms": 0.16598460028859116,
+          "sd": 0.16598457405568132
+        },
+        "late": {
+          "count": 960,
+          "mean": -9.516663419137928e-05,
+          "peak": 0.3571412416566915,
+          "rms": 0.16598191566876142,
+          "sd": 0.1659818883866055
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 1.7898073728280413e-06,
+          "peak": 0.1420707318465304,
+          "rms": 0.1004149789495268,
+          "sd": 0.10041497893357595
+        },
+        "late": {
+          "count": 960,
+          "mean": -8.446924274115493e-08,
+          "peak": 0.14206776703061053,
+          "rms": 0.10041461140264314,
+          "sd": 0.10041461140260761
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 1.679813270682081e-07,
+          "peak": 0.12393727180510594,
+          "rms": 0.08356317250433437,
+          "sd": 0.08356317250416553
+        },
+        "late": {
+          "count": 960,
+          "mean": 3.925057471867073e-09,
+          "peak": 0.12393727813319422,
+          "rms": 0.083563163340839,
+          "sd": 0.08356316334083892
+        }
+      },
+      "record_id": 12
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 2.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -8.145207284441607e-05,
+          "peak": 0.4753956723113504,
+          "rms": 0.2209039096411828,
+          "sd": 0.2209038946246075
+        },
+        "late": {
+          "count": 960,
+          "mean": -8.31539138701487e-05,
+          "peak": 0.4753861917153728,
+          "rms": 0.2209019454932319,
+          "sd": 0.2209019298424561
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.12,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -2.248658502512768e-06,
+          "peak": 0.2835102929659854,
+          "rms": 0.2009539368853918,
+          "sd": 0.20095393687281063
+        },
+        "late": {
+          "count": 960,
+          "mean": -4.0051132748371765e-06,
+          "peak": 0.28350677864700913,
+          "rms": 0.20095314358039326,
+          "sd": 0.20095314354048113
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 1.5781013555417797e-07,
+          "peak": 0.24182969576368873,
+          "rms": 0.1668521211378407,
+          "sd": 0.16685212113776607
+        },
+        "late": {
+          "count": 960,
+          "mean": 3.6873946352341166e-09,
+          "peak": 0.24182966541359963,
+          "rms": 0.1668521030649546,
+          "sd": 0.16685210306495454
+        }
+      },
+      "record_id": 13
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 4.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -9.856605483922938e-05,
+          "peak": 0.3135463529552851,
+          "rms": 0.15333532579310133,
+          "sd": 0.1533352941132907
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.00010053513876548218,
+          "peak": 0.313536687993917,
+          "rms": 0.15333236526626165,
+          "sd": 0.153332332307417
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.02,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 2.0795168277724465e-06,
+          "peak": 0.09226713853253443,
+          "rms": 0.06207893590850222,
+          "sd": 0.06207893587367245
+        },
+        "late": {
+          "count": 960,
+          "mean": 4.331929931803795e-08,
+          "peak": 0.09226788689302623,
+          "rms": 0.06207871262813838,
+          "sd": 0.06207871262812327
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 1.7283400612540709e-07,
+          "peak": 0.04927999666753857,
+          "rms": 0.02881322055819757,
+          "sd": 0.028813220557679202
+        },
+        "late": {
+          "count": 960,
+          "mean": 3.894314182471363e-09,
+          "peak": 0.049279309026034834,
+          "rms": 0.0288131502176374,
+          "sd": 0.028813150217637137
+        }
+      },
+      "record_id": 14
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 4.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.00010186903738921653,
+          "peak": 0.4640610040838453,
+          "rms": 0.2188013865185289,
+          "sd": 0.21880136280455362
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.00010380710076856777,
+          "peak": 0.464051861828807,
+          "rms": 0.21879929634832224,
+          "sd": 0.2187992717232093
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 2.170376250720807e-06,
+          "peak": 0.26887498537719523,
+          "rms": 0.18623826734346707,
+          "sd": 0.18623826733082058
+        },
+        "late": {
+          "count": 960,
+          "mean": 2.918496049275632e-08,
+          "peak": 0.2688754729422982,
+          "rms": 0.18623784121689158,
+          "sd": 0.18623784121688927
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 1.6338202011786929e-07,
+          "peak": 0.12908048957584728,
+          "rms": 0.08499480468181417,
+          "sd": 0.08499480468165714
+        },
+        "late": {
+          "count": 960,
+          "mean": 3.3737158987764044e-09,
+          "peak": 0.12907974491333474,
+          "rms": 0.08499472198897096,
+          "sd": 0.0849947219889709
+        }
+      },
+      "record_id": 15
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 4.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.0001158999241313019,
+          "peak": 0.7040166584900192,
+          "rms": 0.36095619824598435,
+          "sd": 0.36095617963875054
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.00011775113469848127,
+          "peak": 0.7040079666977022,
+          "rms": 0.3609549424386249,
+          "sd": 0.3609549232321694
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.12,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 2.192290681583368e-06,
+          "peak": 0.5342753764878836,
+          "rms": 0.37366666637464113,
+          "sd": 0.3736666663682101
+        },
+        "late": {
+          "count": 960,
+          "mean": -7.292857360970591e-08,
+          "peak": 0.5342754342138534,
+          "rms": 0.3736658978647036,
+          "sd": 0.3736658978646965
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 1.449985271503862e-07,
+          "peak": 0.2484090671688799,
+          "rms": 0.1698012370699706,
+          "sd": 0.16980123706990868
+        },
+        "late": {
+          "count": 960,
+          "mean": 2.452778248100233e-09,
+          "peak": 0.2484082600905031,
+          "rms": 0.16980111457670377,
+          "sd": 0.16980111457670374
+        }
+      },
+      "record_id": 16
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 8.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -9.98076496531904e-05,
+          "peak": 0.38016504212564683,
+          "rms": 0.17614152628945778,
+          "sd": 0.1761414980122879
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.00010170649165688327,
+          "peak": 0.3801606210383639,
+          "rms": 0.17613932950184555,
+          "sd": 0.17613930013812723
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.02,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 2.0657128539195804e-06,
+          "peak": 0.15490124911278969,
+          "rms": 0.10627794228674328,
+          "sd": 0.10627794226666777
+        },
+        "late": {
+          "count": 960,
+          "mean": 5.4639107630964174e-08,
+          "peak": 0.1549005940116004,
+          "rms": 0.10627869717724918,
+          "sd": 0.10627869717723513
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 1.6212354977720075e-07,
+          "peak": 0.05138990539335486,
+          "rms": 0.030242823427576726,
+          "sd": 0.030242823427142174
+        },
+        "late": {
+          "count": 960,
+          "mean": 3.885845133166921e-09,
+          "peak": 0.051389583861265686,
+          "rms": 0.03024277800503067,
+          "sd": 0.030242778005030422
+        }
+      },
+      "record_id": 17
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 8.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.00011358533968134725,
+          "peak": 0.6696651202749209,
+          "rms": 0.3405664188233559,
+          "sd": 0.3405663998819263
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.00011525992368347875,
+          "peak": 0.6696606603218598,
+          "rms": 0.3405654835686415,
+          "sd": 0.3405654640645358
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 2.0817637564526e-06,
+          "peak": 0.4571694951244254,
+          "rms": 0.3199711923083853,
+          "sd": 0.3199711923016132
+        },
+        "late": {
+          "count": 960,
+          "mean": 6.157821629641328e-08,
+          "peak": 0.4571695155044395,
+          "rms": 0.31997191732039126,
+          "sd": 0.3199719173203853
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 1.265604487656983e-07,
+          "peak": 0.13616716234638915,
+          "rms": 0.08950468463944977,
+          "sd": 0.0895046846393603
+        },
+        "late": {
+          "count": 960,
+          "mean": 3.262491674038692e-09,
+          "peak": 0.1361667644363156,
+          "rms": 0.08950457303481686,
+          "sd": 0.0895045730348168
+        }
+      },
+      "record_id": 18
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 8.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.00017773962006269647,
+          "peak": 1.132992632749371,
+          "rms": 0.6414220396486934,
+          "sd": 0.6414220150226506
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.00017891800283296178,
+          "peak": 1.132987639502609,
+          "rms": 0.6414210736562329,
+          "sd": 0.6414210487025374
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.12,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 1.783525675110494e-06,
+          "peak": 0.9180916473655785,
+          "rms": 0.6503179004325028,
+          "sd": 0.6503179004300571
+        },
+        "late": {
+          "count": 960,
+          "mean": -1.0153178138979276e-07,
+          "peak": 0.9180931929858858,
+          "rms": 0.6503181311883155,
+          "sd": 0.6503181311883075
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 5.0287753765541433e-08,
+          "peak": 0.26632761928190773,
+          "rms": 0.18004324334064759,
+          "sd": 0.18004324334064056
+        },
+        "late": {
+          "count": 960,
+          "mean": 1.8507337704032345e-09,
+          "peak": 0.2663270652301941,
+          "rms": 0.18004298362244642,
+          "sd": 0.18004298362244642
+        }
+      },
+      "record_id": 19
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 16.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.13486677280318046,
+          "peak": 0.3864247625931583,
+          "rms": 0.21837298176849018,
+          "sd": 0.17174898183138276
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.0116696128618801,
+          "peak": 0.4676086407754312,
+          "rms": 0.21459652406985472,
+          "sd": 0.2142789963540934
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.02,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.1339905480362655,
+          "peak": 0.23135059149155524,
+          "rms": 0.1617393246352254,
+          "sd": 0.09058775949542001
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.010693613304320327,
+          "peak": 0.23201559331305788,
+          "rms": 0.16182544050366857,
+          "sd": 0.16147173074165036
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.014838106041341182,
+          "peak": 0.05135005094106937,
+          "rms": 0.032608369759639294,
+          "sd": 0.0290368109042173
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.0013714187006883178,
+          "peak": 0.05381818358686119,
+          "rms": 0.03226622173888168,
+          "sd": 0.03223706370081002
+        }
+      },
+      "record_id": 20
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 16.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.41106909834136124,
+          "peak": 0.8687360496576559,
+          "rms": 0.5228860572075285,
+          "sd": 0.3231594423977969
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.029786141104817306,
+          "peak": 0.9520768854105697,
+          "rms": 0.5152206565460177,
+          "sd": 0.5143589318071511
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.4091383315454629,
+          "peak": 0.6835974130033335,
+          "rms": 0.499400908885686,
+          "sd": 0.28636880670918774
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.02604435257325816,
+          "peak": 0.6857193972831794,
+          "rms": 0.49939590161482833,
+          "sd": 0.49871631038971154
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.043656112496414566,
+          "peak": 0.14517096385213502,
+          "rms": 0.0974604790336843,
+          "sd": 0.08713603626041072
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.0045697665959701815,
+          "peak": 0.146905131431033,
+          "rms": 0.096857380940224,
+          "sd": 0.09674951925388582
+        }
+      },
+      "record_id": 21
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 16.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.8247671205924325,
+          "peak": 1.8916101251002075,
+          "rms": 1.1272779564534101,
+          "sd": 0.7684496001010376
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.0151338841227588,
+          "peak": 1.9863681445177974,
+          "rms": 1.1184735381808821,
+          "sd": 1.1183711464277948
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.12,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.8056516828547945,
+          "peak": 1.8811783296167093,
+          "rms": 1.1034429936757624,
+          "sd": 0.7539972189639469
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.0005231814656026253,
+          "peak": 1.8811009483296672,
+          "rms": 1.1032815616342995,
+          "sd": 1.1032814375866988
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.07088905848601197,
+          "peak": 0.3449974940637559,
+          "rms": 0.21262630182426148,
+          "sd": 0.20046118231325663
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.014989947473903338,
+          "peak": 0.3520493892937431,
+          "rms": 0.21125457212478185,
+          "sd": 0.21072208170563017
+        }
+      },
+      "record_id": 22
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.2165144625003964,
+          "peak": 0.48235698824858275,
+          "rms": 0.2637787809769851,
+          "sd": 0.1506676236683539
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.011220994499526522,
+          "peak": 0.4823627778464612,
+          "rms": 0.21817696033144648,
+          "sd": 0.21788821744626571
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.02,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.21771381628648956,
+          "peak": 0.24148932677560708,
+          "rms": 0.21853293905002966,
+          "sd": 0.01890342952526461
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.012365081407412541,
+          "peak": 0.24150067415600063,
+          "rms": 0.1656495655723203,
+          "sd": 0.16518741881900845
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.03545920541504329,
+          "peak": 0.05036121310838415,
+          "rms": 0.03627231606657391,
+          "sd": 0.007637124076980832
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.004368919808922174,
+          "peak": 0.05036207595257913,
+          "rms": 0.028832723339237247,
+          "sd": 0.028499797803847725
+        }
+      },
+      "record_id": 23
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.6106496720660061,
+          "peak": 1.0648196583565621,
+          "rms": 0.6448248408899171,
+          "sd": 0.2071377643849286
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.05634889956252349,
+          "peak": 1.0648913978237218,
+          "rms": 0.5972393183620824,
+          "sd": 0.594575146567444
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.6022853935156058,
+          "peak": 0.806225846209891,
+          "rms": 0.6091810163710457,
+          "sd": 0.09139920932159128
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.06034170179801745,
+          "peak": 0.8277612588737071,
+          "rms": 0.5811324723089645,
+          "sd": 0.5779912018327342
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.09552190344068458,
+          "peak": 0.13200071565236549,
+          "rms": 0.09706906325862628,
+          "sd": 0.017261778731513303
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.016252482126042054,
+          "peak": 0.1375959269665401,
+          "rms": 0.0881481942767068,
+          "sd": 0.08663694927100521
+        }
+      },
+      "record_id": 24
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 1.0551582703961868,
+          "peak": 3.041138891821717,
+          "rms": 1.5113631675142252,
+          "sd": 1.0820626823493913
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.08102885150570985,
+          "peak": 3.111362339458914,
+          "rms": 1.257498110477164,
+          "sd": 1.254884784781975
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.12,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.9583687823013106,
+          "peak": 3.1383358883776182,
+          "rms": 1.5295766739799832,
+          "sd": 1.1921132826598195
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.017647593382902664,
+          "peak": 3.1383187727812256,
+          "rms": 1.2906982159747695,
+          "sd": 1.2905775634064947
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.17585226820049704,
+          "peak": 0.22982437389860122,
+          "rms": 0.17728849262742244,
+          "sd": 0.02252086558825117
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.003080679733751811,
+          "peak": 0.3932107481876377,
+          "rms": 0.17118856663755777,
+          "sd": 0.17116084470403742
+        }
+      },
+      "record_id": 25
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 64.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.03665333701227184,
+          "peak": 0.3241979982171941,
+          "rms": 0.14708241632531324,
+          "sd": 0.14244216397526963
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.05654468985686449,
+          "peak": 0.40297076666578846,
+          "rms": 0.19294954156755173,
+          "sd": 0.18447824706484878
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.02,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.0295277480559335,
+          "peak": 0.1150186639927,
+          "rms": 0.05763421872705095,
+          "sd": 0.049495608522603964
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.05372932598398308,
+          "peak": 0.16117904433925645,
+          "rms": 0.12682600458804172,
+          "sd": 0.11488252682228425
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.002104646882603705,
+          "peak": 0.019331207582012233,
+          "rms": 0.008829817708966525,
+          "sd": 0.008575321700853289
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.006159920600415704,
+          "peak": 0.03543094786059675,
+          "rms": 0.020493782948367532,
+          "sd": 0.01954611259896387
+        }
+      },
+      "record_id": 26
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 64.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.09529615140163054,
+          "peak": 0.68758091850885,
+          "rms": 0.3269271695288813,
+          "sd": 0.31272994372813645
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.15055322540013466,
+          "peak": 0.9716690721540999,
+          "rms": 0.44346871208547206,
+          "sd": 0.41713094457300043
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.1146053442320845,
+          "peak": 0.532047913614754,
+          "rms": 0.3126693700022135,
+          "sd": 0.2909084907853782
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.1446722559082357,
+          "peak": 0.7581167222572844,
+          "rms": 0.41410720002415913,
+          "sd": 0.3880138032110081
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.03952432950696156,
+          "peak": 0.09744379972280282,
+          "rms": 0.047548929800473254,
+          "sd": 0.026433465572933513
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.010064035789940284,
+          "peak": 0.10209635308966014,
+          "rms": 0.051713790289783464,
+          "sd": 0.05072505583786482
+        }
+      },
+      "record_id": 27
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 64.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.06090047887324893,
+          "peak": 0.8140509923541046,
+          "rms": 0.45046773484999075,
+          "sd": 0.44633206451462853
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.34719441355247166,
+          "peak": 3.1338527826708926,
+          "rms": 0.9537992378620451,
+          "sd": 0.8883631157044811
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.12,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.04779104511524679,
+          "peak": 0.6446261433189235,
+          "rms": 0.42618240369140625,
+          "sd": 0.4234943414297022
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.31406458097612266,
+          "peak": 3.1375093215381895,
+          "rms": 0.9745031435677755,
+          "sd": 0.9225073527077
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.01404845495945034,
+          "peak": 0.23524404584765546,
+          "rms": 0.09143587959041463,
+          "sd": 0.09035021300320822
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.06022075832869744,
+          "peak": 0.45210704155121695,
+          "rms": 0.1371736040238905,
+          "sd": 0.12324795295346584
+        }
+      },
+      "record_id": 28
+    },
+    {
+      "case": "fm",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 1.0018201507491844,
+          "peak": 1.5416182478233438,
+          "rms": 1.0347856307683305,
+          "sd": 0.2591094116343382
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.0027895864043454934,
+          "peak": 1.5435445212101442,
+          "rms": 0.8874197734105446,
+          "sd": 0.8874153888950286
+        }
+      },
+      "q_cycles": 6.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.9985302353347603,
+          "peak": 1.3609906710703896,
+          "rms": 1.0244356492243287,
+          "sd": 0.22892306245544652
+        },
+        "late": {
+          "count": 960,
+          "mean": -4.036979979478902e-05,
+          "peak": 1.37071963618817,
+          "rms": 0.8824124535927957,
+          "sd": 0.8824124526693495
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.12318618181459384,
+          "peak": 0.1645416824998691,
+          "rms": 0.12518834495238804,
+          "sd": 0.022299917530339147
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.013952517292652572,
+          "peak": 0.16476713254482456,
+          "rms": 0.10093887961109353,
+          "sd": 0.0999699188673326
+        }
+      },
+      "record_id": 29
+    },
+    {
+      "case": "pulse",
+      "center_hz": 0.125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 3000,
+          "mean": -2.784399745308974e-06,
+          "peak": 0.07939300304150976,
+          "rms": 0.02981146236994247,
+          "sd": 0.02981146223991057
+        },
+        "late": {
+          "count": 15000,
+          "mean": -3.4839835634916956e-06,
+          "peak": 0.07938899665190746,
+          "rms": 0.029810788804049384,
+          "sd": 0.029810788600462997
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 3000,
+          "mean": 6.877677072054667e-07,
+          "peak": 0.0007604956823428211,
+          "rms": 0.0004804549361245011,
+          "sd": 0.00048045444385704184
+        },
+        "late": {
+          "count": 15000,
+          "mean": 1.6318002847507767e-08,
+          "peak": 0.0007592840111954047,
+          "rms": 0.000480448501533392,
+          "sd": 0.0004804485012562788
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 3000,
+          "mean": 3.874280927583055e-09,
+          "peak": 0.00019745113470967524,
+          "rms": 7.41600377826556e-05,
+          "sd": 7.41600376814552e-05
+        },
+        "late": {
+          "count": 15000,
+          "mean": 9.040566570546933e-11,
+          "peak": 0.0001974378540245958,
+          "rms": 7.415836545451534e-05,
+          "sd": 7.415836545446024e-05
+        }
+      },
+      "record_id": 30
+    },
+    {
+      "case": "pulse",
+      "center_hz": 0.5,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 750,
+          "mean": -2.798886062331955e-06,
+          "peak": 0.07942569230703356,
+          "rms": 0.029813451140499332,
+          "sd": 0.029813451009119654
+        },
+        "late": {
+          "count": 3750,
+          "mean": -3.4931452917930983e-06,
+          "peak": 0.07942332159642973,
+          "rms": 0.029812781858195976,
+          "sd": 0.029812781653551133
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 750,
+          "mean": 6.850776930680998e-07,
+          "peak": 0.0007709436006138048,
+          "rms": 0.0004856757529318171,
+          "sd": 0.0004856752697579339
+        },
+        "late": {
+          "count": 3750,
+          "mean": 1.6243998872293256e-08,
+          "peak": 0.0007698350183105163,
+          "rms": 0.0004856696623417099,
+          "sd": 0.0004856696620700566
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 750,
+          "mean": 1.5421806596416232e-08,
+          "peak": 0.0007906526417762461,
+          "rms": 0.00029680845109001367,
+          "sd": 0.0002968084506893645
+        },
+        "late": {
+          "count": 3750,
+          "mean": 3.593736112398697e-10,
+          "peak": 0.0007906212251693745,
+          "rms": 0.0002968018275105901,
+          "sd": 0.00029680182751037253
+        }
+      },
+      "record_id": 31
+    },
+    {
+      "case": "pulse",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 0.9,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.006574826104388347,
+          "peak": 0.17358751544513495,
+          "rms": 0.08904324161927357,
+          "sd": 0.08880017195797195
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.00928512700712405,
+          "peak": 0.1735873112668429,
+          "rms": 0.08908547425798223,
+          "sd": 0.08860027167131707
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.001044054024949485,
+          "peak": 0.04789243627139683,
+          "rms": 0.02638523348624137,
+          "sd": 0.02636456897649684
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.00029842621196876824,
+          "peak": 0.04789482761295005,
+          "rms": 0.026283545112870187,
+          "sd": 0.026281850876532502
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.0008826107227603552,
+          "peak": 0.03885565298880911,
+          "rms": 0.024542722987765123,
+          "sd": 0.02452684753420714
+        },
+        "late": {
+          "count": 960,
+          "mean": -9.846577520381908e-08,
+          "peak": 0.03884932576351163,
+          "rms": 0.024304049990842954,
+          "sd": 0.024304049990643492
+        }
+      },
+      "record_id": 32
+    },
+    {
+      "case": "pulse",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 0.97,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.005906883143898756,
+          "peak": 0.1762166417675175,
+          "rms": 0.11176909367828802,
+          "sd": 0.11161289814887099
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.005397179692365321,
+          "peak": 0.17618420196927786,
+          "rms": 0.11019408404358572,
+          "sd": 0.1100618308478155
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.00012871740865664597,
+          "peak": 0.015255268318476567,
+          "rms": 0.00810166467787415,
+          "sd": 0.008100642096860124
+        },
+        "late": {
+          "count": 960,
+          "mean": -3.801309048381274e-05,
+          "peak": 0.015230770282343542,
+          "rms": 0.007978910993572522,
+          "sd": 0.00797882044216464
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 6.485730554825948e-05,
+          "peak": 0.01090346259892816,
+          "rms": 0.006847090291605738,
+          "sd": 0.006846783112624393
+        },
+        "late": {
+          "count": 960,
+          "mean": 4.934685174200458e-05,
+          "peak": 0.010907016288322025,
+          "rms": 0.006744978862511195,
+          "sd": 0.006744798347166946
+        }
+      },
+      "record_id": 33
+    },
+    {
+      "case": "pulse",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -2.989101791565455e-06,
+          "peak": 0.07693702604303354,
+          "rms": 0.030017670928577902,
+          "sd": 0.030017670779753404
+        },
+        "late": {
+          "count": 960,
+          "mean": -3.636562436722575e-06,
+          "peak": 0.07693311150222115,
+          "rms": 0.030017033756986406,
+          "sd": 0.03001703353670171
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 6.554027445204724e-07,
+          "peak": 0.000769126225335981,
+          "rms": 0.00048468153283346826,
+          "sd": 0.00048468108970439814
+        },
+        "late": {
+          "count": 960,
+          "mean": 1.5559577152638817e-08,
+          "peak": 0.0007679617802693883,
+          "rms": 0.0004846839524578328,
+          "sd": 0.000484683952208082
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 5.7137350715358304e-08,
+          "peak": 0.0030042099427058933,
+          "rms": 0.0011696236891714144,
+          "sd": 0.0011696236877758045
+        },
+        "late": {
+          "count": 960,
+          "mean": 1.3350739324254532e-09,
+          "peak": 0.0030040068683736543,
+          "rms": 0.0011695996466172883,
+          "sd": 0.0011695996466165263
+        }
+      },
+      "record_id": 34
+    },
+    {
+      "case": "pulse",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.03,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.006821384557018972,
+          "peak": 0.16718605046392554,
+          "rms": 0.10645457903833093,
+          "sd": 0.10623580427969428
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.0046532650009345625,
+          "peak": 0.16718062004541423,
+          "rms": 0.10684665842673943,
+          "sd": 0.10674528346391426
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.00015153741464031997,
+          "peak": 0.012766218751195879,
+          "rms": 0.007070217470787726,
+          "sd": 0.0070685933180652085
+        },
+        "late": {
+          "count": 960,
+          "mean": -5.377313144050433e-05,
+          "peak": 0.012736714530966253,
+          "rms": 0.007138517099359008,
+          "sd": 0.00713831456494991
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.00015720272969609503,
+          "peak": 0.010715897419455445,
+          "rms": 0.0065241357026596,
+          "sd": 0.006522241483454425
+        },
+        "late": {
+          "count": 960,
+          "mean": -1.7896755803805767e-05,
+          "peak": 0.010723036409392428,
+          "rms": 0.006550286859582113,
+          "sd": 0.00655026241069362
+        }
+      },
+      "record_id": 35
+    },
+    {
+      "case": "pulse",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.1,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.005793433257665385,
+          "peak": 0.1691915662970871,
+          "rms": 0.0827807308142197,
+          "sd": 0.08257775442106233
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.008468738655459045,
+          "peak": 0.16940142426713578,
+          "rms": 0.0842595737404181,
+          "sd": 0.08383290662086393
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.0005703798133656068,
+          "peak": 0.03748623937269002,
+          "rms": 0.018797090731535283,
+          "sd": 0.018788434922528133
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.00016209135953773786,
+          "peak": 0.03753629954197635,
+          "rms": 0.019190047370081197,
+          "sd": 0.019189362794452648
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.0006452631627520249,
+          "peak": 0.03848598985370799,
+          "rms": 0.022886920032315097,
+          "sd": 0.022877822099500233
+        },
+        "late": {
+          "count": 960,
+          "mean": 8.567009859572483e-08,
+          "peak": 0.038487141424806914,
+          "rms": 0.02308524659905154,
+          "sd": 0.023085246598892578
+        }
+      },
+      "record_id": 36
+    },
+    {
+      "case": "pulse",
+      "center_hz": 6.0,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 63,
+          "mean": -0.00031506426826512424,
+          "peak": 0.09471316609608493,
+          "rms": 0.03345248485402192,
+          "sd": 0.03345100114219945
+        },
+        "late": {
+          "count": 313,
+          "mean": -0.00012100940691947001,
+          "peak": 0.09471165824152195,
+          "rms": 0.03332095188292152,
+          "sd": 0.03332073215143101
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 63,
+          "mean": -0.0004367288399500407,
+          "peak": 0.00985203336261975,
+          "rms": 0.003829128358821096,
+          "sd": 0.0038041414154423637
+        },
+        "late": {
+          "count": 313,
+          "mean": -0.00019592591255980786,
+          "peak": 0.00985216450618509,
+          "rms": 0.0038937599408647816,
+          "sd": 0.003888827524315126
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 63,
+          "mean": -2.752914713079224e-05,
+          "peak": 0.011417742228304384,
+          "rms": 0.004026936182787792,
+          "sd": 0.004026842083606429
+        },
+        "late": {
+          "count": 313,
+          "mean": -1.2890174437455476e-05,
+          "peak": 0.011417526151524804,
+          "rms": 0.004010740491367822,
+          "sd": 0.004010719777359217
+        }
+      },
+      "record_id": 37
+    },
+    {
+      "case": "pulse",
+      "center_hz": 8.0,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 47,
+          "mean": 0.003030113500316737,
+          "peak": 0.10249371774191474,
+          "rms": 0.04663422512118857,
+          "sd": 0.04653567840731338
+        },
+        "late": {
+          "count": 234,
+          "mean": 0.0007467913079770325,
+          "peak": 0.10291644447504211,
+          "rms": 0.04810548913340563,
+          "sd": 0.048099692176837655
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 47,
+          "mean": 0.0028008651514439824,
+          "peak": 0.05617900581780333,
+          "rms": 0.032026466312088726,
+          "sd": 0.03190375681393621
+        },
+        "late": {
+          "count": 234,
+          "mean": 0.0010066031532842746,
+          "peak": 0.055695798344459035,
+          "rms": 0.03298551868817919,
+          "sd": 0.032970156099418405
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 47,
+          "mean": 0.0003941047350357607,
+          "peak": 0.017363331362032497,
+          "rms": 0.0074265032858936274,
+          "sd": 0.007416038869451214
+        },
+        "late": {
+          "count": 234,
+          "mean": 0.00016144167719646515,
+          "peak": 0.017266674393898285,
+          "rms": 0.007703934219381159,
+          "sd": 0.007702242468360496
+        }
+      },
+      "record_id": 38
+    },
+    {
+      "case": "rate_step",
+      "center_hz": 0.125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 3000,
+          "mean": -0.6374057589990486,
+          "peak": 1.1692534815051232,
+          "rms": 0.6991373549989863,
+          "sd": 0.28724021227854807
+        },
+        "late": {
+          "count": 15000,
+          "mean": -0.03447408974841744,
+          "peak": 1.095836489173628,
+          "rms": 0.2442964256226173,
+          "sd": 0.24185177425027307
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 3000,
+          "mean": -0.6431927998929775,
+          "peak": 0.9647082130509403,
+          "rms": 0.6886768954423131,
+          "sd": 0.24612778892659584
+        },
+        "late": {
+          "count": 15000,
+          "mean": -0.016728393990770432,
+          "peak": 0.8624776468285589,
+          "rms": 0.19014420278742347,
+          "sd": 0.18940691298934784
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 3000,
+          "mean": -0.005714357378322279,
+          "peak": 0.00784546197576122,
+          "rms": 0.005859884118554454,
+          "sd": 0.001297829586540715
+        },
+        "late": {
+          "count": 15000,
+          "mean": 0.0002916101449536717,
+          "peak": 0.007909803425373618,
+          "rms": 0.0018566862359647301,
+          "sd": 0.001833643177442377
+        }
+      },
+      "record_id": 39
+    },
+    {
+      "case": "rate_step",
+      "center_hz": 0.5,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 750,
+          "mean": -0.636982110687524,
+          "peak": 1.168365590980173,
+          "rms": 0.6984797999323297,
+          "sd": 0.2865795205131976
+        },
+        "late": {
+          "count": 3750,
+          "mean": -0.03439859504009598,
+          "peak": 1.0953118236155959,
+          "rms": 0.24384809428024845,
+          "sd": 0.2414096720170433
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 750,
+          "mean": -0.6425475007702118,
+          "peak": 0.9637560060100583,
+          "rms": 0.6880337234878425,
+          "sd": 0.24601445874277306
+        },
+        "late": {
+          "count": 3750,
+          "mean": -0.01661066947395278,
+          "peak": 0.8624718012083648,
+          "rms": 0.18957959364641225,
+          "sd": 0.18885049109484967
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 750,
+          "mean": -0.022847263215650893,
+          "peak": 0.03138183579995407,
+          "rms": 0.023430883946180595,
+          "sd": 0.005197007413324435
+        },
+        "late": {
+          "count": 3750,
+          "mean": 0.0011670603604494185,
+          "peak": 0.03163386478300956,
+          "rms": 0.007427018103116493,
+          "sd": 0.007334750712811431
+        }
+      },
+      "record_id": 40
+    },
+    {
+      "case": "rate_step",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.6374928508600497,
+          "peak": 1.1656240586562632,
+          "rms": 0.6969988250959793,
+          "sd": 0.28179820313036424
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.03414365805279486,
+          "peak": 1.093833357159788,
+          "rms": 0.2422930110008248,
+          "sd": 0.23987520462652995
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.6418980628525529,
+          "peak": 0.9599446777338727,
+          "rms": 0.6868138329149174,
+          "sd": 0.2442951452432488
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.016155306701245032,
+          "peak": 0.8624843475739183,
+          "rms": 0.18741422454520862,
+          "sd": 0.18671662386426813
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.08897817142480796,
+          "peak": 0.12257996281734584,
+          "rms": 0.09129739801869217,
+          "sd": 0.02044749116348964
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.004571814746193139,
+          "peak": 0.12327431000701905,
+          "rms": 0.029041505462940945,
+          "sd": 0.028679392418259484
+        }
+      },
+      "record_id": 41
+    },
+    {
+      "case": "rate_step",
+      "center_hz": 6.0,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 63,
+          "mean": -0.6283070567753724,
+          "peak": 1.1575242585302732,
+          "rms": 0.6894358186233278,
+          "sd": 0.2838168254474833
+        },
+        "late": {
+          "count": 313,
+          "mean": -0.03583482354916578,
+          "peak": 1.0781564124064928,
+          "rms": 0.24289693774077123,
+          "sd": 0.24023902219465565
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 63,
+          "mean": -0.6315124859984766,
+          "peak": 0.9538513215324116,
+          "rms": 0.6783613827652157,
+          "sd": 0.24772191193989956
+        },
+        "late": {
+          "count": 313,
+          "mean": -0.016900224945058454,
+          "peak": 0.8629321282908293,
+          "rms": 0.18626697299870204,
+          "sd": 0.18549869979842343
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 63,
+          "mean": -0.27226837884069743,
+          "peak": 0.37653397704043456,
+          "rms": 0.27962405228953285,
+          "sd": 0.06371452347995606
+        },
+        "late": {
+          "count": 313,
+          "mean": 0.014000410061891644,
+          "peak": 0.37231795684782654,
+          "rms": 0.09019135937542931,
+          "sd": 0.0890980910238077
+        }
+      },
+      "record_id": 42
+    },
+    {
+      "case": "rate_step",
+      "center_hz": 8.0,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 47,
+          "mean": -0.6149664307664179,
+          "peak": 1.1666511757142786,
+          "rms": 0.6812529232260239,
+          "sd": 0.2931242644927497
+        },
+        "late": {
+          "count": 234,
+          "mean": -0.036339800077342034,
+          "peak": 1.1001995326860268,
+          "rms": 0.24332662074110512,
+          "sd": 0.24059772087786788
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 47,
+          "mean": -0.618170868832067,
+          "peak": 0.9484407922449947,
+          "rms": 0.667766901931094,
+          "sd": 0.25254190195303977
+        },
+        "late": {
+          "count": 234,
+          "mean": -0.016362729698716244,
+          "peak": 0.8667360902366639,
+          "rms": 0.1839873407628097,
+          "sd": 0.1832582948675912
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 47,
+          "mean": -0.3651069225309353,
+          "peak": 0.5023651313081325,
+          "rms": 0.3746486111150233,
+          "sd": 0.08401498039281771
+        },
+        "late": {
+          "count": 234,
+          "mean": 0.01876736788145084,
+          "peak": 0.48687568648480806,
+          "rms": 0.12171634134320294,
+          "sd": 0.12026077354140617
+        }
+      },
+      "record_id": 43
+    },
+    {
+      "case": "rectangle",
+      "center_hz": 0.125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 3000,
+          "mean": -1.797449559148845e-08,
+          "peak": 0.04585566082489123,
+          "rms": 0.012216889532962223,
+          "sd": 0.012216889532948999
+        },
+        "late": {
+          "count": 15000,
+          "mean": -4.2280546841197976e-07,
+          "peak": 0.04585333999187213,
+          "rms": 0.01221661226672451,
+          "sd": 0.012216612259408061
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 3000,
+          "mean": 3.972757453709619e-07,
+          "peak": 0.00024357713350298127,
+          "rms": 0.00013549639840014063,
+          "sd": 0.0001354958159921987
+        },
+        "late": {
+          "count": 15000,
+          "mean": 9.421759608585489e-09,
+          "peak": 0.00024283451753603913,
+          "rms": 0.00013548080870805527,
+          "sd": 0.00013548080838044594
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 3000,
+          "mean": 2.237777553463586e-09,
+          "peak": 0.00011404720401714252,
+          "rms": 3.0387745108275097e-05,
+          "sd": 3.0387745025879242e-05
+        },
+        "late": {
+          "count": 15000,
+          "mean": 5.221831711199609e-11,
+          "peak": 0.00011403952436447873,
+          "rms": 3.038705738200444e-05,
+          "sd": 3.0387057381959572e-05
+        }
+      },
+      "record_id": 44
+    },
+    {
+      "case": "rectangle",
+      "center_hz": 0.5,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 750,
+          "mean": -1.410978115548763e-07,
+          "peak": 0.052007458484538915,
+          "rms": 0.013049287562375446,
+          "sd": 0.013049287561612624
+        },
+        "late": {
+          "count": 3750,
+          "mean": -4.4580818352339216e-07,
+          "peak": 0.05200633492019335,
+          "rms": 0.013048999766726976,
+          "sd": 0.013048999759111644
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 750,
+          "mean": 3.050660648492946e-07,
+          "peak": 0.009769087209633653,
+          "rms": 0.00568846184165098,
+          "sd": 0.005688461833470799
+        },
+        "late": {
+          "count": 3750,
+          "mean": 8.300674327680706e-09,
+          "peak": 0.009769109087756078,
+          "rms": 0.005688317484962551,
+          "sd": 0.005688317484956495
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 750,
+          "mean": 6.7989885797666476e-09,
+          "peak": 0.0005162336475530438,
+          "rms": 0.00012985820916295218,
+          "sd": 0.0001298582089849648
+        },
+        "late": {
+          "count": 3750,
+          "mean": 1.6104255216771908e-10,
+          "peak": 0.0005162197367198917,
+          "rms": 0.0001298554234868274,
+          "sd": 0.00012985542348672752
+        }
+      },
+      "record_id": 45
+    },
+    {
+      "case": "rectangle",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 0.9,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.07887461044902828,
+          "peak": 0.5750960690160838,
+          "rms": 0.2477104276538757,
+          "sd": 0.23481748613546652
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.024554088614223448,
+          "peak": 0.6986635755056625,
+          "rms": 0.22840890209574735,
+          "sd": 0.2270852775697041
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.07764367595004369,
+          "peak": 0.45186375886321883,
+          "rms": 0.25435151273597995,
+          "sd": 0.2422109651028334
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.020410046629510372,
+          "peak": 0.5234889386268549,
+          "rms": 0.22754224787388333,
+          "sd": 0.22662503075362386
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.010086703306378732,
+          "peak": 0.14437655110291003,
+          "rms": 0.048647489700636384,
+          "sd": 0.04759030017327703
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.0002984324003196465,
+          "peak": 0.15977117349728842,
+          "rms": 0.04892957553304484,
+          "sd": 0.04892866542167669
+        }
+      },
+      "record_id": 46
+    },
+    {
+      "case": "rectangle",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 0.97,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.0018159745195335624,
+          "peak": 0.23401973885030003,
+          "rms": 0.1288977769002174,
+          "sd": 0.1288849840996329
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.0010043293906063363,
+          "peak": 0.33743012178776866,
+          "rms": 0.1347747321766465,
+          "sd": 0.13477099003777468
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.006075133821590232,
+          "peak": 0.04255766836480035,
+          "rms": 0.019769934166783958,
+          "sd": 0.018813374126103538
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.006131523650795693,
+          "peak": 0.1852356513210225,
+          "rms": 0.056784804984328995,
+          "sd": 0.056452798821918546
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.001348430421773018,
+          "peak": 0.01694326339828689,
+          "rms": 0.008135940899441614,
+          "sd": 0.008023420076055091
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.00020958175156588697,
+          "peak": 0.022928799282103007,
+          "rms": 0.008157419037971078,
+          "sd": 0.008154726289119922
+        }
+      },
+      "record_id": 47
+    },
+    {
+      "case": "rectangle",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -1.0755245494209476e-07,
+          "peak": 0.04080187129802226,
+          "rms": 0.012210603054572049,
+          "sd": 0.01221060305409838
+        },
+        "late": {
+          "count": 960,
+          "mean": -4.5148380417951254e-07,
+          "peak": 0.04079978889159719,
+          "rms": 0.012210357838145537,
+          "sd": 0.012210357829798624
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 3.4764709392713183e-07,
+          "peak": 0.000226545611162976,
+          "rms": 0.000124476024715449,
+          "sd": 0.00012447553924550456
+        },
+        "late": {
+          "count": 960,
+          "mean": 8.25064165136761e-09,
+          "peak": 0.00022601904327501643,
+          "rms": 0.00012446917276485222,
+          "sd": 0.00012446917249139862
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 3.029937493727782e-08,
+          "peak": 0.00159328620902488,
+          "rms": 0.00047572830029601545,
+          "sd": 0.0004757282993311242
+        },
+        "late": {
+          "count": 960,
+          "mean": 7.079765521518973e-10,
+          "peak": 0.0015931783736653493,
+          "rms": 0.0004757192783619451,
+          "sd": 0.00047571927836141827
+        }
+      },
+      "record_id": 48
+    },
+    {
+      "case": "rectangle",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.03,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.013146885853734283,
+          "peak": 0.23389653921513087,
+          "rms": 0.11882757571065258,
+          "sd": 0.11809806154895072
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.01619679409014436,
+          "peak": 0.34496349450035524,
+          "rms": 0.12999608247113245,
+          "sd": 0.12898312028727998
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.005329372451588117,
+          "peak": 0.048023833325807175,
+          "rms": 0.017197600977866656,
+          "sd": 0.016351002069175263
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.010696583047661908,
+          "peak": 0.21825935069291091,
+          "rms": 0.059209446982256095,
+          "sd": 0.05823522750920672
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.0005762519100104661,
+          "peak": 0.013580316400315429,
+          "rms": 0.007235595683358467,
+          "sd": 0.007212612469088089
+        },
+        "late": {
+          "count": 960,
+          "mean": -9.856369941115827e-05,
+          "peak": 0.017559681922777237,
+          "rms": 0.00786161896612125,
+          "sd": 0.007861001079101551
+        }
+      },
+      "record_id": 49
+    },
+    {
+      "case": "rectangle",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.1,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.003688763285391324,
+          "peak": 0.580800363975122,
+          "rms": 0.24646565007916055,
+          "sd": 0.24643804433237892
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.03611571082219497,
+          "peak": 0.6523415916156594,
+          "rms": 0.22527503552917713,
+          "sd": 0.2223611860565589
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.009330222489486303,
+          "peak": 0.4809099203800926,
+          "rms": 0.2738186356365872,
+          "sd": 0.27365962831623303
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.040986579329558494,
+          "peak": 0.5424887739968156,
+          "rms": 0.24729232193088835,
+          "sd": 0.24387208286483292
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.007336008140549792,
+          "peak": 0.15071849752800937,
+          "rms": 0.05416008160730706,
+          "sd": 0.05366094878281549
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.0006071049508970411,
+          "peak": 0.1390553386085216,
+          "rms": 0.04800020727940443,
+          "sd": 0.04799636780470358
+        }
+      },
+      "record_id": 50
+    },
+    {
+      "case": "rectangle",
+      "center_hz": 6.0,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 63,
+          "mean": 0.0093639874896177,
+          "peak": 0.18395467819966882,
+          "rms": 0.09299920788027774,
+          "sd": 0.0925265821515817
+        },
+        "late": {
+          "count": 313,
+          "mean": -0.0068473629727592265,
+          "peak": 0.24565179038967955,
+          "rms": 0.09299043438156367,
+          "sd": 0.09273798847716713
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 63,
+          "mean": 0.0076051405356600925,
+          "peak": 0.1986069301523159,
+          "rms": 0.10414397160016889,
+          "sd": 0.10386591672964546
+        },
+        "late": {
+          "count": 313,
+          "mean": -0.007452658969688528,
+          "peak": 0.2564702868337321,
+          "rms": 0.10445437881900317,
+          "sd": 0.10418817173146547
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 63,
+          "mean": 0.00113665962899346,
+          "peak": 0.021503847563947964,
+          "rms": 0.011121062832732098,
+          "sd": 0.011062822579133758
+        },
+        "late": {
+          "count": 313,
+          "mean": -0.0006660319733299894,
+          "peak": 0.030298016653609317,
+          "rms": 0.011156457894902187,
+          "sd": 0.01113655935068042
+        }
+      },
+      "record_id": 51
+    },
+    {
+      "case": "rectangle",
+      "center_hz": 8.0,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 47,
+          "mean": -0.013503616845930972,
+          "peak": 0.2474589844738091,
+          "rms": 0.1326537084865858,
+          "sd": 0.13196461157189976
+        },
+        "late": {
+          "count": 234,
+          "mean": 0.027374151996841362,
+          "peak": 0.3348362374661278,
+          "rms": 0.1457618481238107,
+          "sd": 0.14316833508469212
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 47,
+          "mean": -0.012682692931919742,
+          "peak": 0.26628733710965236,
+          "rms": 0.142486208060493,
+          "sd": 0.14192064256989795
+        },
+        "late": {
+          "count": 234,
+          "mean": 0.027507369009951477,
+          "peak": 0.332036456205401,
+          "rms": 0.15652440257122585,
+          "sd": 0.15408839427558957
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 47,
+          "mean": 0.0033425776352996052,
+          "peak": 0.038133242709250226,
+          "rms": 0.020900761035080852,
+          "sd": 0.020631747056358285
+        },
+        "late": {
+          "count": 234,
+          "mean": 0.0022105019866882074,
+          "peak": 0.06223361740034239,
+          "rms": 0.022847805142717108,
+          "sd": 0.022740621821014873
+        }
+      },
+      "record_id": 52
+    },
+    {
+      "case": "shape_step",
+      "center_hz": 0.125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 3000,
+          "mean": -0.011709316395762564,
+          "peak": 0.24149670907063125,
+          "rms": 0.14967789412390878,
+          "sd": 0.14921918073395246
+        },
+        "late": {
+          "count": 15000,
+          "mean": 0.000141386913477722,
+          "peak": 0.24143352419394404,
+          "rms": 0.1470877068600864,
+          "sd": 0.1470876389065356
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 3000,
+          "mean": -0.01066385205522397,
+          "peak": 0.07132155642658944,
+          "rms": 0.019423170354441608,
+          "sd": 0.016233970739223193
+        },
+        "late": {
+          "count": 15000,
+          "mean": 0.00022930410216182698,
+          "peak": 0.00484897374657578,
+          "rms": 0.0028981783717863824,
+          "sd": 0.002889092851298159
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 3000,
+          "mean": -1.5410596015400255e-05,
+          "peak": 0.0006194729811655197,
+          "rms": 0.00037267345074628797,
+          "sd": 0.0003723546890017582
+        },
+        "late": {
+          "count": 15000,
+          "mean": 1.9767259316171607e-06,
+          "peak": 0.000614394522989975,
+          "rms": 0.0003668174813172392,
+          "sd": 0.0003668121551346334
+        }
+      },
+      "record_id": 53
+    },
+    {
+      "case": "shape_step",
+      "center_hz": 0.5,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 750,
+          "mean": -0.011669892279517702,
+          "peak": 0.24122213385088287,
+          "rms": 0.14965415392542017,
+          "sd": 0.149198456430748
+        },
+        "late": {
+          "count": 3750,
+          "mean": 0.0001400907365009933,
+          "peak": 0.24128340016101646,
+          "rms": 0.14704152683677618,
+          "sd": 0.1470414601025028
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 750,
+          "mean": -0.010654085056772894,
+          "peak": 0.07111455038528192,
+          "rms": 0.019372960295144088,
+          "sd": 0.016180298581926038
+        },
+        "late": {
+          "count": 3750,
+          "mean": 0.00022857759073224314,
+          "peak": 0.004873867754341177,
+          "rms": 0.0029191042651399808,
+          "sd": 0.0029101412329599176
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 750,
+          "mean": -6.127804985435902e-05,
+          "peak": 0.002476403925990578,
+          "rms": 0.0014912801490494126,
+          "sd": 0.0014900206319225532
+        },
+        "late": {
+          "count": 3750,
+          "mean": 7.887119561454478e-06,
+          "peak": 0.002456037598113303,
+          "rms": 0.0014675324689090027,
+          "sd": 0.001467511274453173
+        }
+      },
+      "record_id": 54
+    },
+    {
+      "case": "shape_step",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.011629893677256161,
+          "peak": 0.23969168937058782,
+          "rms": 0.1497783154857547,
+          "sd": 0.14932611748386812
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.00013818962255426708,
+          "peak": 0.23990421079360402,
+          "rms": 0.14718370196091463,
+          "sd": 0.14718363708832433
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.010812932039576673,
+          "peak": 0.07114402677915876,
+          "rms": 0.019427374863761657,
+          "sd": 0.016140117558574796
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.00022977786078601792,
+          "peak": 0.0048565761054106815,
+          "rms": 0.0029163929942885394,
+          "sd": 0.0029073269908677065
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.00023375726108587394,
+          "peak": 0.009648217993660557,
+          "rms": 0.0058430889279084,
+          "sd": 0.005838411236144245
+        },
+        "late": {
+          "count": 960,
+          "mean": 3.1081449229001616e-05,
+          "peak": 0.009582424303309578,
+          "rms": 0.005749141413163318,
+          "sd": 0.005749057395092115
+        }
+      },
+      "record_id": 55
+    },
+    {
+      "case": "shape_step",
+      "center_hz": 6.0,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 63,
+          "mean": -0.009349731420548275,
+          "peak": 0.24904306834281442,
+          "rms": 0.15455758251489618,
+          "sd": 0.15427452425858443
+        },
+        "late": {
+          "count": 313,
+          "mean": 0.00044806123388960926,
+          "peak": 0.25087209175273273,
+          "rms": 0.1509593012695136,
+          "sd": 0.15095863632436024
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 63,
+          "mean": -0.010110083263329543,
+          "peak": 0.07258301066951134,
+          "rms": 0.019086915445623853,
+          "sd": 0.01618939645684601
+        },
+        "late": {
+          "count": 313,
+          "mean": 0.000221426122144307,
+          "peak": 0.01049801685092433,
+          "rms": 0.005590214653708669,
+          "sd": 0.0055858276331239645
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 63,
+          "mean": -0.00048379821705905066,
+          "peak": 0.030976177136080807,
+          "rms": 0.018635984336047146,
+          "sd": 0.018629703472105106
+        },
+        "late": {
+          "count": 313,
+          "mean": 0.00013125661535235098,
+          "peak": 0.030872717019508222,
+          "rms": 0.018215331123851618,
+          "sd": 0.01821485821115508
+        }
+      },
+      "record_id": 56
+    },
+    {
+      "case": "shape_step",
+      "center_hz": 8.0,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 47,
+          "mean": -0.014880947505028016,
+          "peak": 0.2464633809400354,
+          "rms": 0.15948377154428797,
+          "sd": 0.15878800580441596
+        },
+        "late": {
+          "count": 234,
+          "mean": -0.00019532838731153547,
+          "peak": 0.25901035378917214,
+          "rms": 0.15456783739861635,
+          "sd": 0.1545677139796866
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 47,
+          "mean": -0.014669556990164418,
+          "peak": 0.09406432560313505,
+          "rms": 0.025139266249077478,
+          "sd": 0.020415357093480493
+        },
+        "late": {
+          "count": 234,
+          "mean": 0.000297074773852915,
+          "peak": 0.014077692331426306,
+          "rms": 0.007052886663317956,
+          "sd": 0.007046627339681624
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 47,
+          "mean": -0.001156138839766153,
+          "peak": 0.041527438093224234,
+          "rms": 0.025676395891930603,
+          "sd": 0.02565035377889231
+        },
+        "late": {
+          "count": 234,
+          "mean": 0.00010929472335553648,
+          "peak": 0.04236668417532208,
+          "rms": 0.024938082547716067,
+          "sd": 0.02493784304666599
+        }
+      },
+      "record_id": 57
+    },
+    {
+      "case": "steady",
+      "center_hz": 0.125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 3000,
+          "mean": -9.640017272875904e-05,
+          "peak": 0.2382392182208335,
+          "rms": 0.14296368066696777,
+          "sd": 0.1429636481657258
+        },
+        "late": {
+          "count": 15000,
+          "mean": -9.847720267263753e-05,
+          "peak": 0.23822734759067288,
+          "rms": 0.14296048675225806,
+          "sd": 0.1429604528346322
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 3000,
+          "mean": 2.066323839613915e-06,
+          "peak": 0.004075442742859536,
+          "rms": 0.0028087012526290503,
+          "sd": 0.0028087004925455806
+        },
+        "late": {
+          "count": 15000,
+          "mean": 4.901713730494824e-08,
+          "peak": 0.004072124169368863,
+          "rms": 0.0028087917487834412,
+          "sd": 0.0028087917483557343
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 3000,
+          "mean": 1.16590806254017e-08,
+          "peak": 0.0005950931479989929,
+          "rms": 0.00035649367101126526,
+          "sd": 0.0003564936708206109
+        },
+        "late": {
+          "count": 15000,
+          "mean": 2.72060896770269e-10,
+          "peak": 0.0005950531228777756,
+          "rms": 0.0003564856555586922,
+          "sd": 0.0003564856555585884
+        }
+      },
+      "record_id": 58
+    },
+    {
+      "case": "steady",
+      "center_hz": 0.5,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 750,
+          "mean": -9.651507934944448e-05,
+          "peak": 0.23817251627414748,
+          "rms": 0.14291990447354486,
+          "sd": 0.14291987188479652
+        },
+        "late": {
+          "count": 3750,
+          "mean": -9.857963388699696e-05,
+          "peak": 0.23816267914583023,
+          "rms": 0.14291671328667288,
+          "sd": 0.14291667928804128
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 750,
+          "mean": 2.0615963153810905e-06,
+          "peak": 0.0041080369232844305,
+          "rms": 0.0028292110780974186,
+          "sd": 0.0028292103269728446
+        },
+        "late": {
+          "count": 3750,
+          "mean": 4.887878936491082e-08,
+          "peak": 0.004104580253809331,
+          "rms": 0.002829302481783701,
+          "sd": 0.002829302481361488
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 750,
+          "mean": 4.6485449932317144e-08,
+          "peak": 0.002381037073206471,
+          "rms": 0.0014262541363483682,
+          "sd": 0.0014262541355908253
+        },
+        "late": {
+          "count": 3750,
+          "mean": 1.0832487707279626e-09,
+          "peak": 0.0023808700838845454,
+          "rms": 0.0014262221370962608,
+          "sd": 0.0014262221370958492
+        }
+      },
+      "record_id": 59
+    },
+    {
+      "case": "steady",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.0008030795000101657,
+          "peak": 0.4722312105876725,
+          "rms": 0.282552312091693,
+          "sd": 0.28255117081986786
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.000803079517026184,
+          "peak": 0.4722312104366253,
+          "rms": 0.2825523120667883,
+          "sd": 0.2825511707949147
+        }
+      },
+      "q_cycles": 2.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 1.530094569564729e-11,
+          "peak": 0.016435629335873614,
+          "rms": 0.011255224070122513,
+          "sd": 0.011255224070122513
+        },
+        "late": {
+          "count": 960,
+          "mean": 7.543595377986397e-14,
+          "peak": 0.016435629300332266,
+          "rms": 0.011255224072777873,
+          "sd": 0.011255224072777873
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 2.988151392990801e-12,
+          "peak": 0.03758995922147257,
+          "rms": 0.022300676859992933,
+          "sd": 0.022300676859992933
+        },
+        "late": {
+          "count": 960,
+          "mean": 5.225680999032534e-15,
+          "peak": 0.037589959204714196,
+          "rms": 0.022300676858034257,
+          "sd": 0.022300676858034257
+        }
+      },
+      "record_id": 60
+    },
+    {
+      "case": "steady",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 0.9,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.016084032004457294,
+          "peak": 0.21363983976354461,
+          "rms": 0.1308349318364143,
+          "sd": 0.1298425327199018
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.02078994588248877,
+          "peak": 0.2136133774342781,
+          "rms": 0.13030963630938375,
+          "sd": 0.12864050476147493
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.0015798812569096283,
+          "peak": 0.06826980319019071,
+          "rms": 0.04062068996038452,
+          "sd": 0.04058995476804266
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.0011210047425535368,
+          "peak": 0.06824551123343525,
+          "rms": 0.04088920937576118,
+          "sd": 0.04087383994368536
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.0014076173234217927,
+          "peak": 0.05932561008900494,
+          "rms": 0.03726306230848922,
+          "sd": 0.037236466347884745
+        },
+        "late": {
+          "count": 960,
+          "mean": -1.1199165899528999e-07,
+          "peak": 0.05930668147363627,
+          "rms": 0.0367811558694891,
+          "sd": 0.036781155869318606
+        }
+      },
+      "record_id": 61
+    },
+    {
+      "case": "steady",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 0.97,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.010310930837270046,
+          "peak": 0.23191914844753114,
+          "rms": 0.14138523956630472,
+          "sd": 0.14100876097778609
+        },
+        "late": {
+          "count": 960,
+          "mean": 0.008049070370572453,
+          "peak": 0.23191047093374806,
+          "rms": 0.1403029678850663,
+          "sd": 0.14007189319605673
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 7.668148127718914e-05,
+          "peak": 0.01600732892710255,
+          "rms": 0.010281629801256282,
+          "sd": 0.010281343847985557
+        },
+        "late": {
+          "count": 960,
+          "mean": -4.6433158102184476e-05,
+          "peak": 0.015964142512750357,
+          "rms": 0.010125234344539772,
+          "sd": 0.01012512787542342
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.00016756674131509128,
+          "peak": 0.01301426588299126,
+          "rms": 0.008570243565867082,
+          "sd": 0.008568605263722396
+        },
+        "late": {
+          "count": 960,
+          "mean": 4.5551352641339894e-05,
+          "peak": 0.013020828900703885,
+          "rms": 0.00850356337794725,
+          "sd": 0.008503441373763812
+        }
+      },
+      "record_id": 62
+    },
+    {
+      "case": "steady",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -9.817260139162916e-05,
+          "peak": 0.23716240859477722,
+          "rms": 0.1430668112657045,
+          "sd": 0.14306677758262765
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.0001001489622439659,
+          "peak": 0.23715048128013194,
+          "rms": 0.14306366684726296,
+          "sd": 0.1430636317935834
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 2.0242083091185728e-06,
+          "peak": 0.004101831701959213,
+          "rms": 0.0028252159601839444,
+          "sd": 0.002825215235032334
+        },
+        "late": {
+          "count": 960,
+          "mean": 4.804894852365275e-08,
+          "peak": 0.0040985532054094165,
+          "rms": 0.0028253235725448377,
+          "sd": 0.002825323572136265
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 1.7678143251001477e-07,
+          "peak": 0.009294802274607106,
+          "rms": 0.005587962930041266,
+          "sd": 0.005587962927244928
+        },
+        "late": {
+          "count": 960,
+          "mean": 4.130683811202444e-09,
+          "peak": 0.009294173208296064,
+          "rms": 0.005587840834379938,
+          "sd": 0.005587840834378411
+        }
+      },
+      "record_id": 63
+    },
+    {
+      "case": "steady",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.03,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.01299913898540365,
+          "peak": 0.22059370026685343,
+          "rms": 0.14769587986303273,
+          "sd": 0.1471227219506
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.008253886739684782,
+          "peak": 0.220578976024278,
+          "rms": 0.1464911703789399,
+          "sd": 0.146258457371463
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.0003075561917445328,
+          "peak": 0.015127415866125205,
+          "rms": 0.009894027328966156,
+          "sd": 0.009889245976071622
+        },
+        "late": {
+          "count": 960,
+          "mean": -5.8348992767687236e-05,
+          "peak": 0.015106088322824007,
+          "rms": 0.009888886415346758,
+          "sd": 0.0098887142708581
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.00029265526460026575,
+          "peak": 0.014117043165069898,
+          "rms": 0.009050398734874109,
+          "sd": 0.00904566582161383
+        },
+        "late": {
+          "count": 960,
+          "mean": -3.905136797261594e-06,
+          "peak": 0.01412064931164636,
+          "rms": 0.008999867359770966,
+          "sd": 0.008999866512531028
+        }
+      },
+      "record_id": 64
+    },
+    {
+      "case": "steady",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.1,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": -0.027838076526957096,
+          "peak": 0.34642706274458845,
+          "rms": 0.17281876725640322,
+          "sd": 0.17056191782253782
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.033730739795140664,
+          "peak": 0.3464133645756675,
+          "rms": 0.1765649626052769,
+          "sd": 0.1733130785967272
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.0003202967362802382,
+          "peak": 0.06173106558918562,
+          "rms": 0.03745517235482552,
+          "sd": 0.037453802826020406
+        },
+        "late": {
+          "count": 960,
+          "mean": -0.0009154265178228075,
+          "peak": 0.06173710468184623,
+          "rms": 0.037941629005909375,
+          "sd": 0.03793058404391541
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 0.0013472023938875324,
+          "peak": 0.06907092517135194,
+          "rms": 0.04421196384202039,
+          "sd": 0.044191433473898784
+        },
+        "late": {
+          "count": 960,
+          "mean": 7.068487165630873e-08,
+          "peak": 0.06906814707330389,
+          "rms": 0.0446257671343224,
+          "sd": 0.044625767134266414
+        }
+      },
+      "record_id": 65
+    },
+    {
+      "case": "steady",
+      "center_hz": 1.953125,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 4.008766555744595e-05,
+          "peak": 0.15852152407934028,
+          "rms": 0.09576071878264161,
+          "sd": 0.09576071039182636
+        },
+        "late": {
+          "count": 960,
+          "mean": -2.5003438059971e-05,
+          "peak": 0.15820152307582447,
+          "rms": 0.09564425435359443,
+          "sd": 0.09564425108537969
+        }
+      },
+      "q_cycles": 6.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 192,
+          "mean": 7.040187244851855e-05,
+          "peak": 0.0019202875017043652,
+          "rms": 0.0012561968221244174,
+          "sd": 0.0012542224811696
+        },
+        "late": {
+          "count": 960,
+          "mean": 4.7081948770492465e-06,
+          "peak": 0.0018405608816749464,
+          "rms": 0.001256523898423262,
+          "sd": 0.0012565150775895179
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 192,
+          "mean": 4.215919729524721e-06,
+          "peak": 0.004130406266466657,
+          "rms": 0.00248775707642178,
+          "sd": 0.002487753504129273
+        },
+        "late": {
+          "count": 960,
+          "mean": 2.740223134398608e-07,
+          "peak": 0.004119265290136731,
+          "rms": 0.0024847423167225122,
+          "sd": 0.00248474230161265
+        }
+      },
+      "record_id": 66
+    },
+    {
+      "case": "steady",
+      "center_hz": 6.0,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 63,
+          "mean": 0.0014718310026171457,
+          "peak": 0.2459871459566898,
+          "rms": 0.1466879239872148,
+          "sd": 0.14668053980395163
+        },
+        "late": {
+          "count": 313,
+          "mean": 0.0002319043238126808,
+          "peak": 0.246181749648251,
+          "rms": 0.14635926073550637,
+          "sd": 0.14635907701071543
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 63,
+          "mean": 6.787042951658794e-05,
+          "peak": 0.008147936706940584,
+          "rms": 0.00538781554613627,
+          "sd": 0.005387388046538406
+        },
+        "late": {
+          "count": 313,
+          "mean": 1.297210352707809e-05,
+          "peak": 0.00814680486642061,
+          "rms": 0.005363267419954772,
+          "sd": 0.005363251732156379
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 63,
+          "mean": 0.00018937305533733585,
+          "peak": 0.029714111661264475,
+          "rms": 0.017695443817665364,
+          "sd": 0.01769443047261097
+        },
+        "late": {
+          "count": 313,
+          "mean": 4.157092240972635e-05,
+          "peak": 0.029765621266488296,
+          "rms": 0.017658712264161217,
+          "sd": 0.017658663332394322
+        }
+      },
+      "record_id": 67
+    },
+    {
+      "case": "steady",
+      "center_hz": 8.0,
+      "cycle_bank_version": "cycle-bank/3",
+      "diagnostic_range_hz": [
+        0.01,
+        20.0
+      ],
+      "event_window_center_cycles": [
+        50,
+        58
+      ],
+      "fallback_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "frequency_ratio": 1.0,
+      "hop_seconds": 0.021333333333333333,
+      "invalid_samples": {
+        "event_window": 0,
+        "late": 0
+      },
+      "late_window_center_cycles": [
+        60,
+        100
+      ],
+      "modulation_period_cycles": 32.0,
+      "old_raw_detuning_phase": {
+        "event_window": {
+          "count": 47,
+          "mean": 0.0005894712879782438,
+          "peak": 0.25381431693721623,
+          "rms": 0.1499110386199291,
+          "sd": 0.1499098796734442
+        },
+        "late": {
+          "count": 234,
+          "mean": -0.0005362359736104855,
+          "peak": 0.25366753407581655,
+          "rms": 0.14921970936109452,
+          "sd": 0.14921874584913963
+        }
+      },
+      "q_cycles": 4.0,
+      "rate_amplitude_fraction": 0.06,
+      "schema": "cycle-phase-calibration/1",
+      "total_center_cycles": 100,
+      "trend_corrected_phase": {
+        "event_window": {
+          "count": 47,
+          "mean": 2.9321840237930654e-05,
+          "peak": 0.010232301609299554,
+          "rms": 0.006595214081757213,
+          "sd": 0.006595148900054774
+        },
+        "late": {
+          "count": 234,
+          "mean": -1.7321610092282353e-05,
+          "peak": 0.01022794526373616,
+          "rms": 0.0065724401275533105,
+          "sd": 0.006572417302035591
+        }
+      },
+      "unchanged_raw_frequency_error_hz": {
+        "event_window": {
+          "count": 47,
+          "mean": 0.00011674499843485803,
+          "peak": 0.041043606492868534,
+          "rms": 0.024185068715161344,
+          "sd": 0.02418478694060414
+        },
+        "late": {
+          "count": 234,
+          "mean": -6.496721676604036e-05,
+          "peak": 0.0409894489259468,
+          "rms": 0.02407442574793905,
+          "sd": 0.024074338087552404
+        }
+      },
+      "record_id": 68
+    }
+  ]
+}

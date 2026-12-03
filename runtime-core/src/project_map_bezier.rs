@@ -68,6 +68,8 @@ pub fn log_map(from: Point, to: Point, geometry: &MapGeometry) -> Result<Point, 
     if !point_valid(from) || !point_valid(to) {
         return Err("Map control point is outside the provider domain |c| < 2".into());
     }
+    geometry.check_planning_point(from)?;
+    geometry.check_planning_point(to)?;
     let stamp = crate::distance_field::raster_stamp();
     let value = crate::project_map_path::geodesic_log(from, to, geometry)?;
     if crate::distance_field::raster_generation_since(stamp).is_none() {
@@ -80,11 +82,13 @@ pub fn exp_map(from: Point, tangent: Point, geometry: &MapGeometry) -> Result<Po
     if !point_valid(from) || tangent.iter().any(|v| !v.is_finite()) {
         return Err("Map control exponential requires finite values in the provider domain".into());
     }
+    geometry.check_planning_point(from)?;
     let stamp = crate::distance_field::raster_stamp();
     let value = crate::project_map_path::geodesic_exp(from, tangent, geometry)?;
     if !point_valid(value) || crate::distance_field::raster_generation_since(stamp).is_none() {
         return Err("Map control exponential left its geometry domain".into());
     }
+    geometry.check_planning_point(value)?;
     Ok(value)
 }
 
@@ -524,6 +528,17 @@ impl CompiledMapBezier {
             return Ok(self.jets[index]);
         }
         coordinate_to_covariant(self.coordinate_jet(time)?, &self.geometry)
+    }
+    pub fn maximum_coordinate_speed(&self) -> Result<f64,String> {
+        let mut maximum=0.0_f64;
+        for segment in &self.segments {
+            let (minimum,_)=segment.time.derivative_bounds();
+            if !minimum.is_finite() || minimum<=0.0 {return Err("invalid Map clock speed bound".into());}
+            maximum=maximum.max(segment.curve.maximum_coordinate_speed()?/minimum);
+        }
+        for tail in &self.tails {maximum=maximum.max(tail.curve.maximum_coordinate_speed()?);}
+        if !maximum.is_finite(){return Err("nonfinite Map Bézier speed bound".into());}
+        Ok(maximum)
     }
     pub fn coordinate_hulls(&self) -> Vec<[[f64; 2]; 2]> {
         let mut result: Vec<_> = self.nodes.iter().map(|n| n.c.map(|v| [v, v])).collect();

@@ -145,8 +145,8 @@ def _onset_series(ticks: Sequence[dict[str, Any]]) -> tuple[np.ndarray, np.ndarr
     times = np.array([float(t["timeSeconds"]) for t in ticks], dtype=float)
     onset = np.zeros(len(ticks), dtype=float)
     for i, tick in enumerate(ticks):
-        channels = dict(runtime_core.cycle_observation_channels_from_tick(tick))
-        onset[i] = float(channels.get("onset", 0.0))
+        channels = dict(runtime_core.base_feature_channels_from_tick(tick))
+        onset[i] = float(channels["onset"])
     return times, onset
 
 

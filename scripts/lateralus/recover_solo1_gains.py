@@ -1,12 +1,20 @@
 """Verify Solo 1 source clocks, tracking and capture its three gain vectors."""
+# Historical recovery oracle; Rust authority: runtime-core/src/point_of_interest.rs, runtime-core/src/choreography_solo1_gains.rs.
+# Executable parity and its limits: backend/tests/test_lateralus_recovery_parity.py.
+
 import hashlib
 import json
 import sys
 from pathlib import Path
 import numpy as np
+from numpy.typing import NDArray
 
 ROOT=Path(__file__).resolve().parents[2]
 DIR=ROOT/"docs/research/lateralus"
+
+def tracking_delta(old: NDArray[np.complex128], new: NDArray[np.complex128], weights: NDArray[np.float64]) -> NDArray[np.complex128]:
+    """Historical NumPy oracle; Rust owns point-of-interest evaluation."""
+    return .5*(np.sqrt(1-4*old)-np.sqrt(1-4*new))*weights
 
 def main()->None:
     folder,output=map(Path,sys.argv[1:3])
@@ -24,7 +32,7 @@ def main()->None:
     frozen_out=max(float(np.max(abs((f2-f0)[:freeze,:2]))),float(np.max(abs((f2-f0)[end:,:2]))));frozen_error=float(np.max(abs((f2-f0)[freeze:end,:2]-2*sum(vectors)[freeze-first:,:])))
     reference=float(np.max(abs(base[sl,:2]-score[sl,:2])))
     tracking=json.loads((DIR/"poi-tracking-weights.json").read_bytes())["segments"][1];start=tracking["first_frame"];weights=np.asarray(tracking["weights"]);ids=np.arange(start,start+len(weights))
-    old=base[ids,0]+1j*base[ids,1];new=all2[ids,0]+1j*all2[ids,1];actual=(all2[ids,2]-base[ids,2])+1j*(all2[ids,3]-base[ids,3]);pred=.5*(np.sqrt(1-4*old)-np.sqrt(1-4*new))*weights;tracking_error=float(np.max(abs(actual-pred)))
+    old=base[ids,0]+1j*base[ids,1];new=all2[ids,0]+1j*all2[ids,1];actual=(all2[ids,2]-base[ids,2])+1j*(all2[ids,3]-base[ids,3]);pred=tracking_delta(old,new,weights);tracking_error=float(np.max(abs(actual-pred)))
     outside=max(float(np.max(abs((all2-base)[:first,:2]))),float(np.max(abs((all2-base)[end:,:2]))),float(np.max(abs((all2-base)[:,4:]))))
     if max(affine,varying,joint,frozen_out,frozen_error,reference,tracking_error,outside)>1e-12:raise ValueError(f"Solo 1 source mismatch {affine} {varying} {joint} {frozen_out} {frozen_error} {reference} {tracking_error} {outside}")
     result={"version":1,"fps":60,"reference_sha256":hashlib.sha256(score_bytes).hexdigest(),"bands_sha256":"7a5b3a9c8fd6bbb297d824ef3782f237aa195b028fbd15c02b6f4da80e204884","first_frame":first,"end_frame_exclusive":end,"frozen_first_frame":freeze,"frozen_time":271.71-1e-7,

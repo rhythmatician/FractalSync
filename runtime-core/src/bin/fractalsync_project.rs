@@ -1,11 +1,12 @@
 //! Native project host protocol. The long-lived process compiles once per edit;
 //! filesystem/HTTP/UI orchestration remains outside the domain implementation.
-use runtime_core::choreography_routing::SignalSample;
-use runtime_core::project::{CompiledProject, Project, SourceProvider};
+use runtime_core::project::{CompiledProject, Project, ProjectFrame, SourceProvider};
 use runtime_core::project_audio::{self, PreparedAudio};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
+use std::cell::RefCell;
+use runtime_core::project_landmark_path::NativeAtlasCache;
 use std::fs::{self, File};
 use std::io::{self, BufRead, BufReader, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
@@ -255,6 +256,7 @@ struct Session {
     /// Last valid drag candidate. Reuses its solved path for the next preview;
     /// it never replaces the installed document until an ordinary load/update.
     map_draft: Option<CompiledProject>,
+    landmark_atlas: RefCell<NativeAtlasCache>,
 }
 
 impl Session {
@@ -288,19 +290,175 @@ impl Session {
         let result = serde_json::to_value(compiled.project()).map_err(|e| e.to_string())?;
         self.compiled = Some(compiled);
         self.map_draft = None;
+        // Prepared providers retained by load() are precisely those matched
+        // during preflight. Reuse only an exact candidate's derived atlas.
+        self.landmark_atlas.get_mut().retain_for(self.compiled.as_ref().unwrap().project());
         Ok(result)
     }
     fn frame(&self, time: f64) -> Result<Value, String> {
         self.frame_for(self.project()?, time)
     }
     fn frame_for(&self, compiled: &CompiledProject, time: f64) -> Result<Value, String> {
-        let signals: BTreeMap<String, SignalSample> = self
+        serde_json::to_value(self.evaluate_with_audio(compiled, time, &self.matching_audio(compiled))?)
+            .map_err(|e| e.to_string())
+    }
+    fn matching_audio<'a>(&'a self, compiled: &CompiledProject) -> Vec<(&'a str, &'a PreparedAudio)> {
+        self
             .audio
             .iter()
             .filter(|(id, (key, _))| Self::binding_key(compiled.project(), id).is_ok_and(|candidate| &candidate == key))
-            .map(|(id, (_, audio))| (id.clone(), audio.evaluate(time)))
-            .collect();
-        serde_json::to_value(compiled.evaluate(time, &signals)?).map_err(|e| e.to_string())
+            .map(|(id, (_, audio))| (id.as_str(), audio))
+            .collect()
+    }
+    fn evaluate_with_audio(&self, compiled: &CompiledProject, time: f64, audio: &[(&str, &PreparedAudio)]) -> Result<ProjectFrame, String> {
+        self.landmark_atlas.borrow_mut().evaluate(compiled,time,audio)
+    }
+    fn validate_inverse_camera(&self, compiled: &CompiledProject, start: f64, end: f64)
+        -> Result<Option<runtime_core::project_landmark_validation::Report>, String>
+    {
+        // Authenticate source recipes once for the whole check, then evaluate
+        // the same native frames as preview/export without JSON round trips.
+        let audio = self.matching_audio(compiled);
+        let times: Vec<_> = audio.iter().flat_map(|(_, source)| source.observation_times())
+            .filter(|time| *time >= start && *time <= end).collect();
+        runtime_core::project_landmark_validation::validate(compiled, start, end, &times, |time| {
+            self.evaluate_with_audio(compiled, time, &audio).map(|_| ())
+        })
+    }
+    fn landmark_authoring(&self, input: &Value) -> Result<Value, String> {
+        use runtime_core::project_inverse_landmark::{self, InverseBranch};
+        use runtime_core::project_landmark_camera::{self as camera, Landmark, Reference, ReferenceEvent};
+        let text = |key: &str| input[key].as_str().ok_or_else(|| format!("missing string {key}"));
+        let number = |key: &str| input[key].as_f64().ok_or_else(|| format!("missing number {key}"));
+        let time = number("time_seconds")?;
+        let action = text("action")?;
+        let installed = self.project()?;
+        let project = installed.project();
+        if action == "validate_path" {
+            let validation = self.validate_inverse_camera(installed, time, project.duration_seconds)?
+                .ok_or("no inverse landmark reference to check at or after this time")?;
+            return Ok(json!({"validation": validation,"atlas_reports":self.landmark_atlas.borrow().reports()}));
+        }
+        let frame = self.evaluate_with_audio(installed, time, &self.matching_audio(installed))?;
+        let c = [frame.parameters["julia.seed_real"], frame.parameters["julia.seed_imag"]];
+        let base_center = [frame.parameters["camera.center_real"], frame.parameters["camera.center_imag"]];
+        let center = frame.camera_tracking.as_ref().map_or(base_center, |f| f.center);
+        if action == "candidates" {
+            let include_inverse = match input.get("include_inverse") {
+                None => false,
+                Some(value) => value.as_bool().ok_or("include_inverse must be boolean")?,
+            };
+            let inverse_catalog = if include_inverse {
+                let dimension = |key: &str| input[key].as_u64().and_then(|value| u32::try_from(value).ok())
+                    .ok_or_else(|| format!("missing or invalid viewport dimension: {key}"));
+                Some(project_inverse_landmark::catalog(c, center,
+                    frame.parameters["camera.zoom"], frame.parameters["camera.rotation"],
+                    dimension("viewport_width")?, dimension("viewport_height")?)?)
+            } else { None };
+            return Ok(json!({
+                "time_seconds": time,
+                "candidates": camera::candidates(c, center, frame.parameters["camera.zoom"], frame.parameters["camera.rotation"])?,
+                "inverse_catalog": inverse_catalog,
+                "camera_tracking": frame.camera_tracking,
+            }));
+        }
+        if frame.camera_tracking.as_ref().is_some_and(|f| f.transitioning) {
+            return Err("finish the current landmark transition before authoring another".into());
+        }
+        let moving = match input.get("moving_chart") {
+            None=>false,
+            Some(value)=>value.as_bool().ok_or("moving_chart must be boolean")?,
+        };
+        if moving && (action!="latch" || input.get("inverse_branch").is_none()) {
+            return Err("moving_chart requires an inverse branch latch".into());
+        }
+        let target = match action {
+            "latch" => match (input.get("landmark"), input.get("inverse_branch")) {
+                (Some(value), None) => {
+                    let landmark: Landmark = serde_json::from_value(value.clone()).map_err(|e| e.to_string())?;
+                    landmark.sample(c)?;
+                    Reference::Landmark { landmark }
+                }
+                (None, Some(value)) => {
+                    let branch: InverseBranch = serde_json::from_value(value.clone()).map_err(|e| e.to_string())?;
+                    if branch.initial_c != c {
+                        return Err("inverse landmark selection is stale; choose a landmark at the current resolved preview".into());
+                    }
+                    branch.sample(c)?;
+                    if moving {
+                        Reference::MovingInverse { branch: runtime_core::project_landmark_atlas::MovingBranch::from_inverse(branch)? }
+                    } else { Reference::InverseBranch { branch } }
+                }
+                _ => return Err("latch requires exactly one landmark or inverse_branch".into()),
+            },
+            "release" => {
+                if input.get("landmark").is_some() || input.get("inverse_branch").is_some() {
+                    return Err("release does not accept a new landmark identity".into());
+                }
+                let tracking = frame.camera_tracking.as_ref().ok_or("no tracked landmark to release")?;
+                if !tracking.reference.is_tracking() {
+                    return Err("no tracked landmark to release".into());
+                }
+                Reference::Fixed { offset: tracking.reference_offset }
+            }
+            _ => return Err("unknown landmark authoring operation".into()),
+        };
+        let planned_release = match input.get("release_time_seconds") {
+            Some(value) if target.is_inverse() => Some(value.as_f64().ok_or("invalid planned release time")?),
+            Some(_) => return Err("a planned release is only supported with an inverse landmark latch".into()),
+            None => None,
+        };
+        if planned_release.is_none() && input.get("release_event_id").is_some() {
+            return Err("release_event_id requires a planned release time".into());
+        }
+        let transition = number("transition_seconds")?;
+        let event_id = text("event_id")?;
+        let mut draft = project.landmark_camera.clone().unwrap_or_default();
+        draft.insert(ReferenceEvent {
+            id: event_id.into(), time_seconds: time, transition_seconds: transition, target,
+        }, project.duration_seconds)?;
+        let compile_draft = |draft: &camera::LandmarkCamera, previous: &CompiledProject| {
+            let mut candidate = project.clone();
+            candidate.landmark_camera = Some(draft.clone());
+            CompiledProject::compile_reusing(candidate, Some(previous))
+        };
+        let mut compiled = compile_draft(&draft, installed)?;
+        if let Some(release_time) = planned_release {
+            if !release_time.is_finite() || release_time < time + transition
+                || release_time + transition > project.duration_seconds
+            {
+                return Err("planned release must follow the latch transition and finish within the project".into());
+            }
+            if project.landmark_camera.as_ref().is_some_and(|camera| camera.events.iter().any(|event| {
+                event.time_seconds > time && event.time_seconds < release_time + transition
+            })) {
+                return Err("planned release crosses another camera reference event".into());
+            }
+            // Bound the candidate before evaluating a moving atlas. At the
+            // exact release start the blend weight is zero, so its temporary
+            // destination does not affect the captured outgoing reference.
+            let release_id=text("release_event_id")?;
+            draft.insert(ReferenceEvent {
+                id: release_id.into(), time_seconds: release_time,
+                transition_seconds: transition, target: Reference::Fixed { offset:[0.0,0.0] },
+            }, project.duration_seconds)?;
+            compiled = compile_draft(&draft,&compiled)?;
+            let release_frame = self.evaluate_with_audio(&compiled, release_time, &self.matching_audio(&compiled))
+                .map_err(|error| format!("inverse landmark path check failed at {release_time:.9} s: {error}"))?;
+            let offset = release_frame.camera_tracking.ok_or("missing inverse reference for planned release")?.reference_offset;
+            draft.events.iter_mut().find(|event|event.id==release_id).ok_or("missing planned release")?.target=Reference::Fixed{offset};
+            compiled = compile_draft(&draft, &compiled)?;
+        }
+        // The changed target contributes until the following transition ends.
+        // The checker also includes the previous inverse target during the
+        // new transition, even when the new target is a fixed release offset.
+        let index = draft.events.iter().position(|event| event.id == event_id).ok_or("missing camera draft event")?;
+        let end = draft.events.get(index + 1).map_or(project.duration_seconds,
+            |event| event.time_seconds + event.transition_seconds);
+        let validation = self.validate_inverse_camera(&compiled, time, end)?;
+        self.frame_for(&compiled, time)?;
+        self.frame_for(&compiled, time + transition)?;
+        Ok(json!({"landmark_camera": draft, "validation": validation,"atlas_reports":self.landmark_atlas.borrow().reports()}))
     }
     fn trace_for(
         &self,
@@ -531,6 +689,7 @@ impl Session {
                     .map_err(|e| e.to_string())?,
             ),
             "frame" => self.frame(number("time_seconds")?),
+            "landmark_authoring" => self.landmark_authoring(input),
             "registry" => serde_json::to_value(self.project()?.project().registry())
                 .map_err(|e| e.to_string()),
             "map_authoring" => {
@@ -691,6 +850,7 @@ impl Session {
                 };
                 let result = json!({"source_id":source_id,"cache_hit":cache_hit,"sample_count":prepared.sample_count(),"duration_seconds":prepared.duration_seconds()});
                 self.audio.insert(source_id, (key, prepared));
+                self.landmark_atlas.get_mut().clear();
                 Ok(result)
             }
             "export" => self.export(

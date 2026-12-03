@@ -1,10 +1,19 @@
 """Recover Chorus 2 camera, tracked handoff, and Guitar Solo 1 hold."""
+# Historical recovery oracle; Rust authority: runtime-core/src/point_of_interest.rs.
+# Executable parity and its limits: backend/tests/test_lateralus_recovery_parity.py.
+
 import hashlib
 import json
 from pathlib import Path
 import sys
 
 import numpy as np
+from numpy.typing import NDArray
+
+
+def fixed_point_minus(seed: NDArray[np.complex128]) -> NDArray[np.complex128]:
+    """Historical NumPy oracle; Rust owns point-of-interest evaluation."""
+    return .5*(1-np.sqrt(1-4*seed))
 
 
 def main():
@@ -41,7 +50,7 @@ def main():
     push=smooth(age/bar)*smooth((solo-t[i])/.85)
     zoom=1.35*entrance*kick*(20/1.35)**push
     seed=a[i,0]+1j*a[i,1]
-    eye=.5*(1-np.sqrt(1-4*seed))
+    eye=fixed_point_minus(seed)
     follow=smooth((age-.55)/1.5)*smooth((solo-t[i])/.95)
     center=eye*follow
     chorus_errors=[float(np.max(abs(zoom-a[i,4]))),float(np.max(abs(center-(a[i,2]+1j*a[i,3]))))]
@@ -49,7 +58,7 @@ def main():
     pullback=smooth7((t[j]-handoff_start)/2.4)
     handoff_zoom=20.*(3.4/20.)**pullback
     c=a[j,0]+1j*a[j,1]
-    target=.5*(1-np.sqrt(1-4*c))
+    target=fixed_point_minus(c)
     recenter=smooth7((t[j]-solo+.10)/1.85)
     lift=smooth7((t[j]-solo+.30)/.68)*(1-smooth7((t[j]-solo-.48)/.78))
     handoff_center=(1-recenter)*target+.20j*lift

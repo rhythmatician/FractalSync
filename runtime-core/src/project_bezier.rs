@@ -511,6 +511,24 @@ impl CompiledBezier {
         piece.coordinate_jet(time)
     }
 
+    /// Physical-value derivative estimate in the saved clock.
+    pub fn maximum_physical_speed(&self) -> Result<f64,String> {
+        let mut maximum=0.0_f64;
+        for piece in &self.pieces {
+            let v=match piece {
+                Piece::Parametric{time,values,..}=>{
+                    let (minimum,_)=time.derivative_bounds();
+                    if !minimum.is_finite() || minimum<=0.0{return Err("invalid scalar clock speed bound".into());}
+                    values.maximum_coordinate_derivatives()?[0]/minimum
+                }
+                Piece::Tail{values,..}=>values.maximum_coordinate_derivatives()?[0],
+            };
+            maximum=maximum.max(v);
+        }
+        if self.coordinate==SplineCoordinate::NaturalLog {maximum*=self.bounds.max;}
+        if !maximum.is_finite(){return Err("nonfinite scalar Bézier speed bound".into());}
+        Ok(maximum)
+    }
     pub fn shared_jets(&self) -> &[JetNode] {
         &self.nodes
     }
