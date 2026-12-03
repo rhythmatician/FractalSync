@@ -103,7 +103,7 @@
         },
         "performance_execution": {
             "authority": "runtime-core/src/performance.rs (performance/1 full-presentation execution and causal normalized brightness history)",
-            "description": "One shared C3 score clock for the seed, camera center, log magnification, lifted rotation and palette phase, saturation, brightness and accent. Optional causal brightness modulation, independent of historical force and score semantics.",
+            "description": "One shared C3 score clock for the seed, camera center, log magnification, lifted rotation and palette phase, saturation, brightness and accent. Optional causal brightness modulation, independent of historical force and score semantics. Includes atomic full-jet live targets and canonical PCM RMS compilation for the separate audition.",
             "surfaces": {
                 "rust_authority": "runtime-core/src/performance.rs",
                 "runtime_surface": "wasm-orbit/src/trajectory.rs consumed by frontend/src/lib/performance.ts and scripts/lateralus/performance.html",
@@ -112,7 +112,9 @@
             "required_tests": [
                 "runtime-core/tests/performance.rs",
                 "backend/tests/test_performance_binding.py",
-                "scripts/lateralus/check_performance_render.mjs"
+                "scripts/lateralus/check_performance_render.mjs",
+                "scripts/check_performance_wasm.cjs",
+                "runtime-core/tests/performance_audio.rs"
             ]
         }
     },

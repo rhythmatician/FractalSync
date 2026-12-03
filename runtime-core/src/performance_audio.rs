@@ -28,8 +28,10 @@ pub fn compile_rms_drive(samples:&[f32],source_rate:usize,block_frames:usize,
             events.push(LevelEvent{time,value:0.0});
             break;
         }
-        let newest=ticks.last().and_then(cycle_observation_from_tick);
-        if let Some(obs)=newest{
+        if let Some(tick)=ticks.last(){
+            // Empty features during warm-up are not a malformed nonempty window.
+            if tick.features.is_empty(){continue;}
+            let obs=cycle_observation_from_tick(tick).ok_or("canonical feature window mismatch")?;
             let rms=obs.channels.iter().find(|c|c.name==BaseFeature::RmsEnergy.name())
                 .ok_or("canonical RMS observation unavailable")?.value;
             if !rms.is_finite(){return Err("nonfinite RMS observation".into());}

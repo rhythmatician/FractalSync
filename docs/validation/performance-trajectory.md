@@ -63,3 +63,37 @@ provides a separate force-free manual alternative, not a migration of the
 legacy cockpit UI or trained Patchbay controller. There is no implicit
 geodesic or duration optimization in this live mode. Commands are explicit
 rest targets, not a high-rate stream of independent audio target commands.
+
+
+## Compile brightness from a real decoded recording
+
+Example for a recording whose native sample rate is 48000 Hz (substitute the
+actual decoded native rate; do not resample):
+
+    ffmpeg -i recording.wav -ac 1 -f f32le decoded.pcm
+    cargo run -p runtime_core --example compile_performance_audio -- docs/examples/performance-demo.json decoded.pcm 48000 1024 0.05 0.5 performance-with-audio.json
+
+Load the new file on /performance. This offline example replaces only the
+score's brightness_drive, refuses an existing output filename, and does not
+change the recording or base score. The Rust canonical AnalysisTimebase
+receives normalized mono PCM at its native rate. Each nonoverlapping block
+publishes its newest available RMS tick at the block-end time (availability
+rather than a possibly earlier hop time). Empty warm-up windows supply no
+event, nonempty malformed windows refuse. The command is normalized before
+the spline, and EOF publishes neutral level 0 at the final delivery time.
+This policy deliberately sacrifices the final block observation to avoid a
+same-time duplicate. Input block cadence is part of this experiment, so
+changing it may change the drive. Media decoding/priming differences,
+synchronization and live acquisition remain distinct work.
+
+The normalized smoothing kernel is Beta(4,4), with impulse density
+140 u^3 (1-u)^3. Its mass is 1, centroid 1/2, and variance 1/36 on the unit
+interval. Independent numerical quadrature of its Fourier transform gives
+first -3 dB frequency approximately 0.7823018283/tau. For tau=0.05 s this
+means a 25 ms low-frequency delay and 15.646 Hz cutoff; for tau=0.10 s,
+50 ms and 7.823 Hz. These are filter-only quantities, excluding extraction,
+delivery, playback and display latency. An independent Python check of
+10,001 query times over 80 overlapping randomly generated events compared
+the step sum with convex weights using scipy.special.betainc; max discrepancy
+was 1.56e-15. It checks the mathematical construction, not the unbuilt Rust
+or browser implementation.
