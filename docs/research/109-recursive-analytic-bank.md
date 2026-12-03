@@ -188,7 +188,9 @@ by the acoustic group delay at 40 Hz plus modulation DC delay. Its normalization
 is the 0.024 target amplitude. Neither metric corrects gain. The reported
 modulation phase oracle is specific to this known synthetic source, not a
 general runtime phase estimator. The capture also retains availability-time
-errors without delay alignment.
+errors without delay alignment. Those availability-time acoustic errors should
+not establish a general recency advantage: the 50.1875 ms FIR delay happens to
+be close to two periods of this particular 40 Hz modulation stimulus.
 
 Step response is sampled on a 12.5 ms output grid. Overshoot and settling use
 the measured pre/post step increment, not the total post-step magnitude.
@@ -207,7 +209,66 @@ do not establish a corresponding improvement. This leaves a measured tradeoff
 between the acoustic phase fidelity and the delay/cost of the recursive path,
 without selecting a production policy.
 
+## Actual browser capture
+
+The [dedicated CI job](https://github.com/rhythmatician/FractalSync/actions/runs/47079705004/job/144160098048)
+passed all native, Node and Chromium checks. The
+[complete browser result](109-recursive-analytic-bank-browser-results.json)
+records a clean checkout of the GitHub test merge
+[`35a80a0`](https://github.com/rhythmatician/FractalSync/commit/35a80a0c1a7b1acc05fa3751ec9b0426180dd7db),
+which includes implementation commit
+[`45f9433`](https://github.com/rhythmatician/FractalSync/commit/45f94338e9e973b32ef0967222eb953559313fef).
+All seven recorded source hashes match the published source files. The PCM
+digest also matches the local capture exactly. Browser and native timings below
+come from the same CI job and machine.
+
+The host reported AMD EPYC 9V74, Linux x64 and four browser-visible logical
+processors. It ran headless Chromium `158.0.8127.36`, Playwright `1.62.1` and
+Node `22.23.5`, with cross-origin isolation enabled.
+
+| Policy | Native median ns/root input | Browser median ns/root input | Browser range across seven runs |
+| --- | ---: | ---: | ---: |
+| FIR / FIR | 182.33 | 337.89 | 335.73–357.30 |
+| SOS / SOS | 67.61 | 188.25 | 185.85–191.23 |
+| FIR / SOS | 181.42 | 340.25 | 336.07–346.22 |
+
+Each policy consumes the same 28-second, 1,344,000-sample source in 128-sample
+blocks, with one unmeasured warmup run and seven recorded repetitions. Timings
+cover the public bank ingestion path, all active stages, output allocation,
+source identities and count/complex-sum consumption. WASM timings additionally
+include PCM transfer and result serialization. Construction and source
+generation are excluded; native per-call timers are included. These are whole
+pipeline measurements, not isolated kernel instruction costs.
+
+All-SOS is cheaper in both hosts. The two FIR-containing policies have nearly
+the same cost in this capture; replacing only the modulation kernels does not
+produce a meaningful whole-bank saving here. The browser/native ratio includes
+binding, allocation and host differences and should not be interpreted as a
+standalone code-generation penalty. The full result retains every repetition;
+there is no CI timing pass/fail threshold.
+
+Browser replay covers the same operation/count/identity checks as Node. Its
+maximum selected complex difference from native is
+`4.134470543704083e-13`; maximum aggregate checksum difference is
+`1.2585587683133781e-8`, within the declared count-scaled tolerance. The run
+validates exact sample clocks and flags at the checked samples and all output
+counts/checksums. It does not claim pairwise comparison of every coefficient.
+
+The separate local native/Node record predates the source commit and truthfully
+records a dirty checkout. Its recorded DSP, wrapper and harness hashes were
+verified against the published files. It remains useful provenance, but its
+timings are not used in the same-machine browser table above.
+
 ## Verification and reproduction
+
+The combined native suites contain 32 passing tests: 18 from the original
+primitive and 14 for this bank increment. Maximum complex discrepancy from the
+independent bank SciPy oracle is `9.439732177724371e-11`. Local compiled Node
+WASM replay covers three policies, 45 operations and 17,355 ingestion calls.
+Counts/checksums account for 921,606 acoustic and 14,592 modulation outputs;
+sparse sample checkpoints agree with native to `3.9265812823430224e-13`.
+58,304 selected sample identities are above `2^53`, and 11 binding rejection
+cases preserve state. Counts, integer identities and flags compare exactly.
 
 The independent bank contract suite checks multi-channel chunk invariance,
 nested phase combinations, exact root positions above `2^53` and near
