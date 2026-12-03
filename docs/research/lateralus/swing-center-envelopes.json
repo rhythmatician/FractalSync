@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "source_sha256": "dccc15b363d0ab071a3576f5a14b07e15945165f76cb3de18b73265dbd8bd3fb",
+  "source_file": "swing-camera-target.json",
+  "fps": 60,
+  "parameter": "camera_center",
+  "space": "julia_plane",
+  "first_frame": 22320,
+  "end_frame_exclusive": 23940,
+  "interval": "half_open",
+  "fixed_target": [
+    -0.73254,
+    -0.24301
+  ],
+  "curves": [
+    {
+      "id": "entry",
+      "start_seconds": 372.0,
+      "end_seconds": 373.1,
+      "interpolation": "quintic_smoothstep",
+      "before": 0.0,
+      "after": 1.0,
+      "nodes": [
+        {
+          "time_seconds": 372.0,
+          "value": 0.0,
+          "velocity": 0.0,
+          "acceleration": 0.0
+        },
+        {
+          "time_seconds": 373.1,
+          "value": 1.0,
+          "velocity": 0.0,
+          "acceleration": 0.0
+        }
+      ]
+    },
+    {
+      "id": "aim",
+      "start_seconds": 372.35,
+      "end_seconds": 375.55,
+      "interpolation": "quintic_smoothstep",
+      "before": 0.0,
+      "after": 1.0,
+      "nodes": [
+        {
+          "time_seconds": 372.35,
+          "value": 0.0,
+          "velocity": 0.0,
+          "acceleration": 0.0
+        },
+        {
+          "time_seconds": 375.55,
+          "value": 1.0,
+          "velocity": 0.0,
+          "acceleration": 0.0
+        }
+      ]
+    }
+  ],
+  "combination": "fixed_target * entry * aim",
+  "verification": {
+    "max_absolute_center_error": 7.382983113757291e-15
+  },
+  "limitations": "Two interacting source curves, not a single spline through final center. This target is timed/fixed for this recorded passage; it is not a dynamic landmark tracker. Later Human tracking is separate."
+}

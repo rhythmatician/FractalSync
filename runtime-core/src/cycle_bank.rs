@@ -43,10 +43,17 @@
 //! centered there.
 //!
 //! The baseband low-pass contributes a deterministic off-center phase shift.
-//! `scale_measurement()` removes the exact discrete transfer phase of the
-//! cascade before exposing a ridge phase, so `CycleMode.phase` is the estimated
-//! input analytic phase at the current observation, not the filter's internal
-//! phase.
+//! The discrete transfer formula is exact for a stationary sinusoid. Its
+//! frequency argument is estimated, and one-hop IF contains DC/image leakage
+//! that this correction can amplify. Transfer-phase calibration therefore uses
+//! a causal, trend-preserving estimate `(2M-M²) f_hat`, where M averages over
+//! one numerical scale period. The raw IF, transform and ridge strengths stay
+//! unchanged. At fixed cadence the full-window filter has unit sum and zero
+//! first moment; this preserves linear frequency trends, not arbitrary motion.
+//! Phase remains an estimated input-analytic reference, not an independent
+//! ground-truth musical clock. Weak input, cadence changes, oversized windows
+//! and out-of-range extrapolation fall back to the original raw-detuning
+//! calibration until usable history is available.
 
 use num_complex::Complex64;
 use serde::{Deserialize, Serialize};
@@ -62,7 +69,7 @@ use std::f64::consts::{PI, TAU};
 /// to consume cycle-bank state whose version string does not match what their
 /// training or build expected; the same `golden_vectors.json`-style regeneration
 /// discipline applies when a bump is shipped.
-pub const CYCLE_BANK_VERSION: &str = "cycle-bank/2";
+pub const CYCLE_BANK_VERSION: &str = "cycle-bank/3";
 
 /// Number of causal baseband low-pass sections per scale.
 ///
@@ -74,6 +81,11 @@ const ANALYTIC_STAGES: usize = 2;
 
 const MODE_HISTORY_LEN: usize = 32;
 const CONFIDENCE_STRENGTH_SCALE: f64 = 0.10;
+
+// The canonical range needs at most 750 hops per center period. Other legal
+// configurations/cadences may require arbitrarily many. Bound this optional
+// calibration state and fall back to raw detuning when its window cannot fit.
+const MAX_CALIBRATION_WINDOW_OBSERVATIONS: usize = 4096;
 
 /// One new scalar value from one causal evidence channel at one analysis hop.
 ///
@@ -301,10 +313,13 @@ impl CycleBankConfig {
 pub struct CycleMode {
     /// Stable within one stream epoch; ids restart after reset.
     pub id: u64,
-    /// Continuous estimated frequency in Hz.
+    /// Smoothed continuous ridge IF in Hz. Phase corrections mean this need
+    /// not equal a finite difference of the tracked phase.
     pub frequency_hz: f64,
     /// Estimated input analytic phase at the current observation, wrapped to
-    /// (-pi, pi].  The causal filter transfer phase has already been removed.
+    /// (-pi, pi]. The stationary-tone transfer formula is evaluated using a
+    /// causal frequency calibration estimate. Time-varying waveform shape and
+    /// frequency can still produce phase error; this is not an event oracle.
     pub phase: f64,
     /// Direct current ridge support.  This is not confidence.
     pub strength: f64,
@@ -371,6 +386,55 @@ struct ScaleState {
     prev_output: Complex64,
     rho: f64,
     has_previous_output: bool,
+    calibration_mean: PeriodMean,
+    calibration_mean_twice: PeriodMean,
+    calibration_frequency_hz: Option<f64>,
+    calibration_dt_seconds: f64,
+}
+
+/// Causal duration-weighted boxcar. Each value represents the interval ending
+/// at the current observation; fractional oldest intervals keep the window at
+/// exactly one center period even when it is not an integer number of hops.
+#[derive(Clone, Debug, Default)]
+struct PeriodMean {
+    samples: VecDeque<(f64, f64)>,
+    duration: f64,
+    weighted_sum: f64,
+}
+
+impl PeriodMean {
+    fn clear(&mut self) {
+        self.samples.clear();
+        self.duration = 0.0;
+        self.weighted_sum = 0.0;
+    }
+
+    fn observe(&mut self, value: f64, dt: f64, window: f64) -> Option<f64> {
+        self.samples.push_back((value, dt));
+        self.duration += dt;
+        self.weighted_sum += value * dt;
+        while self.duration > window {
+            let excess = self.duration - window;
+            let front = self.samples.front_mut().expect("positive-duration window");
+            let removed = excess.min(front.1);
+            self.weighted_sum -= front.0 * removed;
+            self.duration -= removed;
+            front.1 -= removed;
+            if front.1 <= 0.0 {
+                self.samples.pop_front();
+            } else {
+                // Avoid a roundoff-sized subtraction leaving duration > window.
+                self.duration = window;
+            }
+        }
+        // Evict before applying the cap so a window that exactly fits remains
+        // usable. At most one additional sample exists transiently in observe.
+        if self.samples.len() > MAX_CALIBRATION_WINDOW_OBSERVATIONS {
+            self.clear();
+            return None;
+        }
+        (self.duration >= window * (1.0 - 1.0e-12)).then(|| self.weighted_sum / self.duration)
+    }
 }
 
 impl ScaleState {
@@ -613,7 +677,7 @@ impl CycleBank {
         self.last_sample_index = Some(obs.sample_index);
 
         for (bank, channel) in self.channel_banks.iter_mut().zip(&obs.channels) {
-            step_grid(bank, channel.value, obs.dt_seconds, self.cfg.q_cycles);
+            step_grid(bank, channel.value, obs.dt_seconds, &self.cfg);
         }
 
         let candidates = self.collect_ridge_candidates(obs.dt_seconds);
@@ -1055,6 +1119,10 @@ fn build_grid(cfg: &CycleBankConfig, dt_seconds: f64) -> Vec<ScaleState> {
             prev_output: Complex64::new(0.0, 0.0),
             rho,
             has_previous_output: false,
+            calibration_mean: PeriodMean::default(),
+            calibration_mean_twice: PeriodMean::default(),
+            calibration_frequency_hz: None,
+            calibration_dt_seconds: dt_seconds,
         });
         f *= step;
     }
@@ -1062,12 +1130,10 @@ fn build_grid(cfg: &CycleBankConfig, dt_seconds: f64) -> Vec<ScaleState> {
 }
 
 /// Advance every causal analytic scale by one scalar observation.
-fn step_grid(grid: &mut [ScaleState], x: f64, dt_seconds: f64, q_cycles: f64) {
+fn step_grid(grid: &mut [ScaleState], x: f64, dt_seconds: f64, cfg: &CycleBankConfig) {
     for scale in grid {
-        scale.rho = (-dt_seconds * scale.f_center / q_cycles).exp();
-        scale.demod_phase = positive_phase(
-            scale.demod_phase + scale.omega_center * dt_seconds,
-        );
+        scale.rho = (-dt_seconds * scale.f_center / cfg.q_cycles).exp();
+        scale.demod_phase = positive_phase(scale.demod_phase + scale.omega_center * dt_seconds);
 
         scale.prev_output = scale.output();
         let oscillator = Complex64::from_polar(1.0, -scale.demod_phase);
@@ -1077,6 +1143,51 @@ fn step_grid(grid: &mut [ScaleState], x: f64, dt_seconds: f64, q_cycles: f64) {
             stage_input = *stage;
         }
         scale.has_previous_output = true;
+
+        if dt_seconds != scale.calibration_dt_seconds {
+            scale.calibration_mean.clear();
+            scale.calibration_mean_twice.clear();
+            scale.calibration_dt_seconds = dt_seconds;
+        }
+        let current = scale.output();
+        let previous = scale.prev_output;
+        let frequency_hz = scale.f_center + (current * previous.conj()).arg() / (TAU * dt_seconds);
+        if current.norm() < cfg.weak_threshold
+            || previous.norm() < cfg.weak_threshold
+            || !frequency_hz.is_finite()
+            || !(cfg.f_min_hz..=cfg.f_max_hz).contains(&frequency_hz)
+        {
+            scale.calibration_mean.clear();
+            scale.calibration_mean_twice.clear();
+            scale.calibration_frequency_hz = None;
+            continue;
+        }
+
+        // The transfer-phase derivative is large near a ridge. Feeding it
+        // one-hop IF also magnifies DC/image/harmonic leakage into phase.
+        // M averages over one *numerical scale* period, without snapping the
+        // reported frequency. 2M-M² rejects periodic ripple while preserving
+        // constant and linear trends at fixed cadence after both windows are
+        // populated. A cadence change clears this fixed-kernel calibration.
+        // Its negative weights can overshoot; an out-of-range correction is
+        // rejected rather than changing the observed frequency or ridge field.
+        let period = 1.0 / scale.f_center;
+        scale.calibration_frequency_hz = if let Some(first) =
+            scale
+                .calibration_mean
+                .observe(frequency_hz, dt_seconds, period)
+        {
+            scale
+                .calibration_mean_twice
+                .observe(first, dt_seconds, period)
+                .map(|second| 2.0 * first - second)
+                .filter(|frequency| {
+                    frequency.is_finite() && (cfg.f_min_hz..=cfg.f_max_hz).contains(frequency)
+                })
+        } else {
+            scale.calibration_mean_twice.clear();
+            None
+        };
     }
 }
 
@@ -1110,9 +1221,12 @@ fn scale_measurement(
     //
     // H(delta) = (1-rho) / (1 - rho*exp(-i*delta))
     //
-    // The cascade contributes H^ANALYTIC_STAGES.  Removing its phase yields
-    // the estimated input analytic phase after remodulation.
-    let delta = TAU * (frequency_hz - scale.f_center) * dt_seconds;
+    // The cascade contributes H^ANALYTIC_STAGES for a stationary sinusoid.
+    // Its phase is evaluated at the separately calibrated frequency estimate;
+    // the public frequency above remains the raw observed IF. This avoids
+    // magnifying within-cycle leakage without changing the numerical field.
+    let calibration_frequency = scale.calibration_frequency_hz.unwrap_or(frequency_hz);
+    let delta = TAU * (calibration_frequency - scale.f_center) * dt_seconds;
     let one_stage = Complex64::new(1.0 - scale.rho, 0.0)
         / (Complex64::new(1.0, 0.0)
             - scale.rho * Complex64::from_polar(1.0, -delta));
@@ -1531,6 +1645,16 @@ impl std::fmt::Display for CycleBankError {
 
 impl std::error::Error for CycleBankError {}
 
+// Research instrumentation has private-stage access without changing the
+// production estimator or its public contract.
+#[cfg(test)]
+#[path = "../tests/support/cycle_phase_calibration.rs"]
+mod cycle_phase_calibration;
+
+#[cfg(test)]
+#[path = "../tests/support/cycle_measurement_probe.rs"]
+mod cycle_measurement_probe;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1599,7 +1723,7 @@ mod tests {
         cfg.q_cycles = 7.0;
         let mut grid = build_grid(&cfg, DT);
         let expected = (-DT * grid[0].f_center / cfg.q_cycles).exp();
-        step_grid(&mut grid, 1.0, DT, cfg.q_cycles);
+        step_grid(&mut grid, 1.0, DT, &cfg);
         assert!((grid[0].rho - expected).abs() < 1.0e-14);
     }
 

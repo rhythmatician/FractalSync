@@ -61,6 +61,7 @@ debug_*.py
 tmp*
 
 # Local/generated artifacts
+native-projects/
 .githooks/
 backend/backend/
 frontend/frontend/

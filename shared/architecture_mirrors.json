@@ -119,6 +119,176 @@
             "parity": [
                 "none (experimental; see reason \u00e2\u20ac\u201d do not promote without parity)"
             ]
+        },
+        {
+            "path": "scripts/lateralus/assess_causal_spiral_tracking.py",
+            "kind": "diagnostic",
+            "rust_authority": "runtime-core/src/seeded_inverse_branch.rs",
+            "why_outside_rust": "python:diagnostics",
+            "reason": "Offline comparison of alternative continuation/initialization experiments on one recorded trajectory. Reported oracle and warmup results are diagnostics, not accepted runtime branch state.",
+            "parity": [
+                "none (independent offline assertion/report only; never a runtime or training source)"
+            ]
+        },
+        {
+            "path": "scripts/lateralus/assess_high_precision_offline_branch.py",
+            "kind": "diagnostic",
+            "rust_authority": "runtime-core/src/inverse_branch.rs, runtime-core/src/seeded_inverse_branch.rs",
+            "why_outside_rust": "python:diagnostics",
+            "reason": "Offline arbitrary-precision diagnostic deliberately computes beyond binary64 to measure historical branch-state loss. Its future-informed report is not used to initialize playback or train a model.",
+            "parity": [
+                "none (independent offline assertion/report only; never a runtime or training source)"
+            ]
+        },
+        {
+            "path": "scripts/lateralus/assess_precision_spiral_init.py",
+            "kind": "diagnostic",
+            "rust_authority": "runtime-core/src/inverse_branch.rs, runtime-core/src/seeded_inverse_branch.rs",
+            "why_outside_rust": "python:diagnostics",
+            "reason": "Offline NumPy/mpmath precision-loss report starting from rounded historical data. Its report is not a branch initializer or a runtime/model input.",
+            "parity": [
+                "none (independent offline assertion/report only; never a runtime or training source)"
+            ]
+        },
+        {
+            "path": "scripts/lateralus/assess_seeded_causal_spiral.py",
+            "kind": "behavioral_mirror",
+            "rust_authority": "runtime-core/src/seeded_inverse_branch.rs, runtime-core/src/inverse_branch.rs",
+            "why_outside_rust": "python:experiment_orchestration",
+            "reason": "Produces the cached inverse levels and perturbed oracle trajectory used by Rust continuation tests, so it is not exempted as report-only diagnostics. CI executes the producer and compares both numerical artifacts; Rust seeded_inverse_branch tests replay the same fixtures. No general-performance claim.",
+            "parity": [
+                "backend/tests/test_lateralus_recovery_parity.py::test_seeded_spiral_capture_regenerates_rust_parity_fixtures"
+            ]
+        },
+        {
+            "path": "scripts/lateralus/capture_spiral_branch_path.py",
+            "kind": "behavioral_mirror",
+            "rust_authority": "runtime-core/src/inverse_branch.rs",
+            "why_outside_rust": "python:experiment_orchestration",
+            "reason": "Preserved NumPy/SciPy producer of the historical offline inverse-branch parity fixture. CI executes this producer from checked-in live-spiral-inputs, compares its trajectory to spiral-branch-landmark, and Rust independently replays that same fixture. This is offline evidence, not a causal tracker.",
+            "parity": [
+                "backend/tests/test_lateralus_recovery_parity.py::test_spiral_branch_capture_regenerates_rust_parity_fixture"
+            ]
+        },
+        {
+            "path": "scripts/lateralus/check_chorus2_radial_http.py",
+            "kind": "diagnostic",
+            "rust_authority": "runtime-core/src/choreography_chorus2_radial.rs",
+            "why_outside_rust": "python:diagnostics",
+            "reason": "Independent HTTP assertion oracle for preview responses. Sends counterfactual preview requests and checks returned frames; never supplies production frames or training inputs.",
+            "parity": [
+                "none (independent offline assertion/report only; never a runtime or training source)"
+            ]
+        },
+        {
+            "path": "scripts/lateralus/recover_chorus2_solo_camera.py",
+            "kind": "behavioral_mirror",
+            "rust_authority": "runtime-core/src/point_of_interest.rs",
+            "why_outside_rust": "python:experiment_orchestration",
+            "reason": "Archival camera-evidence producer with an independent NumPy fixed-point kernel. The named test executes the kernel used for both camera passages against Rust. The unavailable historical band/generator inputs prevent full command regeneration in CI; its geometry parity is explicit and narrower.",
+            "parity": [
+                "backend/tests/test_lateralus_recovery_parity.py::test_archival_fixed_point_kernels_match_rust"
+            ]
+        },
+        {
+            "path": "scripts/lateralus/recover_pitstop_components.py",
+            "kind": "behavioral_mirror",
+            "rust_authority": "runtime-core/src/model_io.rs (fixed_point_effect_headings), runtime-core/src/choreography_pitstop_gains.rs",
+            "why_outside_rust": "python:experiment_orchestration",
+            "reason": "Archival noncausal SciPy source-evidence producer. CI invokes its actual NumPy heading kernel against Rust on the regular repelling chart, including both sides near the branch cut. Historical route/filter/limiter regeneration needs uncommitted studio inputs and is not claimed by the geometry-only check.",
+            "parity": [
+                "backend/tests/test_lateralus_recovery_parity.py::test_archival_pitstop_headings_match_rust"
+            ]
+        },
+        {
+            "path": "scripts/lateralus/recover_pitstop_full_components.py",
+            "kind": "behavioral_mirror",
+            "rust_authority": "runtime-core/src/model_io.rs (fixed_point_effect_headings), runtime-core/src/choreography_solo2_joint.rs",
+            "why_outside_rust": "python:experiment_orchestration",
+            "reason": "Archival counterfactual decomposition producer; it is not classified as report-only because saved evidence reaches the editor. CI invokes its actual heading kernel against Rust on the regular repelling chart. Original retimed score/band inputs are absent, so full counterfactual regeneration is outside this check.",
+            "parity": [
+                "backend/tests/test_lateralus_recovery_parity.py::test_archival_pitstop_headings_match_rust"
+            ]
+        },
+        {
+            "path": "scripts/lateralus/recover_solo1_gains.py",
+            "kind": "behavioral_mirror",
+            "rust_authority": "runtime-core/src/point_of_interest.rs, runtime-core/src/choreography_solo1_gains.rs",
+            "why_outside_rust": "python:experiment_orchestration",
+            "reason": "Archival source-vector producer with an independent NumPy fixed-point displacement kernel. The named test executes that exact kernel against Rust on regular and near-cut inputs. Full historical probe regeneration requires original studio inputs absent from the checkout and is not claimed by this kernel parity contract.",
+            "parity": [
+                "backend/tests/test_lateralus_recovery_parity.py::test_archival_fixed_point_kernels_match_rust"
+            ]
+        },
+        {
+            "path": "scripts/lateralus/verify_chorus2_composite_portable.py",
+            "kind": "diagnostic",
+            "rust_authority": "runtime-core/src/choreography_chorus2_radial.rs",
+            "why_outside_rust": "python:diagnostics",
+            "reason": "Read-only independent replay/assertion oracle for coupled historical cyan, cymbal, and radial terms. Imported only by the HTTP verification script; not a runtime source provider.",
+            "parity": [
+                "none (independent offline assertion/report only; never a runtime or training source)"
+            ]
+        },
+        {
+            "path": "scripts/lateralus/verify_held_low_portable.py",
+            "kind": "diagnostic",
+            "rust_authority": "runtime-core/src/choreography_pinch_held_drift.rs, runtime-core/src/model_io.rs",
+            "why_outside_rust": "python:diagnostics",
+            "reason": "Read-only independent replay audit of the saved held-low source vectors against recorded evidence. Its reconstructed values are only compared, never exported to playback or training.",
+            "parity": [
+                "none (independent offline assertion/report only; never a runtime or training source)"
+            ]
+        },
+        {
+            "path": "scripts/lateralus/verify_live_spiral_inputs.py",
+            "kind": "diagnostic",
+            "rust_authority": "runtime-core/src/inverse_branch.rs",
+            "why_outside_rust": "python:diagnostics",
+            "reason": "Read-only SciPy/NumPy audit of the original offline spline and inverse-branch camera composition against the approved score. Outputs only error metrics, not playback frames.",
+            "parity": [
+                "none (independent offline assertion/report only; never a runtime or training source)"
+            ]
+        },
+        {
+            "path": "scripts/lateralus/verify_pinch_high_portable.py",
+            "kind": "diagnostic",
+            "rust_authority": "runtime-core/src/choreography_pinch_seed_high.rs",
+            "why_outside_rust": "python:diagnostics",
+            "reason": "Read-only independent assertion oracle for recorded high-band pinch motion through the spiral release. Outputs only coverage/error metrics.",
+            "parity": [
+                "none (independent offline assertion/report only; never a runtime or training source)"
+            ]
+        },
+        {
+            "path": "scripts/lateralus/verify_poi_preview.py",
+            "kind": "diagnostic",
+            "rust_authority": "runtime-core/src/point_of_interest.rs, runtime-core/src/choreography_tracking.rs",
+            "why_outside_rust": "python:diagnostics",
+            "reason": "Independent HTTP assertion oracle for fixed-point and period-two camera tracking. It checks preview output and does not provide a runtime tracking implementation.",
+            "parity": [
+                "none (independent offline assertion/report only; never a runtime or training source)"
+            ]
+        },
+        {
+            "path": "scripts/lateralus/verify_solo1_exit_portable.py",
+            "kind": "diagnostic",
+            "rust_authority": "runtime-core/src/choreography_solo1.rs, runtime-core/src/choreography_solo1_gains.rs",
+            "why_outside_rust": "python:diagnostics",
+            "reason": "Read-only independent assertion oracle for saved Solo 1 source vectors and the outgoing blend. Computes expected values for comparison only.",
+            "parity": [
+                "none (independent offline assertion/report only; never a runtime or training source)"
+            ]
+        },
+        {
+            "path": "scripts/lateralus/verify_wind_heading_conditioning.py",
+            "kind": "diagnostic",
+            "rust_authority": "runtime-core/src/model_io.rs (fixed_point_inverse_response)",
+            "why_outside_rust": "python:diagnostics",
+            "reason": "Offline conditioning audit of saved wind frames near the strict repelling threshold. Prints a report; does not supply headings or change runtime validity policy.",
+            "parity": [
+                "none (independent offline assertion/report only; never a runtime or training source)"
+            ]
         }
     ],
     "adapters": [

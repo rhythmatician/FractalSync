@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "bands_sha256": "25671e10faee6c6372ed8f46e95fc80035f829254d7e515995aba4560996271a",
+  "fps": 60,
+  "frames": 33856,
+  "artifact_count": 30,
+  "source_sha256": {
+    "instrumental-brightness-high-drive.json": "f0e0beac74ba979ceb04fb8eb1011452494f17033024473859eb6969f3db620e",
+    "chorus2-brightness-high-drive.json": "d9d98a905950496f1aee6fa7f5552c1350afcfb54cc7fafff3abc44b6b9d42ad",
+    "swing-brightness-low-drive.json": "ba2e0beecd35691b63ce0222d17f90f90df59ec3bd6ab922a2423ae859174397",
+    "held-brightness-low-drive.json": "cff7dfed0a3e45b3a2a7e239d5e10bc4acbbdc8a064acf2e93bd0b9e06d226e7",
+    "post2-brightness-raw-low-drive.json": "7345d40257a3ac77af3f403172ce10832749bd88839c33f63db60ee90fd5a957",
+    "finale-brightness-drives.json": "5a66aac9bea2abe04a0cf2dd294be4433f1931703c76d04dd79c308000f596d3",
+    "post2-brightness-chaos-drives.json": "23aa2d0d315ea9f08b59b7508b0d0cd0df26f7ec76647802d524d9ed6fe12927",
+    "verse-brightness-low-drives.json": "d7fa04da24dd4e6bd9bf50249d563c243c062c6e718e38e688a6ad3f9d6eb47d",
+    "chorus1-post1-brightness-drives.json": "86a720b8d21fc5ceed4741f40d89a9535f24de0dfcc9e29410bd93b28e2efd22"
+  },
+  "verification": {
+    "max_audio_component_error": 2.0637788353261577e-16,
+    "max_scene_transition_component": 0.0
+  },
+  "limitations": [
+    "Audio contributions checked against captured studio bands, not live reanalysis.",
+    "Intro swell transition contains a separately captured high-RMS contribution and an audio-dependent mid-RMS blend of authored baseline; the blend weight is not independently editable.",
+    "Timed verse eighth-note pulse, timed brightness envelopes and renderer effects are separate from audio routing.",
+    "Some source controls intentionally reject edited crossovers and frozen offline footage is separate."
+  ]
+}
