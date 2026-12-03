@@ -24,6 +24,7 @@ export function mountPatchbay(panel, grid, rows, jumpToLanes) {
       y: 46 + index * 25,
     }));
   const destinationsById = new Map(destinations.map(destination => [destination.id, destination]));
+  const hiddenControls = new Set(['crossover_low_hz', 'crossover_high_hz']);
   const graphHeight = Math.max(444, destinations.at(-1).y + 17);
   const routes = initial.map(route => ({...route, inputGain: 1}));
   for (const route of routes) {
@@ -70,7 +71,10 @@ export function mountPatchbay(panel, grid, rows, jumpToLanes) {
       <title>${cableLabel(route)} · Open Routing row</title><path class="patch-hit" d="${path}"/><path class="patch-wire" d="${path}"/>
     </g>`;
   }).join('');
-  panel.innerHTML = `<div class="patch-heading"><h2 id="patchbay-title">Routing patch bay</h2><span>Prototype data</span></div>
+  panel.innerHTML = `<div class="patch-heading"><h2 id="patchbay-title">Routing patch bay</h2><span>Prototype data</span>
+      <details class="patch-controls-menu"><summary>Controls</summary><div>
+        ${destinations.map(({id, label}) => `<label><input type="checkbox" value="${id}" ${hiddenControls.has(id) ? '' : 'checked'}> ${label}</label>`).join('')}
+      </div></details></div>
     <p class="muted">The crossover splits the studio mix into three bands. RMS measures each band. Sample routes follow the playhead. Timing edits are for this session and leave rehearsal playback as recorded.</p>
     <div class="patch-graph-scroll"><svg class="patch-graph" viewBox="0 0 567 ${graphHeight}" role="group" aria-label="Crossover and RMS, CycleBank, and offline bass pitch tracking">
       <text class="patch-caption" x="13" y="22">Audio analysis</text><text class="patch-caption" x="366" y="22">Controls</text>
@@ -170,6 +174,40 @@ export function mountPatchbay(panel, grid, rows, jumpToLanes) {
     editor.hidePopover();
     updateTiming();
   });
+
+  const graph = panel.querySelector('.patch-graph');
+  function showControls() {
+    let count = 0;
+    for (const destination of destinations) {
+      const node = graph.querySelector('[data-control="' + destination.id + '"]');
+      const hidden = hiddenControls.has(destination.id);
+      node.toggleAttribute('hidden', hidden);
+      if (hidden) continue;
+      const y = 46 + count++ * 25;
+      node.setAttribute('transform', 'translate(0 ' + (y - destination.y) + ')');
+      for (const [index, route] of routes.entries()) {
+        if (route.destination !== destination.id) continue;
+        const from = rmsOutputs[route.source].y;
+        const path = 'M285 ' + from + ' C317 ' + from + ',324 ' + y + ',355 ' + y;
+        graph.querySelectorAll('[data-cable="' + index + '"] path').forEach(node => node.setAttribute('d', path));
+      }
+      if (destination.id === 'zoom') {
+        graph.querySelector('.patch-phase-route').setAttribute('d', 'M285 350 C344 350,300 ' + y + ',355 ' + y);
+      }
+    }
+    for (const [index, route] of routes.entries()) {
+      graph.querySelector('[data-cable="' + index + '"]').toggleAttribute('hidden', hiddenControls.has(route.destination));
+    }
+    graph.querySelector('.patch-phase-route').toggleAttribute('hidden', hiddenControls.has('zoom'));
+    graph.setAttribute('viewBox', '0 0 567 ' + Math.max(444, 38 + count * 25));
+  }
+  panel.querySelector('.patch-controls-menu').addEventListener('change', event => {
+    const input = event.target;
+    if (input.checked) hiddenControls.delete(input.value);
+    else hiddenControls.add(input.value);
+    showControls();
+  });
+  showControls();
 
   const cutoffLabels = [...panel.querySelectorAll("[data-cutoff]")];
   const cutoffFormat = new Intl.NumberFormat("en-US", {maximumFractionDigits: 1});

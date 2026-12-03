@@ -1,0 +1,44 @@
+{
+  "model": "Exact real map with listed decimal constants and native chart, 12 outer stages, inner Menger bailout and 5-stage cap, zero terminal offset",
+  "method": "Outward dyadic arithmetic with Euclidean ball propagation and adaptive subdivision",
+  "bits": 128,
+  "amplitude": "static",
+  "target": "eye",
+  "camera_radius_decimal": ".0002",
+  "k_interval_encoded": [
+    "383461559720566610682195487841481196951",
+    "383461559720573416329533906610750464446"
+  ],
+  "r_interval_encoded": [
+    "7683156938250543890673104873237739417",
+    "7683156938257349538011523642507006912"
+  ],
+  "display_k_interval": [
+    1.1268922430225732,
+    1.1268922430225932
+  ],
+  "display_r_interval": [
+    0.022578768943486444,
+    0.022578768943506442
+  ],
+  "parameter_scope": "Entire Cartesian (k,r) rectangle, not merely sampled phases",
+  "spec_sha256": "081c703c580a79bdc330245186401a6b5a18737f78e49add91cceb5dbb38b124",
+  "path_sha256": null,
+  "edge_count": 1,
+  "checked_edges": 1,
+  "complete_exclusion": true,
+  "seconds": 0.0013290850001794752,
+  "cells": [
+    {
+      "edge": 0,
+      "complete_exclusion": true,
+      "evaluated_cells": 1,
+      "accepted_leaves": 1,
+      "unknown_or_unprocessed_leaves": 0,
+      "first_unknown_reason": "none",
+      "first_unknown_kr": [],
+      "largest_intermediate_ball_radius_display": 0.0008252805476987703
+    }
+  ],
+  "trust_boundary": "Conventional enclosure algorithm implemented with exact integers; not a Lean proof of this program, a shader-float certificate, a distance estimate, or a global topology theorem."
+}

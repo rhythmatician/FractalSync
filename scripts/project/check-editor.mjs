@@ -71,6 +71,9 @@ try {
   const routeId = session.project.routing.routes[0].id;
   assert.equal(session.project.routing.routes[0].depth.authored.value, 0, 'new connections preserve the current output until their depth is set');
   await update(async () => { const input = page.getByLabel('Depth', { exact: true }); await input.fill('0.25'); await input.press('Tab'); });
+  await page.waitForFunction(() => document.querySelector('#route-source-state')?.textContent === 'Valid' && document.querySelector('#route-after')?.textContent !== '—');
+  assert.equal(await page.locator('#route-source-value').textContent(), '0.5');
+  assert.notEqual(await page.locator('#route-before').textContent(), await page.locator('#route-after').textContent(), 'inspector shows the Rust-evaluated connection effect');
   await update(async () => { const input = page.getByLabel('Depth', { exact: true }); await input.fill('0'); await input.press('Tab'); });
   assert.equal((await state()).project.routing.routes[0].id, routeId);
   assert.match(await page.locator('#route-list').innerText(), /Zero depth/);

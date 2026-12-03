@@ -12,6 +12,12 @@ The objective is to create instruments capable of visual phrasing, thematic deve
 
 This is a design philosophy motivated by FractalSync's development and the authored Lateralus rehearsal. It is not a new runtime contract, a replacement for the [Domain Contract](https://github.com/rhythmatician/FractalSync/blob/main/docs/DOMAIN_CONTRACT.md), or a claim that all successful visualizers must use this approach.
 
+The motion architecture was amended on 2026-12-02: continuous trajectory
+execution is the destination for the instrument, and force simulation is optional.
+[ADR 0005](adr/0005-trajectory-execution.md) defines that decision and its staged
+implementation. Existing force-driven consumers and the approved recorded
+Lateralus replay retain their historical behavior during migration.
+
 ## The generator is only half the instrument
 
 A rendering equation tells us how to produce a visual object at a particular configuration. The family of objects it generates, and the relationships between those objects, tell us what a performer can express.
@@ -26,17 +32,25 @@ The aim is to expose useful, repeatable expressive actions rather than merely a 
 
 For $f_c(z)=z^2+c$, the complex parameter $c$ selects a dynamical system, and $z$ is a point in its dynamical plane. The Map (the Mandelbrot set) is a connectedness locus and a structural atlas for this particular family, not the space of every possible fractal. Its hyperbolic components organize attracting periodic behavior; the Shore is the boundary between connected and disconnected Julia sets. Component relationships, conjugation symmetry and nested structures supply natural material for composition.
 
-FractalSync's decisive design move is to treat $c$ as a location on the Map Surface rather than as two unrelated shader controls. The scale-relative intrinsic metric gives motion a geometrical meaning and attempts to condition visual sensitivity across scales. Physics supplies persistent motion, inertia and a continuous hands-off behavior; Controls let the Player act within that world. This makes traversal, approach, departure, return and navigation meaningful actions. The metric is a geometrically motivated candidate, not an established exact perceptual metric. Both its sensitivity eigenvalues and its playability remain empirical questions.
+FractalSync treats $c$ as a location on the Map Surface with a shared geometric
+meaning. The metric measures movement cost and attempts to condition visual
+sensitivity across scales. Trajectory planning can use it to select routes or
+timing, while the executor preserves continuity of the motion actually performed.
+Controls let the Player choose destinations, gestures, and phrasing. Persistence
+and continuous hands-off behavior can be encoded in those trajectories without
+requiring a force integrator. The metric is a geometrically motivated candidate,
+not an established exact perceptual metric. Both its sensitivity eigenvalues and
+its playability remain empirical questions.
 
 The distinction between the Map and the Julia dynamical plane is equally important. A camera can follow a marked point of interest while $c$ changes. Recentring, zooming and rotating the view can preserve composition without freezing morphology. The landmark's continuation, its artistic framing and its perceptual identity are distinct problems. This exposes an additional expressive capability: the performer can change the underlying system while retaining the focus of a visual phrase.
 
-## Structural atlas, expressive metric, dynamics and landmarks
+## Structural atlas, expressive metric, execution and landmarks
 
 A general visual generator can be described locally as $F:\mathcal P\to\mathcal V$, where $\mathcal P$ is its configuration space and $\mathcal V$ is an observable visual space. Several different kinds of structure matter:
 
 - **Structural atlas:** regimes, qualitative transitions, symmetries, hierarchies, recognizable configurations and relationships between them. This answers what can be expressed.
 - **Expressive geometry:** local direction-dependent sensitivity, distance and path length. This answers how much a movement changes the result and in which way.
-- **Dynamics and reachability:** admissible controls, inertia, constraints, costs, time scales and feasible paths. This answers what can be performed, and how.
+- **Execution and reachability:** admissible controls, continuity, constraints, costs, time scales and feasible paths. This answers what can be performed, and how. A system with genuine physical state may require dynamics; an authored parameter trajectory need not.
 - **Landmark identity:** marked features, correspondence across configurations and framing relative to those features. This answers what can remain recognizable through change.
 
 These need not be four separate software modules. They are distinct questions that should not be collapsed into one arbitrary parameter distance.
@@ -50,7 +64,10 @@ $$
 
 $F$ may encode selected visual observables rather than pixels. The tensor measures their infinitesimal weighted changes. Its meaning depends on the representation, weighting, presentation and observer. It can be anisotropic or degenerate; it defines a Riemannian metric only under suitable positive-definiteness and regularity hypotheses. A scalar normalization cannot in general correct unequal directional sensitivities. Singularities and discontinuities may call for local charts, stratified models or explicit transition rules rather than a single smooth metric.
 
-An expressive metric does not identify interesting destinations, guarantee physical reachability, or decide the artistic meaning of a trajectory. A useful visual instrument needs enough of all these structures to support intentional motion.
+An expressive metric does not identify interesting destinations, establish that a
+chosen execution policy can reach them, or decide the artistic meaning of a
+trajectory. A useful visual instrument needs enough of all these structures to
+support intentional motion.
 
 ## Choreography as correspondence between relationships
 
@@ -73,7 +90,28 @@ $$
 p(t)=\gamma(s(t)).
 $$
 
-The path specifies the visual development; the time parameterization specifies its phrasing, speed, pauses and arrival. A reprise can reuse the gesture with another clock or a structure-preserving transformation. In a stateful system, a geometric path alone may be insufficient: a gesture may instead be a feedback policy with state, phase and termination conditions. Feasible dynamics still constrain any chosen timing.
+The path specifies the visual development; the time parameterization specifies
+its phrasing, speed, pauses and arrival. A reprise can reuse the gesture with
+another clock or a structure-preserving transformation. The continuity contract
+applies to the composed motion $p(t)$, including changes of clock and live
+modulation. A C³ retarget preserves the current position, velocity, acceleration,
+and jerk. Smooth coordinate lanes, sampled positions, or a smooth spatial metric
+do not independently establish that guarantee.
+
+In a stateful generator, a geometric path alone may be insufficient: a gesture
+may instead be a feedback policy with state, phase and termination conditions.
+Such a generator can impose additional dynamic constraints. FractalSync's direct
+parameter executor does not acquire a force law merely because its planner uses
+a metric. Scale and Twist should describe one shared intrinsic path; the initial
+Cartesian execution kernel is a foundation for that planner, not a replacement
+for the geometry or a claim of geodesic optimality.
+
+Regularization modulation also depends on how the metric is consumed. Changing
+the regularization floor changes the measured cost of a fixed trajectory. It
+changes motion only when a planner or timing policy uses that cost to select
+future execution. Such a replan must preserve the executed jet. Mechanical work
+terms derived for a particular time-dependent Lagrangian do not automatically
+apply to this kinematic contract.
 
 Music can select the destination, shape the trajectory, articulate its execution, or provide the context that makes a transition meaningful. Audio-reactive accents and slower thematic organization are compatible and should reinforce each other.
 
@@ -85,9 +123,15 @@ The [authored studio choreography](https://github.com/rhythmatician/FractalSync/
 - The conjugate sequence in the second verse and pre-chorus is a transformed reprise with a natural symmetry of the quadratic family: conjugating $c$ conjugates its Julia set.
 - The instrumental gestures use audio to articulate chosen motion, including the scored 5-against-6 bridge pulse, bass-driven scaling and a four-bar gesture over slower drift.
 - The finale begins from a desired compositional reveal and works backward to a smaller eye on the arm of a larger spiral. The subsequent pullback reveals the enclosing structure.
-- The sparse-dust ending frames two clusters as a balanced composition; it illustrates an authored destination, not a guarantee of reachability under the existing Physics.
+- The sparse-dust ending reaches `c = -10` and frames two clusters as a balanced composition. It establishes an authored exterior destination; a legacy local chart's radius-two limit is not an instrument-wide limit.
 
-The rehearsal is evidence of what deliberate human choreography can express with this family. It is not a controlled comparison against other visualization methods, proof of audience-wide perceptual effects, or proof that the causal Player can already reproduce it. Some authored state commands bypass the current Controls and Physics, and the live alignment problem remains open.
+The rehearsal is evidence of what deliberate human choreography can express with
+this family. It is not a controlled comparison against other visualization
+methods, proof of audience-wide perceptual effects, or proof that the causal
+Player can already reproduce it. Its approved recorded replay remains unchanged.
+The new continuous seed-path audition is a separate comparison, not a claim that
+all recorded motion, camera commands, or audio modulation already satisfy C³.
+Live alignment and adoption by the learned Player remain open.
 
 The [landmark continuation research](https://github.com/rhythmatician/FractalSync/blob/6331c0936337c903f62406833cba104397ff8c38/docs/research/julia-poi-tracking.md) ([PR #288](https://github.com/rhythmatician/FractalSync/pull/288)) demonstrates another benefit of studying intrinsic structure. Periodic points and noncritical preimages admit local analytic continuation under the stated simple-root conditions; a period-two branch near the rehearsal seed has a finite certified motion budget. Branch collisions and monodromy obstruct universal tracking guarantees, and camera similarities do not freeze changing return multipliers. The smaller visual eyes are not yet identified with certified dynamical landmarks. Positional stability and recognizable morphology require separate evidence.
 
@@ -121,7 +165,7 @@ These are candidates, not proposed implementation commitments. Each needs its ow
 3. Measure local effects and reachable transitions. Condition control where necessary, retaining genuine singularities and qualitative changes.
 4. Develop persistent, composable gestures and test them by human performance before relying on learned choreography. A useful test is whether a performer can intentionally develop a visual theme without any audio mapping.
 5. Connect musical relationships to visual relationships. Test matched and mismatched performances, recognizability, controllability and timing with human listeners/viewers.
-6. Use validated instrument semantics to design the causal Player. Preserve the distinction between musical intelligence, selection of expressive gestures, their physically realizable execution and rendering.
+6. Use validated instrument semantics to design the causal Player. Preserve the distinction between musical intelligence, selection of expressive gestures, their continuous execution and rendering. Where the generator has physical state, include its actual dynamic constraints.
 
 Keep the interface as small as the expressive tasks allow. A sophisticated internal map does not require thousands of performer-facing controls. Conversely, a compact control surface is useful only if it makes the relevant visual behavior reachable. Complexity belongs where it improves the instrument's expressivity or reliability.
 

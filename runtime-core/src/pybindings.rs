@@ -2365,6 +2365,9 @@ impl CockpitRope {
 #[pymodule]
 #[allow(deprecated)]
 fn runtime_core(_py: Python, m: &PyModule) -> PyResult<()> {
+    m.add_class::<crate::trajectory_python::C3TrajectoryScore>()?;
+    m.add_class::<crate::trajectory_python::C3TrajectoryExecutor>()?;
+    m.add("TRAJECTORY_VERSION", crate::trajectory::TRAJECTORY_VERSION)?;
     #[cfg(feature = "experimental-operational-field")]
     m.add_class::<crate::operational_python::BoundedOperationalRollout>()?;
     // Shared constants

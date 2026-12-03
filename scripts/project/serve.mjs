@@ -256,7 +256,7 @@ export async function startServer({directory=join(repositoryRoot,'native-project
         response.writeHead(range?206:200,headers);
         await pipeline(createReadStream(path,{start,end}),response); return;
       }
-      const staticFiles={'/':'editor.html','/editor.mjs':'editor.mjs','/editor.css':'editor.css','/render.mjs':'render.mjs','/editor-spline.mjs':'editor-spline.mjs','/editor-transport.mjs':'editor-transport.mjs','/editor-map.mjs':'editor-map.mjs','/editor-landmark.mjs':'editor-landmark.mjs'};
+      const staticFiles={'/':'editor.html','/editor.mjs':'editor.mjs','/editor-playback.mjs':'editor-playback.mjs','/editor.css':'editor.css','/render.mjs':'render.mjs','/editor-spline.mjs':'editor-spline.mjs','/editor-transport.mjs':'editor-transport.mjs','/editor-map.mjs':'editor-map.mjs','/editor-landmark.mjs':'editor-landmark.mjs'};
       const path=url.pathname==='/shader'?join(repositoryRoot,'shared/shaders/julia.frag'):staticFiles[url.pathname]?join(staticRoot,staticFiles[url.pathname]):null;
       if (request.method!=='GET' || !path) { response.writeHead(404); response.end('Not found'); return; }
       response.writeHead(200,{'Content-Type':contentTypes[extname(path)],'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});

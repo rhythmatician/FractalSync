@@ -7,6 +7,22 @@
         "ingestion_contract": "decoded PCM (native rate) + native sample rate -> runtime-core AnalysisTimebase.ingest(samples, source_sample_rate, source_start_frame)"
     },
     "subsystems": {
+        "trajectory_execution": {
+            "authority": "runtime-core/src/trajectory.rs (trajectory/1 continuous-time score and causal retarget executor)",
+            "description": "Paired Cartesian seed motion with analytic position/velocity/acceleration/jerk, shared full knot jets and rest holds. Rust evaluates actual seconds; presentation/modulation and intrinsic route planning remain separate migration work. Legacy controller versions retain their behavior.",
+            "surfaces": {
+                "rust_authority": "runtime-core/src/trajectory.rs",
+                "runtime_surface": "wasm-orbit/src/trajectory.rs consumed by frontend/src/lib/trajectory.ts and the Lateralus rehearsal",
+                "training_surface": "runtime-core/src/trajectory_python.rs exported through runtime-core/src/pybindings.rs"
+            },
+            "required_tests": [
+                "runtime-core/tests/trajectory.rs",
+                "runtime-core/tests/trajectory_io.rs",
+                "backend/tests/test_trajectory_binding.py",
+                "scripts/check_trajectory_wasm.cjs",
+                "frontend/src/lib/__tests__/trajectory.test.ts"
+            ]
+        },
         "audio_analysis": {
             "authority": "runtime-core/src/timebase.rs (AnalysisTimebase, StreamingResampler)",
             "description": "Canonical 48 kHz sample-clock timebase: exactly-once PCM ingestion, stateful resampling, 1024-sample hop scheduling, epoch semantics, feature extraction.",

@@ -1,0 +1,695 @@
+{
+  "path": "k(s)=1+(k0-1)*(1+a*sin(2*pi*s)); r(s)=r0+b*(1-cos(2*pi*s)); s in [0,1]",
+  "parameter_map": "Cx=m-(k+1)*rho*r/(k-1); Size=k*rho^2*(1+r^2)/(k-1)^2; other geometry parameters fixed",
+  "k0": 1.1268922430225832,
+  "r0": 0.022578768943496443,
+  "rho": 0.12323891593161634,
+  "m": 2.0168,
+  "mark0": [
+    1.9948712915038336,
+    0.24051903625478757,
+    0.9409558626743657
+  ],
+  "eye0": [
+    1.9948712915038336,
+    0.1436340554860071,
+    0.9657207673063857
+  ],
+  "target0": [
+    1.9948712915038336,
+    0.24051903625478757,
+    0.9409558626743657
+  ],
+  "up0": [
+    0.0,
+    0.24764904632019927,
+    0.9688498076878045
+  ],
+  "ex": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "e0": [
+    0.0,
+    0.24764904632019927,
+    0.9688498076878045
+  ],
+  "normal0": [
+    0.0,
+    -0.9688498076878045,
+    0.24764904632019927
+  ],
+  "FOV": 0.6,
+  "window_start": 11,
+  "window_width": 1,
+  "terminal_epsilon": 0.0,
+  "outer_count_cap": 32,
+  "outer_bailout": 60.0,
+  "inversion_floor": 1e-30,
+  "pilot_phases": [
+    0.0,
+    0.125,
+    0.25,
+    0.375,
+    0.5,
+    0.625,
+    0.75,
+    0.875,
+    1.0
+  ],
+  "amplitudes": [
+    {
+      "name": "static",
+      "a": 0.0,
+      "b": 0.0,
+      "k_interval": [
+        1.1268922430225832,
+        1.1268922430225832
+      ],
+      "r_interval": [
+        0.022578768943496443,
+        0.022578768943496443
+      ],
+      "pilot_mark_margins": [
+        {
+          "phase": 0.0,
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.125,
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.25,
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.375,
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.5,
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.625,
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.75,
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.875,
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 1.0,
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        }
+      ]
+    },
+    {
+      "name": "small",
+      "a": 0.0075,
+      "b": 0.0075,
+      "k_interval": [
+        1.1259405511999139,
+        1.1278439348452525
+      ],
+      "r_interval": [
+        0.022578768943496443,
+        0.037578768943496446
+      ],
+      "pilot_mark_margins": [
+        {
+          "phase": 0.0,
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.125,
+          "x_positive_fold": 0.9844647727631826,
+          "y_inside_fold": 0.7607497796443166,
+          "z_inside_fold": 0.07240798458490838,
+          "inversion_size_minus_radius_squared": 0.11913244483890384,
+          "folded_radius_squared_minus_floor": 0.9338946159639262,
+          "bailout_margin": 58.007135227236816,
+          "multiplier_minus_one": 0.12756519076399253,
+          "fixed_point_error": 2.220446049250313e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.25,
+          "x_positive_fold": 0.9794046872255533,
+          "y_inside_fold": 0.7612714280349502,
+          "z_inside_fold": 0.07444877153909069,
+          "inversion_size_minus_radius_squared": 0.11890725469108476,
+          "folded_radius_squared_minus_floor": 0.9300969563790016,
+          "bailout_margin": 58.012195312774445,
+          "multiplier_minus_one": 0.12784393484525247,
+          "fixed_point_error": 2.7755575615628914e-17,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.375,
+          "x_positive_fold": 0.9742178857433668,
+          "y_inside_fold": 0.7607497796443166,
+          "z_inside_fold": 0.07240798458490838,
+          "inversion_size_minus_radius_squared": 0.11920841269502935,
+          "folded_radius_squared_minus_floor": 0.9344901377961016,
+          "bailout_margin": 58.017382114256634,
+          "multiplier_minus_one": 0.12756519076399253,
+          "fixed_point_error": 0.0,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.5,
+          "x_positive_fold": 0.9719031532556566,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.1198597939728151,
+          "folded_radius_squared_minus_floor": 0.9445793621244715,
+          "bailout_margin": 58.019696846744345,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.625,
+          "x_positive_fold": 0.9738533966763925,
+          "y_inside_fold": 0.7581986182697995,
+          "z_inside_fold": 0.06242735981042147,
+          "inversion_size_minus_radius_squared": 0.12047955007384947,
+          "folded_radius_squared_minus_floor": 0.9545256119950746,
+          "bailout_margin": 58.01774660332361,
+          "multiplier_minus_one": 0.12621929528117382,
+          "fixed_point_error": 2.7755575615628914e-17,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.75,
+          "x_positive_fold": 0.978966470911582,
+          "y_inside_fold": 0.7576634395417758,
+          "z_inside_fold": 0.06033363962280602,
+          "inversion_size_minus_radius_squared": 0.12070434166374588,
+          "folded_radius_squared_minus_floor": 0.9584231648481807,
+          "bailout_margin": 58.01263352908842,
+          "multiplier_minus_one": 0.12594055119991387,
+          "fixed_point_error": 2.237726045655905e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.875,
+          "x_positive_fold": 0.9842095478061226,
+          "y_inside_fold": 0.7581986182697995,
+          "z_inside_fold": 0.06242735981042147,
+          "inversion_size_minus_radius_squared": 0.12040277216095585,
+          "folded_radius_squared_minus_floor": 0.9539173221712202,
+          "bailout_margin": 58.007390452193874,
+          "multiplier_minus_one": 0.12621929528117382,
+          "fixed_point_error": 2.7755575615628914e-17,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 1.0,
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        }
+      ]
+    },
+    {
+      "name": "modest",
+      "a": 0.015,
+      "b": 0.015,
+      "k_interval": [
+        1.1249888593772444,
+        1.128795626667922
+      ],
+      "r_interval": [
+        0.022578768943496443,
+        0.052578768943496446
+      ],
+      "pilot_mark_margins": [
+        {
+          "phase": 0.0,
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.125,
+          "x_positive_fold": 0.9824793130034299,
+          "y_inside_fold": 0.762005278962199,
+          "z_inside_fold": 0.0773197348652217,
+          "inversion_size_minus_radius_squared": 0.11852074344198504,
+          "folded_radius_squared_minus_floor": 0.9242238293796838,
+          "bailout_margin": 58.00912068699657,
+          "multiplier_minus_one": 0.1282381385054019,
+          "fixed_point_error": 2.3714374201337736e-16,
+          "multiplier_error": 2.220446049250313e-16
+        },
+        {
+          "phase": 0.25,
+          "x_positive_fold": 0.9724425155228145,
+          "y_inside_fold": 0.7630354322612931,
+          "z_inside_fold": 0.08134988899077333,
+          "inversion_size_minus_radius_squared": 0.11808846696829056,
+          "folded_radius_squared_minus_floor": 0.9168670553757386,
+          "bailout_margin": 58.019157484477184,
+          "multiplier_minus_one": 0.128795626667922,
+          "fixed_point_error": 2.220446049250313e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.375,
+          "x_positive_fold": 0.9620930829371721,
+          "y_inside_fold": 0.762005278962199,
+          "z_inside_fold": 0.0773197348652217,
+          "inversion_size_minus_radius_squared": 0.11870956750352935,
+          "folded_radius_squared_minus_floor": 0.9256962779331733,
+          "bailout_margin": 58.029506917062825,
+          "multiplier_minus_one": 0.1282381385054019,
+          "fixed_point_error": 2.237726045655905e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.5,
+          "x_positive_fold": 0.9573350150074798,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.12002165935111864,
+          "folded_radius_squared_minus_floor": 0.9458549749944777,
+          "bailout_margin": 58.03426498499252,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 2.482534153247273e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.625,
+          "x_positive_fold": 0.9611002341332135,
+          "y_inside_fold": 0.7569025256562453,
+          "z_inside_fold": 0.057356800896320004,
+          "inversion_size_minus_radius_squared": 0.12125477369711857,
+          "folded_radius_squared_minus_floor": 0.9658168164447272,
+          "bailout_margin": 58.030499765866786,
+          "multiplier_minus_one": 0.12554634753976446,
+          "fixed_point_error": 2.498001805406602e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.75,
+          "x_positive_fold": 0.9713473637113266,
+          "y_inside_fold": 0.755818237304784,
+          "z_inside_fold": 0.05311486022906986,
+          "inversion_size_minus_radius_squared": 0.12168507002316242,
+          "folded_radius_squared_minus_floor": 0.973567329356049,
+          "bailout_margin": 58.020252636288674,
+          "multiplier_minus_one": 0.12498885937724435,
+          "fixed_point_error": 3.188872858294072e-16,
+          "multiplier_error": 2.220446049250313e-16
+        },
+        {
+          "phase": 0.875,
+          "x_positive_fold": 0.981923557519915,
+          "y_inside_fold": 0.7569025256562453,
+          "z_inside_fold": 0.057356800896320004,
+          "inversion_size_minus_radius_squared": 0.12106190113147242,
+          "folded_radius_squared_minus_floor": 0.9642805506000756,
+          "bailout_margin": 58.009676442480085,
+          "multiplier_minus_one": 0.12554634753976446,
+          "fixed_point_error": 2.498001805406602e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 1.0,
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        }
+      ]
+    },
+    {
+      "name": "medium",
+      "a": 0.03,
+      "b": 0.03,
+      "k_interval": [
+        1.1230854757319058,
+        1.1306990103132606
+      ],
+      "r_interval": [
+        0.022578768943496443,
+        0.08257876894349644
+      ],
+      "pilot_mark_margins": [
+        {
+          "phase": 0.0,
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.125,
+          "x_positive_fold": 0.9785702580803506,
+          "y_inside_fold": 0.7644771577123894,
+          "z_inside_fold": 0.0869901910504356,
+          "inversion_size_minus_radius_squared": 0.11731979395841108,
+          "folded_radius_squared_minus_floor": 0.9053568587707003,
+          "bailout_margin": 58.01302974191965,
+          "multiplier_minus_one": 0.12958403398822038,
+          "fixed_point_error": 2.2887833992611187e-16,
+          "multiplier_error": 2.220446049250313e-16
+        },
+        {
+          "phase": 0.25,
+          "x_positive_fold": 0.958822344667456,
+          "y_inside_fold": 0.7664863725681672,
+          "z_inside_fold": 0.09485061876275125,
+          "inversion_size_minus_radius_squared": 0.11652588286516374,
+          "folded_radius_squared_minus_floor": 0.8915590300636053,
+          "bailout_margin": 58.032777655332545,
+          "multiplier_minus_one": 0.1306990103132606,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.375,
+          "x_positive_fold": 0.9382212719532881,
+          "y_inside_fold": 0.7644771577123894,
+          "z_inside_fold": 0.0869901910504356,
+          "inversion_size_minus_radius_squared": 0.11784269668331293,
+          "folded_radius_squared_minus_floor": 0.9093920991379617,
+          "bailout_margin": 58.05337872804671,
+          "multiplier_minus_one": 0.12958403398822038,
+          "fixed_point_error": 2.2887833992611187e-16,
+          "multiplier_error": 2.220446049250313e-16
+        },
+        {
+          "phase": 0.5,
+          "x_positive_fold": 0.9281987385111261,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.12050697264856203,
+          "folded_radius_squared_minus_floor": 0.9496795846465981,
+          "bailout_margin": 58.06340126148888,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.625,
+          "x_positive_fold": 0.93517931094578,
+          "y_inside_fold": 0.7542682051913421,
+          "z_inside_fold": 0.0470508420657354,
+          "inversion_size_minus_radius_squared": 0.12295069590626284,
+          "folded_radius_squared_minus_floor": 0.9899375877463786,
+          "bailout_margin": 58.05642068905422,
+          "multiplier_minus_one": 0.12420045205694596,
+          "fixed_point_error": 2.237726045655905e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.75,
+          "x_positive_fold": 0.9557556855747213,
+          "y_inside_fold": 0.7520422306651676,
+          "z_inside_fold": 0.03834240961405666,
+          "inversion_size_minus_radius_squared": 0.12373366943414288,
+          "folded_radius_squared_minus_floor": 1.0052662078801962,
+          "bailout_margin": 58.035844314425276,
+          "multiplier_minus_one": 0.12308547573190576,
+          "fixed_point_error": 2.498001805406602e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.875,
+          "x_positive_fold": 0.9772772606962543,
+          "y_inside_fold": 0.7542682051913421,
+          "z_inside_fold": 0.0470508420657354,
+          "inversion_size_minus_radius_squared": 0.12240512748558474,
+          "folded_radius_squared_minus_floor": 0.9855449433425728,
+          "bailout_margin": 58.01432273930374,
+          "multiplier_minus_one": 0.12420045205694596,
+          "fixed_point_error": 2.7755575615628914e-17,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 1.0,
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        }
+      ]
+    },
+    {
+      "name": "larger",
+      "a": 0.04,
+      "b": 0.04,
+      "k_interval": [
+        1.12181655330168,
+        1.1319679327434864
+      ],
+      "r_interval": [
+        0.022578768943496443,
+        0.10257876894349645
+      ],
+      "pilot_mark_margins": [
+        {
+          "phase": 0.0,
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.125,
+          "x_positive_fold": 0.9760090229419072,
+          "y_inside_fold": 0.7660967468042641,
+          "z_inside_fold": 0.09332632924079731,
+          "inversion_size_minus_radius_squared": 0.11653542134314898,
+          "folded_radius_squared_minus_floor": 0.893119730167048,
+          "bailout_margin": 58.015590977058096,
+          "multiplier_minus_one": 0.13048129764343264,
+          "fixed_point_error": 2.3714374201337736e-16,
+          "multiplier_error": 2.220446049250313e-16
+        },
+        {
+          "phase": 0.25,
+          "x_positive_fold": 0.9499605027327196,
+          "y_inside_fold": 0.7687316959088579,
+          "z_inside_fold": 0.10363474742849377,
+          "inversion_size_minus_radius_squared": 0.11553797336160432,
+          "folded_radius_squared_minus_floor": 0.8755003655788268,
+          "bailout_margin": 58.04163949726728,
+          "multiplier_minus_one": 0.1319679327434864,
+          "fixed_point_error": 2.237726045655905e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.375,
+          "x_positive_fold": 0.9225803248923452,
+          "y_inside_fold": 0.7660967468042641,
+          "z_inside_fold": 0.09332632924079731,
+          "inversion_size_minus_radius_squared": 0.11735952050395915,
+          "folded_radius_squared_minus_floor": 0.8994355714078536,
+          "bailout_margin": 58.069019675107654,
+          "multiplier_minus_one": 0.13048129764343264,
+          "fixed_point_error": 2.7755575615628914e-17,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.5,
+          "x_positive_fold": 0.9087745541802237,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.12095020561784753,
+          "folded_radius_squared_minus_floor": 0.9531725717569806,
+          "bailout_margin": 58.08282544581978,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 4.041272810440265e-16,
+          "multiplier_error": 2.220446049250313e-16
+        },
+        {
+          "phase": 0.625,
+          "x_positive_fold": 0.9175843226721689,
+          "y_inside_fold": 0.7524800421172975,
+          "z_inside_fold": 0.04005521064237627,
+          "inversion_size_minus_radius_squared": 0.12419161843792481,
+          "folded_radius_squared_minus_floor": 1.0072052478748281,
+          "bailout_margin": 58.07401567732783,
+          "multiplier_minus_one": 0.12330318840173349,
+          "fixed_point_error": 3.3766115072321297e-16,
+          "multiplier_error": 2.220446049250313e-16
+        },
+        {
+          "phase": 0.75,
+          "x_positive_fold": 0.9450905446271132,
+          "y_inside_fold": 0.7494593372345966,
+          "z_inside_fold": 0.02823764304753673,
+          "inversion_size_minus_radius_squared": 0.12516613780840458,
+          "folded_radius_squared_minus_floor": 1.027496956825147,
+          "bailout_margin": 58.046509455372885,
+          "multiplier_minus_one": 0.12181655330167995,
+          "fixed_point_error": 2.482534153247273e-16,
+          "multiplier_error": 0.0
+        },
+        {
+          "phase": 0.875,
+          "x_positive_fold": 0.9741233785008985,
+          "y_inside_fold": 0.7524800421172975,
+          "z_inside_fold": 0.04005521064237627,
+          "inversion_size_minus_radius_squared": 0.12331954425003744,
+          "folded_radius_squared_minus_floor": 1.0001326474077081,
+          "bailout_margin": 58.0174766214991,
+          "multiplier_minus_one": 0.12330318840173349,
+          "fixed_point_error": 4.041272810440265e-16,
+          "multiplier_error": 2.220446049250313e-16
+        },
+        {
+          "phase": 1.0,
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        }
+      ]
+    }
+  ],
+  "render_trial_names": [
+    "modest",
+    "larger"
+  ],
+  "reference_parameter_reconstruction_error": {
+    "size": 4.196643033083092e-14,
+    "constant_max": 0.0
+  },
+  "proposed_clip": {
+    "duration_seconds": 8,
+    "fps": 24,
+    "width": 480,
+    "height": 320,
+    "frames": 192,
+    "phase_of_frame": "j/192 for j=0..191; endpoint phase1 checked separately"
+  },
+  "scope": "Shared floating-point path specification; sampled strict margins are evidence, not an interval proof or camera clearance."
+}

@@ -596,6 +596,9 @@ pub fn parse_value(value: Value) -> Result<Project, String> {
 }
 
 fn reject_legacy_scale_twist(value: &Value) -> Result<(), String> {
+    if value.pointer("/instrument/c_path/geometry/sensitivity_metric").is_some() {
+        return Err("sensitivity planning requires native project v5".into());
+    }
     if value.get("landmark_camera").is_some() {
         return Err("landmark camera requires native project v5 with the landmark-camera/1 extension".into());
     }

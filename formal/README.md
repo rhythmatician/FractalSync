@@ -14,7 +14,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**2,428 explicit proved theorem/lemma declarations** across 218 result modules
+**2,557 explicit proved theorem/lemma declarations** across 231 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -100,6 +100,19 @@ by the separate transitive audit.
 
 | Module | Theorem/lemma declarations | Main scope |
 | --- | ---: | --- |
+| `PseudoKleinianBranch` | 6 | Actual H derivative, strict antitonicity, explicit tail bound, unique scale above L>1, and unrestricted root for A>0 |
+| `PseudoKleinianEndpoint` | 4 | Finite L=1 endpoint, positive-size uniqueness and degenerate-coefficient cases |
+| `PseudoKleinianFold` | 20 | All 27 fold choices, literal clamp correspondence and complete regular inverted fixed-point existence/uniqueness criterion |
+| `PseudoKleinianChart` | 25 | Global coordinates, actual parameter/effect derivatives, invertible differentials, smooth local inverses and explicit effect round trips |
+| `PseudoKleinianGeometry` | 8 | Actual orthogonal-affine inversion maps and inverse, forward/inverse Fréchet derivatives and conformal scales |
+| `PseudoKleinianPlane` | 10 | Actual spatial reflection products, signed rotation, orthogonal complement and derivative interpretation |
+| `PseudoKleinianMark` | 11 | Chart-constructed fixed point and actual inverse-return contraction and signed rotation |
+| `PseudoKleinianRecursion` | 10 | One/multiple-stage finite fields, fixed-offset obstruction and exact pointwise offset transport |
+| `PseudoKleinianShell` | 8 | Unique coherent terminal-offset family, multistage sign transport and stationary-offset obstruction |
+| `PseudoKleinianDomain` | 5 | Explicit whole-ball fold/inversion margins and their preservation along every inverse iterate |
+| `PseudoKleinianPatch` | 10 | Actual secant identity, finite inverse-invariant balls, geometric convergence and pairwise Lipschitz bounds |
+| `PseudoKleinianWindow` | 4 | Actual nonempty finite minimum, union of zero sets and recursive covariance across depth windows |
+| `PseudoKleinianPassage` | 8 | Local two-variable residual bounds, whole-ball and swept-camera zero exclusion, actual path connectivity, affine-edge certificates and exact depth-window obstacle correspondence |
 | `RecursiveContraction` | 14 | Actual recursive limit set, fixed-set identity, two-sided Hausdorff truncation, seed independence, ball enclosure and common solid-thickening bounds |
 | `RecursiveFiniteGeometry` | 4 | Finite-word/address identification, actual finite approximations for finite alphabets and cardinality at most branching^depth |
 | `RecursiveParameterStability` | 5 | Local generator perturbations, parameter-Lipschitz address limits and Hausdorff stability of whole morphology families |
@@ -321,7 +334,7 @@ by the separate transitive audit.
 | `JuliaRealMotion` | 6 | Actual-Julia supremum response bound and exact real-arc Hausdorff equality from bounded infinitesimal conjugacy and AC onto-motion hypotheses |
 | **Result-module subtotal** | **2,123** | Includes supporting lemmas |
 | `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
-| **Total** | **2,178** | Explicit theorem and lemma declarations |
+| **Total** | **2,557** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -1669,6 +1682,70 @@ PSD/holonomy criterion, epoch-pooling interval, perturbation estimates, or
 perceptual fit. Common-reference positivity itself needs no unit-modulus
 assumption; the gauge and magnitude theorems state their unit hypotheses.
 
+### #283: pseudo-Kleinian branch geometry and finite shells
+
+The [research note](../docs/research/pseudo-kleinian-lean/README.md) gives the
+definitions, complete theorem inventory and separate numerical wall/render
+evidence. The initial eight modules add 94 explicit proved declarations, including
+supporting lemmas. The [shell continuation](../docs/research/pseudo-kleinian-lean/SHELL_FOLLOWUP.md)
+adds 27 checked declarations for the coherent terminal-offset family,
+finite recursive neighborhoods, whole-ball domain margins and finite layer unions.
+
+`PseudoKleinianBranch`, `PseudoKleinianEndpoint` and `PseudoKleinianFold`
+prove an exact existence/uniqueness criterion for all 27 strict fold choices.
+For positive widths and inversion size K, a regular inverted fixed point exists
+exactly when either L=1 and K<B/4, or L>1 and K<H(L), with H, A, B and L
+defined from the actual fold data. There is at most one on each branch. The
+proof includes the degenerate coefficients, the fact that L=1 forces A=0, and
+correspondence to the literal coordinate clamp. Fold seams, neutral inversion,
+numerical floors and bailout remain outside this regular-branch statement.
+
+`PseudoKleinianChart` proves global injectivity and unique coordinates for every
+Cx in R and K>0 before imposing fold admissibility. It checks the actual
+Fréchet derivatives, negative parameter Jacobian, invertible effect differential,
+smooth local two-sided inverse, and explicit log-scale/signed-angle round trips.
+The coordinate domain is k>1, rho>0. The inverse angle has a continuous lift
+through the half-turn.
+
+`PseudoKleinianGeometry` proves the actual orthogonal-affine inversion maps,
+inverse identities, Fréchet derivatives off the inversion center and conformal
+scales. `PseudoKleinianPlane` derives the plane matrices from actual spatial
+reflections and identifies their signed angles and fixed orthogonal complement.
+`PseudoKleinianMark` constructs the chart's fixed point and proves that its actual
+inverse derivative contracts every tangent vector by 1/k and rotates its marked
+plane through the stated angle. The radius parameter R corresponds to shader
+inversion size R². The extended inverse is totalized at its center; the regular
+branch and derivative exclude that center. Strict fold membership is supplied
+separately by the proved branch criterion.
+
+`PseudoKleinianRecursion` defines the finite orbit-scale product and normalized
+terminal field. It proves one/multiple-stage field and shell recurrences, exact
+wall residuals, the obstruction from a positive fixed offset at scale k>1,
+zero-offset zero-set correspondence, and exact pointwise offset transport.
+These results relate depths N and N+m. They do not establish fixed-depth or
+infinite-depth self-similarity, shader IEEE arithmetic, camera clearance or
+perceptual salience.
+
+The continuation proves a unique recursively covariant offset sequence from its
+terminal seed, and the obstruction to a positive stationary offset at an expanding
+fixed point. The actual inverse-branch secant identity gives finite inverse-invariant
+balls and geometric convergence. Its separate pairwise Lipschitz bound needs the
+stronger stated inequality to be a contraction of all pairs. Explicit fold/radius
+margins hold along every inverse iterate in the certified ball. A nonempty finite
+minimum of unsigned depth fields has exactly their union of zero sets and retains
+covariance when the whole depth window shifts. These field and neighborhood
+results imply no physical wall clearance or renderer distance certificate.
+
+The [morphology continuation](../docs/research/pseudo-kleinian-lean/MORPHOLOGY_FOLLOWUP.md)
+adds eight checked declarations. Given separately uniform parameter and spatial
+Lipschitz bounds on stated domains, endpoint residual margins imply that a whole
+finite-radius camera can traverse the affine edge throughout a parameter budget.
+The conclusion is an actual `JoinedIn` relation in the camera-free set. Finite
+sample covers similarly certify swept envelopes of arbitrary supplied paths.
+The obstacle set is exactly the union of component zero sets, identified with
+the previously defined finite depth window. The constants and domain inclusion
+are explicit hypotheses, not numerical conclusions about a chosen preset.
+
 ## Trust boundary and audit
 
 `Audit.lean` imports the umbrella module and traverses the checked environment's
@@ -1686,7 +1763,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 2,178 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 2,557 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify
@@ -1718,3 +1795,7 @@ Activate the repository's environment or replace `python` with its explicit
 interpreter path. See the [verification record](../docs/research/verification.md),
 the [exterior jet intervals](../docs/research/184-exterior-ruler-jets.md#interval-experiment),
 and the [steering comparison](../docs/research/185-matched-metric-steering.md).
+
+## Julia effect directions and route response
+
+`JuliaEffectDirections` establishes first-order constrained response bounds in an orthonormal frame. `JuliaEffectPersistence` bounds changes to a response from covector and heading drift. `JuliaRouteRates` states composition and rate results under explicit differentiability hypotheses. These statements do not establish that rendered features can be tracked or that sampled estimates hold uniformly over a region. See `docs/research/261-262-julia-orientation.md`.
