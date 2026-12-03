@@ -1025,6 +1025,8 @@ const TS_TYPES: &'static str = r#"
 export interface AnalysisTick {
     features: number[];
   bandEnvelopes?: number[];
+  /** Required for CycleBank.observe_tick; omitted only in legacy feature-only records. */
+  cycleEnvelopes?: number[];
   repriseChroma?: number[];
     sampleIndex: number;
     timeSeconds: number;
@@ -1059,6 +1061,7 @@ export interface TimebaseDiagnostics {
 struct AnalysisTickJs {
     features: Vec<f64>,
     band_envelopes: [f64; 6],
+    cycle_envelopes: [f64; runtime_core::features::CYCLE_ENVELOPE_COUNT],
     reprise_chroma: [f64; 12],
     sample_index: u64,
     time_seconds: f64,
@@ -1101,6 +1104,7 @@ impl AnalysisTimebase {
             .map(|t| AnalysisTickJs {
                 features: t.features,
                 band_envelopes: t.band_envelopes,
+                cycle_envelopes: t.cycle_envelopes,
                 reprise_chroma: t.reprise_chroma,
                 sample_index: t.sample_index,
                 time_seconds: t.time_seconds,
@@ -1122,6 +1126,7 @@ impl AnalysisTimebase {
             .map(|t| AnalysisTickJs {
                 features: t.features,
                 band_envelopes: t.band_envelopes,
+                cycle_envelopes: t.cycle_envelopes,
                 reprise_chroma: t.reprise_chroma,
                 sample_index: t.sample_index,
                 time_seconds: t.time_seconds,
@@ -1669,6 +1674,7 @@ struct AnalysisTickJsIn {
     features: Vec<f64>,
     #[serde(default)]
     band_envelopes: [f64; 6],
+    cycle_envelopes: [f64; runtime_core::features::CYCLE_ENVELOPE_COUNT],
     #[serde(default)]
     reprise_chroma: [f64; 12],
     sample_index: u64,
@@ -1727,6 +1733,7 @@ impl CycleBank {
         let tick = RustAnalysisTick {
             features: js_in.features,
             band_envelopes: js_in.band_envelopes,
+            cycle_envelopes: js_in.cycle_envelopes,
             reprise_chroma: js_in.reprise_chroma,
             sample_index: js_in.sample_index,
             time_seconds: js_in.time_seconds,
@@ -1734,14 +1741,12 @@ impl CycleBank {
             stream_epoch: js_in.stream_epoch,
         };
         let obs = cycle_observation_from_tick(&tick).ok_or_else(|| {
-            JsValue::from_str("tick feature window is not the expected frame-major shape")
+            JsValue::from_str("invalid tick feature window or timing envelopes")
         })?;
         self.inner
             .observe(&obs)
             .map_err(|e| JsValue::from_str(&e.to_string()))?;
-        self.patchbay_rms = obs.channels.iter()
-            .find(|channel| channel.name == runtime_core::features::BaseFeature::RmsEnergy.name())
-            .map(|channel| channel.value);
+        self.patchbay_rms = tick.newest_base_feature(runtime_core::features::BaseFeature::RmsEnergy);
         let phases = if let Some(bands) = self.patchbay_attack_bands.as_mut() {
             bands.each_mut().map(|(band, clock)| {
                 clock.observe(tick.time_seconds, tick.band_envelopes[*band]).map(|(phase, _)| phase)

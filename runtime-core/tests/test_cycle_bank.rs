@@ -205,7 +205,7 @@ fn relation_for_pair<'a>(
 fn cycle_bank_contract_version_is_explicit() {
     let bank = CycleBank::new(CycleBankConfig::default());
     assert_eq!(bank.version(), CYCLE_BANK_VERSION);
-    assert_eq!(CYCLE_BANK_VERSION, "cycle-bank/3");
+    assert_eq!(CYCLE_BANK_VERSION, "cycle-bank/4");
 }
 
 #[test]

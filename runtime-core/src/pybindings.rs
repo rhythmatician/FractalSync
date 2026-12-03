@@ -1952,6 +1952,9 @@ fn tick_from_pydict(
             .map(|bands| bands.extract())
             .transpose()?
             .unwrap_or_default(),
+        cycle_envelopes: dict.get_item("cycleEnvelopes")?
+            .ok_or_else(|| pyo3::exceptions::PyKeyError::new_err("cycleEnvelopes (required for current CycleBank)"))?
+            .extract()?,
         reprise_chroma: dict.get_item("repriseChroma")?
             .map(|chroma| chroma.extract())
             .transpose()?
@@ -1994,7 +1997,7 @@ impl CycleBank {
         let tick = tick_from_pydict(tick)?;
         let obs = crate::timebase::cycle_observation_from_tick(&tick).ok_or_else(|| {
             pyo3::exceptions::PyValueError::new_err(
-                "tick feature window is not the expected frame-major shape",
+                "invalid tick feature window or timing envelopes",
             )
         })?;
         self.inner
@@ -2083,11 +2086,9 @@ impl CycleBank {
 /// Read the per-channel scalar evidence the canonical Rust seam extracts from
 /// one analysis tick, WITHOUT advancing any bank state.
 ///
-/// This is the ONLY supported way for Python to see the newest-frame evidence
-/// values (e.g. to measure onset events for diagnostics): the frame-major
-/// offset arithmetic lives in Rust (`cycle_observation_from_tick`), never in
-/// Python. Returns a list of `(name, value)` pairs in the canonical channel
-/// schema order.
+/// Returns actual timing evidence in canonical channel order. For legacy
+/// scalar novelty and level diagnostics, use base_feature_channels_from_tick
+/// instead; those scalars no longer contribute to the timing bank.
 #[pyfunction]
 #[pyo3(signature = (tick))]
 fn cycle_observation_channels_from_tick(
@@ -2096,7 +2097,7 @@ fn cycle_observation_channels_from_tick(
     let tick = tick_from_pydict(tick)?;
     let obs = crate::timebase::cycle_observation_from_tick(&tick).ok_or_else(|| {
         pyo3::exceptions::PyValueError::new_err(
-            "tick feature window is not the expected frame-major shape",
+            "invalid tick feature window or timing envelopes",
         )
     })?;
     Ok(obs
@@ -2104,6 +2105,26 @@ fn cycle_observation_channels_from_tick(
         .into_iter()
         .map(|c| (c.name, c.value))
         .collect())
+}
+
+/// Read legacy scalar features from the newest frame, separately from the
+/// timing evidence. Offset arithmetic and channel naming remain Rust-owned.
+#[pyfunction]
+#[pyo3(signature = (tick))]
+fn base_feature_channels_from_tick(
+    tick: &pyo3::Bound<'_, pyo3::types::PyDict>,
+) -> PyResult<Vec<(String, f64)>> {
+    use crate::features::BaseFeature;
+    let tick = tick_from_pydict(tick)?;
+    [BaseFeature::Centroid, BaseFeature::Flux, BaseFeature::RmsEnergy,
+     BaseFeature::ZeroCrossingRate, BaseFeature::OnsetEnvelope, BaseFeature::SpectralRolloff]
+        .iter()
+        .map(|&feature| {
+            tick.newest_base_feature(feature)
+                .map(|value| (feature.name().to_string(), value))
+                .ok_or_else(|| pyo3::exceptions::PyValueError::new_err("invalid feature window"))
+        })
+        .collect()
 }
 
 /// A single emitted analysis tick, materialized as a Python dict.
@@ -2117,6 +2138,7 @@ fn tick_to_pydict(py: Python, t: crate::timebase::AnalysisTick) -> PyResult<PyOb
     let dict = PyDict::new_bound(py);
     dict.set_item("features", t.features)?;
     dict.set_item("bandEnvelopes", t.band_envelopes)?;
+    dict.set_item("cycleEnvelopes", t.cycle_envelopes)?;
     dict.set_item("repriseChroma", t.reprise_chroma)?;
     dict.set_item("sampleIndex", t.sample_index)?;
     dict.set_item("timeSeconds", t.time_seconds)?;
@@ -2425,6 +2447,7 @@ fn runtime_core(_py: Python, m: &PyModule) -> PyResult<()> {
     // CycleBank tick-seam evidence accessor (issue #92): newest-frame channel
     // values from a canonical tick, computed in Rust.
     m.add_function(wrap_pyfunction!(cycle_observation_channels_from_tick, m)?)?;
+    m.add_function(wrap_pyfunction!(base_feature_channels_from_tick, m)?)?;
     // Controller phase generation (shared with training for parity)
     m.add_function(wrap_pyfunction!(residual_phases_for_seed_py, m)?)?;
     // Distance-field helpers

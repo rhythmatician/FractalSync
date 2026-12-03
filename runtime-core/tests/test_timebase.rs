@@ -325,6 +325,7 @@ fn synthetic_tick(newest_frame: [f64; BASE_FEATURES_PER_FRAME]) -> AnalysisTick 
     AnalysisTick {
         features,
         band_envelopes: [0.0; 6],
+        cycle_envelopes: [0.01,0.02,0.03,0.04,0.05,0.06,0.07,0.08],
         reprise_chroma: [0.0; 12],
         sample_index: 1024,
         time_seconds: 1024.0 / 48_000.0,
@@ -344,19 +345,18 @@ fn seam_uses_only_the_newest_frame_not_the_whole_window() {
         *v = 999.0;
     }
     let obs = cycle_observation_from_tick(&tick).expect("well-formed window");
-    for bf in CYCLE_OBSERVATION_CHANNELS {
-        let ch = obs
-            .channels
-            .iter()
-            .find(|c| c.name == bf.name())
-            .expect("channel present");
-        assert_eq!(
-            ch.value, newest[bf.index()],
-            "channel {} must come from the newest frame slot {}",
-            bf.name(),
-            bf.index()
-        );
+    for (channel, &amplitude) in obs.channels.iter().zip(&tick.cycle_envelopes) {
+        let expected = (1.0 + 100.0 * amplitude).ln() / 101.0_f64.ln();
+        assert_eq!(channel.value, expected);
     }
+    use runtime_core::features::BaseFeature;
+    assert_eq!(tick.newest_base_feature(BaseFeature::Flux),Some(newest[1]));
+    assert_eq!(tick.newest_base_feature(BaseFeature::RmsEnergy),Some(newest[2]));
+    assert_eq!(tick.newest_base_feature(BaseFeature::OnsetEnvelope),Some(newest[4]));
+    // Modifying legacy flux, onset and broadband RMS must not change timing.
+    let n = tick.features.len();
+    tick.features[n-BASE_FEATURES_PER_FRAME..].fill(0.9);
+    assert_eq!(cycle_observation_from_tick(&tick),Some(obs));
 }
 
 #[test]
@@ -371,11 +371,7 @@ fn seam_carries_sample_clock_identity_and_channel_schema() {
 
     // Exactly one scalar per named channel, in the declared schema order.
     let names: Vec<&str> = obs.channels.iter().map(|c| c.name.as_str()).collect();
-    let expected: Vec<&str> = CYCLE_OBSERVATION_CHANNELS
-        .iter()
-        .map(|bf| bf.name())
-        .collect();
-    assert_eq!(names, expected);
+    assert_eq!(names, CYCLE_OBSERVATION_CHANNELS.to_vec());
 }
 
 #[test]
@@ -426,7 +422,7 @@ fn tick_features_are_chunk_invariant() {
         for &c in chunks {
             let end = (pos + c).min(total);
             for t in tb.ingest(&source[pos..end], 48_000, pos as u64).unwrap() {
-                feats.push(t.features.into_iter().chain(t.band_envelopes).collect());
+                feats.push(t.features.into_iter().chain(t.band_envelopes).chain(t.cycle_envelopes).collect());
             }
             pos = end;
             if pos >= total {
@@ -435,7 +431,7 @@ fn tick_features_are_chunk_invariant() {
         }
         if pos < total {
             for t in tb.ingest(&source[pos..], 48_000, pos as u64).unwrap() {
-                feats.push(t.features.into_iter().chain(t.band_envelopes).collect());
+                feats.push(t.features.into_iter().chain(t.band_envelopes).chain(t.cycle_envelopes).collect());
             }
         }
         feats
@@ -456,4 +452,13 @@ fn tick_features_are_chunk_invariant() {
             "tick {i} features diverged across cadences: max_err={max_err}"
         );
     }
+}
+
+#[test]
+fn seam_rejects_invalid_timing_envelopes() {
+    let mut tick = synthetic_tick([0.0; BASE_FEATURES_PER_FRAME]);
+    tick.cycle_envelopes[0] = -0.1;
+    assert!(cycle_observation_from_tick(&tick).is_none());
+    tick.cycle_envelopes[0] = f64::NAN;
+    assert!(cycle_observation_from_tick(&tick).is_none());
 }

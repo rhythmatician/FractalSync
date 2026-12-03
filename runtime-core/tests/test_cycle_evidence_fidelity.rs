@@ -209,7 +209,24 @@ fn native_pcm_evidence_comparison() {
         }
         for evidence in [Evidence::Legacy,Evidence::Deduplicated,Evidence::Broadband,
                          Evidence::Bands,Evidence::BroadbandAndBands,Evidence::Canonical] {
-            println!("EVIDENCE_COMPARE {}",measure(&ticks,fixture,evidence));
+            let result = measure(&ticks,fixture,evidence);
+            println!("EVIDENCE_COMPARE {}",result);
+            if matches!(evidence,Evidence::Canonical) {
+                if matches!(fixture,Fixture::Silence) {
+                    assert_eq!(result["mean_active_modes"].as_f64().unwrap(),0.0);
+                }
+                for row in result["scores"].as_array().unwrap() {
+                    let coverage = row["direct"].as_u64().unwrap() as f64 /
+                        row["opportunities"].as_u64().unwrap() as f64;
+                    assert!(coverage >= 0.95,"{fixture:?}: {row}");
+                    let error = row["forecast_200ms_rmse_rad"].as_f64().unwrap();
+                    assert!(error < 0.15,"{fixture:?}: {row}");
+                    if matches!(fixture, Fixture::Am2 | Fixture::Bass | Fixture::Treble) {
+                        assert_eq!(row["double_stronger_on_direct"].as_u64().unwrap(),0,
+                            "a spurious double-rate ridge dominated {fixture:?}: {row}");
+                    }
+                }
+            }
         }
     }
 }
@@ -229,5 +246,45 @@ fn native_observations_and_modes_are_chunk_invariant() {
         b.observe(&or).unwrap();
         assert_eq!(a.modes(),b.modes());
         assert_eq!(a.latest_relations(),b.latest_relations());
+    }
+}
+
+#[test]
+fn canonical_evidence_is_prefix_and_epoch_safe() {
+    use runtime_core::timebase::ResetReason;
+    let rate = 48_000;
+    let n = 4 * rate;
+    let prefix: Vec<f32> = (0..n).map(|i| Fixture::Independent.sample(i as f64/rate as f64)).collect();
+    let mut left_pcm = prefix.clone();
+    left_pcm.extend(vec![0.0;rate/2]);
+    let mut right_pcm = prefix.clone();
+    right_pcm.extend(vec![0.8;rate/2]);
+    let left = AnalysisTimebase::new().ingest(&left_pcm,rate,0).unwrap();
+    let right = AnalysisTimebase::new().ingest(&right_pcm,rate,0).unwrap();
+    let mut bank_a = CycleBank::new(CycleBankConfig::default());
+    let mut bank_b = CycleBank::new(CycleBankConfig::default());
+    for (a,b) in left.iter().zip(&right).take_while(|(a,_)| a.sample_index <= n as u64) {
+        let a = cycle_observation_from_tick(a).unwrap();
+        let b = cycle_observation_from_tick(b).unwrap();
+        assert_eq!(a,b);
+        bank_a.observe(&a).unwrap();
+        bank_b.observe(&b).unwrap();
+        assert_eq!(bank_a.modes(),bank_b.modes());
+    }
+    let mut tb = AnalysisTimebase::new();
+    bank_a.reset();
+    for tick in tb.ingest(&prefix,rate,0).unwrap() {
+        bank_a.observe(&cycle_observation_from_tick(&tick).unwrap()).unwrap();
+    }
+    tb.reset(ResetReason::SourceReplacement);
+    let quiet = vec![0.0; rate];
+    let mut fresh = CycleBank::new(CycleBankConfig::default());
+    for tick in tb.ingest(&quiet,rate,0).unwrap() {
+        let obs = cycle_observation_from_tick(&tick).unwrap();
+        assert!(obs.channels.iter().all(|ch| ch.value == 0.0));
+        bank_a.observe(&obs).unwrap();
+        fresh.observe(&obs).unwrap();
+        assert_eq!(bank_a.modes(),fresh.modes());
+        assert!(bank_a.modes().is_empty());
     }
 }
