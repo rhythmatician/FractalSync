@@ -248,6 +248,7 @@ jobs:
           cd runtime-core
           cargo test --release
           cargo test --release --example cycle_clock_pcm_probe --example cycle_clock_music_replay
+          cargo test --release --test test_cycle_evidence_fidelity -- --nocapture
 
   wasm-orbit-build:
     name: WASM-Orbit Build (wasm-pack)
