@@ -1,0 +1,21 @@
+{
+  "format": "fractalsync-metric-validation-publication-check",
+  "version": 1,
+  "measured_native_base_commit": "6d71d619a651976855a564d7e4b7e8fc6319d61f",
+  "publication_base_commit": "2a4ce187eb3a14d3d52547d2ad66eeb9658c627e",
+  "native_generator_binary_sha256": "8388b9275d79828c9af48a288757f92f039bcd2bd28ad425aec3eda8ec1a34ce",
+  "available_native_performance_exports": 44,
+  "all_export_project_and_screening_files_byte_identical": 89,
+  "comparison_result": "exact_bytes_equal",
+  "unchanged_source_paths": [
+    "runtime-core/src/project*",
+    "runtime-core/src/geometry_provider.rs",
+    "runtime-core/src/distance_field.rs",
+    "runtime-core/src/sensitivity_atlas",
+    "scripts/project/render.mjs",
+    "scripts/project/metric-audition.mjs",
+    "shared/shaders/julia.frag",
+    "runtime-core/examples/metric_planning_audition.rs"
+  ],
+  "measured_html_and_analysis_reused_without_modification": true
+}

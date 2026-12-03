@@ -1,0 +1,257 @@
+{
+  "format": "fractalsync-metric-validation-protocol",
+  "version": 1,
+  "source_base_commit": "6d71d619a651976855a564d7e4b7e8fc6319d61f",
+  "selection": "Six endpoint pairs frozen before compilation. The original cardioid approach is a reference; five new endpoint pairs are held out from the preceding 54-route screen. Compile both directions, retain every refusal, then render every jointly compiled pair in both fixed views. Deliberate coverage, not random sampling.",
+  "route_manifest_sha256": "2f1e2712988ff7138746fca5ac005df060684c750c662a24d99f54fc1f1a1e74",
+  "route_candidates": [
+    {
+      "id": "cardioid-reference-forward",
+      "from": [
+        -0.25,
+        0.1
+      ],
+      "to": [
+        -0.25,
+        0.63
+      ],
+      "zoom": 0.9,
+      "camera_center": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "cardioid-reference-reverse",
+      "from": [
+        -0.25,
+        0.63
+      ],
+      "to": [
+        -0.25,
+        0.1
+      ],
+      "zoom": 0.9,
+      "camera_center": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "cardioid-oblique-forward",
+      "from": [
+        -0.52,
+        0.14
+      ],
+      "to": [
+        -0.22,
+        0.4
+      ],
+      "zoom": 0.9,
+      "camera_center": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "cardioid-oblique-reverse",
+      "from": [
+        -0.22,
+        0.4
+      ],
+      "to": [
+        -0.52,
+        0.14
+      ],
+      "zoom": 0.9,
+      "camera_center": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "cardioid-upper-horizontal-forward",
+      "from": [
+        -0.46,
+        0.27
+      ],
+      "to": [
+        -0.08,
+        0.27
+      ],
+      "zoom": 0.9,
+      "camera_center": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "cardioid-upper-horizontal-reverse",
+      "from": [
+        -0.08,
+        0.27
+      ],
+      "to": [
+        -0.46,
+        0.27
+      ],
+      "zoom": 0.9,
+      "camera_center": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "cardioid-left-vertical-forward",
+      "from": [
+        -0.42,
+        0.08
+      ],
+      "to": [
+        -0.42,
+        0.43
+      ],
+      "zoom": 0.9,
+      "camera_center": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "cardioid-left-vertical-reverse",
+      "from": [
+        -0.42,
+        0.43
+      ],
+      "to": [
+        -0.42,
+        0.08
+      ],
+      "zoom": 0.9,
+      "camera_center": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bulb-interior-chord-forward",
+      "from": [
+        -1.1,
+        0.1
+      ],
+      "to": [
+        -0.9,
+        0.1
+      ],
+      "zoom": 0.9,
+      "camera_center": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bulb-interior-chord-reverse",
+      "from": [
+        -0.9,
+        0.1
+      ],
+      "to": [
+        -1.1,
+        0.1
+      ],
+      "zoom": 0.9,
+      "camera_center": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bulb-outward-forward",
+      "from": [
+        -1.0,
+        0.06
+      ],
+      "to": [
+        -1.0,
+        0.24
+      ],
+      "zoom": 0.9,
+      "camera_center": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bulb-outward-reverse",
+      "from": [
+        -1.0,
+        0.24
+      ],
+      "to": [
+        -1.0,
+        0.06
+      ],
+      "zoom": 0.9,
+      "camera_center": [
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "overview",
+      "camera_center": [
+        0.0,
+        0.0
+      ],
+      "zoom": 0.9
+    },
+    {
+      "id": "detail",
+      "camera_center": [
+        0.0,
+        0.65
+      ],
+      "zoom": 2.5
+    }
+  ],
+  "presentation": {
+    "duration_seconds": 10,
+    "departure_seconds": 1,
+    "arrival_seconds": 9,
+    "fps": 30,
+    "composite_dimensions": [
+      1152,
+      648
+    ],
+    "panel_dimensions": [
+      555,
+      490
+    ],
+    "palette_effective_hue": 0.35,
+    "saturation": 0.85,
+    "brightness": 0.65,
+    "rotation": 0
+  },
+  "geometry": {
+    "provider_version": "geometry-provider/1;authoring-f64/1",
+    "shore_defaults_unchanged": true,
+    "sensitivity_provider_version": "experimental-quartic-response-field/1;conformal",
+    "sensitivity_epsilon": 0.5,
+    "sensitivity_policy": "operational_continuation"
+  },
+  "diagnostic": "Compare normalized cumulative uncompressed image change C(u) to the native stopped-anchor septic clock S(u). Record both early and late concentration. Report signed and absolute CDF area, front/back discrepancy, image activity quantiles, quarter fractions, absolute total activity and sustained endpoint-image proximity at multiple raw RGB thresholds. No perceptual pass threshold or metric-floor tuning.",
+  "robustness": [
+    "native forward/reverse compilation agreement",
+    "two predetermined fixed cameras",
+    "2x2 spatial averaging of the captured RGB buffers",
+    "15fps subsampling of the captured 30fps sequence"
+  ],
+  "interpretation": [
+    "Images from repeated directions and camera views are related controls, not independent route replications.",
+    "Refusals describe implemented solver behavior, not nonexistence of a geometric reverse.",
+    "Raw RGB changes are presentation-specific diagnostics, not optical flow or a calibrated perceptual motion metric.",
+    "Runtime geometry, timing, renderer and production defaults remain unchanged."
+  ]
+}

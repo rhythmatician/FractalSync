@@ -1,0 +1,1971 @@
+{
+  "format": "fractalsync-metric-validation-native-summary",
+  "version": 1,
+  "source_base_commit": "6d71d619a651976855a564d7e4b7e8fc6319d61f",
+  "previous_export_source_commit": "19835ead3eb38bfe96e50cacce5ee87a7134c53d",
+  "native_generator_binary_sha256": "c4fd55aeaab3433f0040c3d70a4de9f5b76aca6d510f25d0dab480657dc4d7aa",
+  "candidate_manifest_sha256": "32ac0653f504575cb3d8c2ab04ce3902eb51df2d0e1c97f50a3e8668a101a98c",
+  "protocol_sha256": "b1746d2957f6aaeba70e31cd4ca7bb6429fac47d11239d9c3d1e2cf3728d816f",
+  "screening_sha256": "98283bdd47279c366782314f5ecedf1c12ea662f7ae824d5c682700a3766c9c3",
+  "sources_sha256": {
+    "runtime-core/examples/metric_planning_audition.rs": "b2a606e498160be94f87e08e110ec4034699370d7eeff7ae99258117e7f96983",
+    "runtime-core/src/geometry_provider.rs": "74d6f802d5d715556585e6e6647ddbb840c378135a6e5f42f5190b4979e92c3f",
+    "runtime-core/src/distance_field.rs": "dc3f2819815c96cd9146b3913647c2bb86a635abf698990b0d44294c7c4869ad",
+    "scripts/project/render.mjs": "f13ebb8e2371c9343bbd20806005abcfe0f5cd0a4ab2e24d372d6b2df0fcbfb6",
+    "scripts/project/metric-audition.mjs": "6f6ddd6693a7957d0dc532ad71483e4887a8cbdf05b3192b169ef78306e002ba",
+    "shared/shaders/julia.frag": "9fb910c13640cd782851e26ae429fa886b38444172740047c703a2def8550679",
+    "runtime-core/src/project.rs": "cb8e2adea1540fb103ab468f6d2767f924e8a7d1ee0ee2ccd58e898ade67ab84",
+    "runtime-core/src/project_audio.rs": "ae53f591e29c41884095cc49da172eae78509d8f085b6235d2fd9b1ebea288a4",
+    "runtime-core/src/project_authoring.rs": "eee5dbff7d4bb8e04a62bde01029f8d7113ead2ebdd71aef39dc2285468371ab",
+    "runtime-core/src/project_bezier.rs": "9fcb5e2cc910468ea7e8505c619d4073d0367982dc9cd36a0e29107d13c8ccf3",
+    "runtime-core/src/project_bezier_authoring.rs": "9184c2e7f17d7a9c243ab96b5bf7edec1f6adf75b71906b1c9fed122993b3a69",
+    "runtime-core/src/project_inverse_landmark.rs": "381013b669de339dd7cc23bec2f9b5ad34c4bd5cea6c21fe00e2f94b8d464dda",
+    "runtime-core/src/project_landmark_atlas.rs": "6d991909300b6ba9f375415f4e167c1a66a15467196edee14c8b54f2ba840601",
+    "runtime-core/src/project_landmark_camera.rs": "0a08ca76a8409bbf2d7cbca1f8c28bd6b0b850d18d8ec2e5186dc10cbc911e27",
+    "runtime-core/src/project_landmark_path.rs": "9b8c6e50404fcab58ba69b49072263daaf742a825ef331ba0a002711c87b16a9",
+    "runtime-core/src/project_landmark_validation.rs": "27ebe66e431d2ea1d80c8a3b68d30c2db536b3d9df3407af15ecd0ea0eed9063",
+    "runtime-core/src/project_map_authoring.rs": "a222fdad1588c0b7cb78bb9d74b355e26eafabd09ee38bfef0d2517c34605aec",
+    "runtime-core/src/project_map_bezier.rs": "46ead1493f1668ba4429fe300905feb02ad15d253187910988defe06d8a8bcf6",
+    "runtime-core/src/project_map_drive.rs": "e6f061704ca53361f54ee41e79220153349c28da018ddcaab10330c58d9ae29a",
+    "runtime-core/src/project_map_path.rs": "2fff7a25b8b70e599153eb0fd9e7a6b6f33c1b897eaf325d5382f87f3e0b770a",
+    "runtime-core/src/project_map_spline.rs": "7e3eef1274fe41fd5e796269c752bb3cca9008dd64e9e4d55442cb7a25b69dd1",
+    "runtime-core/src/project_registry.rs": "1f05b4b8d41b965fcdf88a42e9b05c63ff55c3e03c2f323d1f5738568faa5fe9",
+    "runtime-core/src/project_scale_twist.rs": "ee0b5791d8923864ac8577a687c29a1cbc72901e3d936caac2cb673acbbbc3ee",
+    "runtime-core/src/project_scale_twist_path.rs": "24e65800d7a67af70269c246107d544dc4c02d02be99520e8669039a158d075e",
+    "runtime-core/src/project_spline.rs": "dcca80e4de6b201c85744c5e65d96a573a98f44fce3a4784ec542f078f8937a1",
+    "runtime-core/src/project_transport.rs": "76bd95997a05ef040e95f477e7ef3685ca334a675a9a0cbb67fa8c7ab2bce953",
+    "runtime-core/src/sensitivity_atlas/certificate.rs": "16ba0e845167090f1aa29e37be1f9dc02ab56e9e92faf378e19568488ce16e7e",
+    "runtime-core/src/sensitivity_atlas/domain.rs": "9ef8e7c05a177b5d32ba84f8263f12658b77e65d415f7541f7b7505853825687",
+    "runtime-core/src/sensitivity_atlas/field.rs": "ea55197c4b624547ec243e61d3eacb6088df9495b6bb38cd4e57202e5a892bc8",
+    "runtime-core/src/sensitivity_atlas/interval.rs": "6fc7b0c1a1793e3472daf23fa83e7e180adc4de8dba83033a3d449477994f409",
+    "runtime-core/src/sensitivity_atlas/membership.rs": "3a1fce1b71f69b61aabd30ab92dd95bbea8aa062048b7f348d720d3583c69e11",
+    "runtime-core/src/sensitivity_atlas/mod.rs": "0d10f18bd1e88e6bba2c59fc14d805a1c2b3b0a16c4957f32a1c60fafd53e7b2",
+    "runtime-core/src/sensitivity_atlas/planning.rs": "664ec26bbf9d87e71b9c2a1f7bbd3576eaee01b436dd73301d5a4eff8160f6e7",
+    "runtime-core/src/sensitivity_atlas/refinement.rs": "1fe8eb1ee00b5341b994c32784984cb993fe0aa17c8899a2f18c2e40914f6278",
+    "runtime-core/src/sensitivity_atlas/shore_bounds.rs": "b4299c36f7dec12ec7e36177ecefd97de5e66769eff8d699ae5c50d86d441a2b",
+    "runtime-core/src/sensitivity_atlas/shore_field.rs": "ac9713dbe6fa988c5ebe59070d61e4b2ab5ea1078ed083127fec4230dd865a74",
+    "runtime-core/src/sensitivity_atlas/tests.rs": "a78e1795c7c7a1862e2e4bb5641178f9268990e94a24ca5524edee4baa1348cd"
+  },
+  "candidate_view_count": 24,
+  "compiled_by_metric": {
+    "shore": 20,
+    "sensitivity": 24
+  },
+  "paired_view_count": 20,
+  "refused_view_count": 4,
+  "native_gates": {
+    "all_passed": true,
+    "check_count": 337,
+    "compiled_exports_checked": 44,
+    "previous_base_exact_c_matches": 44,
+    "camera_independent_native_trajectories_checked": 22,
+    "native_reversal_comparisons_checked": 20,
+    "fairness_validator": "scripts/project/metric-audition.mjs::validatePair",
+    "fairness_pairs_passed": 20,
+    "exact_c_holds": "Each compiled export exactly equals the departure anchor at frames0..30 and the arrival anchor at frames270..299. Rendered image holds are evaluated separately.",
+    "maximum_effective_hue_roundoff": 1.1102230246251565e-16,
+    "note": "Success means these finite native and packaging checks passed; solver tolerances are diagnostics, not formal error certificates."
+  },
+  "refusals": [
+    {
+      "candidate_id": "cardioid-reference-reverse-overview",
+      "metric": "shore",
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-0.66397961, 0.50293243]",
+      "same_as_previous_base": true,
+      "no_stale_export": true
+    },
+    {
+      "candidate_id": "cardioid-reference-reverse-detail",
+      "metric": "shore",
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-0.66397961, 0.50293243]",
+      "same_as_previous_base": true,
+      "no_stale_export": true
+    },
+    {
+      "candidate_id": "bulb-outward-reverse-overview",
+      "metric": "shore",
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-0.75098895, -0.01907675]",
+      "same_as_previous_base": true,
+      "no_stale_export": true
+    },
+    {
+      "candidate_id": "bulb-outward-reverse-detail",
+      "metric": "shore",
+      "error": "Map span departure \u2192 arrival: Map geometry is singular (cut_locus) at [-0.75098895, -0.01907675]",
+      "same_as_previous_base": true,
+      "no_stale_export": true
+    }
+  ],
+  "exports": [
+    {
+      "candidate_id": "cardioid-reference-forward-overview",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "bfceeeeda4ecca0024dcafafb21cba2a64433b315be1f051ec9bf31700c9e18d",
+      "project_sha256": "c9c71f61a0ec32820129be4e0457799cba2e003afb128615cc627b8793595929"
+    },
+    {
+      "candidate_id": "cardioid-reference-forward-overview",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "f78422600d21eba1a7a96c9a8b8ff0daa0cffb3f16b8bcfc5f4d0ca2ee1a5770",
+      "project_sha256": "0d7e3801f4795bfee42869b90c990c05d54a3933297f47a82d20163434df1369"
+    },
+    {
+      "candidate_id": "cardioid-reference-forward-detail",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "0df1687d177b04ba39bd3a57313ab50dfeda2c73d98f365f81ff1a4f6dec5580",
+      "project_sha256": "681d3704b9ed3b64ad2ed1e306c95fe5ed21a47e43a860981371c6e9cd2c07de"
+    },
+    {
+      "candidate_id": "cardioid-reference-forward-detail",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "81f50c3d47ef1d9871dab0215a7ec784f0a2b3351bdad5d8763073b62b79277c",
+      "project_sha256": "24beb7e4bff67a8a25eca04ac01583cb3f7523687ade5baa46f0f1b7ec987f32"
+    },
+    {
+      "candidate_id": "cardioid-reference-reverse-overview",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "148ea3eb6ae580c709898800cace31d731f863ab838dd8f5c0de64d418a7990d",
+      "project_sha256": "07c5811ed041f523078425ea4226635a430dd163d81fa96ea7245491448c7518"
+    },
+    {
+      "candidate_id": "cardioid-reference-reverse-detail",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "0e70cf0e83ab5b86d3020eb51150d0c6bbfe26115b063c5cef8bc08ab7f1ce36",
+      "project_sha256": "d2efdbc60d7e9dad9dc2181db63c9f9883ca523fee7c955f5a9ea246593f96df"
+    },
+    {
+      "candidate_id": "cardioid-oblique-forward-overview",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "7acb3ea22376d3e8cff91595b659c1676f2a1c4bb34ba1a7f5af92a917ea4c3d",
+      "project_sha256": "99b2c2e56d6e010285c6b8ccf46bc3942ff57a8f748607b992d50adcaf3439ce"
+    },
+    {
+      "candidate_id": "cardioid-oblique-forward-overview",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "86094437344b9bb4c814e1a7d9aa9bd73b5918cda37af21bc5c94f327a05a0c9",
+      "project_sha256": "7d5d25f43b982bc4c15da177dbc1478aa70df4bbfdd70ffe62a6a072c1dfa4f7"
+    },
+    {
+      "candidate_id": "cardioid-oblique-forward-detail",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "d7ca58314915fb4bad57496b5d5c908438428f2c8f4e6d11388291ac9b0bc48c",
+      "project_sha256": "7a1b0c989b9afae66129b4ddc9fc3731d75c730677f93cb2c82d8c784c408f6a"
+    },
+    {
+      "candidate_id": "cardioid-oblique-forward-detail",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "6559687c4d7e3116bafb3ac9c8ead5f619524fcce55b91338a4ecc93f6e69ae5",
+      "project_sha256": "cd41515155cec58640a193ddd070b5d46d25c7449ee80b5e7847ea6e401506d3"
+    },
+    {
+      "candidate_id": "cardioid-oblique-reverse-overview",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "ed20278254ca1db5ac5ff47aa8d3fe995ed105f0f32037ddaf2f4c39d4446a1e",
+      "project_sha256": "0a312f482c53519dc3d2d3f09397c08f26e539e74952b1fae0409cf12ff800c2"
+    },
+    {
+      "candidate_id": "cardioid-oblique-reverse-overview",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "907239ab854bace37394ab36f7dccb5ec30f24ef175592d80ef9039c0a59e073",
+      "project_sha256": "34b3456b7ac41a7d6b5e54ef36205ec599ab3511cfd7f86dca0d50e0f9ac61a0"
+    },
+    {
+      "candidate_id": "cardioid-oblique-reverse-detail",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "52798b4a48488d2d4152e04c51ecad499b981c2548c9ac59c0acebdca24c5f21",
+      "project_sha256": "9fc326d4ea8e4ebdc6b1ae057a4468d5fdea1a4ebfdae9b5ee5805fe5d2a9b06"
+    },
+    {
+      "candidate_id": "cardioid-oblique-reverse-detail",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "363b45ae63752807e48aa86105b60c16cb3e4c48188b53cf481398e3de76bfae",
+      "project_sha256": "1929b0627a77dd52ee0cf0c090ef4aa79402fc49ea0bbcc4ab7bbc7100fbfb92"
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-forward-overview",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "67c96a1704ad69edbebfed41722f31e8a453d95d6911aa2e4c0df61ae35312a5",
+      "project_sha256": "9a65a1a5f5b9a938ac01756ff7fe067dbbee33d5a212277a3a7842a5e4ad1b2d"
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-forward-overview",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "39a11630e0678ef0e746cb7e19ee46a77f99a5e4f10d6facb35c088c99e838b1",
+      "project_sha256": "7354008073e74a0b1b7e241aefb86e5cb3428a629e96b9d2b64f4333e820af2b"
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-forward-detail",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "f07028be8c189bf152963521aa945de634a294afd3bc54f90dcb94153d17733a",
+      "project_sha256": "3c2fdd0af551e86eb518521f03ac0e1d90d522724ff77357b02cd127a7a2e4d7"
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-forward-detail",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "c610dd67c70862b0a9d52308a314d0b6ce27ebef64991d020d2fd2f668c54289",
+      "project_sha256": "5fc1a70e825c0d6898dfbec7954ed5012d5d7368d4b5296b52d61b2905b77a3b"
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-reverse-overview",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "f5a7d2eeddee67c0e472b8155f46d057c6ad388a511eb7b48ec8a4135a69f218",
+      "project_sha256": "1ad34cd4e16b2416878c3b300cb58eaee96e4e8171b55386a8047a6fafeb7a20"
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-reverse-overview",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "3501411f539f9c1120883f0c19be9ba4f96bdf84e746cda449d30e27463ec636",
+      "project_sha256": "b5b7566f371eb3446a4bbfcac5c45159d5582ab753cb82ce8c106bad858f9b38"
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-reverse-detail",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "82c4242556fdd23039e611fa493a7bf9917f839b44e047f701a771b9f0b77692",
+      "project_sha256": "51384f29e75ab3b85fe4e79bcb25c521199d066f461c563be7cec0649d8fc94c"
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-reverse-detail",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "fc56b7b03a186db98911f0ef454d912c2f681c0968a07aa196e297d565cf6d32",
+      "project_sha256": "6061c9f0e525f963bf3583e1a1992d939dad3923eb10693dd31f567c27d7b5d0"
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-forward-overview",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "4bad2e1eeb78b9abec06d749106163d56f430ebaf83e67e95f8685c85598be52",
+      "project_sha256": "4d8ce39d7b1e427129392d3748e9f19742e6640aed9e8462c2a26ff6953dbe74"
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-forward-overview",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "cfa69af6274249127f49f29e0a19f85402e21008d5a6d12f7e1294aa8d9a7544",
+      "project_sha256": "de77b8dbd8edc187f0ba8927e5ba5840e91fde7a55fd1f926fdad5336d2fd115"
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-forward-detail",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "297c4f3291b0f808f540b375afb176daa5eecdb7f6416acce897c181d26caac6",
+      "project_sha256": "46b8d3a60dd6960a8c31180ee44394a38f7c1f11c817493f17cfb788b3d3e358"
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-forward-detail",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "c1d269f5104a41bb9514f95e85dec4a1719e3bea1fcd7a7048e065d2a1d7c811",
+      "project_sha256": "c189a2efd4b3fb0014781139268db5307eac5cffb528e63a96ecba13a7049066"
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-reverse-overview",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "a22efe37c9285b4185219c7154cb5c4ff8029f4719510c53bb62fda6ab1641ee",
+      "project_sha256": "d5fe2d534c6a7d302e326b65dcc8a1efc0d23a599de9f388c50c897e2e9c2972"
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-reverse-overview",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "71ae7de430938fc3add07c365cde871a8897e209f26acf8c51aad698211489c7",
+      "project_sha256": "6a73b65efc94ce7406cee553a13ccfb58db7804ecb39486b02e50c869c004747"
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-reverse-detail",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "a4d782fed02a29e702dce38f2135fa17faadec124a0ae76341c187dbb7892982",
+      "project_sha256": "02faeaeee3cf6719b474c0e84311b9ed0f406f7b18896d4f848472ed4d9380b0"
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-reverse-detail",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "415164c8b3c64fa4b7f136edefcc5b6f5cb8362d9c3361ed6e6f46ad84d9e9aa",
+      "project_sha256": "89deef717a0047153f61f67fc945aeabd2409c2745f0ada22e2cd1e75e476c39"
+    },
+    {
+      "candidate_id": "bulb-interior-chord-forward-overview",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "d7010de6a5ecf8e6e354e9cf4f11ef909944bc4bf0c6d1ce0a7c71b7d6e39259",
+      "project_sha256": "360c4764b6bbe1f02b8814002c98adbb2a45127db5d8a705eebfdde952d50109"
+    },
+    {
+      "candidate_id": "bulb-interior-chord-forward-overview",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "dda69889a9b2ceac56b4ae6687100f078e4d8abf1a87d1cd0e4e9899ad287ad6",
+      "project_sha256": "2b9139f7ae2c36d8ff90fd1b859189bbd3d8761ae0bdcaeb3bf2375a7a9bd009"
+    },
+    {
+      "candidate_id": "bulb-interior-chord-forward-detail",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "2a227c7181032c8a2958fbaae12c40930a3fa8145c36d961a626951373d4c90f",
+      "project_sha256": "1d51701281974bfdf6b7c1f41bcf0b1bdcbab057beec688da4dcc1d81e7b471a"
+    },
+    {
+      "candidate_id": "bulb-interior-chord-forward-detail",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "ba8cacd2275fa0963c7bb72abda3529b348b10623d6865132e5ff50d355816da",
+      "project_sha256": "7c9a2ed7cc35d25aaeac86d55dfce7ba1c47a39c7f1ec8a3b4d3553cfbd00c20"
+    },
+    {
+      "candidate_id": "bulb-interior-chord-reverse-overview",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "3f3ed0cd9ab66101ee6b0c99598198026c7756d2a16d02ec5648e0a102bfcf67",
+      "project_sha256": "ef1c06da37961d02012bb82279eb95e377f8dcddbc520483b74fb5901f4dec1e"
+    },
+    {
+      "candidate_id": "bulb-interior-chord-reverse-overview",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "829209b8eca08c4e9635ec62e1749d3ffca63721fe887d2cde2fcf0f05f05c5b",
+      "project_sha256": "8550646f8d57d4e2c977368e53b278dcbaa0ad78d7c17f73d4f7c107feac44ca"
+    },
+    {
+      "candidate_id": "bulb-interior-chord-reverse-detail",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "985ace58b876d5a6cc52b89380349c522028c7bb50294d5995a752387101d61e",
+      "project_sha256": "647ff80ca961c84a37f859894fdb1dc38cf2a0b4604103d06835e6df61f8548c"
+    },
+    {
+      "candidate_id": "bulb-interior-chord-reverse-detail",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "7ac31f4b358abbbb2c72c7b4ae309c456bf7e0475eace96380c0bc3dade74f57",
+      "project_sha256": "c389ee7676762e7ae92f64eac3adc47d403f30879fe5df6e7c3504e0515c4a87"
+    },
+    {
+      "candidate_id": "bulb-outward-forward-overview",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "f9d32c6ac1ac0e4425330d964105c0bf75533371db76db0c070e5d9654e94bad",
+      "project_sha256": "69b39e85dc1b1a00cdda94ac65c88fcd8f06f60c7759846eb3dba893773f43ab"
+    },
+    {
+      "candidate_id": "bulb-outward-forward-overview",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "36127ba1d2de482e485f4d68b643c555ddfe5eda9b13dd1ece28aafef3de365b",
+      "project_sha256": "d6a601700e38e1ce25eef51d399560887e7b11684497dd03be802ce52e702946"
+    },
+    {
+      "candidate_id": "bulb-outward-forward-detail",
+      "metric": "shore",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "e6736d3489ef826e14b9130e8f8aa172ad71e5755a1edf4765c60433d28ab85b",
+      "project_sha256": "a040c69290869156c9fd5197e4a48d73453ec48345425448c1f42182adfcd561"
+    },
+    {
+      "candidate_id": "bulb-outward-forward-detail",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "ef7c2a36f18fced09772ba09bcd1f86522ebe4afc414c2d48957096131c554e2",
+      "project_sha256": "eb0a02c268639a1b2b805dee8c55dbb1d3ff1d27019b9e5bcac9a7b63f49f1e0"
+    },
+    {
+      "candidate_id": "bulb-outward-reverse-overview",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "bb4fb26aeae83bfad5fc7a997d62675b38a6aa13fef1d6c271384b1ce1e0679d",
+      "project_sha256": "fc3044225b28c6160bcc0e9363a9ba96132d88a8ba97186dcc2d436bea12e5cb"
+    },
+    {
+      "candidate_id": "bulb-outward-reverse-detail",
+      "metric": "sensitivity",
+      "frame_count": 300,
+      "c_matches_previous_base_exactly": true,
+      "native_diagnostics_match_previous_base_exactly": true,
+      "exact_anchor_and_hold_coordinates": true,
+      "fixed_camera_and_color_controls": true,
+      "effective_hue_max_absolute_roundoff": 1.1102230246251565e-16,
+      "performance_sha256": "9da124b9cb0b4914bd916215e7662e21439906e2cbe338a20ae4204413871f6a",
+      "project_sha256": "ff5937ead0ea1e5f21eaf20ba88b93568acf4f3017363b924c9a497f6b2515f4"
+    }
+  ],
+  "camera_view_checks": [
+    {
+      "route": "cardioid-reference-forward",
+      "metric": "shore",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "cardioid-reference-forward",
+      "metric": "sensitivity",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "cardioid-reference-reverse",
+      "metric": "sensitivity",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "cardioid-oblique-forward",
+      "metric": "shore",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "cardioid-oblique-forward",
+      "metric": "sensitivity",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "cardioid-oblique-reverse",
+      "metric": "shore",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "cardioid-oblique-reverse",
+      "metric": "sensitivity",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "cardioid-upper-horizontal-forward",
+      "metric": "shore",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "cardioid-upper-horizontal-forward",
+      "metric": "sensitivity",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "cardioid-upper-horizontal-reverse",
+      "metric": "shore",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "cardioid-upper-horizontal-reverse",
+      "metric": "sensitivity",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "cardioid-left-vertical-forward",
+      "metric": "shore",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "cardioid-left-vertical-forward",
+      "metric": "sensitivity",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "cardioid-left-vertical-reverse",
+      "metric": "shore",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "cardioid-left-vertical-reverse",
+      "metric": "sensitivity",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "bulb-interior-chord-forward",
+      "metric": "shore",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "bulb-interior-chord-forward",
+      "metric": "sensitivity",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "bulb-interior-chord-reverse",
+      "metric": "shore",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "bulb-interior-chord-reverse",
+      "metric": "sensitivity",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "bulb-outward-forward",
+      "metric": "shore",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "bulb-outward-forward",
+      "metric": "sensitivity",
+      "identical_c_across_views": true
+    },
+    {
+      "route": "bulb-outward-reverse",
+      "metric": "sensitivity",
+      "identical_c_across_views": true
+    }
+  ],
+  "native_reversal_checks": [
+    {
+      "route": "bulb-interior-chord",
+      "metric": "shore",
+      "view": "overview",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 5.324782669335527e-07,
+      "rms_c_discrepancy": 3.465733989408812e-07,
+      "time_of_max_discrepancy": 5.7,
+      "native_tolerances": [
+        4.0000000000000015e-06,
+        4.0000000000000015e-06
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "bulb-interior-chord",
+      "metric": "shore",
+      "view": "detail",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 5.324782669335527e-07,
+      "rms_c_discrepancy": 3.465733989408812e-07,
+      "time_of_max_discrepancy": 5.7,
+      "native_tolerances": [
+        4.0000000000000015e-06,
+        4.0000000000000015e-06
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "bulb-interior-chord",
+      "metric": "sensitivity",
+      "view": "overview",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 4.558698516824829e-09,
+      "rms_c_discrepancy": 2.208547559250724e-09,
+      "time_of_max_discrepancy": 7.733333333333333,
+      "native_tolerances": [
+        4.0000000000000015e-06,
+        4.0000000000000015e-06
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "bulb-interior-chord",
+      "metric": "sensitivity",
+      "view": "detail",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 4.558698516824829e-09,
+      "rms_c_discrepancy": 2.208547559250724e-09,
+      "time_of_max_discrepancy": 7.733333333333333,
+      "native_tolerances": [
+        4.0000000000000015e-06,
+        4.0000000000000015e-06
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "bulb-outward",
+      "metric": "sensitivity",
+      "view": "overview",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 1.0942640369872714e-09,
+      "rms_c_discrepancy": 6.485409893560813e-10,
+      "time_of_max_discrepancy": 2.2666666666666666,
+      "native_tolerances": [
+        3.6000000000000003e-06,
+        3.6000000000000003e-06
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "bulb-outward",
+      "metric": "sensitivity",
+      "view": "detail",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 1.0942640369872714e-09,
+      "rms_c_discrepancy": 6.485409893560813e-10,
+      "time_of_max_discrepancy": 2.2666666666666666,
+      "native_tolerances": [
+        3.6000000000000003e-06,
+        3.6000000000000003e-06
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "cardioid-left-vertical",
+      "metric": "shore",
+      "view": "overview",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 6.71697715334496e-07,
+      "rms_c_discrepancy": 3.719323906375812e-07,
+      "time_of_max_discrepancy": 1.8666666666666667,
+      "native_tolerances": [
+        7e-06,
+        7e-06
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "cardioid-left-vertical",
+      "metric": "shore",
+      "view": "detail",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 6.71697715334496e-07,
+      "rms_c_discrepancy": 3.719323906375812e-07,
+      "time_of_max_discrepancy": 1.8666666666666667,
+      "native_tolerances": [
+        7e-06,
+        7e-06
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "cardioid-left-vertical",
+      "metric": "sensitivity",
+      "view": "overview",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 7.505844567779631e-07,
+      "rms_c_discrepancy": 4.070858805129441e-07,
+      "time_of_max_discrepancy": 7.733333333333333,
+      "native_tolerances": [
+        7e-06,
+        7e-06
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "cardioid-left-vertical",
+      "metric": "sensitivity",
+      "view": "detail",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 7.505844567779631e-07,
+      "rms_c_discrepancy": 4.070858805129441e-07,
+      "time_of_max_discrepancy": 7.733333333333333,
+      "native_tolerances": [
+        7e-06,
+        7e-06
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "cardioid-oblique",
+      "metric": "shore",
+      "view": "overview",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 4.147707303322423e-07,
+      "rms_c_discrepancy": 3.1153061479199893e-07,
+      "time_of_max_discrepancy": 8.266666666666667,
+      "native_tolerances": [
+        7.939773296511685e-06,
+        7.939773296511685e-06
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "cardioid-oblique",
+      "metric": "shore",
+      "view": "detail",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 4.147707303322423e-07,
+      "rms_c_discrepancy": 3.1153061479199893e-07,
+      "time_of_max_discrepancy": 8.266666666666667,
+      "native_tolerances": [
+        7.939773296511685e-06,
+        7.939773296511685e-06
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "cardioid-oblique",
+      "metric": "sensitivity",
+      "view": "overview",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 1.0789025115648618e-09,
+      "rms_c_discrepancy": 8.141866231176e-10,
+      "time_of_max_discrepancy": 2.2666666666666666,
+      "native_tolerances": [
+        7.939773296511685e-06,
+        7.939773296511685e-06
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "cardioid-oblique",
+      "metric": "sensitivity",
+      "view": "detail",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 1.0789025115648618e-09,
+      "rms_c_discrepancy": 8.141866231176e-10,
+      "time_of_max_discrepancy": 2.2666666666666666,
+      "native_tolerances": [
+        7.939773296511685e-06,
+        7.939773296511685e-06
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "cardioid-reference",
+      "metric": "sensitivity",
+      "view": "overview",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 6.075436645286796e-07,
+      "rms_c_discrepancy": 2.9496457851027554e-07,
+      "time_of_max_discrepancy": 2.2666666666666666,
+      "native_tolerances": [
+        1.0600000000000002e-05,
+        1.0600000000000002e-05
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "cardioid-reference",
+      "metric": "sensitivity",
+      "view": "detail",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 6.075436645286796e-07,
+      "rms_c_discrepancy": 2.9496457851027554e-07,
+      "time_of_max_discrepancy": 2.2666666666666666,
+      "native_tolerances": [
+        1.0600000000000002e-05,
+        1.0600000000000002e-05
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "cardioid-upper-horizontal",
+      "metric": "shore",
+      "view": "overview",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 2.9528500745023664e-07,
+      "rms_c_discrepancy": 1.2686902559517636e-07,
+      "time_of_max_discrepancy": 6.1,
+      "native_tolerances": [
+        7.600000000000001e-06,
+        7.600000000000001e-06
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "cardioid-upper-horizontal",
+      "metric": "shore",
+      "view": "detail",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 2.9528500745023664e-07,
+      "rms_c_discrepancy": 1.2686902559517636e-07,
+      "time_of_max_discrepancy": 6.1,
+      "native_tolerances": [
+        7.600000000000001e-06,
+        7.600000000000001e-06
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "cardioid-upper-horizontal",
+      "metric": "sensitivity",
+      "view": "overview",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 2.2483071337853077e-08,
+      "rms_c_discrepancy": 1.2793430010965525e-08,
+      "time_of_max_discrepancy": 2.2666666666666666,
+      "native_tolerances": [
+        7.600000000000001e-06,
+        7.600000000000001e-06
+      ],
+      "same_as_previous_base": true
+    },
+    {
+      "route": "cardioid-upper-horizontal",
+      "metric": "sensitivity",
+      "view": "detail",
+      "max_c_discrepancy_forward_t_vs_reverse_10_minus_t": 2.2483071337853077e-08,
+      "rms_c_discrepancy": 1.2793430010965525e-08,
+      "time_of_max_discrepancy": 2.2666666666666666,
+      "native_tolerances": [
+        7.600000000000001e-06,
+        7.600000000000001e-06
+      ],
+      "same_as_previous_base": true
+    }
+  ],
+  "travel_solver_diagnostics": [
+    {
+      "candidate_id": "cardioid-reference-forward-overview",
+      "metric": "shore",
+      "dense_output_error": 6.866388463862353e-06,
+      "endpoint_error": 4.1218536617519156e-09,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 9.143917163045803e-06,
+      "steps": 256,
+      "to_node": "arrival",
+      "tolerance": 1.0600000000000002e-05,
+      "unresolved_samples": 6265
+    },
+    {
+      "candidate_id": "cardioid-reference-forward-overview",
+      "metric": "sensitivity",
+      "dense_output_error": 3.5306986791181325e-07,
+      "endpoint_error": 3.326184474755863e-07,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 3.326391807765144e-07,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 1.0600000000000002e-05,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-reference-forward-detail",
+      "metric": "shore",
+      "dense_output_error": 6.866388463862353e-06,
+      "endpoint_error": 4.1218536617519156e-09,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 9.143917163045803e-06,
+      "steps": 256,
+      "to_node": "arrival",
+      "tolerance": 1.0600000000000002e-05,
+      "unresolved_samples": 6265
+    },
+    {
+      "candidate_id": "cardioid-reference-forward-detail",
+      "metric": "sensitivity",
+      "dense_output_error": 3.5306986791181325e-07,
+      "endpoint_error": 3.326184474755863e-07,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 3.326391807765144e-07,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 1.0600000000000002e-05,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-reference-reverse-overview",
+      "metric": "sensitivity",
+      "dense_output_error": 6.219759584457459e-07,
+      "endpoint_error": 6.275103834762592e-07,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 1.199458945160484e-07,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 1.0600000000000002e-05,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-reference-reverse-detail",
+      "metric": "sensitivity",
+      "dense_output_error": 6.219759584457459e-07,
+      "endpoint_error": 6.275103834762592e-07,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 1.199458945160484e-07,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 1.0600000000000002e-05,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-oblique-forward-overview",
+      "metric": "shore",
+      "dense_output_error": 5.41177630726142e-07,
+      "endpoint_error": 4.15433992447228e-07,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 4.1493472448864093e-07,
+      "steps": 512,
+      "to_node": "arrival",
+      "tolerance": 7.939773296511685e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-oblique-forward-overview",
+      "metric": "sensitivity",
+      "dense_output_error": 1.0510543199297112e-09,
+      "endpoint_error": 9.895742309418243e-10,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 2.8401522892562278e-09,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 7.939773296511685e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-oblique-forward-detail",
+      "metric": "shore",
+      "dense_output_error": 5.41177630726142e-07,
+      "endpoint_error": 4.15433992447228e-07,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 4.1493472448864093e-07,
+      "steps": 512,
+      "to_node": "arrival",
+      "tolerance": 7.939773296511685e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-oblique-forward-detail",
+      "metric": "sensitivity",
+      "dense_output_error": 1.0510543199297112e-09,
+      "endpoint_error": 9.895742309418243e-10,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 2.8401522892562278e-09,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 7.939773296511685e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-oblique-reverse-overview",
+      "metric": "shore",
+      "dense_output_error": 3.3710684089357217e-07,
+      "endpoint_error": 3.9828730895416586e-07,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 3.990390532628432e-07,
+      "steps": 512,
+      "to_node": "arrival",
+      "tolerance": 7.939773296511685e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-oblique-reverse-overview",
+      "metric": "sensitivity",
+      "dense_output_error": 1.1569755803740645e-09,
+      "endpoint_error": 1.0881539538517504e-09,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 3.371317806648959e-09,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 7.939773296511685e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-oblique-reverse-detail",
+      "metric": "shore",
+      "dense_output_error": 3.3710684089357217e-07,
+      "endpoint_error": 3.9828730895416586e-07,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 3.990390532628432e-07,
+      "steps": 512,
+      "to_node": "arrival",
+      "tolerance": 7.939773296511685e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-oblique-reverse-detail",
+      "metric": "sensitivity",
+      "dense_output_error": 1.1569755803740645e-09,
+      "endpoint_error": 1.0881539538517504e-09,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 3.371317806648959e-09,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 7.939773296511685e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-forward-overview",
+      "metric": "shore",
+      "dense_output_error": 4.965765721157258e-07,
+      "endpoint_error": 1.1315002735919846e-10,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 5.303815167501603e-06,
+      "steps": 256,
+      "to_node": "arrival",
+      "tolerance": 7.600000000000001e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-forward-overview",
+      "metric": "sensitivity",
+      "dense_output_error": 1.0217351301882504e-08,
+      "endpoint_error": 9.66440876736312e-09,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 1.1828169283813016e-08,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 7.600000000000001e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-forward-detail",
+      "metric": "shore",
+      "dense_output_error": 4.965765721157258e-07,
+      "endpoint_error": 1.1315002735919846e-10,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 5.303815167501603e-06,
+      "steps": 256,
+      "to_node": "arrival",
+      "tolerance": 7.600000000000001e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-forward-detail",
+      "metric": "sensitivity",
+      "dense_output_error": 1.0217351301882504e-08,
+      "endpoint_error": 9.66440876736312e-09,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 1.1828169283813016e-08,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 7.600000000000001e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-reverse-overview",
+      "metric": "shore",
+      "dense_output_error": 3.5487875781976034e-07,
+      "endpoint_error": 7.740984183747208e-12,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 1.489765756651255e-06,
+      "steps": 512,
+      "to_node": "arrival",
+      "tolerance": 7.600000000000001e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-reverse-overview",
+      "metric": "sensitivity",
+      "dense_output_error": 2.4219626870602785e-08,
+      "endpoint_error": 2.277055777349224e-08,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 2.2806163743076992e-08,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 7.600000000000001e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-reverse-detail",
+      "metric": "shore",
+      "dense_output_error": 3.5487875781976034e-07,
+      "endpoint_error": 7.740984183747208e-12,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 1.489765756651255e-06,
+      "steps": 512,
+      "to_node": "arrival",
+      "tolerance": 7.600000000000001e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-reverse-detail",
+      "metric": "sensitivity",
+      "dense_output_error": 2.4219626870602785e-08,
+      "endpoint_error": 2.277055777349224e-08,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 2.2806163743076992e-08,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 7.600000000000001e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-forward-overview",
+      "metric": "shore",
+      "dense_output_error": 1.1406123545330657e-07,
+      "endpoint_error": 6.476514269013022e-12,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 2.003565514210779e-06,
+      "steps": 512,
+      "to_node": "arrival",
+      "tolerance": 7e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-forward-overview",
+      "metric": "sensitivity",
+      "dense_output_error": 7.598285165124656e-07,
+      "endpoint_error": 7.599437685321332e-07,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 2.7121123853947916e-09,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 7e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-forward-detail",
+      "metric": "shore",
+      "dense_output_error": 1.1406123545330657e-07,
+      "endpoint_error": 6.476514269013022e-12,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 2.003565514210779e-06,
+      "steps": 512,
+      "to_node": "arrival",
+      "tolerance": 7e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-forward-detail",
+      "metric": "sensitivity",
+      "dense_output_error": 7.598285165124656e-07,
+      "endpoint_error": 7.599437685321332e-07,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 2.7121123853947916e-09,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 7e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-reverse-overview",
+      "metric": "shore",
+      "dense_output_error": 7.418832760283233e-07,
+      "endpoint_error": 6.733428281125976e-07,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 1.6778721637009685e-06,
+      "steps": 256,
+      "to_node": "arrival",
+      "tolerance": 7e-06,
+      "unresolved_samples": 72
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-reverse-overview",
+      "metric": "sensitivity",
+      "dense_output_error": 1.975909649720425e-09,
+      "endpoint_error": 1.8597678575161936e-09,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 1.8638839092867906e-09,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 7e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-reverse-detail",
+      "metric": "shore",
+      "dense_output_error": 7.418832760283233e-07,
+      "endpoint_error": 6.733428281125976e-07,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 1.6778721637009685e-06,
+      "steps": 256,
+      "to_node": "arrival",
+      "tolerance": 7e-06,
+      "unresolved_samples": 72
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-reverse-detail",
+      "metric": "sensitivity",
+      "dense_output_error": 1.975909649720425e-09,
+      "endpoint_error": 1.8597678575161936e-09,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 1.8638839092867906e-09,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 7e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "bulb-interior-chord-forward-overview",
+      "metric": "shore",
+      "dense_output_error": 5.518263318425287e-07,
+      "endpoint_error": 4.874146225343511e-07,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 4.914653308302002e-07,
+      "steps": 256,
+      "to_node": "arrival",
+      "tolerance": 4.0000000000000015e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "bulb-interior-chord-forward-overview",
+      "metric": "sensitivity",
+      "dense_output_error": 4.676281415988442e-09,
+      "endpoint_error": 4.675629195226938e-09,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 1.1260446998328762e-11,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 4.0000000000000015e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "bulb-interior-chord-forward-detail",
+      "metric": "shore",
+      "dense_output_error": 5.518263318425287e-07,
+      "endpoint_error": 4.874146225343511e-07,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 4.914653308302002e-07,
+      "steps": 256,
+      "to_node": "arrival",
+      "tolerance": 4.0000000000000015e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "bulb-interior-chord-forward-detail",
+      "metric": "sensitivity",
+      "dense_output_error": 4.676281415988442e-09,
+      "endpoint_error": 4.675629195226938e-09,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 1.1260446998328762e-11,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 4.0000000000000015e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "bulb-interior-chord-reverse-overview",
+      "metric": "shore",
+      "dense_output_error": 1.872123223989102e-07,
+      "endpoint_error": 1.3118936462218565e-11,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 2.5111642853540104e-06,
+      "steps": 256,
+      "to_node": "arrival",
+      "tolerance": 4.0000000000000015e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "bulb-interior-chord-reverse-overview",
+      "metric": "sensitivity",
+      "dense_output_error": 2.07610652133758e-09,
+      "endpoint_error": 2.076818565690574e-09,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 1.3056886748690369e-11,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 4.0000000000000015e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "bulb-interior-chord-reverse-detail",
+      "metric": "shore",
+      "dense_output_error": 1.872123223989102e-07,
+      "endpoint_error": 1.3118936462218565e-11,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 2.5111642853540104e-06,
+      "steps": 256,
+      "to_node": "arrival",
+      "tolerance": 4.0000000000000015e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "bulb-interior-chord-reverse-detail",
+      "metric": "sensitivity",
+      "dense_output_error": 2.07610652133758e-09,
+      "endpoint_error": 2.076818565690574e-09,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 1.3056886748690369e-11,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 4.0000000000000015e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "bulb-outward-forward-overview",
+      "metric": "shore",
+      "dense_output_error": 5.5135730807337924e-08,
+      "endpoint_error": 2.7449059897615703e-11,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 1.2242744523581026e-06,
+      "steps": 128,
+      "to_node": "arrival",
+      "tolerance": 3.6000000000000003e-06,
+      "unresolved_samples": 1327
+    },
+    {
+      "candidate_id": "bulb-outward-forward-overview",
+      "metric": "sensitivity",
+      "dense_output_error": 9.98887668590708e-10,
+      "endpoint_error": 9.989752285703304e-10,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 5.906004645417693e-12,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 3.6000000000000003e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "bulb-outward-forward-detail",
+      "metric": "shore",
+      "dense_output_error": 5.5135730807337924e-08,
+      "endpoint_error": 2.7449059897615703e-11,
+      "from_node": "departure",
+      "provider_version": "geometry-provider/1;authoring-f64/1",
+      "raster_bridge": true,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 1.2242744523581026e-06,
+      "steps": 128,
+      "to_node": "arrival",
+      "tolerance": 3.6000000000000003e-06,
+      "unresolved_samples": 1327
+    },
+    {
+      "candidate_id": "bulb-outward-forward-detail",
+      "metric": "sensitivity",
+      "dense_output_error": 9.98887668590708e-10,
+      "endpoint_error": 9.989752285703304e-10,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 5.906004645417693e-12,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 3.6000000000000003e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "bulb-outward-reverse-overview",
+      "metric": "sensitivity",
+      "dense_output_error": 1.1237842709712379e-09,
+      "endpoint_error": 1.1234745324559017e-09,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 5.7342784118516156e-12,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 3.6000000000000003e-06,
+      "unresolved_samples": 0
+    },
+    {
+      "candidate_id": "bulb-outward-reverse-detail",
+      "metric": "sensitivity",
+      "dense_output_error": 1.1237842709712379e-09,
+      "endpoint_error": 1.1234745324559017e-09,
+      "from_node": "departure",
+      "provider_version": "experimental-quartic-response-field/1;conformal",
+      "raster_bridge": false,
+      "reused": false,
+      "solver_version": "map-geodesic-rk4-c3/1",
+      "step_doubling_error": 5.7342784118516156e-12,
+      "steps": 64,
+      "to_node": "arrival",
+      "tolerance": 3.6000000000000003e-06,
+      "unresolved_samples": 0
+    }
+  ],
+  "paired_parameter_diagnostics": [
+    {
+      "candidate_id": "cardioid-reference-forward-overview",
+      "max_parameter_separation": 0.20549410433720386,
+      "midpoint_sensitivity": [
+        -0.23571139642376457,
+        0.39974690821042674
+      ],
+      "midpoint_shore": [
+        -0.2389085388585429,
+        0.578418543976123
+      ],
+      "time_of_max_separation": 4.3
+    },
+    {
+      "candidate_id": "cardioid-reference-forward-detail",
+      "max_parameter_separation": 0.20549410433720386,
+      "midpoint_sensitivity": [
+        -0.23571139642376457,
+        0.39974690821042674
+      ],
+      "midpoint_shore": [
+        -0.2389085388585429,
+        0.578418543976123
+      ],
+      "time_of_max_separation": 4.3
+    },
+    {
+      "candidate_id": "cardioid-oblique-forward-overview",
+      "max_parameter_separation": 0.030450373852258964,
+      "midpoint_sensitivity": [
+        -0.357625610219124,
+        0.2514239098825277
+      ],
+      "midpoint_shore": [
+        -0.38417752587306264,
+        0.26629512395832916
+      ],
+      "time_of_max_separation": 5.033333333333333
+    },
+    {
+      "candidate_id": "cardioid-oblique-forward-detail",
+      "max_parameter_separation": 0.030450373852258964,
+      "midpoint_sensitivity": [
+        -0.357625610219124,
+        0.2514239098825277
+      ],
+      "midpoint_shore": [
+        -0.38417752587306264,
+        0.26629512395832916
+      ],
+      "time_of_max_separation": 5.033333333333333
+    },
+    {
+      "candidate_id": "cardioid-oblique-reverse-overview",
+      "max_parameter_separation": 0.030450201515995708,
+      "midpoint_sensitivity": [
+        -0.35762561038496754,
+        0.2514239090213481
+      ],
+      "midpoint_shore": [
+        -0.3841774060727766,
+        0.266294989957893
+      ],
+      "time_of_max_separation": 4.966666666666667
+    },
+    {
+      "candidate_id": "cardioid-oblique-reverse-detail",
+      "max_parameter_separation": 0.030450201515995708,
+      "midpoint_sensitivity": [
+        -0.35762561038496754,
+        0.2514239090213481
+      ],
+      "midpoint_shore": [
+        -0.3841774060727766,
+        0.266294989957893
+      ],
+      "time_of_max_separation": 4.966666666666667
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-forward-overview",
+      "max_parameter_separation": 0.04981867037458719,
+      "midpoint_sensitivity": [
+        -0.2842750763358144,
+        0.24837180387505745
+      ],
+      "midpoint_shore": [
+        -0.32445035917432635,
+        0.27188553969287943
+      ],
+      "time_of_max_separation": 5.5
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-forward-detail",
+      "max_parameter_separation": 0.04981867037458719,
+      "midpoint_sensitivity": [
+        -0.2842750763358144,
+        0.24837180387505745
+      ],
+      "midpoint_shore": [
+        -0.32445035917432635,
+        0.27188553969287943
+      ],
+      "time_of_max_separation": 5.5
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-reverse-overview",
+      "max_parameter_separation": 0.04981852145606138,
+      "midpoint_sensitivity": [
+        -0.28427508847233435,
+        0.24837180067837059
+      ],
+      "midpoint_shore": [
+        -0.3244503779892936,
+        0.2718853706840941
+      ],
+      "time_of_max_separation": 4.5
+    },
+    {
+      "candidate_id": "cardioid-upper-horizontal-reverse-detail",
+      "max_parameter_separation": 0.04981852145606138,
+      "midpoint_sensitivity": [
+        -0.28427508847233435,
+        0.24837180067837059
+      ],
+      "midpoint_shore": [
+        -0.3244503779892936,
+        0.2718853706840941
+      ],
+      "time_of_max_separation": 4.5
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-forward-overview",
+      "max_parameter_separation": 0.05803421534731753,
+      "midpoint_sensitivity": [
+        -0.406462878494954,
+        0.2640387518392013
+      ],
+      "midpoint_shore": [
+        -0.4048626084871545,
+        0.32058169093126476
+      ],
+      "time_of_max_separation": 4.7
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-forward-detail",
+      "max_parameter_separation": 0.05803421534731753,
+      "midpoint_sensitivity": [
+        -0.406462878494954,
+        0.2640387518392013
+      ],
+      "midpoint_shore": [
+        -0.4048626084871545,
+        0.32058169093126476
+      ],
+      "time_of_max_separation": 4.7
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-reverse-overview",
+      "max_parameter_separation": 0.058033675971334804,
+      "midpoint_sensitivity": [
+        -0.4064628786780294,
+        0.26403917577670283
+      ],
+      "midpoint_shore": [
+        -0.40486283343603136,
+        0.3205815493252126
+      ],
+      "time_of_max_separation": 5.3
+    },
+    {
+      "candidate_id": "cardioid-left-vertical-reverse-detail",
+      "max_parameter_separation": 0.058033675971334804,
+      "midpoint_sensitivity": [
+        -0.4064628786780294,
+        0.26403917577670283
+      ],
+      "midpoint_shore": [
+        -0.40486283343603136,
+        0.3205815493252126
+      ],
+      "time_of_max_separation": 5.3
+    },
+    {
+      "candidate_id": "bulb-interior-chord-forward-overview",
+      "max_parameter_separation": 0.01457796579107087,
+      "midpoint_sensitivity": [
+        -1.0038025035119738,
+        0.10002817387588794
+      ],
+      "midpoint_shore": [
+        -1.000026511078787,
+        0.1137625807363712
+      ],
+      "time_of_max_separation": 5.266666666666667
+    },
+    {
+      "candidate_id": "bulb-interior-chord-forward-detail",
+      "max_parameter_separation": 0.01457796579107087,
+      "midpoint_sensitivity": [
+        -1.0038025035119738,
+        0.10002817387588794
+      ],
+      "midpoint_shore": [
+        -1.000026511078787,
+        0.1137625807363712
+      ],
+      "time_of_max_separation": 5.266666666666667
+    },
+    {
+      "candidate_id": "bulb-interior-chord-reverse-overview",
+      "max_parameter_separation": 0.014577683948585482,
+      "midpoint_sensitivity": [
+        -1.0038025045589014,
+        0.10002817376318825
+      ],
+      "midpoint_shore": [
+        -1.0000269640954038,
+        0.1137624902395793
+      ],
+      "time_of_max_separation": 4.733333333333333
+    },
+    {
+      "candidate_id": "bulb-interior-chord-reverse-detail",
+      "max_parameter_separation": 0.014577683948585482,
+      "midpoint_sensitivity": [
+        -1.0038025045589014,
+        0.10002817376318825
+      ],
+      "midpoint_shore": [
+        -1.0000269640954038,
+        0.1137624902395793
+      ],
+      "time_of_max_separation": 4.733333333333333
+    },
+    {
+      "candidate_id": "bulb-outward-forward-overview",
+      "max_parameter_separation": 0.0577675507001931,
+      "midpoint_sensitivity": [
+        -0.9969796698224999,
+        0.14996782304217549
+      ],
+      "midpoint_shore": [
+        -0.9999398920054108,
+        0.2047519326952366
+      ],
+      "time_of_max_separation": 4.6
+    },
+    {
+      "candidate_id": "bulb-outward-forward-detail",
+      "max_parameter_separation": 0.0577675507001931,
+      "midpoint_sensitivity": [
+        -0.9969796698224999,
+        0.14996782304217549
+      ],
+      "midpoint_shore": [
+        -0.9999398920054108,
+        0.2047519326952366
+      ],
+      "time_of_max_separation": 4.6
+    }
+  ]
+}
