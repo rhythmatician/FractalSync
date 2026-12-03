@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+const base=process.argv[2]??'http://127.0.0.1:3247';
+const [score,meta,evidence]=await Promise.all(['/__rehearsal.json','/__choreography-metadata','/__global-saturation-splines.json'].map(path=>fetch(base+path).then(r=>{assert.ok(r.ok);return r.json()})));
+const curves=evidence.segments.map(({interpolation,keyframes,reference_keyframes})=>({interpolation,keyframes,reference_keyframes}));
+const plan={version:1,reference_sha256:meta.reference_sha256,bands_sha256:meta.bands_sha256,scenes:score.cues.map(([start],i)=>({start,end:score.cues[i+1]?.[0]??score.frames.length/score.fps,lanes:[]})),global_saturation:curves};
+const send=p=>fetch(base+'/__choreography-preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p)});
+let r=await send(plan);assert.ok(r.ok,await r.clone().text());let result=await r.json();assert.deepEqual(result.frames,score.frames);
+const changed=structuredClone(plan);changed.global_saturation[0].keyframes.splice(1,0,{time:399,value:.4});r=await send(changed);assert.ok(r.ok,await r.clone().text());result=await r.json();
+let count=0;for(let i=0;i<score.frames.length;i++){if(result.frames[i][6]!==score.frames[i][6]){count++;assert.ok(i/60>=397.2&&i/60<400.95)}assert.deepEqual(result.frames[i].filter((_,j)=>j!==6),score.frames[i].filter((_,j)=>j!==6));}assert.ok(count>100);
+const invalid=structuredClone(changed);invalid.global_saturation[0].reference_keyframes[0].value+=.1;r=await send(invalid);assert.equal(r.status,409);
+const edge=structuredClone(plan);edge.global_saturation[0].keyframes[0].value+=.1;r=await send(edge);assert.equal(r.ok,false);
+const conflict=structuredClone(changed);conflict.scenes.find(s=>s.start===399).lanes.push({parameter:'saturation',keyframes:[{time:399.2,value:.1}]});r=await send(conflict);assert.equal(r.ok,false);
+console.log(`Global saturation HTTP: exact default, ${count} edited frames, only saturation changed, guards passed.`);

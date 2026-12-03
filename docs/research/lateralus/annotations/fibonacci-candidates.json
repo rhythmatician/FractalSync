@@ -1,0 +1,2331 @@
+[
+  {
+    "track": "studio",
+    "section": "verse_1",
+    "studio_start_seconds": 97.99,
+    "studio_end_seconds": 101.0,
+    "candidate_start_seconds": 97.99,
+    "candidate_end_seconds": 101.0,
+    "proposed_syllables": [
+      1,
+      1,
+      2
+    ],
+    "timing_granularity": "combined",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      97.99,
+      100.99
+    ],
+    "envelope_peak_seconds": [
+      98.91,
+      99.02,
+      99.18,
+      99.45,
+      99.61,
+      99.72,
+      100.21,
+      100.48,
+      100.68,
+      100.85
+    ],
+    "uncertainty": "subphrase boundaries unresolved"
+  },
+  {
+    "track": "studio",
+    "section": "verse_1",
+    "studio_start_seconds": 101.0,
+    "studio_end_seconds": 102.51,
+    "candidate_start_seconds": 101.0,
+    "candidate_end_seconds": 102.51,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "verse_1",
+    "studio_start_seconds": 102.51,
+    "studio_end_seconds": 104.49,
+    "candidate_start_seconds": 102.51,
+    "candidate_end_seconds": 104.49,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "verse_1",
+    "studio_start_seconds": 104.49,
+    "studio_end_seconds": 107.47,
+    "candidate_start_seconds": 104.49,
+    "candidate_end_seconds": 107.47,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "verse_1",
+    "studio_start_seconds": 107.47,
+    "studio_end_seconds": 109.51,
+    "candidate_start_seconds": 107.47,
+    "candidate_end_seconds": 109.51,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "verse_1",
+    "studio_start_seconds": 109.51,
+    "studio_end_seconds": 111.05,
+    "candidate_start_seconds": 109.51,
+    "candidate_end_seconds": 111.05,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "verse_2",
+    "studio_start_seconds": 177.66,
+    "studio_end_seconds": 180.37,
+    "candidate_start_seconds": 177.66,
+    "candidate_end_seconds": 180.37,
+    "proposed_syllables": [
+      1,
+      1,
+      2
+    ],
+    "timing_granularity": "combined",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      177.66,
+      180.37
+    ],
+    "envelope_peak_seconds": [
+      178.74,
+      178.91,
+      179.27,
+      179.42,
+      179.59,
+      179.89,
+      180.21
+    ],
+    "uncertainty": "subphrase boundaries unresolved"
+  },
+  {
+    "track": "studio",
+    "section": "verse_2",
+    "studio_start_seconds": 180.37,
+    "studio_end_seconds": 182.39,
+    "candidate_start_seconds": 180.37,
+    "candidate_end_seconds": 182.39,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "partial_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      180.37,
+      180.66
+    ],
+    "envelope_peak_seconds": [
+      180.4,
+      180.52
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "verse_2",
+    "studio_start_seconds": 182.39,
+    "studio_end_seconds": 184.08,
+    "candidate_start_seconds": 182.39,
+    "candidate_end_seconds": 184.08,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "verse_2",
+    "studio_start_seconds": 184.08,
+    "studio_end_seconds": 187.26,
+    "candidate_start_seconds": 184.08,
+    "candidate_end_seconds": 187.26,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "verse_2",
+    "studio_start_seconds": 187.26,
+    "studio_end_seconds": 189.2,
+    "candidate_start_seconds": 187.26,
+    "candidate_end_seconds": 189.2,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "verse_2",
+    "studio_start_seconds": 189.2,
+    "studio_end_seconds": 190.79,
+    "candidate_start_seconds": 189.2,
+    "candidate_end_seconds": 190.79,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "verse_2_continued",
+    "studio_start_seconds": 192.14,
+    "studio_end_seconds": 195.55,
+    "candidate_start_seconds": 192.14,
+    "candidate_end_seconds": 195.55,
+    "proposed_syllables": [
+      6
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "verse_2_continued",
+    "studio_start_seconds": 195.55,
+    "studio_end_seconds": 196.81,
+    "candidate_start_seconds": 195.55,
+    "candidate_end_seconds": 196.81,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "verse_2_continued",
+    "studio_start_seconds": 196.81,
+    "studio_end_seconds": 199.23,
+    "candidate_start_seconds": 196.81,
+    "candidate_end_seconds": 199.23,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "verse_2_continued",
+    "studio_start_seconds": 199.23,
+    "studio_end_seconds": 202.55,
+    "candidate_start_seconds": 199.23,
+    "candidate_end_seconds": 202.55,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "partial_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      200.55,
+      202.55
+    ],
+    "envelope_peak_seconds": [
+      200.78,
+      201.01,
+      201.34,
+      201.52,
+      201.65,
+      201.83,
+      202.02,
+      202.22,
+      202.49
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "pre_chorus_1",
+    "studio_start_seconds": 124.04,
+    "studio_end_seconds": 128.81,
+    "candidate_start_seconds": 124.04,
+    "candidate_end_seconds": 128.81,
+    "proposed_syllables": [
+      13
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "partial_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      124.04,
+      127.04
+    ],
+    "envelope_peak_seconds": [
+      124.99,
+      125.13,
+      125.39,
+      125.61,
+      125.83,
+      125.94,
+      126.05,
+      126.17,
+      126.39,
+      126.63,
+      126.79,
+      126.91
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "pre_chorus_1",
+    "studio_start_seconds": 128.81,
+    "studio_end_seconds": 132.45,
+    "candidate_start_seconds": 128.81,
+    "candidate_end_seconds": 132.45,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "pre_chorus_1",
+    "studio_start_seconds": 132.45,
+    "studio_end_seconds": 134.81,
+    "candidate_start_seconds": 132.45,
+    "candidate_end_seconds": 134.81,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "pre_chorus_1",
+    "studio_start_seconds": 134.81,
+    "studio_end_seconds": 136.72,
+    "candidate_start_seconds": 134.81,
+    "candidate_end_seconds": 136.72,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "pre_chorus_2",
+    "studio_start_seconds": 203.55,
+    "studio_end_seconds": 208.08,
+    "candidate_start_seconds": 203.55,
+    "candidate_end_seconds": 208.08,
+    "proposed_syllables": [
+      13
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "partial_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      203.55,
+      206.55
+    ],
+    "envelope_peak_seconds": [
+      204.27,
+      204.55,
+      204.76,
+      204.94,
+      205.1,
+      205.21,
+      205.42,
+      205.68,
+      205.79,
+      206.19,
+      206.33,
+      206.52
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "pre_chorus_2",
+    "studio_start_seconds": 208.08,
+    "studio_end_seconds": 212.07,
+    "candidate_start_seconds": 208.08,
+    "candidate_end_seconds": 212.07,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "pre_chorus_2",
+    "studio_start_seconds": 212.07,
+    "studio_end_seconds": 214.24,
+    "candidate_start_seconds": 212.07,
+    "candidate_end_seconds": 214.24,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "studio",
+    "section": "pre_chorus_2",
+    "studio_start_seconds": 214.24,
+    "studio_end_seconds": 216.07,
+    "candidate_start_seconds": 214.24,
+    "candidate_end_seconds": 216.07,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "verse_1",
+    "studio_start_seconds": 97.99,
+    "studio_end_seconds": 101.0,
+    "candidate_start_seconds": 372.63,
+    "candidate_end_seconds": 375.46,
+    "proposed_syllables": [
+      1,
+      1,
+      2
+    ],
+    "timing_granularity": "combined",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      372.63,
+      375.46
+    ],
+    "envelope_peak_seconds": [
+      373.25,
+      373.36,
+      373.48,
+      374.12,
+      374.27,
+      374.38,
+      374.69,
+      374.84,
+      374.95,
+      375.06,
+      375.28,
+      375.4
+    ],
+    "uncertainty": "subphrase boundaries unresolved"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "verse_1",
+    "studio_start_seconds": 101.0,
+    "studio_end_seconds": 102.51,
+    "candidate_start_seconds": 375.46,
+    "candidate_end_seconds": 376.88,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      375.46,
+      376.88
+    ],
+    "envelope_peak_seconds": [
+      376.25,
+      376.36,
+      376.49,
+      376.64,
+      376.81
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "verse_1",
+    "studio_start_seconds": 102.51,
+    "studio_end_seconds": 104.49,
+    "candidate_start_seconds": 376.88,
+    "candidate_end_seconds": 378.75,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      376.88,
+      378.75
+    ],
+    "envelope_peak_seconds": [
+      376.96,
+      377.86,
+      378.14,
+      378.38,
+      378.49
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "verse_1",
+    "studio_start_seconds": 104.49,
+    "studio_end_seconds": 107.47,
+    "candidate_start_seconds": 378.75,
+    "candidate_end_seconds": 381.55,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      378.75,
+      381.55
+    ],
+    "envelope_peak_seconds": [
+      378.8,
+      378.97,
+      379.1,
+      379.24,
+      379.42,
+      379.63,
+      379.96,
+      380.13,
+      380.26,
+      380.38,
+      380.65,
+      380.78,
+      380.93,
+      381.1,
+      381.21,
+      381.32,
+      381.46
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "verse_1",
+    "studio_start_seconds": 107.47,
+    "studio_end_seconds": 109.51,
+    "candidate_start_seconds": 381.55,
+    "candidate_end_seconds": 383.47,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      381.55,
+      383.47
+    ],
+    "envelope_peak_seconds": [
+      381.63,
+      381.9,
+      382.39,
+      382.53,
+      382.68,
+      382.82,
+      382.96,
+      383.07,
+      383.29
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "verse_1",
+    "studio_start_seconds": 109.51,
+    "studio_end_seconds": 111.05,
+    "candidate_start_seconds": 383.47,
+    "candidate_end_seconds": 384.92,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      383.47,
+      384.92
+    ],
+    "envelope_peak_seconds": [
+      383.63,
+      383.76,
+      383.93,
+      384.42,
+      384.53,
+      384.74
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "verse_2",
+    "studio_start_seconds": 177.66,
+    "studio_end_seconds": 180.37,
+    "candidate_start_seconds": 448.05,
+    "candidate_end_seconds": 450.59,
+    "proposed_syllables": [
+      1,
+      1,
+      2
+    ],
+    "timing_granularity": "combined",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      448.05,
+      450.59
+    ],
+    "envelope_peak_seconds": [
+      448.36,
+      448.51,
+      448.63,
+      448.78,
+      448.93,
+      449.05,
+      449.64,
+      449.8,
+      450.28,
+      450.5
+    ],
+    "uncertainty": "subphrase boundaries unresolved"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "verse_2",
+    "studio_start_seconds": 180.37,
+    "studio_end_seconds": 182.39,
+    "candidate_start_seconds": 450.59,
+    "candidate_end_seconds": 452.48,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      450.59,
+      452.48
+    ],
+    "envelope_peak_seconds": [
+      451.8,
+      452.02,
+      452.29,
+      452.44
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "verse_2",
+    "studio_start_seconds": 182.39,
+    "studio_end_seconds": 184.08,
+    "candidate_start_seconds": 452.48,
+    "candidate_end_seconds": 454.06,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      452.48,
+      454.06
+    ],
+    "envelope_peak_seconds": [
+      452.64,
+      453.48,
+      453.75,
+      453.91
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "verse_2",
+    "studio_start_seconds": 184.08,
+    "studio_end_seconds": 187.26,
+    "candidate_start_seconds": 454.06,
+    "candidate_end_seconds": 457.04,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      454.06,
+      457.04
+    ],
+    "envelope_peak_seconds": [
+      454.14,
+      454.3,
+      454.48,
+      454.77,
+      454.99,
+      455.12,
+      455.23,
+      455.45,
+      455.56,
+      455.82,
+      456.29,
+      456.51,
+      456.74,
+      456.99
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "verse_2",
+    "studio_start_seconds": 187.26,
+    "studio_end_seconds": 189.2,
+    "candidate_start_seconds": 457.04,
+    "candidate_end_seconds": 458.86,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      457.04,
+      458.86
+    ],
+    "envelope_peak_seconds": [
+      457.14,
+      457.35,
+      457.5,
+      457.94,
+      458.09,
+      458.49,
+      458.6
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "verse_2",
+    "studio_start_seconds": 189.2,
+    "studio_end_seconds": 190.79,
+    "candidate_start_seconds": 458.86,
+    "candidate_end_seconds": 460.35,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      458.86,
+      460.35
+    ],
+    "envelope_peak_seconds": [
+      458.92,
+      459.03,
+      459.2,
+      459.49,
+      459.73,
+      460.0,
+      460.14,
+      460.26
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "verse_2_continued",
+    "studio_start_seconds": 192.14,
+    "studio_end_seconds": 195.55,
+    "candidate_start_seconds": 461.61,
+    "candidate_end_seconds": 464.89,
+    "proposed_syllables": [
+      6
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      461.61,
+      464.89
+    ],
+    "envelope_peak_seconds": [
+      461.74,
+      461.94,
+      462.13,
+      462.26,
+      462.37,
+      462.6,
+      462.86,
+      463.03,
+      463.35,
+      463.48,
+      463.73,
+      464.06,
+      464.19,
+      464.37,
+      464.65,
+      464.77
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "verse_2_continued",
+    "studio_start_seconds": 195.55,
+    "studio_end_seconds": 196.81,
+    "candidate_start_seconds": 464.89,
+    "candidate_end_seconds": 466.1,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      464.89,
+      466.1
+    ],
+    "envelope_peak_seconds": [
+      465.02,
+      465.2,
+      465.33,
+      465.77,
+      465.88,
+      466.01
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "verse_2_continued",
+    "studio_start_seconds": 196.81,
+    "studio_end_seconds": 199.23,
+    "candidate_start_seconds": 466.1,
+    "candidate_end_seconds": 468.42,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      466.1,
+      468.42
+    ],
+    "envelope_peak_seconds": [
+      466.15,
+      466.48,
+      467.19,
+      467.34,
+      467.49,
+      467.6,
+      467.81,
+      467.95,
+      468.1,
+      468.22,
+      468.35
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "verse_2_continued",
+    "studio_start_seconds": 199.23,
+    "studio_end_seconds": 202.55,
+    "candidate_start_seconds": 468.42,
+    "candidate_end_seconds": 471.61,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      468.42,
+      471.61
+    ],
+    "envelope_peak_seconds": [
+      468.47,
+      468.68,
+      469.03,
+      469.31,
+      469.44,
+      469.75,
+      469.87,
+      470.09,
+      470.36,
+      470.47,
+      470.59,
+      470.71,
+      470.87,
+      470.99,
+      471.21,
+      471.56
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "pre_chorus_1",
+    "studio_start_seconds": 124.04,
+    "studio_end_seconds": 128.81,
+    "candidate_start_seconds": 397.15,
+    "candidate_end_seconds": 401.64,
+    "proposed_syllables": [
+      13
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      397.15,
+      401.64
+    ],
+    "envelope_peak_seconds": [
+      398.01,
+      398.36,
+      398.48,
+      398.71,
+      398.9,
+      399.11,
+      399.27,
+      399.52,
+      399.66,
+      399.82,
+      400.21,
+      400.32,
+      400.6,
+      400.75,
+      400.87,
+      401.22,
+      401.37,
+      401.55
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "pre_chorus_1",
+    "studio_start_seconds": 128.81,
+    "studio_end_seconds": 132.45,
+    "candidate_start_seconds": 401.64,
+    "candidate_end_seconds": 405.07,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      401.64,
+      405.07
+    ],
+    "envelope_peak_seconds": [
+      401.7,
+      402.01,
+      402.67,
+      403.0,
+      403.13,
+      403.28,
+      403.4,
+      403.67,
+      403.89,
+      404.26,
+      404.54,
+      404.71,
+      405.0
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "pre_chorus_1",
+    "studio_start_seconds": 132.45,
+    "studio_end_seconds": 134.81,
+    "candidate_start_seconds": 405.07,
+    "candidate_end_seconds": 407.29,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      405.07,
+      407.29
+    ],
+    "envelope_peak_seconds": [
+      406.17,
+      406.45,
+      406.63
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "pre_chorus_1",
+    "studio_start_seconds": 134.81,
+    "studio_end_seconds": 136.72,
+    "candidate_start_seconds": 407.29,
+    "candidate_end_seconds": 409.09,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      407.29,
+      409.09
+    ],
+    "envelope_peak_seconds": [
+      407.43,
+      407.61,
+      408.15,
+      408.27,
+      408.44,
+      408.62,
+      408.74,
+      408.95
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "pre_chorus_2",
+    "studio_start_seconds": 203.55,
+    "studio_end_seconds": 208.08,
+    "candidate_start_seconds": 472.57,
+    "candidate_end_seconds": 476.91,
+    "proposed_syllables": [
+      13
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      472.57,
+      476.91
+    ],
+    "envelope_peak_seconds": [
+      472.82,
+      473.01,
+      473.12,
+      473.53,
+      473.65,
+      473.79,
+      474.02,
+      474.13,
+      474.46,
+      474.62,
+      474.82,
+      475.06,
+      475.19,
+      475.32,
+      475.43,
+      475.67,
+      475.8,
+      476.04,
+      476.16,
+      476.27,
+      476.45,
+      476.59,
+      476.7,
+      476.83
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "pre_chorus_2",
+    "studio_start_seconds": 208.08,
+    "studio_end_seconds": 212.07,
+    "candidate_start_seconds": 476.91,
+    "candidate_end_seconds": 480.72,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      476.91,
+      480.72
+    ],
+    "envelope_peak_seconds": [
+      476.95,
+      477.12,
+      477.27,
+      477.5,
+      477.71,
+      477.98,
+      478.1,
+      478.33,
+      478.47,
+      478.67,
+      478.91,
+      479.1,
+      479.21,
+      479.33,
+      479.5,
+      479.71,
+      479.98,
+      480.09,
+      480.21
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "pre_chorus_2",
+    "studio_start_seconds": 212.07,
+    "studio_end_seconds": 214.24,
+    "candidate_start_seconds": 480.72,
+    "candidate_end_seconds": 482.8,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      480.72,
+      482.8
+    ],
+    "envelope_peak_seconds": [
+      480.83,
+      481.04,
+      481.35,
+      481.63,
+      481.77,
+      481.96,
+      482.11,
+      482.43,
+      482.55,
+      482.69
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "WvFEq7-V8Ms",
+    "section": "pre_chorus_2",
+    "studio_start_seconds": 214.24,
+    "studio_end_seconds": 216.07,
+    "candidate_start_seconds": 482.8,
+    "candidate_end_seconds": 484.55,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      482.8,
+      484.55
+    ],
+    "envelope_peak_seconds": [
+      482.84,
+      482.99,
+      483.15,
+      483.3,
+      483.51,
+      483.73,
+      483.89,
+      484.08,
+      484.25,
+      484.38,
+      484.5
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "verse_1",
+    "studio_start_seconds": 97.99,
+    "studio_end_seconds": 101.0,
+    "candidate_start_seconds": 102.73,
+    "candidate_end_seconds": 105.57,
+    "proposed_syllables": [
+      1,
+      1,
+      2
+    ],
+    "timing_granularity": "combined",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      102.73,
+      105.57
+    ],
+    "envelope_peak_seconds": [
+      102.99,
+      103.14,
+      103.37,
+      103.49,
+      103.65,
+      104.13,
+      104.3,
+      104.43,
+      104.58,
+      104.72,
+      104.91,
+      105.05,
+      105.21
+    ],
+    "uncertainty": "subphrase boundaries unresolved"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "verse_1",
+    "studio_start_seconds": 101.0,
+    "studio_end_seconds": 102.51,
+    "candidate_start_seconds": 105.57,
+    "candidate_end_seconds": 107.0,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "verse_1",
+    "studio_start_seconds": 102.51,
+    "studio_end_seconds": 104.49,
+    "candidate_start_seconds": 107.0,
+    "candidate_end_seconds": 108.87,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "verse_1",
+    "studio_start_seconds": 104.49,
+    "studio_end_seconds": 107.47,
+    "candidate_start_seconds": 108.87,
+    "candidate_end_seconds": 111.69,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "verse_1",
+    "studio_start_seconds": 107.47,
+    "studio_end_seconds": 109.51,
+    "candidate_start_seconds": 111.69,
+    "candidate_end_seconds": 113.61,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "verse_1",
+    "studio_start_seconds": 109.51,
+    "studio_end_seconds": 111.05,
+    "candidate_start_seconds": 113.61,
+    "candidate_end_seconds": 115.07,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "verse_2",
+    "studio_start_seconds": 177.66,
+    "studio_end_seconds": 180.37,
+    "candidate_start_seconds": 178.33,
+    "candidate_end_seconds": 180.87,
+    "proposed_syllables": [
+      1,
+      1,
+      2
+    ],
+    "timing_granularity": "combined",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      178.33,
+      180.87
+    ],
+    "envelope_peak_seconds": [
+      178.43,
+      178.79,
+      179.06,
+      179.66,
+      180.13,
+      180.3,
+      180.57,
+      180.74
+    ],
+    "uncertainty": "subphrase boundaries unresolved"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "verse_2",
+    "studio_start_seconds": 180.37,
+    "studio_end_seconds": 182.39,
+    "candidate_start_seconds": 180.87,
+    "candidate_end_seconds": 182.76,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "partial_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      180.87,
+      181.33
+    ],
+    "envelope_peak_seconds": [
+      180.95,
+      181.09,
+      181.22
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "verse_2",
+    "studio_start_seconds": 182.39,
+    "studio_end_seconds": 184.08,
+    "candidate_start_seconds": 182.76,
+    "candidate_end_seconds": 184.34,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "verse_2",
+    "studio_start_seconds": 184.08,
+    "studio_end_seconds": 187.26,
+    "candidate_start_seconds": 184.34,
+    "candidate_end_seconds": 187.32,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "verse_2",
+    "studio_start_seconds": 187.26,
+    "studio_end_seconds": 189.2,
+    "candidate_start_seconds": 187.32,
+    "candidate_end_seconds": 189.14,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "verse_2",
+    "studio_start_seconds": 189.2,
+    "studio_end_seconds": 190.79,
+    "candidate_start_seconds": 189.14,
+    "candidate_end_seconds": 190.63,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "verse_2_continued",
+    "studio_start_seconds": 192.14,
+    "studio_end_seconds": 195.55,
+    "candidate_start_seconds": 191.89,
+    "candidate_end_seconds": 195.17,
+    "proposed_syllables": [
+      6
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "verse_2_continued",
+    "studio_start_seconds": 195.55,
+    "studio_end_seconds": 196.81,
+    "candidate_start_seconds": 195.17,
+    "candidate_end_seconds": 196.38,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "verse_2_continued",
+    "studio_start_seconds": 196.81,
+    "studio_end_seconds": 199.23,
+    "candidate_start_seconds": 196.38,
+    "candidate_end_seconds": 198.7,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "verse_2_continued",
+    "studio_start_seconds": 199.23,
+    "studio_end_seconds": 202.55,
+    "candidate_start_seconds": 198.7,
+    "candidate_end_seconds": 201.89,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "partial_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      199.85,
+      201.89
+    ],
+    "envelope_peak_seconds": [
+      199.97,
+      200.12,
+      200.36,
+      200.6,
+      200.73,
+      200.85,
+      201.09,
+      201.28,
+      201.51,
+      201.66
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "pre_chorus_1",
+    "studio_start_seconds": 124.04,
+    "studio_end_seconds": 128.81,
+    "candidate_start_seconds": 127.34,
+    "candidate_end_seconds": 131.81,
+    "proposed_syllables": [
+      13
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "partial_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      127.34,
+      130.34
+    ],
+    "envelope_peak_seconds": [
+      128.14,
+      128.26,
+      128.44,
+      128.69,
+      128.85,
+      129.0,
+      129.22,
+      129.42,
+      129.6,
+      129.75,
+      129.88,
+      129.99,
+      130.13,
+      130.3
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "pre_chorus_1",
+    "studio_start_seconds": 128.81,
+    "studio_end_seconds": 132.45,
+    "candidate_start_seconds": 131.81,
+    "candidate_end_seconds": 135.23,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "pre_chorus_1",
+    "studio_start_seconds": 132.45,
+    "studio_end_seconds": 134.81,
+    "candidate_start_seconds": 135.23,
+    "candidate_end_seconds": 137.44,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "pre_chorus_1",
+    "studio_start_seconds": 134.81,
+    "studio_end_seconds": 136.72,
+    "candidate_start_seconds": 137.44,
+    "candidate_end_seconds": 139.23,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "pre_chorus_2",
+    "studio_start_seconds": 203.55,
+    "studio_end_seconds": 208.08,
+    "candidate_start_seconds": 202.85,
+    "candidate_end_seconds": 207.15,
+    "proposed_syllables": [
+      13
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "partial_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      202.85,
+      205.85
+    ],
+    "envelope_peak_seconds": [
+      203.81,
+      204.05,
+      204.28,
+      204.45,
+      204.61,
+      204.91,
+      205.13,
+      205.45,
+      205.74
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "pre_chorus_2",
+    "studio_start_seconds": 208.08,
+    "studio_end_seconds": 212.07,
+    "candidate_start_seconds": 207.15,
+    "candidate_end_seconds": 210.95,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "pre_chorus_2",
+    "studio_start_seconds": 212.07,
+    "studio_end_seconds": 214.24,
+    "candidate_start_seconds": 210.95,
+    "candidate_end_seconds": 213.01,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "cwiWd4WbTkQ",
+    "section": "pre_chorus_2",
+    "studio_start_seconds": 214.24,
+    "studio_end_seconds": 216.07,
+    "candidate_start_seconds": 213.01,
+    "candidate_end_seconds": 214.75,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "verse_1",
+    "studio_start_seconds": 97.99,
+    "studio_end_seconds": 101.0,
+    "candidate_start_seconds": 113.68,
+    "candidate_end_seconds": 116.71,
+    "proposed_syllables": [
+      1,
+      1,
+      2
+    ],
+    "timing_granularity": "combined",
+    "count_basis": "supplied studio lyric text",
+    "status": "partial_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      113.68,
+      116.68
+    ],
+    "envelope_peak_seconds": [
+      114.55,
+      114.71,
+      115.08,
+      115.23,
+      115.34,
+      115.5,
+      115.82,
+      115.94,
+      116.06,
+      116.21,
+      116.43,
+      116.55
+    ],
+    "uncertainty": "subphrase boundaries unresolved"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "verse_1",
+    "studio_start_seconds": 101.0,
+    "studio_end_seconds": 102.51,
+    "candidate_start_seconds": 116.71,
+    "candidate_end_seconds": 118.23,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "verse_1",
+    "studio_start_seconds": 102.51,
+    "studio_end_seconds": 104.49,
+    "candidate_start_seconds": 118.23,
+    "candidate_end_seconds": 120.22,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "verse_1",
+    "studio_start_seconds": 104.49,
+    "studio_end_seconds": 107.47,
+    "candidate_start_seconds": 120.22,
+    "candidate_end_seconds": 123.21,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "verse_1",
+    "studio_start_seconds": 107.47,
+    "studio_end_seconds": 109.51,
+    "candidate_start_seconds": 123.21,
+    "candidate_end_seconds": 125.27,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "verse_1",
+    "studio_start_seconds": 109.51,
+    "studio_end_seconds": 111.05,
+    "candidate_start_seconds": 125.27,
+    "candidate_end_seconds": 126.82,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "verse_2",
+    "studio_start_seconds": 177.66,
+    "studio_end_seconds": 180.37,
+    "candidate_start_seconds": 193.38,
+    "candidate_end_seconds": 196.06,
+    "proposed_syllables": [
+      1,
+      1,
+      2
+    ],
+    "timing_granularity": "combined",
+    "count_basis": "supplied studio lyric text",
+    "status": "full_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      193.38,
+      196.06
+    ],
+    "envelope_peak_seconds": [
+      193.41,
+      193.52,
+      193.64,
+      193.94,
+      194.13,
+      194.24,
+      194.41,
+      194.61,
+      194.76,
+      194.89,
+      195.05,
+      195.24,
+      195.47,
+      195.6,
+      195.74,
+      195.9
+    ],
+    "uncertainty": "subphrase boundaries unresolved"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "verse_2",
+    "studio_start_seconds": 180.37,
+    "studio_end_seconds": 182.39,
+    "candidate_start_seconds": 196.06,
+    "candidate_end_seconds": 198.05,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "partial_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      196.06,
+      196.38
+    ],
+    "envelope_peak_seconds": [
+      196.1,
+      196.21,
+      196.32
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "verse_2",
+    "studio_start_seconds": 182.39,
+    "studio_end_seconds": 184.08,
+    "candidate_start_seconds": 198.05,
+    "candidate_end_seconds": 199.72,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "verse_2",
+    "studio_start_seconds": 184.08,
+    "studio_end_seconds": 187.26,
+    "candidate_start_seconds": 199.72,
+    "candidate_end_seconds": 202.86,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "verse_2",
+    "studio_start_seconds": 187.26,
+    "studio_end_seconds": 189.2,
+    "candidate_start_seconds": 202.86,
+    "candidate_end_seconds": 204.78,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "verse_2",
+    "studio_start_seconds": 189.2,
+    "studio_end_seconds": 190.79,
+    "candidate_start_seconds": 204.78,
+    "candidate_end_seconds": 206.35,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "verse_2_continued",
+    "studio_start_seconds": 192.14,
+    "studio_end_seconds": 195.55,
+    "candidate_start_seconds": 207.68,
+    "candidate_end_seconds": 211.18,
+    "proposed_syllables": [
+      6
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "verse_2_continued",
+    "studio_start_seconds": 195.55,
+    "studio_end_seconds": 196.81,
+    "candidate_start_seconds": 211.18,
+    "candidate_end_seconds": 212.47,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "verse_2_continued",
+    "studio_start_seconds": 196.81,
+    "studio_end_seconds": 199.23,
+    "candidate_start_seconds": 212.47,
+    "candidate_end_seconds": 214.95,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "verse_2_continued",
+    "studio_start_seconds": 199.23,
+    "studio_end_seconds": 202.55,
+    "candidate_start_seconds": 214.95,
+    "candidate_end_seconds": 218.35,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "partial_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      216.38,
+      218.35
+    ],
+    "envelope_peak_seconds": [],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "pre_chorus_1",
+    "studio_start_seconds": 124.04,
+    "studio_end_seconds": 128.81,
+    "candidate_start_seconds": 139.88,
+    "candidate_end_seconds": 144.62,
+    "proposed_syllables": [
+      13
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "partial_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      139.88,
+      142.88
+    ],
+    "envelope_peak_seconds": [
+      140.93,
+      141.05,
+      141.31,
+      141.56,
+      141.83,
+      142.04,
+      142.18,
+      142.35,
+      142.56,
+      142.77
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "pre_chorus_1",
+    "studio_start_seconds": 128.81,
+    "studio_end_seconds": 132.45,
+    "candidate_start_seconds": 144.62,
+    "candidate_end_seconds": 148.23,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "pre_chorus_1",
+    "studio_start_seconds": 132.45,
+    "studio_end_seconds": 134.81,
+    "candidate_start_seconds": 148.23,
+    "candidate_end_seconds": 150.57,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "pre_chorus_1",
+    "studio_start_seconds": 134.81,
+    "studio_end_seconds": 136.72,
+    "candidate_start_seconds": 150.57,
+    "candidate_end_seconds": 152.47,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "pre_chorus_2",
+    "studio_start_seconds": 203.55,
+    "studio_end_seconds": 208.08,
+    "candidate_start_seconds": 219.38,
+    "candidate_end_seconds": 223.94,
+    "proposed_syllables": [
+      13
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "partial_envelope",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": [
+      219.38,
+      222.38
+    ],
+    "envelope_peak_seconds": [
+      220.51,
+      220.72,
+      220.86,
+      221.05,
+      221.21,
+      221.35,
+      221.47,
+      221.61,
+      221.76,
+      221.98,
+      222.19,
+      222.32
+    ],
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "pre_chorus_2",
+    "studio_start_seconds": 208.08,
+    "studio_end_seconds": 212.07,
+    "candidate_start_seconds": 223.94,
+    "candidate_end_seconds": 227.97,
+    "proposed_syllables": [
+      8
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "pre_chorus_2",
+    "studio_start_seconds": 212.07,
+    "studio_end_seconds": 214.24,
+    "candidate_start_seconds": 227.97,
+    "candidate_end_seconds": 230.15,
+    "proposed_syllables": [
+      5
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  },
+  {
+    "track": "XrfUXjBw8Zo",
+    "section": "pre_chorus_2",
+    "studio_start_seconds": 214.24,
+    "studio_end_seconds": 216.07,
+    "candidate_start_seconds": 230.15,
+    "candidate_end_seconds": 232.0,
+    "proposed_syllables": [
+      3
+    ],
+    "timing_granularity": "line",
+    "count_basis": "supplied studio lyric text",
+    "status": "no_stem_coverage",
+    "acoustic_syllable_count": null,
+    "vocal_stem_review_seconds": null,
+    "envelope_peak_seconds": null,
+    "uncertainty": "lyric-line timestamps; live transfer estimated"
+  }
+]

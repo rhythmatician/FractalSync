@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lateralus rehearsal</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0a0c12;color:#e8edf7}
+body{margin:0 auto;max-width:1100px;padding:1rem}
+header,.controls{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+h1{font-size:1.2rem} #cue{color:#a5b9d1}
+canvas{display:block;width:100%;height:min(67vh,620px);background:black;border-radius:8px}
+.video{position:relative}
+#echo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background:transparent}
+.controls{margin-top:.8rem} body > div.controls > audio{flex:1;min-width:800px}
+select,button{font:inherit;padding:.45rem;background:#17202e;color:inherit;border:1px solid #37465f;border-radius:5px}
+#annotation-panel{margin-top:.8rem;padding:.75rem;border:1px solid #37465f;border-radius:5px}
+#annotation-panel p{margin:.2rem 0 .55rem}
+#annotation-panel output{display:block;margin-top:.55rem;color:#a5b9d1}
+#mark-mode[aria-pressed="true"]{border-color:#8fcdf6}
+</style>
+<header><h1>Lateralus - Studio rehearsal</h1><span id="cue">Loading</span></header>
+<div class="video"><canvas aria-label="Julia rehearsal render"></canvas><canvas id="echo" aria-hidden="true"></canvas></div>
+<div class="controls"><audio preload="metadata" controls src="/__studio.mp3"></audio>
+<select aria-label="Jump to section"></select><button id="full-screen">Full screen</button>
+<label><input id="chorus-background" type="checkbox" checked> Chorus fractal background</label>
+<label><input id="video-echo" type="checkbox" checked> Post-chorus video echo</label>
+<button id="mark-mode" aria-pressed="false">Annotate lyrics</button></div>
+<section id="annotation-panel" hidden aria-label="Lyric annotation">
+  <p>Play the track. Hold Space from the start of each phrase until it ends, then release during the rest.</p>
+  <button id="undo-mark" disabled>Undo last</button>
+  <button id="export-marks" disabled>Download marks</button>
+  <output id="mark-status" aria-live="polite"></output>
+</section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<filter id="verse-palette" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/>
+<feComponentTransfer><feFuncR type="table"/><feFuncG type="table"/><feFuncB type="table"/></feComponentTransfer></filter>
+<filter id="warm" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/>
+<feComponentTransfer><feFuncR type="table" tableValues="0 .75 1 1"/>
+<feFuncG type="table" tableValues="0 .07 .82 1"/><feFuncB type="table" tableValues="0 .07 .11 1"/></feComponentTransfer>
+</filter><filter id="rainbow" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/>
+<feComponentTransfer><feFuncR type="table" tableValues="0 .40 .05 .10 1 1 1"/>
+<feFuncG type="table" tableValues="0 .03 .32 .95 1 .33 1"/>
+<feFuncB type="table" tableValues="0 .65 1 .48 .08 .30 1"/></feComponentTransfer>
+</filter></svg>
+<script type="module">
+import {smoothHuman,humanPaletteAt,paletteCycleAt} from "/__rehearsal-palette.js";
+import {JuliaRenderer} from '/src/lib/juliaRenderer.ts';
+import initEchoWasm, {rehearsal_echo_key_rgba,rehearsal_echo_tap} from '/src/wasm/orbit_synth_wasm.js';
+const canvas=document.querySelector('canvas');
+const echoCanvas=document.querySelector('#echo');
+const echo=echoCanvas.getContext('2d');
+const echoToggle=document.querySelector('#video-echo');
+const taps=Array.from({length:5},()=>{
+  const image=document.createElement('canvas');
+  return {image,ctx:image.getContext('2d',{willReadFrequently:true}),bucket:-1};
+});
+let lastBucket=-1;
+const clearEcho=()=>{
+  for(const tap of taps)tap.bucket=-1;
+  lastBucket=-1;
+  echo.clearRect(0,0,echoCanvas.width,echoCanvas.height);
+};
+const verseChannels=[...document.querySelector('#verse-palette feComponentTransfer').children];
+const versePalettes={
+  black:[[0,.215,.43,.65],[0,.215,.43,.65],[0,.215,.43,.65]],
+  white:[[0,.60,1,1],[0,.60,1,1],[0,.60,1,1]],
+  red:[[0,.64,1,1],[0,.035,.18,.90],[0,.025,.15,.89]],
+  yellow:[[0,.82,1,1],[0,.09,.90,1],[0,.09,.14,1]],
+};
+const audio=document.querySelector('audio');
+const sections=document.querySelector('select');
+const cue=document.querySelector('#cue');
+const filters=['none','grayscale(1) brightness(.65)','grayscale(1) brightness(1.8)','url(#warm) brightness(1.3)','url(#rainbow)'];
+try {
+await initEchoWasm();
+  let score=await fetch('/__rehearsal.json').then(r=>{if(!r.ok)throw Error('Rehearsal data unavailable');return r.json()});
+  const renderer=new JuliaRenderer(canvas);
+  await renderer.init();
+  const backgroundToggle=document.querySelector('#chorus-background');
+  const gl=canvas.getContext('webgl');
+  let backgroundUniform,timeUniform;
+  const isChorus=label=>label==='Instrumental chorus'||/^Chorus [12]$/.test(label);
+  const ease=value=>{const x=Math.max(0,Math.min(1,value));return x*x*(3-2*x);};
+  const verseTiming={
+  'Verse 1':[99.40,100.75,104.49,105.25,106.36],
+  'Verse 2':[179.22,180.37,184.08,184.84,185.95],
+};
+function setVersePalette(t,[whiteStart,whiteEnd,redStart,yellowStart,yellowEnd]){
+  const white=ease((t-whiteStart)/(whiteEnd-whiteStart));
+  const red=ease((t-redStart)/(yellowStart-redStart));
+  const yellow=ease((t-yellowStart)/(yellowEnd-yellowStart));
+  const mix=(a,b,p)=>a+(b-a)*p;
+  for(const [channel,node] of verseChannels.entries()){
+    const {black,white:w,red:r,yellow:y}=versePalettes;
+    const values=black[channel].map((level,i)=>mix(mix(mix(level,w[channel][i],white),r[channel][i],red),y[channel][i],yellow));
+    node.setAttribute('tableValues',values.map(x=>x.toFixed(4)).join(' '));
+  }
+}
+function drawEcho(frame,active){
+  if(!active){if(lastBucket!==-1)clearEcho();return;}
+  const width=Math.min(480,canvas.width);
+  if(!width||!canvas.height)return;
+  const height=Math.round(width*canvas.height/canvas.width);
+  if(echoCanvas.width!==width||echoCanvas.height!==height){
+    echoCanvas.width=width;echoCanvas.height=height;
+    clearEcho();
+  }
+  const bucket=Math.floor(frame/4);
+  if(bucket===lastBucket)return;
+  if(bucket<lastBucket||bucket>lastBucket+10)clearEcho();
+  const tap=taps.reduce((oldest,item)=>item.bucket<oldest.bucket?item:oldest);
+  if(tap.image.width!==width||tap.image.height!==height){tap.image.width=width;tap.image.height=height;}
+  tap.ctx.globalCompositeOperation='copy';
+  tap.ctx.drawImage(canvas,0,0,width,height);
+  const keyed=tap.ctx.getImageData(0,0,width,height);
+  keyed.data.set(rehearsal_echo_key_rgba(keyed.data));
+  tap.ctx.putImageData(keyed,0,0);
+  tap.bucket=bucket;
+  lastBucket=bucket;
+  echo.clearRect(0,0,width,height);
+  const recent=taps.filter(ghost=>ghost.bucket>=0&&ghost.bucket<bucket&&bucket-ghost.bucket<=10)
+    .sort((a,b)=>a.bucket-b.bucket);
+  for(const ghost of recent){
+    const skipped=bucket-ghost.bucket;
+  const [scale,opacity]=rehearsal_echo_tap(skipped);
+  echo.globalAlpha=opacity;
+    echo.drawImage(ghost.image,(1-scale)*width/2,(1-scale)*height/2,width*scale,height*scale);
+  }
+  echo.globalAlpha=1;
+}
+for(const [time,label] of score.cues){
+    const seconds=Math.round(time);
+    const stamp=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+    sections.add(new Option(stamp+'  '+label,time));
+  }
+  let previous=-1,lastCue=-1;
+  const draw=()=>{
+    const t=audio.currentTime,k=Math.min(score.frames.length-1,Math.floor(t*score.fps));
+    if(k===previous)return;
+    previous=k;
+    const index=score.cues.findLastIndex(([time])=>time<=t);
+    if(index!==lastCue){lastCue=index;cue.textContent=score.cues[index][1];sections.selectedIndex=index;}
+    const [real,imag,x,y,zoom,colorHue,colorSat,colorBright,palette,viewRotation=0]=score.frames[k];
+    canvas.style.filter=filters[palette];
+    const params={juliaSeed:{real,imag},viewCenter:{real:x,imag:y},zoom,colorHue,colorSat,colorBright,viewRotation,speed:0};
+    if(backgroundUniform===undefined){
+      renderer.renderFrozen(params);
+      const program=gl.getParameter(gl.CURRENT_PROGRAM);
+      backgroundUniform=gl.getUniformLocation(program,'u_rehearsalBackground');
+      timeUniform=gl.getUniformLocation(program,'u_rehearsalTime');
+    }
+    const [start,label]=score.cues[index];
+    const timing=verseTiming[label];
+if(timing){setVersePalette(t,timing);canvas.style.filter='url(#verse-palette)';}
+// Stretch the existing palette progressively into the held vocal: the shader
+// uses sqrt(ncycle), so nine times ncycle makes its color cycle three times longer.
+const humanPalette=humanPaletteAt(t);
+renderer.NCYCLE_DEFAULT=paletteCycleAt(t);
+// The old metallic treatment desaturated the source frames; restore the
+// original palette while the stretched cycle is in effect.
+params.colorSat+=(.78-params.colorSat)*humanPalette;
+// Arrive in the cooler part of the same palette, then turn toward its warm
+// orange range while the wider bands remain aligned through the held vocal.
+const humanPhaseIn=smoothHuman((t-397.5)/1.5);
+const humanPhaseOut=1-smoothHuman((t-400.95)/1.05);
+params.colorHue+=(.50*humanPhaseIn-.40*smoothHuman((t-398.9)/1.65))*humanPhaseOut;
+const end=score.cues[index+1]?.[0]??Infinity;
+    const strength=backgroundToggle.checked&&isChorus(label)
+      ?ease((t-start)/1.5)*ease((end-t)/0.65):0;
+    gl.uniform1f(backgroundUniform,strength);
+    gl.uniform1f(timeUniform,t);
+    renderer.renderFrozen(params);
+  drawEcho(k,echoToggle.checked&&label.startsWith('Post-chorus')&&!audio.seeking);
+  };
+  backgroundToggle.addEventListener('change',()=>{previous=-1;draw();});
+  sections.addEventListener('change',()=>{audio.currentTime=Number(sections.value);draw();});
+  document.querySelector('#full-screen').addEventListener('click',()=>document.documentElement.requestFullscreen());
+  const markMode=document.querySelector('#mark-mode');
+  const annotationPanel=document.querySelector('#annotation-panel');
+  const markStatus=document.querySelector('#mark-status');
+  const undoMark=document.querySelector('#undo-mark');
+  const exportMarks=document.querySelector('#export-marks');
+  const eighthSeconds=.328;
+  const storageKey='lateralus-studio-phrase-marks-v1';
+  const marks=JSON.parse(sessionStorage.getItem(storageKey) ?? '[]');
+  let heldSince=null;
+  const showMarks=(message='')=>{
+    undoMark.disabled=exportMarks.disabled=marks.length===0;
+    markStatus.value=[message, marks.length+' recorded'].filter(Boolean).join(' Ãƒâ€šÃ‚Â· ');
+  };
+  const persistMarks=()=>sessionStorage.setItem(storageKey,JSON.stringify(marks));
+  markMode.addEventListener('click',()=>{
+    annotationPanel.hidden=!annotationPanel.hidden;
+    heldSince=null;
+    markMode.setAttribute('aria-pressed',String(!annotationPanel.hidden));
+    showMarks();
+  });
+  window.addEventListener('keydown',event=>{
+    if(annotationPanel.hidden||event.code!=='Space'||event.altKey||event.ctrlKey||event.metaKey)return;
+    if(event.target instanceof HTMLElement&&event.target.closest('input,textarea,select,[contenteditable=true]'))return;
+    event.preventDefault();
+    if(event.repeat||heldSince!==null)return;
+    if(audio.paused||audio.seeking){
+      showMarks('Start playback to mark a phrase');
+      return;
+    }
+    heldSince=audio.currentTime;
+    showMarks('Recording phrase');
+  },true);
+  window.addEventListener('keyup',event=>{
+    if(event.code!=='Space'||heldSince===null)return;
+    event.preventDefault();
+    const startSeconds=heldSince;
+    const endSeconds=audio.currentTime;
+    heldSince=null;
+    if(endSeconds<=startSeconds){showMarks();return;}
+    const estimatedEighthNotes=Math.max(1,Math.round((endSeconds-startSeconds)/eighthSeconds));
+    marks.push({startSeconds,endSeconds,estimatedEighthNotes});
+    persistMarks();
+    showMarks(startSeconds.toFixed(2)+'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“'+endSeconds.toFixed(2)+' s Ãƒâ€šÃ‚Â· about '+estimatedEighthNotes+' eighths');
+  },true);
+  const cancelHold=()=>{
+    if(heldSince===null)return;
+    heldSince=null;
+    showMarks('Incomplete mark discarded');
+  };
+  for(const name of ['seeking','pause','ended'])audio.addEventListener(name,cancelHold);
+  window.addEventListener('blur',cancelHold);
+  undoMark.addEventListener('click',()=>{
+    marks.pop();
+    persistMarks();
+    showMarks('Last mark removed');
+  });
+  exportMarks.addEventListener('click',()=>{
+    const data={track:'studio',eighthSeconds,marks:[...marks].sort((a,b)=>a.startSeconds-b.startSeconds)};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='lateralus-studio-phrase-marks.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  audio.addEventListener('seeking',clearEcho);
+echoToggle.addEventListener('change',()=>{clearEcho();previous=-1;draw();});
+audio.addEventListener('seeked',()=>{previous=-1;draw();});
+  new ResizeObserver(()=>{previous=-1;draw();}).observe(canvas);
+  const loop=()=>{if(!audio.paused)draw();requestAnimationFrame(loop);};
+  let pendingEditorSeek=null;
+  audio.addEventListener('loadedmetadata',()=>{
+    if(pendingEditorSeek!==null){audio.currentTime=Math.min(pendingEditorSeek,audio.duration);pendingEditorSeek=null;}
+  });
+  window.addEventListener('message',event=>{
+    if(event.origin!==location.origin||event.source!==window.parent)return;
+    if(event.data?.type==='rehearsal-seek'){
+      const time=Number(event.data.time);
+      if(Number.isFinite(time)&&time>=0){
+        if(Number.isFinite(audio.duration))audio.currentTime=Math.min(time,audio.duration);
+        else pendingEditorSeek=time;
+      }
+      return;
+    }
+    if(event.data?.type!=='choreography-preview')return;
+    const next=event.data.score;
+    if(!next||!Array.isArray(next.frames)||next.frames.length!==score.frames.length||next.fps!==score.fps)return;
+    score=next;previous=-1;clearEcho();draw();
+  });
+  audio.addEventListener('timeupdate',()=>{
+    if(window.parent!==window)window.parent.postMessage({type:'rehearsal-time',time:audio.currentTime},location.origin);
+  });
+  draw();loop();
+  window.rehearsalReady=true;
+  if(window.parent!==window)window.parent.postMessage({type:'rehearsal-ready'},location.origin);
+} catch(error){cue.textContent=error.message;console.error(error);}
+</script>
+</html>

@@ -1,0 +1,23 @@
+Extracted description from thargor6/mb3d, M3Formulas/Amazing Surf.m3f
+Commit: 26de069672c385e4c75e20b8a6cdfb21b3e86c82
+Original project license: LGPL-2.1; see MB3D-LICENSE.LGPL-2.1.
+Machine-code section and parameter UI declarations omitted.
+
+Formula proposed by Kali by a private message. I added some features btw
+Luca GN 2012
+
+Scale = Scale + Scale_vary*(abs(Scale)-1)
+x = TgladFold(x,fold)
+y = TgladFold(y,fold)
+// z is not folded
+if SorC != 0
+rr = x*x + y*y // cylinder shape for inversion (sometimes buggy but can be cool)
+else
+rr = x*x + y*y + z*z // sphere shape for inversion (works better)
+endif
+if rr < sqr(Min_R) then m = Scale/sqr(Min_R) else
+if rr < 1 then m = Scale/rr else m = Scale
+x = x * m + Cy
+y = y * m + Cx
+z = z * m + Cz
+Rotate3D(x,y,z,angles)

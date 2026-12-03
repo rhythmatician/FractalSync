@@ -51,6 +51,7 @@ pub struct ManifoldConfig {
     /// Essentially zero through the central region, noticeable around
     /// |c| ~ 1.4-1.6, and a stiff wall near |c| = 2. Default 1/π chosen so
     /// the π factor cancels in the force: Q_wall = -s^3 sec φ tan φ (x, y).
+    /// Negative values opt into the Manual Flight exterior bowl, with strength -mu.
     pub mu: f64,
 }
 
@@ -64,6 +65,91 @@ impl Default for ManifoldConfig {
             mu: std::f64::consts::FRAC_1_PI,
         }
     }
+}
+
+impl ManifoldConfig {
+    pub fn manual_flight_bowl() -> Self {
+        Self {
+            // Bound the metric and the Shore climb in the playtest profile.
+            epsilon: 0.25,
+            kappa: 0.08,
+            mu: -4.0,
+            ..Self::default()
+        }
+    }
+
+    pub fn uses_exterior_bowl(&self) -> bool {
+        self.mu < 0.0
+    }
+}
+
+/// A C² taper for the raster bridge. Each factor contributes its own jet.
+fn bowl_taper(t: f64, dt: [f64; 2], ddt: f64) -> (f64, [f64; 2], [[f64; 2]; 2]) {
+    let t = t.clamp(0.0, 1.0);
+    let weight = t.powi(3) * (10.0 + t * (-15.0 + 6.0 * t));
+    let first = 30.0 * t.powi(2) * (1.0 - t).powi(2);
+    let second = 60.0 * t * (1.0 - t) * (1.0 - 2.0 * t);
+    (
+        weight,
+        dt.map(|partial| first * partial),
+        std::array::from_fn(|i| std::array::from_fn(|j| {
+            second * dt[i] * dt[j] + if i == j { first * ddt } else { 0.0 }
+        })),
+    )
+}
+
+fn bowl_geometry(c: Complex64, epsilon: f64) -> Result<crate::geometry_provider::GeometryJet, String> {
+    use crate::geometry_provider::{GeometryJet, GeometryValidity, SingularityKind, GEOMETRY_SCALE_ALPHA};
+    const EXTERIOR_D: f64 = 1.0;
+    let (_, _, xmin, xmax, ymin, ymax, dx, dy) = crate::distance_field::distance_field_metadata()
+        .ok_or_else(|| "Manual Flight requires a loaded distance raster".to_string())?;
+    let r2 = c.norm_sqr();
+    let margin = 4.0 * dx.max(dy);
+    let width = 0.20;
+    let factors = [
+        bowl_taper((c.re - xmin - margin) / width, [1.0 / width, 0.0], 0.0),
+        bowl_taper((xmax - margin - c.re) / width, [-1.0 / width, 0.0], 0.0),
+        bowl_taper((c.im - ymin - margin) / width, [0.0, 1.0 / width], 0.0),
+        bowl_taper((ymax - margin - c.im) / width, [0.0, -1.0 / width], 0.0),
+        bowl_taper((3.96 - r2) / 0.6, [-2.0 * c.re / 0.6, -2.0 * c.im / 0.6], -2.0 / 0.6),
+    ];
+    let provider_version = "manual-flight-bowl/1";
+    if factors.iter().any(|(weight, _, _)| *weight == 0.0) {
+        return Ok(GeometryJet {
+            d: EXTERIOR_D,
+            grad_d: [0.0; 2],
+            hessian_d: [[0.0; 2]; 2],
+            resolved_scale: 0.0,
+            requested_scale: GEOMETRY_SCALE_ALPHA * EXTERIOR_D.hypot(epsilon),
+            validity: GeometryValidity::Regular,
+            singularity: SingularityKind::None,
+            provider_version: provider_version.into(),
+            tile_id: "analytic-exterior".into(),
+            is_bridge: true,
+        });
+    }
+
+    let mut jet = crate::geometry_provider::query_geometry(c, epsilon)?;
+    let mut d = jet.d - EXTERIOR_D;
+    for (weight, dw, ddw) in factors {
+        let grad = jet.grad_d;
+        for i in 0..2 {
+            for j in 0..2 {
+                jet.hessian_d[i][j] =
+                    weight * jet.hessian_d[i][j] + dw[i] * grad[j] + dw[j] * grad[i] + ddw[i][j] * d;
+            }
+            jet.grad_d[i] = weight * grad[i] + dw[i] * d;
+        }
+        d *= weight;
+    }
+    jet.d = EXTERIOR_D + d;
+    jet.requested_scale = GEOMETRY_SCALE_ALPHA * jet.d.hypot(epsilon);
+    jet.provider_version = provider_version.into();
+    Ok(jet)
+}
+
+fn bowl_log_radius(c: Complex64) -> f64 {
+    (c.norm() / 2.0).ln().max(0.0)
 }
 
 /// Signed geometric distance to the Mandelbrot boundary (canonical authority).
@@ -89,7 +175,24 @@ pub fn signed_distance(c: Complex64) -> Result<f64, String> {
 /// D, grad D, H_D, resolved/requested scale, and validity in one coherent
 /// local representation (ADR 0004).
 pub fn geometry_jet(c: Complex64, config: &ManifoldConfig) -> Result<crate::geometry_provider::GeometryJet, String> {
+    if config.uses_exterior_bowl() {
+        return bowl_geometry(c, config.epsilon);
+    }
     crate::geometry_provider::query_geometry(c, config.epsilon)
+}
+
+pub(crate) fn configured_distance(c: Complex64, config: &ManifoldConfig) -> Result<f64, String> {
+    if config.uses_exterior_bowl() {
+        return Ok(geometry_jet(c, config)?.d);
+    }
+    signed_distance(c)
+}
+
+pub(crate) fn configured_rho(c: Complex64, config: &ManifoldConfig) -> Result<f64, String> {
+    if config.uses_exterior_bowl() {
+        return Ok(configured_distance(c, config)?.hypot(config.epsilon));
+    }
+    regularized_distance(c, config.epsilon)
 }
 
 /// Scale-aware coherent evaluation step.
@@ -144,7 +247,7 @@ pub fn unsigned_distance(c: Complex64) -> Result<f64, String> {
 /// ruler and finite Shore summit. Changing it changes the Physics contract and
 /// requires the corresponding controller/version and parity updates.
 pub fn mandelbrot_scale(c: Complex64, config: &ManifoldConfig) -> Result<f64, String> {
-    let rho = regularized_distance(c, config.epsilon)?;
+    let rho = configured_rho(c, config)?;
     Ok((config.d_ref / rho).log2())
 }
 
@@ -156,7 +259,7 @@ pub fn mandelbrot_scale(c: Complex64, config: &ManifoldConfig) -> Result<f64, St
 ///   rho = sqrt(D^2 + eps^2),  grad rho = (D/rho) grad D
 ///   sigma = log2(d_ref / rho), grad sigma = -(1/(rho ln2)) grad rho
 pub fn scale_gradient(c: Complex64, config: &ManifoldConfig) -> Result<(f64, f64), String> {
-    let jet = crate::geometry_provider::query_geometry(c, config.epsilon)?;
+    let jet = geometry_jet(c, config)?;
     // Operational validity: destination Physics (is_bridge==false) must not
     // silently consume Singular/Unresolved/ProviderFailure/OutsideDomain.
     // For the bridge (is_bridge==true) we report validity in diagnostics
@@ -201,7 +304,7 @@ pub fn scale_gradient(c: Complex64, config: &ManifoldConfig) -> Result<(f64, f64
 ///   H_rho = (D/rho) H_D + (eps^2/rho^3) grad_D grad_D^T
 ///   H_sigma = -(1/ln2)( H_rho/rho - grad_rho grad_rho^T / rho^2 )
 pub fn scale_hessian(c: Complex64, config: &ManifoldConfig) -> Result<[[f64; 2]; 2], String> {
-    let jet = crate::geometry_provider::query_geometry(c, config.epsilon)?;
+    let jet = geometry_jet(c, config)?;
     // Operational validity: destination must not silently consume Singular/Unresolved.
     // Bridge reports but proceeds best-effort.
     if !jet.is_bridge {
@@ -374,6 +477,9 @@ pub fn potential_energy(c: Complex64, config: &ManifoldConfig) -> Result<f64, St
 /// Per-evaluation cost: one cos, some multiplies/divisions. No square root
 /// or arbitrary exponentiation; kept exact for a clean energy ledger.
 pub fn wall_potential(c: Complex64, config: &ManifoldConfig) -> Result<f64, String> {
+    if config.uses_exterior_bowl() {
+        return Ok(-config.mu * bowl_log_radius(c).powi(4));
+    }
     let x = c.re;
     let y = c.im;
     let r2 = x * x + y * y;
@@ -523,6 +629,14 @@ pub fn potential_force(c: Complex64, config: &ManifoldConfig) -> Result<(f64, f6
 /// acceleration. It is summed with other covectors and converted to
 /// acceleration by [`apply_generalized_force`] (the single G^{-1} path).
 pub fn wall_force(c: Complex64, config: &ManifoldConfig) -> Result<(f64, f64), String> {
+    if config.uses_exterior_bowl() {
+        let q = bowl_log_radius(c);
+        if q == 0.0 {
+            return Ok((0.0, 0.0));
+        }
+        let factor = 4.0 * config.mu * q.powi(3) / c.norm_sqr();
+        return Ok((factor * c.re, factor * c.im));
+    }
     let x = c.re;
     let y = c.im;
     let r2 = x * x + y * y;
@@ -651,7 +765,7 @@ pub fn integrate_step(
     config: &ManifoldConfig,
 ) -> Result<(Complex64, (f64, f64), EnergyInfo), String> {
     let c_abs_sq = c.re * c.re + c.im * c.im;
-    if !c_abs_sq.is_finite() || c_abs_sq >= 4.0 {
+    if !c_abs_sq.is_finite() || (!config.uses_exterior_bowl() && c_abs_sq >= 4.0) {
         return Err(format!(
             "Hard invariant violated: initial |c|^2 = {} >= 4.0",
             c_abs_sq
@@ -685,11 +799,11 @@ pub fn integrate_step(
     let v_new = (v.0 + a_total.0 * dt, v.1 + a_total.1 * dt);
     let c_new = Complex64::new(c.re + v_new.0 * dt, c.im + v_new.1 * dt);
 
-    // Hard invariant: authoritative state must remain inside |c| < 2.
+    // The legacy secant profile has an open-disk domain.
     // If the proposed result is non-finite or has |c_new| >= 2, return an
     // integrator error and DO NOT emit the invalid state.
     let c_abs_sq = c_new.re * c_new.re + c_new.im * c_new.im;
-    if !c_abs_sq.is_finite() || c_abs_sq >= 4.0 {
+    if !c_abs_sq.is_finite() || (!config.uses_exterior_bowl() && c_abs_sq >= 4.0) {
         return Err(format!(
             "Hard invariant violated: |c_new|^2 = {} >= 4.0; rejecting invalid state",
             c_abs_sq

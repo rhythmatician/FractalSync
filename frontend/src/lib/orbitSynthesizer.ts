@@ -79,6 +79,9 @@ interface WasmOrbitController {
 }
 
 interface WasmModule {
+  juliaCameraSpan(): number;
+  juliaCameraReplay(ticksJson: string, width: number, height: number): Float64Array;
+  juliaLandmarkReference(): Float64Array;
   CockpitRope?: new () => {
     positions?(): Float64Array;
     step_analog?(x: number, y: number, rho: number, aimX: number, aimY: number, grip: number, reel: number, dt: number): Float64Array;
@@ -504,6 +507,11 @@ export class OrbitSynthesizer {
       initialState?.alpha ?? 0.5,
       1.0
     );
+  }
+
+  useManualFlightBowl(): void {
+    const controller = this.state as WasmOrbitController & { useManualFlightBowl: () => void };
+    controller.useManualFlightBowl();
   }
 
   /** Current c (real part). */

@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "live_replay_sha256": "ba8689e720d8c73c4ecde08b6d39588707d88d9492b845ed17a5005b08e6db74",
+  "generator_sha256": "dba11313a1198f6a128a2df9075bfa2f306b8cdc09db1553daf5cd075c39e4c6",
+  "fps": 60,
+  "first_frame": 31239,
+  "end_frame_exclusive": 31860,
+  "release_end_frame_exclusive": 31249,
+  "release_camera": [
+    [
+      6.0323216835453386e-05,
+      0.00020943989777272298,
+      11.000000000000002,
+      29.016456196947487
+    ],
+    [
+      3.275431383264332e-05,
+      0.0001299574857108743,
+      11.000000000000002,
+      29.01952100371276
+    ],
+    [
+      1.6375992197979056e-05,
+      7.623444763021903e-05,
+      11.000000000000002,
+      29.02174636000884
+    ],
+    [
+      7.3668494258022355e-06,
+      4.1653967337990094e-05,
+      11.000000000000002,
+      29.023289525396322
+    ],
+    [
+      2.8806970899970807e-06,
+      2.073090175284953e-05,
+      11.000000000000002,
+      29.02429750735753
+    ],
+    [
+      9.267043637115058e-07,
+      9.067227301831626e-06,
+      11.000000000000002,
+      29.024904731906034
+    ],
+    [
+      2.2280293269887064e-07,
+      3.2727019285555548e-06,
+      11.000000000000002,
+      29.02523058663043
+    ],
+    [
+      3.30641062506673e-08,
+      8.592253250422344e-07,
+      11.000000000000002,
+      29.02537683364112
+    ],
+    [
+      1.876536400010828e-09,
+      1.1944465903857004e-07,
+      11.000000000000002,
+      29.025424889886178
+    ],
+    [
+      5.449736311096548e-12,
+      2.3041196312023615e-09,
+      11.000000000000002,
+      29.02543297231047
+    ]
+  ],
+  "after_release": {
+    "center": [
+      0.0,
+      0.0
+    ],
+    "zoom": 11.0,
+    "rotation_hold": 29.025433138934257,
+    "alignment_start_seconds": 527.0,
+    "alignment_duration_seconds": 4.0,
+    "rotation_target": 29.845130209103033,
+    "shape": "quintic_smoothstep"
+  },
+  "audio_drive": "none directly on these camera channels in the verified interval",
+  "verification": {
+    "frames": 621,
+    "max_errors_center_zoom_rotation": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "provenance": "First frames are derived from verified live inverse-branch release; remaining camera follows original generator and stateful incoming rotation."
+}

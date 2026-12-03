@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "original_generator_sha256": "dba11313a1198f6a128a2df9075bfa2f306b8cdc09db1553daf5cd075c39e4c6",
+  "seed_only_sha256": "88f4d3f3af137e2f17998bbc5818ca2451fbd458bf272aae0622fbab44899223",
+  "camera_only_sha256": "34bbdaa8fd95f54203a640c590cb787a5ac9ce53d4f0532cde5b7e70ca222ce7",
+  "joint_sha256": "5c8266ecd3a2ef970ae685b7272def8ac0cf31977a8d39e4c0ccc492e80ccc90",
+  "fps": 60,
+  "seed_first_frame": 24318,
+  "seed_end_frame_exclusive": 26402,
+  "max_joint_difference": 0.0,
+  "max_seed_only_nonseed_difference": 0.0,
+  "max_camera_only_seed_difference": 0.0,
+  "max_advanced_seed_after_439": 0.0,
+  "scope": "Single studio generator trial: cyan, magenta and radial gains doubled; camera target 3.9 and rotation rate .47. Historical pit-stop transform operates only on seed, with its own verified source replay. Other edits, fixed offline insert and general causal live performance remain separate."
+}

@@ -1,0 +1,2 @@
+use runtime_core::choreography_verse_palette::{verse_palette_tables,Source,Verse};
+fn main(){let source:Source=serde_json::from_str(include_str!("../../docs/research/lateralus/verse-palette-source.json")).unwrap();let mut rows=Vec::new();for (verse,first,end) in [(Verse::One,5931,7443),(Verse::Two,10721,12213)] {for frame in first..end {rows.push(verse_palette_tables(&source,verse,frame as f64/60.0,None).unwrap());}}println!("{}",serde_json::to_string(&rows).unwrap());}

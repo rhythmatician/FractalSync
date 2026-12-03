@@ -1,0 +1,5 @@
+"""Independent NumPy replay of edited swell and high gain combination."""
+from pathlib import Path
+import hashlib,json
+import numpy as np
+D=Path(__file__).resolve().parents[2]/'docs/research/lateralus';raw=(D/'instrumental-swell-mid-inputs.json').read_bytes();s=json.loads(raw);v=np.asarray(s['inputs']);inc=.05+.5*v[:,0];u=np.cumsum(inc)/np.sum(inc);w=u**3*(10+u*(-15+6*u));mid_delta=(w-v[:,3])*(v[:,2]+.09*v[:,1]);high_delta=(.09-.18)*v[:,1]*v[:,3];times=(s['first_frame']+np.arange(len(v)))/60;gain=np.interp(times,[73.15,73.75],[.3,1.4]);inc_key=.05+gain*v[:,0];u_key=np.cumsum(inc_key)/np.sum(inc_key);w_key=u_key**3*(10+u_key*(-15+6*u_key));key_delta=(w_key-v[:,3])*(v[:,2]+.18*v[:,1]);out={'key_delta':key_delta.tolist(),'source_sha256':hashlib.sha256(raw).hexdigest(),'reference_sha256':s['reference_sha256'],'first_frame':s['first_frame'],'mid_gain':.5,'high_gain':.09,'mid_delta':mid_delta.tolist(),'joint_delta':(mid_delta+high_delta).tolist()};(D/'instrumental-swell-mid-probe.json').write_text(json.dumps(out,separators=(',',':'))+'\n',encoding='utf-8');print('samples',len(u),'last weight',w[-1])
