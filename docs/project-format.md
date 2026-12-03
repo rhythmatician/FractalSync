@@ -397,6 +397,14 @@ not claim greater underlying Mandelbrot accuracy or provider smoothness. New
 projects keep `geometry-provider/1` and its previous sampling behavior. The
 canonical realtime physics provider is unchanged.
 
+Native v5 projects may explicitly opt into the experimental quartic
+sensitivity metric using the optional `geometry.sensitivity_metric` object
+on either Map path representation. See
+[selection, pacing and domain limits](research/342-native-sensitivity-planning.md).
+The default and older saved paths retain their original metric and clock.
+A feature-disabled host refuses the extension rather than silently choosing
+raster geometry.
+
 The intrinsic solver uses a degree-seven **Riemannian polynomial** for the
 induced Map metric, with position, covariant velocity, acceleration and jerk
 prescribed at both ends. This is the polynomial definition in

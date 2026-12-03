@@ -54,7 +54,8 @@ mod enabled {
     use num_complex::Complex64;
     use runtime_core::distance_field::{global_test_mutex, load_builtin_distance_field};
     use runtime_core::geometry_provider::{query_quartic_sensitivity_metric, SensitivityMetricPolicy};
-    use runtime_core::project_map_path::MapControlPoint;
+    use runtime_core::project_map_path::{MapControlPoint, MapJets};
+    use runtime_core::project_transport::{AutomationClock, TempoChange};
     use runtime_core::project_scale_twist_path::ScaleTwistPath;
     use runtime_core::project::{CompiledProject, Project};
     use std::collections::BTreeMap;
@@ -129,15 +130,17 @@ mod enabled {
             id: "arrival".into(), time: 2.0, c: end, jets: None,
             incoming: Some(MapControlPoint { time: 1.4, c: end }), outgoing: None,
         });
+        map.time_coordinate = AutomationClock::ScoreQuarterNotes;
         let coordinates = ScaleTwistPath::from_map_path(&map).unwrap();
         let derived = coordinates.to_map_path().unwrap();
         let direct = CompiledMapPath::compile(&derived, 2.0).unwrap();
         assert!(direct.diagnostics().iter().all(|d| d.provider_version == PROVIDER && !d.raster_bridge));
-        let mut project = Project::new("sensitivity-native", "Sensitivity planning", 2.0).unwrap();
+        let mut project = Project::new("sensitivity-native", "Sensitivity planning", 1.0).unwrap();
         project.instrument.scale_twist_path = Some(coordinates);
         let compiled = CompiledProject::compile(project).unwrap();
         for t in [0.0, 0.125, 0.731, 1.31, 2.0] {
-            let frame = compiled.evaluate(t, &BTreeMap::new()).unwrap();
+            // Default tempo is 120 quarter-notes/minute.
+            let frame = compiled.evaluate(t / 2.0, &BTreeMap::new()).unwrap();
             let expected = direct.evaluate(t).unwrap();
             for (key, value) in ["julia.seed_real", "julia.seed_imag"].into_iter().zip(expected) {
                 assert!((frame.parameters[key] - value).abs() < 1e-10, "{key} {t}");
@@ -154,6 +157,72 @@ mod enabled {
         let second = other.evaluate(t).unwrap();
         assert!((first[0]-second[0]).hypot(first[1]-second[1]) > 1e-8);
         assert_eq!(other.evaluate(2.0).unwrap(), derived.nodes[1].c);
+    }
+
+    #[test]
+    fn stopped_score_path_arrives_at_a_hard_tempo_change() {
+        let _lock = global_test_mutex().lock().unwrap_or_else(|p| p.into_inner());
+        load_builtin_distance_field("mandelbrot_default").unwrap();
+        let mut map = stopped_path([-1.85, 0.0], [-1.75, 0.0]);
+        map.time_coordinate = AutomationClock::ScoreQuarterNotes;
+        map.nodes.push(MapNode {
+            id: "second-arrival".into(), time: 4.0, c: [-1.65, 0.0],
+            jets: None, incoming: None, outgoing: None,
+        });
+        let mut project = Project::new("sensitivity-tempo", "Sensitivity tempo", 3.0).unwrap();
+        project.instrument.scale_twist_path = None;
+        project.instrument.c_path = Some(map.clone());
+        project.transport.tempo_changes = vec![
+            TempoChange { quarter_notes: 0.0, quarter_notes_per_minute: 120.0 },
+            TempoChange { quarter_notes: 2.0, quarter_notes_per_minute: 60.0 },
+        ];
+        let compiled = CompiledProject::compile(project).unwrap();
+        for (t, node) in [0.0, 1.0, 3.0].into_iter().zip(&map.nodes) {
+            assert_eq!(compiled.authored_c(t).unwrap(), node.c);
+        }
+        let spatial = CompiledMapPath::compile(&map, 4.0).unwrap();
+        assert!(spatial.has_explicit_zero_jet(2.0));
+        assert!(spatial.coordinate_jet(2.0).unwrap().iter().all(|axis| axis[1..] == [0.0; 3]));
+        for t in [2.0 - 1e-6, 2.0 + 1e-6] {
+            let jet = spatial.coordinate_jet(t).unwrap();
+            assert!((jet[0][0] + 1.75).abs() < 1e-9);
+            assert!(jet.iter().all(|axis| axis[1..].iter().all(|v| v.abs() < 1e-4)));
+        }
+    }
+
+    #[test]
+    fn analytic_covariant_jet_round_trip_and_directional_derivative() {
+        use runtime_core::project_map_spline::{covariant_to_coordinate, coordinate_to_covariant};
+        let _lock = global_test_mutex().lock().unwrap_or_else(|p| p.into_inner());
+        load_builtin_distance_field("mandelbrot_default").unwrap();
+        let map = stopped_path([-1.85, 0.0], [-1.65, 0.0]);
+        let point = [-1.73, 0.11];
+        let jets = MapJets { velocity: [0.08, -0.05], acceleration: [0.03, 0.02], jerk: [-0.01, 0.04] };
+        let cart = covariant_to_coordinate(point, jets, &map.geometry).unwrap();
+        let recovered = coordinate_to_covariant(cart, &map.geometry).unwrap();
+        for (a, b) in recovered.velocity.into_iter().chain(recovered.acceleration).chain(recovered.jerk)
+            .zip(jets.velocity.into_iter().chain(jets.acceleration).chain(jets.jerk)) {
+            assert!((a-b).abs() < 1e-12);
+        }
+        // Independent centered difference of the Cartesian acceleration
+        // correction Gamma(v,v) along v with v held fixed.
+        let v = jets.velocity;
+        let zero = MapJets { velocity: v, acceleration: [0.0; 2], jerk: [0.0; 2] };
+        let at = |p| covariant_to_coordinate(p, zero, &map.geometry).unwrap();
+        let h = 1e-4;
+        let plus = at(std::array::from_fn(|i| point[i] + h*v[i]));
+        let minus = at(std::array::from_fn(|i| point[i] - h*v[i]));
+        let center = at(point);
+        let gv = center.map(|axis| -axis[2]);
+        let sample = query_quartic_sensitivity_metric(Complex64::new(point[0], point[1]), 0.5,
+            SensitivityMetricPolicy::OperationalContinuation).unwrap();
+        let g = sample.log_gain_jet.gradient;
+        let dot = |a: [f64;2], b: [f64;2]| a[0]*b[0] + a[1]*b[1];
+        for i in 0..2 {
+            let mixed = v[i]*dot(g, gv) + gv[i]*dot(g, v) - g[i]*dot(v, gv);
+            let expected = (plus[i][2] - minus[i][2])/(2.0*h) + 2.0*mixed;
+            assert!((center[i][3]-expected).abs() < 1e-8);
+        }
     }
 
     #[test]

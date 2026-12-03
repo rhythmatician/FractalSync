@@ -72,7 +72,9 @@ from -1.85 to -1.65: length 0.16176461026603825, half-length point
 -1.7606298144710595. The Euclidean midpoint is -1.75. CI tests the
 compiled path against these values, tests off-axis bending, tests floor
 change/cache invalidation, and exercises actual native Scale/Twist
-project evaluation at fractional times. The native project JSON requires
+project evaluation at fractional score-quarter-note times, a stopped score
+path across a hard tempo change, and the analytic connection derivative
+against centered finite differences. The native project JSON requires
 explicit selection; no editor selector is included in this slice.
 
 The existing convergence screens remain numerical, not proof of shortest

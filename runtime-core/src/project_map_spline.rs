@@ -9,8 +9,9 @@
 //!
 //! Numerical convergence and provider validity remain explicit. Shared node
 //! Cartesian jets are computed once in the persisted clock and reused at both
-//! adjacent polynomial boundaries. Gamma's directional derivative is estimated
-//! numerically because the current provider supplies only a second-order jet.
+//! adjacent polynomial boundaries. The raster connection's directional
+//! derivative uses a numerical stencil; the optional conformal sensitivity
+//! connection differentiates analytically using its log-gain Hessian.
 
 use crate::choreography_routing::Bounds;
 #[cfg(test)]
