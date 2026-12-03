@@ -73,4 +73,5 @@ pub mod patchbay_tutorial;
 pub mod map_budget;
 
 pub mod julia_landmark;
+pub mod julia_camera;
 
