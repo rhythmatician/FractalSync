@@ -1,0 +1,386 @@
+[
+  {
+    "id": "cardioid-reference-forward-overview",
+    "from": [
+      -0.25,
+      0.1
+    ],
+    "to": [
+      -0.25,
+      0.63
+    ],
+    "zoom": 0.9,
+    "camera_center": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "cardioid-reference-forward-detail",
+    "from": [
+      -0.25,
+      0.1
+    ],
+    "to": [
+      -0.25,
+      0.63
+    ],
+    "zoom": 2.5,
+    "camera_center": [
+      0.0,
+      0.65
+    ]
+  },
+  {
+    "id": "cardioid-reference-reverse-overview",
+    "from": [
+      -0.25,
+      0.63
+    ],
+    "to": [
+      -0.25,
+      0.1
+    ],
+    "zoom": 0.9,
+    "camera_center": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "cardioid-reference-reverse-detail",
+    "from": [
+      -0.25,
+      0.63
+    ],
+    "to": [
+      -0.25,
+      0.1
+    ],
+    "zoom": 2.5,
+    "camera_center": [
+      0.0,
+      0.65
+    ]
+  },
+  {
+    "id": "cardioid-oblique-forward-overview",
+    "from": [
+      -0.52,
+      0.14
+    ],
+    "to": [
+      -0.22,
+      0.4
+    ],
+    "zoom": 0.9,
+    "camera_center": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "cardioid-oblique-forward-detail",
+    "from": [
+      -0.52,
+      0.14
+    ],
+    "to": [
+      -0.22,
+      0.4
+    ],
+    "zoom": 2.5,
+    "camera_center": [
+      0.0,
+      0.65
+    ]
+  },
+  {
+    "id": "cardioid-oblique-reverse-overview",
+    "from": [
+      -0.22,
+      0.4
+    ],
+    "to": [
+      -0.52,
+      0.14
+    ],
+    "zoom": 0.9,
+    "camera_center": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "cardioid-oblique-reverse-detail",
+    "from": [
+      -0.22,
+      0.4
+    ],
+    "to": [
+      -0.52,
+      0.14
+    ],
+    "zoom": 2.5,
+    "camera_center": [
+      0.0,
+      0.65
+    ]
+  },
+  {
+    "id": "cardioid-upper-horizontal-forward-overview",
+    "from": [
+      -0.46,
+      0.27
+    ],
+    "to": [
+      -0.08,
+      0.27
+    ],
+    "zoom": 0.9,
+    "camera_center": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "cardioid-upper-horizontal-forward-detail",
+    "from": [
+      -0.46,
+      0.27
+    ],
+    "to": [
+      -0.08,
+      0.27
+    ],
+    "zoom": 2.5,
+    "camera_center": [
+      0.0,
+      0.65
+    ]
+  },
+  {
+    "id": "cardioid-upper-horizontal-reverse-overview",
+    "from": [
+      -0.08,
+      0.27
+    ],
+    "to": [
+      -0.46,
+      0.27
+    ],
+    "zoom": 0.9,
+    "camera_center": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "cardioid-upper-horizontal-reverse-detail",
+    "from": [
+      -0.08,
+      0.27
+    ],
+    "to": [
+      -0.46,
+      0.27
+    ],
+    "zoom": 2.5,
+    "camera_center": [
+      0.0,
+      0.65
+    ]
+  },
+  {
+    "id": "cardioid-left-vertical-forward-overview",
+    "from": [
+      -0.42,
+      0.08
+    ],
+    "to": [
+      -0.42,
+      0.43
+    ],
+    "zoom": 0.9,
+    "camera_center": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "cardioid-left-vertical-forward-detail",
+    "from": [
+      -0.42,
+      0.08
+    ],
+    "to": [
+      -0.42,
+      0.43
+    ],
+    "zoom": 2.5,
+    "camera_center": [
+      0.0,
+      0.65
+    ]
+  },
+  {
+    "id": "cardioid-left-vertical-reverse-overview",
+    "from": [
+      -0.42,
+      0.43
+    ],
+    "to": [
+      -0.42,
+      0.08
+    ],
+    "zoom": 0.9,
+    "camera_center": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "cardioid-left-vertical-reverse-detail",
+    "from": [
+      -0.42,
+      0.43
+    ],
+    "to": [
+      -0.42,
+      0.08
+    ],
+    "zoom": 2.5,
+    "camera_center": [
+      0.0,
+      0.65
+    ]
+  },
+  {
+    "id": "bulb-interior-chord-forward-overview",
+    "from": [
+      -1.1,
+      0.1
+    ],
+    "to": [
+      -0.9,
+      0.1
+    ],
+    "zoom": 0.9,
+    "camera_center": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "bulb-interior-chord-forward-detail",
+    "from": [
+      -1.1,
+      0.1
+    ],
+    "to": [
+      -0.9,
+      0.1
+    ],
+    "zoom": 2.5,
+    "camera_center": [
+      0.0,
+      0.65
+    ]
+  },
+  {
+    "id": "bulb-interior-chord-reverse-overview",
+    "from": [
+      -0.9,
+      0.1
+    ],
+    "to": [
+      -1.1,
+      0.1
+    ],
+    "zoom": 0.9,
+    "camera_center": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "bulb-interior-chord-reverse-detail",
+    "from": [
+      -0.9,
+      0.1
+    ],
+    "to": [
+      -1.1,
+      0.1
+    ],
+    "zoom": 2.5,
+    "camera_center": [
+      0.0,
+      0.65
+    ]
+  },
+  {
+    "id": "bulb-outward-forward-overview",
+    "from": [
+      -1.0,
+      0.06
+    ],
+    "to": [
+      -1.0,
+      0.24
+    ],
+    "zoom": 0.9,
+    "camera_center": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "bulb-outward-forward-detail",
+    "from": [
+      -1.0,
+      0.06
+    ],
+    "to": [
+      -1.0,
+      0.24
+    ],
+    "zoom": 2.5,
+    "camera_center": [
+      0.0,
+      0.65
+    ]
+  },
+  {
+    "id": "bulb-outward-reverse-overview",
+    "from": [
+      -1.0,
+      0.24
+    ],
+    "to": [
+      -1.0,
+      0.06
+    ],
+    "zoom": 0.9,
+    "camera_center": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "bulb-outward-reverse-detail",
+    "from": [
+      -1.0,
+      0.24
+    ],
+    "to": [
+      -1.0,
+      0.06
+    ],
+    "zoom": 2.5,
+    "camera_center": [
+      0.0,
+      0.65
+    ]
+  }
+]
