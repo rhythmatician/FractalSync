@@ -36,6 +36,9 @@ jobs:
         run: python3 -m venv .venv
       - name: Test catalog tooling
         run: .venv/bin/python -m unittest discover -s formal/tools -p test_catalog.py
+      - name: Test project documentation selection
+        working-directory: formal/docbuild
+        run: ../../.venv/bin/python -m unittest test_project_docs
       - name: Generate and validate declaration catalog
         working-directory: formal
         run: |

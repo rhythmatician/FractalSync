@@ -10,6 +10,7 @@ if ([System.Environment]::OSVersion.Platform -ne [System.PlatformID]::Win32NT) {
 Push-Location $PSScriptRoot
 $previousPath = $env:PATH
 $previousCPath = $env:CPATH
+$previousEquations = $env:DISABLE_EQUATIONS
 $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("fractalsync-docgen-" + [guid]::NewGuid())
 $configPath = Join-Path $PSScriptRoot '..\.lake\packages\UnicodeBasic\lakefile.lean'
 $original = $null
@@ -18,6 +19,8 @@ try {
     # Resolve the committed workspace manifest and download missing packages without building them.
     & lake env lean --version | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Could not initialize the documentation workspace.' }
+    & lake --no-build build FractalSync
+    if ($LASTEXITCODE -ne 0) { throw 'The proof package is not up to date; build it before generating documentation.' }
     $toolchain = (& lean --print-prefix).Trim()
     if ($LASTEXITCODE -ne 0) { throw 'Could not locate the pinned Lean toolchain.' }
 
@@ -44,26 +47,33 @@ try {
     catch { Copy-Item -LiteralPath $clang -Destination $cc }
     $env:PATH = "$tempDir;$(Join-Path $toolchain 'bin');$previousPath"
     $env:CPATH = "$(Join-Path $toolchain 'include\clang');$previousCPath"
+    $env:DISABLE_EQUATIONS = '1'
     $changed = $true
     [System.IO.File]::WriteAllBytes($configPath, [System.Text.Encoding]::UTF8.GetBytes($text.Replace($old, 'precompileModules := false')))
 
+    & lake build project-docs
+    if ($LASTEXITCODE -ne 0) { throw 'Could not build the project documentation generator.' }
+    $generator = Join-Path $PSScriptRoot '.lake\build\bin\project-docs.exe'
     if ($Probe) {
-        & lake build '@doc-gen4/doc-gen4'
-        if ($LASTEXITCODE -ne 0) { throw 'Could not build the documentation generator.' }
-        $generator = Join-Path $PSScriptRoot '..\.lake\packages\doc-gen4\.lake\build\bin\doc-gen4.exe'
         $commit = (& git -C $PSScriptRoot rev-parse HEAD).Trim()
         if ($LASTEXITCODE -ne 0) { throw 'Could not determine the source revision.' }
-        $source = "https://github.com/rhythmatician/FractalSync/blob/$commit/formal/FractalSync/ScaleMetric.lean"
-        & lake env $generator bibPrepass --build .lake/probe --none
-        if ($LASTEXITCODE -ne 0) { throw 'Could not prepare probe references.' }
-        & lake env $generator single --build .lake/probe FractalSync.ScaleMetric $source
-        if ($LASTEXITCODE -ne 0) { throw 'Could not generate the probe page.' }
-        & lake env $generator index --build .lake/probe
-        if ($LASTEXITCODE -ne 0) { throw 'Could not generate the probe search index.' }
+        & lake env $generator FractalSync.ScaleMetric .lake/prefix-probe $commit
+        if ($LASTEXITCODE -ne 0) { throw 'Could not generate the probe page and search index.' }
     }
     else {
-        & lake build FractalSync:docs
-        if ($LASTEXITCODE -ne 0) { throw 'Documentation build failed.' }
+        $python = Join-Path $PSScriptRoot '..\..\.venv\Scripts\python.exe'
+        $catalog = Join-Path $PSScriptRoot '..\.lake\fractalsync-catalog.json'
+        if (-not (Test-Path -LiteralPath $python)) { throw 'Create the project virtual environment first.' }
+        if (-not (Test-Path -LiteralPath $catalog)) { throw 'Generate the Lean catalog first; see formal/tools/CATALOG.md.' }
+        $formalDir = Split-Path -Parent $PSScriptRoot
+        & git -C $formalDir diff --quiet HEAD -- FractalSync.lean FractalSync
+        if ($LASTEXITCODE -ne 0) { throw 'Commit or restore changed Lean source files so documentation source links are accurate.' }
+        $untracked = @(& git -C $formalDir ls-files --others --exclude-standard -- FractalSync.lean FractalSync | Where-Object { $_ -like '*.lean' })
+        if ($LASTEXITCODE -ne 0 -or $untracked.Count -ne 0) { throw 'Commit or remove untracked Lean source files so documentation source links are accurate.' }
+        $commit = (& git -C $PSScriptRoot rev-parse HEAD).Trim()
+        if ($LASTEXITCODE -ne 0) { throw 'Could not determine the source revision.' }
+        & lake env $python (Join-Path $PSScriptRoot 'project_docs.py') --catalog $catalog --generator $generator --revision $commit
+        if ($LASTEXITCODE -ne 0) { throw 'Project documentation build failed.' }
     }
 }
 finally {
@@ -73,6 +83,7 @@ finally {
     finally {
         $env:PATH = $previousPath
         $env:CPATH = $previousCPath
+        $env:DISABLE_EQUATIONS = $previousEquations
         try {
             $cc = Join-Path $tempDir 'cc.exe'
             if (Test-Path -LiteralPath $cc) { Remove-Item -LiteralPath $cc -Force }

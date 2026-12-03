@@ -1,8 +1,8 @@
 # Generated Lean documentation
 
 This separate Lake workspace uses doc-gen4 to build a searchable reference for
-the checked `FractalSync` library and its imported dependencies. It does not
-change the proof package's dependency manifest. A generated page describes a
+the checked `FractalSync` library. It does not generate pages for imported
+libraries or change the proof package's dependency manifest. A generated page describes a
 Lean declaration; it does not by itself establish a runtime correspondence or
 an originality claim. The formal package's axiom audit remains separate.
 
@@ -16,30 +16,50 @@ lake build --wfail
 lake env lean Audit.lean
 ```
 
-Then, from `formal/docbuild/`, generate the reference:
+Generate the [Lean declaration catalog](../tools/CATALOG.md) first. On Windows,
+from `formal/docbuild/`, generate the project-only reference with PowerShell:
 
-```sh
-lake build FractalSync:docs
+```powershell
+./build-windows.ps1
 ```
 
-On Windows, the pinned `UnicodeBasic` dependency invokes `cc` and its generated
-module DLL fails to link with the bundled Lean compiler. The
-`build-windows.ps1` helper supplies the compiler and temporarily disables that
-dependency's module precompilation, restoring its configuration afterward. This
-workaround has generated a single project page and search index; a complete
-site build has not yet been verified. A Linux build has not yet completed
-verification in this environment either. Neither limitation affects the Lean
-proof build or axiom audit. From `formal/docbuild/`, invoke the helper with
-`./build-windows.ps1` in PowerShell. Use `./build-windows.ps1 -Probe` to build
-only the `ScaleMetric` page and a small search index under `.lake/probe/doc/`;
-the probe does not generate the linked dependency pages. Build the formal
-package first, because the probe reads its compiled modules.
+The helper checks that the proof package is already up to date; it never starts
+a Mathlib build. The pinned `UnicodeBasic` dependency needs a Windows compiler
+workaround, so the helper temporarily adjusts that dependency and restores its
+configuration afterward. It requires committed Lean source changes so source
+links point to the revision actually documented. `./build-windows.ps1 -Probe`
+still generates only the `ScaleMetric` page and a small test index.
 
-Serve `formal/docbuild/.lake/build/doc/` over HTTP, for example with
-`python -m http.server` run in that directory, and open `index.html`. Opening
-the file directly can break search and navigation because of browser same-origin
-restrictions. The generated site contains imported Lean and Mathlib material as
-well as project declarations; it is not a project-only theorem count.
+Each build prints a fresh output directory under `.lake/project-docs-*/doc/`.
+From the repository root, serve it with the project virtual environment. On
+Windows, substitute the printed directory into:
+
+```powershell
+.venv/Scripts/python.exe -m http.server --bind 127.0.0.1 --directory "<printed-doc-directory>"
+```
+
+Open `index.html` through the server. Direct file opening can break search and
+navigation because of browser same-origin restrictions. Links to known imported libraries
+go to the public Mathlib documentation; that site can use a newer version than
+our Lean 4.24.0 pin. Other imported-library links may not resolve. Automatic
+definition-equation expansion is disabled to reduce build cost; declaration
+statements and docstrings remain available.
+
+On Linux or macOS, after the proof package and catalog are ready and Lean source
+changes are committed, use the following from `formal/docbuild/`. This path has
+not yet been verified in this environment.
+
+```sh
+lake --no-build build FractalSync
+lake build project-docs
+DISABLE_EQUATIONS=1 lake env ../../.venv/bin/python project_docs.py \
+  --catalog ../.lake/fractalsync-catalog.json \
+  --generator .lake/build/bin/project-docs \
+  --revision "$(git rev-parse HEAD)"
+```
+
+The standard `lake build FractalSync:docs` command is different: doc-gen4 follows
+imports and generates the dependency documentation too.
 
 The workspace pins doc-gen4 to the Lean 4.24.0 release and commits its Lake
 manifest. When changing the parent Lean or Mathlib pin, update this workspace
