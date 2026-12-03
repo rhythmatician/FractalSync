@@ -940,7 +940,36 @@ enum CompiledAuthoredValue {
         transport: CompiledTransport,
     },
 }
+/// Global derivative bound for the continuous native septic envelope.
+pub(crate) fn septic_envelope_speed(value:&Authored)->Result<f64,String> {
+    let speed=match value {
+        Authored::Constant{..}=>0.0,
+        Authored::Envelope{interpolation:Interpolation::Septic,keys,..}=>keys.windows(2)
+            .map(|p|(35.0/16.0)*(p[1].value-p[0].value).abs()/(p[1].time-p[0].time))
+            .fold(0.0,f64::max),
+        _=>return Err("unsupported continuous speed provider".into()),
+    };
+    if !speed.is_finite(){return Err("nonfinite septic speed bound".into());}
+    Ok(speed)
+}
 impl CompiledAuthored {
+    pub(crate) fn maximum_physical_speed(&self)->Result<f64,String> {
+        let speed=match &self.value {
+            CompiledAuthoredValue::Legacy(value)=>septic_envelope_speed(value)?,
+            CompiledAuthoredValue::Spline{clock,spline,transport}=>spline.maximum_physical_speed()?*transport.maximum_clock_rate(*clock),
+            CompiledAuthoredValue::Bezier{clock,curve,transport}=>curve.maximum_physical_speed()?*transport.maximum_clock_rate(*clock),
+        };
+        if !speed.is_finite(){return Err("nonfinite authored speed bound".into());}
+        Ok(speed)
+    }
+    pub(crate) fn absolute_bound(&self)->f64 {
+        // Constants need not inherit the much wider registry bounds.
+        match &self.value {
+            CompiledAuthoredValue::Legacy(Authored::Constant{value})=>value.abs(),
+            _=>self.bounds.min.abs().max(self.bounds.max.abs()),
+        }
+    }
+
     pub fn compile(
         value: &Authored,
         bounds: &Bounds,
@@ -1298,6 +1327,21 @@ impl CompiledProject {
 
     pub fn map_path(&self) -> Option<&CompiledMapPath> {
         self.map_path.as_ref()
+    }
+
+    /// Whole-trajectory derivative estimate for the baseline, in song seconds.
+    pub(crate) fn maximum_authored_c_speed(&self)->Result<f64,String> {
+        let speed=if let (Some(clock),Some(compiled))=(self.project.instrument.map_clock(),&self.map_path) {
+            compiled.maximum_coordinate_speed()?*self.transport.maximum_clock_rate(clock)
+        } else {
+            self.authored["julia.seed_real"].maximum_physical_speed()?
+                .hypot(self.authored["julia.seed_imag"].maximum_physical_speed()?)
+        };
+        if !speed.is_finite(){return Err("nonfinite authored c speed bound".into());}
+        Ok(speed)
+    }
+    pub(crate) fn compiled_control(&self,id:&str)->Result<&CompiledAuthored,String> {
+        self.authored.get(id).ok_or_else(||format!("unknown compiled control {id}"))
     }
 
     pub fn authored_c(&self, time: f64) -> Result<[f64; 2], String> {

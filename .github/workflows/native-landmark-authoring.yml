@@ -5,6 +5,7 @@ on:
       - main
       - codex/native-project-workflow
       - codex/native-landmark-camera
+      - codex/native-inverse-landmark-catalog
     paths:
       - 'runtime-core/src/project*.rs'
       - 'runtime-core/src/bin/fractalsync_project.rs'
@@ -36,6 +37,9 @@ jobs:
           fi
           if test -f runtime-core/tests/project_landmark_validation.rs; then
             cargo test -p runtime_core --release --test project_landmark_validation
+          fi
+          if test -f runtime-core/tests/project_landmark_atlas.rs; then
+            cargo test -p runtime_core --release --test project_landmark_atlas
           fi
           cargo build -p runtime_core --release --bin fractalsync_project
       - name: Native workflow tests

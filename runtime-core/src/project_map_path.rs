@@ -567,6 +567,21 @@ impl CompiledMapPath {
         hulls
     }
 
+    /// Speed estimate for the compiled Map trajectory, including its
+    /// monotone clock and finite continuations.
+    pub fn maximum_coordinate_speed(&self) -> Result<f64,String> {
+        if let Some(bezier)=&self.bezier {return bezier.maximum_coordinate_speed();}
+        if let Some(intrinsic)=&self.intrinsic {return intrinsic.maximum_coordinate_speed();}
+        let mut maximum=0.0_f64;
+        for segment in &self.segments {
+            let x=segment.axes[0].maximum_coordinate_derivatives()?[0];
+            let y=segment.axes[1].maximum_coordinate_derivatives()?[0];
+            // max derivative of septic timing is 35/16.
+            maximum=maximum.max(x.hypot(y)*(35.0/16.0)/(segment.end-segment.start));
+        }
+        if !maximum.is_finite(){return Err("nonfinite Map speed bound".into());}
+        Ok(maximum)
+    }
     pub fn covariant_jet(&self, time: f64) -> Result<MapJets, String> {
         if let Some(bezier) = &self.bezier {
             return bezier.covariant_jet(time);
