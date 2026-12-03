@@ -10,8 +10,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::julia_landmark::{Mode, Tracker, View};
 use crate::model_io::marked_repelling_multiplier;
+use crate::project_inverse_landmark::InverseBranch;
 
 pub const VERSION: &str = "landmark-camera/1";
+pub const INVERSE_VERSION: &str = "landmark-camera/2";
 const SPAN: f64 = 2.7;
 const MAX_COORDINATE: f64 = 1.0e6;
 const MAX_EVENTS: usize = 4096;
@@ -105,15 +107,23 @@ impl Landmark {
 pub enum Reference {
     Fixed { offset: [f64; 2] },
     Landmark { landmark: Landmark },
+    InverseBranch { branch: InverseBranch },
 }
 
 const ORIGIN: Reference = Reference::Fixed { offset: [0.0, 0.0] };
 
 impl Reference {
+    pub fn is_tracking(self) -> bool {
+        matches!(self, Self::Landmark { .. } | Self::InverseBranch { .. })
+    }
+    pub fn is_inverse(self) -> bool {
+        matches!(self, Self::InverseBranch { .. })
+    }
     fn resolve(self, c: [f64; 2]) -> Result<[f64; 2], String> {
         match self {
             Self::Fixed { offset } => Ok(offset),
             Self::Landmark { landmark } => landmark.sample(c).map(|s| s.position),
+            Self::InverseBranch { branch } => branch.sample(c).map(|s| s.position),
         }
     }
 }
@@ -152,7 +162,7 @@ impl Default for LandmarkCamera {
 
 impl LandmarkCamera {
     pub fn validate(&self, duration: f64) -> Result<(), String> {
-        if self.version != VERSION || self.events.len() > MAX_EVENTS {
+        if !matches!(self.version.as_str(), VERSION | INVERSE_VERSION) || self.events.len() > MAX_EVENTS {
             return Err("unsupported landmark camera version or too many reference events".into());
         }
         let mut previous_end = 0.0;
@@ -168,6 +178,12 @@ impl LandmarkCamera {
                     return Err(format!("invalid fixed camera reference: {}", event.id));
                 }
             }
+            if let Reference::InverseBranch { branch } = event.target {
+                if self.version != INVERSE_VERSION {
+                    return Err("inverse references require landmark-camera/2".into());
+                }
+                branch.sample(branch.initial_c)?;
+            }
             previous_end = end;
         }
         Ok(())
@@ -177,6 +193,9 @@ impl LandmarkCamera {
     /// checks global persistent identities. No history-dependent replay state.
     pub fn insert(&mut self, event: ReferenceEvent, duration: f64) -> Result<(), String> {
         let mut next = self.clone();
+        if event.target.is_inverse() && next.version == VERSION {
+            next.version = INVERSE_VERSION.into();
+        }
         next.events.push(event);
         next.events.sort_by(|a,b| a.time_seconds.total_cmp(&b.time_seconds));
         next.validate(duration)?;
@@ -240,14 +259,22 @@ pub fn candidates(c: [f64; 2], center: [f64; 2], zoom: f64, rotation: f64) -> Re
     if !valid_point(c) || !valid_point(center) || !zoom.is_finite() || zoom <= 0.0 || !rotation.is_finite() {
         return Err("invalid landmark preview pose".into());
     }
-    let rotation = Complex64::from_polar(1.0, rotation);
     Ok(LANDMARKS.into_iter().filter_map(|id| {
         let landmark = id.sample(c).ok()?;
-        // Inverse of the native shader's clockwise camera rotation (its
-        // presentation rotation is zero). CSS y points downward.
-        let relative = (complex(landmark.position) - complex(center)) * rotation * (zoom / SPAN);
-        relative.norm().is_finite().then_some(Candidate {
-            landmark, viewport_offset: [relative.re, -relative.im],
-        })
+        let viewport_offset = viewport_offset(landmark.position, center, zoom, rotation).ok()?;
+        Some(Candidate { landmark, viewport_offset })
     }).collect())
+}
+
+/// Inverse of the native shader's clockwise camera rotation (presentation
+/// rotation is zero). CSS y points downward. Shared by both catalogs.
+pub(crate) fn viewport_offset(position: [f64; 2], center: [f64; 2], zoom: f64, rotation: f64) -> Result<[f64; 2], String> {
+    if !valid_point(position) || !valid_point(center) || !zoom.is_finite() || zoom <= 0.0 || !rotation.is_finite() {
+        return Err("invalid landmark preview pose".into());
+    }
+    let relative = (complex(position) - complex(center)) * Complex64::from_polar(1.0, rotation) * (zoom / SPAN);
+    if !relative.norm().is_finite() {
+        return Err("nonfinite landmark viewport offset".into());
+    }
+    Ok([relative.re, -relative.im])
 }
