@@ -1,0 +1,107 @@
+{
+  "scope": "offline ideal periodic Fourier selectors; no causal/native/JTFS/perceptual claim",
+  "script_sha256": "1e74c134222d6f4cfe40489f5ffe7964f8b69ccb78a89599e2c9233d758b8d7b",
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.3.5"
+  },
+  "convention": "Gamma21=mean(H2(first)*conj(second))/sqrt(mean(abs(first)^2)*mean(abs(second)^2)); raw moment",
+  "config": {
+    "audio_sample_rate": 4096,
+    "audio_samples": 8192,
+    "carrier_hz": 1000,
+    "modulation_hz": [
+      4,
+      8
+    ],
+    "envelope_coefficients": [
+      1,
+      0.4,
+      0.2
+    ],
+    "phase_offsets": [
+      1.5707963267948966,
+      -1.5707963267948966
+    ],
+    "audio_analytic_band_hz": [
+      900,
+      1100
+    ],
+    "visual_shape": [
+      192,
+      256
+    ],
+    "visual_log_radius_range": [
+      -2,
+      0
+    ],
+    "visual_mode_indices": [
+      [
+        3,
+        2
+      ],
+      [
+        6,
+        4
+      ]
+    ]
+  },
+  "envelope_recovery_relative_l2": [
+    6.919386047109322e-14,
+    6.85181704809914e-14
+  ],
+  "audio": {
+    "power_relative_l2": 2.49121810231302e-15,
+    "sorted_values_relative_l2": 2.5231468821224518e-14,
+    "ordinary_correlation_plus": {
+      "real": 0.0,
+      "imag": 0.0,
+      "magnitude": 0.0
+    },
+    "ordinary_correlation_minus": {
+      "real": 0.0,
+      "imag": 0.0,
+      "magnitude": 0.0
+    },
+    "harmonic_2_1_plus": {
+      "real": -6.806477058127807e-15,
+      "imag": -0.9999999999999999,
+      "magnitude": 0.9999999999999999
+    },
+    "harmonic_2_1_minus": {
+      "real": -1.5128897514967895e-14,
+      "imag": 0.9999999999999999,
+      "magnitude": 0.9999999999999999
+    },
+    "harmonic_separation": 1.9999999999999998,
+    "circular_shift_error": 3.4184531267644376e-16,
+    "gain_offset_error": 1.2045373203652132e-16
+  },
+  "synthetic_cylindrical_field": {
+    "power_relative_l2": 5.2889354976625294e-17,
+    "sorted_values_relative_l2": 5.067696236912012e-16,
+    "ordinary_correlation_plus": {
+      "real": 0.0,
+      "imag": 0.0,
+      "magnitude": 0.0
+    },
+    "ordinary_correlation_minus": {
+      "real": 0.0,
+      "imag": 0.0,
+      "magnitude": 0.0
+    },
+    "harmonic_2_1_plus": {
+      "real": -1.004070256385221e-15,
+      "imag": -0.9999999999999999,
+      "magnitude": 0.9999999999999999
+    },
+    "harmonic_2_1_minus": {
+      "real": -1.0853415887183072e-15,
+      "imag": 0.9999999999999999,
+      "magnitude": 0.9999999999999999
+    },
+    "harmonic_separation": 1.9999999999999998,
+    "circular_shift_error": 1.5521684255692937e-16,
+    "gain_offset_error": 1.4248794762971854e-16
+  }
+}

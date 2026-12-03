@@ -170,4 +170,24 @@ import FractalSync.SampledAction
 import FractalSync.ApparentRotation
 import FractalSync.ApparentScaling
 import FractalSync.JuliaEyeDynamics
+import FractalSync.JuliaEffectSpectrum
+import FractalSync.JuliaMarkedBranch
+import FractalSync.JuliaEffectContours
+import FractalSync.JuliaEffectMetric
+import FractalSync.JuliaBranchMonodromy
+import FractalSync.JuliaEffectRhythm
+import FractalSync.RamanujanPhase
+import FractalSync.JuliaRamanujanPhase
+import FractalSync.RamanujanSummatory
+import FractalSync.QuadraticJuliaSet
+import FractalSync.QuadraticJuliaInvariance
+import FractalSync.JuliaCuspGeometry
+import FractalSync.JuliaMotionSeries
+import FractalSync.JuliaMotionDifferential
+import FractalSync.JuliaMorphologyMetric
+import FractalSync.JuliaDistanceImage
+import FractalSync.JuliaMorphologyTransport
+import FractalSync.JuliaMotionTransport
+import FractalSync.JuliaMorphologyObstruction
+import FractalSync.JuliaRealMotion
 /-! Development-time mathematical research for FractalSync. -/

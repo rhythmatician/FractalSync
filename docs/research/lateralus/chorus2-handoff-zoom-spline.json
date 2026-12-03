@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "source_sha256": "26150ddd94ec1d8b0f4c33fef91aed769345e256fcba16f44a241413b0fd40c0",
+  "source_file": "chorus2-solo-camera.json",
+  "fps": 60,
+  "parameter": "camera_zoom",
+  "space": "natural_log_zoom",
+  "first_frame": 14819,
+  "frame_count": 144,
+  "start_seconds": 246.98,
+  "end_seconds": 249.38,
+  "duration_seconds": 2.4,
+  "interval": "half_open",
+  "interpolation": "septic_smoothstep",
+  "start": 2.995732273553991,
+  "end": 1.2237754316221157,
+  "start_velocity": 0.0,
+  "end_velocity": 0.0,
+  "start_acceleration": 0.0,
+  "end_acceleration": 0.0,
+  "nodes": [
+    {
+      "time_seconds": 246.98,
+      "value": 2.995732273553991,
+      "velocity": 0.0,
+      "acceleration": 0.0
+    },
+    {
+      "time_seconds": 249.38,
+      "value": 1.2237754316221157,
+      "velocity": 0.0,
+      "acceleration": 0.0
+    }
+  ],
+  "verification": {
+    "max_absolute_linear_zoom_error": 4.938272013532696e-13
+  },
+  "provenance": "Original transition 20*(3.4/20)^septic_smoothstep((t-246.98)/2.4), source-verified.",
+  "limitations": "Zoom only; camera center follows a separate tracked/recentered landmark and rotation uses recorded state. Later effects and the offline deep-zoom export remain separate."
+}

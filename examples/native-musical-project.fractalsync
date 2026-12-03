@@ -1,0 +1,324 @@
+{
+  "assets": [],
+  "duration_seconds": 12,
+  "engine_version": "fractalsync-project/2",
+  "format": "fractalsync",
+  "id": "example.musical-automation-study",
+  "instrument": {
+    "kind": "julia"
+  },
+  "markers": [
+    {
+      "id": "study.section.opening",
+      "label": "Opening · 4/4 · 120 BPM",
+      "time_seconds": 0
+    },
+    {
+      "id": "study.section.turn",
+      "label": "Turn · 7/8 · 90 BPM",
+      "time_seconds": 4
+    },
+    {
+      "id": "study.section.release",
+      "label": "Final arc",
+      "time_seconds": 8
+    },
+    {
+      "id": "study.section.end",
+      "label": "End",
+      "time_seconds": 12
+    }
+  ],
+  "routing": {
+    "parameters": [
+      {
+        "authored": {
+          "kind": "spline",
+          "spline": {
+            "continuation": "hold",
+            "coordinate": "natural_log",
+            "nodes": [
+              {
+                "acceleration": 0,
+                "id": "study.zoom.start",
+                "jerk": 0,
+                "time": 0,
+                "value": 0.09531017980432493,
+                "velocity": 0
+              },
+              {
+                "acceleration": 0,
+                "id": "study.zoom.rise",
+                "jerk": 0,
+                "time": 4,
+                "value": 0.5306282510621704,
+                "velocity": 0.055
+              },
+              {
+                "acceleration": 0,
+                "id": "study.zoom.tempo-change",
+                "jerk": 0,
+                "time": 8,
+                "value": 0.8544153281560676,
+                "velocity": 0
+              },
+              {
+                "acceleration": 0,
+                "id": "study.zoom.fall",
+                "jerk": 0,
+                "time": 12,
+                "value": 0.6418538861723947,
+                "velocity": -0.055
+              },
+              {
+                "acceleration": 0,
+                "id": "study.zoom.end",
+                "jerk": 0,
+                "time": 20,
+                "value": 0.1823215567939546,
+                "velocity": 0
+              }
+            ],
+            "time_coordinate": "score_quarter_notes"
+          }
+        },
+        "automation_eligible": true,
+        "bounds": {
+          "max": 2.5,
+          "min": 1
+        },
+        "composition": "multiply_one_plus",
+        "edit_coordinate": "natural_log",
+        "id": "camera.zoom",
+        "label": "Camera zoom",
+        "modulation_eligible": true,
+        "owner": "camera",
+        "timeline_parameter": "zoom",
+        "unit": "zoom_factor"
+      },
+      {
+        "authored": {
+          "kind": "constant",
+          "value": 0.4
+        },
+        "automation_eligible": true,
+        "bounds": {
+          "max": 1,
+          "min": 0
+        },
+        "composition": "add",
+        "edit_coordinate": "linear",
+        "id": "color.brightness",
+        "label": "Brightness",
+        "modulation_eligible": true,
+        "owner": "color",
+        "timeline_parameter": "brightness",
+        "unit": "brightness"
+      },
+      {
+        "authored": {
+          "kind": "constant",
+          "value": 0
+        },
+        "automation_eligible": true,
+        "bounds": {
+          "max": 64,
+          "min": -64
+        },
+        "composition": "add",
+        "edit_coordinate": "linear",
+        "id": "camera.center_real",
+        "label": "Camera center: real",
+        "modulation_eligible": true,
+        "owner": "camera",
+        "timeline_parameter": "camera.center_real",
+        "unit": "complex_coordinate"
+      },
+      {
+        "authored": {
+          "kind": "constant",
+          "value": 0
+        },
+        "automation_eligible": true,
+        "bounds": {
+          "max": 64,
+          "min": -64
+        },
+        "composition": "add",
+        "edit_coordinate": "linear",
+        "id": "camera.center_imag",
+        "label": "Camera center: imaginary",
+        "modulation_eligible": true,
+        "owner": "camera",
+        "timeline_parameter": "camera.center_imag",
+        "unit": "complex_coordinate"
+      },
+      {
+        "authored": {
+          "kind": "spline",
+          "spline": {
+            "continuation": "hold",
+            "coordinate": "unwrapped_radians",
+            "nodes": [
+              {
+                "acceleration": 0,
+                "id": "study.rotation.start",
+                "jerk": 0,
+                "time": 0,
+                "value": 0,
+                "velocity": 0
+              },
+              {
+                "acceleration": 0,
+                "id": "study.rotation.through",
+                "jerk": 0,
+                "time": 6,
+                "value": 6.283185307179586,
+                "velocity": 1.2
+              },
+              {
+                "acceleration": 0,
+                "id": "study.rotation.end",
+                "jerk": 0,
+                "time": 12,
+                "value": 12.566370614359172,
+                "velocity": 0
+              }
+            ],
+            "time_coordinate": "song_seconds"
+          }
+        },
+        "automation_eligible": true,
+        "bounds": {
+          "max": 13,
+          "min": -0.1
+        },
+        "composition": "add",
+        "edit_coordinate": "linear",
+        "id": "camera.rotation",
+        "label": "Camera rotation",
+        "modulation_eligible": true,
+        "owner": "camera",
+        "timeline_parameter": "camera.rotation",
+        "unit": "radians"
+      },
+      {
+        "authored": {
+          "kind": "constant",
+          "value": -0.745
+        },
+        "automation_eligible": true,
+        "bounds": {
+          "max": 1000000,
+          "min": -1000000
+        },
+        "composition": "add",
+        "edit_coordinate": "linear",
+        "id": "julia.seed_real",
+        "label": "Julia seed: real",
+        "modulation_eligible": true,
+        "owner": "julia",
+        "timeline_parameter": "julia.seed_real",
+        "unit": "complex_coordinate"
+      },
+      {
+        "authored": {
+          "kind": "constant",
+          "value": 0.186
+        },
+        "automation_eligible": true,
+        "bounds": {
+          "max": 1000000,
+          "min": -1000000
+        },
+        "composition": "add",
+        "edit_coordinate": "linear",
+        "id": "julia.seed_imag",
+        "label": "Julia seed: imaginary",
+        "modulation_eligible": true,
+        "owner": "julia",
+        "timeline_parameter": "julia.seed_imag",
+        "unit": "complex_coordinate"
+      },
+      {
+        "authored": {
+          "kind": "constant",
+          "value": 0
+        },
+        "automation_eligible": true,
+        "bounds": {
+          "max": 2048,
+          "min": -2048
+        },
+        "composition": "add",
+        "edit_coordinate": "linear",
+        "id": "color.palette_phase",
+        "label": "Palette phase offset",
+        "modulation_eligible": true,
+        "owner": "color",
+        "timeline_parameter": "color.palette_phase",
+        "unit": "turns"
+      },
+      {
+        "authored": {
+          "kind": "constant",
+          "value": 1
+        },
+        "automation_eligible": true,
+        "bounds": {
+          "max": 1,
+          "min": 0
+        },
+        "composition": "add",
+        "edit_coordinate": "linear",
+        "id": "color.saturation",
+        "label": "Saturation",
+        "modulation_eligible": true,
+        "owner": "color",
+        "timeline_parameter": "color.saturation",
+        "unit": "normalized_scalar"
+      }
+    ],
+    "routes": [],
+    "sources": [],
+    "version": 2
+  },
+  "source_bindings": [],
+  "title": "Musical automation study",
+  "transport": {
+    "meter_changes": [
+      {
+        "beat_note": 4,
+        "beats_per_bar": 4,
+        "quarter_notes": 0
+      },
+      {
+        "beat_note": 8,
+        "beats_per_bar": 7,
+        "quarter_notes": 8
+      }
+    ],
+    "tempo_changes": [
+      {
+        "quarter_notes": 0,
+        "quarter_notes_per_minute": 120
+      },
+      {
+        "quarter_notes": 8,
+        "quarter_notes_per_minute": 90
+      }
+    ],
+    "version": "project-transport/1"
+  },
+  "version": 2,
+  "workspace": {
+    "selected": {
+      "id": "camera.zoom",
+      "kind": "parameter"
+    },
+    "timeline": {
+      "end_seconds": 12,
+      "start_seconds": 0
+    }
+  }
+}

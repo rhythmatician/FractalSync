@@ -1,0 +1,173 @@
+{
+  "format": "fractalsync",
+  "version": 1,
+  "engine_version": "fractalsync-project/1",
+  "id": "example.native-authoring",
+  "title": "Native automation example",
+  "duration_seconds": 8,
+  "routing": {
+    "version": 1,
+    "parameters": [
+      {
+        "id": "camera.zoom",
+        "owner": "camera",
+        "label": "Camera zoom",
+        "timeline_parameter": "zoom",
+        "unit": "zoom_factor",
+        "composition": "multiply_one_plus",
+        "edit_coordinate": "natural_log",
+        "bounds": {
+          "min": 0.05,
+          "max": 64.0
+        },
+        "automation_eligible": true,
+        "modulation_eligible": true,
+        "authored": {
+          "kind": "constant",
+          "value": 1.35
+        }
+      },
+      {
+        "id": "color.brightness",
+        "owner": "color",
+        "label": "Brightness",
+        "timeline_parameter": "brightness",
+        "unit": "brightness",
+        "composition": "add",
+        "edit_coordinate": "linear",
+        "bounds": {
+          "min": 0.0,
+          "max": 1.0
+        },
+        "automation_eligible": true,
+        "modulation_eligible": true,
+        "authored": {
+          "kind": "constant",
+          "value": 0.4
+        }
+      }
+    ],
+    "sources": [
+      {
+        "id": "gesture",
+        "label": "Musical gesture",
+        "port": {
+          "kind": "control",
+          "semantic": "normalized_level",
+          "unit": "normalized_amplitude",
+          "bounds": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        "clock": {
+          "kind": "song_seconds"
+        },
+        "provenance": {
+          "kind": "live"
+        }
+      }
+    ],
+    "routes": [
+      {
+        "id": "route.camera.zoom",
+        "label": "Gesture to zoom",
+        "source_id": "gesture",
+        "parameter_id": "camera.zoom",
+        "depth": {
+          "parameter_id": "route.camera.zoom.depth",
+          "label": "Depth",
+          "unit": "unitless",
+          "bounds": {
+            "min": 0,
+            "max": 1
+          },
+          "authored": {
+            "kind": "constant",
+            "value": 0.65
+          }
+        },
+        "bypassed": false
+      },
+      {
+        "id": "route.color.brightness",
+        "label": "Gesture to brightness",
+        "source_id": "gesture",
+        "parameter_id": "color.brightness",
+        "depth": {
+          "parameter_id": "route.color.brightness.depth",
+          "label": "Depth",
+          "unit": "unitless",
+          "bounds": {
+            "min": 0,
+            "max": 1
+          },
+          "authored": {
+            "kind": "constant",
+            "value": 0.3
+          }
+        },
+        "bypassed": false
+      }
+    ]
+  },
+  "source_bindings": [
+    {
+      "source_id": "gesture",
+      "provider": {
+        "kind": "authored",
+        "value": {
+          "kind": "envelope",
+          "interpolation": "septic",
+          "keys": [
+            {
+              "id": "gesture.key.0",
+              "time": 0,
+              "value": 0
+            },
+            {
+              "id": "gesture.key.1",
+              "time": 2,
+              "value": 1
+            },
+            {
+              "id": "gesture.key.2",
+              "time": 4,
+              "value": 0
+            },
+            {
+              "id": "gesture.key.3",
+              "time": 6,
+              "value": 0.7
+            },
+            {
+              "id": "gesture.key.4",
+              "time": 8,
+              "value": 0
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "assets": [],
+  "markers": [
+    {
+      "id": "marker.open",
+      "label": "Open",
+      "time_seconds": 0
+    },
+    {
+      "id": "marker.return",
+      "label": "Return",
+      "time_seconds": 4
+    }
+  ],
+  "workspace": {},
+  "instrument": {
+    "julia_seed": [
+      -0.745,
+      0.186
+    ]
+  }
+}
