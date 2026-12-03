@@ -200,3 +200,5 @@ pub mod project_spline;
 pub mod project_bezier;
 pub mod project_bezier_authoring;
 pub mod project_transport;
+
+pub mod project_landmark_camera;

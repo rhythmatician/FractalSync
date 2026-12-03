@@ -531,6 +531,57 @@ impl Session {
                     .map_err(|e| e.to_string())?,
             ),
             "frame" => self.frame(number("time_seconds")?),
+            "landmark_authoring" => {
+                use runtime_core::project_landmark_camera::{self as camera, Landmark, Reference, ReferenceEvent};
+                let time = number("time_seconds")?;
+                let frame: runtime_core::project::ProjectFrame = serde_json::from_value(self.frame(time)?)
+                    .map_err(|e| e.to_string())?;
+                let c = [frame.parameters["julia.seed_real"], frame.parameters["julia.seed_imag"]];
+                let base_center = [frame.parameters["camera.center_real"], frame.parameters["camera.center_imag"]];
+                let center = frame.camera_tracking.as_ref().map_or(base_center, |f| f.center);
+                let action = text("action")?;
+                if action == "candidates" {
+                    return Ok(json!({
+                        "time_seconds": time,
+                        "candidates": camera::candidates(c, center, frame.parameters["camera.zoom"], frame.parameters["camera.rotation"])?,
+                        "camera_tracking": frame.camera_tracking,
+                    }));
+                }
+                if frame.camera_tracking.as_ref().is_some_and(|f| f.transitioning) {
+                    return Err("finish the current landmark transition before authoring another".into());
+                }
+                let target = match action {
+                    "latch" => {
+                        let landmark: Landmark = serde_json::from_value(input["landmark"].clone())
+                            .map_err(|e| e.to_string())?;
+                        landmark.sample(c)?;
+                        Reference::Landmark { landmark }
+                    }
+                    "release" => {
+                        let tracking = frame.camera_tracking.as_ref().ok_or("no tracked landmark to release")?;
+                        if !matches!(tracking.reference, Reference::Landmark { .. }) {
+                            return Err("no tracked landmark to release".into());
+                        }
+                        Reference::Fixed { offset: tracking.reference_offset }
+                    }
+                    _ => return Err("unknown landmark authoring operation".into()),
+                };
+                let project = self.project()?.project();
+                let mut draft = project.landmark_camera.clone().unwrap_or_default();
+                draft.insert(ReferenceEvent {
+                    id: text("event_id")?.into(), time_seconds: time,
+                    transition_seconds: number("transition_seconds")?, target,
+                }, project.duration_seconds)?;
+                let mut candidate = project.clone();
+                candidate.landmark_camera = Some(draft.clone());
+                candidate.validate()?;
+                // Check the actual prepared source state at both ends; this
+                // is not a certificate over all intermediate times.
+                let compiled = CompiledProject::compile_reusing(candidate, Some(self.project()?))?;
+                self.frame_for(&compiled, time)?;
+                self.frame_for(&compiled, time + number("transition_seconds")?)?;
+                Ok(json!({"landmark_camera": draft}))
+            }
             "registry" => serde_json::to_value(self.project()?.project().registry())
                 .map_err(|e| e.to_string()),
             "map_authoring" => {

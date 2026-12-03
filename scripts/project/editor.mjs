@@ -1,5 +1,6 @@
 import { createProjectRenderer } from './render.mjs';
 import { renderTransportEditor } from './editor-transport.mjs';
+import { createLandmarkEditor } from './editor-landmark.mjs';
 import { renderBezierInspector, renderSplineInspector } from './editor-spline.mjs';
 import { createMapPreview, mapAxis, mapHandleKey, mapLayerColor, renderMapHandles, renderMapStack, stackAreaPath } from './editor-map.mjs';
 
@@ -59,6 +60,7 @@ let viewStart = 0;
 let viewEnd = 60;
 let mapPreview;
 let legacySplineOpen = false;
+let landmarkEditor;
 
 function errorMessage(error) { return error instanceof Error ? error.message : String(error); }
 function showError(error) { $('#error-message').textContent = errorMessage(error); $('#error').hidden = false; }
@@ -66,6 +68,8 @@ function clearError() { $('#error').hidden = true; }
 function status(text) { $('#status').textContent = text; }
 function setBusy(value, message) {
   busy = value;
+  if (value) landmarkEditor?.clearSelection();
+  landmarkEditor?.sync();
   $('#workspace').setAttribute('aria-busy', String(value));
   for (const selector of ['#new-project', '#open-project', '#save-project', '#save-as', '#export']) $(selector).disabled = value;
   for (const button of document.querySelectorAll('dialog button[type=submit]')) button.disabled = value;
@@ -201,6 +205,7 @@ function pause() {
 async function accept(next, message, { reset = false } = {}) {
   if (!next?.project) throw new Error('The server returned an invalid project session.');
   if (session) startupRecovery = false;
+  if (reset || next.revision !== session?.revision) landmarkEditor?.clearSelection();
   if (next.revision !== session?.revision) { lastFrame = null; traceFrames = []; projectedNodes = []; projectedHandles = []; frameRequest++; mapPreviewRequest++; mapPreview.pending(); }
   session = next;
   if (!next.recovery_available) startupRecovery = false;
@@ -295,6 +300,7 @@ function render() {
   $('#import-audio').disabled = session.capabilities?.audio_decode === false;
   renderTransportEditor($('#reference-transport'), { project: p, transact, el, field, numericInput, selectInput });
   renderAssets(); renderSources(); renderMarkers(); renderLanes(); renderRoutes(); renderInspector(); renderTimeline(); updateTransport(); updateHistory();
+  landmarkEditor?.renderEvents();
 }
 function assetStatus(id) { return session.assets?.find(item => item.id === id)?.status ?? 'available'; }
 function renderAssets() {
@@ -805,6 +811,12 @@ function renderTimeline() {
     const x = scale.x(marker.time_seconds);
     svg.append(svgEl('line', { class: 'marker-line', x1: x, x2: x, y1: 27, y2: plot.bottom }), svgEl('text', { class: 'marker-label', x: x + 4, y: 39 }, marker.label));
   }
+  for (const event of project().landmark_camera?.events ?? []) {
+    if (event.time_seconds < viewStart || event.time_seconds > viewEnd) continue;
+    const x = scale.x(event.time_seconds);
+    svg.append(svgEl('line', { class: 'landmark-event-line', x1: x, x2: x, y1: 27, y2: plot.bottom }),
+      svgEl('path', { class: 'landmark-event-marker', d: 'M'+(x-4)+' 28 L'+x+' 35 L'+(x+4)+' 28 Z' }));
+  }
   if (item) {
     const defs = svgEl('defs'); const clip = svgEl('clipPath', { id: 'plot-clip' }); clip.append(svgEl('rect', { x: plot.left, y: plot.top, width: plot.right - plot.left, height: plot.bottom - plot.top })); defs.append(clip); svg.append(defs);
     const paths = svgEl('g', { 'clip-path': 'url(#plot-clip)' });
@@ -867,6 +879,7 @@ async function refreshFrame() {
     showMusicalPosition(frame.musical_position);
     renderer?.draw(frame, project());
     $('#preview-state').textContent = !renderer ? 'RENDERER UNAVAILABLE' : playing ? 'PLAYING' : 'READY';
+    landmarkEditor?.sync();
     $('#zoom-value').textContent = number(frame.parameters?.['camera.zoom']);
     $('#brightness-value').textContent = number(frame.parameters?.['color.brightness']);
     if ($('#inspector-authored')) $('#inspector-authored').textContent = number(authoredAt(frame));
@@ -881,6 +894,7 @@ async function refreshFrame() {
   } catch (error) {
     if (revision !== session.revision) return;
     pause(); $('#preview-state').textContent = 'PREVIEW UNAVAILABLE'; status(errorMessage(error));
+    landmarkEditor?.clearSelection(); landmarkEditor?.sync();
     try { const position = await request('/api/transport', { revision, time_seconds: time }); if (revision === session.revision && time === playhead) showMusicalPosition(position); } catch { /* The project changed while the transport query was pending. */ }
   } finally {
     framePending = false;
@@ -907,13 +921,15 @@ function timelineNodes(item = selected()) {
 }
 function seek(time) {
   if (!session || !Number.isFinite(time)) return;
-  pause(); playhead = Math.max(0, Math.min(project().duration_seconds, time));
+  pause(); landmarkEditor?.clearSelection(); playhead = Math.max(0, Math.min(project().duration_seconds, time));
+  landmarkEditor?.sync();
   if (activeAudioId && Number.isFinite($('#audio').duration)) $('#audio').currentTime = Math.min(playhead, $('#audio').duration);
   updateTransport(); void refreshFrame();
 }
 async function togglePlay() {
   if (!session || busy) return;
-  if (playing) { pause(); return; }
+  if (playing) { pause(); void refreshFrame(); landmarkEditor?.sync(); return; }
+  landmarkEditor?.clearSelection();
   if (playhead >= project().duration_seconds) playhead = 0;
   const audio = $('#audio');
   if (audio.dataset.source) {
@@ -921,6 +937,7 @@ async function togglePlay() {
     catch (error) { showError(`Audio playback could not start: ${errorMessage(error)}`); return; }
   }
   playing = true; startedAt = performance.now(); startedTime = playhead;
+  landmarkEditor?.sync();
   setPlayIcon(true); $('#play').classList.add('playing'); $('#play').setAttribute('aria-label', 'Pause');
   status('Previewing the current project');
 }
@@ -940,6 +957,7 @@ function eventPoint(event) {
   return { x: (event.clientX - bounds.left) / bounds.width * 900, y: (event.clientY - bounds.top) / bounds.height * 240 };
 }
 function startDrag(event) {
+  landmarkEditor?.clearSelection();
   if (busy || drag || event.button !== 0) return;
   const point = eventPoint(event), item = selected();
   if (point.y <= plot.rulerBottom) { seek(scales().time(point.x)); return; }
@@ -970,6 +988,7 @@ function startDrag(event) {
 }
 
 function startHandleDrag(event, key, surface) {
+  landmarkEditor?.clearSelection();
   const item = selected();
   if (busy || drag || event.button !== 0 || !(item?.map && mapHasControls(item.path)) && item?.authored?.kind !== 'bezier') return;
   if (surface === 'map' && mapPreview.response?.revision !== session.revision) return;
@@ -1014,6 +1033,7 @@ function mapGestureRequest(gesture) {
 }
 
 function startMapNodeDrag(event, id) {
+  landmarkEditor?.clearSelection();
   if (busy || drag || event.button !== 0 || !mapSelection() || mapPreview.response?.revision !== session.revision) return;
   const node = mapPreview.response?.nodes.find(value => value.id === id);
   if (!node) return;
@@ -1376,6 +1396,10 @@ async function initialize() {
   };
   window.projectRendererReady = !!renderer;
   if (exportMode) return;
+  landmarkEditor = createLandmarkEditor({
+    state: () => ({ session, playhead, busy, playing, drag, frame: lastFrame }),
+    request, transact, seek, uid, el, timeLabel, showError, status,
+  });
 
   for (const button of document.querySelectorAll('[data-close]')) button.onclick = () => document.getElementById(button.dataset.close).close();
   $('#new-project').onclick = () => { if (confirmReplace()) { pause(); $('#new-dialog').showModal(); $('#new-title').select(); } };
@@ -1471,7 +1495,7 @@ async function initialize() {
   });
   window.addEventListener('beforeunload', event => { if (session?.dirty || busy) { event.preventDefault(); event.returnValue = ''; } });
   window.addEventListener('blur', () => { if (drag) endDrag({ pointerId: drag.pointerId }, true); });
-  window.addEventListener('resize', () => { if (lastFrame) renderer?.draw(lastFrame, project()); });
+  window.addEventListener('resize', () => { if (lastFrame) renderer?.draw(lastFrame, project()); landmarkEditor?.resize(); });
   try { const initial = await request('/api/session'); startupRecovery = !!initial.recovery_available; await accept(initial, startupRecovery ? 'An unsaved project is available to recover' : 'Project ready', { reset: true }); }
   catch (error) { showError(error); status('Project could not be opened'); }
   finally { setBusy(false); }
