@@ -75,6 +75,7 @@ struct GoldenVectors {
     feature_cases: Vec<FeatureCase>,
     hyperbolic_cases: Vec<HyperbolicCase>,
     cycle_bank_cases: Vec<CycleBankCase>,
+    cycle_tick_case: CycleTickCase,
 }
 
 /// Inputs are recorded explicitly so binding tests do not reproduce DSP or
@@ -168,6 +169,67 @@ fn cycle_bank_cases() -> Vec<CycleBankCase> {
         .collect()
 }
 
+/// A native PCM-to-timing fixture, using exact binary32 square-wave samples.
+/// The binding tests replay the integer recipe, not an implementation of DSP.
+#[derive(Serialize)]
+struct CycleTickCase {
+    sample_rate: usize,
+    sample_count: usize,
+    carrier_periods: [usize; 2],
+    modulation_periods: [usize; 2],
+    high_amplitudes: [f32; 2],
+    low_amplitudes: [f32; 2],
+    snapshots: Vec<CycleTickSnapshot>,
+}
+
+#[derive(Serialize)]
+struct CycleTickSnapshot {
+    observation: CycleObservation,
+    envelopes: Vec<f64>,
+    legacy_envelopes: Vec<f64>,
+    modes: Vec<CycleMode>,
+    relations: Vec<CycleRelation>,
+}
+
+fn cycle_tick_case() -> CycleTickCase {
+    use runtime_core::controller::SAMPLE_RATE;
+    use runtime_core::timebase::{AnalysisTimebase, cycle_observation_from_tick};
+    let mut case = CycleTickCase {
+        sample_rate: SAMPLE_RATE,
+        sample_count: SAMPLE_RATE * 12,
+        carrier_periods: [256, 4],
+        modulation_periods: [24_000, 16_000],
+        high_amplitudes: [0.25, 0.125],
+        low_amplitudes: [0.0625, 0.03125],
+        snapshots: Vec::new(),
+    };
+    let mut timebase = AnalysisTimebase::new();
+    let mut bank = CycleBank::new(CycleBankConfig::default());
+    for start in (0..case.sample_count).step_by(4096) {
+        let pcm: Vec<f32> = (start..(start + 4096).min(case.sample_count))
+            .map(|i| (0..2).map(|j| {
+                let amp = if i % case.modulation_periods[j] < case.modulation_periods[j]/2 {
+                    case.high_amplitudes[j]
+                } else { case.low_amplitudes[j] };
+                if i % case.carrier_periods[j] < case.carrier_periods[j]/2 { amp } else { -amp }
+            }).sum()).collect();
+        for tick in timebase.ingest(&pcm, case.sample_rate, start as u64).unwrap() {
+            let observation = cycle_observation_from_tick(&tick).unwrap();
+            bank.observe(&observation).unwrap();
+            if [32, 128, 256, 400, 560].contains(&(tick.sample_index / runtime_core::controller::HOP_LENGTH as u64)) {
+                case.snapshots.push(CycleTickSnapshot {
+                    observation,
+                    envelopes: tick.cycle_envelopes.to_vec(),
+                    legacy_envelopes: tick.band_envelopes.to_vec(),
+                    modes: bank.modes(),
+                    relations: bank.latest_relations(),
+                });
+            }
+        }
+    }
+    case
+}
+
 #[derive(Serialize)]
 struct HyperbolicCase {
     point: [f64; 3],
@@ -217,6 +279,7 @@ fn main() {
         feature_cases: Vec::new(),
         hyperbolic_cases: Vec::new(),
         cycle_bank_cases: cycle_bank_cases(),
+        cycle_tick_case: cycle_tick_case(),
     };
 
     // ---- Carrier: lobe_point_at_angle over a deterministic grid ----
