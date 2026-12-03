@@ -329,6 +329,28 @@ impl TrajectoryScore {
         Ok(Self { knots, segments })
     }
 
+    /// Convex-hull coordinate bounds for the stored polynomial controls.
+    /// Sufficient range screen in real arithmetic; not an IEEE enclosure.
+    pub fn position_control_bounds(&self) -> [[f64; 2]; 2] {
+        let mut bounds = [[f64::INFINITY, f64::NEG_INFINITY]; 2];
+        for knot in &self.knots {
+            for axis in 0..2 {
+                bounds[axis][0] = bounds[axis][0].min(knot.jet.position[axis]);
+                bounds[axis][1] = bounds[axis][1].max(knot.jet.position[axis]);
+            }
+        }
+        for segment in &self.segments {
+            for point in &segment.polygons[0] {
+                for axis in 0..2 {
+                    let value = segment.start.position[axis] + point[axis];
+                    bounds[axis][0] = bounds[axis][0].min(value);
+                    bounds[axis][1] = bounds[axis][1].max(value);
+                }
+            }
+        }
+        bounds
+    }
+
     pub fn knots(&self) -> &[TrajectoryKnot] {
         &self.knots
     }

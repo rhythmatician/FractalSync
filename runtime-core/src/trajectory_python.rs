@@ -71,3 +71,24 @@ impl C3TrajectoryExecutor {
         TRAJECTORY_VERSION
     }
 }
+
+
+#[pyclass]
+pub struct C3PerformanceScore(crate::performance::PerformanceScore);
+
+#[pymethods]
+impl C3PerformanceScore {
+    #[new]
+    fn new(json: &str) -> PyResult<Self> {
+        crate::performance::decode_performance(json).map(Self).map_err(PyValueError::new_err)
+    }
+    fn sample(&self,time:f64) -> PyResult<Vec<f64>> {
+        self.0.sample(time).map(|j| j.to_vec()).map_err(PyValueError::new_err)
+    }
+    fn render_values(&self,time:f64) -> PyResult<Vec<f64>> {
+        self.0.render_values(time).map(|j| j.to_vec()).map_err(PyValueError::new_err)
+    }
+    fn version(&self) -> &'static str {
+        crate::performance::PERFORMANCE_VERSION
+    }
+}

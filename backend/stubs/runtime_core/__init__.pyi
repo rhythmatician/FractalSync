@@ -29,6 +29,16 @@ ANALYSIS_PIPELINE_VERSION: str
 CYCLE_BANK_VERSION: str
 NORM_EPS: float
 
+class C3PerformanceScore:
+
+    def __init__(self, json: str) -> None: ...
+
+    def render_values(self, time: float) -> list[float]: ...
+
+    def sample(self, time: float) -> list[float]: ...
+
+    def version(self) -> str: ...
+
 class C3TrajectoryScore:
 
     def __init__(self, json: str) -> None: ...

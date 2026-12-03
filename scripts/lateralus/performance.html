@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Continuous performance audition</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui;background:#10141b;color:#eef2f6}
+body{max-width:900px;margin:1rem auto;padding:0 1rem}canvas{display:block;width:min(100%,600px);aspect-ratio:1;background:#000;margin:1rem auto}
+.controls{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}audio{width:100%}
+output{display:block;overflow-wrap:anywhere;margin:.6rem 0}button,input{font:inherit}
+</style>
+<h1>Continuous performance audition</h1>
+<p>Independent experimental score. The approved recorded rehearsal is unchanged. Preview time is independent of audio while paused; playing uses the media clock. The legacy palette, background and echo effects are not applied.</p>
+<audio controls preload="metadata" src="/__studio.mp3"></audio>
+<div class="controls">
+  <label>Load performance/1 <input id="score" type="file" accept=".json,application/json" disabled></label>
+  <label>Preview seconds <input id="time" type="number" min="0" step="0.001" value="0"></label>
+  <button id="preview" disabled>Preview</button>
+</div>
+<output id="status" aria-live="polite">Initializing…</output>
+<canvas aria-label="Continuous Julia performance"></canvas>
+<script type="module">
+import {JuliaRenderer} from '/src/lib/juliaRenderer.ts';
+import {ContinuousPerformancePath} from '/src/lib/performance.ts';
+const audio=document.querySelector('audio'), input=document.querySelector('#score');
+const time=document.querySelector('#time'), button=document.querySelector('#preview'), status=document.querySelector('#status');
+const canvas=document.querySelector('canvas');
+let renderer, path=null, loading=false, disposed=false, generation=0, frame=0;
+function controls(){
+  input.disabled=button.disabled=disposed||loading||!audio.paused||!path;
+}
+function draw(t){
+  if(!path||disposed)return;
+  try{
+    const params=path.render(t);
+    renderer.renderFrozen(params);
+    status.value=path.version+' | t='+t.toFixed(3)+' | c='+params.juliaSeed.real.toFixed(5)+', '+params.juliaSeed.imag.toFixed(5);
+  }catch(error){audio.pause();status.value='Evaluation stopped: '+String(error);}
+}
+function loop(){
+  if(disposed)return;
+  if(!audio.paused){time.value=String(audio.currentTime);draw(audio.currentTime);}
+  frame=requestAnimationFrame(loop);
+}
+async function replace(json,ticket){
+  let candidate=null;
+  try{
+    candidate=await ContinuousPerformancePath.load(json,Number(time.value));
+    if(disposed||ticket!==generation)return;
+    if(!audio.paused)throw Error('Pause before replacing a performance');
+    // Validate at the current preview time before releasing the old score.
+    candidate.render(Number(time.value));
+    const old=path;path=candidate;candidate=null;old?.free();
+    draw(Number(time.value));
+  }finally{candidate?.free();}
+}
+try{
+  renderer=new JuliaRenderer(canvas,256);
+  const shader=await fetch('/__performance_shader.frag');
+  if(!shader.ok)throw Error('Canonical shader unavailable');
+  await renderer.init(await shader.text());
+  const demo=await fetch('/__performance_demo.json');
+  if(!demo.ok)throw Error('Demo unavailable');
+  await replace(await demo.text(),++generation);
+  if(!path)throw Error('Initial score unavailable');
+  audio.addEventListener('play',controls);
+  audio.addEventListener('pause',controls);
+  audio.addEventListener('seeked',()=>{time.value=String(audio.currentTime);draw(audio.currentTime);});
+  button.addEventListener('click',()=>{if(audio.paused&&!loading)draw(Number(time.value));});
+  input.addEventListener('change',async()=>{
+    const file=input.files?.[0];
+    if(!file||loading||!audio.paused)return;
+    loading=true;controls();
+    const ticket=++generation;
+    try{await replace(await file.text(),ticket);}
+    catch(error){if(!disposed&&ticket===generation)status.value='Score not loaded: '+String(error);}
+    finally{loading=false;input.value='';controls();}
+  });
+  window.addEventListener('pagehide',event=>{
+    if(event.persisted)return;
+    disposed=true;++generation;cancelAnimationFrame(frame);path?.free();path=null;renderer.dispose();
+  });
+  controls();loop();
+}catch(error){status.value='Initialization failed: '+String(error);}
+</script>
+</html>

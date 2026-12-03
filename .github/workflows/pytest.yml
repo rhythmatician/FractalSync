@@ -332,6 +332,28 @@ jobs:
       - name: Verify hyperbolic GPU projection and maximum terrain LOD
         run: npm --prefix frontend run test:hyperbolic-gpu
 
+      - name: Render continuous performance with actual WebGL
+        run: |
+          mkdir -p frontend/public/wasm tmp/performance-render
+          cp -r wasm-orbit-pkg/* frontend/public/wasm/
+          printf '{}' > tmp/performance-render/rehearsal.json
+          # The test does not play audio; provide a synthetic silent WAV for metadata.
+          python -c 'import wave; w=wave.open("tmp/performance-render/silence.wav","wb"); w.setparams((1,2,48000,0,"NONE","not compressed")); w.writeframes(bytes(48000*2)); w.close()'
+          node scripts/lateralus/serve.mjs tmp/performance-render/rehearsal.json tmp/performance-render/silence.wav > tmp/performance-render/server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3191/performance >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/lateralus/check_performance_render.mjs
+      - name: Upload continuous-performance rendered evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: continuous-performance-render
+          path: tmp/performance-render/
+
   builds:
     name: Build Artifacts
     runs-on: ubuntu-latest

@@ -44,6 +44,8 @@ pub mod operational_engine;
 pub mod manifold;
 pub mod direct_steering;
 pub mod trajectory;
+pub mod performance;
+pub mod trajectory_planning;
 pub mod trajectory_io;
 #[cfg(feature = "python")]
 mod trajectory_python;

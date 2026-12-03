@@ -80,3 +80,26 @@ impl C3TrajectoryExecutor {
         TRAJECTORY_VERSION.to_owned()
     }
 }
+
+
+// Full-presentation audition uses a separate version and output layout.
+#[wasm_bindgen]
+pub struct C3PerformanceScore(runtime_core::performance::PerformanceScore);
+
+#[wasm_bindgen]
+impl C3PerformanceScore {
+    #[wasm_bindgen(constructor)]
+    pub fn new(json: &str) -> Result<C3PerformanceScore, JsValue> {
+        runtime_core::performance::decode_performance(json).map(Self).map_err(|e| error(&e))
+    }
+    pub fn sample(&self,time:f64) -> Result<Vec<f64>,JsValue> {
+        self.0.sample(time).map(|j| j.to_vec()).map_err(error)
+    }
+    #[wasm_bindgen(js_name = renderValues)]
+    pub fn render_values(&self,time:f64) -> Result<Vec<f64>,JsValue> {
+        self.0.render_values(time).map(|j| j.to_vec()).map_err(error)
+    }
+    pub fn version(&self) -> String {
+        runtime_core::performance::PERFORMANCE_VERSION.to_owned()
+    }
+}
