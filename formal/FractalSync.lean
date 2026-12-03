@@ -216,6 +216,7 @@ import FractalSync.PseudoKleinianShell
 import FractalSync.PseudoKleinianPatch
 import FractalSync.PseudoKleinianDomain
 import FractalSync.PseudoKleinianWindow
+import FractalSync.PseudoKleinianPassage
 import FractalSync.RamanujanPhase
 import FractalSync.JuliaRamanujanPhase
 import FractalSync.RamanujanSummatory

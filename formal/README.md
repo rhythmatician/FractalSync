@@ -14,7 +14,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**2,549 explicit proved theorem/lemma declarations** across 230 result modules
+**2,557 explicit proved theorem/lemma declarations** across 231 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -112,6 +112,7 @@ by the separate transitive audit.
 | `PseudoKleinianDomain` | 5 | Explicit whole-ball fold/inversion margins and their preservation along every inverse iterate |
 | `PseudoKleinianPatch` | 10 | Actual secant identity, finite inverse-invariant balls, geometric convergence and pairwise Lipschitz bounds |
 | `PseudoKleinianWindow` | 4 | Actual nonempty finite minimum, union of zero sets and recursive covariance across depth windows |
+| `PseudoKleinianPassage` | 8 | Local two-variable residual bounds, whole-ball and swept-camera zero exclusion, actual path connectivity, affine-edge certificates and exact depth-window obstacle correspondence |
 | `RecursiveContraction` | 14 | Actual recursive limit set, fixed-set identity, two-sided Hausdorff truncation, seed independence, ball enclosure and common solid-thickening bounds |
 | `RecursiveFiniteGeometry` | 4 | Finite-word/address identification, actual finite approximations for finite alphabets and cardinality at most branching^depth |
 | `RecursiveParameterStability` | 5 | Local generator perturbations, parameter-Lipschitz address limits and Hausdorff stability of whole morphology families |
@@ -333,7 +334,7 @@ by the separate transitive audit.
 | `JuliaRealMotion` | 6 | Actual-Julia supremum response bound and exact real-arc Hausdorff equality from bounded infinitesimal conjugacy and AC onto-motion hypotheses |
 | **Result-module subtotal** | **2,123** | Includes supporting lemmas |
 | `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
-| **Total** | **2,549** | Explicit theorem and lemma declarations |
+| **Total** | **2,557** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -1735,6 +1736,16 @@ minimum of unsigned depth fields has exactly their union of zero sets and retain
 covariance when the whole depth window shifts. These field and neighborhood
 results imply no physical wall clearance or renderer distance certificate.
 
+The [morphology continuation](../docs/research/pseudo-kleinian-lean/MORPHOLOGY_FOLLOWUP.md)
+adds eight checked declarations. Given separately uniform parameter and spatial
+Lipschitz bounds on stated domains, endpoint residual margins imply that a whole
+finite-radius camera can traverse the affine edge throughout a parameter budget.
+The conclusion is an actual `JoinedIn` relation in the camera-free set. Finite
+sample covers similarly certify swept envelopes of arbitrary supplied paths.
+The obstacle set is exactly the union of component zero sets, identified with
+the previously defined finite depth window. The constants and domain inclusion
+are explicit hypotheses, not numerical conclusions about a chosen preset.
+
 ## Trust boundary and audit
 
 `Audit.lean` imports the umbrella module and traverses the checked environment's
@@ -1752,7 +1763,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 2,549 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 2,557 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify
