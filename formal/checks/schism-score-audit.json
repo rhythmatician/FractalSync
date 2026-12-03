@@ -1,0 +1,593 @@
+{
+  "schema": "schism-score-audit/1",
+  "method": "Visual inspection of rendered supplied PDFs, measure arithmetic checked in Python. This is a source transcription audit, not human-annotated acoustic ground truth.",
+  "sources": {
+    "lopez": {
+      "file_name": "Tool - Schism.pdf",
+      "sha256": "71b36a3d9f083a7fa08746a89926141243594e74021d423c76b73086d50c9f22",
+      "pages": 8,
+      "printed_credit": "Transcription: Pello López",
+      "publisher_visible": "Drumeo Songs / Musora Media, Inc.",
+      "tempo": {
+        "unit": "quarter",
+        "bpm": 108,
+        "page": 1
+      },
+      "score_origin": "First printed measure is the alternating-meter bass introduction; no absolute audio offset is supplied."
+    },
+    "oscar": {
+      "file_name": "Schism.pdf",
+      "sha256": "c0be96bdc790b03c99c82a9ad59c21e55b840b9f1695da680771c1767f4996da",
+      "pages": 4,
+      "printed_credit": "Oscarj's Prog Transcription",
+      "tempos": [
+        {
+          "measure": 1,
+          "page": 1,
+          "unit": "quarter",
+          "bpm": 115
+        },
+        {
+          "measure": 58,
+          "page": 3,
+          "unit": "dotted_quarter",
+          "bpm": 71.34,
+          "equivalent_quarter_bpm": 107.01
+        },
+        {
+          "measure": 71,
+          "page": 3,
+          "unit": "quarter",
+          "bpm": 115
+        }
+      ]
+    }
+  },
+  "lopez_meter_runs": [
+    {
+      "first_measure": 1,
+      "last_measure": 40,
+      "repeated_pattern": [
+        "5/8",
+        "7/8"
+      ]
+    },
+    {
+      "first_measure": 41,
+      "last_measure": 48,
+      "repeated_pattern": [
+        "6/8",
+        "7/8"
+      ]
+    },
+    {
+      "first_measure": 49,
+      "last_measure": 64,
+      "repeated_pattern": [
+        "5/8",
+        "7/8"
+      ]
+    },
+    {
+      "first_measure": 65,
+      "last_measure": 72,
+      "repeated_pattern": [
+        "6/8",
+        "7/8"
+      ]
+    },
+    {
+      "first_measure": 73,
+      "last_measure": 75,
+      "repeated_pattern": [
+        "6/4"
+      ]
+    },
+    {
+      "first_measure": 76,
+      "last_measure": 76,
+      "repeated_pattern": [
+        "11/8"
+      ]
+    },
+    {
+      "first_measure": 77,
+      "last_measure": 94,
+      "repeated_pattern": [
+        "5/8",
+        "7/8"
+      ]
+    },
+    {
+      "first_measure": 95,
+      "last_measure": 101,
+      "repeated_pattern": [
+        "6/8",
+        "7/8"
+      ]
+    },
+    {
+      "first_measure": 102,
+      "last_measure": 102,
+      "repeated_pattern": [
+        "4/4"
+      ]
+    },
+    {
+      "first_measure": 103,
+      "last_measure": 105,
+      "repeated_pattern": [
+        "7/4"
+      ]
+    },
+    {
+      "first_measure": 106,
+      "last_measure": 106,
+      "repeated_pattern": [
+        "5/4"
+      ]
+    },
+    {
+      "first_measure": 107,
+      "last_measure": 107,
+      "repeated_pattern": [
+        "4/4"
+      ]
+    },
+    {
+      "first_measure": 108,
+      "last_measure": 155,
+      "repeated_pattern": [
+        "6/8",
+        "6/8",
+        "6/8",
+        "9/8"
+      ]
+    },
+    {
+      "first_measure": 156,
+      "last_measure": 161,
+      "repeated_pattern": [
+        "6/8",
+        "6/8",
+        "2/4"
+      ]
+    },
+    {
+      "first_measure": 162,
+      "last_measure": 162,
+      "repeated_pattern": [
+        "2/4"
+      ]
+    },
+    {
+      "first_measure": 163,
+      "last_measure": 168,
+      "repeated_pattern": [
+        "6/8",
+        "6/8",
+        "2/4"
+      ]
+    },
+    {
+      "first_measure": 169,
+      "last_measure": 170,
+      "repeated_pattern": [
+        "6/8"
+      ]
+    },
+    {
+      "first_measure": 171,
+      "last_measure": 178,
+      "repeated_pattern": [
+        "4/4",
+        "4/4",
+        "6/8",
+        "6/8"
+      ]
+    },
+    {
+      "first_measure": 179,
+      "last_measure": 179,
+      "repeated_pattern": [
+        "5/4"
+      ]
+    },
+    {
+      "first_measure": 180,
+      "last_measure": 183,
+      "repeated_pattern": [
+        "7/4"
+      ]
+    },
+    {
+      "first_measure": 184,
+      "last_measure": 184,
+      "repeated_pattern": [
+        "3/4"
+      ]
+    },
+    {
+      "first_measure": 185,
+      "last_measure": 200,
+      "repeated_pattern": [
+        "5/8",
+        "7/8"
+      ]
+    },
+    {
+      "first_measure": 201,
+      "last_measure": 208,
+      "repeated_pattern": [
+        "4/4"
+      ]
+    }
+  ],
+  "lopez_total": {
+    "measures": 208,
+    "eighth_units": 1400,
+    "nominal_duration_seconds_at_printed_tempo": 388.8888888888889,
+    "includes_pre_score_audio_intro": false
+  },
+  "lopez_landmarks": [
+    {
+      "measure": 1,
+      "page": 1,
+      "label": "score origin; intro",
+      "eighth_units_from_score_origin": 0,
+      "nominal_seconds_from_score_origin": 0.0
+    },
+    {
+      "measure": 9,
+      "page": 1,
+      "label": "drum groove after pickup",
+      "eighth_units_from_score_origin": 48,
+      "nominal_seconds_from_score_origin": 13.333333333333334
+    },
+    {
+      "measure": 17,
+      "page": 1,
+      "label": "Verse 1",
+      "eighth_units_from_score_origin": 96,
+      "nominal_seconds_from_score_origin": 26.666666666666668
+    },
+    {
+      "measure": 41,
+      "page": 2,
+      "label": "Interlude 1",
+      "eighth_units_from_score_origin": 240,
+      "nominal_seconds_from_score_origin": 66.66666666666667
+    },
+    {
+      "measure": 49,
+      "page": 2,
+      "label": "Verse 2",
+      "eighth_units_from_score_origin": 292,
+      "nominal_seconds_from_score_origin": 81.11111111111111
+    },
+    {
+      "measure": 65,
+      "page": 3,
+      "label": "Interlude 2",
+      "eighth_units_from_score_origin": 388,
+      "nominal_seconds_from_score_origin": 107.77777777777777
+    },
+    {
+      "measure": 73,
+      "page": 3,
+      "label": "Chorus 1",
+      "eighth_units_from_score_origin": 440,
+      "nominal_seconds_from_score_origin": 122.22222222222223
+    },
+    {
+      "measure": 79,
+      "page": 3,
+      "label": "Verse 3",
+      "eighth_units_from_score_origin": 499,
+      "nominal_seconds_from_score_origin": 138.61111111111111
+    },
+    {
+      "measure": 95,
+      "page": 4,
+      "label": "Interlude 3",
+      "eighth_units_from_score_origin": 595,
+      "nominal_seconds_from_score_origin": 165.27777777777777
+    },
+    {
+      "measure": 107,
+      "page": 4,
+      "label": "full rest preceding Bridge",
+      "eighth_units_from_score_origin": 700,
+      "nominal_seconds_from_score_origin": 194.44444444444446
+    },
+    {
+      "measure": 108,
+      "page": 4,
+      "label": "Bridge core starts",
+      "eighth_units_from_score_origin": 708,
+      "nominal_seconds_from_score_origin": 196.66666666666666
+    },
+    {
+      "measure": 156,
+      "page": 5,
+      "label": "Bridge extension after twelve core cycles",
+      "eighth_units_from_score_origin": 1032,
+      "nominal_seconds_from_score_origin": 286.6666666666667
+    },
+    {
+      "measure": 161,
+      "page": 5,
+      "label": "drum pickup during Bridge extension",
+      "eighth_units_from_score_origin": 1060,
+      "nominal_seconds_from_score_origin": 294.44444444444446
+    },
+    {
+      "measure": 163,
+      "page": 6,
+      "label": "drum crescendo",
+      "eighth_units_from_score_origin": 1068,
+      "nominal_seconds_from_score_origin": 296.6666666666667
+    },
+    {
+      "measure": 169,
+      "page": 6,
+      "label": "post-crescendo groove",
+      "eighth_units_from_score_origin": 1100,
+      "nominal_seconds_from_score_origin": 305.55555555555554
+    },
+    {
+      "measure": 171,
+      "page": 6,
+      "label": "Verse 4",
+      "eighth_units_from_score_origin": 1112,
+      "nominal_seconds_from_score_origin": 308.8888888888889
+    },
+    {
+      "measure": 181,
+      "page": 6,
+      "label": "Interlude 4",
+      "eighth_units_from_score_origin": 1192,
+      "nominal_seconds_from_score_origin": 331.1111111111111
+    },
+    {
+      "measure": 185,
+      "page": 6,
+      "label": "Verse 5",
+      "eighth_units_from_score_origin": 1240,
+      "nominal_seconds_from_score_origin": 344.44444444444446
+    },
+    {
+      "measure": 201,
+      "page": 7,
+      "label": "Outro",
+      "eighth_units_from_score_origin": 1336,
+      "nominal_seconds_from_score_origin": 371.1111111111111
+    },
+    {
+      "measure": 205,
+      "page": 8,
+      "label": "sextuplet-heavy outro continuation",
+      "eighth_units_from_score_origin": 1368,
+      "nominal_seconds_from_score_origin": 380.0
+    }
+  ],
+  "correspondences": [
+    {
+      "region": "main recurring verse cycle",
+      "lopez": {
+        "meter_pattern": [
+          "5/8",
+          "7/8"
+        ],
+        "example_measures": [
+          17,
+          18
+        ],
+        "pages": [
+          1
+        ]
+      },
+      "oscar": {
+        "meter": "6/4",
+        "explicit_additive_label": "5/8+7/8",
+        "example_measure": 9,
+        "pages": [
+          1
+        ]
+      },
+      "eighth_units_per_cycle": 12
+    },
+    {
+      "region": "recurring interlude riff",
+      "lopez": {
+        "meter_pattern": [
+          "6/8",
+          "7/8"
+        ],
+        "example_measures": [
+          41,
+          42
+        ],
+        "pages": [
+          2
+        ]
+      },
+      "oscar": {
+        "meter": "13/8",
+        "explicit_additive_label": "6/8+7/8",
+        "example_measure": 21,
+        "pages": [
+          1
+        ]
+      },
+      "eighth_units_per_cycle": 13
+    },
+    {
+      "region": "bridge core",
+      "lopez": {
+        "measures": [
+          108,
+          155
+        ],
+        "pages": [
+          4,
+          5
+        ],
+        "cycles": 12,
+        "meter_pattern": [
+          "6/8",
+          "6/8",
+          "6/8",
+          "9/8"
+        ],
+        "rest_notation": "Each of twelve systems has a three-measure 6/8 rest followed by a 9/8 rest."
+      },
+      "oscar": {
+        "measures": [
+          59,
+          70
+        ],
+        "page": 3,
+        "cycles": 12,
+        "meter": "27/8",
+        "explicit_additive_label": "3(6/8)+9/8",
+        "rest_notation": "Twelve-measure multirest in 27/8."
+      },
+      "eighth_units_per_cycle": 27,
+      "total_eighth_units": 324,
+      "lopez_nominal_seconds": 90.0,
+      "oscar_nominal_seconds": 90.83263246425567,
+      "boundary_caution": "The preceding silent measure differs: López m107 is4/4; Oscar m58 is9/8 and carries the tempo change. Do not equate MIDI signature boundaries to these score boundaries without note/phrase correspondence."
+    },
+    {
+      "region": "bridge extension before pickup",
+      "lopez": {
+        "measures": [
+          156,
+          161
+        ],
+        "page": 5,
+        "pattern": [
+          "6/8",
+          "6/8",
+          "2/4",
+          "6/8",
+          "6/8",
+          "2/4"
+        ],
+        "pickup_in_last_eighth_of_last_measure": true
+      },
+      "oscar": {
+        "measures": [
+          71,
+          72
+        ],
+        "page": 3,
+        "pattern": [
+          "8/4",
+          "8/4"
+        ],
+        "pickup_in_last_eighth_of_second_measure": true
+      },
+      "caution": "Both spans include the pickup. The following two-quarter figure is López m162 / Oscar m73.",
+      "total_eighth_units": 32
+    },
+    {
+      "region": "last vocal verse / C1",
+      "lopez": {
+        "measures": [
+          185,
+          200
+        ],
+        "pages": [
+          6,
+          7
+        ],
+        "label": "Verse 5",
+        "cycles": 8,
+        "meter_pattern": [
+          "5/8",
+          "7/8"
+        ]
+      },
+      "oscar": {
+        "measures": [
+          87,
+          94
+        ],
+        "pages": [
+          3,
+          4
+        ],
+        "label": "C1 / I Know The Pieces Fit",
+        "cycles": 8,
+        "meter": "6/4",
+        "explicit_additive_label": "5/8+7/8"
+      },
+      "total_eighth_units": 96,
+      "rhythmic_observation": "López recurring accented group lengths include(2+3)+(2+2+3) eighth units, with written triplet and sextuplet subdivisions and local fills. This is an additive twelve-eighth phrase, not evidence for simultaneous5:7 oscillator rates."
+    },
+    {
+      "region": "outro first four bars",
+      "lopez": {
+        "measures": [
+          201,
+          204
+        ],
+        "page": 7,
+        "label": "Outro",
+        "meter": "4/4"
+      },
+      "oscar": {
+        "measures": [
+          95,
+          98
+        ],
+        "page": 4,
+        "meter": "4/4"
+      },
+      "total_eighth_units": 32,
+      "rhythmic_observation": "Both transcriptions show triplet subdivisions."
+    },
+    {
+      "region": "heavy outro last four bars",
+      "lopez": {
+        "measures": [
+          205,
+          208
+        ],
+        "page": 8,
+        "meter": "4/4"
+      },
+      "oscar": {
+        "measures": [
+          99,
+          102
+        ],
+        "page": 4,
+        "label": "C2 / Heavy Outro",
+        "meter": "4/4"
+      },
+      "total_eighth_units": 32,
+      "rhythmic_observation": "Both show sextuplet groups; the ending figure is not a uniform continuation of every preceding sextuplet group."
+    }
+  ],
+  "uncertainties": [
+    "No event-level PDF-to-audio alignment has been performed in this audit.",
+    "Printed tempos are source claims, not measured recording tempo.",
+    "The two PDFs differ in local note voicings, grace/tied-note conventions, dynamics and some boundary bar groupings; a shared measure-duration total does not establish note-for-note agreement.",
+    "The exact source and performance provenance of the MIDI is unknown."
+  ],
+  "bridge_source_comparison": {
+    "midi_main_motif_repetitions": 10,
+    "score_main_motif_repetitions": 12,
+    "eighths_per_motif": 27,
+    "extension_eighths_all_sources": 32,
+    "preceding_hit_to_motif_entry_eighths": {
+      "lopez": 9,
+      "oscar": 10,
+      "midi": 11
+    },
+    "scope": "Source correspondence based on exact MIDI motif recurrence and visually inspected score sections; bar identities need not match."
+  }
+}
