@@ -8,7 +8,7 @@ for the hypotheses, conventional gauge and moving-anchor arguments, and the
 unverified Physics, rendering, and perceptual questions.
 
 This is a development-time mathematical proof package. It currently contains
-**2,151 explicit proved theorem/lemma declarations** across 184 result modules
+**2,163 explicit proved theorem/lemma declarations** across 186 result modules
 and fourteen analysis-support modules, including attributed upstream backports.
 The transitive axiom audit also counts definitions and generated helpers.
 The package is independent of Rust execution, Python training, the browser,
@@ -102,6 +102,8 @@ by the separate transitive audit.
 | `PseudoKleinianPlane` | 10 | Actual spatial reflection products, signed rotation, orthogonal complement and derivative interpretation |
 | `PseudoKleinianMark` | 11 | Chart-constructed fixed point and actual inverse-return contraction and signed rotation |
 | `PseudoKleinianRecursion` | 10 | One/multiple-stage finite fields, fixed-offset obstruction and exact pointwise offset transport |
+| `PseudoKleinianShell` | 8 | Unique coherent terminal-offset family, multistage sign transport and stationary-offset obstruction |
+| `PseudoKleinianDomain` | 4 | Explicit strict fold and active-inversion margins on a whole closed ball |
 | `Ruler` | 9 | Scalar ruler calculus and conditional field chain rule |
 | `RulerDifferential` | 20 | Actual field Hessians, scale derivatives, summit and reference origin |
 | `ScaleMetric` | 31 | Rank-one metric, inverse, determinant, eigen-directions, rotations |
@@ -280,7 +282,7 @@ by the separate transitive audit.
 | `JuliaEffectRhythm` | 20 | Absolute effect coordinates, cardioid disk/circle images, primitive rational resonances, chart guards and uniform-grid timing |
 | **Result-module subtotal** | **2,002** | Includes supporting lemmas |
 | `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
-| **Total** | **2,151** | Explicit theorem and lemma declarations |
+| **Total** | **2,163** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -1564,8 +1566,10 @@ assumption; the gauge and magnitude theorems state their unit hypotheses.
 
 The [research note](../docs/research/pseudo-kleinian-lean/README.md) gives the
 definitions, complete theorem inventory and separate numerical wall/render
-evidence. These eight modules add 94 explicit proved declarations, including
-supporting lemmas.
+evidence. The initial eight modules add 94 explicit proved declarations, including
+supporting lemmas. The [shell continuation](../docs/research/pseudo-kleinian-lean/SHELL_FOLLOWUP.md)
+adds twelve checked declarations for the coherent terminal-offset family and
+whole-ball fold/inversion margins.
 
 `PseudoKleinianBranch`, `PseudoKleinianEndpoint` and `PseudoKleinianFold`
 prove an exact existence/uniqueness criterion for all 27 strict fold choices.
@@ -1619,7 +1623,7 @@ visited set across all project roots. A negative control with an unapproved
 axiom outside the namespace and an indirect project dependency was rejected.
 This is the same transitive allowlist check without repeated Mathlib traversal.
 
-The audit covers all project declarations, including the 2,151 stated theorem/lemma declarations,
+The audit covers all project declarations, including the 2,163 stated theorem/lemma declarations,
 definitions, and compiler-generated support declarations. No `sorry`, `admit`,
 new axiom, or native-evaluation axiom is accepted. Exact real arithmetic is
 distinct from IEEE 754 computation, and the formal statements do not certify

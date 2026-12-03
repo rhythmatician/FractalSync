@@ -227,3 +227,7 @@ The checkpoint history preserves scope (`07bd805`), scalar and finite-shell
 proofs plus render evidence (`de3041f`), and native derivatives (`d804237`).
 The subsequent integrated checkpoint completes the branch criterion, global
 chart and spatial bridge. Draft PR #360 contains the resulting commit history.
+
+The [shell continuation](SHELL_FOLLOWUP.md) adds a coherent terminal-offset policy,
+whole-ball fold and inversion margins, and reference rational enclosures. It
+records the new proofs and the status of the matched-coverage rendering study.

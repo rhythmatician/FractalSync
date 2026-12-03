@@ -1,0 +1,106 @@
+# Coherent shells and finite recursive neighborhoods
+
+Continuation of the [initial formalization](README.md), on the same draft PR #360.
+The question is whether a shell can preserve recursive openings while retaining
+enclosure. A fixed world-coordinate field offset obstructs exact wall transport;
+this continuation constructs a coherent alternative and tests it at matched
+foreground coverage.
+
+## Checked terminal-offset construction
+
+Let `h` be the finite terminal geometry, `epsilon` an offset seed, and `Lambda_N`
+the product of executed scales. Define
+
+    epsilon_N(x) = epsilon(T^N x) / Lambda_N(x)
+    F_N(x) = (h(T^N x) - epsilon(T^N x)) / Lambda_N(x).
+
+`PseudoKleinianShell.offset_sequence_iff` proves that this offset family is
+exactly the unique sequence with depth-zero seed `epsilon` and recurrence
+
+    epsilon_(N+1)(x) = epsilon_N(T x) / k(x).
+
+The shell has exact one- and multiple-stage covariance:
+
+    F_(N+1)(x) = F_N(T x) / k(x)
+    F_(N+m)(x) = F_N(T^m x) / Lambda_m(x).
+
+With positive scales along the executed stages, zeros and both signed sides
+transport exactly. At a fixed point, the offset is `epsilon(x*)/k(x*)^N`.
+A depth-independent covariant offset must vanish at an expanding fixed point,
+even if it varies with position elsewhere. These are statements about field
+offsets; they do not identify physical wall thickness.
+
+For the rendering experiment the seed is a single uniform scalar, applied to
+the terminal geometry before division by the accumulated scale. This produces a
+point- and depth-dependent world-coordinate field offset without adding a spatial
+offset texture or per-feature controls. The comparison still changes outer depth.
+It supplies no fixed-depth self-similarity or infinite-depth convergence theorem.
+
+## Checked margins on a whole ball
+
+`PseudoKleinianDomain` defines the signed axis margin
+
+    negative fold: -a-u
+    middle fold:    a-|u|
+    positive fold:  u-a.
+
+If a ball radius is strictly smaller than each margin at its center, every point
+in the ball has the same strict fold states. The proof uses unit axis projections
+and the actual ambient norm. The scalar test connects to `InAxisBranch` and the
+three-axis result connects to `InBranch` from the existing fold module.
+
+For an orthogonal affine fold `Qx+t`, the folded radius over a closed ball of
+radius `r` centered at `p` is bounded by
+
+    ||Qp+t||-r <= ||Qx+t|| <= ||Qp+t||+r.
+
+Consequently, `r < ||Qp+t||` and `||Qp+t||+r < R` keep the whole ball away from
+the inversion center and strictly inside the active-inversion sphere of radius
+`R`. The lemma proves positivity and the squared-radius inequality required by
+the ideal regular branch. Shader-floor and bailout arithmetic are separate.
+
+## Exact-rational reference enclosures
+
+`patch_bounds.py` isolates the reference scalar root using exact decimal input
+parameters and rational bisection. Rational interval arithmetic then encloses the
+fixed point, fold margins and inversion radii. Square-root endpoints are checked
+by exact rational squaring; floats in the JSON are display values only.
+The enclosures describe the exact decimal ideal model. They are not asserted to
+contain the binary64/GLSL-rounded model or the earlier SciPy root approximation.
+
+For a radius `r=1/25` ball around the exact reference mark, the checks establish:
+
+| Quantity | Rounded display |
+| --- | ---: |
+| Smallest strict fold margin at the mark | 0.0674441 |
+| Folded radius at the mark | 0.9714567 |
+| Inversion radius `sqrt(K)` | 1.0312517 |
+| Remaining active-inversion radial margin after `r` | 0.0197949 |
+| Distance `d` from the mark to the inverse center | 1.0947271 |
+| Candidate radial contraction bound `K/[d(d-r)]` | 0.9210504 |
+| Candidate pairwise bound `K/(d-r)^2` | 0.9559807 |
+
+All fold margins exceed `r`. The ball avoids the inversion center and stays below
+the original outer bailout threshold; its folded squared radius stays above the
+original floor. These are exact-rational Python checks of the ideal formulas,
+not a Lean-checked numeric instantiation or a certificate for compiled floats.
+The finite-neighborhood contraction theorem is being checked separately.
+
+## Checkpoint verification
+
+This checkpoint adds eight proved declarations in `PseudoKleinianShell` and
+four in `PseudoKleinianDomain`. The initial 94 declarations remain unchanged.
+The full `lake build --wfail` passed with 2,953 jobs; the unchanged transitive
+axiom audit passed for 4,874 project declarations with only `propext`,
+`Classical.choice`, and `Quot.sound`. The exact-rational enclosure script and
+Python compilation check passed. The
+render calibration and finite-neighborhood contraction work are in progress;
+no completed visual improvement or final experiment result is asserted here.
+
+Reproduce the enclosure calculation from the repository root:
+
+```sh
+.venv/bin/python docs/research/pseudo-kleinian-lean/patch_bounds.py
+```
+
+The evidence is recorded in `evidence/patch_bounds.json`.

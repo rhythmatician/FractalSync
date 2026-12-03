@@ -184,4 +184,6 @@ import FractalSync.PseudoKleinianEndpoint
 import FractalSync.PseudoKleinianFold
 import FractalSync.PseudoKleinianPlane
 import FractalSync.PseudoKleinianMark
+import FractalSync.PseudoKleinianShell
+import FractalSync.PseudoKleinianDomain
 /-! Development-time mathematical research for FractalSync. -/
