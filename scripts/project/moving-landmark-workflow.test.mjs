@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp, readFile, rm} from 'node:fs/promises';
+import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {createHash} from 'node:crypto';
 import {ProjectWorkspace} from './serve.mjs';
 
 async function workspace(t) {
@@ -121,4 +122,46 @@ test('moving planned release and mixed named/fixed-chart tracks remain compatibl
   assert.deepEqual(before.camera_tracking.center,after.camera_tracking.center);
   assert.equal(after.camera_tracking.reference.kind,'fixed');
   assert.equal((await query(ws,'validate_path',0)).atlas_reports.length,1);
+});
+
+test('moving charts use prepared crossover RMS and invalidate on route edits and preparation',async t=>{
+  const ws=await workspace(t);
+  const sampleRate=12000,pcm=Buffer.alloc(sampleRate*4*4);
+  for(let i=0;i<sampleRate*4;i++){
+    const time=i/sampleRate;
+    pcm.writeFloatLE(time>=1&&time<2?0.8*Math.sin(2*Math.PI*90*time):0,i*4);
+  }
+  const pcmPath=join(ws.directory,'.tmp','moving-pulse.f32');
+  await writeFile(pcmPath,pcm);
+  const project=structuredClone(ws.project);
+  project.assets.push({id:'recording',name:'pulse.pcm',media_type:'audio/pcm',
+    sha256:createHash('sha256').update(pcm).digest('hex'),byte_length:pcm.length});
+  project.routing.sources.push(source('low-rms'));
+  project.source_bindings.push({source_id:'low-rms',provider:{kind:'audio_rms',asset_id:'recording',
+    band:'low',low_hz:180,high_hz:1600,rms_window_seconds:0.045,normalization_gain:1}});
+  project.routing.routes.push(twistRoute('low-rms',0.02));
+  await ws.update({project,revision:ws.revision});
+  const prepare=()=>ws.engine.request({op:'audio',source_id:'low-rms',pcm_path:pcmPath,sample_rate:sampleRate});
+  await assert.rejects(query(ws,'candidates',.25,{include_inverse:true,viewport_width:1280,viewport_height:720}),/missing|invalid|prepared|source/i);
+  assert((await prepare()).sample_count>100);
+  const initial=await frame(ws,.25),peak=await frame(ws,1.5);
+  assert.notDeepEqual(complexParameter(initial),complexParameter(peak));
+  const chosen=(await catalog(ws))[0];
+  const draft=await latch(ws,chosen.branch,{moving_chart:true});
+  assert(draft.atlas_reports[0].charts>1);
+  await installDraft(ws,draft);
+  const before=await frame(ws,.75),moving=await frame(ws,1.5);
+  assert.notDeepEqual(moving.camera_tracking.center,before.camera_tracking.center);
+  assert.deepEqual(moving.camera_tracking.reference,before.camera_tracking.reference);
+  await frame(ws,3.8);
+  assert.deepEqual(await frame(ws,1.5),moving);
+  await prepare();
+  assert.deepEqual(await frame(ws,1.5),moving);
+  const edited=structuredClone(ws.project);
+  edited.routing.routes[0].depth.authored.value=.01;
+  await ws.update({project:edited,revision:ws.revision});
+  const changed=await frame(ws,1.5);
+  assert.deepEqual(changed.camera_tracking.reference,moving.camera_tracking.reference);
+  assert.notDeepEqual(changed.camera_tracking.center,moving.camera_tracking.center);
+  assert((await query(ws,'validate_path',0)).atlas_reports.length===1);
 });
