@@ -83,12 +83,13 @@
         </div>
         <div class="landmark-options">
           <label><input id="landmark-include-inverse" type="checkbox"> Inverse branches</label>
+          <label id="landmark-moving-option" hidden title="Compile the selected inverse branch along the actual authored and prepared Drive path"><input id="landmark-moving-chart" type="checkbox"> Moving charts</label>
           <label id="landmark-planned-release" hidden>Release at (s)<input id="landmark-release-time" aria-label="Planned inverse landmark release time in seconds" type="number" min="0" step="0.1" placeholder="Optional" title="Start a release transition at this time. Leave blank to follow through the next reference event or the project end."></label>
           <button class="small" type="button" id="landmark-validate" disabled title="Sample all stored inverse landmark passages, including prepared audio Drive">Check path</button>
         </div>
         <output id="landmark-status" aria-live="polite">Independent camera</output>
         <p class="hint">Choose a supported visible subject. Camera center controls become framing offsets relative to the reference.</p>
-        <p id="landmark-inverse-hint" class="hint" hidden>Zoom in for deeper inverse candidates. A planned release limits tracking to a passage; each latch checks the resolved path at sampled times.</p>
+        <p id="landmark-inverse-hint" class="hint" hidden>Zoom in for deeper inverse candidates. A planned release limits tracking to a passage; each latch checks sampled times. Moving charts also subdivide using compiled curve speed estimates.</p>
       </section>
 
       <section class="transport" aria-label="Transport">

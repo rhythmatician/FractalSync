@@ -940,7 +940,36 @@ enum CompiledAuthoredValue {
         transport: CompiledTransport,
     },
 }
+/// Global derivative bound for the continuous native septic envelope.
+pub(crate) fn septic_envelope_speed(value:&Authored)->Result<f64,String> {
+    let speed=match value {
+        Authored::Constant{..}=>0.0,
+        Authored::Envelope{interpolation:Interpolation::Septic,keys,..}=>keys.windows(2)
+            .map(|p|(35.0/16.0)*(p[1].value-p[0].value).abs()/(p[1].time-p[0].time))
+            .fold(0.0,f64::max),
+        _=>return Err("unsupported continuous speed provider".into()),
+    };
+    if !speed.is_finite(){return Err("nonfinite septic speed bound".into());}
+    Ok(speed)
+}
 impl CompiledAuthored {
+    pub(crate) fn maximum_physical_speed(&self)->Result<f64,String> {
+        let speed=match &self.value {
+            CompiledAuthoredValue::Legacy(value)=>septic_envelope_speed(value)?,
+            CompiledAuthoredValue::Spline{clock,spline,transport}=>spline.maximum_physical_speed()?*transport.maximum_clock_rate(*clock),
+            CompiledAuthoredValue::Bezier{clock,curve,transport}=>curve.maximum_physical_speed()?*transport.maximum_clock_rate(*clock),
+        };
+        if !speed.is_finite(){return Err("nonfinite authored speed bound".into());}
+        Ok(speed)
+    }
+    pub(crate) fn absolute_bound(&self)->f64 {
+        // Constants need not inherit the much wider registry bounds.
+        match &self.value {
+            CompiledAuthoredValue::Legacy(Authored::Constant{value})=>value.abs(),
+            _=>self.bounds.min.abs().max(self.bounds.max.abs()),
+        }
+    }
+
     pub fn compile(
         value: &Authored,
         bounds: &Bounds,
@@ -1300,6 +1329,21 @@ impl CompiledProject {
         self.map_path.as_ref()
     }
 
+    /// Whole-trajectory derivative estimate for the baseline, in song seconds.
+    pub(crate) fn maximum_authored_c_speed(&self)->Result<f64,String> {
+        let speed=if let (Some(clock),Some(compiled))=(self.project.instrument.map_clock(),&self.map_path) {
+            compiled.maximum_coordinate_speed()?*self.transport.maximum_clock_rate(clock)
+        } else {
+            self.authored["julia.seed_real"].maximum_physical_speed()?
+                .hypot(self.authored["julia.seed_imag"].maximum_physical_speed()?)
+        };
+        if !speed.is_finite(){return Err("nonfinite authored c speed bound".into());}
+        Ok(speed)
+    }
+    pub(crate) fn compiled_control(&self,id:&str)->Result<&CompiledAuthored,String> {
+        self.authored.get(id).ok_or_else(||format!("unknown compiled control {id}"))
+    }
+
     pub fn authored_c(&self, time: f64) -> Result<[f64; 2], String> {
         if !self.project.contains_time(time) {
             return Err("sample time must be within the project duration".into());
@@ -1343,6 +1387,18 @@ impl CompiledProject {
         time: f64,
         audio_samples: &BTreeMap<String, SignalSample>,
     ) -> Result<ProjectFrame, String> {
+        let mut frame=self.evaluate_without_camera(time,audio_samples)?;
+        frame.camera_tracking=self.project.landmark_camera.as_ref().map(|camera| {
+            camera.evaluate(time,[frame.parameters["julia.seed_real"],frame.parameters["julia.seed_imag"]],
+                [frame.parameters["camera.center_real"],frame.parameters["camera.center_imag"]])
+        }).transpose()?;
+        Ok(frame)
+    }
+
+    /// Resolve the actual routed parameter and framing independently of
+    /// landmark references. Used by the immutable atlas compiler to avoid
+    /// camera recursion. Does not imply that a camera frame is valid.
+    pub fn evaluate_without_camera(&self,time:f64,audio_samples:&BTreeMap<String,SignalSample>)->Result<ProjectFrame,String> {
         let mut authored = self.authored(time)?;
         if self.map_path.is_some() {
             authored.insert("julia.scale".into(), 0.0);
@@ -1497,12 +1553,7 @@ impl CompiledProject {
         } else {
             None
         };
-        let camera_tracking = self.project.landmark_camera.as_ref().map(|camera| {
-            camera.evaluate(time,
-                [parameters["julia.seed_real"], parameters["julia.seed_imag"]],
-                [parameters["camera.center_real"], parameters["camera.center_imag"]])
-        }).transpose()?;
-        Ok(ProjectFrame {
+         Ok(ProjectFrame {
             time_seconds: time,
             musical_position: self.transport.position_at_seconds(time)?,
             parameters,
@@ -1511,7 +1562,7 @@ impl CompiledProject {
             parameter_stacks,
             c_projection,
             scale_twist_projection,
-            camera_tracking,
+            camera_tracking:None,
         })
     }
 }

@@ -270,6 +270,14 @@ impl CompiledSpline {
         Ok(maximum)
     }
 
+    /// Physical-value derivative estimate in the saved clock.
+    pub fn maximum_physical_speed(&self) -> Result<f64,String> {
+        let mut v=self.maximum_coordinate_derivatives()?[0];
+        if self.coordinate==SplineCoordinate::NaturalLog {v*=self.bounds.max;}
+        if !v.is_finite(){return Err("nonfinite scalar spline speed bound".into());}
+        Ok(v)
+    }
+
     /// A structural sufficient condition for a zero jet: an explicit zero-jet
     /// knot, a held continuation, or an identically constant span. A stationary
     /// point found by approximate derivative sampling does not qualify.

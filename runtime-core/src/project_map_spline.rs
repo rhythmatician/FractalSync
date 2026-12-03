@@ -749,6 +749,19 @@ impl CompiledIntrinsicPath {
             && self.nodes[index - 1].jets.unwrap().is_zero()
             && self.nodes[index].jets.unwrap().is_zero()
     }
+    /// Global speed estimate of the actual compiled dense polynomials in
+    /// their saved clock. This inherits maximum_coordinate_derivatives'
+    /// rounded-coefficient evidence, not a formal interval certificate.
+    pub fn maximum_coordinate_speed(&self) -> Result<f64,String> {
+        let mut maximum=0.0_f64;
+        for piece in &self.pieces {
+            let x=piece.data.axes[0].maximum_coordinate_derivatives()?[0];
+            let y=piece.data.axes[1].maximum_coordinate_derivatives()?[0];
+            maximum=maximum.max(x.hypot(y));
+        }
+        if !maximum.is_finite(){return Err("nonfinite intrinsic Map speed bound".into());}
+        Ok(maximum)
+    }
     pub fn coordinate_hulls(&self) -> Vec<[[f64; 2]; 2]> {
         let mut result: Vec<_> = self
             .nodes

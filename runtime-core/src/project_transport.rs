@@ -125,6 +125,14 @@ pub struct CompiledTransport {
 }
 
 impl CompiledTransport {
+    pub(crate) fn maximum_clock_rate(&self, clock:AutomationClock)->f64 {
+        match clock {
+            AutomationClock::SongSeconds=>1.0,
+            AutomationClock::ScoreQuarterNotes=>self.tempos.iter()
+                .map(|tempo|tempo.seconds_per_quarter_note.recip()).fold(0.0,f64::max),
+        }
+    }
+
     pub fn compile(map: &ProjectTransport) -> Result<Self, String> {
         if map.version != VERSION {
             return Err(format!(
