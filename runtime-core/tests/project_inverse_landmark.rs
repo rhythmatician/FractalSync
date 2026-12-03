@@ -1,6 +1,6 @@
 use num_complex::Complex64;
 use runtime_core::project_inverse_landmark::{catalog, InverseBranch, MAX_CANDIDATES, MAX_DEPTH};
-use runtime_core::project_landmark_camera::{Landmark, LandmarkCamera, Reference, ReferenceEvent};
+use runtime_core::project_landmark_camera::{Landmark, LandmarkCamera, Reference, ReferenceEvent, INVERSE_VERSION, VERSION};
 use runtime_core::project::{CompiledProject, Project, parse_json};
 use std::collections::BTreeMap;
 
@@ -81,4 +81,73 @@ fn native_frame_and_saved_reference_use_identical_branch() {
     let f=compiled.evaluate(3.0,&BTreeMap::new()).unwrap();
     assert_eq!(f.camera_tracking.unwrap().center,branch.sample(c).unwrap().position);
     assert_eq!(compiled.evaluate(1.0,&BTreeMap::new()).unwrap().camera_tracking.unwrap().center,[0.0,0.0]);
+}
+
+#[test]
+fn camera_versions_preserve_legacy_tracks_and_require_v2_for_inverse_branches() {
+    let mut legacy = LandmarkCamera::default();
+    legacy.insert(ReferenceEvent {
+        id: "legacy-latch".into(), time_seconds: 0.0, transition_seconds: 0.5,
+        target: Reference::Landmark { landmark: Landmark::MarkedFixedPoint },
+    }, 4.0).unwrap();
+    assert_eq!(legacy.version, VERSION);
+    let mut project = Project::new("legacy-camera", "Legacy camera", 4.0).unwrap();
+    project.landmark_camera = Some(legacy);
+    assert_eq!(parse_json(&project.to_json().unwrap()).unwrap(), project);
+
+    let mut inverse = LandmarkCamera::default();
+    inverse.insert(ReferenceEvent {
+        id: "inverse".into(), time_seconds: 1.0, transition_seconds: 0.5,
+        target: Reference::InverseBranch { branch: selected_branch() },
+    }, 4.0).unwrap();
+    assert_eq!(inverse.version, INVERSE_VERSION);
+    inverse.validate(4.0).unwrap();
+    inverse.version = VERSION.into();
+    assert!(inverse.validate(4.0).unwrap_err().contains("require landmark-camera/2"));
+    inverse.version = "landmark-camera/999".into();
+    assert!(inverse.validate(4.0).is_err());
+}
+
+#[test]
+fn inverse_root_cut_crossing_keeps_the_initialized_germ() {
+    // This chain reaches a negative-real radicand at level three. Principal
+    // square-root signs change across that cut; the initialized germ must not.
+    let branch = InverseBranch {
+        anchor: Landmark::MarkedFixedPoint, initial_c: [-1.5, 0.0], depth: 3, word: 2,
+    };
+    let initial = branch.sample(branch.initial_c).unwrap();
+    assert!(initial.position[1] > 0.0, "the initialized root uses the upper side of its cut");
+    let above = branch.sample([-1.5, 1e-7]).unwrap();
+    let below = branch.sample([-1.5, -1e-7]).unwrap();
+    assert_eq!(initial.position[1].is_sign_positive(), above.position[1].is_sign_positive());
+    assert_eq!(initial.position[1].is_sign_positive(), below.position[1].is_sign_positive());
+    for sample in [above, below] {
+        assert!((sample.position[0] - initial.position[0]).hypot(sample.position[1] - initial.position[1]) < 1e-6);
+    }
+}
+
+#[test]
+fn inverse_identity_survives_json_zero_normalization() {
+    // JavaScript's JSON.stringify writes -0 as 0. Signed zero must not be
+    // an implicit branch identity bit outside the stored inverse sign word.
+    let positive_zero = InverseBranch {
+        anchor: Landmark::MarkedFixedPoint, initial_c: [-1.5, 0.0], depth: 3, word: 2,
+    };
+    let negative_zero = InverseBranch { initial_c: [-1.5, -0.0], ..positive_zero };
+    assert_eq!(positive_zero.sample([-1.5, 0.0]).unwrap().position,
+        negative_zero.sample([-1.5, 0.0]).unwrap().position);
+    let serialized = serde_json::to_string(&negative_zero).unwrap();
+    assert!(serialized.contains("-0.0"));
+    let normalized: InverseBranch = serde_json::from_str(&serialized.replace("-0.0", "0.0")).unwrap();
+    assert_eq!(negative_zero.sample([-1.5, 1e-7]).unwrap(), normalized.sample([-1.5, 1e-7]).unwrap());
+}
+
+#[test]
+fn critical_initial_inverse_root_is_rejected() {
+    // At c=-2, the nontrivial preimage of the other fixed point 2 is -2;
+    // its next inverse image is the critical point 0.
+    let branch = InverseBranch {
+        anchor: Landmark::OtherFixedPoint, initial_c: [-2.0, 0.0], depth: 2, word: 1,
+    };
+    assert!(branch.sample(branch.initial_c).unwrap_err().contains("critical root"));
 }

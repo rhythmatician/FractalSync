@@ -28,7 +28,9 @@ pub struct InverseBranch {
     pub initial_c: [f64; 2],
     pub depth: u8,
     /// Bit i selects the negative principal root at initialization on
-    /// inverse level i+1. Low bits first; unused high bits must be zero.
+    /// inverse level i+1. The principal root on the negative real cut has
+    /// positive imaginary part, independent of signed zero. Low bits first;
+    /// unused high bits must be zero.
     pub word: u16,
 }
 
@@ -48,6 +50,16 @@ fn complex(p: [f64; 2]) -> Complex64 {
 
 fn pair(z: Complex64) -> [f64; 2] {
     [z.re, z.im]
+}
+
+/// JSON/browser round-trips do not preserve the sign of zero. Define the
+/// initialization cut explicitly instead of inheriting an extra identity
+/// bit from num_complex's IEEE signed-zero square-root convention.
+fn principal_root(z: Complex64) -> Complex64 {
+    Complex64::new(
+        if z.re == 0.0 { 0.0 } else { z.re },
+        if z.im == 0.0 { 0.0 } else { z.im },
+    ).sqrt()
 }
 
 fn supported(z: Complex64) -> bool {
@@ -131,13 +143,13 @@ impl InverseBranch {
         for i in 0..self.depth {
             let parent_a = a;
             let parent_b = b;
-            let principal = (parent_a - c0).sqrt();
+            let principal = principal_root(parent_a - c0);
             a = if self.word & (1u16 << i) == 0 { principal } else { -principal };
             motion = root_motion(a, motion + r)?;
             // The valid disk excludes zero and places the desired root in
             // the open half-plane centered on a. Select relative to the
             // initialized ancestor, not to a previous time sample.
-            let root = (parent_b - c).sqrt();
+            let root = principal_root(parent_b - c);
             b = if (root - a).norm() <= (root + a).norm() { root } else { -root };
             let residual = (b * b + c - parent_b).norm();
             if !supported(a) || !supported(b)
@@ -202,7 +214,7 @@ pub fn catalog(c: [f64; 2], center: [f64; 2], zoom: f64, rotation: f64,
             // The first nontrivial preimage is -p. Omit the fixed-point
             // self-loop, which would duplicate whole subtrees.
             let p = complex(p.position);
-            let principal = (p - complex(c)).sqrt();
+            let principal = principal_root(p - complex(c));
             let word = u16::from((principal + p).norm() > (principal - p).norm());
             let branch = InverseBranch { anchor, initial_c: c, depth: 1, word };
             examined += 1;
