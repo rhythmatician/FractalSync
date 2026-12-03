@@ -24,6 +24,7 @@ struct DistanceField {
     xmax: f64,
     ymin: f64,
     ymax: f64,
+    identity: OnceLock<String>,
 }
 
 #[derive(Default)]
@@ -43,9 +44,28 @@ fn read_or_load_default() -> Result<RwLockReadGuard<'static, DistanceFieldSlot>,
         return Ok(guard);
     }
     drop(guard);
-    load_builtin_distance_field("mandelbrot_default")
-        .map_err(|e| format!("could not auto-load builtin: {}", e))?;
+    // Another cold reader or an explicit installer may win between the read
+    // and write locks. Only the reader that still sees an empty slot installs
+    // the default; a lazy read must never replace an existing field.
+    {
+        let mut guard = DIST_FIELD.write().map_err(|e| format!("lock error: {}", e))?;
+        if guard.field.is_none() {
+            let field = decode_builtin_distance_field("mandelbrot_default")
+                .map_err(|e| format!("could not auto-load builtin: {}", e))?;
+            guard.generation = guard.generation.checked_add(1)
+                .ok_or("raster generation exhausted")?;
+            guard.field = Some(field);
+        }
+    }
     read()
+}
+
+/// Ensure one field is installed without replacing an existing one or hashing
+/// its contents. Geometry's lazy metadata lookup uses the same initialization
+/// path as samplers and project compilation.
+pub(crate) fn ensure_distance_field_loaded() -> Result<(), String> {
+    drop(read_or_load_default()?);
+    Ok(())
 }
 
 #[derive(Clone, Copy)]
@@ -92,6 +112,32 @@ fn raster_stamp_allows_initial_load_but_detects_replacement_during_reads() {
     assert_eq!(raster_generation_since(empty), None);
 }
 
+#[cfg(test)]
+#[test]
+fn concurrent_cold_reads_install_the_builtin_raster_only_once() {
+    use std::sync::{Arc, Barrier};
+    let _guard = global_test_mutex().lock().unwrap_or_else(|error| error.into_inner());
+    clear_distance_field();
+    let before = raster_stamp();
+    let barrier = Arc::new(Barrier::new(12));
+    let handles: Vec<_> = (0..12).map(|index| {
+        let barrier = Arc::clone(&barrier);
+        std::thread::spawn(move || {
+            barrier.wait();
+            if index % 2 == 0 {
+                crate::geometry_provider::query_geometry(num_complex::Complex64::new(-0.745, 0.186), 1e-4).unwrap();
+            }
+            let identity = distance_field_identity().unwrap();
+            let sample = sample_signed_distance_field(&[num_complex::Complex64::new(-0.745, 0.186)]).unwrap();
+            (identity, sample[0])
+        })
+    }).collect();
+    let samples: Vec<_> = handles.into_iter().map(|handle| handle.join().unwrap()).collect();
+    assert!(samples.iter().all(|sample| sample == &samples[0]));
+    assert_eq!(samples[0].0, builtin_distance_field_identity());
+    assert!(raster_generation_since(before).is_some(), "concurrent cold readers replaced a raster that another reader was already using");
+}
+
 /// Clear the in-memory distance field (test helper)
 ///
 /// Public so integration tests can reset state; callers outside tests should
@@ -114,7 +160,7 @@ pub fn set_distance_field_from_vec(data: Vec<f32>, rows: usize, cols: usize, xmi
         return Err("data length does not match rows*cols".into());
     }
     let arr = Array2::from_shape_vec((rows, cols), data).map_err(|e| format!("reshape: {}", e))?;
-    let df = DistanceField { data: arr, xmin, xmax, ymin, ymax };
+    let df = DistanceField { data: arr, xmin, xmax, ymin, ymax, identity: OnceLock::new() };
     let mut guard = DIST_FIELD.write().map_err(|e| format!("lock error: {}", e))?;
     guard.generation = guard
         .generation
@@ -136,6 +182,15 @@ pub fn set_distance_field_from_vec(data: Vec<f32>, rows: usize, cols: usize, xmi
 ///   for native builds
 /// - Loading the field dynamically at runtime instead of embedding it at compile time
 pub fn load_builtin_distance_field(name: &str) -> Result<(usize, usize, f64, f64, f64, f64), String> {
+    let field = decode_builtin_distance_field(name)?;
+    let metadata = (field.data.nrows(), field.data.ncols(), field.xmin, field.xmax, field.ymin, field.ymax);
+    let mut guard = DIST_FIELD.write().map_err(|e| format!("lock error: {}", e))?;
+    guard.generation = guard.generation.checked_add(1).ok_or("raster generation exhausted")?;
+    guard.field = Some(field);
+    Ok(metadata)
+}
+
+fn decode_builtin_distance_field(name: &str) -> Result<DistanceField, String> {
     match name {
         "mandelbrot_1024" | "mandelbrot_default" | "default" => {
             // Use raw embedded binary (.bin) with little-endian float32 values for fast compile-time embedding.
@@ -161,13 +216,57 @@ pub fn load_builtin_distance_field(name: &str) -> Result<(usize, usize, f64, f64
             let ymin = meta["ymin"].as_f64().unwrap_or(-2.0);
             let ymax = meta["ymax"].as_f64().unwrap_or(2.0);
 
-            // Set into in-memory field. If this fails return a descriptive error.
-            set_distance_field_from_vec(flat, rows, cols, xmin, xmax, ymin, ymax)
-                .map_err(|e| format!("failed to set builtin distance field: {}", e))?;
-            Ok((rows, cols, xmin, xmax, ymin, ymax))
+            let data = Array2::from_shape_vec((rows, cols), flat)
+                .map_err(|e| format!("failed to decode builtin distance field: {}", e))?;
+            Ok(DistanceField { data, xmin, xmax, ymin, ymax, identity: OnceLock::new() })
         }
         other => Err(format!("unknown builtin distance field: {}", other)),
     }
+}
+
+/// Stable content identity of the currently installed raster, including its
+/// dimensions and world-coordinate extent. Cached with the immutable field,
+/// so project loading does not repeatedly hash the 4 MiB built-in raster.
+/// Unlike the process-local generation, this identity survives save/load.
+pub fn distance_field_identity() -> Result<String, String> {
+    let guard = read_or_load_default()?;
+    let field = guard.field.as_ref().ok_or("distance field not loaded")?;
+    Ok(field.identity.get_or_init(|| {
+        let mut bytes = Vec::with_capacity(field.data.len() * 4);
+        for value in &field.data { bytes.extend_from_slice(&value.to_le_bytes()); }
+        raster_identity_hash(field.data.nrows(), field.data.ncols(),
+            [field.xmin, field.xmax, field.ymin, field.ymax], &bytes)
+    }).clone())
+}
+
+/// Identity of the default embedded raster, without replacing a currently
+/// installed field. Native Map projects persist this value and reject an
+/// unavailable/replaced raster rather than silently reinterpret a saved path.
+pub fn builtin_distance_field_identity() -> String {
+    static IDENTITY: Lazy<String> = Lazy::new(|| {
+        let metadata: serde_json::Value = serde_json::from_str(
+            include_str!("../data/mandelbrot_distance_1024.json")
+        ).expect("embedded raster metadata must be valid JSON");
+        let resolution = metadata["res"].as_u64().expect("embedded raster resolution") as usize;
+        let extent = [metadata["xmin"].as_f64().unwrap_or(-2.5),
+            metadata["xmax"].as_f64().unwrap_or(1.5),
+            metadata["ymin"].as_f64().unwrap_or(-2.0),
+            metadata["ymax"].as_f64().unwrap_or(2.0)];
+        raster_identity_hash(resolution, resolution, extent,
+            include_bytes!("../data/mandelbrot_distance_1024.bin"))
+    });
+    IDENTITY.clone()
+}
+
+fn raster_identity_hash(rows: usize, cols: usize, extent: [f64; 4], bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    let mut hash = Sha256::new();
+    hash.update(b"fractalsync-distance-raster/1\0");
+    hash.update((rows as u64).to_le_bytes());
+    hash.update((cols as u64).to_le_bytes());
+    for coordinate in extent { hash.update(coordinate.to_le_bytes()); }
+    hash.update(bytes);
+    format!("{:x}", hash.finalize())
 }
 
 /// Metadata describing the currently loaded distance field's spatial extent and
@@ -248,37 +347,6 @@ fn sample_signed_in_field(
 
     let mut out = Vec::with_capacity(points.len());
 
-    // helper to evaluate bicubic interpolation at arbitrary (fx,fy) pixel coords
-    fn eval_bicubic_at(df: &DistanceField, fx: f64, fy: f64, h: f64, w: f64) -> f32 {
-        let x0 = fx.floor() as isize;
-        let y0 = fy.floor() as isize;
-        let sx = fx - x0 as f64;
-        let sy = fy - y0 as f64;
-        fn cubic_kernel(x: f64) -> f64 {
-            let ax = x.abs();
-            if ax <= 1.0 { 1.5 * ax * ax * ax - 2.5 * ax * ax + 1.0 }
-            else if ax < 2.0 { -0.5 * ax * ax * ax + 2.5 * ax * ax - 4.0 * ax + 2.0 }
-            else { 0.0 }
-        }
-        let mut sum = 0.0f64;
-        let mut wsum = 0.0f64;
-        for j in -1isize..=2isize {
-            let wy = cubic_kernel((j as f64) - sy);
-            let y_idx = (y0 + j).clamp(0, (h - 1.0) as isize) as usize;
-            for i in -1isize..=2isize {
-                let wx = cubic_kernel((i as f64) - sx);
-                let x_idx = (x0 + i).clamp(0, (w - 1.0) as isize) as usize;
-                let val = df.data[[y_idx, x_idx]] as f64;
-                let weight = wx * wy;
-                sum += val * weight;
-                wsum += weight;
-            }
-        }
-        if wsum.abs() > 0.0 {
-            (sum / wsum) as f32
-        } else { 0.0 }
-    }
-
     for point in points {
         let xr = point.re;
         let yr = point.im;
@@ -318,11 +386,68 @@ fn sample_signed_in_field(
             // caused by the winning offset switching as c moved). Outside the
             // box the edge value is positive so adding outside_dist keeps it
             // positive.
-            let s = eval_bicubic_at(df, fx, fy, h, w) + outside_dist as f32;
+            let s = eval_bicubic_at(df, fx, fy, h, w) as f32 + outside_dist as f32;
             out.push(s);
         }
     }
     out
+}
+
+// helper to evaluate bicubic interpolation at arbitrary (fx,fy) pixel coords
+fn eval_bicubic_at(df: &DistanceField, fx: f64, fy: f64, h: f64, w: f64) -> f64 {
+    let x0 = fx.floor() as isize;
+    let y0 = fy.floor() as isize;
+    let sx = fx - x0 as f64;
+    let sy = fy - y0 as f64;
+    fn cubic_kernel(x: f64) -> f64 {
+        let ax = x.abs();
+        if ax <= 1.0 { 1.5 * ax * ax * ax - 2.5 * ax * ax + 1.0 }
+        else if ax < 2.0 { -0.5 * ax * ax * ax + 2.5 * ax * ax - 4.0 * ax + 2.0 }
+        else { 0.0 }
+    }
+    let mut sum = 0.0f64;
+    let mut wsum = 0.0f64;
+    for j in -1isize..=2isize {
+        let wy = cubic_kernel((j as f64) - sy);
+        let y_idx = (y0 + j).clamp(0, (h - 1.0) as isize) as usize;
+        for i in -1isize..=2isize {
+            let wx = cubic_kernel((i as f64) - sx);
+            let x_idx = (x0 + i).clamp(0, (w - 1.0) as isize) as usize;
+            let val = df.data[[y_idx, x_idx]] as f64;
+            let weight = wx * wy;
+            sum += val * weight;
+            wsum += weight;
+        }
+    }
+    if wsum.abs() > 0.0 {
+        sum / wsum
+    } else { 0.0 }
+}
+
+/// Opt-in authoring sampler. The raster coefficients are still f32, but all
+/// interpolation arithmetic and outputs remain f64. Avoiding an output
+/// quantization staircase is necessary before differentiating sampled geometry.
+/// The legacy sampler retains its exact rounding and bilinear arithmetic.
+pub fn sample_signed_distance_field_f64(points: &[num_complex::Complex64]) -> Result<Vec<f64>, String> {
+    let guard = read_or_load_default()?;
+    let df = guard.field.as_ref().ok_or_else(|| "distance field not loaded".to_string())?;
+    let (h,w) = (df.data.nrows() as f64, df.data.ncols() as f64);
+    let (dx,dy) = (df.xmax-df.xmin,df.ymax-df.ymin);
+    Ok(points.iter().map(|p| {
+        let extra_x = if p.re < df.xmin { df.xmin-p.re } else if p.re > df.xmax { p.re-df.xmax } else { 0.0 };
+        let extra_y = if p.im < df.ymin { df.ymin-p.im } else if p.im > df.ymax { p.im-df.ymax } else { 0.0 };
+        let outside = (extra_x*extra_x + extra_y*extra_y).sqrt();
+        let (fx,fy) = (raster_pixel(p.re,df.xmin,dx,w),raster_pixel(p.im,df.ymin,dy,h));
+        let value = if h < 4.0 || w < 4.0 {
+            let (x0,y0) = (fx.floor() as usize,fy.floor() as usize);
+            let (x1,y1) = ((x0+1).min(w as usize-1),(y0+1).min(h as usize-1));
+            let (sx,sy) = (fx-x0 as f64,fy-y0 as f64);
+            let a = df.data[[y0,x0]] as f64 * (1.0-sx) + df.data[[y0,x1]] as f64 * sx;
+            let b = df.data[[y1,x0]] as f64 * (1.0-sx) + df.data[[y1,x1]] as f64 * sx;
+            a * (1.0-sy) + b * sy
+        } else { eval_bicubic_at(df,fx,fy,h,w) };
+        value + outside
+    }).collect())
 }
 
 fn raster_pixel(position: f64, minimum: f64, span: f64, count: f64) -> f64 {

@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "fps": 60,
+  "parameter": "camera_rotation",
+  "space": "unwrapped_radians",
+  "interval": "half_open",
+  "spans": [
+    {
+      "first_frame": 23940,
+      "end_frame_exclusive": 24057,
+      "start_seconds": 399.0,
+      "end_seconds": 400.95,
+      "value": 8.472380676492689,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 399.0,
+          "value": 8.472380676492689
+        },
+        {
+          "time_seconds": 400.95,
+          "value": 8.472380676492689
+        }
+      ],
+      "source_evidence": "human-held-camera.json: held vocal incoming rotation",
+      "dependency": "inherited or computed from earlier rotation; not an independent global angle"
+    },
+    {
+      "first_frame": 26313,
+      "end_frame_exclusive": 26999,
+      "start_seconds": 438.55,
+      "end_seconds": 449.98333333333335,
+      "value": 24.526447595273755,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 438.55,
+          "value": 24.526447595273755
+        },
+        {
+          "time_seconds": 449.98333333333335,
+          "value": 24.526447595273755
+        }
+      ],
+      "source_evidence": "finale-camera-drives.json: inherited finale entrance rotation",
+      "dependency": "inherited or computed from earlier rotation; not an independent global angle"
+    },
+    {
+      "first_frame": 31249,
+      "end_frame_exclusive": 31620,
+      "start_seconds": 520.8166666666667,
+      "end_seconds": 527.0,
+      "value": 29.025433138934257,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 520.8166666666667,
+          "value": 29.025433138934257
+        },
+        {
+          "time_seconds": 527.0,
+          "value": 29.025433138934257
+        }
+      ],
+      "source_evidence": "pinch-camera.json: incoming rotation before alignment",
+      "dependency": "inherited or computed from earlier rotation; not an independent global angle"
+    },
+    {
+      "first_frame": 31860,
+      "end_frame_exclusive": 33856,
+      "start_seconds": 531.0,
+      "end_seconds": 564.2666666666667,
+      "value": 29.845130209103033,
+      "interpolation": "constant",
+      "nodes": [
+        {
+          "time_seconds": 531.0,
+          "value": 29.845130209103033
+        },
+        {
+          "time_seconds": 564.2666666666667,
+          "value": 29.845130209103033
+        }
+      ],
+      "source_evidence": "outro-camera-components.json: final vertical alignment",
+      "dependency": "inherited or computed from earlier rotation; not an independent global angle"
+    }
+  ],
+  "limitations": "Stored rotation holds are source-defined and inherited/computed; editing upstream state must recompute their values. Stateful zoom-gated rotation elsewhere is not represented. Browser/offline render may differ."
+}

@@ -1,0 +1,224 @@
+{
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "generator_band_sha256": "7a5b3a9c8fd6bbb297d824ef3782f237aa195b028fbd15c02b6f4da80e204884",
+  "generator": "runtime-core/examples/rehearse_lateralus_full.rs",
+  "verification": "Seed c compared against approved score per-scene. Fourteen complete scenes match a regenerated baseline; later edited segments are checked against saved snapshots or independently recomputed, with scope recorded in each note. Other parameters were not compared. Descriptions are informational; nonlinear formulas are not yet editable routes.",
+  "notes": [
+    {
+      "scene": "Intro",
+      "parameters": [
+        "seed_real",
+        "seed_imag",
+        "cyan_offset",
+        "magenta_offset"
+      ],
+      "summary": "Low RMS drives the radius of the intro orbit; the real-axis arrival blends to the swell. This is radial motion, not a cyan/magenta decomposition.",
+      "max_seed_error": 0.0
+    },
+    {
+      "scene": "Instrumental chorus",
+      "parameters": [
+        "seed_real",
+        "seed_imag",
+        "cyan_offset"
+      ],
+      "summary": "Low RMS drives shore-normal motion and a cyan scaling offset; the home position also moves. High RMS affects brightness.",
+      "max_seed_error": 0.0
+    },
+    {
+      "scene": "Verse 1",
+      "parameters": [
+        "seed_real",
+        "seed_imag",
+        "cyan_offset",
+        "magenta_offset"
+      ],
+      "summary": "Low RMS drives cyan scaling; high RMS drives magenta turning, combined with slow wander and scaled to the lobe. Geodesic transfers blend the contributions.",
+      "max_seed_error": 1.65e-15
+    },
+    {
+      "scene": "Pre-chorus 1",
+      "parameters": [
+        "seed_real",
+        "seed_imag",
+        "cyan_offset",
+        "magenta_offset"
+      ],
+      "summary": "The verse low/cyan and high/magenta motions continue, while hi-hat attacks push toward the magenta lobe boundary; the combination is nonlinear.",
+      "max_seed_error": 5.55e-17
+    },
+    {
+      "scene": "Connected instrumental lead-in",
+      "parameters": [
+        "seed_real",
+        "seed_imag"
+      ],
+      "summary": "Low RMS modulates motion through the cardioid multiplier. This is not a verified cyan/magenta decomposition.",
+      "max_seed_error": 7.86e-17
+    },
+    {
+      "scene": "Verse 2",
+      "parameters": [
+        "seed_real",
+        "seed_imag",
+        "cyan_offset",
+        "magenta_offset"
+      ],
+      "summary": "Low RMS drives cyan scaling and high RMS drives magenta turning. The historical hi-hat attack uses a lyric-row index and is zero in this studio verse. The combined direction and gain are clipped to the lobe boundary; transfers blend contributions.",
+      "max_seed_error": 1.31e-15
+    },
+    {
+      "scene": "Pre-chorus 2",
+      "parameters": [
+        "seed_real",
+        "seed_imag",
+        "cyan_offset",
+        "magenta_offset"
+      ],
+      "summary": "Low and high RMS drive the underlying cyan/magenta motion; low RMS and low-band attacks push toward the magenta lobe boundary. Guitar drives zoom separately.",
+      "max_seed_error": 1.58e-16
+    },
+    {
+      "scene": "Connected lead-in to chorus 2",
+      "parameters": [
+        "seed_real",
+        "seed_imag"
+      ],
+      "summary": "The intended smoothed-low cardioid multiplier input reads lyric-row index 31 rather than the current frame; that early recorded value is zero in this studio lead-in. This is not a cyan/magenta decomposition.",
+      "max_seed_error": 0.0
+    },
+    {
+      "scene": "Chorus 2",
+      "parameters": [
+        "seed_real",
+        "seed_imag"
+      ],
+      "summary": "Low RMS modulates the radius of an exterior-cardioid trajectory after the entrance. This is not a verified cyan/magenta decomposition.",
+      "max_seed_error": 0.0
+    },
+    {
+      "scene": "Guitar solo 1",
+      "parameters": [
+        "seed_real",
+        "seed_imag",
+        "cyan_offset",
+        "magenta_offset"
+      ],
+      "summary": "Low RMS modulates the four-bar orbit radius and the cyan scaling offset; high RMS drives magenta turning. The orbit anchor also drifts slowly.",
+      "max_seed_error": 0.0
+    },
+    {
+      "scene": "Bridge hi-hats",
+      "parameters": [
+        "seed_real",
+        "seed_imag"
+      ],
+      "summary": "A timed six-eighth pulse and low RMS move c along the real axis as the anchor travels. The five-eighth motion drives camera zoom.",
+      "max_seed_error": 0.0
+    },
+    {
+      "scene": "Bridge guitar",
+      "parameters": [
+        "seed_real",
+        "seed_imag"
+      ],
+      "summary": "A timed six-eighth pulse and low RMS move c along the real axis as the anchor travels. The five-eighth motion drives camera zoom.",
+      "max_seed_error": 0.0
+    },
+    {
+      "scene": "Bridge vocals",
+      "parameters": [
+        "seed_real",
+        "seed_imag"
+      ],
+      "summary": "A timed six-eighth pulse and low RMS move c along the real axis as the anchor travels. The five-eighth motion drives camera zoom.",
+      "max_seed_error": 0.0
+    },
+    {
+      "scene": "Held chords",
+      "parameters": [
+        "seed_real",
+        "seed_imag",
+        "cyan_offset",
+        "magenta_offset"
+      ],
+      "summary": "Low RMS drives cyan scaling and an inverse-low magenta offset over slow drift; a scripted fade later moves c outward.",
+      "max_seed_error": 0.0
+    },
+    {
+      "scene": "Post-chorus 2",
+      "parameters": [
+        "seed_real",
+        "seed_imag",
+        "cyan_offset",
+        "magenta_offset"
+      ],
+      "summary": "Early: low RMS drives orbit radius and high RMS increasingly perturbs the imaginary direction. From 4:40 c transitions to an accelerating outside-cardioid path; its small wobble is derived from the previous recorded motion using an offline Gaussian filter, not a directly recomputed RMS route. The final two frames snap toward the bridge.",
+      "max_seed_error": 7.22e-15,
+      "verification_scope": "273\u2013290s independently reconstructed from historical snapshots, bands and session commands; later bridge frames match the generator."
+    },
+    {
+      "scene": "Quiet polymetric bridge",
+      "parameters": [
+        "seed_real",
+        "seed_imag"
+      ],
+      "summary": "The post-chorus snaps onto the bridge target and holds it for the first second; then a timed six-eighth pulse and low RMS move c along the real axis as the anchor travels.",
+      "max_seed_error": 0.0,
+      "verification_scope": "273\u2013290s independently reconstructed from historical snapshots, bands and session commands; later bridge frames match the generator."
+    },
+    {
+      "scene": "Bridge kick and snare",
+      "parameters": [
+        "seed_real",
+        "seed_imag"
+      ],
+      "summary": "Until 6:10, a timed six-eighth pulse and low RMS drive c on the real axis; an armed low-band kick envelope adds the thump. The last two seconds ease into the spiral transition.",
+      "max_seed_error": 0.0,
+      "verification_scope": "Generator matched 338.78\u2013370s; 370\u2013372s matches the saved spiral journey."
+    },
+    {
+      "scene": "Swing on the spiral",
+      "parameters": [
+        "seed_real",
+        "seed_imag",
+        "cyan_offset"
+      ],
+      "summary": "A timed smooth path completes its move to the spiral at 6:17. Low RMS adds a cyan-direction perturbation afterward; that response fades toward a fixed seed from about 6:21 to 6:35.",
+      "max_seed_error": 0.0,
+      "verification_scope": "372\u2013399s matches saved spiral-tamed-gradient seed, with the timed move and taper defined by session edits."
+    },
+    {
+      "scene": "Human - held vocal",
+      "parameters": [
+        "seed_real",
+        "seed_imag"
+      ],
+      "summary": "A timed, accelerating seed path starts at 6:39.2 and reaches the drum-fill handoff with matched derivatives; no direct audio driver is established for this held-vocal seed path.",
+      "max_seed_error": 0.0,
+      "verification_scope": "399\u2013400.95s matches saved human-delayed-acceleration seed; the path is defined by a recorded spline."
+    },
+    {
+      "scene": "Human - drum fill",
+      "parameters": [
+        "seed_real",
+        "seed_imag"
+      ],
+      "summary": "The held-vocal acceleration blends into the recorded fill path; its inherited low- and high-band response has not yet been separated from the retiming and handoff.",
+      "max_seed_error": 0.0,
+      "verification_scope": "400.95\u2013405.3s matches saved human-delayed-acceleration seed; exact constituent routing remains unseparated."
+    },
+    {
+      "scene": "Guitar solo 2",
+      "parameters": [
+        "seed_real",
+        "seed_imag",
+        "cyan_offset",
+        "magenta_offset"
+      ],
+      "summary": "Through 7:12, low RMS modulates the orbit radius and cyan scaling, and high RMS drives magenta turning. From 7:12 to the finale entrance, low drives cyan and high drives magenta along a timed two-stop route; their original Gaussian filters use future samples.",
+      "max_seed_error": 0.0,
+      "verification_scope": "405.3\u2013432s matches original generator; 432\u2013439s independently reproduced with original pitstop inputs."
+    }
+  ]
+}

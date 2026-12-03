@@ -1,0 +1,11 @@
+{
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "source_script_sha256": "34b3e776e86a3f605f32d582b8829d8e388dab3116a2840695aac29d4980a55d",
+  "frames": 141,
+  "reference_amplitude": 0.012,
+  "tested_amplitudes": {
+    "0.006": 6.456254894947499e-14,
+    "0.024": 1.6831834433245205e-14
+  },
+  "scope": "Fixed amplitude only; original studio offline seed chain and captured pre-runaway source."
+}

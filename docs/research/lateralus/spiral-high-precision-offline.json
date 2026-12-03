@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "reference_sha256": "adffe194b82d462c536c2dc88b2cb5f1e7c1b3d413265abfdeee2b4687108565",
+  "input_sha256": "e76feb127adbad430dbfc2b445adff47b0b4bc206012037c8b6bea88d4355f67",
+  "working_decimal_digits": 100,
+  "trajectory_frames": 2031,
+  "inverse_depth": 250,
+  "initial_landmark_real": "-0.5428088446884599615778764922138011205883366623040534511250627968269005179528672315284349553105316706",
+  "initial_landmark_imag": "1.049824681655980579171391355257255258235455147894620994493023682433964225968993684322326327135004872",
+  "difference_from_saved_binary64": "1.83746276900824e-16",
+  "recovered_levels": 250,
+  "first_forward_error_over_1e-6": null,
+  "maximum_forward_error": "1.91413970890929e-11",
+  "minimum_inverse_radicand": "0.00581663756581628",
+  "limitations": "Offline computation uses the entire future seed trajectory and exact binary64 seed inputs; high-precision state is not a causal initializer for a new performance."
+}
