@@ -130,6 +130,7 @@ struct Clock {
     key: (u64, u64),
     theta: f64,
     hz: f64,
+    held: usize,
 }
 
 fn advance(previous: Option<Clock>, candidate: Candidate) -> (Clock, bool) {
@@ -140,10 +141,40 @@ fn advance(previous: Option<Clock>, candidate: Candidate) -> (Clock, bool) {
         if residual.abs() <= PI / 2.0 {
             // Limited phase correction cannot reverse this clock.
             let correction = (0.15 * residual).clamp(-0.2 * delta, 0.2 * delta);
-            return (Clock { key: candidate.key, theta: predicted + correction, hz: candidate.hz }, false);
+            return (Clock { key: candidate.key, theta: predicted + correction, hz: candidate.hz, held: 0 }, false);
         }
     }
-    (Clock { key: candidate.key, theta: candidate.phase, hz: candidate.hz }, true)
+    (Clock { key: candidate.key, theta: candidate.phase, hz: candidate.hz, held: 0 }, true)
+}
+
+/// Hold only the same surviving identities, for a fixed bounded duration.
+/// Never assimilate target evidence under a held clock. A changed identity
+/// or large reacquisition phase residual creates a new epoch.
+fn clock_step(bank: &CycleBank, modes: &[CycleMode], old: Option<Clock>, hold_ticks: usize) -> Option<(Clock, bool)> {
+    let candidate = nominate(bank, modes, old.map(|c| c.key));
+    if let Some(previous) = old {
+        if let Some(c) = candidate.filter(|c| c.key == previous.key) {
+            return Some(advance(Some(previous), c));
+        }
+        let surviving = modes.iter().any(|m| m.id == previous.key.0)
+            && modes.iter().any(|m| m.id == previous.key.1);
+        if surviving && previous.held < hold_ticks {
+            return Some((Clock {
+                theta: previous.theta + TAU * previous.hz * DT,
+                held: previous.held + 1,
+                ..previous
+            }, false));
+        }
+    }
+    candidate.map(|c| advance(None, c))
+}
+
+#[derive(Clone, Copy)]
+struct Policy {
+    name: &'static str,
+    q_cycles: f64,
+    center: bool,
+    hold_ticks: usize,
 }
 
 fn mode_basis(modes: &[CycleMode], delta: f64) -> Vec<f64> {
@@ -177,11 +208,11 @@ struct Pending {
     origin: f64,
 }
 
-fn run(f: Fixture, include_target_in_bank: bool) -> Value {
+fn run(f: Fixture, include_target_in_bank: bool, policy: Policy) -> Value {
     let mut cfg = CycleBankConfig::default();
     cfg.f_min_hz = 0.35;
     cfg.f_max_hz = 6.0;
-    cfg.q_cycles = 2.0;
+    cfg.q_cycles = policy.q_cycles;
     let mut bank = CycleBank::new(cfg);
     let mut oracle: Vec<Fit> = [FULL.as_slice(), PAIR.as_slice(), FULL.as_slice(), FULL.as_slice(), FULL.as_slice()]
         .iter().map(|h| Fit::new(1 + 2 * h.len())).collect();
@@ -201,6 +232,12 @@ fn run(f: Fixture, include_target_in_bank: bool) -> Value {
     let mut scored_targets = 0;
     let mut nominated = 0;
     let mut nominations_after_split = 0;
+    let mut held_ticks = 0;
+    let mut held_forecasts = 0;
+    let mut direct_forecasts = 0;
+    let mut phase_origin = 0.0;
+    let mut phase_error = Error::default();
+    let mut center_state: Option<[f64; 3]> = None;
     let mut resets = 0;
     let mut freq_sse = 0.0;
     let mut freq_n = 0;
@@ -257,9 +294,21 @@ fn run(f: Fixture, include_target_in_bank: bool) -> Value {
         // Keep a fixed channel schema. The main experiment uses anchor
         // channels only; a second steady fixture exposes the target as a
         // separate channel, so its other detected modes can enter the baseline.
-        let mut channels = vec![CycleEvidenceChannel::new("anchor_a", a), CycleEvidenceChannel::new("anchor_b", b)];
+        let mut values = [a, b, target.unwrap_or(0.0)];
+        if policy.center {
+            // Causal mean removal, 4 s e-folding time, initialized from
+            // the first observed sample. No true DC or future mean used.
+            let means = center_state.get_or_insert(values);
+            let w = -(-DT / 4.0).exp_m1();
+            for (mean, value) in means.iter_mut().zip(values.iter_mut()) {
+                *mean += w * (*value - *mean);
+                *value -= *mean;
+            }
+        }
+        let mut channels = vec![CycleEvidenceChannel::new("anchor_a", values[0]), CycleEvidenceChannel::new("anchor_b", values[1])];
         if include_target_in_bank {
-            channels.push(CycleEvidenceChannel::new("accent", target.expect("unmasked comparison")));
+            assert!(target.is_some(), "target-visible fixture must be unmasked");
+            channels.push(CycleEvidenceChannel::new("accent", values[2]));
         }
         bank.observe(&CycleObservation {
             sample_index: j as u64 * HOP_LENGTH as u64,
@@ -273,26 +322,45 @@ fn run(f: Fixture, include_target_in_bank: bool) -> Value {
             mode_count_sum += modes.len();
             mode_count_n += 1;
         }
-        if let Some(c) = nominate(&bank, &modes, old_clock.map(|c| c.key)) {
-            let (clock, fresh) = advance(old_clock, c);
-            if t >= 12.0 {
-                nominated += 1;
-                if f.split && t >= 30.0 {
-                    nominations_after_split += 1;
-                }
-                freq_n += 1;
-                freq_sse += (clock.hz - hz).powi(2);
-            }
+        // Independent all-observed-mode baseline: no common-clock
+        // nomination required. Reset on a change in the active identity set;
+        // weight in wall time at the declared nominal scale.
+        let active: Vec<CycleMode> = modes.iter().filter(|m| m.confidence >= 0.15 && m.missing_observations == 0).cloned().collect();
+        let ids: Vec<u64> = active.iter().map(|m| m.id).collect();
+        if ids != mode_ids {
+            all_fit = Fit::new(1 + 2 * ids.len());
+            mode_ids = ids;
+        }
+        if !mode_ids.is_empty() && all_fit.update(TAU * NOMINAL * DT, &mode_basis(&active, 0.0), target, 8) {
+            forecasts[9] = all_fit.forecast(&mode_basis(&active, horizon));
+        }
+
+        if let Some((clock, fresh)) = clock_step(&bank, &modes, old_clock, policy.hold_ticks) {
             if fresh {
                 resets += 1;
                 bank_full = Fit::new(17);
                 bank_pair = Fit::new(5);
-                mode_ids.clear();
-                all_fit = Fit::new(1);
-            } else {
+                // Ground-truth use ONLY for post-hoc circular error metrics.
+                phase_origin = wrap(clock.theta - theta);
+            }
+            if t >= 12.0 {
+                if clock.held == 0 {
+                    nominated += 1;
+                    if f.split && t >= 30.0 {
+                        nominations_after_split += 1;
+                    }
+                    freq_n += 1;
+                    freq_sse += (clock.hz - hz).powi(2);
+                } else {
+                    held_ticks += 1;
+                }
+                phase_error.add(wrap(clock.theta - theta - phase_origin), 0.0);
+            }
+            if !fresh {
                 let delta = clock.theta - old_clock.unwrap().theta;
-                let u = bank_full.update(delta, &basis(clock.theta, &FULL), target, 8);
-                let v = bank_pair.update(delta, &basis(clock.theta, &PAIR), target, 8);
+                let observation = if clock.held == 0 { target } else { None };
+                let u = bank_full.update(delta, &basis(clock.theta, &FULL), observation, 8);
+                let v = bank_pair.update(delta, &basis(clock.theta, &PAIR), observation, 8);
                 if u && v {
                     let future = clock.theta + TAU * clock.hz * horizon;
                     forecasts[7] = bank_full.forecast(&basis(future, &FULL));
@@ -301,22 +369,17 @@ fn run(f: Fixture, include_target_in_bank: bool) -> Value {
                     if let Some(beta) = bank_full.coefficients() {
                         bank_groups = grouped_energy(beta, &FULL, 60);
                     }
-                    let active: Vec<CycleMode> = modes.iter().filter(|m| m.confidence >= 0.15 && m.missing_observations == 0).cloned().collect();
-                    let ids: Vec<u64> = active.iter().map(|m| m.id).collect();
-                    if ids != mode_ids {
-                        all_fit = Fit::new(1 + 2 * ids.len());
-                        mode_ids = ids;
+                    if t >= 12.0 && j + HOPS <= (52.0 / DT).floor() as usize && forecasts[7].is_some() {
+                        if clock.held == 0 { direct_forecasts += 1; } else { held_forecasts += 1; }
                     }
-                    if !mode_ids.is_empty() && all_fit.update(delta, &mode_basis(&active, 0.0), target, 8) {
-                        forecasts[9] = all_fit.forecast(&mode_basis(&active, horizon));
-                    }
+                    old_clock = Some(clock);
                 } else {
-                    // Reject rather than bridge an invalid phase advance.
+                    // Do not silently drop this origin from other baselines.
                     old_clock = None;
-                    continue;
                 }
+            } else {
+                old_clock = Some(clock);
             }
-            old_clock = Some(clock);
         } else {
             old_clock = None;
         }
@@ -336,11 +399,16 @@ fn run(f: Fixture, include_target_in_bank: bool) -> Value {
     }
     json!({
         "fixture": f.name, "bank_observes_target": include_target_in_bank,
+        "policy": policy.name, "q_cycles": policy.q_cycles, "causal_center": policy.center, "hold_ticks": policy.hold_ticks,
         "hop_seconds": DT, "horizon_hops": HOPS, "horizon_seconds": HOPS as f64 * DT,
         "eligible_origins": eligible_origins, "scored_targets": scored_targets,
         "nominated_ticks_after_warmup": nominated,
         "post_split_nominations_after_30s": nominations_after_split,
         "clock_epochs": resets,
+        "held_ticks_after_warmup": held_ticks,
+        "forecast_origins_observed_clock": direct_forecasts,
+        "forecast_origins_held_clock": held_forecasts,
+        "clock_relative_phase_error": phase_error.record(),
         "common_frequency_rmse_hz": (freq_n > 0).then(|| (freq_sse / freq_n as f64).sqrt()),
         "mean_observed_modes_after_warmup": mode_count_sum as f64 / mode_count_n as f64,
         "forecasts": NAMES.iter().zip(errors).map(|(n, e)| ((*n).to_string(), e.record())).collect::<serde_json::Map<String, Value>>(),
@@ -393,16 +461,28 @@ fn phase_fit_guards_and_causal_prefix() {
 fn measured_causal_phase_structure() {
     let steady = Fixture { name: "steady", drift: 0.0, shift: false, masked: false, anchor_loss: false, split: false };
     let drift = Fixture { name: "tempo_drift", drift: 0.08, ..steady };
+    // Follow-up ablations declared after the initial zero-coverage run.
+    // The first two settings isolate filter bandwidth; centering and bounded
+    // hold are then independently varied. This is exploratory, not held-out.
+    let strict_q2 = Policy { name: "raw_q2_strict", q_cycles: 2.0, center: false, hold_ticks: 0 };
+    let strict_q4 = Policy { name: "raw_q4_strict", q_cycles: 4.0, ..strict_q2 };
+    let centered = Policy { name: "centered_q4_strict", center: true, ..strict_q4 };
+    let hold_raw = Policy { name: "raw_q4_hold", hold_ticks: 32, ..strict_q4 };
+    let hold_center = Policy { name: "centered_q4_hold", center: true, ..hold_raw };
+    for policy in [strict_q2, strict_q4, centered, hold_raw, hold_center] {
+        emit(&run(steady, false, policy));
+        emit(&run(drift, false, policy));
+    }
     for fixture in [
-        steady, drift,
         Fixture { name: "phase_change", shift: true, ..drift },
         Fixture { name: "omissions_and_mask", masked: true, ..drift },
         Fixture { name: "anchor_loss", anchor_loss: true, ..drift },
         Fixture { name: "split_relation", split: true, ..drift },
     ] {
-        emit(&run(fixture, false));
+        emit(&run(fixture, false, hold_center));
     }
-    emit(&run(steady, true));
+    emit(&run(steady, true, hold_center));
+    emit(&run(drift, true, hold_center));
 }
 
 #[test]
