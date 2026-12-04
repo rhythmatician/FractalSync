@@ -263,8 +263,9 @@ The following remain separate:
   criteria.
 * Formalizing the curved-Shore functional-analytic branch and local minimum.
 
-The full module inventory and transitive axiom audit are recorded in
-[formal/README.md](../../formal/README.md) and [verification.md](verification.md).
+The [Lean catalog](../../formal/tools/CATALOG.md) records current declarations;
+the [formal README](../../formal/README.md) and [verification record](verification.md)
+describe the transitive axiom audit and its historical checks.
 
 | New module | Explicit proved theorem/lemma declarations |
 | --- | ---: |

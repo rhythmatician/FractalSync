@@ -1,5 +1,8 @@
 # Mathematical research progress
 
+The [principal results index](principal-results.md) groups selected checked
+results by mathematical significance, with hypotheses and limitations.
+
 PR #349: [Shared perceptual phase structure](perceptual-phase-geometry.md)
 connects multiscale texture, finite-horizon phase relations and local log-polar
 Julia geometry. Independent numerical checks preserve complex asymmetry,
@@ -83,8 +86,8 @@ reproduction commands and quantitative results for those experiments.
 
 Each note states assumptions and distinguishes kernel-checked claims from
 conventional proofs and unresolved obligations. The
-[formal theorem inventory](../../formal/README.md) identifies the exact subset
-actually verified by Lean. The independent numerical checks in `formal/checks/`
+[Lean declaration catalog](../../formal/tools/CATALOG.md) provides the checked
+statements and their dependencies. The independent numerical checks in `formal/checks/`
 exercise analytic models and counterexamples; they do not certify the current
 GeometryProvider, Julia renderer, Controls, or floating-point implementation.
 
@@ -170,8 +173,8 @@ claimed by the current proof files.
 ## Relationship to the existing Lean issues
 
 The pinned package passes `lake build --wfail` and the transitive axiom audit.
-See the [formal inventory](../../formal/README.md) for current counts and the
-scope of each statement, and the [verification record](verification.md) for
+See the [Lean catalog](../../formal/tools/CATALOG.md) for current declarations and
+their statements, and the [verification record](verification.md) for
 earlier checkpoints.
 
 The optional Lean LSP server is registered in the repository

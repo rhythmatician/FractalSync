@@ -1,0 +1,17 @@
+name = "fractalsync_docbuild"
+version = "0.1.0"
+packagesDir = "../.lake/packages"
+
+[[require]]
+name = "fractalsync_formal"
+path = "../"
+
+[[require]]
+name = "doc-gen4"
+git = "https://github.com/leanprover/doc-gen4.git"
+rev = "v4.24.0"
+
+[[lean_exe]]
+name = "project-docs"
+root = "ProjectDocs"
+supportInterpreter = true

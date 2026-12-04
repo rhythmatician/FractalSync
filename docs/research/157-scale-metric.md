@@ -207,7 +207,7 @@ exact positive definiteness. These theorems do not certify that every valid
 exact metric passes that threshold.
 
 The accepted Lean declarations and their precise verification boundary are
-listed in [the formal inventory](../../formal/README.md).
+listed in [the historical formal inventory](../../formal/HISTORICAL-INVENTORY.md).
 
 For the authoring setup in #157, Lean and the pinned optional LSP/MCP server
 were installed and the real stdio diagnostics/theorem smoke test passed.

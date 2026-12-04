@@ -343,7 +343,7 @@ response-series estimates, length comparisons, and observable-specific bounds.
 
 ## Verification and application obligations
 
-The [formal inventory](../../formal/README.md) records the exact checked
+The [historical formal inventory](../../formal/HISTORICAL-INVENTORY.md) records the checked
 modules and declaration counts. Verification uses the repository's unchanged
 Lean 4.24.0 and Mathlib pins, with the full package build and transitive axiom
 audit. The standard axiom allowlist remains unchanged.

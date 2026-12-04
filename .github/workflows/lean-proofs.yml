@@ -18,7 +18,7 @@ permissions:
 jobs:
   proofs:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Build pinned Lean package
@@ -32,3 +32,25 @@ jobs:
       - name: Audit transitive axioms
         working-directory: formal
         run: lake env lean Audit.lean
+      - name: Prepare catalog environment
+        run: python3 -m venv .venv
+      - name: Test catalog tooling
+        run: .venv/bin/python -m unittest discover -s formal/tools -p test_catalog.py
+      - name: Test project documentation selection
+        working-directory: formal/docbuild
+        run: ../../.venv/bin/python -m unittest test_project_docs
+      - name: Generate and validate declaration catalog
+        working-directory: formal
+        run: |
+          lake env lean ExtractCatalog.lean
+          ../.venv/bin/python tools/catalog.py .lake/fractalsync-declarations.json .lake/fractalsync-catalog.json --inventory .lake/fractalsync-inventory.md
+      - name: Upload declaration catalog
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-declaration-catalog
+          path: |
+            formal/.lake/fractalsync-catalog.json
+            formal/.lake/fractalsync-inventory.md
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7

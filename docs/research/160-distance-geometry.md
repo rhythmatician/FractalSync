@@ -19,7 +19,7 @@ No novelty claim is made. See the
 [pairwise metric and limit formalization](160-pairwise-metric-limit.md),
 [intrinsic curve length and minimizers](160-intrinsic-length.md),
 [flat-Shore geometry](160-flat-shore.md), and
-[exact theorem inventory](../../formal/README.md).
+[historical theorem inventory](../../formal/HISTORICAL-INVENTORY.md).
 
 ## 1. Setting
 
@@ -442,8 +442,8 @@ minimizing AC paths, and the full nearest-Shore segment classification in
 strictly convex finite-dimensional normed spaces. Cut-locus results and the
 curved-Shore bifurcation remain conventional, with the precise
 coordinate-curvature boundary labeled in the
-[flat-Shore note](160-flat-shore.md). The exact formal boundary is
-maintained in [formal/README.md](../../formal/README.md).
+[flat-Shore note](160-flat-shore.md). The checked declarations and statements
+are available through the [Lean catalog](../../formal/tools/CATALOG.md).
 
 The [flat Euclidean bridge](160-flat-intrinsic.md) now connects that explicit
 coordinate metric to this AC path-infimum construction. The subsequent
@@ -492,7 +492,7 @@ distance to the Shore, the actual proper length metric and its minimizing
 paths, and the componentwise zero-floor limit. The conventional comparison
 with the scale-only metric gives the stated factor $\sqrt{1+a^2}$.
 The lower-dimensional examples distinguish the smooth curvature formulas
-from behavior at a nonsmooth distance stratum. [Formal inventory](../../formal/README.md)
+from behavior at a nonsmooth distance stratum. [Lean catalog](../../formal/tools/CATALOG.md)
 
 Keep the results as an engineering theorem package. The radial formulas and
 model examples are specific to this metric family, and the prior-art check

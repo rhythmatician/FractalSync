@@ -111,7 +111,7 @@ modules. Counts include supporting lemmas and private helpers, not independent
 research results. Definitions and generated helpers enter the transitive audit
 separately. All 142 pre-existing proof module files are byte-for-byte unchanged.
 The source inventory and umbrella import graph are reconciled with the
-[formal inventory](../../formal/README.md).
+[historical formal inventory](../../formal/HISTORICAL-INVENTORY.md).
 
 ## New checked scope
 

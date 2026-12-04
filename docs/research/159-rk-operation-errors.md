@@ -187,7 +187,7 @@ machine clock is a separate implementation obligation.
 - [Concrete stage, phase, and query histories](../../formal/FractalSync/ConcretePerturbedRungeKutta.lean).
 - [Concrete signed ledger and reference-work comparison](../../formal/FractalSync/ConcretePerturbedRungeKuttaWork.lean).
 
-The [verification record](verification.md) and [module inventory](../../formal/README.md)
+The [verification record](verification.md) and [historical module inventory](../../formal/HISTORICAL-INVENTORY.md)
 give the checked package boundary. This completes the conditional local-error
 bridge for the stated one-substep profile.
 
