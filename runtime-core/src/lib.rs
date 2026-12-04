@@ -37,6 +37,8 @@ pub mod analytic_band;
 pub mod analytic_bank;
 #[cfg(feature = "experimental-analytic-band")]
 pub mod auditory_layout;
+#[cfg(feature = "experimental-analytic-band")]
+pub mod phase_harmonic;
 pub mod cycle_bank;
 pub mod two_source_gesture;
 pub mod visual_metrics;

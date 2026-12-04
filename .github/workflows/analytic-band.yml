@@ -54,7 +54,7 @@ jobs:
           wasm-bindgen --target nodejs --out-dir target/analytic-band-wasm target/wasm32-unknown-unknown/release/orbit_synth_wasm.wasm
           node scripts/check_analytic_band_wasm.cjs target/analytic-band-wasm/orbit_synth_wasm.js target/analytic-band-replay.json
       - name: Check the shared bank and recursive reference vectors
-        run: cargo test --locked --release -p runtime_core --features experimental-analytic-band --test analytic_bank_contract --test test_analytic_bank_reference --test auditory_layout_contract
+        run: cargo test --locked --release -p runtime_core --features experimental-analytic-band --test analytic_bank_contract --test test_analytic_bank_reference --test auditory_layout_contract --test phase_harmonic_contract
       - name: Generate the shared bank replay and native timings
         run: cargo run --locked --release -p runtime_core --features experimental-analytic-band --example analytic_bank_evaluation -- target/analytic-bank-replay.json --timings
       - name: Check the same bank pipeline in Node WASM
