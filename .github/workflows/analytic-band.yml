@@ -35,11 +35,15 @@ jobs:
       - name: Check streaming contracts and independent reference vectors
         run: cargo test --locked --release -p runtime_core --features experimental-analytic-band --test analytic_band_contract --test test_analytic_band_reference
       - name: Check canonical observables and rhythm scoring without the experimental filter feature
-        run: cargo test --locked --release -p runtime_core --test musical_observables_contract --test native_rhythm_metrics --example native_rhythm_evaluation
+        run: cargo test --locked --release -p runtime_core --test musical_observables_contract --test temporal_support_contract --test recent_temporal_observables --test native_rhythm_metrics --example native_rhythm_evaluation
       - name: Characterize the native rhythmic source on fixed PCM controls
         # Records coverage, ambiguity and errors, including current failures.
         # This verifies execution; it imposes no perceptual quality threshold.
-        run: cargo run --locked --release -p runtime_core --example native_rhythm_evaluation -- --output target/native-rhythm-summary.json
+        run: |
+          cargo run --locked --release -p runtime_core --example native_rhythm_evaluation -- --provider legacy --output target/native-rhythm-summary.json
+          cargo run --locked --release -p runtime_core --example native_rhythm_evaluation -- --provider recent --output target/native-rhythm-recent-summary.json
+          cargo run --locked --release -p runtime_core --example native_rhythm_evaluation -- --provider legacy --suite support --output target/native-rhythm-support-legacy-summary.json
+          cargo run --locked --release -p runtime_core --example native_rhythm_evaluation -- --provider recent --suite support --output target/native-rhythm-support-recent-summary.json
       - name: Generate native binding replay
         run: cargo run --locked --release -p runtime_core --features experimental-analytic-band --example analytic_band_replay -- target/analytic-band-replay.json
       - name: Install the binding generator pinned by Cargo.lock
@@ -85,6 +89,9 @@ jobs:
           name: analytic-bank-measurements-${{ github.sha }}
           path: |
             target/native-rhythm-summary.json
+            target/native-rhythm-recent-summary.json
+            target/native-rhythm-support-legacy-summary.json
+            target/native-rhythm-support-recent-summary.json
             target/analytic-bank-alias-summary.json
             target/analytic-bank-node-results.json
             target/analytic-bank-browser-results.json

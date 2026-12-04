@@ -9,7 +9,7 @@ auditory, authoring and learned-model evidence. Broad issues remain open.
 | 1. Generalized ERB-spaced multirate bank, #109 | Parallel modulation children in analytic-bank/2; explicit bounded ERB center layout; native two-tone counterexample for squared-envelope aliasing | Measured kernels and leakage budgets for an expanded layout, including nonlinear cross-products, actual cost and real-audio diagnostics |
 | 2. Provider-independent observables, #299 | Typed records, canonical RMS/CycleBank adapter, semantic temporal selector, prepared rhythmic source and native consumer | Additional host bindings and useful source families, with preserved provenance and actual delivery clocks |
 | 3. Modulation and phase-harmonic relationships, #109/#252 | Carrier restoration and bounded causal normalized complex moments | Support/calibration, broader controlled spectra and empirical perceptual/downstream value |
-| 4. Rhythmic sources in native choreography, #326 | Native v7 source, C³ reconstruction, editor controls and seek/export parity; nine-case controlled benchmark with frozen phase calibration and explicit coverage/recovery | Repair stale support and rate-transition behavior against the preserved baseline, then measure real-music usefulness; live capture remains separate |
+| 4. Rhythmic sources in native choreography, #326 | Native v7 source, C³ reconstruction, editor controls and seek/export parity; preserved benchmark plus explicit recent-evidence profile and fixed support controls | Choose representative passages and intended visual behavior; resolve weak-component loss and reacquisition delay before promoting recent evidence; live capture remains separate |
 | 5. Forecasting with improved evidence, #343 | Existing baseline untouched | Repeat with canonical v4 evidence and controlled analytic-bank alternatives; measure event prediction and abstention |
 | 6. Adaptive Ramanujan decomposition, #339 | No new decomposition in this increment | Compare phase-preserving primitive-period features against ordinary complex Fourier alternatives on identical support |
 | 7. Multi-performance composition corpus, #301 | No corpus assembled by these code changes | Record provenance and performance-level splits; multiple performances of one composition before a broader setlist |
@@ -17,21 +17,29 @@ auditory, authoring and learned-model evidence. Broad issues remain open.
 
 ## Immediate next implementation
 
-Address evidence freshness and adaptation to changing rates. The
+Evaluate the explicit recent-evidence profile on representative musical
+passages with declared visual behavior. The
 [controlled rhythmic-source baseline](326-rhythm-source-characterization.md)
 tracks stationary and separated rates, but retains full normalized modulation
 through a four-second zero-PCM gap. After a 2→2.7 Hz step, a correct candidate
 appears before the broad selector can reliably use it because an old mode
 remains eligible. The smooth ramp also shows high selected coverage with
 substantial frequency lag. The recorded counts, fixed windows and explicit
-recovery criteria make these behaviors reproducible.
+recovery criteria make these behaviors reproducible. The implemented
+[recent profile](326-recent-temporal-evidence.md) reduces step recovery from
+15.472 to 1.563 seconds and nearly eliminates selection during the exact-zero
+gap, while preserving the original separate-carrier dual-rate ambiguity.
+Its shorter-memory bank loses a weaker shared-carrier component that legacy
+resolves, and interruption recovery takes 4.384 seconds. Recent therefore
+remains an explicit opt-in; the default source and legacy recipe stay unchanged.
 
 Keep current acoustic support distinct from ridge confidence, tracker identity
 and the execution release tail. Compare any proposed policy on both transitions
 and genuinely simultaneous rhythms, retaining ambiguity where both are supported.
-Preserve the baseline capture and frozen prefix calibration rather than retuning
-the scoring after a change. Then evaluate representative musical passages against
-a declared task. Existing `project-rms/2` behavior and historical v1–v6 meanings
+Preserve the baseline capture, fixed weaker-component control and frozen prefix
+calibration. The next authoring input is the intended relationship between an
+audible layer and visual motion, including acceptable delay and behavior during
+loss or competition. Existing `project-rms/2` behavior and historical v1–v6 meanings
 remain unchanged. Prepared/streamed equality requires the same delivery trace;
 live microphone capture and bounded callback storage are separate host work.
 
@@ -82,6 +90,8 @@ ambient AudioActivation tensor.
 - [Carrier-aware phase-harmonic experiment](252-causal-phase-harmonic.md)
 - [Native rhythmic source and causal reconstruction](326-native-rhythmic-source.md)
 - [Native rhythmic-source measurements and failure cases](326-rhythm-source-characterization.md)
+- [Memory-profile comparison and rejected variants](326-rhythm-memory-profile.md)
+- [Recent input support, fixed controls and promotion limits](326-recent-temporal-evidence.md)
 
 All deterministic behavior in these increments remains in `runtime-core` under
 ADR 0001. They do not create another DSP engine, require a repository split,

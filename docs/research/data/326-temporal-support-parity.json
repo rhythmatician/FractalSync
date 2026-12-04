@@ -1,0 +1,245 @@
+{
+  "version": "temporal-support-parity/1",
+  "captured_date": "2026-12-04",
+  "scope": "Finite support helper only. The adapter's exact-zero RMS veto, temporal selector, native reconstruction, and deadlines are not measured by this replay. Counts are mode samples, not selected-hop coverage or false-positive probabilities.",
+  "workload": {
+    "generation_command": "cargo run -p runtime_core --release --example native_rhythm_evaluation -- --provider legacy --analysis-q 1 --suite baseline --output target/temporal-support-parity/q1-summary.json --trace target/temporal-support-parity/q1-trace.jsonl",
+    "generator_version": "native-rhythm-fixtures/1",
+    "source_rate_hz": 48000,
+    "canonical_hop_samples": 1024,
+    "duration_per_source_seconds": 36,
+    "total_audio_seconds": 252,
+    "selection": "First case per source, in trace order; duplicate selector cases are skipped. All valid raw q1 candidates are passed, with observed phases and no future phase refit. Each source owns a fresh helper.",
+    "sources": [
+      {
+        "source_id": "stationary_2hz",
+        "sample_count": 1728000,
+        "pcm_sha256": "f8811c4c54ba04083069afe6ef2173b1056e4d235090f5a32cdd233aa9890709"
+      },
+      {
+        "source_id": "dual_2_3hz",
+        "sample_count": 1728000,
+        "pcm_sha256": "b54b641594a8c6bc183e35d46e9e512f28fae6432377c9726aceb797d2ba1520"
+      },
+      {
+        "source_id": "interruption_2hz",
+        "sample_count": 1728000,
+        "pcm_sha256": "7f5c3e872629831b480dd19ca8ea0e70f477a47d5f83c8c235d223154d5e29be"
+      },
+      {
+        "source_id": "tempo_step_2_to_2_7hz",
+        "sample_count": 1728000,
+        "pcm_sha256": "91ce480df8a46f4cc0d68d89087178e9c22d2799e4f834e28dada3d8eba44925"
+      },
+      {
+        "source_id": "smooth_chirp_2_to_3hz",
+        "sample_count": 1728000,
+        "pcm_sha256": "166c293c9c8c1443c618e0fc6cf938268a6d33da4266f4ac5a0d7c634b831e7b"
+      },
+      {
+        "source_id": "unmodulated_tone",
+        "sample_count": 1728000,
+        "pcm_sha256": "71c29963500fd0403a7278b450f0cac24e9b1a9a53338046580cd4c512a8d08a"
+      },
+      {
+        "source_id": "silence",
+        "sample_count": 1728000,
+        "pcm_sha256": "742da35e2a344d9b5270ebf6ed8729d3aafe424018649b66a09694c55ec1a209"
+      }
+    ],
+    "semantic_projection": "UTF-8 JSONL with sort_keys=True and separators=(',',':'); keys source_id, sample_index, channels as binary64 values, modes[{id,frequency_hz,phase}] in original candidate order. Projection code is embedded below.",
+    "semantic_sha256": "028c1fb3ef4b51ecc30c9d831789837aca5a6e38f692d43a33fb2c88e6665fdd",
+    "original_trace_sha256": "2cb95fd27eb125fd8210e76b4989417b783e1ee57ca43bec6f75843e18571d56",
+    "regenerated_trace_sha256": "ce017d9bab0192125ac9f434d9541e59b1123ac881d58e9151c38d9a4f626ea6",
+    "regenerated_semantic_workload_exactly_matches_original": true,
+    "raw_trace_hash_note": "The tracked runner adds diagnostics and metadata relative to the initial transient q probe; raw trace bytes differ, but every helper input matches the semantic hash exactly."
+  },
+  "policy": {
+    "window_cycles_at_current_reported_frequency": 3,
+    "basis": "DC plus cos/sin of complete past observed phase histories for each current candidate ID",
+    "minimum_rise_component_amplitude": 0.0002,
+    "minimum_partial_r_squared": 0.25,
+    "minimum_target_singular_value_over_sqrt_half_samples": 0.01,
+    "minimum_residual_dof": 2,
+    "native_nuisance_rank_policy": "column-normalized pivoted modified Gram-Schmidt with reorthogonalization; drop residual norm<=1e-6",
+    "reference_nuisance_rank_policy": "column-normalized SVD; retain singular values>largest_singular_value*1e-6",
+    "reference_target_solver": "NumPy lstsq(rcond=1e-10) on the residualized two-column target",
+    "comparison_note": "Distinct declared numerical rank policies are intentionally compared. This is not a claim of bitwise parity or equal rank decisions on all inputs."
+  },
+  "results": {
+    "matched_candidate_samples": 56671,
+    "matched_ticks": 11809,
+    "support_decision_differences": [
+      {
+        "source_id": "interruption_2hz",
+        "sample_index": 1619968,
+        "time_seconds": 33.74933333333333,
+        "mode_id": 25,
+        "frequency_hz": 7.4542609564832585,
+        "native_status": "below_evidence_threshold",
+        "reference_supported": true,
+        "native_nuisance_rank": 9,
+        "reference_nuisance_rank": 8,
+        "reference_nuisance_singular_values": [
+          2.6477160710841225,
+          1.037925566862094,
+          0.9289086252464537,
+          0.21162125245742172,
+          0.06741118226183833,
+          0.010470786264031017,
+          0.0011637841853158258,
+          0.0002770758088324517,
+          2.0957952676023452e-06
+        ],
+        "outside_fixture_authored_selector": true,
+        "fixture_selector_hz": [
+          1.5,
+          2.5
+        ]
+      },
+      {
+        "source_id": "interruption_2hz",
+        "sample_index": 1620992,
+        "time_seconds": 33.77066666666666,
+        "mode_id": 25,
+        "frequency_hz": 7.453248001892828,
+        "native_status": "below_evidence_threshold",
+        "reference_supported": true,
+        "native_nuisance_rank": 9,
+        "reference_nuisance_rank": 8,
+        "reference_nuisance_singular_values": [
+          2.653736875591284,
+          1.0769140157136368,
+          0.8851325623779354,
+          0.11110830982437575,
+          0.04613981315577083,
+          0.0016312035605371793,
+          0.0006078040492062215,
+          0.0004192595899779532,
+          2.303233781117201e-06
+        ],
+        "outside_fixture_authored_selector": true,
+        "fixture_selector_hz": [
+          1.5,
+          2.5
+        ]
+      }
+    ],
+    "max_amplitude_absolute_difference": 0.006578767995887122,
+    "max_partial_fit_absolute_difference": 0.4021423121957962,
+    "sources": {
+      "stationary_2hz": {
+        "candidate_samples": 11307,
+        "native_supported": 1649,
+        "heldout_primary_fundamental_candidate_samples": 1125,
+        "heldout_primary_fundamental_supported": 1125,
+        "heldout_extra_stationary_candidates_supported_in_1_5_to_3_5_hz": 0
+      },
+      "dual_2_3hz": {
+        "candidate_samples": 11828,
+        "native_supported": 3304,
+        "heldout_primary_fundamental_candidate_samples": 2250,
+        "heldout_primary_fundamental_supported": 2250,
+        "heldout_extra_stationary_candidates_supported_in_1_5_to_3_5_hz": 0
+      },
+      "interruption_2hz": {
+        "candidate_samples": 11324,
+        "native_supported": 1335,
+        "heldout_primary_fundamental_candidate_samples": 826,
+        "heldout_primary_fundamental_supported": 756,
+        "heldout_extra_stationary_candidates_supported_in_1_5_to_3_5_hz": 0
+      },
+      "tempo_step_2_to_2_7hz": {
+        "candidate_samples": 10211,
+        "native_supported": 1666,
+        "heldout_primary_fundamental_candidate_samples": 1076,
+        "heldout_primary_fundamental_supported": 1076,
+        "heldout_extra_stationary_candidates_supported_in_1_5_to_3_5_hz": 0
+      },
+      "smooth_chirp_2_to_3hz": {
+        "candidate_samples": 10318,
+        "native_supported": 1778,
+        "heldout_primary_fundamental_candidate_samples": 1119,
+        "heldout_primary_fundamental_supported": 1119,
+        "heldout_extra_stationary_candidates_supported_in_1_5_to_3_5_hz": 0
+      },
+      "unmodulated_tone": {
+        "candidate_samples": 1683,
+        "native_supported": 0,
+        "heldout_primary_fundamental_candidate_samples": 0,
+        "heldout_primary_fundamental_supported": 0,
+        "heldout_extra_stationary_candidates_supported_in_1_5_to_3_5_hz": 0
+      },
+      "silence": {
+        "candidate_samples": 0,
+        "native_supported": 0,
+        "heldout_primary_fundamental_candidate_samples": 0,
+        "heldout_primary_fundamental_supported": 0,
+        "heldout_extra_stationary_candidates_supported_in_1_5_to_3_5_hz": 0
+      }
+    },
+    "semantic_workload_sha256": "028c1fb3ef4b51ecc30c9d831789837aca5a6e38f692d43a33fb2c88e6665fdd"
+  },
+  "rank_difference_explanation": "Both decision differences occur in short19-sample windows for about7.45Hz candidates after the interruption. Native MGS retains nine nuisance directions; the SVD relative cutoff retains eight. The smallest SVD singular values are about2.10e-6 and2.30e-6, below its largest-singular-value-scaled cutoffs about2.65e-6. Native rejects both. Neither enters the fixture's1.5..2.5Hz authored selector. Differences elsewhere in numeric fit values are reported without implying decision equivalence.",
+  "timing": {
+    "candidate_samples": 56671,
+    "max_observed_support_microseconds": 1450.985,
+    "mean_support_microseconds": 26.449756880345493,
+    "support_compute_seconds": 0.312345179,
+    "supported_candidate_samples": 9732,
+    "ticks": 11809,
+    "timing_note": "single local offline replay, no real-time guarantee; includes first-use allocation and shared-host scheduling",
+    "wall_seconds": 0.848281431
+  },
+  "timing_limits": "One single-threaded Rust helper replay on a shared host, without controlled scheduling, frequency, affinity, or a warmup protocol. Per-observation timing excludes JSON parsing/output but includes helper allocations; wall time includes transport. The maximum is only the largest observed sample, not a worst-case bound or real-time guarantee. Audio duration is aggregate across seven independent sources.",
+  "environment": {
+    "operating_system": "Linux",
+    "kernel_release": "6.18.64",
+    "architecture": "x86_64",
+    "processor_model": "AMD EPYC 9V74 80-Core Processor",
+    "rustc": "1.100.1 (20ddd01716a87c0fcf06ae4752d85a4abc15bcdf,2026-11-25)",
+    "rust_host": "x86_64-unknown-linux-gnu",
+    "llvm": "23.1.5",
+    "native_optimization": "rustc -C opt-level=3; linked release default-feature runtime_core built from the pinned Cargo.lock",
+    "python": "3.12.16",
+    "numpy": "2.3.5"
+  },
+  "source_sha256": {
+    "Cargo.lock": "3cf65f4cde80309479b107ac61765a893da99bb37e0873b53cc7947af22c36a1",
+    "runtime-core/src/controller.rs": "923b5344c9b9c6ce6154249d2cb45833092af8a0b3ec526f539b2ff545a71d62",
+    "runtime-core/src/cycle_bank.rs": "e6f0237f4f29f46349b42afa4b8b7762b410920980340c31edbf96a8d2d49e22",
+    "runtime-core/src/features.rs": "8ef47c0fb3ec88b6f861419c58abcbbece8712b4e4d3cbc7c6a461022e3a7222",
+    "runtime-core/src/musical_observables.rs": "579d1f247a802d39b47fbe1f08a84cf8fb2982f123d76a1d410849eb1d46ed8b",
+    "runtime-core/src/project_musical.rs": "1535d593b1d45a5afba8f207f33c6a9f1a5347782603a1d3fe52ff981dbbe1d4",
+    "runtime-core/examples/native_rhythm_evaluation.rs": "d8c35b1d37a305e212440fa648ed8c88734928d94e032f2bb82621e07ebde295",
+    "runtime-core/examples/support/native_rhythm_metrics.rs": "bbe1256c47dd18da6d8a311a2f85289a6a696bb432d70c7c7ef198da280a4a6d",
+    "runtime-core/src/temporal_support.rs": "fdf023ed09fce09e4566724c7f363a3d11a5190980be5c64d346fc48a8cb54b3",
+    "runtime-core/src/timebase.rs": "8cc6f5e3e0663c802be8777c67b38e84d47c7dad41086eb6dbf1f0c669f193c6",
+    "runtime-core/tests/temporal_support_contract.rs": "0b261445b1e6c91f24829ca1556f746ef3af36e33f5c993eb667df3b45b41a7b",
+    "runtime-core/tests/recent_temporal_observables.rs": "39f0dc9273029dc57af86812b4a360fa760fd332202a7a4d2a407fee6ac36b10"
+  },
+  "embedded_source_sha256": {
+    "native_replay_rust": "75c4c98ebcd2d1f5fab308be67b0fa5501c6da8866b47bbb800e12bbf807f83f",
+    "independent_reference_python": "19258a77232968256cb104b490b741c6ce2e979d01aeb1e3dc84f4d510511878"
+  },
+  "verification": {
+    "command": "cargo test -p runtime_core --release --test temporal_support_contract --test recent_temporal_observables",
+    "passed": 14,
+    "failed": 0,
+    "coverage": "Eleven independent helper contracts plus three canonical PCM/reset/causal-prefix integration contracts. Weak10:1 and100:1 controls qualify already supplied components; they do not claim the upstream bank detects weak same-band mixtures."
+  },
+  "reproduction": {
+    "requirements": "Matching repository source hashes and pinned Cargo.lock; Rust; project Python environment with NumPy2.3.5. Timing may differ. No Python code is used by the runtime.",
+    "commands": [
+      ".venv/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nreport=json.loads(Path('docs/research/data/326-temporal-support-parity.json').read_text())\nPath('target/temporal-support-parity').mkdir(parents=True,exist_ok=True)\nPath('runtime-core/examples/temporal_support_parity_replay.rs').write_text(report['embedded_reproduction']['native_replay_rust'])\nPath('target/temporal-support-parity/reference.py').write_text(report['embedded_reproduction']['independent_reference_python'])\nPY",
+      "cargo run -p runtime_core --release --example native_rhythm_evaluation -- --provider legacy --analysis-q 1 --suite baseline --output target/temporal-support-parity/q1-summary.json --trace target/temporal-support-parity/q1-trace.jsonl",
+      "cargo run -p runtime_core --release --example temporal_support_parity_replay -- target/temporal-support-parity/q1-trace.jsonl target/temporal-support-parity/native-trace.jsonl > target/temporal-support-parity/performance.json",
+      ".venv/bin/python target/temporal-support-parity/reference.py target/temporal-support-parity/q1-trace.jsonl target/temporal-support-parity/native-trace.jsonl target/temporal-support-parity/comparison.json"
+    ],
+    "temporary_file": "runtime-core/examples/temporal_support_parity_replay.rs is extracted solely to compile in the pinned workspace; remove it after reproduction if not needed."
+  },
+  "embedded_reproduction": {
+    "native_replay_rust": "use runtime_core::cycle_bank::{CycleBankConfig, CycleMode};\nuse runtime_core::temporal_support::TemporalSupport;\nuse serde_json::{json, Value};\nuse std::collections::HashMap;\nuse std::fs::File;\nuse std::io::{BufRead, BufReader, BufWriter, Write};\nuse std::time::{Duration, Instant};\n\nfn main() {\n    let input = std::env::args().nth(1).expect(\"input JSONL\");\n    let output = std::env::args().nth(2).expect(\"output JSONL\");\n    let cfg = CycleBankConfig {\n        q_cycles: 1.0,\n        ..CycleBankConfig::default()\n    };\n    let mut providers: HashMap<String, (String, TemporalSupport)> = HashMap::new();\n    let mut output = BufWriter::new(File::create(output).unwrap());\n    let mut compute = Duration::ZERO;\n    let wall = Instant::now();\n    let mut ticks = 0usize;\n    let mut candidates = 0usize;\n    let mut supported = 0usize;\n    let mut worst = Duration::ZERO;\n    for line in BufReader::new(File::open(input).unwrap()).lines() {\n        let row: Value = serde_json::from_str(&line.unwrap()).unwrap();\n        if row[\"kind\"] != \"tick\" {\n            continue;\n        }\n        let source = row[\"source_id\"].as_str().unwrap();\n        let case = row[\"case_id\"].as_str().unwrap();\n        let (first_case, provider) = providers\n            .entry(source.to_owned())\n            .or_insert_with(|| (case.to_owned(), TemporalSupport::new(&cfg).unwrap()));\n        if first_case != case {\n            continue;\n        }\n        let modes: Vec<_> = row[\"candidates\"]\n            .as_array()\n            .unwrap()\n            .iter()\n            .map(|m| {\n                let value = &m[\"value\"];\n                CycleMode {\n                    id: m[\"identity\"][\"mode_id\"].as_u64().unwrap(),\n                    frequency_hz: value[\"frequency_hz\"].as_f64().unwrap(),\n                    phase: value[\"phase_radians\"].as_f64().unwrap(),\n                    strength: value[\"strength\"].as_f64().unwrap(),\n                    confidence: value[\"confidence\"].as_f64().unwrap(),\n                    channel_support: value[\"channel_support\"].as_f64().unwrap(),\n                    age: 1000,\n                    missing_observations: 0,\n                    frequency_slope: 0.0,\n                    frequency_uncertainty: 0.0,\n                }\n            })\n            .collect();\n        let input: Vec<_> = row[\"rise_channels\"]\n            .as_array()\n            .unwrap()\n            .iter()\n            .map(|v| v.as_f64().unwrap())\n            .collect();\n        let started = Instant::now();\n        let diagnostics = provider\n            .observe(\n                row[\"observation\"][\"sample_index\"].as_u64().unwrap(),\n                &input,\n                &modes,\n            )\n            .unwrap();\n        let elapsed = started.elapsed();\n        compute += elapsed;\n        worst = worst.max(elapsed);\n        ticks += 1;\n        candidates += diagnostics.len();\n        supported += diagnostics.iter().filter(|d| d.is_supported()).count();\n        serde_json::to_writer(&mut output,&json!({\"source\":source,\"sample_index\":row[\"observation\"][\"sample_index\"],\"time\":row[\"observation_time_seconds\"],\"diagnostics\":diagnostics})).unwrap();\n        output.write_all(b\"\\n\").unwrap();\n    }\n    output.flush().unwrap();\n    println!(\n        \"{}\",\n        json!({\"ticks\":ticks,\"candidate_samples\":candidates,\"supported_candidate_samples\":supported,\"support_compute_seconds\":compute.as_secs_f64(),\"wall_seconds\":wall.elapsed().as_secs_f64(),\"mean_support_microseconds\":compute.as_secs_f64()*1e6/ticks as f64,\"max_observed_support_microseconds\":worst.as_secs_f64()*1e6,\"timing_note\":\"single local offline replay, no real-time guarantee; includes first-use allocation and shared-host scheduling\"})\n    );\n}\n",
+    "independent_reference_python": "\"\"\"Offline independent SVD reference for the archived Rust helper replay.\"\"\"\nimport hashlib\nimport json\nimport math\nimport sys\nfrom pathlib import Path\nimport numpy as np\n\nDT = 1024 / 48000\nAMPLITUDE_FLOOR = 2e-4\nPARTIAL_FLOOR = .25\n\n\ndef fit(history, candidates, target_id):\n    target = next(m for m in candidates if m[\"id\"] == target_id)\n    n = math.ceil(3 / (target[\"frequency_hz\"] * DT))\n    if len(history) < n:\n        return None\n    window = history[-n:]\n    complete = [m for m in candidates if all(m[\"id\"] in h[\"phases\"] for h in window)]\n    if not any(m[\"id\"] == target_id for m in complete):\n        return None\n    columns = [np.ones(n)]\n    target_phase = np.asarray([h[\"phases\"][target_id] for h in window])\n    pair = np.stack([np.cos(target_phase), np.sin(target_phase)], axis=1)\n    for mode in complete:\n        if mode[\"id\"] == target_id:\n            continue\n        phase = np.asarray([h[\"phases\"][mode[\"id\"]] for h in window])\n        columns.extend([np.cos(phase), np.sin(phase)])\n    if n < len(columns) + 4:\n        return None\n    z = np.stack(columns, axis=1)\n    z /= np.linalg.norm(z, axis=0)\n    u, s, _ = np.linalg.svd(z, full_matrices=False)\n    rank = int(np.sum(s > s[0] * 1e-6))\n    u = u[:, :rank]\n    x = pair - u @ (u.T @ pair)\n    y = np.asarray([h[\"channels\"] for h in window])\n    residual = y - u @ (u.T @ y)\n    coefficients, _, target_rank, target_s = np.linalg.lstsq(x, residual, rcond=1e-10)\n    identifiability = float(target_s[-1] / math.sqrt(n / 2))\n    if target_rank < 2 or identifiability < .01 or n - rank - 2 < 2:\n        return None\n    reduced_energy = np.sum(residual**2, axis=0)\n    full_energy = np.sum((residual - x @ coefficients)**2, axis=0)\n    partial = np.divide(np.maximum(0, reduced_energy - full_energy), reduced_energy,\n                        out=np.zeros_like(reduced_energy), where=reduced_energy > 1e-30)\n    amplitude = np.hypot(coefficients[0], coefficients[1])\n    return {\"supported\": bool(np.any((amplitude >= AMPLITUDE_FLOOR) & (partial >= PARTIAL_FLOOR))),\n            \"amplitudes\": amplitude.tolist(), \"partial\": partial.tolist(),\n            \"nuisance_rank\": rank, \"nuisance_singular_values\": s.tolist()}\n\n\ndef main():\n    raw_path, native_path, output_path = map(Path, sys.argv[1:4])\n    native = {}\n    for line in native_path.read_text().splitlines():\n        row = json.loads(line)\n        for diagnostic in row[\"diagnostics\"]:\n            native[(row[\"source\"], row[\"sample_index\"], diagnostic[\"mode_id\"])] = diagnostic\n    providers = {}\n    workload = hashlib.sha256()\n    report = {\"matched_candidate_samples\": 0, \"matched_ticks\": 0,\n              \"support_decision_differences\": [], \"max_amplitude_absolute_difference\": 0.0,\n              \"max_partial_fit_absolute_difference\": 0.0, \"sources\": {}}\n    for line in raw_path.read_text().splitlines():\n        row = json.loads(line)\n        if row.get(\"kind\") != \"tick\":\n            continue\n        source = row[\"source_id\"]\n        first_case, history = providers.setdefault(source, (row[\"case_id\"], []))\n        if row[\"case_id\"] != first_case:\n            continue\n        modes = [{\"id\": int(m[\"identity\"][\"mode_id\"]),\n                  \"frequency_hz\": float(m[\"value\"][\"frequency_hz\"]),\n                  \"phase\": float(m[\"value\"][\"phase_radians\"])} for m in row[\"candidates\"]]\n        projected = {\"source_id\": source, \"sample_index\": int(row[\"observation\"][\"sample_index\"]),\n                     \"channels\": [float(v) for v in row[\"rise_channels\"]], \"modes\": modes}\n        workload.update((json.dumps(projected, sort_keys=True, separators=(\",\", \":\")) + \"\\n\").encode())\n        history.append({\"channels\": projected[\"channels\"], \"phases\": {m[\"id\"]: m[\"phase\"] for m in modes}})\n        report[\"matched_ticks\"] += 1\n        stats = report[\"sources\"].setdefault(source, {\"candidate_samples\": 0, \"native_supported\": 0,\n            \"heldout_primary_fundamental_candidate_samples\": 0, \"heldout_primary_fundamental_supported\": 0,\n            \"heldout_extra_stationary_candidates_supported_in_1_5_to_3_5_hz\": 0})\n        for mode in modes:\n            key = (source, projected[\"sample_index\"], mode[\"id\"])\n            actual = native[key]\n            expected = fit(history, modes, mode[\"id\"])\n            actual_support = actual[\"status\"] == \"supported\"\n            expected_support = expected is not None and expected[\"supported\"]\n            report[\"matched_candidate_samples\"] += 1\n            stats[\"candidate_samples\"] += 1\n            stats[\"native_supported\"] += actual_support\n            if actual_support != expected_support:\n                report[\"support_decision_differences\"].append({\"source_id\": source,\n                    \"sample_index\": projected[\"sample_index\"], \"time_seconds\": row[\"observation_time_seconds\"],\n                    \"mode_id\": mode[\"id\"], \"frequency_hz\": mode[\"frequency_hz\"],\n                    \"native_status\": actual[\"status\"], \"reference_supported\": expected_support,\n                    \"native_nuisance_rank\": actual[\"nuisance_rank\"],\n                    \"reference_nuisance_rank\": None if expected is None else expected[\"nuisance_rank\"],\n                    \"reference_nuisance_singular_values\": None if expected is None else expected[\"nuisance_singular_values\"]})\n            if expected is not None and actual[\"channels\"]:\n                for c, amp, part in zip(actual[\"channels\"], expected[\"amplitudes\"], expected[\"partial\"]):\n                    report[\"max_amplitude_absolute_difference\"] = max(report[\"max_amplitude_absolute_difference\"], abs(c[\"amplitude\"]-amp))\n                    report[\"max_partial_fit_absolute_difference\"] = max(report[\"max_partial_fit_absolute_difference\"], abs(c[\"partial_r_squared\"]-part))\n            near_truth = any(abs(mode[\"frequency_hz\"]/t[\"frequency_hz\"]-1) <= .05 for t in row[\"truth\"] or [])\n            if 12 <= row[\"observation_time_seconds\"] < 36:\n                if near_truth:\n                    stats[\"heldout_primary_fundamental_candidate_samples\"] += 1\n                    stats[\"heldout_primary_fundamental_supported\"] += actual_support\n                elif source == \"stationary_2hz\" and 1.5 <= mode[\"frequency_hz\"] <= 3.5:\n                    stats[\"heldout_extra_stationary_candidates_supported_in_1_5_to_3_5_hz\"] += actual_support\n    report[\"semantic_workload_sha256\"] = workload.hexdigest()\n    output_path.write_text(json.dumps(report, indent=2) + \"\\n\")\n    print(json.dumps({k:v for k,v in report.items() if k != \"sources\"}, indent=2))\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  }
+}

@@ -14,8 +14,13 @@ phase projection, causal C³ reconstruction and separate evidence diagnostics.
 Prepared reference availability and actual live delivery remain distinct.
 The [controlled baseline](docs/research/326-rhythm-source-characterization.md)
 finds good stationary-rate tracking but persistent selection during zero PCM
-and slow adaptation to changing rates. Evidence freshness and transition
-behavior are the next source acceptance boundary.
+and slow adaptation to changing rates. An explicit
+[recent-evidence profile](docs/research/326-recent-temporal-evidence.md)
+adds shorter bank memory and three-period observed-phase input qualification.
+It improves the controlled transition and silence cases, but loses a weaker
+shared-carrier rhythm and delays reacquisition. Legacy remains the default;
+representative passages and intended visual behavior are the next authoring
+input before selecting or promoting an evidence policy.
 
 See [Studio convergence](docs/studio-convergence.md) for the authoring milestone
 and criteria for retiring older paths.

@@ -46,7 +46,7 @@ CASE_LABELS = {
 
 def read_inputs(summary_path: Path, trace_path: Path) -> tuple[dict, dict]:
     summary = json.loads(summary_path.read_text())
-    if summary["protocol"]["version"] != "native-rhythm-evaluation/1":
+    if summary["protocol"]["version"] not in {"native-rhythm-evaluation/1", "native-rhythm-evaluation/2"}:
         raise ValueError("unsupported native rhythmic-source report version")
     cases = {case["case_id"]: case for case in summary["cases"]}
     if cases.keys() != CASE_LABELS.keys():
@@ -122,6 +122,15 @@ def truth_series(ax: Axes, rows: list[dict]) -> None:
 
 def plot(summary_path: Path, trace_path: Path, destination: Path) -> None:
     cases, rows = read_inputs(summary_path, trace_path)
+    protocol = json.loads(summary_path.read_text())["protocol"]
+    recent = protocol.get("provider", {}).get("profile") == "recent"
+    override_q = protocol.get("provider", {}).get("diagnostic_analysis_q")
+    profile = "recent evidence" if recent else "controlled PCM baseline"
+    if override_q is not None:
+        profile = f"diagnostic memory q = {override_q:g}"
+    settings = "q = 1 + three-cycle support" if recent else "default CycleBank 4"
+    if override_q is not None:
+        settings = f"diagnostic CycleBank q = {override_q:g}"
     plt.rcParams.update({
         "font.family": "DejaVu Sans", "font.size": 10.5,
         "axes.spines.top": False, "axes.spines.right": False,
@@ -133,8 +142,8 @@ def plot(summary_path: Path, trace_path: Path, destination: Path) -> None:
     fig = plt.figure(figsize=(15, 12.6))
     grid = fig.add_gridspec(3, 2, height_ratios=[1.15, 1, 1])
     fig.subplots_adjust(left=.165, right=.975, top=.86, bottom=.13, hspace=.58, wspace=.27)
-    fig.text(.165, .965, "Native rhythmic source: controlled PCM baseline", fontsize=21, weight="semibold")
-    fig.text(.165, .935, "Canonical Rust pipeline · default CycleBank 4 · 7 signals, 9 selectors · 36 seconds per signal",
+    fig.text(.165, .965, f"Native rhythmic source: {profile}", fontsize=21, weight="semibold")
+    fig.text(.165, .935, f"Canonical Rust pipeline · {settings} · 7 signals, 9 selectors · 36 seconds per signal",
              fontsize=11.5, color=GRAY)
 
     coverage = fig.add_subplot(grid[0, :])
@@ -167,7 +176,7 @@ def plot(summary_path: Path, trace_path: Path, destination: Path) -> None:
     coverage.tick_params(axis="y", length=0)
 
     gap = fig.add_subplot(grid[1, 0])
-    gap.set_title("B   Interruption: modulation persists through silence", loc="left",
+    gap.set_title("B   Interruption and executed release" if recent else "B   Interruption: modulation persists through silence", loc="left",
                   fontsize=12, weight="semibold", pad=12)
     gap_rows = rows["interruption_2hz_narrow"]
     gap.plot([r["available_time_seconds"] for r in gap_rows], [r["executed_value"] for r in gap_rows],
@@ -185,7 +194,7 @@ def plot(summary_path: Path, trace_path: Path, destination: Path) -> None:
              fontsize=9.4, color=RED)
 
     step = fig.add_subplot(grid[1, 1])
-    frequency_panel(step, "C   Rate step: old and new candidates block selection", (12, 36))
+    frequency_panel(step, "C   Rate step and qualified candidates" if recent else "C   Rate step: old and new candidates block selection", (12, 36))
     step_rows = rows["tempo_step_2_to_2_7hz_broad"]
     candidate_times = [r["observation_time_seconds"] for r in step_rows for _ in r["candidates"]]
     candidate_frequencies = [c["value"]["frequency_hz"] for r in step_rows for c in r["candidates"]]
@@ -200,7 +209,7 @@ def plot(summary_path: Path, trace_path: Path, destination: Path) -> None:
               fontsize=9.6, color=GRAY, bbox={"facecolor": "white", "edgecolor": "none", "alpha": .9})
 
     chirp = fig.add_subplot(grid[2, 0])
-    frequency_panel(chirp, "D   Smooth rate change: high coverage, lagging estimate", (6, 36))
+    frequency_panel(chirp, "D   Smooth rate change" if recent else "D   Smooth rate change: high coverage, lagging estimate", (6, 36))
     chirp_rows = rows["smooth_chirp_2_to_3hz_broad"]
     frequency_series(chirp, chirp_rows)
     truth_series(chirp, chirp_rows)
@@ -224,6 +233,7 @@ def plot(summary_path: Path, trace_path: Path, destination: Path) -> None:
               fontsize=9.3, color=GRAY)
 
     notes = [
+        "Selected means exactly one eligible published mode. Qualification is a fixed input-fit test, not perceptual rhythm validation." if recent else
         "Selected means exactly one eligible observed mode. It does not imply an accurate frequency or current acoustic support.",
         "Broken blue lines retain abstentions. Gray points in C show all observed candidates; clipping only limits the plot's vertical range.",
         "Shading in D/E marks the frozen [6,12) s phase-calibration prefix. No phase correction is applied to these frequency plots.",

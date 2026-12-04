@@ -1,0 +1,3169 @@
+{
+  "version": "rhythm-memory-profile/1",
+  "scope": "Frozen baseline PCM and scoring; diagnostic q and scale-frequency variants, without the new recent-support qualification. These are not native prepared-source recipes.",
+  "baseline_metrics_exactly_reproduce_published_capture": true,
+  "native_recipe_identity": null,
+  "frequency_variants": {
+    "raw_if": "Original CycleBank scale measurement, with only q_cycles changed.",
+    "period_calibrated_return": "In scale_measurement, replace returned frequency_hz with scale.calibration_frequency_hz.unwrap_or(frequency_hz). This also changes downstream clustering and association; all field/calibration/phase code is unchanged."
+  },
+  "provenance": {
+    "versions": {
+      "analysis": "analysis/1",
+      "cycle_bank": "cycle-bank/4",
+      "features": "features/2",
+      "observables": "musical-observables/1",
+      "project_rhythm": "project-rhythm/1"
+    },
+    "raw_probe_source_sha256": {
+      "cargo_lock": "3cf65f4cde80309479b107ac61765a893da99bb37e0873b53cc7947af22c36a1",
+      "controller": "923b5344c9b9c6ce6154249d2cb45833092af8a0b3ec526f539b2ff545a71d62",
+      "cycle_bank": "e6f0237f4f29f46349b42afa4b8b7762b410920980340c31edbf96a8d2d49e22",
+      "features": "8ef47c0fb3ec88b6f861419c58abcbbece8712b4e4d3cbc7c6a461022e3a7222",
+      "musical_observables": "c47575040a26b5bea07d2af44a8eb666629a3f960098f2882312bbe46ffd8f35",
+      "project_musical": "cc0c507a624a684b9b3d845beaaab7d3e19d57d35637fc2046390e12dbaa4881",
+      "runner": "02975a853d8df2e1714e905da1e152369367635ccaf0ae21c4bde88c9055693b",
+      "scoring": "bbe1256c47dd18da6d8a311a2f85289a6a696bb432d70c7c7ef198da280a4a6d",
+      "timebase": "8cc6f5e3e0663c802be8777c67b38e84d47c7dad41086eb6dbf1f0c669f193c6"
+    },
+    "calibrated_probe_source_sha256": {
+      "cargo_lock": "3cf65f4cde80309479b107ac61765a893da99bb37e0873b53cc7947af22c36a1",
+      "controller": "923b5344c9b9c6ce6154249d2cb45833092af8a0b3ec526f539b2ff545a71d62",
+      "cycle_bank": "692be4175432d8085f24c2dc254b58047196cce26f94905aeda1eee098b7a93c",
+      "features": "8ef47c0fb3ec88b6f861419c58abcbbece8712b4e4d3cbc7c6a461022e3a7222",
+      "musical_observables": "5cb7477817328b02a389a7f191b1198c1d11facc71f791dda67b9791703d29d2",
+      "project_musical": "cc0c507a624a684b9b3d845beaaab7d3e19d57d35637fc2046390e12dbaa4881",
+      "runner": "29c26bd22a7ff3e826836ea94ff8661bc066e71109e20b6c3ab4c0a0da886cfa",
+      "scoring": "bbe1256c47dd18da6d8a311a2f85289a6a696bb432d70c7c7ef198da280a4a6d",
+      "timebase": "8cc6f5e3e0663c802be8777c67b38e84d47c7dad41086eb6dbf1f0c669f193c6"
+    },
+    "frozen_runtime_rlib_sha256": "2d848a6964d34acb4ea58b2b681982cc0c5cd0ace4536400f2da7e01e04d1cc9",
+    "calibrated_bank_diff": "@@ scale_measurement / Some(ScaleMeasurement) @@\n- frequency_hz,\n+ frequency_hz: scale.calibration_frequency_hz.unwrap_or(frequency_hz),"
+  },
+  "base_cycle_bank_config": {
+    "association_log_freq_tolerance": 0.18,
+    "association_phase_tolerance_rad": 2.356194490192345,
+    "birth_persistence": 3,
+    "death_persistence": 32,
+    "f_max_hz": 8.0,
+    "f_min_hz": 0.0625,
+    "free_run_max_observations": 24,
+    "frequency_smoothing": 0.25,
+    "max_denom": 8,
+    "max_modes": 8,
+    "max_numer": 8,
+    "merge_log_freq_tolerance": 0.025,
+    "merge_phase_tolerance_rad": 0.7853981633974483,
+    "missing_strength_decay": 0.9,
+    "phase_correction_gain": 0.65,
+    "q_cycles": 4.0,
+    "rational_ratio_tolerance": 0.02,
+    "relation_history_len": 32,
+    "scales_per_octave": 12,
+    "slope_smoothing": 0.2,
+    "strength_smoothing": 0.4,
+    "weak_threshold": 0.0001
+  },
+  "analysis": {
+    "availability": "reference replay: hop boundary plus ceil(2*48000/source_rate_hz) canonical samples; not measured host block-delivery latency",
+    "candidate_scope": "all valid current temporal modes; not range/confidence filtered; coasting modes counted separately",
+    "canonical_sample_rate_hz": 48000,
+    "channel_names": ["band_0_180", "band_180_360", "band_360_720", "band_720_1440", "band_1440_2880", "band_2880_nyquist"],
+    "eof": "flush only complete canonical hops; release at max(canonical frame count,ceil(source frame count*48000/source rate))+reference allowance",
+    "feature_window_frames": 10,
+    "fft_samples": 4096,
+    "hop_samples": 1024,
+    "ingest_block_source_frames": 8192,
+    "rise_energy": "sum of squared current canonical directional-rise channel values; no reimplementation of the Rust timing transform"
+  },
+  "calibration": {
+    "freeze_seconds": 12.0,
+    "guard_meaning": "resultant threshold rejects numerical circular degeneracy; it is not perceptual confidence",
+    "minimum_count": 32,
+    "minimum_resultant_length": 1e-06,
+    "rule": "equal weights per selected canonical hop with exactly one active truth component inside authored selector; observation in [6,12) AND availability<12; pool identities and report their count; freeze once; never refit after a transition",
+    "start_seconds": 6.0
+  },
+  "scoring": {
+    "controls": "unmodulated tone and silence carry empty active modulation truth; external PCM carries null truth",
+    "coverage": "all observation opportunities in half-open fixed windows; report missing/ambiguous/invalid and selected counts separately from selected-only errors",
+    "delivery_occupancy": "integrate last delivered selection over [available_i,available_(i+1)), clipped to each window; hold a pre-window state into the window; last observation wins at equal delivery times",
+    "frequency": "score every selected hop with exactly one active truth component in fixed authored range, including wrong-frequency selections; broad two-component case has no arbitrary chosen truth",
+    "frequency_correct_relative_tolerance": 0.05,
+    "phase": "selected oscillation at observation stamp versus original AM phase; raw wrapped difference is descriptive; frozen-prefix residual is a diagnostic phase convention, not onset alignment; no inverse phase from executed scalar",
+    "reconstruction_delay": "4*tau plus reference allowance is a low-frequency reconstruction diagnostic, not a phase correction, onset guarantee, or bounded-support release time",
+    "recovery": "consecutive selected canonical hops, >=0.5s observation span, each within 5% of unique truth; identity changes do not reset this frequency-only criterion; observation must be at/after event; report actual confirmation availability separately from run-start; missing loss requires consecutive Missing states, ambiguity does not count",
+    "sustained_observation_seconds": 0.5,
+    "zero_pcm_gap": "truth is empty while PCM is zero; selected occupancy measures residual persistence, not calibrated false-positive probability; do not extend the gap until loss succeeds"
+  },
+  "sources": [
+    {
+      "source_id": "stationary_2hz",
+      "source_rate_hz": 48000,
+      "sample_count": 1728000,
+      "duration_seconds": 36.0,
+      "pcm_sha256": "f8811c4c54ba04083069afe6ef2173b1056e4d235090f5a32cdd233aa9890709",
+      "generator": {
+        "amplitude_formula": "(0.2 + 0.1*cos(modulation_phase))*cos(2*pi*carrier_hz*t); sum for dual; unmodulated tone amplitude 0.2; silence amplitude 0",
+        "carrier_hz": [1500.0],
+        "clock_formula": "phase=2*pi*2*t",
+        "determinism": "closed-form f64 synthesis cast once to mono f32; no RNG",
+        "fixture": "stationary_2hz",
+        "pcm": "mono f32; no post-normalization; time n/source_rate_hz",
+        "rng_seed": null,
+        "version": "native-rhythm-fixtures/1"
+      },
+      "windows": [
+        {
+          "label": "whole",
+          "start_seconds": 0.0,
+          "end_seconds": 36.0
+        },
+        {
+          "label": "calibration_prefix",
+          "start_seconds": 6.0,
+          "end_seconds": 12.0
+        },
+        {
+          "label": "held_out",
+          "start_seconds": 12.0,
+          "end_seconds": 36.0
+        }
+      ],
+      "cases": [
+        {
+          "case_id": "stationary_2hz_narrow",
+          "config": {
+            "selector": {
+              "source_id": "canonical.temporal-modes",
+              "min_hz": 1.5,
+              "max_hz": 2.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "recovery_markers": [
+            {
+              "label": "initial_acquisition",
+              "change_time_seconds": 0.0,
+              "end_seconds": 12.0,
+              "criterion": "frequency_correct"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "dual_2_3hz",
+      "source_rate_hz": 48000,
+      "sample_count": 1728000,
+      "duration_seconds": 36.0,
+      "pcm_sha256": "b54b641594a8c6bc183e35d46e9e512f28fae6432377c9726aceb797d2ba1520",
+      "generator": {
+        "amplitude_formula": "(0.2 + 0.1*cos(modulation_phase))*cos(2*pi*carrier_hz*t); sum for dual; unmodulated tone amplitude 0.2; silence amplitude 0",
+        "carrier_hz": [220.0, 1500.0],
+        "clock_formula": "independent component phases 2*pi*2*t and 2*pi*3*t, on separate carriers",
+        "determinism": "closed-form f64 synthesis cast once to mono f32; no RNG",
+        "fixture": "dual_2_3hz",
+        "pcm": "mono f32; no post-normalization; time n/source_rate_hz",
+        "rng_seed": null,
+        "version": "native-rhythm-fixtures/1"
+      },
+      "windows": [
+        {
+          "label": "whole",
+          "start_seconds": 0.0,
+          "end_seconds": 36.0
+        },
+        {
+          "label": "calibration_prefix",
+          "start_seconds": 6.0,
+          "end_seconds": 12.0
+        },
+        {
+          "label": "held_out",
+          "start_seconds": 12.0,
+          "end_seconds": 36.0
+        }
+      ],
+      "cases": [
+        {
+          "case_id": "dual_2_3hz_low",
+          "config": {
+            "selector": {
+              "source_id": "canonical.temporal-modes",
+              "min_hz": 1.5,
+              "max_hz": 2.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "recovery_markers": []
+        },
+        {
+          "case_id": "dual_2_3hz_high",
+          "config": {
+            "selector": {
+              "source_id": "canonical.temporal-modes",
+              "min_hz": 2.5,
+              "max_hz": 3.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "recovery_markers": []
+        },
+        {
+          "case_id": "dual_2_3hz_broad",
+          "config": {
+            "selector": {
+              "source_id": "canonical.temporal-modes",
+              "min_hz": 1.5,
+              "max_hz": 3.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "recovery_markers": []
+        }
+      ]
+    },
+    {
+      "source_id": "interruption_2hz",
+      "source_rate_hz": 48000,
+      "sample_count": 1728000,
+      "duration_seconds": 36.0,
+      "pcm_sha256": "7f5c3e872629831b480dd19ca8ea0e70f477a47d5f83c8c235d223154d5e29be",
+      "generator": {
+        "amplitude_formula": "(0.2 + 0.1*cos(modulation_phase))*cos(2*pi*carrier_hz*t); sum for dual; unmodulated tone amplitude 0.2; silence amplitude 0",
+        "carrier_hz": [1500.0],
+        "clock_formula": "phase=2*pi*2*t; exact zero PCM on [16,20); phase continues internally and resumes without estimator reset; no active truth during zero PCM",
+        "determinism": "closed-form f64 synthesis cast once to mono f32; no RNG",
+        "fixture": "interruption_2hz",
+        "pcm": "mono f32; no post-normalization; time n/source_rate_hz",
+        "rng_seed": null,
+        "version": "native-rhythm-fixtures/1"
+      },
+      "windows": [
+        {
+          "label": "whole",
+          "start_seconds": 0.0,
+          "end_seconds": 36.0
+        },
+        {
+          "label": "calibration_prefix",
+          "start_seconds": 6.0,
+          "end_seconds": 12.0
+        },
+        {
+          "label": "held_out",
+          "start_seconds": 12.0,
+          "end_seconds": 36.0
+        },
+        {
+          "label": "before_gap",
+          "start_seconds": 12.0,
+          "end_seconds": 16.0
+        },
+        {
+          "label": "zero_pcm_gap",
+          "start_seconds": 16.0,
+          "end_seconds": 20.0
+        },
+        {
+          "label": "after_gap",
+          "start_seconds": 20.0,
+          "end_seconds": 36.0
+        }
+      ],
+      "cases": [
+        {
+          "case_id": "interruption_2hz_narrow",
+          "config": {
+            "selector": {
+              "source_id": "canonical.temporal-modes",
+              "min_hz": 1.5,
+              "max_hz": 2.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "recovery_markers": [
+            {
+              "label": "initial_acquisition",
+              "change_time_seconds": 0.0,
+              "end_seconds": 12.0,
+              "criterion": "frequency_correct"
+            },
+            {
+              "label": "persistent_missing_after_cut",
+              "change_time_seconds": 16.0,
+              "end_seconds": 20.0,
+              "criterion": "missing_selection"
+            },
+            {
+              "label": "recovery_after_resume",
+              "change_time_seconds": 20.0,
+              "end_seconds": 36.0,
+              "criterion": "frequency_correct"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "tempo_step_2_to_2_7hz",
+      "source_rate_hz": 48000,
+      "sample_count": 1728000,
+      "duration_seconds": 36.0,
+      "pcm_sha256": "91ce480df8a46f4cc0d68d89087178e9c22d2799e4f834e28dada3d8eba44925",
+      "generator": {
+        "amplitude_formula": "(0.2 + 0.1*cos(modulation_phase))*cos(2*pi*carrier_hz*t); sum for dual; unmodulated tone amplitude 0.2; silence amplitude 0",
+        "carrier_hz": [1500.0],
+        "clock_formula": "phase=2*pi*(2*t+0.7*max(t-18,0)); frequency 2 before 18s, 2.7 thereafter",
+        "determinism": "closed-form f64 synthesis cast once to mono f32; no RNG",
+        "fixture": "tempo_step_2_to_2_7hz",
+        "pcm": "mono f32; no post-normalization; time n/source_rate_hz",
+        "rng_seed": null,
+        "version": "native-rhythm-fixtures/1"
+      },
+      "windows": [
+        {
+          "label": "whole",
+          "start_seconds": 0.0,
+          "end_seconds": 36.0
+        },
+        {
+          "label": "calibration_prefix",
+          "start_seconds": 6.0,
+          "end_seconds": 12.0
+        },
+        {
+          "label": "held_out",
+          "start_seconds": 12.0,
+          "end_seconds": 36.0
+        },
+        {
+          "label": "before_step",
+          "start_seconds": 12.0,
+          "end_seconds": 18.0
+        },
+        {
+          "label": "after_step",
+          "start_seconds": 18.0,
+          "end_seconds": 36.0
+        }
+      ],
+      "cases": [
+        {
+          "case_id": "tempo_step_2_to_2_7hz_broad",
+          "config": {
+            "selector": {
+              "source_id": "canonical.temporal-modes",
+              "min_hz": 1.5,
+              "max_hz": 3.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "recovery_markers": [
+            {
+              "label": "initial_acquisition",
+              "change_time_seconds": 0.0,
+              "end_seconds": 12.0,
+              "criterion": "frequency_correct"
+            },
+            {
+              "label": "recovery_after_step",
+              "change_time_seconds": 18.0,
+              "end_seconds": 36.0,
+              "criterion": "frequency_correct"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "smooth_chirp_2_to_3hz",
+      "source_rate_hz": 48000,
+      "sample_count": 1728000,
+      "duration_seconds": 36.0,
+      "pcm_sha256": "166c293c9c8c1443c618e0fc6cf938268a6d33da4266f4ac5a0d7c634b831e7b",
+      "generator": {
+        "amplitude_formula": "(0.2 + 0.1*cos(modulation_phase))*cos(2*pi*carrier_hz*t); sum for dual; unmodulated tone amplitude 0.2; silence amplitude 0",
+        "carrier_hz": [1500.0],
+        "clock_formula": "2Hz until 12s; u=(t-12)/18, f=2+3*u^2-2*u^3, phase cycles=2*t+18*(u^3-u^4/2) on [12,30); 3Hz thereafter with continuous phase",
+        "determinism": "closed-form f64 synthesis cast once to mono f32; no RNG",
+        "fixture": "smooth_chirp_2_to_3hz",
+        "pcm": "mono f32; no post-normalization; time n/source_rate_hz",
+        "rng_seed": null,
+        "version": "native-rhythm-fixtures/1"
+      },
+      "windows": [
+        {
+          "label": "whole",
+          "start_seconds": 0.0,
+          "end_seconds": 36.0
+        },
+        {
+          "label": "calibration_prefix",
+          "start_seconds": 6.0,
+          "end_seconds": 12.0
+        },
+        {
+          "label": "held_out",
+          "start_seconds": 12.0,
+          "end_seconds": 36.0
+        },
+        {
+          "label": "changing_frequency",
+          "start_seconds": 12.0,
+          "end_seconds": 30.0
+        },
+        {
+          "label": "settled_final_frequency",
+          "start_seconds": 30.0,
+          "end_seconds": 36.0
+        }
+      ],
+      "cases": [
+        {
+          "case_id": "smooth_chirp_2_to_3hz_broad",
+          "config": {
+            "selector": {
+              "source_id": "canonical.temporal-modes",
+              "min_hz": 1.5,
+              "max_hz": 3.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "recovery_markers": [
+            {
+              "label": "initial_acquisition",
+              "change_time_seconds": 0.0,
+              "end_seconds": 12.0,
+              "criterion": "frequency_correct"
+            },
+            {
+              "label": "recovery_after_chirp",
+              "change_time_seconds": 30.0,
+              "end_seconds": 36.0,
+              "criterion": "frequency_correct"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "unmodulated_tone",
+      "source_rate_hz": 48000,
+      "sample_count": 1728000,
+      "duration_seconds": 36.0,
+      "pcm_sha256": "71c29963500fd0403a7278b450f0cac24e9b1a9a53338046580cd4c512a8d08a",
+      "generator": {
+        "amplitude_formula": "(0.2 + 0.1*cos(modulation_phase))*cos(2*pi*carrier_hz*t); sum for dual; unmodulated tone amplitude 0.2; silence amplitude 0",
+        "carrier_hz": [1500.0],
+        "clock_formula": "no active amplitude-modulation truth",
+        "determinism": "closed-form f64 synthesis cast once to mono f32; no RNG",
+        "fixture": "unmodulated_tone",
+        "pcm": "mono f32; no post-normalization; time n/source_rate_hz",
+        "rng_seed": null,
+        "version": "native-rhythm-fixtures/1"
+      },
+      "windows": [
+        {
+          "label": "whole",
+          "start_seconds": 0.0,
+          "end_seconds": 36.0
+        },
+        {
+          "label": "calibration_prefix",
+          "start_seconds": 6.0,
+          "end_seconds": 12.0
+        },
+        {
+          "label": "held_out",
+          "start_seconds": 12.0,
+          "end_seconds": 36.0
+        }
+      ],
+      "cases": [
+        {
+          "case_id": "unmodulated_tone_narrow",
+          "config": {
+            "selector": {
+              "source_id": "canonical.temporal-modes",
+              "min_hz": 1.5,
+              "max_hz": 2.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "recovery_markers": []
+        }
+      ]
+    },
+    {
+      "source_id": "silence",
+      "source_rate_hz": 48000,
+      "sample_count": 1728000,
+      "duration_seconds": 36.0,
+      "pcm_sha256": "742da35e2a344d9b5270ebf6ed8729d3aafe424018649b66a09694c55ec1a209",
+      "generator": {
+        "amplitude_formula": "(0.2 + 0.1*cos(modulation_phase))*cos(2*pi*carrier_hz*t); sum for dual; unmodulated tone amplitude 0.2; silence amplitude 0",
+        "carrier_hz": [1500.0],
+        "clock_formula": "no active amplitude-modulation truth",
+        "determinism": "closed-form f64 synthesis cast once to mono f32; no RNG",
+        "fixture": "silence",
+        "pcm": "mono f32; no post-normalization; time n/source_rate_hz",
+        "rng_seed": null,
+        "version": "native-rhythm-fixtures/1"
+      },
+      "windows": [
+        {
+          "label": "whole",
+          "start_seconds": 0.0,
+          "end_seconds": 36.0
+        },
+        {
+          "label": "calibration_prefix",
+          "start_seconds": 6.0,
+          "end_seconds": 12.0
+        },
+        {
+          "label": "held_out",
+          "start_seconds": 12.0,
+          "end_seconds": 36.0
+        }
+      ],
+      "cases": [
+        {
+          "case_id": "silence_narrow",
+          "config": {
+            "selector": {
+              "source_id": "canonical.temporal-modes",
+              "min_hz": 1.5,
+              "max_hz": 2.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "recovery_markers": []
+        }
+      ]
+    }
+  ],
+  "window_columns": ["opportunities", "selected", "ambiguous", "missing", "invalid", "frequency_correct_selected", "frequency_error_count", "frequency_rmse_hz", "frozen_phase_error_count", "frozen_phase_rmse_radians", "selected_seconds", "identity_changes"],
+  "variants": [
+    {
+      "frequency_measurement": "raw_if",
+      "q_cycles": 4,
+      "original_summary_sha256": "bb3c147c21ed42e622061c688f4c7bee34530eda0cabbb01f4cfad86f9496d99",
+      "cases": [
+        {
+          "case_id": "stationary_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 171,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999923424198083,
+            "offset_radians": 0.9080858100998607,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1487, 152, 48, 0, 1441, 1487, 0.050440028075756226, 1118, 0.0050792623958887595, 31.711958333333335, 0],
+            "calibration_prefix": [281, 171, 110, 0, 0, 171, 171, 0.0023787702685502733, 0, null, 3.637291666666668, 0],
+            "held_out": [1125, 1118, 7, 0, 0, 1118, 1118, 0.0018943822754614933, 1118, 0.0050792623958887595, 23.85066666666667, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 2.538708333333333,
+              "run_start_observation_sample": 97280,
+              "confirmation_observation_sample": 121856,
+              "confirmation_available_sample": 121858
+            }
+          ]
+        },
+        {
+          "case_id": "dual_2_3hz_low",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 216,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999768575238531,
+            "offset_radians": 0.9094873974991317,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1409, 230, 48, 0, 1368, 1409, 0.049141133659925174, 1125, 0.005688705411314952, 30.047958333333334, 0],
+            "calibration_prefix": [281, 216, 65, 0, 0, 216, 216, 0.002177191054275808, 0, null, 4.597291666666668, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1125, 1125, 0.0018968852215583297, 1125, 0.005688705411314952, 24.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_high",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 271,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999830624990235,
+            "offset_radians": 0.5731156323120824,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1637, 28, 22, 0, 1607, 1637, 0.041317954720111835, 1125, 0.005691938068590834, 34.91195833333333, 1],
+            "calibration_prefix": [281, 271, 10, 0, 0, 271, 271, 0.0023948869036060547, 0, null, 5.786666666666667, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1125, 1125, 0.0023368448889719068, 1125, 0.005691938068590834, 24.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 21, 1644, 22, 0, 0, 0, null, 0, null, 0.448, 0],
+            "calibration_prefix": [281, 0, 281, 0, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 1125, 0, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "interruption_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 171,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999923424198083,
+            "offset_radians": 0.9080858100998607,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1462, 177, 48, 0, 1228, 1274, 0.05464079867507649, 905, 0.16641246850833086, 31.178625, 0],
+            "calibration_prefix": [281, 171, 110, 0, 0, 171, 171, 0.0023787702685502733, 0, null, 3.637291666666668, 0],
+            "held_out": [1125, 1093, 32, 0, 0, 905, 905, 0.005199655647982221, 905, 0.16641246850833086, 23.317333333333334, 0],
+            "before_gap": [187, 184, 3, 0, 0, 184, 184, 0.0019096009335317918, 184, 0.004801754432363449, 3.936, 0],
+            "zero_pcm_gap": [188, 188, 0, 0, 0, 0, 0, null, 0, null, 4.0, 0],
+            "after_gap": [750, 721, 29, 0, 0, 721, 721, 0.005745044192833707, 721, 0.1864256899114569, 15.381333333333334, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 2.538708333333333,
+              "run_start_observation_sample": 97280,
+              "confirmation_observation_sample": 121856,
+              "confirmation_available_sample": 121858
+            },
+            {
+              "label": "persistent_missing_after_cut",
+              "criterion": "missing_selection",
+              "window_seconds": [16.0, 20.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "recovery_after_resume",
+              "criterion": "frequency_correct",
+              "window_seconds": [20.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 0.522708333333334,
+              "run_start_observation_sample": 960512,
+              "confirmation_observation_sample": 985088,
+              "confirmation_available_sample": 985090
+            }
+          ]
+        },
+        {
+          "case_id": "tempo_step_2_to_2_7hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 171,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999923424198083,
+            "offset_radians": 0.9080858100998607,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 905, 760, 22, 0, 636, 905, 0.3816466112090652, 646, 1.129838514919506, 19.30666666666668, 1],
+            "calibration_prefix": [281, 171, 110, 0, 0, 171, 171, 0.0023787702685502733, 0, null, 3.637291666666668, 0],
+            "held_out": [1125, 646, 479, 0, 0, 427, 646, 0.4067462825300538, 646, 1.129838514919506, 13.79204166666668, 1],
+            "before_step": [281, 278, 3, 0, 0, 278, 278, 0.0019061032359330137, 278, 0.004662750000259873, 5.936, 0],
+            "after_step": [844, 368, 476, 0, 0, 149, 368, 0.5389070807460539, 368, 1.4969494442538107, 7.85604166666668, 1]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 7.2320416666666665,
+              "run_start_observation_sample": 322560,
+              "confirmation_observation_sample": 347136,
+              "confirmation_available_sample": 347138
+            },
+            {
+              "label": "recovery_after_step",
+              "criterion": "frequency_correct",
+              "window_seconds": [18.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 15.47204166666667,
+              "run_start_observation_sample": 1582080,
+              "confirmation_observation_sample": 1606656,
+              "confirmation_available_sample": 1606658
+            }
+          ]
+        },
+        {
+          "case_id": "smooth_chirp_2_to_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 171,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999923424198083,
+            "offset_radians": 0.9080858100998607,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1346, 319, 22, 0, 792, 1346, 0.1819466317578039, 1087, 0.7929150866195882, 28.703958333333333, 0],
+            "calibration_prefix": [281, 171, 110, 0, 0, 171, 171, 0.0023787702685502733, 0, null, 3.637291666666668, 0],
+            "held_out": [1125, 1087, 38, 0, 0, 583, 1087, 0.1343410344578674, 1087, 0.7929150866195882, 23.189333333333334, 0],
+            "changing_frequency": [844, 841, 3, 0, 0, 337, 841, 0.152552957169327, 841, 0.876158473823206, 17.936, 0],
+            "settled_final_frequency": [281, 246, 35, 0, 0, 246, 246, 0.013608167957700916, 246, 0.3920746578103087, 5.253333333333334, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 7.2320416666666665,
+              "run_start_observation_sample": 322560,
+              "confirmation_observation_sample": 347136,
+              "confirmation_available_sample": 347138
+            },
+            {
+              "label": "recovery_after_chirp",
+              "criterion": "frequency_correct",
+              "window_seconds": [30.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 0.5280416666666667,
+              "run_start_observation_sample": 1440768,
+              "confirmation_observation_sample": 1465344,
+              "confirmation_available_sample": 1465346
+            }
+          ]
+        },
+        {
+          "case_id": "unmodulated_tone_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 104, 0, 1583, 0, 0, 0, null, 0, null, 2.218666666666667, 9],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "silence_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 0, 0, 1687, 0, 0, 0, null, 0, null, 0.0, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        }
+      ]
+    },
+    {
+      "frequency_measurement": "raw_if",
+      "q_cycles": 2,
+      "original_summary_sha256": "eba862229d58e3e15f6f4c72548b8a1153b46758a01870f21861448e82b796d3",
+      "cases": [
+        {
+          "case_id": "stationary_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999699287511701,
+            "offset_radians": 0.9035725935603106,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1579, 64, 44, 0, 1545, 1579, 0.039194551468866794, 1125, 0.008041545558737522, 33.674625, 0],
+            "calibration_prefix": [281, 281, 0, 0, 0, 281, 281, 0.007581360454948208, 0, null, 6.0, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1125, 1125, 0.0075442668371354755, 1125, 0.008041545558737522, 24.0, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 4.096041666666666,
+              "run_start_observation_sample": 172032,
+              "confirmation_observation_sample": 196608,
+              "confirmation_available_sample": 196610
+            }
+          ]
+        },
+        {
+          "case_id": "dual_2_3hz_low",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 254,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999553914562457,
+            "offset_radians": 0.9052338943711782,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1573, 70, 44, 0, 1536, 1573, 0.039599883980196406, 1125, 0.009765284692782773, 33.546625, 0],
+            "calibration_prefix": [281, 254, 27, 0, 0, 254, 254, 0.0076794124353864995, 0, null, 5.407958333333333, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1125, 1125, 0.0075267572391583635, 1125, 0.009765284692782773, 24.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_high",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999285437565105,
+            "offset_radians": 0.5729333451215912,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1596, 72, 19, 0, 1570, 1596, 0.03450545988204497, 1125, 0.012116940036232659, 34.03729166666666, 1],
+            "calibration_prefix": [281, 281, 0, 0, 0, 281, 281, 0.009306287414572264, 0, null, 6.0, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1125, 1125, 0.00930376118417136, 1125, 0.012116940036232659, 24.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 16, 1652, 19, 0, 0, 0, null, 0, null, 0.34133333333333327, 0],
+            "calibration_prefix": [281, 0, 281, 0, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 1125, 0, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "interruption_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999699287511701,
+            "offset_radians": 0.9035725935603106,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1434, 195, 58, 0, 1199, 1246, 0.051610263458359396, 792, 0.32565143166057914, 30.581291666666665, 2],
+            "calibration_prefix": [281, 281, 0, 0, 0, 281, 281, 0.007581360454948208, 0, null, 6.0, 0],
+            "held_out": [1125, 980, 131, 14, 0, 779, 792, 0.03476508437244114, 792, 0.32565143166057914, 20.906666666666666, 2],
+            "before_gap": [187, 187, 0, 0, 0, 187, 187, 0.007533637908057582, 187, 0.008217341376007594, 4.0, 0],
+            "zero_pcm_gap": [188, 188, 0, 0, 0, 0, 0, null, 0, null, 4.0, 0],
+            "after_gap": [750, 605, 131, 14, 0, 592, 605, 0.039555519481597516, 605, 0.3725677396852132, 12.906666666666666, 2]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 4.096041666666666,
+              "run_start_observation_sample": 172032,
+              "confirmation_observation_sample": 196608,
+              "confirmation_available_sample": 196610
+            },
+            {
+              "label": "persistent_missing_after_cut",
+              "criterion": "missing_selection",
+              "window_seconds": [16.0, 20.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "recovery_after_resume",
+              "criterion": "frequency_correct",
+              "window_seconds": [20.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 0.8640416666666653,
+              "run_start_observation_sample": 976896,
+              "confirmation_observation_sample": 1001472,
+              "confirmation_available_sample": 1001474
+            }
+          ]
+        },
+        {
+          "case_id": "tempo_step_2_to_2_7hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999699287511701,
+            "offset_radians": 0.9035725935603106,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1450, 218, 19, 0, 1293, 1450, 0.22454624921187066, 1013, 0.6255055181925322, 30.922625000000004, 2],
+            "calibration_prefix": [281, 281, 0, 0, 0, 281, 281, 0.007581360454948208, 0, null, 6.0, 0],
+            "held_out": [1125, 1013, 112, 0, 0, 896, 1013, 0.22347338820994983, 1013, 0.6255055181925322, 21.61066666666667, 2],
+            "before_step": [281, 281, 0, 0, 0, 281, 281, 0.00754234443517598, 281, 0.00820409208637538, 6.0, 0],
+            "after_step": [844, 732, 112, 0, 0, 615, 732, 0.2628490253687054, 732, 0.7358172503605311, 15.61066666666667, 2]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 4.096041666666666,
+              "run_start_observation_sample": 172032,
+              "confirmation_observation_sample": 196608,
+              "confirmation_available_sample": 196610
+            },
+            {
+              "label": "recovery_after_step",
+              "criterion": "frequency_correct",
+              "window_seconds": [18.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 5.829374999999999,
+              "run_start_observation_sample": 1119232,
+              "confirmation_observation_sample": 1143808,
+              "confirmation_available_sample": 1143810
+            }
+          ]
+        },
+        {
+          "case_id": "smooth_chirp_2_to_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999699287511701,
+            "offset_radians": 0.9035725935603106,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1562, 106, 19, 0, 1337, 1562, 0.1395580511441272, 1125, 0.3881092151660005, 33.31195833333333, 0],
+            "calibration_prefix": [281, 281, 0, 0, 0, 281, 281, 0.007581360454948208, 0, null, 6.0, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 940, 1125, 0.08380569082535018, 1125, 0.3881092151660005, 24.0, 0],
+            "changing_frequency": [844, 844, 0, 0, 0, 659, 844, 0.09654402871133887, 844, 0.40301745579905734, 18.0, 0],
+            "settled_final_frequency": [281, 281, 0, 0, 0, 281, 281, 0.011097349975239406, 281, 0.3394169558652597, 6.0, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 4.096041666666666,
+              "run_start_observation_sample": 172032,
+              "confirmation_observation_sample": 196608,
+              "confirmation_available_sample": 196610
+            },
+            {
+              "label": "recovery_after_chirp",
+              "criterion": "frequency_correct",
+              "window_seconds": [30.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 0.5280416666666667,
+              "run_start_observation_sample": 1440768,
+              "confirmation_observation_sample": 1465344,
+              "confirmation_available_sample": 1465346
+            }
+          ]
+        },
+        {
+          "case_id": "unmodulated_tone_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 51, 0, 1636, 0, 0, 0, null, 0, null, 1.088, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "silence_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 0, 0, 1687, 0, 0, 0, null, 0, null, 0.0, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        }
+      ]
+    },
+    {
+      "frequency_measurement": "raw_if",
+      "q_cycles": 1,
+      "original_summary_sha256": "a169dada4146953ff858fd019e04616dec2ef6c640831c79e182bae15c6981d6",
+      "cases": [
+        {
+          "case_id": "stationary_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9997132570460266,
+            "offset_radians": 0.9031734776011875,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1646, 0, 41, 0, 1618, 1646, 0.040664883720141654, 1125, 0.024018108921763596, 35.10395833333333, 0],
+            "calibration_prefix": [281, 281, 0, 0, 0, 281, 281, 0.029961974086553326, 0, null, 6.0, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1125, 1125, 0.029898743884650514, 1125, 0.024018108921763596, 24.0, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 2.005375,
+              "run_start_observation_sample": 71680,
+              "confirmation_observation_sample": 96256,
+              "confirmation_available_sample": 96258
+            }
+          ]
+        },
+        {
+          "case_id": "dual_2_3hz_low",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9997147973853289,
+            "offset_radians": 0.9044457153163665,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1586, 60, 41, 0, 1558, 1586, 0.048700070825987554, 1125, 0.023944746333566764, 33.82395833333333, 0],
+            "calibration_prefix": [281, 281, 0, 0, 0, 281, 281, 0.02990332748745939, 0, null, 6.0, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1125, 1125, 0.029840257386142165, 1125, 0.023944746333566764, 24.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_high",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 249,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.998914987293301,
+            "offset_radians": 0.5793507191727106,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1537, 132, 18, 0, 1528, 1537, 0.04483537511063024, 1064, 0.046129948174049584, 32.778625, 1],
+            "calibration_prefix": [281, 249, 32, 0, 0, 249, 249, 0.039896606291223664, 0, null, 5.317333333333335, 0],
+            "held_out": [1125, 1064, 61, 0, 0, 1064, 1064, 0.03894448513082404, 1064, 0.046129948174049584, 22.698666666666657, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 6, 1663, 18, 0, 0, 0, null, 0, null, 0.12800000000000006, 0],
+            "calibration_prefix": [281, 0, 281, 0, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 1125, 0, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "interruption_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9997132570460266,
+            "offset_radians": 0.9031734776011875,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1476, 3, 208, 0, 1319, 1347, 0.04289359887468504, 826, 0.023895904483459462, 31.477291666666666, 1],
+            "calibration_prefix": [281, 281, 0, 0, 0, 281, 281, 0.029961974086553326, 0, null, 6.0, 0],
+            "held_out": [1125, 955, 3, 167, 0, 826, 826, 0.03037477251140706, 826, 0.023895904483459462, 20.373333333333335, 1],
+            "before_gap": [187, 187, 0, 0, 0, 187, 187, 0.029859417330096363, 187, 0.02399941180406704, 4.0, 0],
+            "zero_pcm_gap": [188, 129, 3, 56, 0, 0, 0, null, 0, null, 2.752041666666667, 0],
+            "after_gap": [750, 639, 0, 111, 0, 639, 639, 0.030523942802570647, 639, 0.0238655286984536, 13.621291666666668, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 2.005375,
+              "run_start_observation_sample": 71680,
+              "confirmation_observation_sample": 96256,
+              "confirmation_available_sample": 96258
+            },
+            {
+              "label": "persistent_missing_after_cut",
+              "criterion": "missing_selection",
+              "window_seconds": [16.0, 20.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 3.3280416666666675,
+              "run_start_observation_sample": 903168,
+              "confirmation_observation_sample": 927744,
+              "confirmation_available_sample": 927746
+            },
+            {
+              "label": "recovery_after_resume",
+              "criterion": "frequency_correct",
+              "window_seconds": [20.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 2.8907083333333325,
+              "run_start_observation_sample": 1074176,
+              "confirmation_observation_sample": 1098752,
+              "confirmation_available_sample": 1098754
+            }
+          ]
+        },
+        {
+          "case_id": "tempo_step_2_to_2_7hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 194,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.999797445095915,
+            "offset_radians": 0.893365590849105,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1372, 295, 20, 0, 1317, 1372, 0.11549616152340988, 1030, 0.2711213803763417, 29.258625, 1],
+            "calibration_prefix": [281, 194, 87, 0, 0, 194, 194, 0.03178045531457146, 0, null, 4.138666666666667, 0],
+            "held_out": [1125, 1030, 95, 0, 0, 990, 1030, 0.10829451399735396, 1030, 0.2711213803763417, 21.962625, 0],
+            "before_step": [281, 195, 86, 0, 0, 195, 195, 0.03200510805759209, 195, 0.020575011801734797, 4.159999999999998, 0],
+            "after_step": [844, 835, 9, 0, 0, 795, 835, 0.11927821380614018, 835, 0.30095547926564764, 17.802625, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "recovery_after_step",
+              "criterion": "frequency_correct",
+              "window_seconds": [18.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 1.5627083333333331,
+              "run_start_observation_sample": 914432,
+              "confirmation_observation_sample": 939008,
+              "confirmation_available_sample": 939010
+            }
+          ]
+        },
+        {
+          "case_id": "smooth_chirp_2_to_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 194,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.999797445095915,
+            "offset_radians": 0.893365590849105,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1418, 249, 20, 0, 1397, 1418, 0.08566519270759465, 1076, 0.2701644636068063, 30.239958333333334, 1],
+            "calibration_prefix": [281, 194, 87, 0, 0, 194, 194, 0.03178045531457146, 0, null, 4.138666666666667, 0],
+            "held_out": [1125, 1076, 49, 0, 0, 1070, 1076, 0.06235731015224078, 1076, 0.2701644636068063, 22.943958333333335, 0],
+            "changing_frequency": [844, 795, 49, 0, 0, 789, 795, 0.06915877950226698, 795, 0.2491450880080913, 16.943958333333335, 0],
+            "settled_final_frequency": [281, 281, 0, 0, 0, 281, 281, 0.036847303525999985, 281, 0.3222901563405081, 6.0, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "recovery_after_chirp",
+              "criterion": "frequency_correct",
+              "window_seconds": [30.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 0.5280416666666667,
+              "run_start_observation_sample": 1440768,
+              "confirmation_observation_sample": 1465344,
+              "confirmation_available_sample": 1465346
+            }
+          ]
+        },
+        {
+          "case_id": "unmodulated_tone_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 25, 0, 1662, 0, 0, 0, null, 0, null, 0.5333333333333334, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "silence_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 0, 0, 1687, 0, 0, 0, null, 0, null, 0.0, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        }
+      ]
+    },
+    {
+      "frequency_measurement": "raw_if",
+      "q_cycles": 0.75,
+      "original_summary_sha256": "4ff55834aec17ac162a74fe752610a7f4af936fcf712a82475795171f3f9d227",
+      "cases": [
+        {
+          "case_id": "stationary_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.999202136364023,
+            "offset_radians": 0.9032090403644865,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1644, 16, 27, 0, 1591, 1644, 0.060854538699389664, 1125, 0.0399389665176134, 35.06129166666666, 2],
+            "calibration_prefix": [281, 281, 0, 0, 0, 274, 281, 0.052737608574899196, 0, null, 6.0, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1098, 1125, 0.052628945174890876, 1125, 0.0399389665176134, 24.0, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 1.9840416666666667,
+              "run_start_observation_sample": 70656,
+              "confirmation_observation_sample": 95232,
+              "confirmation_available_sample": 95234
+            }
+          ]
+        },
+        {
+          "case_id": "dual_2_3hz_low",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9992059331431314,
+            "offset_radians": 0.9044761355574286,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1662, 0, 25, 0, 1576, 1662, 0.07710782676976952, 1125, 0.03984220487692903, 35.44529166666666, 0],
+            "calibration_prefix": [281, 281, 0, 0, 0, 275, 281, 0.05263482004240379, 0, null, 6.0, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1101, 1125, 0.05252556644045725, 1125, 0.03984220487692903, 24.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_high",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 182,
+            "distinct_identity_count": 2,
+            "resultant_length": 0.9947807909495058,
+            "offset_radians": 0.5764686438443146,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1135, 532, 20, 0, 1126, 1135, 0.07193010234042725, 836, 0.10363124225111064, 24.20262499999998, 4],
+            "calibration_prefix": [281, 182, 99, 0, 0, 182, 182, 0.06782402953752494, 0, null, 3.8880000000000017, 1],
+            "held_out": [1125, 836, 289, 0, 0, 833, 836, 0.06851148843868869, 836, 0.10363124225111064, 17.834666666666642, 1]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 4, 1664, 19, 0, 0, 0, null, 0, null, 0.08533333333333332, 1],
+            "calibration_prefix": [281, 0, 281, 0, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 1125, 0, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "interruption_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.999202136364023,
+            "offset_radians": 0.9032090403644865,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1501, 16, 170, 0, 1345, 1414, 0.06667521868473011, 895, 0.06143155417430043, 32.010625, 3],
+            "calibration_prefix": [281, 281, 0, 0, 0, 274, 281, 0.052737608574899196, 0, null, 6.0, 0],
+            "held_out": [1125, 982, 0, 143, 0, 852, 895, 0.06084970576530435, 895, 0.06143155417430043, 20.949333333333332, 1],
+            "before_gap": [187, 187, 0, 0, 0, 182, 187, 0.05256861279551933, 187, 0.03976879413114728, 4.0, 0],
+            "zero_pcm_gap": [188, 87, 0, 101, 0, 0, 0, null, 0, null, 1.8560416666666661, 0],
+            "after_gap": [750, 708, 0, 42, 0, 670, 708, 0.06285506764747964, 708, 0.06597628327192301, 15.093291666666666, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 1.9840416666666667,
+              "run_start_observation_sample": 70656,
+              "confirmation_observation_sample": 95232,
+              "confirmation_available_sample": 95234
+            },
+            {
+              "label": "persistent_missing_after_cut",
+              "criterion": "missing_selection",
+              "window_seconds": [16.0, 20.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 2.3680416666666666,
+              "run_start_observation_sample": 857088,
+              "confirmation_observation_sample": 881664,
+              "confirmation_available_sample": 881666
+            },
+            {
+              "label": "recovery_after_resume",
+              "criterion": "frequency_correct",
+              "window_seconds": [20.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 1.9947083333333318,
+              "run_start_observation_sample": 1031168,
+              "confirmation_observation_sample": 1055744,
+              "confirmation_available_sample": 1055746
+            }
+          ]
+        },
+        {
+          "case_id": "tempo_step_2_to_2_7hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 76,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9991650066671526,
+            "offset_radians": 0.8961358174037705,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1042, 626, 19, 0, 994, 1042, 0.10949052009981479, 901, 0.2573848845639481, 22.218625, 0],
+            "calibration_prefix": [281, 76, 205, 0, 0, 72, 76, 0.05482913592152436, 0, null, 1.6213333333333333, 0],
+            "held_out": [1125, 901, 224, 0, 0, 867, 901, 0.09703443121107652, 901, 0.2573848845639481, 19.210624999999997, 0],
+            "before_step": [281, 74, 207, 0, 0, 71, 74, 0.053307423492201494, 74, 0.04278267874523499, 1.573291666666659, 0],
+            "after_step": [844, 827, 17, 0, 0, 796, 827, 0.10001961121906815, 827, 0.26834861874578975, 17.637333333333338, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "recovery_after_step",
+              "criterion": "frequency_correct",
+              "window_seconds": [18.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 1.5413749999999986,
+              "run_start_observation_sample": 913408,
+              "confirmation_observation_sample": 937984,
+              "confirmation_available_sample": 937986
+            }
+          ]
+        },
+        {
+          "case_id": "smooth_chirp_2_to_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 76,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9991650066671526,
+            "offset_radians": 0.8961358174037705,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1090, 578, 19, 0, 1033, 1090, 0.09482459539402106, 949, 0.2765548894685699, 23.242624999999997, 0],
+            "calibration_prefix": [281, 76, 205, 0, 0, 72, 76, 0.05482913592152436, 0, null, 1.6213333333333333, 0],
+            "held_out": [1125, 949, 176, 0, 0, 906, 949, 0.07812885778721324, 949, 0.2765548894685699, 20.234624999999998, 0],
+            "changing_frequency": [844, 668, 176, 0, 0, 625, 668, 0.08314065800562657, 668, 0.25252036277699896, 14.234624999999996, 0],
+            "settled_final_frequency": [281, 281, 0, 0, 0, 281, 281, 0.06467399436297368, 281, 0.32666735984938133, 6.0, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "recovery_after_chirp",
+              "criterion": "frequency_correct",
+              "window_seconds": [30.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 0.5280416666666667,
+              "run_start_observation_sample": 1440768,
+              "confirmation_observation_sample": 1465344,
+              "confirmation_available_sample": 1465346
+            }
+          ]
+        },
+        {
+          "case_id": "unmodulated_tone_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 19, 0, 1668, 0, 0, 0, null, 0, null, 0.4053333333333333, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "silence_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 0, 0, 1687, 0, 0, 0, null, 0, null, 0.0, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        }
+      ]
+    },
+    {
+      "frequency_measurement": "raw_if",
+      "q_cycles": 0.5,
+      "original_summary_sha256": "9885b5b515c687253e2c2096c388b10b79003c6b1c0c1afbcad397eba7dce770",
+      "cases": [
+        {
+          "case_id": "stationary_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 205,
+            "distinct_identity_count": 2,
+            "resultant_length": 0.9962912762390855,
+            "offset_radians": 0.8556386185951134,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1197, 468, 22, 0, 394, 1197, 0.17592067715041054, 801, 0.08737487897072205, 25.536, 154],
+            "calibration_prefix": [281, 205, 76, 0, 0, 72, 205, 0.17301120248083754, 0, null, 4.3626249999999995, 24],
+            "held_out": [1125, 801, 324, 0, 0, 260, 801, 0.17543090303239348, 801, 0.08737487897072205, 17.098708333333335, 111]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            }
+          ]
+        },
+        {
+          "case_id": "dual_2_3hz_low",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 57,
+            "distinct_identity_count": 3,
+            "resultant_length": 0.9825732595808772,
+            "offset_radians": 0.8420894865424542,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1099, 78, 510, 0, 532, 1099, 0.17350998148656346, 897, 0.16728205208515415, 23.434625000000008, 31],
+            "calibration_prefix": [281, 57, 0, 224, 0, 0, 57, 0.43936418805007776, 0, null, 1.2160000000000029, 2],
+            "held_out": [1125, 897, 23, 205, 0, 476, 897, 0.13626892909097907, 897, 0.16728205208515415, 19.12529166666667, 14]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_high",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 145,
+            "distinct_identity_count": 3,
+            "resultant_length": 0.9391655163921071,
+            "offset_radians": 0.4879446814471432,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 860, 797, 30, 0, 309, 860, 0.21275881825730394, 582, 0.38152719114291506, 18.346666666666682, 172],
+            "calibration_prefix": [281, 145, 135, 1, 0, 42, 145, 0.22446948344418957, 0, null, 3.093333333333331, 35],
+            "held_out": [1125, 582, 532, 11, 0, 219, 582, 0.20811159383821132, 582, 0.38152719114291506, 12.416000000000018, 108]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 254, 1414, 19, 0, 0, 0, null, 0, null, 5.418666666666669, 58],
+            "calibration_prefix": [281, 114, 166, 1, 0, 0, 0, null, 0, null, 2.4319999999999986, 20],
+            "held_out": [1125, 105, 1018, 2, 0, 0, 0, null, 0, null, 2.2400000000000038, 27]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "interruption_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 205,
+            "distinct_identity_count": 2,
+            "resultant_length": 0.9962912762390855,
+            "offset_radians": 0.8556386185951134,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1153, 201, 333, 0, 455, 1109, 0.155536693075474, 713, 0.14642068857627605, 24.58662499999999, 60],
+            "calibration_prefix": [281, 205, 76, 0, 0, 72, 205, 0.17301120248083754, 0, null, 4.3626249999999995, 24],
+            "held_out": [1125, 757, 57, 311, 0, 321, 713, 0.142287829380804, 713, 0.14642068857627605, 16.149333333333328, 17],
+            "before_gap": [187, 136, 51, 0, 0, 45, 136, 0.17355913148174057, 136, 0.08356826379887237, 2.912041666666667, 15],
+            "zero_pcm_gap": [188, 44, 6, 138, 0, 0, 0, null, 0, null, 0.9386666666666699, 0],
+            "after_gap": [750, 577, 0, 173, 0, 276, 577, 0.13385742957198815, 577, 0.15762669424190914, 12.29862499999999, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "persistent_missing_after_cut",
+              "criterion": "missing_selection",
+              "window_seconds": [16.0, 20.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 1.578708333333335,
+              "run_start_observation_sample": 819200,
+              "confirmation_observation_sample": 843776,
+              "confirmation_available_sample": 843778
+            },
+            {
+              "label": "recovery_after_resume",
+              "criterion": "frequency_correct",
+              "window_seconds": [20.0, 36.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            }
+          ]
+        },
+        {
+          "case_id": "tempo_step_2_to_2_7hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 152,
+            "distinct_identity_count": 2,
+            "resultant_length": 0.9982701904350652,
+            "offset_radians": 0.8196621448693991,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1099, 569, 19, 0, 401, 1099, 0.20416324464565033, 812, 0.2323997327207671, 23.434624999999983, 124],
+            "calibration_prefix": [281, 152, 129, 0, 0, 68, 152, 0.11708712109961784, 0, null, 3.2319583333333304, 4],
+            "held_out": [1125, 812, 313, 0, 0, 281, 812, 0.22120925295588587, 812, 0.2323997327207671, 17.322666666666652, 112],
+            "before_step": [281, 151, 130, 0, 0, 65, 151, 0.11815853475233382, 151, 0.053293809071952865, 3.232041666666664, 4],
+            "after_step": [844, 661, 183, 0, 0, 216, 661, 0.23858461848749682, 661, 0.25631789754331086, 14.090624999999989, 108]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "recovery_after_step",
+              "criterion": "frequency_correct",
+              "window_seconds": [18.0, 36.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            }
+          ]
+        },
+        {
+          "case_id": "smooth_chirp_2_to_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 152,
+            "distinct_identity_count": 2,
+            "resultant_length": 0.9982701904350652,
+            "offset_radians": 0.8196621448693991,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1073, 595, 19, 0, 256, 1073, 0.19104199096803762, 786, 0.2712365712731841, 22.890666666666664, 109],
+            "calibration_prefix": [281, 152, 129, 0, 0, 68, 152, 0.11708712109961784, 0, null, 3.2319583333333304, 4],
+            "held_out": [1125, 786, 339, 0, 0, 136, 786, 0.20516903227804303, 786, 0.2712365712731841, 16.778708333333334, 97],
+            "changing_frequency": [844, 552, 292, 0, 0, 70, 552, 0.19736117965251382, 552, 0.2366323482588011, 11.786708333333333, 61],
+            "settled_final_frequency": [281, 234, 47, 0, 0, 66, 234, 0.22250470609033465, 234, 0.3391560977414334, 4.992000000000001, 35]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "recovery_after_chirp",
+              "criterion": "frequency_correct",
+              "window_seconds": [30.0, 36.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            }
+          ]
+        },
+        {
+          "case_id": "unmodulated_tone_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 11, 0, 1676, 0, 0, 0, null, 0, null, 0.23466666666666658, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "silence_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 0, 0, 1687, 0, 0, 0, null, 0, null, 0.0, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        }
+      ]
+    },
+    {
+      "frequency_measurement": "period_calibrated_return",
+      "q_cycles": 4,
+      "original_summary_sha256": "e2a46ead9a9952a5c001f927fdbd25ade36c077b2e48fa30c91a1361303022f9",
+      "cases": [
+        {
+          "case_id": "stationary_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 255,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999917102184328,
+            "offset_radians": 0.9078923923978016,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1482, 157, 48, 0, 1437, 1482, 0.04745193116624748, 1120, 0.004891742161405857, 31.60529166666667, 0],
+            "calibration_prefix": [281, 255, 26, 0, 0, 255, 255, 0.0005195295593906649, 0, null, 5.429291666666666, 0],
+            "held_out": [1125, 1120, 5, 0, 0, 1120, 1120, 0.00012651749588138962, 1120, 0.004891742161405857, 23.893333333333338, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 2.517375,
+              "run_start_observation_sample": 96256,
+              "confirmation_observation_sample": 120832,
+              "confirmation_available_sample": 120834
+            }
+          ]
+        },
+        {
+          "case_id": "dual_2_3hz_low",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 174,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999859221046065,
+            "offset_radians": 0.9078058035870346,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1333, 306, 48, 0, 1311, 1333, 0.04229113969215309, 1125, 0.004775062549854834, 28.426624999999998, 0],
+            "calibration_prefix": [281, 174, 107, 0, 0, 174, 174, 0.0004636697618118347, 0, null, 3.701291666666668, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1125, 1125, 0.0002500284517344408, 1125, 0.004775062549854834, 24.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_high",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.999982723484112,
+            "offset_radians": 0.5732628288216357,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1657, 8, 22, 0, 1623, 1657, 0.03936506414012572, 1125, 0.005645930797183427, 35.338625, 1],
+            "calibration_prefix": [281, 281, 0, 0, 0, 281, 281, 0.000289899320597444, 0, null, 6.0, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1125, 1125, 0.0002806944085422467, 1125, 0.005645930797183427, 24.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 18, 1647, 22, 0, 0, 0, null, 0, null, 0.38399999999999995, 0],
+            "calibration_prefix": [281, 0, 281, 0, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 1125, 0, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "interruption_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 255,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999917102184328,
+            "offset_radians": 0.9078923923978016,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1302, 337, 48, 0, 1069, 1114, 0.05490630724091491, 752, 0.18039238176783087, 27.765291666666673, 0],
+            "calibration_prefix": [281, 255, 26, 0, 0, 255, 255, 0.0005195295593906649, 0, null, 5.429291666666666, 0],
+            "held_out": [1125, 940, 185, 0, 0, 752, 752, 0.005334338108585018, 752, 0.18039238176783087, 20.05333333333334, 0],
+            "before_gap": [187, 187, 0, 0, 0, 187, 187, 0.00014671808773215593, 187, 0.004609472148822437, 4.0, 0],
+            "zero_pcm_gap": [188, 188, 0, 0, 0, 0, 0, null, 0, null, 4.0, 0],
+            "after_gap": [750, 565, 185, 0, 0, 565, 565, 0.006153530854871891, 565, 0.20809786729265722, 12.053333333333342, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 2.517375,
+              "run_start_observation_sample": 96256,
+              "confirmation_observation_sample": 120832,
+              "confirmation_available_sample": 120834
+            },
+            {
+              "label": "persistent_missing_after_cut",
+              "criterion": "missing_selection",
+              "window_seconds": [16.0, 20.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "recovery_after_resume",
+              "criterion": "frequency_correct",
+              "window_seconds": [20.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 0.522708333333334,
+              "run_start_observation_sample": 960512,
+              "confirmation_observation_sample": 985088,
+              "confirmation_available_sample": 985090
+            }
+          ]
+        },
+        {
+          "case_id": "tempo_step_2_to_2_7hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 255,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999917102184328,
+            "offset_radians": 0.9078923923978016,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1152, 513, 22, 0, 876, 1152, 0.33824896569163254, 810, 1.0146866910579833, 24.565291666666663, 2],
+            "calibration_prefix": [281, 255, 26, 0, 0, 255, 255, 0.0005195295593906649, 0, null, 5.429291666666666, 0],
+            "held_out": [1125, 810, 315, 0, 0, 591, 810, 0.36331846299190573, 810, 1.0146866910579833, 17.279999999999998, 2],
+            "before_step": [281, 281, 0, 0, 0, 281, 281, 0.00013598797803311338, 281, 0.004478202819390837, 6.0, 0],
+            "after_step": [844, 529, 315, 0, 0, 310, 529, 0.44957497739740165, 529, 1.2555822577486515, 11.279999999999998, 2]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 2.517375,
+              "run_start_observation_sample": 96256,
+              "confirmation_observation_sample": 120832,
+              "confirmation_available_sample": 120834
+            },
+            {
+              "label": "recovery_after_step",
+              "criterion": "frequency_correct",
+              "window_seconds": [18.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 12.762708333333332,
+              "run_start_observation_sample": 1452032,
+              "confirmation_observation_sample": 1476608,
+              "confirmation_available_sample": 1476610
+            }
+          ]
+        },
+        {
+          "case_id": "smooth_chirp_2_to_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 255,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999917102184328,
+            "offset_radians": 0.9078923923978016,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1462, 203, 22, 0, 903, 1462, 0.17368116228658353, 1120, 0.7807759799112924, 31.178625, 0],
+            "calibration_prefix": [281, 255, 26, 0, 0, 255, 255, 0.0005195295593906649, 0, null, 5.429291666666666, 0],
+            "held_out": [1125, 1120, 5, 0, 0, 618, 1120, 0.1309943060620281, 1120, 0.7807759799112924, 23.893333333333334, 0],
+            "changing_frequency": [844, 839, 5, 0, 0, 337, 839, 0.15114384168359246, 839, 0.8724515019136699, 17.893333333333334, 0],
+            "settled_final_frequency": [281, 281, 0, 0, 0, 281, 281, 0.013622585623291869, 281, 0.39634214812830265, 6.0, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 2.517375,
+              "run_start_observation_sample": 96256,
+              "confirmation_observation_sample": 120832,
+              "confirmation_available_sample": 120834
+            },
+            {
+              "label": "recovery_after_chirp",
+              "criterion": "frequency_correct",
+              "window_seconds": [30.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 0.5280416666666667,
+              "run_start_observation_sample": 1440768,
+              "confirmation_observation_sample": 1465344,
+              "confirmation_available_sample": 1465346
+            }
+          ]
+        },
+        {
+          "case_id": "unmodulated_tone_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 104, 0, 1583, 0, 0, 0, null, 0, null, 2.218666666666667, 9],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "silence_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 0, 0, 1687, 0, 0, 0, null, 0, null, 0.0, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        }
+      ]
+    },
+    {
+      "frequency_measurement": "period_calibrated_return",
+      "q_cycles": 2,
+      "original_summary_sha256": "82a89b01a49c19c9d65c14f7c8a81c56d13015e21d612a68b915417885a7b17d",
+      "cases": [
+        {
+          "case_id": "stationary_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 269,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999739957725629,
+            "offset_radians": 0.9040301697420832,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1515, 128, 44, 0, 1483, 1515, 0.03720626129571197, 1125, 0.0077049752890306425, 32.30929166666667, 0],
+            "calibration_prefix": [281, 269, 12, 0, 0, 269, 269, 0.00036842554404823146, 0, null, 5.7279583333333335, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1125, 1125, 0.0004019648603424925, 1125, 0.0077049752890306425, 24.0, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 4.160041666666666,
+              "run_start_observation_sample": 175104,
+              "confirmation_observation_sample": 199680,
+              "confirmation_available_sample": 199682
+            }
+          ]
+        },
+        {
+          "case_id": "dual_2_3hz_low",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999618370929899,
+            "offset_radians": 0.9045586298121439,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1643, 0, 44, 0, 1610, 1643, 0.036627090159771045, 1125, 0.009143340139909209, 35.03995833333333, 0],
+            "calibration_prefix": [281, 281, 0, 0, 0, 281, 281, 0.0004168610906335143, 0, null, 6.0, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1125, 1125, 0.0004469987276688918, 1125, 0.009143340139909209, 24.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_high",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999322063084953,
+            "offset_radians": 0.5729351573458709,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1656, 12, 19, 0, 1634, 1656, 0.03135524339945738, 1125, 0.01182112104069544, 35.31729166666666, 1],
+            "calibration_prefix": [281, 281, 0, 0, 0, 281, 281, 0.0010032067808495085, 0, null, 6.0, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1125, 1125, 0.001034657441827178, 1125, 0.01182112104069544, 24.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 16, 1652, 19, 0, 0, 0, null, 0, null, 0.34133333333333327, 0],
+            "calibration_prefix": [281, 0, 281, 0, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 1125, 0, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "interruption_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 269,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999739957725629,
+            "offset_radians": 0.9040301697420832,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1379, 264, 44, 0, 1115, 1206, 0.07131146712122242, 816, 0.5215585004828088, 29.40795833333333, 2],
+            "calibration_prefix": [281, 269, 12, 0, 0, 269, 269, 0.00036842554404823146, 0, null, 5.7279583333333335, 0],
+            "held_out": [1125, 989, 136, 0, 0, 757, 816, 0.07032714807116135, 816, 0.5215585004828088, 21.098666666666666, 2],
+            "before_gap": [187, 187, 0, 0, 0, 187, 187, 0.00042922247744498594, 187, 0.007868034900716771, 4.0, 0],
+            "zero_pcm_gap": [188, 173, 15, 0, 0, 0, 0, null, 0, null, 3.6799999999999997, 0],
+            "after_gap": [750, 629, 121, 0, 0, 570, 629, 0.0801015480041091, 629, 0.5940342142921105, 13.418666666666667, 2]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 4.160041666666666,
+              "run_start_observation_sample": 175104,
+              "confirmation_observation_sample": 199680,
+              "confirmation_available_sample": 199682
+            },
+            {
+              "label": "persistent_missing_after_cut",
+              "criterion": "missing_selection",
+              "window_seconds": [16.0, 20.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "recovery_after_resume",
+              "criterion": "frequency_correct",
+              "window_seconds": [20.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 4.554708333333334,
+              "run_start_observation_sample": 1154048,
+              "confirmation_observation_sample": 1178624,
+              "confirmation_available_sample": 1178626
+            }
+          ]
+        },
+        {
+          "case_id": "tempo_step_2_to_2_7hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 269,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999739957725629,
+            "offset_radians": 0.9040301697420832,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1380, 288, 19, 0, 1211, 1380, 0.23169552946373398, 1020, 0.6272845948833208, 29.429291666666664, 0],
+            "calibration_prefix": [281, 269, 12, 0, 0, 269, 269, 0.00036842554404823146, 0, null, 5.7279583333333335, 0],
+            "held_out": [1125, 1020, 105, 0, 0, 889, 1020, 0.2271277481263727, 1020, 0.6272845948833208, 21.759999999999998, 0],
+            "before_step": [281, 281, 0, 0, 0, 281, 281, 0.0004191577987728703, 281, 0.007840373152221766, 6.0, 0],
+            "after_step": [844, 739, 105, 0, 0, 608, 739, 0.2668381113024856, 739, 0.7369417189329197, 15.759999999999998, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 4.160041666666666,
+              "run_start_observation_sample": 175104,
+              "confirmation_observation_sample": 199680,
+              "confirmation_available_sample": 199682
+            },
+            {
+              "label": "recovery_after_step",
+              "criterion": "frequency_correct",
+              "window_seconds": [18.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 3.632041666666666,
+              "run_start_observation_sample": 1013760,
+              "confirmation_observation_sample": 1038336,
+              "confirmation_available_sample": 1038338
+            }
+          ]
+        },
+        {
+          "case_id": "smooth_chirp_2_to_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 269,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9999739957725629,
+            "offset_radians": 0.9040301697420832,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1485, 183, 19, 0, 1268, 1485, 0.14017843873856828, 1125, 0.3884892383016264, 31.669291666666666, 0],
+            "calibration_prefix": [281, 269, 12, 0, 0, 269, 269, 0.00036842554404823146, 0, null, 5.7279583333333335, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 946, 1125, 0.08282086158772434, 1125, 0.3884892383016264, 24.0, 0],
+            "changing_frequency": [844, 844, 0, 0, 0, 665, 844, 0.09556118856523614, 844, 0.4033827881659913, 18.0, 0],
+            "settled_final_frequency": [281, 281, 0, 0, 0, 281, 281, 0.005768055964128817, 281, 0.33985373467428254, 6.0, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 4.160041666666666,
+              "run_start_observation_sample": 175104,
+              "confirmation_observation_sample": 199680,
+              "confirmation_available_sample": 199682
+            },
+            {
+              "label": "recovery_after_chirp",
+              "criterion": "frequency_correct",
+              "window_seconds": [30.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 0.5280416666666667,
+              "run_start_observation_sample": 1440768,
+              "confirmation_observation_sample": 1465344,
+              "confirmation_available_sample": 1465346
+            }
+          ]
+        },
+        {
+          "case_id": "unmodulated_tone_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 51, 0, 1636, 0, 0, 0, null, 0, null, 1.088, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "silence_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 0, 0, 1687, 0, 0, 0, null, 0, null, 0.0, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        }
+      ]
+    },
+    {
+      "frequency_measurement": "period_calibrated_return",
+      "q_cycles": 1,
+      "original_summary_sha256": "5b95dce47c223548159fcebdc174c917bc62f8230c0e9a90b830a45882cf0844",
+      "cases": [
+        {
+          "case_id": "stationary_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9997516451974595,
+            "offset_radians": 0.9031735908957316,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1648, 0, 39, 0, 1634, 1648, 0.029565537787424573, 1125, 0.022387558496555854, 35.146625, 0],
+            "calibration_prefix": [281, 281, 0, 0, 0, 281, 281, 0.001293704662729185, 0, null, 6.0, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1125, 1125, 0.0013407885205365942, 1125, 0.022387558496555854, 24.0, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 1.6640416666666666,
+              "run_start_observation_sample": 55296,
+              "confirmation_observation_sample": 79872,
+              "confirmation_available_sample": 79874
+            }
+          ]
+        },
+        {
+          "case_id": "dual_2_3hz_low",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.999753043400947,
+            "offset_radians": 0.9044458465210354,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1644, 0, 43, 0, 1610, 1644, 0.04248824658003395, 1125, 0.02232189375165077, 35.06129166666666, 0],
+            "calibration_prefix": [281, 281, 0, 0, 0, 281, 281, 0.0012842397313538978, 0, null, 6.0, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1125, 1125, 0.0013302976910510504, 1125, 0.02232189375165077, 24.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_high",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 161,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9994930865222881,
+            "offset_radians": 0.5735509448296937,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 978, 691, 18, 0, 975, 978, 0.019160676431234716, 646, 0.030221350659683583, 20.853291666666657, 1],
+            "calibration_prefix": [281, 161, 120, 0, 0, 161, 161, 0.0037455170663157843, 0, null, 3.4400000000000013, 0],
+            "held_out": [1125, 646, 479, 0, 0, 646, 646, 0.0036958076725345573, 646, 0.030221350659683583, 13.781333333333322, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 6, 1663, 18, 0, 0, 0, null, 0, null, 0.12799999999999995, 0],
+            "calibration_prefix": [281, 0, 281, 0, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 1125, 0, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "interruption_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9997516451974595,
+            "offset_radians": 0.9031735908957316,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1463, 0, 224, 0, 1317, 1331, 0.03289403335945193, 808, 0.022234779358326802, 31.199958333333335, 1],
+            "calibration_prefix": [281, 281, 0, 0, 0, 281, 281, 0.001293704662729185, 0, null, 6.0, 0],
+            "held_out": [1125, 940, 0, 185, 0, 808, 808, 0.0014230160971174406, 808, 0.022234779358326802, 20.053333333333335, 1],
+            "before_gap": [187, 187, 0, 0, 0, 187, 187, 0.0014171624241030916, 187, 0.022383939429784543, 4.0, 0],
+            "zero_pcm_gap": [188, 132, 0, 56, 0, 0, 0, null, 0, null, 2.816041666666667, 0],
+            "after_gap": [750, 621, 0, 129, 0, 621, 621, 0.0014247740859650655, 621, 0.022189666778591032, 13.237291666666668, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 1.6640416666666666,
+              "run_start_observation_sample": 55296,
+              "confirmation_observation_sample": 79872,
+              "confirmation_available_sample": 79874
+            },
+            {
+              "label": "persistent_missing_after_cut",
+              "criterion": "missing_selection",
+              "window_seconds": [16.0, 20.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 3.3280416666666675,
+              "run_start_observation_sample": 903168,
+              "confirmation_observation_sample": 927744,
+              "confirmation_available_sample": 927746
+            },
+            {
+              "label": "recovery_after_resume",
+              "criterion": "frequency_correct",
+              "window_seconds": [20.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 3.274708333333333,
+              "run_start_observation_sample": 1092608,
+              "confirmation_observation_sample": 1117184,
+              "confirmation_available_sample": 1117186
+            }
+          ]
+        },
+        {
+          "case_id": "tempo_step_2_to_2_7hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 154,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9998290142841427,
+            "offset_radians": 0.9161734195627632,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1307, 360, 20, 0, 1258, 1307, 0.10370477870456325, 1005, 0.26316914445177425, 27.871958333333332, 1],
+            "calibration_prefix": [281, 154, 127, 0, 0, 154, 154, 0.0012966204297933856, 0, null, 3.290666666666662, 0],
+            "held_out": [1125, 1005, 120, 0, 0, 975, 1005, 0.08715387532568288, 1005, 0.26316914445177425, 21.440000000000005, 0],
+            "before_step": [281, 179, 102, 0, 0, 179, 179, 0.0014763180982805824, 179, 0.020295214520101447, 3.8240000000000016, 0],
+            "after_step": [844, 826, 18, 0, 0, 796, 826, 0.09613214044927287, 826, 0.2901334736014371, 17.616000000000003, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "recovery_after_step",
+              "criterion": "frequency_correct",
+              "window_seconds": [18.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 1.5627083333333331,
+              "run_start_observation_sample": 914432,
+              "confirmation_observation_sample": 939008,
+              "confirmation_available_sample": 939010
+            }
+          ]
+        },
+        {
+          "case_id": "smooth_chirp_2_to_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 154,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9998290142841427,
+            "offset_radians": 0.9161734195627632,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1335, 332, 20, 0, 1316, 1335, 0.08112139904314454, 1033, 0.2944282291864405, 28.469291666666663, 1],
+            "calibration_prefix": [281, 154, 127, 0, 0, 154, 154, 0.0012966204297933856, 0, null, 3.290666666666662, 0],
+            "held_out": [1125, 1033, 92, 0, 0, 1033, 1033, 0.0478240805432317, 1033, 0.2944282291864405, 22.037333333333336, 0],
+            "changing_frequency": [844, 752, 92, 0, 0, 752, 752, 0.056008806189670815, 752, 0.27321326556855535, 16.037333333333336, 0],
+            "settled_final_frequency": [281, 281, 0, 0, 0, 281, 281, 0.0035816045448139352, 281, 0.3448413850327867, 6.0, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "recovery_after_chirp",
+              "criterion": "frequency_correct",
+              "window_seconds": [30.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 0.5280416666666667,
+              "run_start_observation_sample": 1440768,
+              "confirmation_observation_sample": 1465344,
+              "confirmation_available_sample": 1465346
+            }
+          ]
+        },
+        {
+          "case_id": "unmodulated_tone_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 25, 0, 1662, 0, 0, 0, null, 0, null, 0.5333333333333334, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "silence_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 0, 0, 1687, 0, 0, 0, null, 0, null, 0.0, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        }
+      ]
+    },
+    {
+      "frequency_measurement": "period_calibrated_return",
+      "q_cycles": 0.75,
+      "original_summary_sha256": "04435ca3fbd926266925c6cdecc88cc92ef2d02ae7ec59148eace4d760f8d0c2",
+      "cases": [
+        {
+          "case_id": "stationary_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9993194681345516,
+            "offset_radians": 0.9032099370322759,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1644, 16, 27, 0, 1637, 1644, 0.0298813300131836, 1125, 0.03691982645106153, 35.06129166666666, 2],
+            "calibration_prefix": [281, 281, 0, 0, 0, 281, 281, 0.0020502557982453027, 0, null, 6.0, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1125, 1125, 0.00213813882946306, 1125, 0.03691982645106153, 24.0, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 1.6000416666666666,
+              "run_start_observation_sample": 52224,
+              "confirmation_observation_sample": 76800,
+              "confirmation_available_sample": 76802
+            }
+          ]
+        },
+        {
+          "case_id": "dual_2_3hz_low",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9993226270425815,
+            "offset_radians": 0.9044812564663333,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1657, 5, 25, 0, 1609, 1657, 0.05761765336486798, 1125, 0.036830721281097725, 35.338625, 0],
+            "calibration_prefix": [281, 281, 0, 0, 0, 281, 281, 0.002035681315413609, 0, null, 6.0, 0],
+            "held_out": [1125, 1125, 0, 0, 0, 1125, 1125, 0.0021214213537319167, 1125, 0.036830721281097725, 24.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_high",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 227,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9969851151214747,
+            "offset_radians": 0.5579090223407858,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1254, 413, 20, 0, 1250, 1254, 0.024065955768876175, 828, 0.0810789376726003, 26.741291666666648, 1],
+            "calibration_prefix": [281, 227, 54, 0, 0, 227, 227, 0.009644559788835895, 0, null, 4.848000000000003, 0],
+            "held_out": [1125, 828, 297, 0, 0, 828, 828, 0.010205549531072867, 828, 0.0810789376726003, 17.663999999999973, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 4, 1664, 19, 0, 0, 0, null, 0, null, 0.08533333333333332, 1],
+            "calibration_prefix": [281, 0, 281, 0, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 1125, 0, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "interruption_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9993194681345516,
+            "offset_radians": 0.9032099370322759,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1450, 20, 217, 0, 1360, 1367, 0.03275914110105813, 848, 0.03711839265170176, 30.922625, 3],
+            "calibration_prefix": [281, 281, 0, 0, 0, 281, 281, 0.0020502557982453027, 0, null, 6.0, 0],
+            "held_out": [1125, 931, 4, 190, 0, 848, 848, 0.002235297963945217, 848, 0.03711839265170176, 19.861333333333334, 1],
+            "before_gap": [187, 187, 0, 0, 0, 187, 187, 0.0022460175484962726, 187, 0.03676363036272683, 4.0, 0],
+            "zero_pcm_gap": [188, 83, 4, 101, 0, 0, 0, null, 0, null, 1.770708333333335, 0],
+            "after_gap": [750, 661, 0, 89, 0, 661, 661, 0.0022322560017254247, 661, 0.037218142916442216, 14.090625, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 1.6000416666666666,
+              "run_start_observation_sample": 52224,
+              "confirmation_observation_sample": 76800,
+              "confirmation_available_sample": 76802
+            },
+            {
+              "label": "persistent_missing_after_cut",
+              "criterion": "missing_selection",
+              "window_seconds": [16.0, 20.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 2.3680416666666666,
+              "run_start_observation_sample": 857088,
+              "confirmation_observation_sample": 881664,
+              "confirmation_available_sample": 881666
+            },
+            {
+              "label": "recovery_after_resume",
+              "criterion": "frequency_correct",
+              "window_seconds": [20.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 2.421375000000001,
+              "run_start_observation_sample": 1051648,
+              "confirmation_observation_sample": 1076224,
+              "confirmation_available_sample": 1076226
+            }
+          ]
+        },
+        {
+          "case_id": "tempo_step_2_to_2_7hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 69,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9993625510746595,
+            "offset_radians": 0.8910888691092897,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1035, 633, 19, 0, 1005, 1035, 0.09248573926648196, 896, 0.25316963748460475, 22.069291666666665, 0],
+            "calibration_prefix": [281, 69, 212, 0, 0, 69, 69, 0.0018474186379678684, 0, null, 1.4719999999999986, 0],
+            "held_out": [1125, 896, 229, 0, 0, 875, 896, 0.0762627733758978, 896, 0.25316963748460475, 19.10395833333333, 0],
+            "before_step": [281, 69, 212, 0, 0, 69, 69, 0.0021920577240848184, 69, 0.03824017841065435, 1.4666249999999934, 0],
+            "after_step": [844, 827, 17, 0, 0, 806, 827, 0.07937797740996785, 827, 0.263287971759138, 17.637333333333338, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "recovery_after_step",
+              "criterion": "frequency_correct",
+              "window_seconds": [18.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 1.3280416666666675,
+              "run_start_observation_sample": 903168,
+              "confirmation_observation_sample": 927744,
+              "confirmation_available_sample": 927746
+            }
+          ]
+        },
+        {
+          "case_id": "smooth_chirp_2_to_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 69,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9993625510746595,
+            "offset_radians": 0.8910888691092897,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1088, 580, 19, 0, 1079, 1088, 0.0681926233206075, 949, 0.2706655312197722, 23.19995833333333, 0],
+            "calibration_prefix": [281, 69, 212, 0, 0, 69, 69, 0.0018474186379678684, 0, null, 1.4719999999999986, 0],
+            "held_out": [1125, 949, 176, 0, 0, 949, 949, 0.03864964581079967, 949, 0.2706655312197722, 20.234624999999998, 0],
+            "changing_frequency": [844, 668, 176, 0, 0, 668, 668, 0.04593728545759087, 668, 0.24635244768877781, 14.234624999999996, 0],
+            "settled_final_frequency": [281, 281, 0, 0, 0, 281, 281, 0.005327404378305746, 281, 0.3211576781781016, 6.0, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "recovery_after_chirp",
+              "criterion": "frequency_correct",
+              "window_seconds": [30.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 0.5280416666666667,
+              "run_start_observation_sample": 1440768,
+              "confirmation_observation_sample": 1465344,
+              "confirmation_available_sample": 1465346
+            }
+          ]
+        },
+        {
+          "case_id": "unmodulated_tone_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 19, 0, 1668, 0, 0, 0, null, 0, null, 0.4053333333333333, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "silence_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 0, 0, 1687, 0, 0, 0, null, 0, null, 0.0, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        }
+      ]
+    },
+    {
+      "frequency_measurement": "period_calibrated_return",
+      "q_cycles": 0.5,
+      "original_summary_sha256": "19ae4bc320e2cf9324227270df401cca5fbaafc092ac241b8c376d1999dea18f",
+      "cases": [
+        {
+          "case_id": "stationary_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 190,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9980253763526741,
+            "offset_radians": 0.8451973841475566,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1164, 502, 21, 0, 1148, 1164, 0.027559504443914272, 797, 0.0675222412726612, 24.83200000000001, 0],
+            "calibration_prefix": [281, 190, 91, 0, 0, 190, 190, 0.005285830882448346, 0, null, 4.0533333333333355, 0],
+            "held_out": [1125, 797, 328, 0, 0, 797, 797, 0.005323226858714642, 797, 0.0675222412726612, 17.002666666666677, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            }
+          ]
+        },
+        {
+          "case_id": "dual_2_3hz_low",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 264,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.994182025220701,
+            "offset_radians": 0.9029436824298234,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1403, 263, 21, 0, 1390, 1403, 0.03180159532192205, 938, 0.09641919856237445, 29.930666666666667, 5],
+            "calibration_prefix": [281, 264, 17, 0, 0, 264, 264, 0.008271120001280129, 0, null, 5.637333333333335, 0],
+            "held_out": [1125, 938, 187, 0, 0, 938, 938, 0.006962778777668148, 938, 0.09641919856237445, 20.021375, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_high",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 127,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9968989366582659,
+            "offset_radians": 0.5308069012988841,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 818, 851, 18, 0, 809, 818, 0.04033732206740126, 500, 0.07181752182326576, 17.450666666666663, 2],
+            "calibration_prefix": [281, 127, 154, 0, 0, 127, 127, 0.010153626495411195, 0, null, 2.7093333333333316, 0],
+            "held_out": [1125, 500, 625, 0, 0, 500, 500, 0.009309183501623021, 500, 0.07181752182326576, 10.666666666666663, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "dual_2_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 6, 1666, 15, 0, 0, 0, null, 0, null, 0.12800000000000006, 4],
+            "calibration_prefix": [281, 0, 281, 0, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 1125, 0, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "interruption_2hz_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 190,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9980253763526741,
+            "offset_radians": 0.8451973841475566,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1040, 362, 285, 0, 985, 1001, 0.02979768836557919, 634, 0.0942237240891576, 22.186666666666675, 1],
+            "calibration_prefix": [281, 190, 91, 0, 0, 190, 190, 0.005285830882448346, 0, null, 4.0533333333333355, 0],
+            "held_out": [1125, 673, 188, 264, 0, 634, 634, 0.006560315079213419, 634, 0.0942237240891576, 14.35733333333334, 1],
+            "before_gap": [187, 127, 60, 0, 0, 127, 127, 0.005181787103587232, 127, 0.0618257521177506, 2.7093333333333334, 0],
+            "zero_pcm_gap": [188, 39, 8, 141, 0, 0, 0, null, 0, null, 0.8320000000000007, 0],
+            "after_gap": [750, 507, 120, 123, 0, 507, 507, 0.006862391688860064, 507, 0.10072003158455937, 10.816000000000006, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "persistent_missing_after_cut",
+              "criterion": "missing_selection",
+              "window_seconds": [16.0, 20.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 1.5147083333333349,
+              "run_start_observation_sample": 816128,
+              "confirmation_observation_sample": 840704,
+              "confirmation_available_sample": 840706
+            },
+            {
+              "label": "recovery_after_resume",
+              "criterion": "frequency_correct",
+              "window_seconds": [20.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 3.1467083333333328,
+              "run_start_observation_sample": 1086464,
+              "confirmation_observation_sample": 1111040,
+              "confirmation_available_sample": 1111042
+            }
+          ]
+        },
+        {
+          "case_id": "tempo_step_2_to_2_7hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 158,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9985264779926507,
+            "offset_radians": 0.8326139824588613,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1075, 593, 19, 0, 1041, 1075, 0.08671675991319767, 786, 0.21815555037868462, 22.922624999999996, 3],
+            "calibration_prefix": [281, 158, 123, 0, 0, 158, 158, 0.00536266019200901, 0, null, 3.370666666666666, 0],
+            "held_out": [1125, 786, 339, 0, 0, 763, 786, 0.09160480115846945, 786, 0.21815555037868462, 16.75729166666666, 2],
+            "before_step": [281, 159, 122, 0, 0, 159, 159, 0.005242746541383442, 159, 0.05407755780154883, 3.3920000000000012, 0],
+            "after_step": [844, 627, 217, 0, 0, 604, 627, 0.10253020083086647, 627, 0.24273236202018478, 13.36529166666666, 2]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "recovery_after_step",
+              "criterion": "frequency_correct",
+              "window_seconds": [18.0, 36.0],
+              "confirmed": true,
+              "confirmation_latency_seconds": 1.306708333333333,
+              "run_start_observation_sample": 902144,
+              "confirmation_observation_sample": 926720,
+              "confirmation_available_sample": 926722
+            }
+          ]
+        },
+        {
+          "case_id": "smooth_chirp_2_to_3hz_broad",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 158,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9985264779926507,
+            "offset_radians": 0.8326139824588613,
+            "unavailable_reason": null
+          },
+          "windows": {
+            "whole": [1687, 1017, 651, 19, 0, 1006, 1017, 0.044727736387153105, 728, 0.2502078556089905, 21.696, 1],
+            "calibration_prefix": [281, 158, 123, 0, 0, 158, 158, 0.00536266019200901, 0, null, 3.370666666666666, 0],
+            "held_out": [1125, 728, 397, 0, 0, 728, 728, 0.027397923375950244, 728, 0.2502078556089905, 15.53066666666667, 0],
+            "changing_frequency": [844, 525, 319, 0, 0, 525, 525, 0.031762132153571605, 525, 0.21698256836449822, 11.200000000000001, 0],
+            "settled_final_frequency": [281, 203, 78, 0, 0, 203, 203, 0.009106131757816702, 203, 0.3205440075131266, 4.330666666666669, 0]
+          },
+          "recovery": [
+            {
+              "label": "initial_acquisition",
+              "criterion": "frequency_correct",
+              "window_seconds": [0.0, 12.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            },
+            {
+              "label": "recovery_after_chirp",
+              "criterion": "frequency_correct",
+              "window_seconds": [30.0, 36.0],
+              "confirmed": false,
+              "confirmation_latency_seconds": null,
+              "run_start_observation_sample": null,
+              "confirmation_observation_sample": null,
+              "confirmation_available_sample": null
+            }
+          ]
+        },
+        {
+          "case_id": "unmodulated_tone_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 11, 0, 1676, 0, 0, 0, null, 0, null, 0.23466666666666658, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        },
+        {
+          "case_id": "silence_narrow",
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "windows": {
+            "whole": [1687, 0, 0, 1687, 0, 0, 0, null, 0, null, 0.0, 0],
+            "calibration_prefix": [281, 0, 0, 281, 0, 0, 0, null, 0, null, 0.0, 0],
+            "held_out": [1125, 0, 0, 1125, 0, 0, 0, null, 0, null, 0.0, 0]
+          },
+          "recovery": []
+        }
+      ]
+    }
+  ]
+}
