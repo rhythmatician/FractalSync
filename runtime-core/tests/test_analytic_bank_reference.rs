@@ -5,7 +5,7 @@
 mod fixture;
 
 use runtime_core::analytic_band::AnalyticBandSample;
-use runtime_core::analytic_bank::{AnalyticBank, AnalyticBankChannelOutput, AnalyticBankOutput};
+use runtime_core::analytic_bank::{AnalyticBank, AnalyticBankOutput};
 use sha2::{Digest, Sha256};
 
 fn check_stage(
@@ -60,7 +60,9 @@ fn extend(accumulated: &mut AnalyticBankOutput, next: AnalyticBankOutput) {
     assert_eq!(accumulated.stream_epoch, next.stream_epoch);
     for (dest, source) in accumulated.channels.iter_mut().zip(next.channels) {
         dest.acoustic.extend(source.acoustic);
-        dest.modulation.extend(source.modulation);
+        for (dest, source) in dest.modulation.iter_mut().zip(source.modulation) {
+            dest.extend(source);
+        }
     }
 }
 
@@ -91,21 +93,16 @@ fn fully_warmed_bank_matches_independent_oracle_and_preserves_root_clock() {
         assert_eq!(whole.channels.len(), 3);
         for (channel, oracle) in whole.channels.iter().zip(&policy.channels) {
             max_error = max_error.max(check_stage(&channel.acoustic, &oracle.acoustic, origin, 0));
-            max_error = max_error.max(check_stage(
-                &channel.modulation,
-                &oracle.modulation,
-                origin,
-                0,
-            ));
-            if !channel.modulation.is_empty() {
+            let modulation = channel.modulation.first().map(Vec::as_slice).unwrap_or(&[]);
+            max_error = max_error.max(check_stage(modulation, &oracle.modulation, origin, 0));
+            if !modulation.is_empty() {
                 let first_upstream_ready =
                     channel.acoustic.iter().find(|s| s.history_ready).unwrap();
                 assert_eq!(
-                    channel.modulation[0].phase_origin_source_frame,
+                    modulation[0].phase_origin_source_frame,
                     first_upstream_ready.source_sample_index
                 );
-                assert!(channel
-                    .modulation
+                assert!(modulation
                     .iter()
                     .filter(|s| s.source_sample_index >= origin + 16 * u64::from(fixture::RATE))
                     .all(|s| s.history_ready));
@@ -116,7 +113,7 @@ fn fully_warmed_bank_matches_independent_oracle_and_preserves_root_clock() {
                     && s.source_sample_index < origin + 26 * u64::from(fixture::RATE)
                     && !s.phase_valid
                     && s.history_ready));
-                assert!(channel.modulation.iter().any(|s| s.source_sample_index
+                assert!(modulation.iter().any(|s| s.source_sample_index
                     > origin + 25 * u64::from(fixture::RATE)
                     && s.source_sample_index < origin + 26 * u64::from(fixture::RATE)
                     && s.history_ready));
@@ -124,15 +121,7 @@ fn fully_warmed_bank_matches_independent_oracle_and_preserves_root_clock() {
         }
 
         let mut partitioned = AnalyticBank::new(config).unwrap();
-        let mut stitched = AnalyticBankOutput {
-            stream_epoch: 0,
-            channels: (0..3)
-                .map(|_| AnalyticBankChannelOutput {
-                    acoustic: Vec::new(),
-                    modulation: Vec::new(),
-                })
-                .collect(),
-        };
+        let mut stitched = partitioned.ingest(&[], fixture::RATE, origin).unwrap();
         let mut offset = 0;
         for size in [1_usize, 127, 0, 64, 997, 13, 512].into_iter().cycle() {
             let end = (offset + size).min(input.len());
@@ -166,51 +155,41 @@ fn fully_warmed_bank_matches_independent_oracle_and_preserves_root_clock() {
         assert_eq!(restart.stream_epoch, 1);
         for (fresh, original) in restart.channels.iter().zip(&whole.channels) {
             let prefix_end = origin + 2 * u64::from(fixture::RATE);
-            assert_eq!(
-                fresh.acoustic.len(),
-                original
-                    .acoustic
-                    .iter()
-                    .take_while(|s| s.source_sample_index < prefix_end)
-                    .count()
-            );
-            assert_eq!(
-                fresh.modulation.len(),
-                original
-                    .modulation
-                    .iter()
-                    .take_while(|s| s.source_sample_index < prefix_end)
-                    .count()
-            );
-            for (actual, earlier) in fresh
-                .acoustic
-                .iter()
-                .zip(&original.acoustic)
-                .chain(fresh.modulation.iter().zip(&original.modulation))
-            {
+            let fresh_stages = std::iter::once(&fresh.acoustic).chain(&fresh.modulation);
+            let original_stages = std::iter::once(&original.acoustic).chain(&original.modulation);
+            for (fresh_stage, original_stage) in fresh_stages.zip(original_stages) {
                 assert_eq!(
-                    actual.source_sample_index - gap_origin,
-                    earlier.source_sample_index - origin
+                    fresh_stage.len(),
+                    original_stage
+                        .iter()
+                        .take_while(|s| s.source_sample_index < prefix_end)
+                        .count()
                 );
-                assert_eq!(
-                    actual.phase_origin_source_frame - gap_origin,
-                    earlier.phase_origin_source_frame - origin
-                );
-                assert_eq!(actual.stream_epoch, 1);
-                assert_eq!(
-                    (
-                        actual.re,
-                        actual.im,
-                        actual.history_ready,
-                        actual.phase_valid
-                    ),
-                    (
-                        earlier.re,
-                        earlier.im,
-                        earlier.history_ready,
-                        earlier.phase_valid
-                    )
-                );
+                for (actual, earlier) in fresh_stage.iter().zip(original_stage) {
+                    assert_eq!(
+                        actual.source_sample_index - gap_origin,
+                        earlier.source_sample_index - origin
+                    );
+                    assert_eq!(
+                        actual.phase_origin_source_frame - gap_origin,
+                        earlier.phase_origin_source_frame - origin
+                    );
+                    assert_eq!(actual.stream_epoch, 1);
+                    assert_eq!(
+                        (
+                            actual.re,
+                            actual.im,
+                            actual.history_ready,
+                            actual.phase_valid
+                        ),
+                        (
+                            earlier.re,
+                            earlier.im,
+                            earlier.history_ready,
+                            earlier.phase_valid
+                        )
+                    );
+                }
             }
         }
     }

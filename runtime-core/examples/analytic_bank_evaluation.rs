@@ -1,4 +1,4 @@
-//! Bounded five-node bank evaluation and compact native/WASM/browser replay.
+//! Preserved five-node evaluation plus multi-child native/WASM/browser replay.
 //!
 //! OUTPUT.json is transient: one shared input and sparse native output records.
 //! --timings adds seven native repetitions and browser benchmark requests.
@@ -96,7 +96,7 @@ fn summary(output: &AnalyticBankOutput) -> Value {
     json!({"stream_epoch": output.stream_epoch.to_string(),
         "channels": output.channels.iter().map(|channel| json!({
             "acoustic": stage_summary(&channel.acoustic),
-            "modulation": stage_summary(&channel.modulation)})).collect::<Vec<_>>()})
+            "modulation": channel.modulation.iter().map(|child| stage_summary(child)).collect::<Vec<_>>()})).collect::<Vec<_>>()})
 }
 
 fn empty_output(bank: &AnalyticBank) -> AnalyticBankOutput {
@@ -106,9 +106,9 @@ fn empty_output(bank: &AnalyticBank) -> AnalyticBankOutput {
             .config()
             .channels
             .iter()
-            .map(|_| AnalyticBankChannelOutput {
+            .map(|channel| AnalyticBankChannelOutput {
                 acoustic: Vec::new(),
-                modulation: Vec::new(),
+                modulation: vec![Vec::new(); channel.modulation.len()],
             })
             .collect(),
     }
@@ -128,7 +128,9 @@ fn stream(
         result.stream_epoch = next.stream_epoch;
         for (to, from) in result.channels.iter_mut().zip(next.channels) {
             to.acoustic.extend(from.acoustic);
-            to.modulation.extend(from.modulation);
+            for (to, from) in to.modulation.iter_mut().zip(from.modulation) {
+                to.extend(from);
+            }
         }
         offset = end;
         if offset == samples.len() {
@@ -303,7 +305,7 @@ fn step_metrics(
 }
 
 fn evaluation(policy: &fixture::Policy, output: &AnalyticBankOutput, origin: u64) -> Value {
-    let first = &output.channels[0].modulation;
+    let first = &output.channels[0].modulation[0];
     let steady = selected(first, origin, 16.0, 18.0);
     let amplitude = mean_magnitude(&steady);
     let relative_error = (amplitude / 0.024 - 1.0).abs();
@@ -314,7 +316,7 @@ fn evaluation(policy: &fixture::Policy, output: &AnalyticBankOutput, origin: u64
         steady_re += z[0];
         steady_im += z[1];
     }
-    let rejected = selected(&output.channels[1].modulation, origin, 16.0, 17.5);
+    let rejected = selected(&output.channels[1].modulation[0], origin, 16.0, 17.5);
     let rejected_rms = (rejected
         .iter()
         .map(|s| s.re * s.re + s.im * s.im)
@@ -342,8 +344,8 @@ fn evaluation(policy: &fixture::Policy, output: &AnalyticBankOutput, origin: u64
         .sqrt();
     let first_ready: Vec<_> = output.channels.iter().map(|channel| json!({
         "acoustic_seconds": channel.acoustic.iter().find(|s| s.history_ready).map(|s| time(s, origin)),
-        "modulation_seconds": channel.modulation.iter().find(|s| s.history_ready).map(|s| time(s, origin)),
-        "modulation_phase_origin_seconds": channel.modulation.first().map(|s| (s.phase_origin_source_frame - origin) as f64 / f64::from(fixture::RATE))
+        "modulation_seconds": channel.modulation.iter().flatten().find(|s| s.history_ready).map(|s| time(s, origin)),
+        "modulation_phase_origin_seconds": channel.modulation.first().and_then(|child| child.first()).map(|s| (s.phase_origin_source_frame - origin) as f64 / f64::from(fixture::RATE))
     })).collect();
     let curve: Vec<_> = first.iter().filter(|s| time(s, origin) >= 16.0).step_by(8).map(|s| {
         let z = calibrated(s, origin, policy);
@@ -366,7 +368,7 @@ fn evaluation(policy: &fixture::Policy, output: &AnalyticBankOutput, origin: u64
             "availability_time_normalized_complex_rmse": (availability_error / chirp.len() as f64).sqrt() / 0.024,
             "fixed_group_delay_aligned_normalized_complex_rmse": (aligned_error / chirp.len() as f64).sqrt() / 0.024},
         "depth_step": step_metrics(first, origin, 22.0, (21.0, 22.0), (23.5, 24.0), 24.0),
-        "8_to_40hz_change": step_metrics(&output.channels[1].modulation, origin, 18.0, (16.0, 17.5), (21.0, 22.0), 20.0),
+        "8_to_40hz_change": step_metrics(&output.channels[1].modulation[0], origin, 18.0, (16.0, 17.5), (21.0, 22.0), 20.0),
         "onset_after_silence": step_metrics(first, origin, 26.0, (25.5, 26.0), (27.5, 28.0), 28.0),
         "silence_after_1_5_seconds": {"rms": silence_rms, "relative_to_prior_0_036_amplitude": silence_rms / 0.036},
         "diagnostic_comparisons": {"illustrative_dc_delay_at_most_200ms": policy.dc_delay_seconds() <= 0.2,
@@ -384,15 +386,14 @@ struct LightStage {
 #[derive(Clone, Default, Serialize)]
 struct LightChannel {
     acoustic: LightStage,
-    modulation: LightStage,
+    modulation: Vec<LightStage>,
 }
 
 fn consume(light: &mut [LightChannel], output: &AnalyticBankOutput) {
     for (to, from) in light.iter_mut().zip(&output.channels) {
-        for (dest, samples) in [
-            (&mut to.acoustic, &from.acoustic),
-            (&mut to.modulation, &from.modulation),
-        ] {
+        for (dest, samples) in std::iter::once((&mut to.acoustic, &from.acoustic))
+            .chain(to.modulation.iter_mut().zip(&from.modulation))
+        {
             dest.count += samples.len();
             for sample in samples {
                 dest.sum_re += sample.re;
@@ -413,7 +414,14 @@ fn benchmark(config: &AnalyticBankConfig, input: &[f64], origin: u64, name: &str
     let mut medians = Vec::new();
     for iteration in 0..8 {
         let mut bank = AnalyticBank::new(config.clone()).unwrap();
-        let mut light = vec![LightChannel::default(); config.channels.len()];
+        let mut light: Vec<_> = config
+            .channels
+            .iter()
+            .map(|channel| LightChannel {
+                acoustic: LightStage::default(),
+                modulation: vec![LightStage::default(); channel.modulation.len()],
+            })
+            .collect();
         let mut calls = Vec::with_capacity(input.len().div_ceil(128));
         let start = Instant::now();
         for (i, block) in input.chunks(128).enumerate() {
@@ -514,7 +522,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut invalid = config.clone();
         invalid.channels[0]
             .modulation
-            .as_mut()
+            .first_mut()
             .unwrap()
             .source_sample_rate += 1;
         operations.push(reconfigure_operation(&mut bank, invalid));
@@ -556,8 +564,94 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ));
         cases.push(json!({"name": policy.name, "config": config, "initial_diagnostics": initial_diagnostics, "operations": operations}));
     }
+    // Additional transport coverage, separate from the historical five-node
+    // filter comparison. Three siblings share one acoustic power stream but
+    // retain distinct filters, phases, output rates and startup lengths.
+    let mut multi_config = reference.policies[0].config(&coefficients);
+    multi_config.channels.truncate(1);
+    let mut second = multi_config.channels[0].modulation[0].clone();
+    second.center_hz = 80.0;
+    second.decimation = 7;
+    second.decimation_phase = 6;
+    let mut third = reference.policies[1].config(&coefficients).channels[0].modulation[0].clone();
+    third.center_hz = 120.0;
+    third.decimation = 5;
+    third.decimation_phase = 3;
+    multi_config.channels[0].modulation.extend([second, third]);
+    let mut multi = AnalyticBank::new(multi_config.clone()).unwrap();
+    let initial = wire(&multi.diagnostics());
+    let multi_origin = (1_u64 << 53) + 401;
+    let mut operations = vec![
+        ingest_operation(&mut multi, &[], 0, u64::MAX),
+        stream_operation(
+            &mut multi,
+            &input,
+            0,
+            input.len(),
+            multi_origin,
+            &[1, 31, 128, 997],
+        )
+        .0,
+    ];
+    let mut invalid = multi_config.clone();
+    invalid.channels[0].modulation[2].source_sample_rate += 1;
+    operations.push(reconfigure_operation(&mut multi, invalid));
+    operations.push(reset_operation(&mut multi));
+    operations.push(
+        stream_operation(
+            &mut multi,
+            &input,
+            0,
+            2 * fixture::RATE as usize,
+            u64::MAX - 2 * u64::from(fixture::RATE),
+            &[127, 64, 1],
+        )
+        .0,
+    );
+    operations.push(reconfigure_operation(&mut multi, multi_config.clone()));
+    operations.push(
+        stream_operation(
+            &mut multi,
+            &input,
+            0,
+            2 * fixture::RATE as usize,
+            73,
+            &[128],
+        )
+        .0,
+    );
+    cases.push(
+        json!({"name": "parallel-modulation-children", "config": multi_config,
+        "initial_diagnostics": initial, "operations": operations}),
+    );
+
+    // Constructor migration is exercised by the compiled binding too. Native
+    // expected output remains canonical V2 arrays, including zero-child paths.
+    let canonical = reference.policies[0].config(&coefficients);
+    let mut legacy = serde_json::to_value(&canonical)?;
+    for channel in legacy["channels"].as_array_mut().unwrap() {
+        let children = channel["modulation"].as_array().unwrap();
+        channel["modulation"] = children.first().cloned().unwrap_or(Value::Null);
+    }
+    let migrated: AnalyticBankConfig = serde_json::from_value(legacy.clone())?;
+    assert_eq!(migrated, canonical);
+    let mut migration = AnalyticBank::new(migrated).unwrap();
+    let initial = wire(&migration.diagnostics());
+    let operations = vec![
+        stream_operation(
+            &mut migration,
+            &input,
+            0,
+            2 * fixture::RATE as usize,
+            137,
+            &[1, 127, 64, 997],
+        )
+        .0,
+    ];
+    cases.push(json!({"name": "legacy-config-migration", "config": legacy,
+        "expected_config": canonical, "initial_diagnostics": initial, "operations": operations}));
     let oracle_bytes = include_bytes!("../tests/fixtures/analytic-bank-reference.json");
-    let mut result = json!({"schema": "analytic-bank-replay/1", "version": ANALYTIC_BANK_VERSION,
+    let mut result = json!({"schema": "analytic-bank-replay/2", "version": ANALYTIC_BANK_VERSION,
         "reference_fixture_sha256": format!("{:x}", Sha256::digest(oracle_bytes)),
         "input_f64_little_endian_sha256": format!("{:x}", input_hasher.finalize()),
         "inputs": {"music": {"source_sample_rate": fixture::RATE, "samples": input}},

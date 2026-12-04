@@ -92,7 +92,8 @@ impl AnalyticBank {
 const ANALYTIC_BANK_TYPES: &str = r#"
 export interface AnalyticBankChannelConfig {
     acoustic: AnalyticBandConfig;
-    modulation: AnalyticBandConfig | null;
+    /** Canonical V2 configuration; constructor also accepts legacy object/null JSON. */
+    modulation: AnalyticBandConfig[];
 }
 
 export interface AnalyticBankConfig {
@@ -104,7 +105,8 @@ export interface AnalyticBankChannelOutput {
     /** Source sample indices and phase origins are on the root PCM clock. */
     acoustic: AnalyticBandSample[];
     /** Source sample indices and phase origins are on the root PCM clock. */
-    modulation: AnalyticBandSample[];
+    /** One sample vector per configured child, including empty vectors. */
+    modulation: AnalyticBandSample[][];
 }
 
 export interface AnalyticBankOutput {
@@ -115,7 +117,7 @@ export interface AnalyticBankOutput {
 export interface AnalyticBankChannelDiagnostics {
     acoustic: AnalyticBandDiagnostics;
     /** Diagnostic-only metadata on this child's envelope-input clock. */
-    modulation_on_envelope_clock: AnalyticBandDiagnostics | null;
+    modulation_on_envelope_clock: AnalyticBandDiagnostics[];
 }
 
 export interface AnalyticBankDiagnostics {

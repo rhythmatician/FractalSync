@@ -2,7 +2,6 @@
 // operations and expected records. No signal generation or DSP lives here.
 
 const sampleTolerance = 2e-9;
-const stageNames = ['acoustic', 'modulation'];
 const identityFields = new Set([
   'source_sample_index', 'stream_epoch', 'phase_origin_source_frame',
   'next_source_frame', 'samples_since_reset', 'startup_samples',
@@ -43,6 +42,22 @@ function exact(actual, expected, label) {
   } else {
     check(actual === expected, `${label}: ${String(actual)} != ${String(expected)}`);
   }
+}
+
+function mapStages(channel, map) {
+  return {
+    acoustic: map(channel.acoustic),
+    modulation: channel.modulation.map(map),
+  };
+}
+
+function stagePairs(left, right) {
+  check(Array.isArray(left.modulation) && Array.isArray(right.modulation)
+    && left.modulation.length === right.modulation.length, 'Modulation child count differs');
+  return [
+    ['acoustic', left.acoustic, right.acoustic],
+    ...left.modulation.map((child, index) => [`modulation[${index}]`, child, right.modulation[index]]),
+  ];
 }
 
 function checkIdentityTypes(value, label) {
@@ -88,12 +103,12 @@ function newStage(expected) {
   };
 }
 
-function newSummary(expected, channelCount, epoch) {
+function newSummary(expected, channels, epoch) {
   return {
     stream_epoch: epoch,
-    channels: Array.from({ length: channelCount }, (_, index) => ({
+    channels: channels.map((channel, index) => ({
       acoustic: newStage(expected?.channels[index]?.acoustic),
-      modulation: newStage(expected?.channels[index]?.modulation),
+      modulation: channel.modulation.map((_, child) => newStage(expected?.channels[index]?.modulation[child])),
     })),
   };
 }
@@ -103,9 +118,8 @@ function consume(summary, output, counters) {
   check(output.channels.length === summary.channels.length, 'Channel count changed during replay');
   summary.stream_epoch = output.stream_epoch;
   output.channels.forEach((channel, index) => {
-    for (const name of stageNames) {
-      const stage = summary.channels[index][name];
-      for (const sample of channel[name]) {
+    for (const [name, samples, stage] of stagePairs(channel, summary.channels[index])) {
+      for (const sample of samples) {
         check(Number.isFinite(sample.re) && Number.isFinite(sample.im), 'Finite complex coefficient required');
         check(typeof sample.history_ready === 'boolean' && typeof sample.phase_valid === 'boolean', 'Boolean validity required');
         check(!sample.phase_valid || sample.history_ready, 'Phase validity requires history readiness');
@@ -124,7 +138,7 @@ function consume(summary, output, counters) {
         stage.first ??= sample;
         stage.last = sample;
         if (stage.requested.has(ordinal)) stage.checkpoints.push({ ordinal, sample });
-        counters[name] += 1;
+        counters[name === 'acoustic' ? 'acoustic' : 'modulation'] += 1;
         if (sample.source_sample_index > BigInt(Number.MAX_SAFE_INTEGER)) counters.above_safe_integer += 1;
       }
     }
@@ -134,10 +148,10 @@ function consume(summary, output, counters) {
 function finishSummary(summary) {
   return {
     stream_epoch: summary.stream_epoch,
-    channels: summary.channels.map(channel => Object.fromEntries(stageNames.map(name => {
-      const { requested, ...values } = channel[name];
-      return [name, values];
-    }))),
+    channels: summary.channels.map(channel => mapStages(channel, stage => {
+      const { requested, ...values } = stage;
+      return values;
+    })),
   };
 }
 
@@ -156,9 +170,7 @@ function compareSummary(actual, expected, label, errors) {
     exact(normalized, reference, where);
   };
   actual.channels.forEach((channel, index) => {
-    for (const name of stageNames) {
-      const left = channel[name];
-      const right = expected.channels[index][name];
+    for (const [name, left, right] of stagePairs(channel, expected.channels[index])) {
       const where = `${label}.channels[${index}].${name}`;
       for (const key of ['count', 'history_ready_count', 'phase_valid_count']) exact(left[key], right[key], `${where}.${key}`);
       for (const key of ['sum_re', 'sum_im', 'weighted_re', 'weighted_im']) {
@@ -186,7 +198,7 @@ function execute(bank, operation, inputs, counters) {
       const blocks = operation.op === 'stream'
         ? inputBlocks(operation, inputs).blocks
         : [{ samples: Float64Array.from(operation.samples), start: BigInt(operation.source_start_frame) }];
-      const collector = newSummary(operation.expected.summary, bank.config().channels.length, bank.diagnostics().stream_epoch);
+      const collector = newSummary(operation.expected.summary, bank.config().channels, bank.diagnostics().stream_epoch);
       for (const block of blocks) {
         const output = bank.ingest(block.samples, operation.source_sample_rate, block.start);
         counters.ingest_calls += 1;
@@ -236,7 +248,9 @@ function checkTransport(AnalyticBank, config) {
     expectRejected(() => bank.ingest(Float64Array.of(0), 0, 1n), /rate/);
     expectRejected(() => bank.reconfigure('{'), /./);
     const empty = bank.ingest(new Float64Array(), 0, 999n);
-    check(empty.channels.every(channel => stageNames.every(name => channel[name].length === 0)), 'Empty block emitted samples');
+    check(empty.channels.every((channel, index) => channel.acoustic.length === 0
+      && channel.modulation.length === bank.config().channels[index].modulation.length
+      && channel.modulation.every(child => child.length === 0)), 'Empty block shape or samples');
     exact(normalizeAnalyticBankRecord(bank.diagnostics()), before, 'Empty zero-rate block state');
   } finally {
     bank.free();
@@ -257,18 +271,15 @@ function runTimings(AnalyticBank, replay, inputs) {
     for (let repetition = -1; repetition < 7; repetition += 1) {
       const bank = new AnalyticBank(JSON.stringify(benchmark.config));
       try {
-        const consumed = benchmark.config.channels.map(() => ({
-          acoustic: { count: 0, sum_re: 0, sum_im: 0 },
-          modulation: { count: 0, sum_re: 0, sum_im: 0 },
-        }));
+        const consumed = bank.config().channels.map(channel => mapStages(channel,
+          () => ({ count: 0, sum_re: 0, sum_im: 0 })));
         const started = performance.now();
         for (const block of blocks) {
           const output = bank.ingest(block.samples, benchmark.config.source_sample_rate, block.start);
           output.channels.forEach((channel, index) => {
-            for (const name of stageNames) {
-              const values = consumed[index][name];
-              values.count += channel[name].length;
-              for (const sample of channel[name]) {
+            for (const [, samples, values] of stagePairs(channel, consumed[index])) {
+              values.count += samples.length;
+              for (const sample of samples) {
                 values.sum_re += sample.re;
                 values.sum_im += sample.im;
               }
@@ -278,11 +289,10 @@ function runTimings(AnalyticBank, replay, inputs) {
         const elapsed = performance.now() - started;
         if (repetition >= 0) repetitions.push(elapsed * 1e6 / length);
         consumed.forEach((channel, index) => {
-          for (const name of stageNames) {
-            const expected = reference.channels[index][name];
-            exact(channel[name].count, expected.count, `${benchmark.name}: ${index}/${name} native count`);
+          for (const [name, values, expected] of stagePairs(channel, reference.channels[index])) {
+            exact(values.count, expected.count, `${benchmark.name}: ${index}/${name} native count`);
             for (const key of ['sum_re', 'sum_im']) {
-              const difference = Math.abs(channel[name][key] - expected[key]);
+              const difference = Math.abs(values[key] - expected[key]);
               check(difference <= sampleTolerance * Math.max(expected.count, 1), `${benchmark.name}: native checksum difference ${difference}`);
               maxChecksumDifference = Math.max(maxChecksumDifference, difference);
             }
@@ -309,7 +319,7 @@ function runTimings(AnalyticBank, replay, inputs) {
 
 export function runAnalyticBankReplay(AnalyticBank, replay, { timings = false } = {}) {
   check(typeof AnalyticBank === 'function', 'Build with experimental-analytic-band');
-  exact(replay.schema, 'analytic-bank-replay/1', 'Replay schema');
+  exact(replay.schema, 'analytic-bank-replay/2', 'Replay schema');
   check(replay.cases.length > 0, 'Replay cases required');
   const inputs = new Map(Object.entries(replay.inputs).map(([name, input]) => [name, Float64Array.from(input.samples)]));
   const counters = { operations: 0, ingest_calls: 0, acoustic: 0, modulation: 0, above_safe_integer: 0 };
@@ -318,7 +328,7 @@ export function runAnalyticBankReplay(AnalyticBank, replay, { timings = false } 
     const bank = new AnalyticBank(JSON.stringify(testCase.config));
     try {
       exact(bank.version, replay.version, `${testCase.name}: version`);
-      exact(bank.config(), testCase.config, `${testCase.name}: config round trip`);
+      exact(bank.config(), testCase.expected_config ?? testCase.config, `${testCase.name}: config round trip`);
       const initial = bank.diagnostics();
       checkIdentityTypes(initial, 'Initial diagnostics');
       exact(normalizeAnalyticBankRecord(initial), testCase.initial_diagnostics, `${testCase.name}: initial diagnostics`);
