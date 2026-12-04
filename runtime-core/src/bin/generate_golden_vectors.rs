@@ -24,6 +24,8 @@ use runtime_core::cycle_bank::{
 use runtime_core::features::{FeatureExtractor, FEATURE_VERSION};
 use runtime_core::geometry::lobe_point_at_angle;
 use runtime_core::proxies::mandelbrot_cardioid_proximity;
+use runtime_core::trajectory::{Jet, TrajectoryExecutor, TrajectoryKnot, TRAJECTORY_VERSION};
+use runtime_core::trajectory_io::{jet_values, TrajectoryDocument};
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -68,6 +70,8 @@ struct GoldenVectors {
     /// the feature_cases. Same staleness guard as controller_version.
     feature_version: String,
     cycle_bank_version: String,
+    trajectory_version: String,
+    trajectory: TrajectoryCase,
     carrier_cases: Vec<CarrierCase>,
     orbit_cases: Vec<OrbitCase>,
     player_step_cases: Vec<PlayerStepCase>,
@@ -75,6 +79,7 @@ struct GoldenVectors {
     feature_cases: Vec<FeatureCase>,
     hyperbolic_cases: Vec<HyperbolicCase>,
     cycle_bank_cases: Vec<CycleBankCase>,
+    cycle_tick_case: CycleTickCase,
 }
 
 /// Inputs are recorded explicitly so binding tests do not reproduce DSP or
@@ -168,6 +173,69 @@ fn cycle_bank_cases() -> Vec<CycleBankCase> {
         .collect()
 }
 
+/// A native PCM-to-timing fixture, using exact binary32 square-wave samples.
+/// The binding tests replay the integer recipe, not an implementation of DSP.
+#[derive(Serialize)]
+struct CycleTickCase {
+    sample_rate: usize,
+    sample_count: usize,
+    carrier_periods: [usize; 2],
+    modulation_periods: [usize; 2],
+    high_amplitudes: [f32; 2],
+    low_amplitudes: [f32; 2],
+    snapshots: Vec<CycleTickSnapshot>,
+}
+
+#[derive(Serialize)]
+struct CycleTickSnapshot {
+    observation: CycleObservation,
+    envelopes: Vec<f64>,
+    previous_envelopes: Vec<f64>,
+    legacy_envelopes: Vec<f64>,
+    modes: Vec<CycleMode>,
+    relations: Vec<CycleRelation>,
+}
+
+fn cycle_tick_case() -> CycleTickCase {
+    use runtime_core::controller::SAMPLE_RATE;
+    use runtime_core::timebase::{AnalysisTimebase, cycle_observation_from_tick};
+    let mut case = CycleTickCase {
+        sample_rate: SAMPLE_RATE,
+        sample_count: SAMPLE_RATE * 12,
+        carrier_periods: [256, 4],
+        modulation_periods: [24_000, 16_000],
+        high_amplitudes: [0.25, 0.125],
+        low_amplitudes: [0.0625, 0.03125],
+        snapshots: Vec::new(),
+    };
+    let mut timebase = AnalysisTimebase::new();
+    let mut bank = CycleBank::new(CycleBankConfig::default());
+    for start in (0..case.sample_count).step_by(4096) {
+        let pcm: Vec<f32> = (start..(start + 4096).min(case.sample_count))
+            .map(|i| (0..2).map(|j| {
+                let amp = if i % case.modulation_periods[j] < case.modulation_periods[j]/2 {
+                    case.high_amplitudes[j]
+                } else { case.low_amplitudes[j] };
+                if i % case.carrier_periods[j] < case.carrier_periods[j]/2 { amp } else { -amp }
+            }).sum()).collect();
+        for tick in timebase.ingest(&pcm, case.sample_rate, start as u64).unwrap() {
+            let observation = cycle_observation_from_tick(&tick).unwrap();
+            bank.observe(&observation).unwrap();
+            if [32, 128, 256, 400, 560].contains(&(tick.sample_index / runtime_core::controller::HOP_LENGTH as u64)) {
+                case.snapshots.push(CycleTickSnapshot {
+                    observation,
+                    envelopes: tick.cycle_envelopes.to_vec(),
+                    previous_envelopes: tick.previous_cycle_envelopes.to_vec(),
+                    legacy_envelopes: tick.band_envelopes.to_vec(),
+                    modes: bank.modes(),
+                    relations: bank.latest_relations(),
+                });
+            }
+        }
+    }
+    case
+}
+
 #[derive(Serialize)]
 struct HyperbolicCase {
     point: [f64; 3],
@@ -175,6 +243,104 @@ struct HyperbolicCase {
     direction: [f64; 3],
     projected: [f64; 3],
     tangent: [f64; 3],
+}
+
+#[derive(Serialize)]
+struct TrajectorySample {
+    time: f64,
+    values: [f64; 8],
+}
+
+#[derive(Serialize)]
+struct TrajectoryEvent {
+    time: f64,
+    target: Option<[f64; 2]>,
+    duration: Option<f64>,
+    values: [f64; 8],
+}
+
+#[derive(Serialize)]
+struct TrajectoryCase {
+    document: TrajectoryDocument,
+    samples: Vec<TrajectorySample>,
+    initial_time: f64,
+    initial_position: [f64; 2],
+    events: Vec<TrajectoryEvent>,
+}
+
+fn trajectory_case() -> TrajectoryCase {
+    let document = TrajectoryDocument {
+        version: TRAJECTORY_VERSION.to_owned(),
+        knots: vec![
+            TrajectoryKnot {
+                time: 0.0,
+                jet: Jet::at_rest([-0.5, 0.2]),
+            },
+            TrajectoryKnot {
+                time: 2.0,
+                jet: Jet {
+                    position: [-2.0, 0.0],
+                    velocity: [-0.1, 0.25],
+                    acceleration: [0.02, -0.04],
+                    jerk: [0.003, 0.005],
+                },
+            },
+            TrajectoryKnot {
+                time: 5.0,
+                jet: Jet::at_rest([-10.0, 0.0]),
+            },
+        ],
+    };
+    let score = document.clone().compile().expect("golden trajectory score");
+    let samples = [
+        0.0, 0.00013, 0.317, 1.9999, 2.0, 2.0001, 2.5317, 4.99, 5.0, 8.0,
+    ]
+    .into_iter()
+    .map(|time| TrajectorySample {
+        time,
+        values: jet_values(score.sample(time).expect("golden sample")),
+    })
+    .collect();
+    let initial_time = 0.0;
+    let initial_position = [-0.5, 0.2];
+    let mut executor =
+        TrajectoryExecutor::new(initial_time, Jet::at_rest(initial_position)).unwrap();
+    let commands = [
+        (0.0, Some(([-2.125, 0.0], 2.0))),
+        (0.317, None),
+        (0.999, None),
+        (1.125, Some(([-1.875, 0.125], 0.75))),
+        (1.4, None),
+        (1.875, None),
+        (1.875, Some(([-10.0, 0.0], 3.125))),
+        (2.04231415, None),
+        (4.8, None),
+        (5.0, None),
+        (5.5, None),
+    ];
+    let events = commands
+        .into_iter()
+        .map(|(time, target)| {
+            let jet = match target {
+                Some((position, duration)) => executor.retarget(time, position, duration),
+                None => executor.advance(time),
+            }
+            .expect("golden causal execution");
+            TrajectoryEvent {
+                time,
+                target: target.map(|(p, _)| p),
+                duration: target.map(|(_, d)| d),
+                values: jet_values(jet),
+            }
+        })
+        .collect();
+    TrajectoryCase {
+        document,
+        samples,
+        initial_time,
+        initial_position,
+        events,
+    }
 }
 
 #[derive(Serialize)]
@@ -210,6 +376,8 @@ fn main() {
         controller_version: runtime_core::controller::CONTROLLER_VERSION.to_string(),
         feature_version: FEATURE_VERSION.to_string(),
         cycle_bank_version: CYCLE_BANK_VERSION.to_string(),
+        trajectory_version: TRAJECTORY_VERSION.to_owned(),
+        trajectory: trajectory_case(),
         carrier_cases: Vec::new(),
         orbit_cases: Vec::new(),
         player_step_cases: Vec::new(),
@@ -217,6 +385,7 @@ fn main() {
         feature_cases: Vec::new(),
         hyperbolic_cases: Vec::new(),
         cycle_bank_cases: cycle_bank_cases(),
+        cycle_tick_case: cycle_tick_case(),
     };
 
     // ---- Carrier: lobe_point_at_angle over a deterministic grid ----

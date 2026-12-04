@@ -8,6 +8,7 @@ crate-type = ["cdylib", "rlib"]
 
 [features]
 experimental-operational-field = ["runtime_core/experimental-operational-field"]
+experimental-analytic-band = ["runtime_core/experimental-analytic-band"]
 
 [dependencies]
 runtime_core = { path = "../runtime-core" }

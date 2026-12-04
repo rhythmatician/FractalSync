@@ -71,7 +71,7 @@ def timebase_ticks(pcm: NDArray[np.float32], rate: int, block: int) -> list[dict
 
 
 def channels(tick: dict) -> tuple[float, float, float]:
-    data = dict(rust.cycle_observation_channels_from_tick(tick))
+    data = dict(rust.base_feature_channels_from_tick(tick))
     onset, flux, rms = data["onset"], data["flux"], data["energy"]
     return onset, flux, rms
 

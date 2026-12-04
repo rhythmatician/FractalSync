@@ -101,7 +101,7 @@ side of the project.
 Generate the [declaration catalog](tools/CATALOG.md) from the checked Lean
 environment for current names, statements, dependencies, and axiom sets. The
 [historical inventory](HISTORICAL-INVENTORY.md) preserves the manual list at
-revision `02c18f0d`; it is not a current completeness claim.
+revision `e0bee31c`; it is not a current completeness claim.
 
 ## Trust boundary and audit
 

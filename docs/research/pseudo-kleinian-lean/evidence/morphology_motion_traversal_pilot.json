@@ -1,0 +1,207 @@
+{
+  "route_sha256": "958929941909e97c4ae9634a96ff8a1e3b041aac11bd443f98b6e2f08902fff1",
+  "records": [
+    {
+      "phase": 0.0,
+      "eye": [
+        1.9948712915038336,
+        0.1436340554860071,
+        0.9657207673063857
+      ],
+      "render": {
+        "phase": 0.0,
+        "a": 0.015,
+        "b": 0.015,
+        "k": 1.1268922430225832,
+        "r": 0.022578768943496443,
+        "size": 1.063479999999958,
+        "constant_x": 1.97016,
+        "marked_point": [
+          1.9948712915038334,
+          0.2405190362547876,
+          0.9409558626743656
+        ],
+        "mark_margins": {
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        },
+        "camera_signed_layers": [
+          0.014275934509564683,
+          0.015557605091249685
+        ],
+        "camera_min_abs_field": 0.014275934509564683,
+        "coverage": {
+          "positive_hit": 0.9765914351851852,
+          "background": 0.023408564814814816,
+          "unresolved": 0.0,
+          "invalid": 0.0,
+          "zero_distance_hit": 0.0,
+          "median_hit_depth": 0.05289434269070625,
+          "p95_steps": 169.0
+        },
+        "full_window_at_last_evaluation": 1.0,
+        "partial_window_at_last_evaluation": 0.0,
+        "empty_window_at_last_evaluation": 0.0
+      }
+    },
+    {
+      "phase": 0.5,
+      "eye": [
+        1.7979962915038334,
+        0.1702428522806215,
+        0.9040861953881382
+      ],
+      "render": {
+        "phase": 0.5,
+        "a": 0.015,
+        "b": 0.015,
+        "k": 1.1268922430225832,
+        "r": 0.052578768943496446,
+        "size": 1.0658766343455963,
+        "constant_x": 1.908190279529344,
+        "marked_point": [
+          1.9657350150074797,
+          0.2405190362547876,
+          0.9409558626743656
+        ],
+        "mark_margins": {
+          "x_positive_fold": 0.9573350150074798,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.12002165935111864,
+          "folded_radius_squared_minus_floor": 0.9458549749944777,
+          "bailout_margin": 58.03426498499252,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 2.482534153247273e-16,
+          "multiplier_error": 0.0
+        },
+        "camera_signed_layers": [
+          0.06357958859613703,
+          0.0059548466947822
+        ],
+        "camera_min_abs_field": 0.0059548466947822,
+        "coverage": {
+          "positive_hit": 0.903052662037037,
+          "background": 0.09694733796296297,
+          "unresolved": 0.0,
+          "invalid": 0.0,
+          "zero_distance_hit": 0.0,
+          "median_hit_depth": 0.8711092472076416,
+          "p95_steps": 180.0
+        },
+        "full_window_at_last_evaluation": 1.0,
+        "partial_window_at_last_evaluation": 0.0,
+        "empty_window_at_last_evaluation": 0.0
+      }
+    },
+    {
+      "phase": 0.75,
+      "eye": [
+        1.7979962915038334,
+        0.3739522817352875,
+        0.8520157449111163
+      ],
+      "render": {
+        "phase": 0.75,
+        "a": 0.015,
+        "b": 0.015,
+        "k": 1.1249888593772444,
+        "r": 0.037578768943496446,
+        "size": 1.0952523993792114,
+        "constant_x": 1.9380635606760117,
+        "marked_point": [
+          1.9797473637113265,
+          0.24418176269521596,
+          0.9552851397709301
+        ],
+        "mark_margins": {
+          "x_positive_fold": 0.9713473637113266,
+          "y_inside_fold": 0.755818237304784,
+          "z_inside_fold": 0.05311486022906986,
+          "inversion_size_minus_radius_squared": 0.12168507002316242,
+          "folded_radius_squared_minus_floor": 0.973567329356049,
+          "bailout_margin": 58.020252636288674,
+          "multiplier_minus_one": 0.12498885937724435,
+          "fixed_point_error": 3.188872858294072e-16,
+          "multiplier_error": 2.220446049250313e-16
+        },
+        "camera_signed_layers": [
+          0.0765076903941541,
+          0.020505805828720917
+        ],
+        "camera_min_abs_field": 0.020505805828720917,
+        "coverage": {
+          "positive_hit": 0.8698784722222223,
+          "background": 0.13012152777777777,
+          "unresolved": 0.0,
+          "invalid": 0.0,
+          "zero_distance_hit": 0.0,
+          "median_hit_depth": 1.7139475345611572,
+          "p95_steps": 123.0
+        },
+        "full_window_at_last_evaluation": 1.0,
+        "partial_window_at_last_evaluation": 0.0,
+        "empty_window_at_last_evaluation": 0.0
+      }
+    },
+    {
+      "phase": 1.0,
+      "eye": [
+        1.8479962915038335,
+        0.4181049865575635,
+        0.8407298106466619
+      ],
+      "render": {
+        "phase": 1.0,
+        "a": 0.015,
+        "b": 0.015,
+        "k": 1.1268922430225832,
+        "r": 0.022578768943496443,
+        "size": 1.063479999999958,
+        "constant_x": 1.97016,
+        "marked_point": [
+          1.9948712915038334,
+          0.2405190362547876,
+          0.9409558626743656
+        ],
+        "mark_margins": {
+          "x_positive_fold": 0.9864712915038334,
+          "y_inside_fold": 0.7594809637452125,
+          "z_inside_fold": 0.06744413732563437,
+          "inversion_size_minus_radius_squared": 0.11975178944145681,
+          "folded_radius_squared_minus_floor": 0.9437282105585012,
+          "bailout_margin": 58.005128708496166,
+          "multiplier_minus_one": 0.12689224302258317,
+          "fixed_point_error": 1.1102230246251565e-16,
+          "multiplier_error": 0.0
+        },
+        "camera_signed_layers": [
+          0.06337451258509688,
+          0.0321187492712798
+        ],
+        "camera_min_abs_field": 0.0321187492712798,
+        "coverage": {
+          "positive_hit": 0.840234375,
+          "background": 0.159765625,
+          "unresolved": 0.0,
+          "invalid": 0.0,
+          "zero_distance_hit": 0.0,
+          "median_hit_depth": 1.964705228805542,
+          "p95_steps": 120.0
+        },
+        "full_window_at_last_evaluation": 1.0,
+        "partial_window_at_last_evaluation": 0.0,
+        "empty_window_at_last_evaluation": 0.0
+      }
+    }
+  ],
+  "camera_path": "Exact baseline64 polyline, arc length, progress=s^2*(3-2s); fixed orientation -normal0/up=e0",
+  "scope": "Endpoint/late-route diagnostic before full traversal; field proximity is not clearance."
+}

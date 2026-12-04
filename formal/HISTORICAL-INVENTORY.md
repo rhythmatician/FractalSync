@@ -1,6 +1,6 @@
 # Historical theorem inventory
 
-This is the manually maintained inventory at revision `02c18f0d`. It is preserved for context and is not updated as proofs change. Use [the generated catalog](tools/CATALOG.md) for current declarations.
+This is the manually maintained inventory at revision `e0bee31c`. It is preserved for context and is not updated as proofs change. Use [the generated catalog](tools/CATALOG.md) for current declarations.
 
 ## Exact theorem inventory
 
@@ -22,6 +22,7 @@ by the separate transitive audit.
 | `PseudoKleinianDomain` | 5 | Explicit whole-ball fold/inversion margins and their preservation along every inverse iterate |
 | `PseudoKleinianPatch` | 10 | Actual secant identity, finite inverse-invariant balls, geometric convergence and pairwise Lipschitz bounds |
 | `PseudoKleinianWindow` | 4 | Actual nonempty finite minimum, union of zero sets and recursive covariance across depth windows |
+| `PseudoKleinianPassage` | 8 | Local two-variable residual bounds, whole-ball and swept-camera zero exclusion, actual path connectivity, affine-edge certificates and exact depth-window obstacle correspondence |
 | `RecursiveContraction` | 14 | Actual recursive limit set, fixed-set identity, two-sided Hausdorff truncation, seed independence, ball enclosure and common solid-thickening bounds |
 | `RecursiveFiniteGeometry` | 4 | Finite-word/address identification, actual finite approximations for finite alphabets and cardinality at most branching^depth |
 | `RecursiveParameterStability` | 5 | Local generator perturbations, parameter-Lipschitz address limits and Hausdorff stability of whole morphology families |
@@ -243,7 +244,7 @@ by the separate transitive audit.
 | `JuliaRealMotion` | 6 | Actual-Julia supremum response bound and exact real-arc Hausdorff equality from bounded infinitesimal conjugacy and AC onto-motion hypotheses |
 | **Result-module subtotal** | **2,123** | Includes supporting lemmas |
 | `Analysis/*` (fourteen modules) | 55 | Attributed AC FTC backport and project analysis/metric/integral support |
-| **Total** | **2,549** | Explicit theorem and lemma declarations |
+| **Total** | **2,557** | Explicit theorem and lemma declarations |
 
 The analysis-support modules contribute respectively 8 (`AbsolutelyContinuous`),
 6 (`AbsolutelyContinuousFTC`), 4 (`DerivIntegrable`), 2 (`Fatou`),
@@ -1644,4 +1645,14 @@ margins hold along every inverse iterate in the certified ball. A nonempty finit
 minimum of unsigned depth fields has exactly their union of zero sets and retains
 covariance when the whole depth window shifts. These field and neighborhood
 results imply no physical wall clearance or renderer distance certificate.
+
+The [morphology continuation](../docs/research/pseudo-kleinian-lean/MORPHOLOGY_FOLLOWUP.md)
+adds eight checked declarations. Given separately uniform parameter and spatial
+Lipschitz bounds on stated domains, endpoint residual margins imply that a whole
+finite-radius camera can traverse the affine edge throughout a parameter budget.
+The conclusion is an actual `JoinedIn` relation in the camera-free set. Finite
+sample covers similarly certify swept envelopes of arbitrary supplied paths.
+The obstacle set is exactly the union of component zero sets, identified with
+the previously defined finite depth window. The constants and domain inclusion
+are explicit hypotheses, not numerical conclusions about a chosen preset.
 

@@ -75,6 +75,7 @@ function setBusy(value, message) {
   for (const button of document.querySelectorAll('dialog button[type=submit]')) button.disabled = value;
   if (message) status(message);
   updateHistory();
+  updateAudioDurationAction();
 }
 async function request(path, data, extra = {}) {
   const options = { ...extra };
@@ -313,6 +314,13 @@ function render() {
   landmarkEditor?.renderEvents();
 }
 function assetStatus(id) { return session.assets?.find(item => item.id === id)?.status ?? 'available'; }
+function updateAudioDurationAction() {
+  const audio = $('#audio'), button = $('#extend-to-audio');
+  const duration = audio.readyState >= 1 && Number.isFinite(audio.duration) ? Math.ceil(audio.duration * 10) / 10 : null;
+  const canExtend = duration !== null && duration <= 86400 && session && duration > project().duration_seconds;
+  button.disabled = busy || !canExtend;
+  button.title = duration === null ? 'Audio duration is unavailable' : canExtend ? `Extend the song to ${duration} seconds` : 'The recording does not extend beyond the song, or exceeds the maximum duration';
+}
 function renderAssets() {
   const assets = project().assets;
   const container = $('#audio-assets'); container.replaceChildren();
@@ -329,9 +337,11 @@ function renderAssets() {
     container.append(row);
   }
   const audioSources = project().source_bindings.filter(item => item.provider.kind === 'audio_rms');
-  $('#prepare-audio').disabled = !audioSources.length || preparing || assets.some(asset => ['missing', 'unresolved', 'mismatch'].includes(assetStatus(asset.id)));
+  const requiredAssets = new Set(audioSources.map(item => item.provider.asset_id));
+  const missingAudio = assets.some(asset => requiredAssets.has(asset.id) && ['missing', 'unresolved', 'mismatch'].includes(assetStatus(asset.id)));
+  $('#prepare-audio').disabled = !audioSources.length || preparing || missingAudio;
   $('#prepare-audio').textContent = preparing ? 'Preparing audio…' : 'Prepare audio analysis';
-  $('#audio-status').textContent = audioSources.length ? 'Prepare after adding or changing an audio source. Authored controls remain editable while media is unresolved.' : assets.length ? 'Add an Audio RMS source to use this recording as modulation.' : 'Add audio when you need an RMS source. The project can be edited without it.';
+  $('#audio-status').textContent = missingAudio ? 'Relink the missing audio used by an RMS source before preparing analysis.' : audioSources.length ? session.prepared ? 'Audio analysis is ready.' : 'Prepare after adding or changing an audio source.' : assets.length ? 'Add an Audio RMS source to use this recording as modulation.' : 'Add audio when you need an RMS source. The project can be edited without it.';
   if (!assets.some(asset => asset.id === activeAudioId)) activeAudioId = assets[0]?.id ?? null;
   const audio = $('#audio');
   const desired = activeAudioId && !['missing', 'unresolved', 'mismatch'].includes(assetStatus(activeAudioId)) ? `/api/media/${encodeURIComponent(activeAudioId)}` : '';
@@ -340,6 +350,7 @@ function renderAssets() {
     if (desired) audio.src = desired;
     else { audio.removeAttribute('src'); audio.load(); }
   }
+  updateAudioDurationAction();
 }
 function renderSources() {
   const container = $('#source-list'); container.replaceChildren();
@@ -382,7 +393,7 @@ function renderRoutes() {
     const source = project().routing.sources.find(item => item.id === route.source_id);
     const authored = route.depth.authored;
     const depth = Number.isFinite(lastFrame?.authored?.[route.depth.parameter_id]) ? lastFrame.authored[route.depth.parameter_id] : authored.kind === 'constant' ? authored.value : undefined;
-    const state = route.bypassed ? 'Bypassed' : depth === 0 ? 'Zero depth' : 'Connected';
+    const state = route.bypassed ? 'Bypassed' : depth === 0 ? 'Zero depth' : 'Configured';
     const row = el('tr', { className: selection.kind === 'route' && selection.id === route.id ? 'selected' : '', tabIndex: 0, onClick: () => choose('route', route.id), onKeydown: event => { if (event.key === 'Enter') choose('route', route.id); } }, [
       el('td', {}, [document.createTextNode(source?.label ?? route.source_id), el('span', { className: 'route-label', text: route.label })]),
       el('td', { text: destinationLabel(route.parameter_id) }),
@@ -392,6 +403,15 @@ function renderRoutes() {
     ]);
     container.append(row);
   }
+}
+function updateRouteInspection(frame, route) {
+  const sample = frame?.sources?.[route.source_id];
+  const state = !frame ? 'Unavailable' : sample === undefined ? 'Missing' : typeof sample === 'number' ? 'Valid' : ({ valid: 'Valid', silent: 'Silent', invalid: 'Invalid' }[sample.status] ?? 'Unavailable');
+  const layer = frame?.parameter_stacks?.[route.parameter_id]?.layers?.find(value => value.route_id === route.id);
+  $('#route-source-state').textContent = state;
+  $('#route-source-value').textContent = number(sourceSample(sample));
+  $('#route-before').textContent = number(layer?.before);
+  $('#route-after').textContent = number(layer?.after);
 }
 function inspectorSection(title, children) { return el('section', { className: 'inspector-section' }, [el('h3', { text: title }), ...children]); }
 function renderInspector() {
@@ -405,6 +425,14 @@ function renderInspector() {
   if (item.route) {
     const source = project().routing.sources.find(value => value.id === item.route.source_id);
     container.append(el('div', { className: 'connection-summary' }, [el('span', { text: source?.label ?? item.route.source_id }), document.createTextNode(' → '), el('span', { text: destinationLabel(item.route.parameter_id) })]));
+    container.append(inspectorSection('At playhead', [
+      el('div', { className: 'value-summary' }, [el('span', { text: 'Source state' }), el('output', { id: 'route-source-state' })]),
+      el('div', { className: 'value-summary' }, [el('span', { text: 'Source value' }), el('output', { id: 'route-source-value' })]),
+      el('div', { className: 'value-summary' }, [el('span', { text: 'Before connection' }), el('output', { id: 'route-before' })]),
+      el('div', { className: 'value-summary' }, [el('span', { text: 'After connection' }), el('output', { id: 'route-after' })]),
+      el('p', { className: 'hint', text: 'Values come from the compiled project at the playhead. A dash means that projection is unavailable.' }),
+    ]));
+    updateRouteInspection(lastFrame, item.route);
     container.append(field('Connection name', el('input', { value: item.route.label, maxLength: 160, onChange: event => transact(p => { selected(p).route.label = event.target.value; }, 'Connection renamed') })));
     container.append(el('label', { className: 'inline-check' }, [el('input', { type: 'checkbox', checked: item.route.bypassed, disabled: item.route.edit_policy?.bypass_editable === false, onChange: event => transact(p => { selected(p).route.bypassed = event.target.checked; }, event.target.checked ? 'Route bypassed' : 'Route enabled') }), document.createTextNode('Bypass connection')]));
   }
@@ -896,10 +924,11 @@ const previewSampler = createPreviewSampler({
     if ($('#inspector-resolved')) $('#inspector-resolved').textContent = number(selectedResolved(frame));
     for (const output of document.querySelectorAll('[data-dsp-value]')) output.textContent = number(frame.authored?.[output.dataset.dspValue]);
     if ($('#inspector-source')) $('#inspector-source').textContent = number(sourceSample(frame.sources?.[selection.id]));
+    if ($('#route-source-state')) updateRouteInspection(frame, selected().route);
     for (const cell of document.querySelectorAll('[data-route-depth]')) cell.textContent = `${number(frame.authored?.[cell.dataset.routeDepth])}${cell.dataset.automated === 'true' ? ' ∿' : ''}`;
     for (const cell of document.querySelectorAll('[data-route-state]')) {
       const route = project().routing.routes.find(item => item.id === cell.dataset.routeState);
-      if (route) cell.textContent = route.bypassed ? 'Bypassed' : frame.authored?.[route.depth.parameter_id] === 0 ? 'Zero depth' : 'Connected';
+      if (route) cell.textContent = route.bypassed ? 'Bypassed' : frame.authored?.[route.depth.parameter_id] === 0 ? 'Zero depth' : 'Configured';
     }
     if (renderer) {
       $('#preview').dataset.sampleTime = String(frame.time_seconds);
@@ -1492,6 +1521,16 @@ async function initialize() {
   $('#redo').onclick = () => travelHistory(redoStack, undoStack);
   $('#import-audio').onclick = () => { delete $('#audio-file').dataset.assetId; $('#audio-file').click(); };
   $('#audio-file').onchange = event => importAudio(event.target.files[0], event.target.dataset.assetId);
+  $('#audio').addEventListener('loadedmetadata', updateAudioDurationAction);
+  $('#audio').addEventListener('emptied', updateAudioDurationAction);
+  $('#audio').addEventListener('error', updateAudioDurationAction);
+  $('#extend-to-audio').onclick = async () => {
+    const duration = Math.ceil($('#audio').duration * 10) / 10;
+    if (!Number.isFinite(duration) || duration <= project().duration_seconds || duration > 86400) return;
+    if (await transact(p => { p.duration_seconds = duration; }, 'Song extended to the monitored audio')) {
+      viewStart = 0; viewEnd = project().duration_seconds; renderTimeline(); void loadTrace();
+    }
+  };
   $('#prepare-audio').onclick = prepareAudio;
   $('#add-source').onclick = () => { $('#source-name').value = 'Modulation'; openSourceDialog(); };
   $('#source-type').onchange = sourceTypeChanged;

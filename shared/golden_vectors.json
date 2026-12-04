@@ -3,7 +3,7 @@
   "authority": "docs/adr/0001-rust-first-parity.md",
   "controller_version": "orbit-controller/6",
   "feature_version": "features/2",
-  "cycle_bank_version": "cycle-bank/3",
+  "cycle_bank_version": "cycle-bank/4",
   "carrier_cases": [
     {
       "lobe": 1,
@@ -3415,17 +3415,17 @@
       "point": [
         0.0,
         0.0,
-        1e-6
+        1e-06
       ],
       "camera": [
-        -1e-7,
-        4e-7,
-        7e-7
+        -1e-07,
+        4e-07,
+        7e-07
       ],
       "direction": [
-        3e-7,
-        -1e-7,
-        2e-7
+        3e-07,
+        -1e-07,
+        2e-07
       ],
       "projected": [
         0.045751633986928095,
@@ -3440,19 +3440,19 @@
     },
     {
       "point": [
-        2e-7,
-        -3e-7,
-        4e-7
+        2e-07,
+        -3e-07,
+        4e-07
       ],
       "camera": [
-        -1e-7,
-        4e-7,
-        7e-7
+        -1e-07,
+        4e-07,
+        7e-07
       ],
       "direction": [
-        3e-7,
-        -1e-7,
-        2e-7
+        3e-07,
+        -1e-07,
+        2e-07
       ],
       "projected": [
         0.2346368715083799,
@@ -3467,19 +3467,19 @@
     },
     {
       "point": [
-        -3e-6,
-        2e-6,
-        1e-8
+        -3e-06,
+        2e-06,
+        1e-08
       ],
       "camera": [
-        -1e-7,
-        4e-7,
-        7e-7
+        -1e-07,
+        4e-07,
+        7e-07
       ],
       "direction": [
-        3e-7,
-        -1e-7,
-        2e-7
+        3e-07,
+        -1e-07,
+        2e-07
       ],
       "projected": [
         -0.35384038835289916,
@@ -3494,19 +3494,19 @@
     },
     {
       "point": [
-        1e-6,
-        -2e-6,
-        8e-6
+        1e-06,
+        -2e-06,
+        8e-06
       ],
       "camera": [
-        -1e-7,
-        4e-7,
-        7e-7
+        -1e-07,
+        4e-07,
+        7e-07
       ],
       "direction": [
-        3e-7,
-        -1e-7,
-        2e-7
+        3e-07,
+        -1e-07,
+        2e-07
       ],
       "projected": [
         0.01863053472054198,
@@ -7758,7 +7758,7 @@
               "age": 174,
               "missingObservations": 0,
               "frequencySlope": -0.0654330581445321,
-              "frequencyUncertainty": 0.00004880065449759228
+              "frequencyUncertainty": 4.880065449759228e-05
             },
             {
               "id": 5,
@@ -7770,7 +7770,7 @@
               "age": 170,
               "missingObservations": 0,
               "frequencySlope": 0.07251311993497048,
-              "frequencyUncertainty": 0.00005741650580303684
+              "frequencyUncertainty": 5.741650580303684e-05
             },
             {
               "id": 6,
@@ -7947,7 +7947,7 @@
               "age": 479,
               "missingObservations": 0,
               "frequencySlope": 0.06924256869447067,
-              "frequencyUncertainty": 0.000029134147646184662
+              "frequencyUncertainty": 2.9134147646184662e-05
             },
             {
               "id": 5,
@@ -7959,7 +7959,7 @@
               "age": 458,
               "missingObservations": 0,
               "frequencySlope": -0.036754224515315105,
-              "frequencyUncertainty": 0.000020986596468366444
+              "frequencyUncertainty": 2.0986596468366444e-05
             },
             {
               "id": 8,
@@ -7971,7 +7971,7 @@
               "age": 453,
               "missingObservations": 0,
               "frequencySlope": 0.0007993978549158099,
-              "frequencyUncertainty": 4.965174994481287e-6
+              "frequencyUncertainty": 4.965174994481287e-06
             },
             {
               "id": 9,
@@ -7983,7 +7983,7 @@
               "age": 407,
               "missingObservations": 0,
               "frequencySlope": 0.014200453981241258,
-              "frequencyUncertainty": 0.00006422399657430038
+              "frequencyUncertainty": 6.422399657430038e-05
             },
             {
               "id": 10,
@@ -8007,7 +8007,7 @@
               "age": 251,
               "missingObservations": 0,
               "frequencySlope": -0.000507214323457576,
-              "frequencyUncertainty": 0.000022094453237113485
+              "frequencyUncertainty": 2.2094453237113485e-05
             },
             {
               "id": 13,
@@ -8031,7 +8031,7 @@
               "age": 69,
               "missingObservations": 0,
               "frequencySlope": -0.06197609250633819,
-              "frequencyUncertainty": 0.000027520394703076014
+              "frequencyUncertainty": 2.7520394703076014e-05
             }
           ],
           "relations": [
@@ -8087,7 +8087,7 @@
               "n": 1,
               "freqResidual": 0.001858297145905307,
               "generalizedPhase": -1.6631629528433107,
-              "phaseStability": 0.00007154870531911328
+              "phaseStability": 7.154870531911328e-05
             },
             {
               "iId": 9,
@@ -8151,7 +8151,7 @@
               "age": 575,
               "missingObservations": 0,
               "frequencySlope": -0.022453812437291745,
-              "frequencyUncertainty": 0.00003071263827334845
+              "frequencyUncertainty": 3.071263827334845e-05
             },
             {
               "id": 5,
@@ -8163,7 +8163,7 @@
               "age": 554,
               "missingObservations": 0,
               "frequencySlope": -0.042809620941548346,
-              "frequencyUncertainty": 0.000019650974451031777
+              "frequencyUncertainty": 1.9650974451031777e-05
             },
             {
               "id": 8,
@@ -8175,7 +8175,7 @@
               "age": 549,
               "missingObservations": 0,
               "frequencySlope": 0.004807322209316737,
-              "frequencyUncertainty": 8.986704932766338e-7
+              "frequencyUncertainty": 8.986704932766338e-07
             },
             {
               "id": 9,
@@ -8187,7 +8187,7 @@
               "age": 503,
               "missingObservations": 0,
               "frequencySlope": -0.06482407473212588,
-              "frequencyUncertainty": 9.324163553643786e-6
+              "frequencyUncertainty": 9.324163553643786e-06
             },
             {
               "id": 10,
@@ -8199,7 +8199,7 @@
               "age": 449,
               "missingObservations": 0,
               "frequencySlope": -0.04458404798086599,
-              "frequencyUncertainty": 0.000017899327484600858
+              "frequencyUncertainty": 1.7899327484600858e-05
             },
             {
               "id": 12,
@@ -8211,7 +8211,7 @@
               "age": 347,
               "missingObservations": 0,
               "frequencySlope": 0.004705882010745373,
-              "frequencyUncertainty": 0.000012335397175753521
+              "frequencyUncertainty": 1.2335397175753521e-05
             },
             {
               "id": 13,
@@ -8235,7 +8235,7 @@
               "age": 165,
               "missingObservations": 0,
               "frequencySlope": -0.026009305865087824,
-              "frequencyUncertainty": 0.00002529447631482653
+              "frequencyUncertainty": 2.529447631482653e-05
             }
           ],
           "relations": [
@@ -8327,7 +8327,7 @@
               "n": 2,
               "freqResidual": 0.007221295825788245,
               "generalizedPhase": -2.5779272138157463,
-              "phaseStability": 0.00003094643870704683
+              "phaseStability": 3.094643870704683e-05
             }
           ],
           "phase_after_200ms": [
@@ -8364,7 +8364,7 @@
               "age": 719,
               "missingObservations": 0,
               "frequencySlope": 0.03145586766558148,
-              "frequencyUncertainty": 0.00003246341175518644
+              "frequencyUncertainty": 3.246341175518644e-05
             },
             {
               "id": 5,
@@ -8376,7 +8376,7 @@
               "age": 698,
               "missingObservations": 0,
               "frequencySlope": -0.042625395684493354,
-              "frequencyUncertainty": 0.00001994527649981064
+              "frequencyUncertainty": 1.994527649981064e-05
             },
             {
               "id": 8,
@@ -8388,7 +8388,7 @@
               "age": 693,
               "missingObservations": 0,
               "frequencySlope": 0.005862887194533397,
-              "frequencyUncertainty": 7.268712200187659e-7
+              "frequencyUncertainty": 7.268712200187659e-07
             },
             {
               "id": 9,
@@ -8400,7 +8400,7 @@
               "age": 647,
               "missingObservations": 0,
               "frequencySlope": 0.01128576622122738,
-              "frequencyUncertainty": 7.237382611469513e-7
+              "frequencyUncertainty": 7.237382611469513e-07
             },
             {
               "id": 10,
@@ -8412,7 +8412,7 @@
               "age": 593,
               "missingObservations": 0,
               "frequencySlope": 0.012797720640258645,
-              "frequencyUncertainty": 4.181878300695932e-6
+              "frequencyUncertainty": 4.181878300695932e-06
             },
             {
               "id": 12,
@@ -8424,7 +8424,7 @@
               "age": 491,
               "missingObservations": 0,
               "frequencySlope": 0.0031562436756377684,
-              "frequencyUncertainty": 7.899622273172679e-6
+              "frequencyUncertainty": 7.899622273172679e-06
             },
             {
               "id": 13,
@@ -8448,7 +8448,7 @@
               "age": 309,
               "missingObservations": 0,
               "frequencySlope": -0.033431316631298745,
-              "frequencyUncertainty": 0.000011417710003974644
+              "frequencyUncertainty": 1.1417710003974644e-05
             }
           ],
           "relations": [
@@ -8486,7 +8486,7 @@
               "n": 2,
               "freqResidual": 0.014957707871988293,
               "generalizedPhase": -2.561374668124244,
-              "phaseStability": 2.3361574812419406e-6
+              "phaseStability": 2.3361574812419406e-06
             }
           ],
           "phase_after_200ms": [
@@ -8523,7 +8523,7 @@
               "age": 959,
               "missingObservations": 0,
               "frequencySlope": -0.013025727679017222,
-              "frequencyUncertainty": 0.0000316445053298383
+              "frequencyUncertainty": 3.16445053298383e-05
             },
             {
               "id": 5,
@@ -8535,7 +8535,7 @@
               "age": 938,
               "missingObservations": 0,
               "frequencySlope": -0.015917537005156055,
-              "frequencyUncertainty": 0.00002405212777587693
+              "frequencyUncertainty": 2.405212777587693e-05
             },
             {
               "id": 9,
@@ -8547,7 +8547,7 @@
               "age": 887,
               "missingObservations": 0,
               "frequencySlope": 0.008188726528109634,
-              "frequencyUncertainty": 5.079204368914841e-7
+              "frequencyUncertainty": 5.079204368914841e-07
             },
             {
               "id": 10,
@@ -8559,7 +8559,7 @@
               "age": 833,
               "missingObservations": 0,
               "frequencySlope": 0.01011122719741126,
-              "frequencyUncertainty": 7.128980910683423e-7
+              "frequencyUncertainty": 7.128980910683423e-07
             },
             {
               "id": 12,
@@ -8571,7 +8571,7 @@
               "age": 731,
               "missingObservations": 0,
               "frequencySlope": 0.002429736686310799,
-              "frequencyUncertainty": 1.0340752159377742e-7
+              "frequencyUncertainty": 1.0340752159377742e-07
             },
             {
               "id": 13,
@@ -8595,7 +8595,7 @@
               "age": 549,
               "missingObservations": 0,
               "frequencySlope": -0.017654128175811634,
-              "frequencyUncertainty": 9.291760191492276e-6
+              "frequencyUncertainty": 9.291760191492276e-06
             },
             {
               "id": 15,
@@ -8607,7 +8607,7 @@
               "age": 95,
               "missingObservations": 0,
               "frequencySlope": 0.013545081369294143,
-              "frequencyUncertainty": 0.00001240298561476541
+              "frequencyUncertainty": 1.240298561476541e-05
             }
           ],
           "relations": [
@@ -8654,7 +8654,7 @@
               "n": 2,
               "freqResidual": 0.01182356759327971,
               "generalizedPhase": -2.5473402635921802,
-              "phaseStability": 4.156483560668889e-6
+              "phaseStability": 4.156483560668889e-06
             },
             {
               "iId": 14,
@@ -12602,7 +12602,7 @@
               "age": 174,
               "missingObservations": 0,
               "frequencySlope": 0.048081565142508005,
-              "frequencyUncertainty": 0.0000340233311943007
+              "frequencyUncertainty": 3.40233311943007e-05
             },
             {
               "id": 5,
@@ -12614,7 +12614,7 @@
               "age": 170,
               "missingObservations": 0,
               "frequencySlope": 0.028484078372864728,
-              "frequencyUncertainty": 0.00005756930822343514
+              "frequencyUncertainty": 5.756930822343514e-05
             },
             {
               "id": 6,
@@ -12709,7 +12709,7 @@
               "n": 2,
               "freqResidual": 0.014776787608161215,
               "generalizedPhase": -2.027912665172173,
-              "phaseStability": 0.000036842842611739535
+              "phaseStability": 3.6842842611739535e-05
             },
             {
               "iId": 2,
@@ -12754,7 +12754,7 @@
               "n": 3,
               "freqResidual": 0.008443342915078846,
               "generalizedPhase": 3.0071696036349334,
-              "phaseStability": 0.00007441220600201692
+              "phaseStability": 7.441220600201692e-05
             },
             {
               "iId": 4,
@@ -12800,7 +12800,7 @@
               "age": 479,
               "missingObservations": 0,
               "frequencySlope": -0.03553811145282568,
-              "frequencyUncertainty": 0.000040757015348032635
+              "frequencyUncertainty": 4.0757015348032635e-05
             },
             {
               "id": 5,
@@ -12812,7 +12812,7 @@
               "age": 458,
               "missingObservations": 0,
               "frequencySlope": -0.06247540481254381,
-              "frequencyUncertainty": 0.000028437029599734805
+              "frequencyUncertainty": 2.8437029599734805e-05
             },
             {
               "id": 8,
@@ -12824,7 +12824,7 @@
               "age": 453,
               "missingObservations": 0,
               "frequencySlope": 0.0019130785234789723,
-              "frequencyUncertainty": 5.305633270199955e-6
+              "frequencyUncertainty": 5.305633270199955e-06
             },
             {
               "id": 9,
@@ -12836,7 +12836,7 @@
               "age": 407,
               "missingObservations": 0,
               "frequencySlope": 0.0007478550952501623,
-              "frequencyUncertainty": 0.0000227573841940216
+              "frequencyUncertainty": 2.27573841940216e-05
             },
             {
               "id": 12,
@@ -12860,7 +12860,7 @@
               "age": 240,
               "missingObservations": 0,
               "frequencySlope": 0.017200564367963654,
-              "frequencyUncertainty": 0.00006990901306030441
+              "frequencyUncertainty": 6.990901306030441e-05
             },
             {
               "id": 15,
@@ -12872,7 +12872,7 @@
               "age": 184,
               "missingObservations": 0,
               "frequencySlope": -0.06748269908872763,
-              "frequencyUncertainty": 0.000025355118186883644
+              "frequencyUncertainty": 2.5355118186883644e-05
             },
             {
               "id": 16,
@@ -13007,7 +13007,7 @@
               "age": 554,
               "missingObservations": 0,
               "frequencySlope": -0.0727640685230288,
-              "frequencyUncertainty": 0.000038460177458017696
+              "frequencyUncertainty": 3.8460177458017696e-05
             },
             {
               "id": 8,
@@ -13019,7 +13019,7 @@
               "age": 549,
               "missingObservations": 14,
               "frequencySlope": 0.00017905046023925753,
-              "frequencyUncertainty": 1.6885417583769055e-8
+              "frequencyUncertainty": 1.6885417583769055e-08
             },
             {
               "id": 9,
@@ -13031,7 +13031,7 @@
               "age": 503,
               "missingObservations": 12,
               "frequencySlope": -0.0033542127120739893,
-              "frequencyUncertainty": 1.3913775022328562e-6
+              "frequencyUncertainty": 1.3913775022328562e-06
             },
             {
               "id": 12,
@@ -13055,7 +13055,7 @@
               "age": 336,
               "missingObservations": 0,
               "frequencySlope": 0.06986740628027722,
-              "frequencyUncertainty": 0.00002483052892816156
+              "frequencyUncertainty": 2.483052892816156e-05
             },
             {
               "id": 15,
@@ -13067,7 +13067,7 @@
               "age": 280,
               "missingObservations": 0,
               "frequencySlope": 0.028504271518071535,
-              "frequencyUncertainty": 4.073503343415603e-6
+              "frequencyUncertainty": 4.073503343415603e-06
             },
             {
               "id": 16,
@@ -13079,7 +13079,7 @@
               "age": 211,
               "missingObservations": 0,
               "frequencySlope": 0.10351178745437602,
-              "frequencyUncertainty": 0.00004799315541544124
+              "frequencyUncertainty": 4.799315541544124e-05
             }
           ],
           "relations": [
@@ -13126,7 +13126,7 @@
               "n": 1,
               "freqResidual": 0.008375044019373529,
               "generalizedPhase": 2.250555535039972,
-              "phaseStability": 0.000011248907310856815
+              "phaseStability": 1.1248907310856815e-05
             },
             {
               "iId": 9,
@@ -13199,7 +13199,7 @@
               "age": 719,
               "missingObservations": 0,
               "frequencySlope": -0.07365567441454438,
-              "frequencyUncertainty": 0.00006195069222842416
+              "frequencyUncertainty": 6.195069222842416e-05
             },
             {
               "id": 5,
@@ -13211,7 +13211,7 @@
               "age": 698,
               "missingObservations": 0,
               "frequencySlope": 0.0035629428813693503,
-              "frequencyUncertainty": 0.000018078894796460656
+              "frequencyUncertainty": 1.8078894796460656e-05
             },
             {
               "id": 12,
@@ -13235,7 +13235,7 @@
               "age": 480,
               "missingObservations": 0,
               "frequencySlope": 0.031020486871910325,
-              "frequencyUncertainty": 0.0000542999147873378
+              "frequencyUncertainty": 5.42999147873378e-05
             },
             {
               "id": 15,
@@ -13247,7 +13247,7 @@
               "age": 424,
               "missingObservations": 0,
               "frequencySlope": -0.002988874370706499,
-              "frequencyUncertainty": 4.1355395591366267e-7
+              "frequencyUncertainty": 4.1355395591366267e-07
             },
             {
               "id": 16,
@@ -13475,7 +13475,7 @@
               "age": 959,
               "missingObservations": 0,
               "frequencySlope": -0.0033712825577133076,
-              "frequencyUncertainty": 0.00008900506079653508
+              "frequencyUncertainty": 8.900506079653508e-05
             },
             {
               "id": 5,
@@ -13487,7 +13487,7 @@
               "age": 938,
               "missingObservations": 0,
               "frequencySlope": -0.01692923043824727,
-              "frequencyUncertainty": 0.00005974499629052975
+              "frequencyUncertainty": 5.974499629052975e-05
             },
             {
               "id": 12,
@@ -13511,7 +13511,7 @@
               "age": 720,
               "missingObservations": 0,
               "frequencySlope": -0.0024190793831865504,
-              "frequencyUncertainty": 5.740374819403585e-6
+              "frequencyUncertainty": 5.740374819403585e-06
             },
             {
               "id": 15,
@@ -13523,7 +13523,7 @@
               "age": 664,
               "missingObservations": 0,
               "frequencySlope": 0.006774525628263063,
-              "frequencyUncertainty": 6.099094218561483e-7
+              "frequencyUncertainty": 6.099094218561483e-07
             },
             {
               "id": 16,
@@ -13642,7 +13642,7 @@
               "n": 3,
               "freqResidual": 0.018211407627107965,
               "generalizedPhase": -2.7274674331124196,
-              "phaseStability": 0.000034465916626480464
+              "phaseStability": 3.4465916626480464e-05
             },
             {
               "iId": 15,
@@ -13660,7 +13660,7 @@
               "n": 1,
               "freqResidual": 0.01944080221958805,
               "generalizedPhase": 2.127280660326802,
-              "phaseStability": 0.00003894673657078851
+              "phaseStability": 3.894673657078851e-05
             },
             {
               "iId": 17,
@@ -13695,5 +13695,1924 @@
         }
       ]
     }
-  ]
+  ],
+  "cycle_tick_case": {
+    "sample_rate": 48000,
+    "sample_count": 576000,
+    "carrier_periods": [
+      256,
+      4
+    ],
+    "modulation_periods": [
+      24000,
+      16000
+    ],
+    "high_amplitudes": [
+      0.25,
+      0.125
+    ],
+    "low_amplitudes": [
+      0.0625,
+      0.03125
+    ],
+    "snapshots": [
+      {
+        "observation": {
+          "sample_index": 32768,
+          "dt_seconds": 0.021333333333333333,
+          "stream_epoch": 0,
+          "channels": [
+            {
+              "name": "band_0_180",
+              "value": 0.0
+            },
+            {
+              "name": "band_180_360",
+              "value": 0.0005853380513432205
+            },
+            {
+              "name": "band_360_720",
+              "value": 4.97634278465367e-06
+            },
+            {
+              "name": "band_720_1440",
+              "value": 1.3437450400919999e-05
+            },
+            {
+              "name": "band_1440_2880",
+              "value": 3.9603318818398135e-05
+            },
+            {
+              "name": "band_2880_nyquist",
+              "value": 0.10044383669267097
+            }
+          ]
+        },
+        "envelopes": [
+          3.83064489434617e-05,
+          0.09187537044520046,
+          0.20548006794472232,
+          0.07504336803024655,
+          0.055366256935162256,
+          0.03974042862674371,
+          0.027481816688805366,
+          0.043962567066780936
+        ],
+        "previous_envelopes": [
+          2.6025659479574004e-18,
+          0.09189045564264664,
+          0.205473305300387,
+          0.07504331061353302,
+          0.05536610189172216,
+          0.03973997164976017,
+          0.0274801879659799,
+          0.042214898872643895
+        ],
+        "legacy_envelopes": [
+          0.06496569746582735,
+          0.14529634944238567,
+          0.0530636744172651,
+          0.039149855727769946,
+          0.028100726569230475,
+          0.019432578939979905
+        ],
+        "modes": [
+          {
+            "id": 1,
+            "frequencyHz": 7.943158342215746,
+            "phase": 0.6741044157197644,
+            "strength": 0.03628751872499252,
+            "confidence": 0.8157041857551443,
+            "channelSupport": 1.0,
+            "age": 29,
+            "missingObservations": 0,
+            "frequencySlope": 0.42820712602784416,
+            "frequencyUncertainty": 0.0037965000541018896
+          },
+          {
+            "id": 2,
+            "frequencyHz": 6.12369737970809,
+            "phase": -0.8768229900712825,
+            "strength": 0.037906492178040735,
+            "confidence": 0.7668492509057623,
+            "channelSupport": 1.0,
+            "age": 15,
+            "missingObservations": 0,
+            "frequencySlope": -0.20871213105741712,
+            "frequencyUncertainty": 0.0007574353959497211
+          },
+          {
+            "id": 3,
+            "frequencyHz": 4.8387815375306475,
+            "phase": -1.1292165761716841,
+            "strength": 0.011587958931326324,
+            "confidence": 0.5410700534215798,
+            "channelSupport": 0.0,
+            "age": 14,
+            "missingObservations": 6,
+            "frequencySlope": -2.20508115345366,
+            "frequencyUncertainty": 0.04190306875783103
+          },
+          {
+            "id": 4,
+            "frequencyHz": 3.3364172929356415,
+            "phase": -1.214565870892903,
+            "strength": 0.02471585197900668,
+            "confidence": 0.6277255723657723,
+            "channelSupport": 0.16666666666666666,
+            "age": 14,
+            "missingObservations": 0,
+            "frequencySlope": -0.22263068319109708,
+            "frequencyUncertainty": 0.0004257037883552578
+          },
+          {
+            "id": 5,
+            "frequencyHz": 4.078639590895564,
+            "phase": 2.430229938005195,
+            "strength": 0.02351915736510676,
+            "confidence": 0.6831729310780782,
+            "channelSupport": 0.8333333333333334,
+            "age": 7,
+            "missingObservations": 0,
+            "frequencySlope": 0.3430630327669872,
+            "frequencyUncertainty": 0.00029011830679833307
+          },
+          {
+            "id": 6,
+            "frequencyHz": 2.2075905073563886,
+            "phase": 0.619283174756173,
+            "strength": 0.008684317028389558,
+            "confidence": 0.6444702122786875,
+            "channelSupport": 0.8333333333333334,
+            "age": 5,
+            "missingObservations": 0,
+            "frequencySlope": -0.2096166461792268,
+            "frequencyUncertainty": 0.00011577622971437023
+          },
+          {
+            "id": 7,
+            "frequencyHz": 0.9347938571036549,
+            "phase": 1.1013796429444447,
+            "strength": 0.0019123561907670192,
+            "confidence": 0.5322229471101504,
+            "channelSupport": 0.16666666666666666,
+            "age": 5,
+            "missingObservations": 0,
+            "frequencySlope": -0.10763813591926173,
+            "frequencyUncertainty": 3.8157530385521785e-05
+          }
+        ],
+        "relations": [
+          {
+            "iId": 1,
+            "jId": 3,
+            "m": 3,
+            "n": 5,
+            "freqResidual": 0.01506299295305563,
+            "generalizedPhase": 1.385210820838128,
+            "phaseStability": 0.02598109375866886
+          },
+          {
+            "iId": 2,
+            "jId": 3,
+            "m": 4,
+            "n": 5,
+            "freqResidual": 0.012436264329993703,
+            "generalizedPhase": 2.1387909205732907,
+            "phaseStability": 0.5335231597654009
+          },
+          {
+            "iId": 2,
+            "jId": 5,
+            "m": 2,
+            "n": 3,
+            "freqResidual": 0.0009378933403107769,
+            "generalizedPhase": -2.761150486978565,
+            "phaseStability": 0.4501726116124718
+          },
+          {
+            "iId": 3,
+            "jId": 5,
+            "m": 5,
+            "n": 6,
+            "freqResidual": 0.011357130710141319,
+            "generalizedPhase": -1.3779065873508323,
+            "phaseStability": 0.3262497221374755
+          },
+          {
+            "iId": 3,
+            "jId": 5,
+            "m": 6,
+            "n": 7,
+            "freqResidual": 0.016889808412426106,
+            "generalizedPhase": 1.345832205651874,
+            "phaseStability": 0.0
+          },
+          {
+            "iId": 4,
+            "jId": 5,
+            "m": 6,
+            "n": 5,
+            "freqResidual": 0.018373488930003602,
+            "generalizedPhase": -0.5889889938446338,
+            "phaseStability": 0.461835072913221
+          },
+          {
+            "iId": 4,
+            "jId": 6,
+            "m": 2,
+            "n": 3,
+            "freqResidual": 0.007559231604969487,
+            "generalizedPhase": 1.996204041125261,
+            "phaseStability": 0.0025882452054194482
+          },
+          {
+            "iId": 4,
+            "jId": 7,
+            "m": 2,
+            "n": 7,
+            "freqResidual": 0.019756469784112794,
+            "generalizedPhase": 2.4275813719622548,
+            "phaseStability": 1.1102230246251565e-16
+          },
+          {
+            "iId": 6,
+            "jId": 7,
+            "m": 3,
+            "n": 7,
+            "freqResidual": 0.012105728176113262,
+            "generalizedPhase": 0.4313773308369928,
+            "phaseStability": 0.014243761064327454
+          }
+        ]
+      },
+      {
+        "observation": {
+          "sample_index": 131072,
+          "dt_seconds": 0.021333333333333333,
+          "stream_epoch": 0,
+          "channels": [
+            {
+              "name": "band_0_180",
+              "value": 0.0022583588157394884
+            },
+            {
+              "name": "band_180_360",
+              "value": 0.0
+            },
+            {
+              "name": "band_360_720",
+              "value": 0.0
+            },
+            {
+              "name": "band_720_1440",
+              "value": 0.0
+            },
+            {
+              "name": "band_1440_2880",
+              "value": 0.0
+            },
+            {
+              "name": "band_2880_nyquist",
+              "value": 0.5533449694942115
+            }
+          ]
+        },
+        "envelopes": [
+          6.193450472194361e-05,
+          0.09191690375765853,
+          0.2054615164246932,
+          0.07504345155512665,
+          0.05536648202870023,
+          0.03974109192244866,
+          0.027484209928607395,
+          0.1260008591458946
+        ],
+        "previous_envelopes": [
+          0.00012396411538688923,
+          0.09189064825104705,
+          0.20547338924556977,
+          0.07504388993699349,
+          0.055367665155977165,
+          0.03974457871466461,
+          0.02749667489183125,
+          0.09544351521213074
+        ],
+        "legacy_envelopes": [
+          0.0649950659527116,
+          0.14528323153677178,
+          0.053063733478274214,
+          0.03915001489293705,
+          0.028101195590121374,
+          0.019434271216072926
+        ],
+        "modes": [
+          {
+            "id": 1,
+            "frequencyHz": 7.964175547336676,
+            "phase": 2.783459697287733,
+            "strength": 0.07766806310581349,
+            "confidence": 0.8814906165758783,
+            "channelSupport": 1.0,
+            "age": 125,
+            "missingObservations": 0,
+            "frequencySlope": 0.22577427753260804,
+            "frequencyUncertainty": 0.0012249267588191096
+          },
+          {
+            "id": 2,
+            "frequencyHz": 6.002259882666739,
+            "phase": 0.5013042302627728,
+            "strength": 0.09745683462784198,
+            "confidence": 0.8984231338618619,
+            "channelSupport": 1.0,
+            "age": 111,
+            "missingObservations": 0,
+            "frequencySlope": -0.00895453990325993,
+            "frequencyUncertainty": 3.586800883983211e-05
+          },
+          {
+            "id": 3,
+            "frequencyHz": 4.238836058096865,
+            "phase": -1.4727442106133868,
+            "strength": 0.00394338880054233,
+            "confidence": 0.6137922740795889,
+            "channelSupport": 0.0,
+            "age": 110,
+            "missingObservations": 6,
+            "frequencySlope": -0.4653642538152816,
+            "frequencyUncertainty": 0.04105697523194342
+          },
+          {
+            "id": 4,
+            "frequencyHz": 2.988251192968305,
+            "phase": 0.20028415085780632,
+            "strength": 0.05717959950923698,
+            "confidence": 0.871544082986209,
+            "channelSupport": 1.0,
+            "age": 110,
+            "missingObservations": 0,
+            "frequencySlope": 0.005794213580605612,
+            "frequencyUncertainty": 0.00010057365768364172
+          },
+          {
+            "id": 5,
+            "frequencyHz": 3.9950198371114127,
+            "phase": -1.6945941344184474,
+            "strength": 0.07815629191029752,
+            "confidence": 0.8874043954328606,
+            "channelSupport": 1.0,
+            "age": 103,
+            "missingObservations": 0,
+            "frequencySlope": -0.03560374980127098,
+            "frequencyUncertainty": 1.014323866520143e-05
+          },
+          {
+            "id": 6,
+            "frequencyHz": 2.0026161009781642,
+            "phase": 2.284789967968864,
+            "strength": 0.04030849816386495,
+            "confidence": 0.8569098901053434,
+            "channelSupport": 1.0,
+            "age": 101,
+            "missingObservations": 0,
+            "frequencySlope": 0.001359676677490815,
+            "frequencyUncertainty": 0.000182827558195213
+          },
+          {
+            "id": 7,
+            "frequencyHz": 0.9457719640885826,
+            "phase": -2.4363610186252336,
+            "strength": 0.003914379409191946,
+            "confidence": 0.7824045019650252,
+            "channelSupport": 1.0,
+            "age": 101,
+            "missingObservations": 0,
+            "frequencySlope": 0.0800147973968642,
+            "frequencyUncertainty": 0.003212443278006907
+          },
+          {
+            "id": 9,
+            "frequencyHz": 3.7277609794444255,
+            "phase": -3.033567590203986,
+            "strength": 0.006563094770714311,
+            "confidence": 0.7899875613258512,
+            "channelSupport": 1.0,
+            "age": 41,
+            "missingObservations": 0,
+            "frequencySlope": 1.0171982461023834,
+            "frequencyUncertainty": 0.010704956928481345
+          }
+        ],
+        "relations": [
+          {
+            "iId": 1,
+            "jId": 2,
+            "m": 3,
+            "n": 4,
+            "freqResidual": 0.004852875872360693,
+            "generalizedPhase": 0.061976863632522416,
+            "phaseStability": 0.2921287436730531
+          },
+          {
+            "iId": 1,
+            "jId": 4,
+            "m": 3,
+            "n": 8,
+            "freqResidual": 0.0005639963337142038,
+            "generalizedPhase": 0.4649205778211627,
+            "phaseStability": 0.6293547290774149
+          },
+          {
+            "iId": 1,
+            "jId": 5,
+            "m": 1,
+            "n": 2,
+            "freqResidual": 0.0032370461150012723,
+            "generalizedPhase": -0.11053734105495838,
+            "phaseStability": 0.0415728391613126
+          },
+          {
+            "iId": 1,
+            "jId": 6,
+            "m": 1,
+            "n": 4,
+            "freqResidual": 0.00577854843888589,
+            "generalizedPhase": -0.07251486740813728,
+            "phaseStability": 0.04041743833014144
+          },
+          {
+            "iId": 2,
+            "jId": 3,
+            "m": 5,
+            "n": 7,
+            "freqResidual": 0.011440034211657181,
+            "generalizedPhase": 0.2493600112483989,
+            "phaseStability": 0.24992564686386531
+          },
+          {
+            "iId": 2,
+            "jId": 4,
+            "m": 1,
+            "n": 2,
+            "freqResidual": 0.004309794436080177,
+            "generalizedPhase": 0.10073592854716018,
+            "phaseStability": 0.058475908208460936
+          },
+          {
+            "iId": 2,
+            "jId": 5,
+            "m": 2,
+            "n": 3,
+            "freqResidual": 0.0016237094176158563,
+            "generalizedPhase": -0.1967944433986979,
+            "phaseStability": 0.006069958997439562
+          },
+          {
+            "iId": 2,
+            "jId": 6,
+            "m": 1,
+            "n": 3,
+            "freqResidual": 0.0009301866468605386,
+            "generalizedPhase": -0.06988036646423357,
+            "phaseStability": 0.0049036050373845175
+          },
+          {
+            "iId": 2,
+            "jId": 9,
+            "m": 5,
+            "n": 8,
+            "freqResidual": 0.006344679112396135,
+            "generalizedPhase": 1.6423206442274036,
+            "phaseStability": 0.8435523285569909
+          },
+          {
+            "iId": 3,
+            "jId": 4,
+            "m": 5,
+            "n": 7,
+            "freqResidual": 0.01321470183710723,
+            "generalizedPhase": -2.4825248018919925,
+            "phaseStability": 0.09844349980720513
+          },
+          {
+            "iId": 3,
+            "jId": 9,
+            "m": 7,
+            "n": 8,
+            "freqResidual": 0.005037723371541744,
+            "generalizedPhase": 1.3929606329790065,
+            "phaseStability": 0.6715682208472145
+          },
+          {
+            "iId": 4,
+            "jId": 5,
+            "m": 4,
+            "n": 3,
+            "freqResidual": 0.0026745582223187984,
+            "generalizedPhase": -0.3982663004930185,
+            "phaseStability": 0.20066389866168433
+          },
+          {
+            "iId": 4,
+            "jId": 6,
+            "m": 2,
+            "n": 3,
+            "freqResidual": 0.0052174947530835986,
+            "generalizedPhase": -0.17061629501139386,
+            "phaseStability": 0.04946855156704699
+          },
+          {
+            "iId": 4,
+            "jId": 9,
+            "m": 5,
+            "n": 4,
+            "freqResidual": 0.0020261523760788823,
+            "generalizedPhase": 0.5693205007458033,
+            "phaseStability": 0.24199762704916117
+          },
+          {
+            "iId": 5,
+            "jId": 6,
+            "m": 1,
+            "n": 2,
+            "freqResidual": 0.00254975600164394,
+            "generalizedPhase": 0.01901123682341055,
+            "phaseStability": 0.0006809151216931042
+          },
+          {
+            "iId": 7,
+            "jId": 9,
+            "m": 4,
+            "n": 1,
+            "freqResidual": 0.014841852043354569,
+            "generalizedPhase": -0.42869117711736227,
+            "phaseStability": 0.15502747557287044
+          }
+        ]
+      },
+      {
+        "observation": {
+          "sample_index": 262144,
+          "dt_seconds": 0.021333333333333333,
+          "stream_epoch": 0,
+          "channels": [
+            {
+              "name": "band_0_180",
+              "value": 0.0
+            },
+            {
+              "name": "band_180_360",
+              "value": 0.0
+            },
+            {
+              "name": "band_360_720",
+              "value": 0.0
+            },
+            {
+              "name": "band_720_1440",
+              "value": 0.0
+            },
+            {
+              "name": "band_1440_2880",
+              "value": 0.0
+            },
+            {
+              "name": "band_2880_nyquist",
+              "value": 0.0
+            }
+          ]
+        },
+        "envelopes": [
+          9.863723765576635e-19,
+          0.02297261391066166,
+          0.05136832632509675,
+          0.018760827653383255,
+          0.01384152547293054,
+          0.009934992912440046,
+          0.006870046991494977,
+          0.12520122183579802
+        ],
+        "previous_envelopes": [
+          9.863723765576635e-19,
+          0.02297261391066166,
+          0.05136832632509675,
+          0.018760827653383255,
+          0.01384152547293054,
+          0.009934992912440046,
+          0.006870046991494977,
+          0.12520122183579802
+        ],
+        "legacy_envelopes": [
+          0.01624409107780927,
+          0.036322891882679356,
+          0.013265908454379404,
+          0.00978743652387552,
+          0.007025100859426644,
+          0.004857856814756338
+        ],
+        "modes": [
+          {
+            "id": 1,
+            "frequencyHz": 7.969701359024935,
+            "phase": 1.7161827363038766,
+            "strength": 0.06629390467120828,
+            "confidence": 0.8758166264934284,
+            "channelSupport": 1.0,
+            "age": 253,
+            "missingObservations": 0,
+            "frequencySlope": 0.013592433802332092,
+            "frequencyUncertainty": 0.0010384133215523674
+          },
+          {
+            "id": 2,
+            "frequencyHz": 5.993804786396794,
+            "phase": 2.8855668051585717,
+            "strength": 0.10365711672935979,
+            "confidence": 0.9017285417903758,
+            "channelSupport": 1.0,
+            "age": 239,
+            "missingObservations": 0,
+            "frequencySlope": -0.014609143811661228,
+            "frequencyUncertainty": 2.9248673348769068e-05
+          },
+          {
+            "id": 3,
+            "frequencyHz": 4.481324605877317,
+            "phase": -0.726382071955836,
+            "strength": 0.005154663302541593,
+            "confidence": 0.6156919346129471,
+            "channelSupport": 0.0,
+            "age": 238,
+            "missingObservations": 7,
+            "frequencySlope": -0.7330203891215847,
+            "frequencyUncertainty": 0.05370863084510399
+          },
+          {
+            "id": 4,
+            "frequencyHz": 3.0002536457008766,
+            "phase": 1.4685680877085037,
+            "strength": 0.18115913668714936,
+            "confidence": 0.9288632786337754,
+            "channelSupport": 1.0,
+            "age": 238,
+            "missingObservations": 0,
+            "frequencySlope": 0.00182665259695823,
+            "frequencyUncertainty": 8.35467330094282e-07
+          },
+          {
+            "id": 5,
+            "frequencyHz": 3.999144003125956,
+            "phase": -2.2004464633887526,
+            "strength": 0.10635535684662704,
+            "confidence": 0.90307358881077,
+            "channelSupport": 1.0,
+            "age": 231,
+            "missingObservations": 0,
+            "frequencySlope": 0.004024535820238679,
+            "frequencyUncertainty": 1.9369799500330975e-06
+          },
+          {
+            "id": 6,
+            "frequencyHz": 1.9997680943519747,
+            "phase": -1.1210742423007876,
+            "strength": 0.07190845512791494,
+            "confidence": 0.8836585860044657,
+            "channelSupport": 1.0,
+            "age": 229,
+            "missingObservations": 0,
+            "frequencySlope": -0.00034456055825320456,
+            "frequencyUncertainty": 1.2681736369267417e-07
+          },
+          {
+            "id": 7,
+            "frequencyHz": 1.4743823591167278,
+            "phase": -1.9493512252050484,
+            "strength": 0.003073410914368651,
+            "confidence": 0.78399824654363,
+            "channelSupport": 1.0,
+            "age": 229,
+            "missingObservations": 0,
+            "frequencySlope": -0.12254731318777573,
+            "frequencyUncertainty": 0.001537024024732019
+          },
+          {
+            "id": 10,
+            "frequencyHz": 0.8871896600426029,
+            "phase": 1.7272283758108866,
+            "strength": 0.004526170514124418,
+            "confidence": 0.7762756026677538,
+            "channelSupport": 1.0,
+            "age": 99,
+            "missingObservations": 0,
+            "frequencySlope": 0.535629909213178,
+            "frequencyUncertainty": 0.005439826710097941
+          }
+        ],
+        "relations": [
+          {
+            "iId": 1,
+            "jId": 2,
+            "m": 3,
+            "n": 4,
+            "freqResidual": 0.002757641884768332,
+            "generalizedPhase": -0.11053370454307032,
+            "phaseStability": 0.20717940396652945
+          },
+          {
+            "iId": 1,
+            "jId": 3,
+            "m": 4,
+            "n": 7,
+            "freqResidual": 0.016243067134030034,
+            "generalizedPhase": -0.6169651654528145,
+            "phaseStability": 0.06153722914568327
+          },
+          {
+            "iId": 1,
+            "jId": 4,
+            "m": 3,
+            "n": 8,
+            "freqResidual": 0.0038715513547230664,
+            "generalizedPhase": -0.316811185576813,
+            "phaseStability": 0.14184810178734752
+          },
+          {
+            "iId": 1,
+            "jId": 5,
+            "m": 1,
+            "n": 2,
+            "freqResidual": 0.0035740957570710927,
+            "generalizedPhase": -0.1661096440982046,
+            "phaseStability": 0.03275130411918881
+          },
+          {
+            "iId": 1,
+            "jId": 6,
+            "m": 1,
+            "n": 4,
+            "freqResidual": 0.0036718030538037886,
+            "generalizedPhase": -0.08270560167255958,
+            "phaseStability": 0.02859662357605064
+          },
+          {
+            "iId": 2,
+            "jId": 3,
+            "m": 3,
+            "n": 4,
+            "freqResidual": 0.00313054401412455,
+            "generalizedPhase": -1.0041419110601133,
+            "phaseStability": 0.006052580305659583
+          },
+          {
+            "iId": 2,
+            "jId": 4,
+            "m": 1,
+            "n": 2,
+            "freqResidual": 0.0011169897276124545,
+            "generalizedPhase": -0.05156937025843611,
+            "phaseStability": 0.0037669092898223733
+          },
+          {
+            "iId": 2,
+            "jId": 5,
+            "m": 2,
+            "n": 3,
+            "freqResidual": 0.000818711585662967,
+            "generalizedPhase": -0.1938976138757713,
+            "phaseStability": 0.005243857177123723
+          },
+          {
+            "iId": 2,
+            "jId": 6,
+            "m": 1,
+            "n": 3,
+            "freqResidual": 0.0009166890692080141,
+            "generalizedPhase": -0.03439577511865188,
+            "phaseStability": 0.0026645810525651736
+          },
+          {
+            "iId": 2,
+            "jId": 7,
+            "m": 1,
+            "n": 4,
+            "freqResidual": 0.01632469171490212,
+            "generalizedPhase": -1.883398908380407,
+            "phaseStability": 0.8208080255939001
+          },
+          {
+            "iId": 3,
+            "jId": 4,
+            "m": 2,
+            "n": 3,
+            "freqResidual": 0.0042342781476278095,
+            "generalizedPhase": 0.4247169001424034,
+            "phaseStability": 0.000724158610812764
+          },
+          {
+            "iId": 3,
+            "jId": 5,
+            "m": 7,
+            "n": 8,
+            "freqResidual": 0.019500416319679043,
+            "generalizedPhase": -0.0474734109400039,
+            "phaseStability": 0.12951124372884126
+          },
+          {
+            "iId": 3,
+            "jId": 7,
+            "m": 1,
+            "n": 3,
+            "freqResidual": 0.013152971743817011,
+            "generalizedPhase": -1.161513703520277,
+            "phaseStability": 0.6817700642507575
+          },
+          {
+            "iId": 3,
+            "jId": 10,
+            "m": 1,
+            "n": 5,
+            "freqResidual": 0.010229223289668157,
+            "generalizedPhase": -3.079338643830683,
+            "phaseStability": 0.0
+          },
+          {
+            "iId": 4,
+            "jId": 5,
+            "m": 4,
+            "n": 3,
+            "freqResidual": 0.00029861168813768237,
+            "generalizedPhase": -0.09075887335890087,
+            "phaseStability": 0.0033164338399904736
+          },
+          {
+            "iId": 4,
+            "jId": 6,
+            "m": 2,
+            "n": 3,
+            "freqResidual": 0.00020052464237010095,
+            "generalizedPhase": 0.017173595139784226,
+            "phaseStability": 0.00023850580942108568
+          },
+          {
+            "iId": 4,
+            "jId": 7,
+            "m": 1,
+            "n": 2,
+            "freqResidual": 0.017461185407246404,
+            "generalizedPhase": -0.9159147690609855,
+            "phaseStability": 0.6116370109030038
+          },
+          {
+            "iId": 5,
+            "jId": 6,
+            "m": 1,
+            "n": 2,
+            "freqResidual": 9.805776457300429e-05,
+            "generalizedPhase": 0.041702021212822515,
+            "phaseStability": 0.0002036669279845693
+          },
+          {
+            "iId": 5,
+            "jId": 7,
+            "m": 3,
+            "n": 8,
+            "freqResidual": 0.017157450303909333,
+            "generalizedPhase": 2.7102851042945435,
+            "phaseStability": 0.706023598935392
+          },
+          {
+            "iId": 6,
+            "jId": 7,
+            "m": 3,
+            "n": 4,
+            "freqResidual": 0.017257200270963658,
+            "generalizedPhase": -1.8490031332617551,
+            "phaseStability": 0.8110917271253605
+          },
+          {
+            "iId": 7,
+            "jId": 10,
+            "m": 3,
+            "n": 5,
+            "freqResidual": 0.0028857917172335403,
+            "generalizedPhase": -1.9178249403104068,
+            "phaseStability": 0.012086720200226941
+          }
+        ]
+      },
+      {
+        "observation": {
+          "sample_index": 409600,
+          "dt_seconds": 0.021333333333333333,
+          "stream_epoch": 0,
+          "channels": [
+            {
+              "name": "band_0_180",
+              "value": 0.5742145204925816
+            },
+            {
+              "name": "band_180_360",
+              "value": 0.6661245558612318
+            },
+            {
+              "name": "band_360_720",
+              "value": 0.49485754722756425
+            },
+            {
+              "name": "band_720_1440",
+              "value": 0.4274621182578227
+            },
+            {
+              "name": "band_1440_2880",
+              "value": 0.3677547585825264
+            },
+            {
+              "name": "band_2880_nyquist",
+              "value": 0.0
+            }
+          ]
+        },
+        "envelopes": [
+          0.0023976389012871717,
+          0.05459690540314098,
+          0.1046032892073134,
+          0.041285536526612564,
+          0.029616862816133994,
+          0.02129908216262318,
+          0.014819735871648665,
+          0.11165111408349225
+        ],
+        "previous_envelopes": [
+          0.0006007982728986899,
+          0.021753685773898523,
+          0.05301942750508495,
+          0.01925011252242683,
+          0.014140100812888896,
+          0.010152033768659564,
+          0.007027895027547872,
+          0.12505406908234626
+        ],
+        "legacy_envelopes": [
+          0.03860584204236144,
+          0.0739656951329089,
+          0.029193282842892642,
+          0.020942284534760054,
+          0.015060725430240285,
+          0.0104791357302363
+        ],
+        "modes": [
+          {
+            "id": 1,
+            "frequencyHz": 7.862092424716159,
+            "phase": -1.951787576184163,
+            "strength": 0.040898844438956194,
+            "confidence": 0.8516418153645976,
+            "channelSupport": 1.0,
+            "age": 397,
+            "missingObservations": 0,
+            "frequencySlope": -0.9035534399791325,
+            "frequencyUncertainty": 0.0012663540154253911
+          },
+          {
+            "id": 2,
+            "frequencyHz": 6.006150761911629,
+            "phase": -0.613690726022023,
+            "strength": 0.10236644836771618,
+            "confidence": 0.9010756858793042,
+            "channelSupport": 1.0,
+            "age": 383,
+            "missingObservations": 0,
+            "frequencySlope": 0.09219703126849131,
+            "frequencyUncertainty": 4.147590298084723e-05
+          },
+          {
+            "id": 3,
+            "frequencyHz": 3.323488843499434,
+            "phase": -2.5793369450366113,
+            "strength": 0.008481689584285962,
+            "confidence": 0.7970424584925012,
+            "channelSupport": 1.0,
+            "age": 382,
+            "missingObservations": 0,
+            "frequencySlope": -0.15347505797579225,
+            "frequencyUncertainty": 0.009173779248065651
+          },
+          {
+            "id": 4,
+            "frequencyHz": 2.995932310079795,
+            "phase": 2.8184607686081864,
+            "strength": 0.13960634803237637,
+            "confidence": 0.916518141851092,
+            "channelSupport": 1.0,
+            "age": 382,
+            "missingObservations": 0,
+            "frequencySlope": -0.016714823988561677,
+            "frequencyUncertainty": 2.821789695877623e-06
+          },
+          {
+            "id": 5,
+            "frequencyHz": 4.0031814429858095,
+            "phase": -0.36137079733687294,
+            "strength": 0.10900576256340928,
+            "confidence": 0.9043026091009795,
+            "channelSupport": 1.0,
+            "age": 375,
+            "missingObservations": 0,
+            "frequencySlope": 0.031123314339481428,
+            "frequencyUncertainty": 2.694600563681114e-06
+          },
+          {
+            "id": 6,
+            "frequencyHz": 2.00042988247322,
+            "phase": -0.211991033402243,
+            "strength": 0.10131093825568299,
+            "confidence": 0.9006507983789209,
+            "channelSupport": 1.0,
+            "age": 373,
+            "missingObservations": 0,
+            "frequencySlope": 0.005229773973262979,
+            "frequencyUncertainty": 2.1251522490043325e-07
+          },
+          {
+            "id": 7,
+            "frequencyHz": 0.9238983708352927,
+            "phase": 2.578932874084927,
+            "strength": 0.003990994434164087,
+            "confidence": 0.7981629558540282,
+            "channelSupport": 1.0,
+            "age": 373,
+            "missingObservations": 0,
+            "frequencySlope": 0.19356013003994182,
+            "frequencyUncertainty": 0.0013306607894505626
+          },
+          {
+            "id": 11,
+            "frequencyHz": 1.1263659377754118,
+            "phase": 1.805978287687091,
+            "strength": 0.002570643356588879,
+            "confidence": 0.7850070994965664,
+            "channelSupport": 1.0,
+            "age": 90,
+            "missingObservations": 0,
+            "frequencySlope": 0.19524577421802516,
+            "frequencyUncertainty": 0.003927885589779865
+          }
+        ],
+        "relations": [
+          {
+            "iId": 1,
+            "jId": 2,
+            "m": 3,
+            "n": 4,
+            "freqResidual": 0.018244870586570573,
+            "generalizedPhase": 2.8825854827151893,
+            "phaseStability": 0.3260060259902031
+          },
+          {
+            "iId": 1,
+            "jId": 3,
+            "m": 3,
+            "n": 7,
+            "freqResidual": 0.013834660107768886,
+            "generalizedPhase": -0.3663747276553835,
+            "phaseStability": 0.0
+          },
+          {
+            "iId": 1,
+            "jId": 4,
+            "m": 3,
+            "n": 8,
+            "freqResidual": 0.01590411460596935,
+            "generalizedPhase": 3.012877658479951,
+            "phaseStability": 0.25673551740695
+          },
+          {
+            "iId": 1,
+            "jId": 5,
+            "m": 1,
+            "n": 2,
+            "freqResidual": 0.018019475673310317,
+            "generalizedPhase": -1.229045981510417,
+            "phaseStability": 0.058484007136650695
+          },
+          {
+            "iId": 1,
+            "jId": 6,
+            "m": 1,
+            "n": 4,
+            "freqResidual": 0.01744963750042734,
+            "generalizedPhase": -1.103823442575191,
+            "phaseStability": 0.052663202848103
+          },
+          {
+            "iId": 1,
+            "jId": 11,
+            "m": 1,
+            "n": 7,
+            "freqResidual": 0.0028497640012218536,
+            "generalizedPhase": -2.027264975634626,
+            "phaseStability": 0.27129816145523056
+          },
+          {
+            "iId": 2,
+            "jId": 4,
+            "m": 1,
+            "n": 2,
+            "freqResidual": 0.002384256430623142,
+            "generalizedPhase": 0.03257304394119043,
+            "phaseStability": 0.004134376111866733
+          },
+          {
+            "iId": 2,
+            "jId": 5,
+            "m": 2,
+            "n": 3,
+            "freqResidual": 0.00022958363700619326,
+            "generalizedPhase": -0.1432690600334272,
+            "phaseStability": 0.007843694146454694
+          },
+          {
+            "iId": 2,
+            "jId": 6,
+            "m": 1,
+            "n": 3,
+            "freqResidual": 0.0008100116437572369,
+            "generalizedPhase": 0.022282374184706022,
+            "phaseStability": 0.003497672586770584
+          },
+          {
+            "iId": 3,
+            "jId": 5,
+            "m": 6,
+            "n": 5,
+            "freqResidual": 0.0037457284912132765,
+            "generalizedPhase": -1.1027970691761304,
+            "phaseStability": 0.6926752042908139
+          },
+          {
+            "iId": 3,
+            "jId": 6,
+            "m": 3,
+            "n": 5,
+            "freqResidual": 0.0031676073373414723,
+            "generalizedPhase": -0.3948703609190325,
+            "phaseStability": 0.3065668560478101
+          },
+          {
+            "iId": 3,
+            "jId": 11,
+            "m": 1,
+            "n": 3,
+            "freqResidual": 0.016456750558535144,
+            "generalizedPhase": -1.714086500918298,
+            "phaseStability": 0.0
+          },
+          {
+            "iId": 4,
+            "jId": 5,
+            "m": 4,
+            "n": 3,
+            "freqResidual": 0.0021495477206410793,
+            "generalizedPhase": -0.20841514791580806,
+            "phaseStability": 0.004933692008330048
+          },
+          {
+            "iId": 4,
+            "jId": 6,
+            "m": 2,
+            "n": 3,
+            "freqResidual": 0.0015705003113991563,
+            "generalizedPhase": -0.010290669756484405,
+            "phaseStability": 0.0005327380558203254
+          },
+          {
+            "iId": 4,
+            "jId": 11,
+            "m": 3,
+            "n": 8,
+            "freqResidual": 0.002566946849617143,
+            "generalizedPhase": 0.2907413115074178,
+            "phaseStability": 0.43771542765933946
+          },
+          {
+            "iId": 5,
+            "jId": 6,
+            "m": 1,
+            "n": 2,
+            "freqResidual": 0.0005802947805647119,
+            "generalizedPhase": 0.06261126946761308,
+            "phaseStability": 0.00023704526168144557
+          },
+          {
+            "iId": 5,
+            "jId": 11,
+            "m": 2,
+            "n": 7,
+            "freqResidual": 0.015448077936667647,
+            "generalizedPhase": -0.798218994124209,
+            "phaseStability": 0.014659260616077585
+          },
+          {
+            "iId": 6,
+            "jId": 11,
+            "m": 4,
+            "n": 7,
+            "freqResidual": 0.014859160462842774,
+            "generalizedPhase": -0.9234415330594352,
+            "phaseStability": 0.01841807336659762
+          },
+          {
+            "iId": 7,
+            "jId": 11,
+            "m": 6,
+            "n": 5,
+            "freqResidual": 0.01570350467805728,
+            "generalizedPhase": 0.16052049889452213,
+            "phaseStability": 0.0
+          }
+        ]
+      },
+      {
+        "observation": {
+          "sample_index": 573440,
+          "dt_seconds": 0.021333333333333333,
+          "stream_epoch": 0,
+          "channels": [
+            {
+              "name": "band_0_180",
+              "value": 0.0
+            },
+            {
+              "name": "band_180_360",
+              "value": 0.0
+            },
+            {
+              "name": "band_360_720",
+              "value": 0.0
+            },
+            {
+              "name": "band_720_1440",
+              "value": 0.0
+            },
+            {
+              "name": "band_1440_2880",
+              "value": 0.0
+            },
+            {
+              "name": "band_2880_nyquist",
+              "value": 0.0
+            }
+          ]
+        },
+        "envelopes": [
+          5.9053462127296445e-19,
+          0.02297261391066166,
+          0.05136832632509675,
+          0.018760827653383255,
+          0.013841525472930542,
+          0.009934992912440042,
+          0.006870046991494976,
+          0.03204541229531493
+        ],
+        "previous_envelopes": [
+          5.9053462127296445e-19,
+          0.02297261391066166,
+          0.05136832632509675,
+          0.018760827653383255,
+          0.013841525472930542,
+          0.009934992912440042,
+          0.006870046991494976,
+          0.03204541229531493
+        ],
+        "legacy_envelopes": [
+          0.01624409107780927,
+          0.036322891882679356,
+          0.013265908454379404,
+          0.009787436523875521,
+          0.007025100859426641,
+          0.004857856814756337
+        ],
+        "modes": [
+          {
+            "id": 1,
+            "frequencyHz": 7.975991734502831,
+            "phase": 1.0237984101265125,
+            "strength": 0.06750879114215162,
+            "confidence": 0.8766231942616489,
+            "channelSupport": 1.0,
+            "age": 557,
+            "missingObservations": 0,
+            "frequencySlope": 0.020685196390601023,
+            "frequencyUncertainty": 0.0010786675927460928
+          },
+          {
+            "id": 2,
+            "frequencyHz": 5.993383647192729,
+            "phase": 2.2980453204230726,
+            "strength": 0.10371587864834851,
+            "confidence": 0.9017919740648986,
+            "channelSupport": 1.0,
+            "age": 543,
+            "missingObservations": 0,
+            "frequencySlope": -0.02327657086383588,
+            "frequencyUncertainty": 2.461649677839881e-05
+          },
+          {
+            "id": 3,
+            "frequencyHz": 3.267791455368195,
+            "phase": 2.0580081843693185,
+            "strength": 0.006596834309105754,
+            "confidence": 0.6255521193745232,
+            "channelSupport": 0.0,
+            "age": 542,
+            "missingObservations": 2,
+            "frequencySlope": -0.6375613115677646,
+            "frequencyUncertainty": 0.004542339528791761
+          },
+          {
+            "id": 4,
+            "frequencyHz": 3.0035615328433005,
+            "phase": -1.9858789645670427,
+            "strength": 0.1368993610628783,
+            "confidence": 0.9155691784646062,
+            "channelSupport": 1.0,
+            "age": 542,
+            "missingObservations": 0,
+            "frequencySlope": 0.031883548606636544,
+            "frequencyUncertainty": 3.1485240814401505e-06
+          },
+          {
+            "id": 5,
+            "frequencyHz": 3.9990958096038653,
+            "phase": -2.5722134931240173,
+            "strength": 0.11010515074540414,
+            "confidence": 0.9048026569446439,
+            "channelSupport": 1.0,
+            "age": 535,
+            "missingObservations": 0,
+            "frequencySlope": -0.00042699996339876366,
+            "frequencyUncertainty": 2.2230192787185787e-06
+          },
+          {
+            "id": 6,
+            "frequencyHz": 2.000939952242897,
+            "phase": -1.302475941963336,
+            "strength": 0.09019144539687318,
+            "confidence": 0.8948424194641859,
+            "channelSupport": 1.0,
+            "age": 533,
+            "missingObservations": 0,
+            "frequencySlope": 0.0007289394105437696,
+            "frequencyUncertainty": 2.0866354672143386e-07
+          },
+          {
+            "id": 7,
+            "frequencyHz": 1.1998747313068734,
+            "phase": 0.5519799033867246,
+            "strength": 0.0019777168457428647,
+            "confidence": 0.7883914287028976,
+            "channelSupport": 1.0,
+            "age": 533,
+            "missingObservations": 0,
+            "frequencySlope": -0.015616997308521969,
+            "frequencyUncertainty": 0.0056878283564809045
+          },
+          {
+            "id": 12,
+            "frequencyHz": 0.9690036055977094,
+            "phase": -1.319478630984026,
+            "strength": 0.002802129588685544,
+            "confidence": 0.7970174518006523,
+            "channelSupport": 1.0,
+            "age": 60,
+            "missingObservations": 0,
+            "frequencySlope": 0.031431160742519074,
+            "frequencyUncertainty": 0.00037393914195852
+          }
+        ],
+        "relations": [
+          {
+            "iId": 1,
+            "jId": 2,
+            "m": 3,
+            "n": 4,
+            "freqResidual": 0.0019004033424326677,
+            "generalizedPhase": 0.16239925586683324,
+            "phaseStability": 0.20632158825380464
+          },
+          {
+            "iId": 1,
+            "jId": 4,
+            "m": 3,
+            "n": 8,
+            "freqResidual": 0.004183244547297428,
+            "generalizedPhase": 0.10887102537711968,
+            "phaseStability": 0.15803990567489756
+          },
+          {
+            "iId": 1,
+            "jId": 5,
+            "m": 1,
+            "n": 2,
+            "freqResidual": 0.0027756130087689896,
+            "generalizedPhase": -0.1149599108050392,
+            "phaseStability": 0.04141790428307135
+          },
+          {
+            "iId": 1,
+            "jId": 6,
+            "m": 1,
+            "n": 4,
+            "freqResidual": 0.003469378783410101,
+            "generalizedPhase": -0.049483129199729525,
+            "phaseStability": 0.034849495924728524
+          },
+          {
+            "iId": 2,
+            "jId": 4,
+            "m": 1,
+            "n": 2,
+            "freqResidual": 0.0022871877841745764,
+            "generalizedPhase": -0.013382057622427723,
+            "phaseStability": 0.001645368026687244
+          },
+          {
+            "iId": 2,
+            "jId": 5,
+            "m": 2,
+            "n": 3,
+            "freqResidual": 0.0008768760845783537,
+            "generalizedPhase": -0.25363949414097675,
+            "phaseStability": 0.0023123335922909938
+          },
+          {
+            "iId": 2,
+            "jId": 6,
+            "m": 1,
+            "n": 3,
+            "freqResidual": 0.0015719628043449907,
+            "generalizedPhase": -0.0777121608665059,
+            "phaseStability": 0.001734883253823316
+          },
+          {
+            "iId": 2,
+            "jId": 7,
+            "m": 1,
+            "n": 5,
+            "freqResidual": 0.000998439117909123,
+            "generalizedPhase": -0.4618541965105507,
+            "phaseStability": 0.04998871328908949
+          },
+          {
+            "iId": 3,
+            "jId": 5,
+            "m": 6,
+            "n": 5,
+            "freqResidual": 0.01944091036161814,
+            "generalizedPhase": 0.07637534311765393,
+            "phaseStability": 0.6785198013752335
+          },
+          {
+            "iId": 4,
+            "jId": 5,
+            "m": 4,
+            "n": 3,
+            "freqResidual": 0.001413544741862194,
+            "generalizedPhase": -0.22687537889611953,
+            "phaseStability": 0.0032341519646241768
+          },
+          {
+            "iId": 4,
+            "jId": 6,
+            "m": 2,
+            "n": 3,
+            "freqResidual": 0.0007168645837484425,
+            "generalizedPhase": -0.06433010324407729,
+            "phaseStability": 0.0004486289523517595
+          },
+          {
+            "iId": 4,
+            "jId": 7,
+            "m": 2,
+            "n": 5,
+            "freqResidual": 0.0012917030336648326,
+            "generalizedPhase": -0.448472138888123,
+            "phaseStability": 0.05412418047520495
+          },
+          {
+            "iId": 5,
+            "jId": 6,
+            "m": 1,
+            "n": 2,
+            "freqResidual": 0.0006956967596172638,
+            "generalizedPhase": 0.03273839080265484,
+            "phaseStability": 0.0002534170681746106
+          },
+          {
+            "iId": 6,
+            "jId": 7,
+            "m": 3,
+            "n": 5,
+            "freqResidual": 0.0005744266637851618,
+            "generalizedPhase": -0.3841420356440448,
+            "phaseStability": 0.05240603289299228
+          },
+          {
+            "iId": 7,
+            "jId": 12,
+            "m": 4,
+            "n": 5,
+            "freqResidual": 0.009395032690920905,
+            "generalizedPhase": 2.522127461287443,
+            "phaseStability": 0.06682980882988998
+          }
+        ]
+      }
+    ]
+  },
+  "trajectory_version": "trajectory/1",
+  "trajectory": {
+    "document": {
+      "version": "trajectory/1",
+      "knots": [
+        {
+          "time": 0.0,
+          "jet": {
+            "position": [
+              -0.5,
+              0.2
+            ],
+            "velocity": [
+              0.0,
+              0.0
+            ],
+            "acceleration": [
+              0.0,
+              0.0
+            ],
+            "jerk": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "time": 2.0,
+          "jet": {
+            "position": [
+              -2.0,
+              0.0
+            ],
+            "velocity": [
+              -0.1,
+              0.25
+            ],
+            "acceleration": [
+              0.02,
+              -0.04
+            ],
+            "jerk": [
+              0.003,
+              0.005
+            ]
+          }
+        },
+        {
+          "time": 5.0,
+          "jet": {
+            "position": [
+              -10.0,
+              0.0
+            ],
+            "velocity": [
+              0.0,
+              0.0
+            ],
+            "acceleration": [
+              0.0,
+              0.0
+            ],
+            "jerk": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      ]
+    },
+    "samples": [
+      {
+        "time": 0.0,
+        "values": [
+          -0.5,
+          0.2,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "time": 0.00013,
+        "values": [
+          -0.5000000000000009,
+          0.19999999999999973,
+          -2.707497193571473e-11,
+          -8.185815959760954e-12,
+          -6.247666621761352e-07,
+          -1.888905944920691e-07,
+          -0.009610552304666935,
+          -0.0029056137520627923
+        ]
+      },
+      {
+        "time": 0.317,
+        "values": [
+          -0.5208269087253503,
+          0.19385237161607105,
+          -0.23478368504907185,
+          -0.06874315632927638,
+          -1.8066782136885458,
+          -0.5200180097201252,
+          -6.650097986009094,
+          -1.7941608922250742
+        ]
+      },
+      {
+        "time": 1.9999,
+        "values": [
+          -1.9999899999000001,
+          -2.500020000073544e-05,
+          -0.10000199999702683,
+          0.25000400002054407,
+          0.020000060797366354,
+          -0.04000036632558536,
+          -0.004215220982268309,
+          0.0023267675627033557
+        ]
+      },
+      {
+        "time": 2.0,
+        "values": [
+          -2.0,
+          0.0,
+          -0.1,
+          0.25,
+          0.02,
+          -0.04,
+          0.003,
+          0.005
+        ]
+      },
+      {
+        "time": 2.0001,
+        "values": [
+          -2.0000099999,
+          2.4999800000869683e-05,
+          -0.09999799999857661,
+          0.24999600002434372,
+          0.019999892715090777,
+          -0.03999951968639637,
+          -0.005145154705464714,
+          0.0046062969959845155
+        ]
+      },
+      {
+        "time": 2.5317,
+        "values": [
+          -2.2222795216157896,
+          0.11886053994938289,
+          -1.2251089436834488,
+          0.17255295412241736,
+          -5.0066483858644695,
+          -0.2939506446747507,
+          -9.63234508105581,
+          -0.5259915061926136
+        ]
+      },
+      {
+        "time": 4.99,
+        "values": [
+          -9.99999996620194,
+          1.2695596088133912e-09,
+          -1.3492148373243986e-05,
+          -5.067274288442919e-07,
+          0.004034121883164664,
+          0.00015147065668929735,
+          -0.801424365018579,
+          -0.030075483591563496
+        ]
+      },
+      {
+        "time": 5.0,
+        "values": [
+          -10.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "time": 8.0,
+        "values": [
+          -10.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "initial_time": 0.0,
+    "initial_position": [
+      -0.5,
+      0.2
+    ],
+    "events": [
+      {
+        "time": 0.0,
+        "target": [
+          -2.125,
+          0.0
+        ],
+        "duration": 2.0,
+        "values": [
+          -0.5,
+          0.2,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "time": 0.317,
+        "target": null,
+        "duration": null,
+        "values": [
+          -0.5239626436451643,
+          0.1970507515513644,
+          -0.269899180514941,
+          -0.03321836067876197,
+          -2.0731472111169746,
+          -0.25515657982978146,
+          -7.580805452337307,
+          -0.9330222095184376
+        ]
+      },
+      {
+        "time": 0.999,
+        "target": null,
+        "duration": null,
+        "values": [
+          -1.3107226580273426,
+          0.10021874978125014,
+          -1.7773384179740817,
+          -0.21874934375065622,
+          -0.010664041171885685,
+          -0.0013124973750012758,
+          10.663998515678317,
+          1.3124921250065622
+        ]
+      },
+      {
+        "time": 1.125,
+        "target": [
+          -1.875,
+          0.125
+        ],
+        "duration": 0.75,
+        "values": [
+          -1.531229017302394,
+          0.07307950556278231,
+          -1.6953257471323013,
+          -0.20865547657012942,
+          1.2916767597198486,
+          0.1589756011962891,
+          9.677324295043945,
+          1.1910552978515625
+        ]
+      },
+      {
+        "time": 1.4,
+        "target": null,
+        "duration": null,
+        "values": [
+          -1.8707677284181403,
+          0.05279397539725102,
+          -0.5362154228816745,
+          0.15428211059239713,
+          5.588754139146316,
+          1.6996492505962089,
+          -11.813767125963002,
+          -8.473685129864213
+        ]
+      },
+      {
+        "time": 1.875,
+        "target": null,
+        "duration": null,
+        "values": [
+          -1.875,
+          0.125,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "time": 1.875,
+        "target": [
+          -10.0,
+          0.0
+        ],
+        "duration": 3.125,
+        "values": [
+          -1.875,
+          0.125,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "time": 2.04231415,
+        "target": null,
+        "duration": null,
+        "values": [
+          -1.8770497221437734,
+          0.12496846581317271,
+          -0.04736476628582475,
+          -0.0007286887120896116,
+          -0.8012240872120888,
+          -0.012326524418647521,
+          -8.46141261005073,
+          -0.1301755786161651
+        ]
+      },
+      {
+        "time": 4.8,
+        "target": null,
+        "duration": null,
+        "values": [
+          -9.995923438475042,
+          6.271633115316477e-05,
+          -0.0782472083102763,
+          -0.0012038032047734816,
+          1.0934545776692444,
+          0.01682237811798838,
+          -9.38434905715508,
+          -0.14437460087930892
+        ]
+      },
+      {
+        "time": 5.0,
+        "target": null,
+        "duration": null,
+        "values": [
+          -10.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "time": 5.5,
+        "target": null,
+        "duration": null,
+        "values": [
+          -10.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
 }

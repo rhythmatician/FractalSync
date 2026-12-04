@@ -1,8 +1,11 @@
 # FractalSync — Visualizer Domain Contract
 
-> Confirmed 2026-08-24 with the Domain Expert. This document is the design authority
-> for the visualizer's behavior. Implementation must serve this contract, not replace it.
-> When code and contract disagree, the contract wins until the Domain Expert amends it.
+> Confirmed 2026-08-24 with the Domain Expert; motion architecture amended by the
+> repository owner on 2026-12-02. This document is the design authority for the
+> visualizer's behavior. Implementation must serve this contract, not replace it.
+> The December amendment makes continuous trajectory execution the destination
+> architecture and removes force simulation as a prerequisite. Historical replay
+> remains versioned and unchanged. See [ADR 0005](adr/0005-trajectory-execution.md).
 
 ## Purpose
 
@@ -19,13 +22,21 @@ The domain vocabulary is defined in [GLOSSARY.md](../GLOSSARY.md).
 
 ## The world (facts)
 
-- The Map is the atlas of every possible Julia set. Selecting c selects the Julia set.
+- The Map is the Mandelbrot set, the connectedness atlas of the quadratic family
+  `z² + c`. Selecting c selects the Julia set in that family.
 - Inside The Map, the Julia set is **connected**. Outside, it is **disconnected dust**.
 - The Shore holds the richest structure and is infinite — the visual wealth lives there.
-- Physics runs always, whether or not the Player acts:
-  - Friction constantly opposes c's motion.
-  - If Inside, c settles toward its lobe's center.
-  - If Outside, c drifts into an orbit around |c|≈2.
+- The Map Surface gives motion a geometric cost. Its metric, signed Shore
+  semantics, trajectory planning, and trajectory execution have distinct roles.
+- Continuous trajectory execution owns motion. The Player or authored score can
+  choose destinations, gestures, timing, and modulation; the executor preserves
+  the required continuity when those choices change.
+- Force, gravity, friction, and inertial energy accounting are optional models,
+  not obligations of the instrument. The current Manual Flight log bowl and
+  force integrator remain legacy consumers during migration.
+- There is no universal `|c| < 2` playable-domain limit. A geometry provider or
+  local chart may have a smaller declared validity domain; the approved
+  Lateralus choreography includes the far-exterior target `c = -10`.
 - The music has two axes: **Energy** (loudness) and **Brightness** (spectral character).
 - Songs are built from Sections; a Transition is the handoff between them, and
   listeners feel it coming a second or two before it lands.
@@ -37,34 +48,59 @@ The domain vocabulary is defined in [GLOSSARY.md](../GLOSSARY.md).
 2. **Brightness governs realm**: bright music → c Outside (disconnected dust); dark
    music → c Inside (connected).
 3. **Energy governs distance from The Shore**: loud → c near The Shore; quiet → c far
-   from it (toward lobe centers or |c|≈2).
-4. **Energy drives Acceleration**, directionless. Sustained builds accumulate Momentum;
-   Momentum carries c across The Map and decays only through friction.
-5. **Jitter expresses individual notes** as fast, small displacements layered on top of
-   Momentum, without disturbing it.
-6. **Hands off means Physics only.** There is no silence threshold — the handoff is
-   continuous. In silence, c coasts, decelerates through friction, and settles into its
-   region's attractor.
-7. **The Player anticipates Transitions** — reading the song ahead — and steers c
-   across The Shore during the final second or two, so the connected↔disconnected flip
-   lands exactly on the musical Transition. The flip shall be sudden and jarring.
+   from it. The exterior has no mandatory radius-two resting orbit.
+4. **Energy shapes motion and phrasing.** Sustained builds can accumulate motion
+   and carry a phrase across The Map. This need not be implemented by acceleration
+   forces, stored mechanical momentum, or friction.
+5. **Note-level articulation remains continuous.** Fast, small gestures may express
+   individual notes while preserving the longer phrase. Their composition must
+   preserve the continuity required of the executed output.
+6. **Hands off has a continuous execution policy.** An active trajectory may
+   complete, continue a chosen phrase, or settle through a planned transition.
+   Silence does not require a force integrator, an instantaneous stop, or a fixed
+   attractor. The policy remains part of the instrument's authored or learned
+   behavior.
+7. **The Player anticipates Transitions** from the information available so far and
+   steers c across The Shore so the connected↔disconnected change lands on the
+   musical Transition. The morphology may change dramatically while the executed
+   parameter trajectory remains continuous.
 8. **The Player is super-human**: reaction time beyond human, control surface
    unconstrained by human hardware, and knowledge of the band's style, having studied
    live and studio recordings of the set list.
 9. **Signal loss is hands off.** The world recovers within seconds of the signal
    returning, matching the audience's own recovery.
+10. **New continuous performance paths are C³.** Position, velocity, acceleration,
+    and jerk remain continuous at joins and live retargets. This applies to the
+    final composed motion, including its clock and modulation, and to continuous
+    presentation controls. Initialization and offline seeking are separate
+    operations. Continuity does not impose a universal derivative-magnitude limit
+    or a requirement that rendered pixels remain similar across a bifurcation.
+
+## Migration status
+
+The first trajectory implementation provides a Rust-owned, versioned Cartesian
+parameter path and causal retargeting, exposed through shared bindings and an
+explicit rehearsal audition. It does not establish C³ behavior for all existing
+consumers. Live Patchbay, Manual Flight, audio modulation, camera, and other
+presentation paths migrate separately. The approved Lateralus replay remains the
+default historical reference; a new path must be selected explicitly for comparison.
+
+The Map Surface remains available for costs, route selection, and timing. Scale
+and Twist should describe one shared intrinsic path when the planner is developed;
+independent coordinate splines do not by themselves satisfy that requirement.
 
 ## Design discipline
 
-The "PlayStation controller" test: every Control must be plausible for a real-time
-operator — if a human couldn't work it, the model can't learn it. The Player itself is
-super-human, but the *control surface* stays human-plausible.
+Every Control must have a useful real-time interpretation for a performer. A
+destination, gesture, timing curve, or modulation amount can meet that requirement
+without being a throttle, impulse, or gravity control. The learned Player and human
+authoring tools share the same execution semantics.
 
 ## Open technical decisions (deliberately black-boxed here)
 
 These were set aside during the domain session and need full technical treatment:
 
 - How the Player learns **anticipation** (reading the song ahead)
-- How Brightness gates the realm (Inside/Outside) mechanically
+- How Brightness selects and times transitions between Inside and Outside
 - The exact control surface exposed to the Player
 - The reward/loss design that encodes this contract for training

@@ -69,7 +69,10 @@ use std::f64::consts::{PI, TAU};
 /// to consume cycle-bank state whose version string does not match what their
 /// training or build expected; the same `golden_vectors.json`-style regeneration
 /// discipline applies when a bump is shipped.
-pub const CYCLE_BANK_VERSION: &str = "cycle-bank/3";
+// cycle-bank/4: canonical PCM ticks use directional rises of disjoint envelope bands, not copied
+// onset/flux or overlapping broadband timing evidence. Direct observation
+// estimator semantics are unchanged from cycle-bank/3.
+pub const CYCLE_BANK_VERSION: &str = "cycle-bank/4";
 
 /// Number of causal baseband low-pass sections per scale.
 ///
@@ -325,7 +328,9 @@ pub struct CycleMode {
     pub strength: f64,
     /// Deterministic trust score in [0, 1].
     pub confidence: f64,
-    /// Fraction of evidence channels currently contributing to this mode.
+    /// Fraction of configured evidence channels currently contributing to this
+    /// mode. For canonical PCM these are disjoint FFT bands, not statistically
+    /// independent votes or a calibrated probability.
     pub channel_support: f64,
     pub age: u64,
     pub missing_observations: u64,

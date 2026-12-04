@@ -1,0 +1,527 @@
+{
+  "name": "Through the morphing lattice opening",
+  "renderer": {
+    "egl": "1.5",
+    "vendor": "Mesa",
+    "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "version": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+    "shading_language": "4.50"
+  },
+  "spec_sha256": "ca98d8f0eb0363b26c54ad2d17f9d22b32de9caefd3824b2be9206b759b8d9f8",
+  "render_source_sha256": "99ee08ad518bada142c005c6ee877322d66440fd9da1298e10ab73c4fd4d5810",
+  "enclosure_source_sha256": "c5bca5ced35b16afa8df7c2792efe757f8a656db405b1754cd396e069a40abae",
+  "base_enclosure_source_sha256": "9704c9efa342118a83a86fbc1486f39774118dae2949ba59be26a6a781670fb2",
+  "depth_window_source_sha256": "0f015ec93fe47d011a9612cd4d428d9bcf74236b21fef7dfd5dad27971b458c0",
+  "renderer_helper_source_sha256": "e1255fb6b5e50adba142cf17216633747c477d4912a49569dfe23bdf84e538f6",
+  "field_helper_source_sha256": "872b0d8b1f972a643bbb247125fff7a913339e813d4b044e63bec7fffc969bf4",
+  "video_helper_source_sha256": "a294c8ee9f69505a6d9965bcd153931365b19d661f07fca41c914d28fe221476",
+  "standard_scene_sha256": "8d85219ff6a3bc056c5fd18a2741f8f039eae862bcd6af046ffc4fc655a8d052",
+  "refined_scene_sha256": "4d1fd6947942cc7857a91608e5eab61252b4bfc0483abaac2f09f2ebd4039ff9",
+  "records": [
+    {
+      "time_seconds": 0.0,
+      "exact_time": "0",
+      "segment": 0,
+      "local_t": "0",
+      "eye": [
+        1.9948712915038336,
+        0.1436340554860071,
+        0.9657207673063857
+      ],
+      "target": [
+        2.0217052135189353,
+        0.23972825923038166,
+        0.9589499005950939
+      ],
+      "up": [
+        -0.04695838599937647,
+        0.0832510636506733,
+        0.9954216043392694
+      ],
+      "forward": [
+        0.2683392201510157,
+        0.9609420374437455,
+        -0.06770866711291751
+      ],
+      "up_projection_norm": 0.9850310764506185,
+      "orientation_source": "endpoint_control_chord",
+      "k": 1.1268922430225832,
+      "r": 0.022578768943496443,
+      "size": 1.063479999999958,
+      "constant_x": 1.97016,
+      "camera_signed_layers": [
+        0.014275934509564683,
+        0.015557605091249685
+      ],
+      "camera_min_abs_field": 0.014275934509564683,
+      "camera_trace": {
+        "minimum_executed_outer_steps": 12,
+        "maximum_executed_outer_steps": 12,
+        "maximum_outer_norm_inf": 2.0049790449024294,
+        "minimum_folded_radius_squared": 0.9226837442862483,
+        "guard_floor_activated": false
+      },
+      "coverage": {
+        "positive_hit": 0.9911833333333333,
+        "background": 0.008816666666666667,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.05437825620174408,
+        "p95_steps": 159.0
+      },
+      "full_window_at_last_evaluation": 1.0,
+      "partial_window_at_last_evaluation": 0.0,
+      "empty_window_at_last_evaluation": 0.0
+    },
+    {
+      "time_seconds": 1.0,
+      "exact_time": "1",
+      "segment": 0,
+      "local_t": "1/8",
+      "eye": [
+        1.997455759822915,
+        0.15288922232613303,
+        0.9650686415940799
+      ],
+      "target": [
+        2.0242896818380167,
+        0.2489834260705076,
+        0.9582977748827881
+      ],
+      "up": [
+        -0.04695838599937648,
+        0.08325106365067324,
+        0.9954216043392694
+      ],
+      "forward": [
+        0.2683392201510157,
+        0.9609420374437456,
+        -0.06770866711291751
+      ],
+      "up_projection_norm": 0.9850310764506185,
+      "orientation_source": "path_tangent",
+      "k": 1.1269833229040496,
+      "r": 0.023296542380996443,
+      "size": 1.0620757512876928,
+      "constant_x": 1.968709783147455,
+      "camera_signed_layers": [
+        0.014627856837564089,
+        0.015750269246191273
+      ],
+      "camera_min_abs_field": 0.014627856837564089,
+      "camera_trace": {
+        "minimum_executed_outer_steps": 12,
+        "maximum_executed_outer_steps": 12,
+        "maximum_outer_norm_inf": 2.0193116520218943,
+        "minimum_folded_radius_squared": 0.922551273874804,
+        "guard_floor_activated": false
+      },
+      "coverage": {
+        "positive_hit": 0.9904,
+        "background": 0.0096,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.04516447335481644,
+        "p95_steps": 167.0
+      },
+      "full_window_at_last_evaluation": 1.0,
+      "partial_window_at_last_evaluation": 0.0,
+      "empty_window_at_last_evaluation": 0.0
+    },
+    {
+      "time_seconds": 2.0,
+      "exact_time": "2",
+      "segment": 0,
+      "local_t": "1/4",
+      "eye": [
+        2.0115376727554004,
+        0.20331756484286473,
+        0.9615154243099193
+      ],
+      "target": [
+        2.038371594770502,
+        0.2994117685872393,
+        0.9547445575986275
+      ],
+      "up": [
+        -0.04695838599937647,
+        0.0832510636506733,
+        0.9954216043392694
+      ],
+      "forward": [
+        0.2683392201510157,
+        0.9609420374437455,
+        -0.0677086671129175
+      ],
+      "up_projection_norm": 0.9850310764506185,
+      "orientation_source": "path_tangent",
+      "k": 1.127159906347709,
+      "r": 0.024688143943496443,
+      "size": 1.0593646969875747,
+      "constant_x": 1.9659036955635627,
+      "camera_signed_layers": [
+        0.0016167250559569245,
+        0.005251709823841399
+      ],
+      "camera_min_abs_field": 0.0016167250559569245,
+      "camera_trace": {
+        "minimum_executed_outer_steps": 12,
+        "maximum_executed_outer_steps": 12,
+        "maximum_outer_norm_inf": 2.0887251547671615,
+        "minimum_folded_radius_squared": 0.9118342903146127,
+        "guard_floor_activated": false
+      },
+      "coverage": {
+        "positive_hit": 0.96955,
+        "background": 0.03045,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.10037564486265182,
+        "p95_steps": 183.0
+      },
+      "full_window_at_last_evaluation": 1.0,
+      "partial_window_at_last_evaluation": 0.0,
+      "empty_window_at_last_evaluation": 0.0
+    },
+    {
+      "time_seconds": 3.0,
+      "exact_time": "3",
+      "segment": 0,
+      "local_t": "3/8",
+      "eye": [
+        2.03918067420626,
+        0.30230914020892635,
+        0.9545404067102378
+      ],
+      "target": [
+        2.0660145962213616,
+        0.3984033439533009,
+        0.947769539998946
+      ],
+      "up": [
+        -0.04695838599937649,
+        0.08325106365067324,
+        0.9954216043392694
+      ],
+      "forward": [
+        0.26833922015101574,
+        0.9609420374437456,
+        -0.06770866711291751
+      ],
+      "up_projection_norm": 0.9850310764506185,
+      "orientation_source": "path_tangent",
+      "k": 1.1273104669680922,
+      "r": 0.025874667380996443,
+      "size": 1.0570650604025456,
+      "constant_x": 1.963516908978652,
+      "camera_signed_layers": [
+        0.004621040300261183,
+        0.02268262652858174
+      ],
+      "camera_min_abs_field": 0.004621040300261183,
+      "camera_trace": {
+        "minimum_executed_outer_steps": 12,
+        "maximum_executed_outer_steps": 12,
+        "maximum_outer_norm_inf": 2.226268875761951,
+        "minimum_folded_radius_squared": 0.8720541978337778,
+        "guard_floor_activated": false
+      },
+      "coverage": {
+        "positive_hit": 0.9483333333333334,
+        "background": 0.051666666666666666,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 0.11877642571926117,
+        "p95_steps": 148.0
+      },
+      "full_window_at_last_evaluation": 1.0,
+      "partial_window_at_last_evaluation": 0.0,
+      "empty_window_at_last_evaluation": 0.0
+    },
+    {
+      "time_seconds": 4.0,
+      "exact_time": "4",
+      "segment": 0,
+      "local_t": "1/2",
+      "eye": [
+        2.0753730575491383,
+        0.43191666671913076,
+        0.9454081671725104
+      ],
+      "target": [
+        2.1022069795642397,
+        0.5280108704635054,
+        0.9386373004612186
+      ],
+      "up": [
+        -0.04695838599937646,
+        0.08325106365067324,
+        0.9954216043392694
+      ],
+      "forward": [
+        0.26833922015101563,
+        0.9609420374437456,
+        -0.06770866711291751
+      ],
+      "up_projection_norm": 0.9850310764506185,
+      "orientation_source": "path_tangent",
+      "k": 1.127368088933918,
+      "r": 0.026328768943496443,
+      "size": 1.056187836437106,
+      "constant_x": 1.9626048490237946,
+      "camera_signed_layers": [
+        0.00708826149408735,
+        0.04071149087201138
+      ],
+      "camera_min_abs_field": 0.00708826149408735,
+      "camera_trace": {
+        "minimum_executed_outer_steps": 12,
+        "maximum_executed_outer_steps": 12,
+        "maximum_outer_norm_inf": 2.314246163714978,
+        "minimum_folded_radius_squared": 0.8561254451429341,
+        "guard_floor_activated": false
+      },
+      "coverage": {
+        "positive_hit": 0.8558833333333333,
+        "background": 0.14411666666666667,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 2.160003423690796,
+        "p95_steps": 118.0
+      },
+      "full_window_at_last_evaluation": 1.0,
+      "partial_window_at_last_evaluation": 0.0,
+      "empty_window_at_last_evaluation": 0.0
+    },
+    {
+      "time_seconds": 5.0,
+      "exact_time": "5",
+      "segment": 0,
+      "local_t": "5/8",
+      "eye": [
+        2.1115654408920164,
+        0.5615241932293351,
+        0.9362759276347831
+      ],
+      "target": [
+        2.138399362907118,
+        0.6576183969737097,
+        0.9295050609234913
+      ],
+      "up": [
+        -0.04695838599937649,
+        0.08325106365067324,
+        0.9954216043392694
+      ],
+      "forward": [
+        0.26833922015101574,
+        0.9609420374437456,
+        -0.06770866711291751
+      ],
+      "up_projection_norm": 0.9850310764506185,
+      "orientation_source": "path_tangent",
+      "k": 1.1273104669680922,
+      "r": 0.025874667380996443,
+      "size": 1.0570650604025456,
+      "constant_x": 1.963516908978652,
+      "camera_signed_layers": [
+        0.05810700964747045,
+        0.06499995046574092
+      ],
+      "camera_min_abs_field": 0.05810700964747045,
+      "camera_trace": {
+        "minimum_executed_outer_steps": 12,
+        "maximum_executed_outer_steps": 12,
+        "maximum_outer_norm_inf": 2.294049304597137,
+        "minimum_folded_radius_squared": 0.8547542637662813,
+        "guard_floor_activated": false
+      },
+      "coverage": {
+        "positive_hit": 0.8818833333333334,
+        "background": 0.11811666666666666,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 2.0676205158233643,
+        "p95_steps": 112.0
+      },
+      "full_window_at_last_evaluation": 1.0,
+      "partial_window_at_last_evaluation": 0.0,
+      "empty_window_at_last_evaluation": 0.0
+    },
+    {
+      "time_seconds": 6.0,
+      "exact_time": "6",
+      "segment": 0,
+      "local_t": "3/4",
+      "eye": [
+        2.139208442342876,
+        0.6605157685953967,
+        0.9293009100351015
+      ],
+      "target": [
+        2.1660423643579776,
+        0.7566099723397712,
+        0.9225300433238097
+      ],
+      "up": [
+        -0.04695838599937647,
+        0.0832510636506733,
+        0.9954216043392694
+      ],
+      "forward": [
+        0.2683392201510157,
+        0.9609420374437455,
+        -0.0677086671129175
+      ],
+      "up_projection_norm": 0.9850310764506185,
+      "orientation_source": "path_tangent",
+      "k": 1.127159906347709,
+      "r": 0.024688143943496443,
+      "size": 1.0593646969875747,
+      "constant_x": 1.9659036955635627,
+      "camera_signed_layers": [
+        0.06279893945457213,
+        0.06975668719311477
+      ],
+      "camera_min_abs_field": 0.06279893945457213,
+      "camera_trace": {
+        "minimum_executed_outer_steps": 12,
+        "maximum_executed_outer_steps": 12,
+        "maximum_outer_norm_inf": 2.2996156789720357,
+        "minimum_folded_radius_squared": 0.8511465306491544,
+        "guard_floor_activated": false
+      },
+      "coverage": {
+        "positive_hit": 0.89745,
+        "background": 0.10255,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 1.9868814945220947,
+        "p95_steps": 116.0
+      },
+      "full_window_at_last_evaluation": 1.0,
+      "partial_window_at_last_evaluation": 0.0,
+      "empty_window_at_last_evaluation": 0.0
+    },
+    {
+      "time_seconds": 7.0,
+      "exact_time": "7",
+      "segment": 0,
+      "local_t": "7/8",
+      "eye": [
+        2.1532903552753617,
+        0.7109441111121285,
+        0.925747692750941
+      ],
+      "target": [
+        2.180124277290463,
+        0.8070383148565031,
+        0.9189768260396493
+      ],
+      "up": [
+        -0.04695838599937648,
+        0.08325106365067324,
+        0.9954216043392694
+      ],
+      "forward": [
+        0.2683392201510157,
+        0.9609420374437456,
+        -0.06770866711291751
+      ],
+      "up_projection_norm": 0.9850310764506185,
+      "orientation_source": "path_tangent",
+      "k": 1.1269833229040496,
+      "r": 0.023296542380996443,
+      "size": 1.0620757512876928,
+      "constant_x": 1.968709783147455,
+      "camera_signed_layers": [
+        0.07043823045994241,
+        0.07770854123307275
+      ],
+      "camera_min_abs_field": 0.07043823045994241,
+      "camera_trace": {
+        "minimum_executed_outer_steps": 12,
+        "maximum_executed_outer_steps": 12,
+        "maximum_outer_norm_inf": 2.305792208612644,
+        "minimum_folded_radius_squared": 0.8779055545873107,
+        "guard_floor_activated": false
+      },
+      "coverage": {
+        "positive_hit": 0.9055666666666666,
+        "background": 0.09443333333333333,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 1.9443604946136475,
+        "p95_steps": 119.0
+      },
+      "full_window_at_last_evaluation": 1.0,
+      "partial_window_at_last_evaluation": 0.0,
+      "empty_window_at_last_evaluation": 0.0
+    },
+    {
+      "time_seconds": 8.0,
+      "exact_time": "8",
+      "segment": 0,
+      "local_t": "1",
+      "eye": [
+        2.155874823594443,
+        0.7201992779522544,
+        0.9250955670386352
+      ],
+      "target": [
+        2.1827087456095446,
+        0.816293481696629,
+        0.9183247003273434
+      ],
+      "up": [
+        -0.04695838599937647,
+        0.0832510636506733,
+        0.9954216043392694
+      ],
+      "forward": [
+        0.2683392201510157,
+        0.9609420374437455,
+        -0.06770866711291751
+      ],
+      "up_projection_norm": 0.9850310764506185,
+      "orientation_source": "endpoint_control_chord",
+      "k": 1.1268922430225832,
+      "r": 0.022578768943496443,
+      "size": 1.063479999999958,
+      "constant_x": 1.97016,
+      "camera_signed_layers": [
+        0.06817077484115033,
+        0.07844590911637499
+      ],
+      "camera_min_abs_field": 0.06817077484115033,
+      "camera_trace": {
+        "minimum_executed_outer_steps": 12,
+        "maximum_executed_outer_steps": 12,
+        "maximum_outer_norm_inf": 2.3107327651989378,
+        "minimum_folded_radius_squared": 0.8926267749383948,
+        "guard_floor_activated": false
+      },
+      "coverage": {
+        "positive_hit": 0.9071833333333333,
+        "background": 0.09281666666666667,
+        "unresolved": 0.0,
+        "invalid": 0.0,
+        "zero_distance_hit": 0.0,
+        "median_hit_depth": 1.936344027519226,
+        "p95_steps": 119.0
+      },
+      "full_window_at_last_evaluation": 1.0,
+      "partial_window_at_last_evaluation": 0.0,
+      "empty_window_at_last_evaluation": 0.0
+    }
+  ],
+  "scope": "Sampled render evidence, not a swept-volume or floating-point certificate."
+}

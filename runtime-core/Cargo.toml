@@ -35,11 +35,21 @@ python = ["pyo3", "pyo3/extension-module", "pythonize"]
 wasm = ["wasm-bindgen", "js-sys"]
 
 experimental-operational-field = []
+# Independent native-rate filtering experiment; never enabled by default.
+experimental-analytic-band = []
 # Evidence domains and tolerances must retain their exact binary64 endpoints
 # across JSON round trips, before conversion to rational intervals.
 experimental-sensitivity-atlas = ["dep:num-bigint", "dep:num-rational", "dep:num-traits", "serde_json/float_roundtrip"]
 
 default = []
+
+[[example]]
+name = "analytic_band_replay"
+required-features = ["experimental-analytic-band"]
+
+[[example]]
+name = "analytic_bank_evaluation"
+required-features = ["experimental-analytic-band"]
 
 [[example]]
 name = "benchmark_bounded_engine"
@@ -67,6 +77,10 @@ required-features = ["experimental-sensitivity-atlas"]
 
 [[example]]
 name = "sensitivity_shore_domain_probe"
+required-features = ["experimental-sensitivity-atlas"]
+
+[[example]]
+name = "metric_planning_audition"
 required-features = ["experimental-sensitivity-atlas"]
 
 [[example]]

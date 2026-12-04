@@ -1,0 +1,81 @@
+name: Experimental analytic band
+
+on:
+  pull_request:
+    paths:
+      - 'runtime-core/**'
+      - 'wasm-orbit/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'scripts/check_analytic_band_wasm.cjs'
+      - 'scripts/analytic_bank_replay.mjs'
+      - 'scripts/check_analytic_bank_node.mjs'
+      - 'scripts/check_analytic_bank_browser.mjs'
+      - '.github/workflows/analytic-band.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analytic-band:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+          target: wasm32-unknown-unknown
+      - name: Check streaming contracts and independent reference vectors
+        run: cargo test --locked --release -p runtime_core --features experimental-analytic-band --test analytic_band_contract --test test_analytic_band_reference
+      - name: Generate native binding replay
+        run: cargo run --locked --release -p runtime_core --features experimental-analytic-band --example analytic_band_replay -- target/analytic-band-replay.json
+      - name: Install the binding generator pinned by Cargo.lock
+        shell: bash
+        run: |
+          analytic_bindgen_version=$(python -c 'import tomllib; print(next(p["version"] for p in tomllib.load(open("Cargo.lock", "rb"))["package"] if p["name"] == "wasm-bindgen"))')
+          cargo install --locked wasm-bindgen-cli --version "$analytic_bindgen_version"
+      - name: Verify the experiment is absent from the default WASM build
+        run: |
+          cargo build --locked --release -p orbit-synth-wasm --target wasm32-unknown-unknown
+          wasm-bindgen --target nodejs --out-dir target/analytic-band-default target/wasm32-unknown-unknown/release/orbit_synth_wasm.wasm
+          node -e 'const assert = require("node:assert/strict"); const api = require("./target/analytic-band-default/orbit_synth_wasm.js"); assert.equal("AnalyticBand" in api, false); assert.equal("AnalyticBank" in api, false);'
+      - name: Check compiled WASM against the same native pipeline
+        run: |
+          cargo build --locked --release -p orbit-synth-wasm --target wasm32-unknown-unknown --features experimental-analytic-band
+          wasm-bindgen --target nodejs --out-dir target/analytic-band-wasm target/wasm32-unknown-unknown/release/orbit_synth_wasm.wasm
+          node scripts/check_analytic_band_wasm.cjs target/analytic-band-wasm/orbit_synth_wasm.js target/analytic-band-replay.json
+      - name: Check the shared bank and recursive reference vectors
+        run: cargo test --locked --release -p runtime_core --features experimental-analytic-band --test analytic_bank_contract --test test_analytic_bank_reference
+      - name: Generate the shared bank replay and native timings
+        run: cargo run --locked --release -p runtime_core --features experimental-analytic-band --example analytic_bank_evaluation -- target/analytic-bank-replay.json --timings
+      - name: Check the same bank pipeline in Node WASM
+        run: node scripts/check_analytic_bank_node.mjs target/analytic-band-wasm/orbit_synth_wasm.js target/analytic-bank-replay.json target/analytic-bank-node-results.json --timings
+      - name: Prepare the developer browser and web-target bindings
+        shell: bash
+        run: |
+          wasm-bindgen --target web --out-dir target/analytic-bank-web target/wasm32-unknown-unknown/release/orbit_synth_wasm.wasm
+          npm --prefix target/analytic-browser-tools install --no-save --package-lock=false playwright@1.62.1
+          analytic_browser_executable=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$analytic_browser_executable" ]; then
+            echo "ANALYTIC_BROWSER_EXECUTABLE=$analytic_browser_executable" >> "$GITHUB_ENV"
+          else
+            node target/analytic-browser-tools/node_modules/playwright/cli.js install chromium --only-shell --with-deps
+          fi
+      - name: Check and measure the same bank pipeline in headless Chromium
+        run: node scripts/check_analytic_bank_browser.mjs target/analytic-bank-web target/analytic-bank-replay.json target/analytic-browser-tools/node_modules/playwright/index.js target/analytic-bank-browser-results.json --timings
+      - name: Preserve the small browser and Node measurement records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: analytic-bank-measurements-${{ github.sha }}
+          path: |
+            target/analytic-bank-node-results.json
+            target/analytic-bank-browser-results.json
+          if-no-files-found: warn

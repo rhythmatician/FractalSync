@@ -10,6 +10,7 @@ import { startServer } from './serve.mjs';
 const directory = await mkdtemp(join(tmpdir(), 'fractalsync-editor-'));
 const { server, origin } = await startServer({ directory, port: 0 });
 let browser;
+let audioRouteId;
 try {
   browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH } : {}), args: ['--enable-unsafe-swiftshader'] });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1050 }, acceptDownloads: true });
@@ -71,6 +72,9 @@ try {
   const routeId = session.project.routing.routes[0].id;
   assert.equal(session.project.routing.routes[0].depth.authored.value, 0, 'new connections preserve the current output until their depth is set');
   await update(async () => { const input = page.getByLabel('Depth', { exact: true }); await input.fill('0.25'); await input.press('Tab'); });
+  await page.waitForFunction(() => document.querySelector('#route-source-state')?.textContent === 'Valid' && document.querySelector('#route-after')?.textContent !== '—');
+  assert.equal(await page.locator('#route-source-value').textContent(), '0.5');
+  assert.notEqual(await page.locator('#route-before').textContent(), await page.locator('#route-after').textContent(), 'inspector shows the Rust-evaluated connection effect');
   await update(async () => { const input = page.getByLabel('Depth', { exact: true }); await input.fill('0'); await input.press('Tab'); });
   assert.equal((await state()).project.routing.routes[0].id, routeId);
   assert.match(await page.locator('#route-list').innerText(), /Zero depth/);
@@ -81,7 +85,9 @@ try {
   await update(() => page.locator('#redo').click());
   assert.equal((await state()).project.routing.routes[0].bypassed, true);
 
-  if ((await state()).capabilities.audio_decode) {
+  const audioAvailable = (await state()).capabilities.audio_decode;
+  if (process.env.FRACTALSYNC_REQUIRE_AUDIO) assert.equal(audioAvailable, true, 'audio tools are required for this run');
+  if (audioAvailable) {
     // A generated PCM fixture exercises the real upload, Rust RMS processor,
     // media identity and preparation path without depending on studio audio.
     const sampleRate = 48000, frames = sampleRate * 12;
@@ -100,6 +106,14 @@ try {
     assert.equal((await prepared).status(), 200);
     await page.waitForFunction(() => document.querySelector('#workspace').getAttribute('aria-busy') === 'false');
     assert.equal((await state()).project.assets[0].name, 'Low test.wav');
+    assert.equal(await page.locator('#audio-status').textContent(), 'Audio analysis is ready.');
+    await page.locator('#add-route').click();
+    await page.locator('#route-destination').selectOption('camera.zoom');
+    session = await update(() => page.locator('#route-form button[type=submit]').click());
+    audioRouteId = session.project.routing.routes.at(-1).id;
+    await update(async () => { const input = page.getByLabel('Depth', { exact: true }); await input.fill('0.25'); await input.press('Tab'); });
+    assert.equal((await state()).prepared, true, 'routing edits retain prepared audio');
+    assert.equal(await page.locator('#audio-status').textContent(), 'Audio analysis is ready.');
   }
 
   await page.locator('#save-project').click();
@@ -116,6 +130,22 @@ try {
   await page.locator('.saved-file').filter({ hasText: 'native-workflow.fractalsync' }).click();
   await page.waitForFunction(() => !document.querySelector('#open-dialog').open);
   assert.deepEqual((await state()).project, saved);
+  if (audioRouteId) {
+    assert.equal((await state()).prepared, false, 'reopened audio requires preparation');
+    assert.match(await page.locator('#audio-status').textContent(), /Prepare/);
+    const withMissing = await state();
+    withMissing.project.assets.push({ ...withMissing.project.assets[0], id: 'unrelated-missing-audio', name: 'Missing unused audio', location: 'missing-unused.wav' });
+    const updated = await page.evaluate(async ({ project, revision }) => fetch('/api/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project, revision }) }).then(response => response.status), withMissing);
+    assert.equal(updated, 200);
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#workspace').getAttribute('aria-busy') === 'false' && document.querySelector('#project-title').value);
+    assert.match(await page.locator('#audio-assets').innerText(), /Missing unused audio/);
+    assert.equal(await page.locator('#prepare-audio').isEnabled(), true, 'unused missing audio does not block analysis');
+    const prepared = page.waitForResponse(response => response.url().endsWith('/api/prepare'));
+    await page.locator('#prepare-audio').click();
+    assert.equal((await prepared).status(), 200);
+    await page.waitForFunction(() => document.querySelector('#workspace').getAttribute('aria-busy') === 'false');
+  }
 
   const beforeInvalid = await state();
   await page.locator('#open-project').click();
@@ -132,6 +162,17 @@ try {
   for await (const chunk of await download.createReadStream()) body += chunk;
   const performance = JSON.parse(body);
   assert.ok(performance.frames.length > 1);
+  if (audioRouteId) {
+    const current = await state();
+    const exportedFrame = performance.frames.find(frame => frame.time_seconds === 1);
+    const preview = await page.evaluate(async revision => {
+      const response = await fetch('/api/frame', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ revision, time_seconds: 1 }) });
+      if (!response.ok) throw new Error(await response.text());
+      return response.json();
+    }, current.revision);
+    assert.deepEqual(exportedFrame, preview, 'reopened audio preview matches the exported Rust frame');
+    assert.ok(preview.parameter_stacks['camera.zoom'].layers.some(layer => layer.route_id === audioRouteId && layer.after !== layer.before));
+  }
   await page.locator('#dismiss-error').click();
   await page.locator('#lane-list button').filter({ hasText: 'Camera zoom' }).click();
   assert.deepEqual(errors, []);

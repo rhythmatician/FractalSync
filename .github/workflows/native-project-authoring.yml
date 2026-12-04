@@ -71,6 +71,8 @@ jobs:
             scripts/project/bezier-workflow.test.mjs
       - name: Project editor interaction
         run: node scripts/project/check-editor.mjs
+      - name: Extend song to monitored audio
+        run: node scripts/project/check-audio-duration.mjs
       - name: Continuous editor preview and transport
         run: |
           node --test scripts/project/editor-playback.test.mjs

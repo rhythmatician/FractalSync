@@ -28,7 +28,12 @@ pub mod controller;
 pub mod features;
 pub mod timebase;
 pub mod musical_transport;
+
 pub mod julia_spiral_overlay;
+#[cfg(feature = "experimental-analytic-band")]
+pub mod analytic_band;
+#[cfg(feature = "experimental-analytic-band")]
+pub mod analytic_bank;
 pub mod cycle_bank;
 pub mod two_source_gesture;
 pub mod visual_metrics;
@@ -43,7 +48,12 @@ pub mod operational_field;
 #[cfg(feature = "experimental-operational-field")]
 pub mod operational_engine;
 pub mod manifold;
+pub mod manifold_geometry;
 pub mod direct_steering;
+pub mod trajectory;
+pub mod trajectory_io;
+#[cfg(feature = "python")]
+mod trajectory_python;
 pub mod proxies;
 pub mod controls;
 pub mod cockpit_rope;

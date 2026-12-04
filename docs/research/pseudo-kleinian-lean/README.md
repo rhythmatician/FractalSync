@@ -234,3 +234,27 @@ margins and finite unions of recursive layers. It records rational reference
 enclosures, the negative matched-coverage offset experiment, and the subsequent
 depth-window rendering study. The combined PR has 121 proved declarations in
 twelve pseudo-Kleinian modules; the inventory above records the original stage.
+
+The [continuous-morphology continuation](MORPHOLOGY_FOLLOWUP.md) adds eight checked
+declarations for passage persistence under explicit local parameter and spatial
+bounds. It proves actual path connectivity for finite-radius cameras and connects
+the obstacle set to the two-layer window. The combined pseudo-Kleinian work now
+has 129 proved declarations in thirteen modules.
+
+The completed continuation also contains [two eight-second morphology and
+traversal movies](MOTION_EXPERIMENT.md), [sampled passage and visible-opening
+tests](MORPHOLOGY_PASSAGES.md), and a [continuous interval enclosure](ENCLOSURE_EXPERIMENT.md)
+of the entire 98-segment radius-0.0002 route tube throughout the modest native
+ellipse. The interval program is a conventional exact-integer calculation,
+separate from the conditional Lean theorem and from shader floating-point
+verification. The larger rectangular sweep remains inconclusive, two selected
+straight opening corridors close, and numerical rendering sensitivity remains.
+
+The [deliberate-flight experiment](FLIGHT_EXPERIMENT.md) then selects a visible
+lattice gap and renders a smooth eight-second, 30 fps flight looking along its
+path. Exact rational Bezier time subdivision and the existing interval encloser
+verify radius-0.0015 camera clearance throughout the synchronized morph. A
+separate exact-real bracket and continuity argument establishes that frozen
+morphology intersects the same-radius camera ball. The movie, matched-pose
+controls, full accepted-cell enclosures and temporal refinement diagnostics are
+retained; real-time performance and numerical rendering convergence remain open.

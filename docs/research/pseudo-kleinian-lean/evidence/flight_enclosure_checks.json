@@ -1,0 +1,37 @@
+{
+  "all_passed": true,
+  "seed": 283371,
+  "flight_enclosure_sha256": "c5bca5ced35b16afa8df7c2792efe757f8a656db405b1754cd396e069a40abae",
+  "orbit_enclosure_sha256": "9704c9efa342118a83a86fbc1486f39774118dae2949ba59be26a6a781670fb2",
+  "checks_sha256": "060d34d05f3b5de82fb24b8b23a5cda6349d7ccd758ce342eb8f52789e60ef46",
+  "reference_checks_sha256": "2a147ab21daa2e5fcfc912286fa76f9b7d33655ea23e7239ef81565adfe5c52a",
+  "curves": {
+    "bernstein_and_split_identities": 432,
+    "exact_coordinate_hull_containment": 360,
+    "control_points_in_ball": 21,
+    "exact_sampled_swept_ball_containment": 504,
+    "coincident_endpoint_bowed_curve": 1
+  },
+  "synchronized_subdivision": {
+    "full_binary_partition_cells": 32,
+    "exact_synchronized_curve_identities": 256,
+    "shared_closed_interval_boundaries": 31
+  },
+  "parsing_and_continuity": {
+    "exact_decimal_and_rational_parses": 3,
+    "invalid_inputs_rejected": 8,
+    "physical_time_join_checks": 4,
+    "discontinuous_join_rejected": 1,
+    "quintic_stationary_endpoint_derivatives": 4
+  },
+  "acceptance_and_failure": {
+    "known_eye_ball_accepted": true,
+    "zero_budget_is_unknown": true,
+    "exact_depth_11_wall_is_unknown": true,
+    "k_equal_one_is_unknown": true,
+    "closed_time_interval_covered": true,
+    "wall_fraction_denominator_bits": 344
+  },
+  "scope": "Finite independent exact-rational regression checks, not a proof of the enclosure program or an IEEE shader certificate",
+  "seconds": 0.09172473500075284
+}

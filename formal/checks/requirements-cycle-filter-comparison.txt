@@ -1,0 +1,5 @@
+# Isolated offline diagnostic dependencies; no training/runtime dependency change.
+numpy==2.3.5
+scipy==1.17.0
+# Optional report figures:
+matplotlib==3.10.8
