@@ -115,3 +115,12 @@ This is an experimental authoring source. It does not establish reliable mode
 selection on arbitrary music, attach bass-band identity to a mode, calibrate
 confidence as a perceptual probability, or implement live microphone capture
 inside the native editor. Those require separate auditory and host evidence.
+
+The subsequent [controlled characterization](326-rhythm-source-characterization.md)
+exposes specific limitations: a currently observed ridge can persist from
+retained filter state during zero PCM, old and new modes can obstruct broad
+selection after a rate change, and selected frequency can lag a smooth ramp.
+The source's explicit status contract is implemented, but `Tracking` alone is
+not evidence of fresh acoustic support. The preserved benchmark and compact
+capture define the next support/adaptation work; reconstruction smoothness
+does not repair those evidence limitations.

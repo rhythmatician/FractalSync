@@ -6,10 +6,10 @@ auditory, authoring and learned-model evidence. Broad issues remain open.
 
 | Roadmap item | Current increment | Next acceptance boundary |
 | --- | --- | --- |
-| 1. Generalized ERB-spaced multirate bank, #109 | Parallel modulation children in analytic-bank/2; explicit bounded ERB center layout | Measured kernels, envelope/nonlinear alias budget, expanded-bank cost and real-audio diagnostics |
+| 1. Generalized ERB-spaced multirate bank, #109 | Parallel modulation children in analytic-bank/2; explicit bounded ERB center layout; native two-tone counterexample for squared-envelope aliasing | Measured kernels and leakage budgets for an expanded layout, including nonlinear cross-products, actual cost and real-audio diagnostics |
 | 2. Provider-independent observables, #299 | Typed records, canonical RMS/CycleBank adapter, semantic temporal selector, prepared rhythmic source and native consumer | Additional host bindings and useful source families, with preserved provenance and actual delivery clocks |
 | 3. Modulation and phase-harmonic relationships, #109/#252 | Carrier restoration and bounded causal normalized complex moments | Support/calibration, broader controlled spectra and empirical perceptual/downstream value |
-| 4. Rhythmic sources in native choreography, #326 | Native v7 source, persistent selector/projection, causal C³ reconstruction, source/route diagnostics and editor controls; save/reopen and seek/export parity | Real-music selection usefulness and live capture; prepared/streamed equivalence currently uses identical declared availability |
+| 4. Rhythmic sources in native choreography, #326 | Native v7 source, C³ reconstruction, editor controls and seek/export parity; nine-case controlled benchmark with frozen phase calibration and explicit coverage/recovery | Repair stale support and rate-transition behavior against the preserved baseline, then measure real-music usefulness; live capture remains separate |
 | 5. Forecasting with improved evidence, #343 | Existing baseline untouched | Repeat with canonical v4 evidence and controlled analytic-bank alternatives; measure event prediction and abstention |
 | 6. Adaptive Ramanujan decomposition, #339 | No new decomposition in this increment | Compare phase-preserving primitive-period features against ordinary complex Fourier alternatives on identical support |
 | 7. Multi-performance composition corpus, #301 | No corpus assembled by these code changes | Record provenance and performance-level splits; multiple performances of one composition before a broader setlist |
@@ -17,20 +17,34 @@ auditory, authoring and learned-model evidence. Broad issues remain open.
 
 ## Immediate next implementation
 
-Exercise the native rhythmic source on controlled mixtures and representative
-musical passages. Measure selected coverage, ambiguity, phase continuity within
-observed identities, loss/recovery and the effect of the declared reconstruction
-delay. Its first implementation preserves semantic criteria, confidence and
-loss/reacquisition evidence; prepared and streamed evaluation agree under the
-same declared delivery clock. Existing `project-rms/2` behavior and historical
-v1–v6 meanings are retained. Live microphone capture and a bounded callback
-consumer are separate host work.
+Address evidence freshness and adaptation to changing rates. The
+[controlled rhythmic-source baseline](326-rhythm-source-characterization.md)
+tracks stationary and separated rates, but retains full normalized modulation
+through a four-second zero-PCM gap. After a 2→2.7 Hz step, a correct candidate
+appears before the broad selector can reliably use it because an old mode
+remains eligible. The smooth ramp also shows high selected coverage with
+substantial frequency lag. The recorded counts, fixed windows and explicit
+recovery criteria make these behaviors reproducible.
+
+Keep current acoustic support distinct from ridge confidence, tracker identity
+and the execution release tail. Compare any proposed policy on both transitions
+and genuinely simultaneous rhythms, retaining ambiguity where both are supported.
+Preserve the baseline capture and frozen prefix calibration rather than retuning
+the scoring after a change. Then evaluate representative musical passages against
+a declared task. Existing `project-rms/2` behavior and historical v1–v6 meanings
+remain unchanged. Prepared/streamed equality requires the same delivery trace;
+live microphone capture and bounded callback storage are separate host work.
 
 In parallel, evaluate a useful ERB layout with actual FIR/SOS choices. Record
 measured bandwidth, image/alias rejection before each decimation, phase support,
-startup, latency, and allocation/CPU cost. Compare modulus and squared-envelope
-choices only as explicit experimental variants. The current layout helper does
-not choose these policies.
+startup, latency, and allocation/CPU cost. The
+[squared-envelope alias probe](109-nonlinear-alias-characterization.md) demonstrates
+why linear resolution of the desired acoustic components alone is insufficient:
+their difference frequency can fold before a child filter receives it. The
+existing nominal rate rule has room for the declared support of its current
+profiles, but finite tails and cross-products still need measured budgets.
+Compare modulus and squared-envelope choices only as explicit experimental
+variants. The current layout helper does not choose these policies.
 
 ## Research decisions that still need evidence
 
@@ -63,9 +77,11 @@ ambient AudioActivation tensor.
 
 - [Parallel modulation bank and migration](109-parallel-modulation-bank.md)
 - [ERB center layout](109-erb-layout.md)
+- [Controlled nonlinear-alias characterization](109-nonlinear-alias-characterization.md)
 - [Canonical musical observables](299-musical-observables.md)
 - [Carrier-aware phase-harmonic experiment](252-causal-phase-harmonic.md)
 - [Native rhythmic source and causal reconstruction](326-native-rhythmic-source.md)
+- [Native rhythmic-source measurements and failure cases](326-rhythm-source-characterization.md)
 
 All deterministic behavior in these increments remains in `runtime-core` under
 ADR 0001. They do not create another DSP engine, require a repository split,

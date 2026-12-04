@@ -34,8 +34,12 @@ jobs:
           target: wasm32-unknown-unknown
       - name: Check streaming contracts and independent reference vectors
         run: cargo test --locked --release -p runtime_core --features experimental-analytic-band --test analytic_band_contract --test test_analytic_band_reference
-      - name: Check canonical musical observables without the experimental filter feature
-        run: cargo test --locked --release -p runtime_core --test musical_observables_contract
+      - name: Check canonical observables and rhythm scoring without the experimental filter feature
+        run: cargo test --locked --release -p runtime_core --test musical_observables_contract --test native_rhythm_metrics --example native_rhythm_evaluation
+      - name: Characterize the native rhythmic source on fixed PCM controls
+        # Records coverage, ambiguity and errors, including current failures.
+        # This verifies execution; it imposes no perceptual quality threshold.
+        run: cargo run --locked --release -p runtime_core --example native_rhythm_evaluation -- --output target/native-rhythm-summary.json
       - name: Generate native binding replay
         run: cargo run --locked --release -p runtime_core --features experimental-analytic-band --example analytic_band_replay -- target/analytic-band-replay.json
       - name: Install the binding generator pinned by Cargo.lock
@@ -53,10 +57,12 @@ jobs:
           cargo build --locked --release -p orbit-synth-wasm --target wasm32-unknown-unknown --features experimental-analytic-band
           wasm-bindgen --target nodejs --out-dir target/analytic-band-wasm target/wasm32-unknown-unknown/release/orbit_synth_wasm.wasm
           node scripts/check_analytic_band_wasm.cjs target/analytic-band-wasm/orbit_synth_wasm.js target/analytic-band-replay.json
-      - name: Check the shared bank and recursive reference vectors
-        run: cargo test --locked --release -p runtime_core --features experimental-analytic-band --test analytic_bank_contract --test test_analytic_bank_reference --test auditory_layout_contract --test phase_harmonic_contract
+      - name: Check the shared bank, recursive references and nonlinear alias fixture
+        run: cargo test --locked --release -p runtime_core --features experimental-analytic-band --test analytic_bank_contract --test test_analytic_bank_reference --test auditory_layout_contract --test phase_harmonic_contract --test analytic_bank_alias_contract
       - name: Generate the shared bank replay and native timings
         run: cargo run --locked --release -p runtime_core --features experimental-analytic-band --example analytic_bank_evaluation -- target/analytic-bank-replay.json --timings
+      - name: Record the controlled squared-envelope alias measurements
+        run: cargo run --locked --release -p runtime_core --features experimental-analytic-band --example analytic_bank_alias_probe -- target/analytic-bank-alias-summary.json
       - name: Check the same bank pipeline in Node WASM
         run: node scripts/check_analytic_bank_node.mjs target/analytic-band-wasm/orbit_synth_wasm.js target/analytic-bank-replay.json target/analytic-bank-node-results.json --timings
       - name: Prepare the developer browser and web-target bindings
@@ -72,12 +78,14 @@ jobs:
           fi
       - name: Check and measure the same bank pipeline in headless Chromium
         run: node scripts/check_analytic_bank_browser.mjs target/analytic-bank-web target/analytic-bank-replay.json target/analytic-browser-tools/node_modules/playwright/index.js target/analytic-bank-browser-results.json --timings
-      - name: Preserve the small browser and Node measurement records
+      - name: Preserve compact native, browser and Node measurement records
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: analytic-bank-measurements-${{ github.sha }}
           path: |
+            target/native-rhythm-summary.json
+            target/analytic-bank-alias-summary.json
             target/analytic-bank-node-results.json
             target/analytic-bank-browser-results.json
           if-no-files-found: warn

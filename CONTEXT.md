@@ -3,10 +3,19 @@
 FractalSync is a geometry-native musical instrument for choreographing Julia
 set performances. The native project editor is the primary authoring workflow.
 Rust compiles the saved project and evaluates the performance for preview,
-seeking and export. New native v6 projects use sensitivity geometry, coupled Scale/Twist spline
+seeking and export. New native v7 projects use sensitivity geometry, coupled Scale/Twist spline
 authoring, and an automatable/audio-routable Shore permeability limit. Landmark
 tracking, preview, seeking and export consume the same compiled trajectory. The
 learned Player is a future consumer of the instrument interface. Existing live and training workflows retain their contracts.
+
+Native v7 also provides an experimental observed-rhythm source. Persistent
+frequency/confidence criteria select canonical temporal evidence, with explicit
+phase projection, causal C³ reconstruction and separate evidence diagnostics.
+Prepared reference availability and actual live delivery remain distinct.
+The [controlled baseline](docs/research/326-rhythm-source-characterization.md)
+finds good stationary-rate tracking but persistent selection during zero PCM
+and slow adaptation to changing rates. Evidence freshness and transition
+behavior are the next source acceptance boundary.
 
 See [Studio convergence](docs/studio-convergence.md) for the authoring milestone
 and criteria for retiring older paths.
