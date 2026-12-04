@@ -34,6 +34,8 @@ jobs:
           target: wasm32-unknown-unknown
       - name: Check streaming contracts and independent reference vectors
         run: cargo test --locked --release -p runtime_core --features experimental-analytic-band --test analytic_band_contract --test test_analytic_band_reference
+      - name: Check canonical musical observables without the experimental filter feature
+        run: cargo test --locked --release -p runtime_core --test musical_observables_contract
       - name: Generate native binding replay
         run: cargo run --locked --release -p runtime_core --features experimental-analytic-band --example analytic_band_replay -- target/analytic-band-replay.json
       - name: Install the binding generator pinned by Cargo.lock
