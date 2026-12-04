@@ -5,13 +5,13 @@ import {basename, extname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
 import {pipeline} from 'node:stream/promises';
-import {atomicWrite, fingerprint, managedDirectory, maxAssetBytes, maxDocumentBytes, prepareAudio, ProjectEngine, projectName, receiveFile, repositoryRoot, safeAssetPath, toolAvailable} from './project-files.mjs';
+import {atomicWrite, fingerprint, isAudioProvider, managedDirectory, maxAssetBytes, maxDocumentBytes, prepareAudio, ProjectEngine, projectName, receiveFile, repositoryRoot, safeAssetPath, toolAvailable} from './project-files.mjs';
 
 const staticRoot=dirnameOf(import.meta.url);
 function dirnameOf(url) { return fileURLToPath(new URL('.',url)); }
 const contentTypes={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.frag':'text/plain; charset=utf-8'};
 const mimeFor=name=>({'.wav':'audio/wav','.flac':'audio/flac','.mp3':'audio/mpeg','.m4a':'audio/mp4','.ogg':'audio/ogg','.aac':'audio/aac','.aiff':'audio/aiff'}[extname(name).toLowerCase()] || 'application/octet-stream');
-const audioConfiguration=project=>JSON.stringify({bindings:project.source_bindings.filter(b=>b.provider.kind==='audio_rms'),assets:project.assets.map(a=>[a.id,a.sha256,a.byte_length]),transport:project.transport,duration_seconds:project.duration_seconds,engine_version:project.engine_version});
+const audioConfiguration=project=>JSON.stringify({bindings:project.source_bindings.filter(b=>isAudioProvider(b.provider)),assets:project.assets.map(a=>[a.id,a.sha256,a.byte_length]),transport:project.transport,duration_seconds:project.duration_seconds,engine_version:project.engine_version});
 
 export class ProjectWorkspace {
   constructor(directory,{engine=new ProjectEngine()}={}) {
@@ -158,7 +158,7 @@ export class ProjectWorkspace {
   async prepare(revision) {
     this.assertRevision(revision);
     if (this.preparedRevision===revision) {
-      const required=new Set(this.project.source_bindings.filter(b=>b.provider.kind==='audio_rms').map(b=>b.provider.asset_id));
+      const required=new Set(this.project.source_bindings.filter(b=>isAudioProvider(b.provider)).map(b=>b.provider.asset_id));
       for (const asset of this.project.assets.filter(a=>required.has(a.id))) await safeAssetPath(this.directory,asset);
       return {session:await this.session(),sources:[]};
     }

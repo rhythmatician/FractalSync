@@ -41,7 +41,7 @@ fn v4_reference() -> Value {
 #[test]
 fn new_project_saves_one_spectral_surface_path_with_explicit_chart_and_clock() {
     let project = Project::new("v5", "Scale and Twist", 4.0).unwrap();
-    assert_eq!(VERSION, 6);
+    assert_eq!(VERSION, 7);
     assert_eq!(project.engine_version, ENGINE_VERSION);
     assert!(project.instrument.c_path.is_none());
     let path = project.instrument.scale_twist_path.as_ref().unwrap();
@@ -90,7 +90,7 @@ fn v4_migration_preserves_original_controls_routing_and_evaluated_bits() {
     assert_eq!(reference["source_commit"], "b4df4d3b3fb4d60e55934fe2084c196e140d23da");
     let original = reference["project"].clone();
     let project = parse_value(original.clone()).unwrap();
-    assert_eq!(project.version, 6);
+    assert_eq!(project.version, 7);
     assert!(project.instrument.scale_twist_path.is_none());
     assert_eq!(project.instrument, serde_json::from_value::<runtime_core::project::Instrument>(original["instrument"].clone()).unwrap());
     assert_eq!(project.routing, serde_json::from_value::<runtime_core::choreography_routing::Document>(original["routing"].clone()).unwrap());

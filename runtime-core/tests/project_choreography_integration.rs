@@ -103,7 +103,7 @@ fn point(frame: &runtime_core::project::ProjectFrame) -> [f64; 2] {
 #[test]
 fn new_project_uses_sensitivity_and_one_coupled_scale_twist_path() {
     let project = Project::new("integrated-default", "Integrated choreography", 4.0).unwrap();
-    assert_eq!(project.version, 6);
+    assert_eq!(project.version, 7);
     assert!(project.instrument.c_path.is_none());
     let path = project.instrument.scale_twist_path.as_ref().unwrap();
     assert!(path.geometry.sensitivity_metric.is_some());
@@ -131,7 +131,7 @@ fn v5_scale_twist_load_preserves_geometry_and_saved_routing() {
     .unwrap();
     assert_eq!(original["version"], 5);
     let project = parse_value(original.clone()).unwrap();
-    assert_eq!(project.version, 6);
+    assert_eq!(project.version, 7);
     let saved_instrument =
         serde_json::from_value::<runtime_core::project::Instrument>(original["instrument"].clone())
             .unwrap();

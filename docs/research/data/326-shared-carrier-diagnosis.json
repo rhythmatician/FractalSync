@@ -1,0 +1,1294 @@
+{
+  "version": "shared-carrier-diagnosis/1",
+  "decision": "Recent q1 remains explicit opt-in; the fixed competition-preservation acceptance condition is not met by the shared-carrier 10:1 control. No thresholds, fixtures, selectors, or scoring were changed after this result.",
+  "window_seconds": [
+    12.0,
+    36.0
+  ],
+  "source": {
+    "sample_rate_hz": 48000,
+    "duration_seconds": 36.0,
+    "pcm_sha256": "61bd70d60e994537e721618b7f7aca5d02e60c853d99842108a9bb20c9645609",
+    "formula": "(0.4 + 0.1*cos(2*pi*2*t) + 0.01*cos(2*pi*3*t))*cos(2*pi*1500*t), evaluated at n/48000 in f64 and cast once to f32",
+    "modulation_amplitude_ratio": 10.0,
+    "active_truth_hz": [
+      2.0,
+      3.0
+    ]
+  },
+  "join_protocol": {
+    "key": [
+      "canonical_observation_sample",
+      "raw_mode_id"
+    ],
+    "time_window": "observation in [12,36); same epoch/generation and reference availability",
+    "eligible": "current valid prequalification raw candidate; authored high selector 2.5..3.5 Hz inclusive and confidence>=0.2; free-running/Missing states are not current valid candidates",
+    "correct": "abs(frequency_hz-3)<=0.05*3; no nearest-target selection",
+    "equal_observation_stamp_sets": true,
+    "observation_and_available_stamps_match": true,
+    "qualified_candidate_values_exactly_equal_raw_q1_candidates": true,
+    "retained_qualified_candidate_instances_checked": 1217,
+    "output_hashes": "SHA256 of complete runner summary and trace bytes before publication compaction; case fingerprints use Python json.dumps(sort_keys=True,separators=(comma,colon),allow_nan=False) UTF8"
+  },
+  "current_candidate_presence": {
+    "legacy_q4": {
+      "opportunities": 1125,
+      "ticks_with_eligible_current_candidate": 1125,
+      "ticks_with_multiple_eligible_current_candidates": 0,
+      "eligible_candidate_instances": 1125,
+      "ticks_with_frequency_correct_current_candidate": 1125,
+      "frequency_correct_candidate_instances": 1125,
+      "eligible_frequency_min_hz": 2.881971371559822,
+      "eligible_frequency_max_hz": 3.142872935496746
+    },
+    "raw_q1": {
+      "opportunities": 1125,
+      "ticks_with_eligible_current_candidate": 173,
+      "ticks_with_multiple_eligible_current_candidates": 0,
+      "eligible_candidate_instances": 173,
+      "ticks_with_frequency_correct_current_candidate": 0,
+      "frequency_correct_candidate_instances": 0,
+      "eligible_frequency_min_hz": 3.1982971473615773,
+      "eligible_frequency_max_hz": 3.496737070648667
+    },
+    "recent_q1": {
+      "opportunities": 1125,
+      "ticks_with_eligible_current_candidate": 0,
+      "ticks_with_multiple_eligible_current_candidates": 0,
+      "eligible_candidate_instances": 0,
+      "ticks_with_frequency_correct_current_candidate": 0,
+      "frequency_correct_candidate_instances": 0,
+      "eligible_frequency_min_hz": null,
+      "eligible_frequency_max_hz": null
+    }
+  },
+  "recent_rejections_of_raw_q1_high_candidates": {
+    "instances": 173,
+    "status_counts": {
+      "insufficient_phase_history": 173
+    },
+    "mode_id_counts": {
+      "4": 16,
+      "18": 91,
+      "20": 66
+    },
+    "observed_phase_count_range": [
+      1,
+      39
+    ],
+    "required_phase_count_range": [
+      41,
+      44
+    ],
+    "partial_fit_evaluated_instances": 0,
+    "joined_rows_sha256": "fc1a5600dd08faa87ee04277ea7dceffc98b9daf2823ae6a01abe56904692609",
+    "first_example": {
+      "observation_sample": 576512,
+      "available_sample": 576514,
+      "mode_id": 4,
+      "frequency_hz": 3.41081102292594,
+      "phase_radians": 3.0881104631308105,
+      "strength": 0.08200329287630578,
+      "confidence": 0.8703045585628696,
+      "status": "insufficient_phase_history",
+      "observed_phase_sample_count": 38,
+      "required_sample_count": 42,
+      "sample_count": 42,
+      "partial_fit_evaluated": false
+    },
+    "last_example": {
+      "observation_sample": 1727488,
+      "available_sample": 1727490,
+      "mode_id": 20,
+      "frequency_hz": 3.496737070648667,
+      "phase_radians": 1.8906149184127932,
+      "strength": 0.07051193903290943,
+      "confidence": 0.7646363047282062,
+      "status": "insufficient_phase_history",
+      "observed_phase_sample_count": 37,
+      "required_sample_count": 41,
+      "sample_count": 41,
+      "partial_fit_evaluated": false
+    }
+  },
+  "interpretation": [
+    "The first loss is in the raw q1 candidate bank: no current valid candidate is within 5% of 3 Hz on any held-out observation, before support qualification.",
+    "Raw q1 briefly places 173 current candidates inside the wider 2.5..3.5 Hz range, all frequency-wrong. Recent qualification rejects these 173 before fit evaluation because their same-ID observed-phase histories are incomplete.",
+    "The partial-fit, amplitude and identifiability thresholds are not reached for these candidates; relaxing those thresholds cannot recover the missing 3 Hz current candidate.",
+    "Legacy q4 high-selector frequency coverage is 1125/1125 but frozen-prefix phase RMSE is 1.6513426735050414 rad. This control does not establish clean weak-mode phase recovery for legacy.",
+    "Broad selector outcomes: legacy q4 ambiguous 1125/1125; raw q1 selected 952 and ambiguous 173; recent q1 selected 1125. The underlying input has two active periodic components throughout."
+  ],
+  "captures": [
+    {
+      "variant": "legacy_q4",
+      "raw_summary_file": "native-rhythm-support-legacy-summary.json",
+      "raw_summary_sha256": "c3cd5075d22ea91c9bc34cfdbcc4b80fed42c02cb2ad7da505acb52ca23505b1",
+      "trace_file": "native-rhythm-support-legacy-trace.jsonl",
+      "trace_sha256": "7a56b9cc4cc25549f6c1d5b491680b75c9fbf18b4ce0750ac1e2c45b63426d41",
+      "shared_source_pcm_sha256": "61bd70d60e994537e721618b7f7aca5d02e60c853d99842108a9bb20c9645609",
+      "source_sha256": {
+        "cargo_lock": "3cf65f4cde80309479b107ac61765a893da99bb37e0873b53cc7947af22c36a1",
+        "controller": "923b5344c9b9c6ce6154249d2cb45833092af8a0b3ec526f539b2ff545a71d62",
+        "cycle_bank": "e6f0237f4f29f46349b42afa4b8b7762b410920980340c31edbf96a8d2d49e22",
+        "features": "8ef47c0fb3ec88b6f861419c58abcbbece8712b4e4d3cbc7c6a461022e3a7222",
+        "musical_observables": "579d1f247a802d39b47fbe1f08a84cf8fb2982f123d76a1d410849eb1d46ed8b",
+        "project_musical": "1535d593b1d45a5afba8f207f33c6a9f1a5347782603a1d3fe52ff981dbbe1d4",
+        "runner": "d8c35b1d37a305e212440fa648ed8c88734928d94e032f2bb82621e07ebde295",
+        "scoring": "bbe1256c47dd18da6d8a311a2f85289a6a696bb432d70c7c7ef198da280a4a6d",
+        "temporal_support": "fdf023ed09fce09e4566724c7f363a3d11a5190980be5c64d346fc48a8cb54b3",
+        "timebase": "8cc6f5e3e0663c802be8777c67b38e84d47c7dad41086eb6dbf1f0c669f193c6"
+      },
+      "effective_cycle_bank_config": {
+        "association_log_freq_tolerance": 0.18,
+        "association_phase_tolerance_rad": 2.356194490192345,
+        "birth_persistence": 3,
+        "death_persistence": 32,
+        "f_max_hz": 8.0,
+        "f_min_hz": 0.0625,
+        "free_run_max_observations": 24,
+        "frequency_smoothing": 0.25,
+        "max_denom": 8,
+        "max_modes": 8,
+        "max_numer": 8,
+        "merge_log_freq_tolerance": 0.025,
+        "merge_phase_tolerance_rad": 0.7853981633974483,
+        "missing_strength_decay": 0.9,
+        "phase_correction_gain": 0.65,
+        "q_cycles": 4.0,
+        "rational_ratio_tolerance": 0.02,
+        "relation_history_len": 32,
+        "scales_per_octave": 12,
+        "slope_smoothing": 0.2,
+        "strength_smoothing": 0.4,
+        "weak_threshold": 0.0001
+      },
+      "provider": {
+        "descriptors": [
+          {
+            "id": "canonical.compressed-rms",
+            "normalization": "unchanged features/2 log compression; zero maps to zero; no upper bound or recording normalization",
+            "provenance": [
+              {
+                "component": "adapter",
+                "version": "musical-observables/1"
+              },
+              {
+                "component": "analysis",
+                "version": "analysis/1"
+              },
+              {
+                "component": "features",
+                "version": "features/2"
+              }
+            ],
+            "sample_rate_hz": 48000,
+            "support": "newest causal 4096-sample RMS window; canonical startup zero padding",
+            "value_type": "compressed_rms_level"
+          },
+          {
+            "id": "canonical.temporal-modes",
+            "normalization": "unchanged CycleBank phase, temporal Hz and strength; confidence and channel_support are separate scores in [0,1]",
+            "provenance": [
+              {
+                "component": "adapter",
+                "version": "musical-observables/1"
+              },
+              {
+                "component": "analysis",
+                "version": "analysis/1"
+              },
+              {
+                "component": "features",
+                "version": "features/2"
+              },
+              {
+                "component": "cycles",
+                "version": "cycle-bank/4"
+              }
+            ],
+            "sample_rate_hz": 48000,
+            "support": "causal recursive history since reset; six canonical directional-rise channels; no per-mode acoustic-band attribution",
+            "value_type": "temporal_oscillation"
+          }
+        ],
+        "diagnostic_analysis_q": null,
+        "native_recipe_applicable": true,
+        "override_meaning": "an explicit --analysis-q changes only the legacy diagnostic bank; it is not a native prepared-source recipe and case recipe_identity is null",
+        "profile": "legacy",
+        "recipe": {
+          "cycle_bank_config": {
+            "association_log_freq_tolerance": 0.18,
+            "association_phase_tolerance_rad": 2.356194490192345,
+            "birth_persistence": 3,
+            "death_persistence": 32,
+            "f_max_hz": 8.0,
+            "f_min_hz": 0.0625,
+            "free_run_max_observations": 24,
+            "frequency_smoothing": 0.25,
+            "max_denom": 8,
+            "max_modes": 8,
+            "max_numer": 8,
+            "merge_log_freq_tolerance": 0.025,
+            "merge_phase_tolerance_rad": 0.7853981633974483,
+            "missing_strength_decay": 0.9,
+            "phase_correction_gain": 0.65,
+            "q_cycles": 4.0,
+            "rational_ratio_tolerance": 0.02,
+            "relation_history_len": 32,
+            "scales_per_octave": 12,
+            "slope_smoothing": 0.2,
+            "strength_smoothing": 0.4,
+            "weak_threshold": 0.0001
+          },
+          "cycle_bank_version": "cycle-bank/4"
+        },
+        "source_id": "canonical.temporal-modes"
+      },
+      "cases": [
+        {
+          "selector": "low",
+          "config": {
+            "selector": {
+              "source_id": "canonical.temporal-modes",
+              "min_hz": 1.5,
+              "max_hz": 2.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 252,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9995800990760765,
+            "offset_radians": 0.9153986988668571,
+            "unavailable_reason": null
+          },
+          "window": {
+            "window": {
+              "label": "held_out",
+              "start_seconds": 12.0,
+              "end_seconds": 36.0
+            },
+            "opportunities": 1125,
+            "status_counts": {
+              "selected": 1125,
+              "acquired": 0,
+              "tracking": 1125,
+              "reacquired": 0,
+              "missing": 0,
+              "ambiguous": 0,
+              "invalid": 0
+            },
+            "selected_fraction": 1.0,
+            "delivery_occupancy": {
+              "selected_seconds": 24.0,
+              "missing_seconds": 0.0,
+              "ambiguous_seconds": 0.0,
+              "invalid_seconds": 0.0,
+              "unavailable_seconds": 0.0
+            },
+            "unique_truth_opportunities": 1125,
+            "multiple_truth_opportunities": 0,
+            "no_truth_in_selector_opportunities": 0,
+            "no_active_modulation_opportunities": 0,
+            "unknown_truth_opportunities": 0,
+            "selected_without_active_fixture_modulation": 0,
+            "frequency_correct_selected": 1125,
+            "frequency_correct_fraction_of_unique_truth": 1.0,
+            "identity_changes": 0,
+            "adjacent_identity_changes": 0,
+            "frequency_error_hz": {
+              "count": 1125,
+              "mean_signed": 1.2616775108112518e-05,
+              "mean_absolute": 0.0017255838703468243,
+              "rmse": 0.002029048760771601,
+              "maximum_absolute": 0.004031770132137069
+            },
+            "relative_frequency_error": {
+              "count": 1125,
+              "mean_signed": 6.308387554056259e-06,
+              "mean_absolute": 0.0008627919351734121,
+              "rmse": 0.0010145243803858005,
+              "maximum_absolute": 0.0020158850660685346
+            },
+            "raw_am_phase_difference": {
+              "count": 1125,
+              "wrapped_rmse_radians": 0.9107812121294275,
+              "mean_absolute_wrapped_radians": 0.9104251501256715,
+              "circular_mean_radians": 0.9104255109241168,
+              "resultant_length": 0.999675797429896
+            },
+            "frozen_convention_phase_error": {
+              "count": 1125,
+              "wrapped_rmse_radians": 0.025946070486286922,
+              "mean_absolute_wrapped_radians": 0.022754078157710852,
+              "circular_mean_radians": -0.00497318794273541,
+              "resultant_length": 0.9996757974298955
+            }
+          },
+          "canonical_complete_case_sha256": "504cf67664fc3a743328e1334f9ec2f2e5bd156e2b5a141a883dd0fdaa26b4c8"
+        },
+        {
+          "selector": "high",
+          "config": {
+            "selector": {
+              "source_id": "canonical.temporal-modes",
+              "min_hz": 2.5,
+              "max_hz": 3.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.09810375286484026,
+            "offset_radians": -2.50037730531127,
+            "unavailable_reason": null
+          },
+          "window": {
+            "window": {
+              "label": "held_out",
+              "start_seconds": 12.0,
+              "end_seconds": 36.0
+            },
+            "opportunities": 1125,
+            "status_counts": {
+              "selected": 1125,
+              "acquired": 0,
+              "tracking": 1125,
+              "reacquired": 0,
+              "missing": 0,
+              "ambiguous": 0,
+              "invalid": 0
+            },
+            "selected_fraction": 1.0,
+            "delivery_occupancy": {
+              "selected_seconds": 24.0,
+              "missing_seconds": 0.0,
+              "ambiguous_seconds": 0.0,
+              "invalid_seconds": 0.0,
+              "unavailable_seconds": 0.0
+            },
+            "unique_truth_opportunities": 1125,
+            "multiple_truth_opportunities": 0,
+            "no_truth_in_selector_opportunities": 0,
+            "no_active_modulation_opportunities": 0,
+            "unknown_truth_opportunities": 0,
+            "selected_without_active_fixture_modulation": 0,
+            "frequency_correct_selected": 1125,
+            "frequency_correct_fraction_of_unique_truth": 1.0,
+            "identity_changes": 0,
+            "adjacent_identity_changes": 0,
+            "frequency_error_hz": {
+              "count": 1125,
+              "mean_signed": 2.4573419807274948e-05,
+              "mean_absolute": 0.09533173944019897,
+              "rmse": 0.10065807289783131,
+              "maximum_absolute": 0.14287293549674596
+            },
+            "relative_frequency_error": {
+              "count": 1125,
+              "mean_signed": 8.19113993575973e-06,
+              "mean_absolute": 0.0317772464800663,
+              "rmse": 0.033552690965943766,
+              "maximum_absolute": 0.04762431183224858
+            },
+            "raw_am_phase_difference": {
+              "count": 1125,
+              "wrapped_rmse_radians": 1.7184470148178643,
+              "mean_absolute_wrapped_radians": 1.6002894779611572,
+              "circular_mean_radians": -2.2625590725745037,
+              "resultant_length": 0.07899753021317539
+            },
+            "frozen_convention_phase_error": {
+              "count": 1125,
+              "wrapped_rmse_radians": 1.6513426735050414,
+              "mean_absolute_wrapped_radians": 1.5041885276674587,
+              "circular_mean_radians": 0.2378182327367676,
+              "resultant_length": 0.07899753021317471
+            }
+          },
+          "canonical_complete_case_sha256": "45957d11a6686188df79d258d33c337cb6cd2adefaacaf0985058cd3b5e62ab4"
+        },
+        {
+          "selector": "broad",
+          "config": {
+            "selector": {
+              "source_id": "canonical.temporal-modes",
+              "min_hz": 1.5,
+              "max_hz": 3.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "window": {
+            "window": {
+              "label": "held_out",
+              "start_seconds": 12.0,
+              "end_seconds": 36.0
+            },
+            "opportunities": 1125,
+            "status_counts": {
+              "selected": 0,
+              "acquired": 0,
+              "tracking": 0,
+              "reacquired": 0,
+              "missing": 0,
+              "ambiguous": 1125,
+              "invalid": 0
+            },
+            "selected_fraction": 0.0,
+            "delivery_occupancy": {
+              "selected_seconds": 0.0,
+              "missing_seconds": 0.0,
+              "ambiguous_seconds": 24.0,
+              "invalid_seconds": 0.0,
+              "unavailable_seconds": 0.0
+            },
+            "unique_truth_opportunities": 0,
+            "multiple_truth_opportunities": 1125,
+            "no_truth_in_selector_opportunities": 0,
+            "no_active_modulation_opportunities": 0,
+            "unknown_truth_opportunities": 0,
+            "selected_without_active_fixture_modulation": 0,
+            "frequency_correct_selected": 0,
+            "frequency_correct_fraction_of_unique_truth": null,
+            "identity_changes": 0,
+            "adjacent_identity_changes": 0,
+            "frequency_error_hz": {
+              "count": 0,
+              "mean_signed": null,
+              "mean_absolute": null,
+              "rmse": null,
+              "maximum_absolute": null
+            },
+            "relative_frequency_error": {
+              "count": 0,
+              "mean_signed": null,
+              "mean_absolute": null,
+              "rmse": null,
+              "maximum_absolute": null
+            },
+            "raw_am_phase_difference": {
+              "count": 0,
+              "wrapped_rmse_radians": null,
+              "mean_absolute_wrapped_radians": null,
+              "circular_mean_radians": null,
+              "resultant_length": null
+            },
+            "frozen_convention_phase_error": {
+              "count": 0,
+              "wrapped_rmse_radians": null,
+              "mean_absolute_wrapped_radians": null,
+              "circular_mean_radians": null,
+              "resultant_length": null
+            }
+          },
+          "canonical_complete_case_sha256": "18ff569bbc9f7a8d5fba0c9c68ba27d39322628d3501773623434286a42c266c"
+        }
+      ]
+    },
+    {
+      "variant": "raw_q1",
+      "raw_summary_file": "native-rhythm-support-raw-q1-summary.json",
+      "raw_summary_sha256": "cf5aeed6761aebdc780d6669cb22b3cf4c317660f6c537c104285c08e47e7b88",
+      "trace_file": "native-rhythm-support-raw-q1-trace.jsonl",
+      "trace_sha256": "e2fe1d260834255dabd3c11e014e8b219f8c69202a89ac053fab8e5f0d23d100",
+      "shared_source_pcm_sha256": "61bd70d60e994537e721618b7f7aca5d02e60c853d99842108a9bb20c9645609",
+      "source_sha256": {
+        "cargo_lock": "3cf65f4cde80309479b107ac61765a893da99bb37e0873b53cc7947af22c36a1",
+        "controller": "923b5344c9b9c6ce6154249d2cb45833092af8a0b3ec526f539b2ff545a71d62",
+        "cycle_bank": "e6f0237f4f29f46349b42afa4b8b7762b410920980340c31edbf96a8d2d49e22",
+        "features": "8ef47c0fb3ec88b6f861419c58abcbbece8712b4e4d3cbc7c6a461022e3a7222",
+        "musical_observables": "579d1f247a802d39b47fbe1f08a84cf8fb2982f123d76a1d410849eb1d46ed8b",
+        "project_musical": "1535d593b1d45a5afba8f207f33c6a9f1a5347782603a1d3fe52ff981dbbe1d4",
+        "runner": "d8c35b1d37a305e212440fa648ed8c88734928d94e032f2bb82621e07ebde295",
+        "scoring": "bbe1256c47dd18da6d8a311a2f85289a6a696bb432d70c7c7ef198da280a4a6d",
+        "temporal_support": "fdf023ed09fce09e4566724c7f363a3d11a5190980be5c64d346fc48a8cb54b3",
+        "timebase": "8cc6f5e3e0663c802be8777c67b38e84d47c7dad41086eb6dbf1f0c669f193c6"
+      },
+      "effective_cycle_bank_config": {
+        "association_log_freq_tolerance": 0.18,
+        "association_phase_tolerance_rad": 2.356194490192345,
+        "birth_persistence": 3,
+        "death_persistence": 32,
+        "f_max_hz": 8.0,
+        "f_min_hz": 0.0625,
+        "free_run_max_observations": 24,
+        "frequency_smoothing": 0.25,
+        "max_denom": 8,
+        "max_modes": 8,
+        "max_numer": 8,
+        "merge_log_freq_tolerance": 0.025,
+        "merge_phase_tolerance_rad": 0.7853981633974483,
+        "missing_strength_decay": 0.9,
+        "phase_correction_gain": 0.65,
+        "q_cycles": 1.0,
+        "rational_ratio_tolerance": 0.02,
+        "relation_history_len": 32,
+        "scales_per_octave": 12,
+        "slope_smoothing": 0.2,
+        "strength_smoothing": 0.4,
+        "weak_threshold": 0.0001
+      },
+      "provider": {
+        "descriptors": [
+          {
+            "id": "canonical.compressed-rms",
+            "normalization": "unchanged features/2 log compression; zero maps to zero; no upper bound or recording normalization",
+            "provenance": [
+              {
+                "component": "adapter",
+                "version": "musical-observables/1"
+              },
+              {
+                "component": "analysis",
+                "version": "analysis/1"
+              },
+              {
+                "component": "features",
+                "version": "features/2"
+              }
+            ],
+            "sample_rate_hz": 48000,
+            "support": "newest causal 4096-sample RMS window; canonical startup zero padding",
+            "value_type": "compressed_rms_level"
+          },
+          {
+            "id": "canonical.temporal-modes",
+            "normalization": "unchanged CycleBank phase, temporal Hz and strength; confidence and channel_support are separate scores in [0,1]",
+            "provenance": [
+              {
+                "component": "adapter",
+                "version": "musical-observables/1"
+              },
+              {
+                "component": "analysis",
+                "version": "analysis/1"
+              },
+              {
+                "component": "features",
+                "version": "features/2"
+              },
+              {
+                "component": "cycles",
+                "version": "cycle-bank/4"
+              }
+            ],
+            "sample_rate_hz": 48000,
+            "support": "causal recursive history since reset; six canonical directional-rise channels; no per-mode acoustic-band attribution",
+            "value_type": "temporal_oscillation"
+          }
+        ],
+        "diagnostic_analysis_q": 1.0,
+        "native_recipe_applicable": false,
+        "override_meaning": "an explicit --analysis-q changes only the legacy diagnostic bank; it is not a native prepared-source recipe and case recipe_identity is null",
+        "profile": "legacy",
+        "recipe": null,
+        "source_id": "canonical.temporal-modes"
+      },
+      "cases": [
+        {
+          "selector": "low",
+          "config": {
+            "selector": {
+              "source_id": "canonical.temporal-modes",
+              "min_hz": 1.5,
+              "max_hz": 2.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9945640128652489,
+            "offset_radians": 0.9134057533605721,
+            "unavailable_reason": null
+          },
+          "window": {
+            "window": {
+              "label": "held_out",
+              "start_seconds": 12.0,
+              "end_seconds": 36.0
+            },
+            "opportunities": 1125,
+            "status_counts": {
+              "selected": 1125,
+              "acquired": 0,
+              "tracking": 1125,
+              "reacquired": 0,
+              "missing": 0,
+              "ambiguous": 0,
+              "invalid": 0
+            },
+            "selected_fraction": 1.0,
+            "delivery_occupancy": {
+              "selected_seconds": 24.0,
+              "missing_seconds": 0.0,
+              "ambiguous_seconds": 0.0,
+              "invalid_seconds": 0.0,
+              "unavailable_seconds": 0.0
+            },
+            "unique_truth_opportunities": 1125,
+            "multiple_truth_opportunities": 0,
+            "no_truth_in_selector_opportunities": 0,
+            "no_active_modulation_opportunities": 0,
+            "unknown_truth_opportunities": 0,
+            "selected_without_active_fixture_modulation": 0,
+            "frequency_correct_selected": 1125,
+            "frequency_correct_fraction_of_unique_truth": 1.0,
+            "identity_changes": 0,
+            "adjacent_identity_changes": 0,
+            "frequency_error_hz": {
+              "count": 1125,
+              "mean_signed": -0.0009845433429546704,
+              "mean_absolute": 0.0264338074240249,
+              "rmse": 0.030433522333076415,
+              "maximum_absolute": 0.06553725153846157
+            },
+            "relative_frequency_error": {
+              "count": 1125,
+              "mean_signed": -0.0004922716714773352,
+              "mean_absolute": 0.01321690371201245,
+              "rmse": 0.015216761166538207,
+              "maximum_absolute": 0.032768625769230786
+            },
+            "raw_am_phase_difference": {
+              "count": 1125,
+              "wrapped_rmse_radians": 0.9192382622699755,
+              "mean_absolute_wrapped_radians": 0.9135719377027526,
+              "circular_mean_radians": 0.9136613472332134,
+              "resultant_length": 0.9948150770021703
+            },
+            "frozen_convention_phase_error": {
+              "count": 1125,
+              "wrapped_rmse_radians": 0.10190841515988701,
+              "mean_absolute_wrapped_radians": 0.09092779274158191,
+              "circular_mean_radians": 0.000255593872648727,
+              "resultant_length": 0.9948150770021705
+            }
+          },
+          "canonical_complete_case_sha256": "d81e0b39a59a3d70f8bcdf45b5da4707e89bc13dbf6e56f58fea2e4e2420a918"
+        },
+        {
+          "selector": "high",
+          "config": {
+            "selector": {
+              "source_id": "canonical.temporal-modes",
+              "min_hz": 2.5,
+              "max_hz": 3.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 37,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.5875330805781896,
+            "offset_radians": 1.0176108217730246,
+            "unavailable_reason": null
+          },
+          "window": {
+            "window": {
+              "label": "held_out",
+              "start_seconds": 12.0,
+              "end_seconds": 36.0
+            },
+            "opportunities": 1125,
+            "status_counts": {
+              "selected": 173,
+              "acquired": 0,
+              "tracking": 142,
+              "reacquired": 31,
+              "missing": 952,
+              "ambiguous": 0,
+              "invalid": 0
+            },
+            "selected_fraction": 0.1537777777777778,
+            "delivery_occupancy": {
+              "selected_seconds": 3.69066666666666,
+              "missing_seconds": 20.30933333333334,
+              "ambiguous_seconds": 0.0,
+              "invalid_seconds": 0.0,
+              "unavailable_seconds": 0.0
+            },
+            "unique_truth_opportunities": 1125,
+            "multiple_truth_opportunities": 0,
+            "no_truth_in_selector_opportunities": 0,
+            "no_active_modulation_opportunities": 0,
+            "unknown_truth_opportunities": 0,
+            "selected_without_active_fixture_modulation": 0,
+            "frequency_correct_selected": 0,
+            "frequency_correct_fraction_of_unique_truth": 0.0,
+            "identity_changes": 2,
+            "adjacent_identity_changes": 0,
+            "frequency_error_hz": {
+              "count": 173,
+              "mean_signed": 0.4282283000628768,
+              "mean_absolute": 0.4282283000628768,
+              "rmse": 0.4315333615307029,
+              "maximum_absolute": 0.4967370706486669
+            },
+            "relative_frequency_error": {
+              "count": 173,
+              "mean_signed": 0.1427427666876255,
+              "mean_absolute": 0.1427427666876255,
+              "rmse": 0.14384445384356764,
+              "maximum_absolute": 0.16557902354955556
+            },
+            "raw_am_phase_difference": {
+              "count": 173,
+              "wrapped_rmse_radians": 1.5876395284306992,
+              "mean_absolute_wrapped_radians": 1.2455824177864805,
+              "circular_mean_radians": 1.0757870618919212,
+              "resultant_length": 0.5855607322991393
+            },
+            "frozen_convention_phase_error": {
+              "count": 173,
+              "wrapped_rmse_radians": 1.0332684880156822,
+              "mean_absolute_wrapped_radians": 0.8010832592056013,
+              "circular_mean_radians": 0.05817624011890207,
+              "resultant_length": 0.5855607322991395
+            }
+          },
+          "canonical_complete_case_sha256": "d291a7944c15338e7187a702e49422fb885fc185d5316283c60f34695dbf2d60"
+        },
+        {
+          "selector": "broad",
+          "config": {
+            "selector": {
+              "source_id": "canonical.temporal-modes",
+              "min_hz": 1.5,
+              "max_hz": 3.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "window": {
+            "window": {
+              "label": "held_out",
+              "start_seconds": 12.0,
+              "end_seconds": 36.0
+            },
+            "opportunities": 1125,
+            "status_counts": {
+              "selected": 952,
+              "acquired": 0,
+              "tracking": 921,
+              "reacquired": 31,
+              "missing": 0,
+              "ambiguous": 173,
+              "invalid": 0
+            },
+            "selected_fraction": 0.8462222222222222,
+            "delivery_occupancy": {
+              "selected_seconds": 20.30933333333334,
+              "missing_seconds": 0.0,
+              "ambiguous_seconds": 3.69066666666666,
+              "invalid_seconds": 0.0,
+              "unavailable_seconds": 0.0
+            },
+            "unique_truth_opportunities": 0,
+            "multiple_truth_opportunities": 1125,
+            "no_truth_in_selector_opportunities": 0,
+            "no_active_modulation_opportunities": 0,
+            "unknown_truth_opportunities": 0,
+            "selected_without_active_fixture_modulation": 0,
+            "frequency_correct_selected": 0,
+            "frequency_correct_fraction_of_unique_truth": null,
+            "identity_changes": 0,
+            "adjacent_identity_changes": 0,
+            "frequency_error_hz": {
+              "count": 0,
+              "mean_signed": null,
+              "mean_absolute": null,
+              "rmse": null,
+              "maximum_absolute": null
+            },
+            "relative_frequency_error": {
+              "count": 0,
+              "mean_signed": null,
+              "mean_absolute": null,
+              "rmse": null,
+              "maximum_absolute": null
+            },
+            "raw_am_phase_difference": {
+              "count": 0,
+              "wrapped_rmse_radians": null,
+              "mean_absolute_wrapped_radians": null,
+              "circular_mean_radians": null,
+              "resultant_length": null
+            },
+            "frozen_convention_phase_error": {
+              "count": 0,
+              "wrapped_rmse_radians": null,
+              "mean_absolute_wrapped_radians": null,
+              "circular_mean_radians": null,
+              "resultant_length": null
+            }
+          },
+          "canonical_complete_case_sha256": "7a94881a11bc3f7cc03e1bc02ffbf5e1070fd6ed531f78c922de2c289bdf5e54"
+        }
+      ]
+    },
+    {
+      "variant": "recent_q1",
+      "raw_summary_file": "native-rhythm-support-recent-summary.json",
+      "raw_summary_sha256": "82ab99198a9db67f7258a720c3ef1f2f3e1bfc0899caed19a8f37ce837433a49",
+      "trace_file": "native-rhythm-support-recent-trace.jsonl",
+      "trace_sha256": "155d35ec3be72640446e6a3d05a0233d91c4ef14e29a344def3062a8005c84a9",
+      "shared_source_pcm_sha256": "61bd70d60e994537e721618b7f7aca5d02e60c853d99842108a9bb20c9645609",
+      "source_sha256": {
+        "cargo_lock": "3cf65f4cde80309479b107ac61765a893da99bb37e0873b53cc7947af22c36a1",
+        "controller": "923b5344c9b9c6ce6154249d2cb45833092af8a0b3ec526f539b2ff545a71d62",
+        "cycle_bank": "e6f0237f4f29f46349b42afa4b8b7762b410920980340c31edbf96a8d2d49e22",
+        "features": "8ef47c0fb3ec88b6f861419c58abcbbece8712b4e4d3cbc7c6a461022e3a7222",
+        "musical_observables": "579d1f247a802d39b47fbe1f08a84cf8fb2982f123d76a1d410849eb1d46ed8b",
+        "project_musical": "1535d593b1d45a5afba8f207f33c6a9f1a5347782603a1d3fe52ff981dbbe1d4",
+        "runner": "d8c35b1d37a305e212440fa648ed8c88734928d94e032f2bb82621e07ebde295",
+        "scoring": "bbe1256c47dd18da6d8a311a2f85289a6a696bb432d70c7c7ef198da280a4a6d",
+        "temporal_support": "fdf023ed09fce09e4566724c7f363a3d11a5190980be5c64d346fc48a8cb54b3",
+        "timebase": "8cc6f5e3e0663c802be8777c67b38e84d47c7dad41086eb6dbf1f0c669f193c6"
+      },
+      "effective_cycle_bank_config": {
+        "association_log_freq_tolerance": 0.18,
+        "association_phase_tolerance_rad": 2.356194490192345,
+        "birth_persistence": 3,
+        "death_persistence": 32,
+        "f_max_hz": 8.0,
+        "f_min_hz": 0.0625,
+        "free_run_max_observations": 24,
+        "frequency_smoothing": 0.25,
+        "max_denom": 8,
+        "max_modes": 8,
+        "max_numer": 8,
+        "merge_log_freq_tolerance": 0.025,
+        "merge_phase_tolerance_rad": 0.7853981633974483,
+        "missing_strength_decay": 0.9,
+        "phase_correction_gain": 0.65,
+        "q_cycles": 1.0,
+        "rational_ratio_tolerance": 0.02,
+        "relation_history_len": 32,
+        "scales_per_octave": 12,
+        "slope_smoothing": 0.2,
+        "strength_smoothing": 0.4,
+        "weak_threshold": 0.0001
+      },
+      "provider": {
+        "descriptors": [
+          {
+            "id": "canonical.compressed-rms",
+            "normalization": "unchanged features/2 log compression; zero maps to zero; no upper bound or recording normalization",
+            "provenance": [
+              {
+                "component": "adapter",
+                "version": "musical-observables/1"
+              },
+              {
+                "component": "analysis",
+                "version": "analysis/1"
+              },
+              {
+                "component": "features",
+                "version": "features/2"
+              }
+            ],
+            "sample_rate_hz": 48000,
+            "support": "newest causal 4096-sample RMS window; canonical startup zero padding",
+            "value_type": "compressed_rms_level"
+          },
+          {
+            "id": "canonical.recent-temporal-modes",
+            "normalization": "unchanged CycleBank phase, temporal Hz and strength; confidence and channel_support are separate scores in [0,1]",
+            "provenance": [
+              {
+                "component": "adapter",
+                "version": "musical-observables/1"
+              },
+              {
+                "component": "analysis",
+                "version": "analysis/1"
+              },
+              {
+                "component": "features",
+                "version": "features/2"
+              },
+              {
+                "component": "cycles",
+                "version": "cycle-bank/4"
+              },
+              {
+                "component": "temporal_evidence",
+                "version": "recent-temporal-evidence/1"
+              },
+              {
+                "component": "temporal_support",
+                "version": "temporal-support/1"
+              }
+            ],
+            "sample_rate_hz": 48000,
+            "support": "CycleBank q_cycles=1 with recursive history; three cycles of observed phase history fitted jointly to six canonical directional-rise channels; exact-zero current RMS veto; no per-mode acoustic-band attribution",
+            "value_type": "temporal_oscillation"
+          }
+        ],
+        "diagnostic_analysis_q": null,
+        "native_recipe_applicable": true,
+        "override_meaning": "an explicit --analysis-q changes only the legacy diagnostic bank; it is not a native prepared-source recipe and case recipe_identity is null",
+        "profile": "recent",
+        "recipe": {
+          "cycle_bank_config": {
+            "association_log_freq_tolerance": 0.18,
+            "association_phase_tolerance_rad": 2.356194490192345,
+            "birth_persistence": 3,
+            "death_persistence": 32,
+            "f_max_hz": 8.0,
+            "f_min_hz": 0.0625,
+            "free_run_max_observations": 24,
+            "frequency_smoothing": 0.25,
+            "max_denom": 8,
+            "max_modes": 8,
+            "max_numer": 8,
+            "merge_log_freq_tolerance": 0.025,
+            "merge_phase_tolerance_rad": 0.7853981633974483,
+            "missing_strength_decay": 0.9,
+            "phase_correction_gain": 0.65,
+            "q_cycles": 1.0,
+            "rational_ratio_tolerance": 0.02,
+            "relation_history_len": 32,
+            "scales_per_octave": 12,
+            "slope_smoothing": 0.2,
+            "strength_smoothing": 0.4,
+            "weak_threshold": 0.0001
+          },
+          "cycle_bank_version": "cycle-bank/4",
+          "temporal_support": {
+            "amplitude_units": "unchanged canonical directional-rise units",
+            "canonical_hop_samples": 1024,
+            "canonical_sample_rate_hz": 48000,
+            "channel_policy": "at least one channel independently passes both amplitude and partial fit",
+            "configured_maximum_frequency_hz": 8.0,
+            "configured_maximum_modes": 8,
+            "configured_minimum_frequency_hz": 0.0625,
+            "exact_zero_rms_veto": "adapter-owned; this helper receives temporal input only",
+            "maximum_channels": 6,
+            "maximum_history_hops": 4096,
+            "maximum_modes": 8,
+            "minimum_component_amplitude": 0.0002,
+            "minimum_partial_r_squared": 0.25,
+            "minimum_reduced_residual_energy": 1e-30,
+            "minimum_residual_degrees_of_freedom": 2,
+            "missing_phase_policy": "target unavailable; nuisance mode omitted unless its complete requested history is observed",
+            "not_statistical_probability": true,
+            "nuisance_basis": "DC plus complete-history current candidate phase pairs",
+            "nuisance_factorization": "column-normalized pivoted modified Gram-Schmidt with two-pass reorthogonalization",
+            "nuisance_normalized_residual_norm_floor": 1e-06,
+            "partial_fit": "(RSS_without_target - RSS_with_target) / RSS_without_target, per channel",
+            "phase_basis": "cos/sin of past observed phases for the same mode ID; no backward extrapolation or future refit",
+            "target_min_singular_value_over_sqrt_half_samples": 0.01,
+            "version": "temporal-support/1",
+            "window_bounds": "exclusive start boundary through inclusive end boundary; one input per canonical hop",
+            "window_cycles": 3.0,
+            "window_samples": "ceil(window_cycles / (current_frequency_hz * canonical_hop_seconds))"
+          },
+          "version": "recent-temporal-evidence/1",
+          "zero_level_policy": "no current temporal evidence when the canonical RMS window is exactly zero"
+        },
+        "source_id": "canonical.recent-temporal-modes"
+      },
+      "cases": [
+        {
+          "selector": "low",
+          "config": {
+            "selector": {
+              "source_id": "canonical.recent-temporal-modes",
+              "min_hz": 1.5,
+              "max_hz": 2.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 281,
+            "distinct_identity_count": 1,
+            "resultant_length": 0.9945640128652489,
+            "offset_radians": 0.9134057533605721,
+            "unavailable_reason": null
+          },
+          "window": {
+            "window": {
+              "label": "held_out",
+              "start_seconds": 12.0,
+              "end_seconds": 36.0
+            },
+            "opportunities": 1125,
+            "status_counts": {
+              "selected": 1125,
+              "acquired": 0,
+              "tracking": 1125,
+              "reacquired": 0,
+              "missing": 0,
+              "ambiguous": 0,
+              "invalid": 0
+            },
+            "selected_fraction": 1.0,
+            "delivery_occupancy": {
+              "selected_seconds": 24.0,
+              "missing_seconds": 0.0,
+              "ambiguous_seconds": 0.0,
+              "invalid_seconds": 0.0,
+              "unavailable_seconds": 0.0
+            },
+            "unique_truth_opportunities": 1125,
+            "multiple_truth_opportunities": 0,
+            "no_truth_in_selector_opportunities": 0,
+            "no_active_modulation_opportunities": 0,
+            "unknown_truth_opportunities": 0,
+            "selected_without_active_fixture_modulation": 0,
+            "frequency_correct_selected": 1125,
+            "frequency_correct_fraction_of_unique_truth": 1.0,
+            "identity_changes": 0,
+            "adjacent_identity_changes": 0,
+            "frequency_error_hz": {
+              "count": 1125,
+              "mean_signed": -0.0009845433429546704,
+              "mean_absolute": 0.0264338074240249,
+              "rmse": 0.030433522333076415,
+              "maximum_absolute": 0.06553725153846157
+            },
+            "relative_frequency_error": {
+              "count": 1125,
+              "mean_signed": -0.0004922716714773352,
+              "mean_absolute": 0.01321690371201245,
+              "rmse": 0.015216761166538207,
+              "maximum_absolute": 0.032768625769230786
+            },
+            "raw_am_phase_difference": {
+              "count": 1125,
+              "wrapped_rmse_radians": 0.9192382622699755,
+              "mean_absolute_wrapped_radians": 0.9135719377027526,
+              "circular_mean_radians": 0.9136613472332134,
+              "resultant_length": 0.9948150770021703
+            },
+            "frozen_convention_phase_error": {
+              "count": 1125,
+              "wrapped_rmse_radians": 0.10190841515988701,
+              "mean_absolute_wrapped_radians": 0.09092779274158191,
+              "circular_mean_radians": 0.000255593872648727,
+              "resultant_length": 0.9948150770021705
+            }
+          },
+          "canonical_complete_case_sha256": "09cab4a67b54282a6b8d4d25be782d69792e7958938b64fe62aa3794e95f5899"
+        },
+        {
+          "selector": "high",
+          "config": {
+            "selector": {
+              "source_id": "canonical.recent-temporal-modes",
+              "min_hz": 2.5,
+              "max_hz": 3.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "window": {
+            "window": {
+              "label": "held_out",
+              "start_seconds": 12.0,
+              "end_seconds": 36.0
+            },
+            "opportunities": 1125,
+            "status_counts": {
+              "selected": 0,
+              "acquired": 0,
+              "tracking": 0,
+              "reacquired": 0,
+              "missing": 1125,
+              "ambiguous": 0,
+              "invalid": 0
+            },
+            "selected_fraction": 0.0,
+            "delivery_occupancy": {
+              "selected_seconds": 0.0,
+              "missing_seconds": 24.0,
+              "ambiguous_seconds": 0.0,
+              "invalid_seconds": 0.0,
+              "unavailable_seconds": 0.0
+            },
+            "unique_truth_opportunities": 1125,
+            "multiple_truth_opportunities": 0,
+            "no_truth_in_selector_opportunities": 0,
+            "no_active_modulation_opportunities": 0,
+            "unknown_truth_opportunities": 0,
+            "selected_without_active_fixture_modulation": 0,
+            "frequency_correct_selected": 0,
+            "frequency_correct_fraction_of_unique_truth": 0.0,
+            "identity_changes": 0,
+            "adjacent_identity_changes": 0,
+            "frequency_error_hz": {
+              "count": 0,
+              "mean_signed": null,
+              "mean_absolute": null,
+              "rmse": null,
+              "maximum_absolute": null
+            },
+            "relative_frequency_error": {
+              "count": 0,
+              "mean_signed": null,
+              "mean_absolute": null,
+              "rmse": null,
+              "maximum_absolute": null
+            },
+            "raw_am_phase_difference": {
+              "count": 0,
+              "wrapped_rmse_radians": null,
+              "mean_absolute_wrapped_radians": null,
+              "circular_mean_radians": null,
+              "resultant_length": null
+            },
+            "frozen_convention_phase_error": {
+              "count": 0,
+              "wrapped_rmse_radians": null,
+              "mean_absolute_wrapped_radians": null,
+              "circular_mean_radians": null,
+              "resultant_length": null
+            }
+          },
+          "canonical_complete_case_sha256": "79aa2e641a3328ad0e2d2137ef221459d0b5ea996936399b71a99c5f47c48303"
+        },
+        {
+          "selector": "broad",
+          "config": {
+            "selector": {
+              "source_id": "canonical.recent-temporal-modes",
+              "min_hz": 1.5,
+              "max_hz": 3.5,
+              "min_confidence": 0.2
+            },
+            "projection": "normalized_cosine",
+            "smoothing_time_constant_seconds": 0.005333333333333333
+          },
+          "calibration": {
+            "start_seconds": 6.0,
+            "freeze_seconds": 12.0,
+            "count": 0,
+            "distinct_identity_count": 0,
+            "resultant_length": null,
+            "offset_radians": null,
+            "unavailable_reason": "insufficient_prefix_samples"
+          },
+          "window": {
+            "window": {
+              "label": "held_out",
+              "start_seconds": 12.0,
+              "end_seconds": 36.0
+            },
+            "opportunities": 1125,
+            "status_counts": {
+              "selected": 1125,
+              "acquired": 0,
+              "tracking": 1125,
+              "reacquired": 0,
+              "missing": 0,
+              "ambiguous": 0,
+              "invalid": 0
+            },
+            "selected_fraction": 1.0,
+            "delivery_occupancy": {
+              "selected_seconds": 24.0,
+              "missing_seconds": 0.0,
+              "ambiguous_seconds": 0.0,
+              "invalid_seconds": 0.0,
+              "unavailable_seconds": 0.0
+            },
+            "unique_truth_opportunities": 0,
+            "multiple_truth_opportunities": 1125,
+            "no_truth_in_selector_opportunities": 0,
+            "no_active_modulation_opportunities": 0,
+            "unknown_truth_opportunities": 0,
+            "selected_without_active_fixture_modulation": 0,
+            "frequency_correct_selected": 0,
+            "frequency_correct_fraction_of_unique_truth": null,
+            "identity_changes": 0,
+            "adjacent_identity_changes": 0,
+            "frequency_error_hz": {
+              "count": 0,
+              "mean_signed": null,
+              "mean_absolute": null,
+              "rmse": null,
+              "maximum_absolute": null
+            },
+            "relative_frequency_error": {
+              "count": 0,
+              "mean_signed": null,
+              "mean_absolute": null,
+              "rmse": null,
+              "maximum_absolute": null
+            },
+            "raw_am_phase_difference": {
+              "count": 0,
+              "wrapped_rmse_radians": null,
+              "mean_absolute_wrapped_radians": null,
+              "circular_mean_radians": null,
+              "resultant_length": null
+            },
+            "frozen_convention_phase_error": {
+              "count": 0,
+              "wrapped_rmse_radians": null,
+              "mean_absolute_wrapped_radians": null,
+              "circular_mean_radians": null,
+              "resultant_length": null
+            }
+          },
+          "canonical_complete_case_sha256": "0b2898549cc6f75ac79ccc2956ae50b34758c4f6aea198b80bb47f9be870c581"
+        }
+      ]
+    }
+  ]
+}

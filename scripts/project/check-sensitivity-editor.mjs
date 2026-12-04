@@ -54,7 +54,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#project-title').value === 'Integrated choreography');
   await idle();
   let session = await state();
-  assert.equal(session.project.version, 6);
+  assert.equal(session.project.version, 7);
   assert(session.project.instrument.scale_twist_path.geometry.sensitivity_metric);
   assert.equal(await page.locator('#selected-id').textContent(), 'julia.scale');
   assert.deepEqual(await page.locator('#lane-list .lane-button').evaluateAll(nodes => nodes.slice(0, 3).map(node => node.dataset.laneId)),

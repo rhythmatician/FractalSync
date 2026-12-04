@@ -103,7 +103,7 @@ pub(crate) fn compile(
             SourceProvider::Authored { .. } => {
                 sources.insert(id.clone(), Source::Authored(controls[id].clone()));
             }
-            SourceProvider::AudioRms { .. } => {
+            SourceProvider::AudioRms { .. } | SourceProvider::AudioRhythm { .. } => {
                 used_audio.insert(id.clone());
                 if let Some(prepared) = audio.get(id) {
                     prepared.validate()?;
@@ -161,7 +161,7 @@ pub(crate) fn compile(
                 project.duration_seconds,
                 &mut breakpoints,
             )?,
-            SourceProvider::AudioRms { .. } => {
+            SourceProvider::AudioRms { .. } | SourceProvider::AudioRhythm { .. } => {
                 if let Some(audio) = dependency_audio.get(&binding.source_id) {
                     for seconds in audio
                         .observation_times()

@@ -69,15 +69,15 @@ impl Policy {
             channels: vec![
                 AnalyticBankChannelConfig {
                     acoustic: narrow.config(acoustic),
-                    modulation: Some(child.config(modulation)),
+                    modulation: vec![child.config(modulation)],
                 },
                 AnalyticBankChannelConfig {
                     acoustic: middle,
-                    modulation: Some(child.config(modulation)),
+                    modulation: vec![child.config(modulation)],
                 },
                 AnalyticBankChannelConfig {
                     acoustic: broad.config(acoustic),
-                    modulation: None,
+                    modulation: vec![],
                 },
             ],
         }

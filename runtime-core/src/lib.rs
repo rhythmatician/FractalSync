@@ -28,12 +28,19 @@ pub mod controller;
 pub mod features;
 pub mod timebase;
 pub mod musical_transport;
+pub mod musical_observables;
+pub mod temporal_support;
+pub mod project_musical;
 
 pub mod julia_spiral_overlay;
 #[cfg(feature = "experimental-analytic-band")]
 pub mod analytic_band;
 #[cfg(feature = "experimental-analytic-band")]
 pub mod analytic_bank;
+#[cfg(feature = "experimental-analytic-band")]
+pub mod auditory_layout;
+#[cfg(feature = "experimental-analytic-band")]
+pub mod phase_harmonic;
 pub mod cycle_bank;
 pub mod two_source_gesture;
 pub mod visual_metrics;

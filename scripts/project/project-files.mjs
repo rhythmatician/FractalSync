@@ -10,7 +10,11 @@ import {Transform} from 'node:stream';
 
 export const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const maxDocumentBytes = 16 * 1024 * 1024;
+export const maxAudioCacheBytes = 128 * 1024 * 1024;
 export const maxAssetBytes = 1024 * 1024 * 1024;
+
+// Host capability dispatch only. Rust owns provider validation and analysis.
+export const isAudioProvider = provider => ['audio_rms', 'audio_rhythm'].includes(provider?.kind);
 
 export function projectName(value) {
   if (typeof value !== 'string' || !value.trim()) throw Error('Enter a project filename.');
@@ -149,7 +153,7 @@ export async function prepareAudio(engine,project,root) {
   // Media decoding is a host capability, but its version and channel/downmix
   // recipe still affect the PCM consumed by the Rust provider. Do not reuse a
   // cache produced by a different decoder build.
-  const hasAudio=project.source_bindings.some(b=>b.provider.kind==='audio_rms');
+  const hasAudio=project.source_bindings.some(b=>isAudioProvider(b.provider));
   const decoder=hasAudio?createHash('sha256').update('native-decode/1:mono:f32le:native-rate\n'+(await Promise.all(['ffmpeg','ffprobe'].map(command=>runProcess(command,['-version'])))).join('\n')).digest('hex'):'';
   const decoded=new Map();
   const verified=new Map();
@@ -157,7 +161,7 @@ export async function prepareAudio(engine,project,root) {
   try {
     for (const binding of project.source_bindings) {
       const provider=binding.provider;
-      if (provider.kind!=='audio_rms') continue;
+      if (!isAudioProvider(provider)) continue;
       const asset=project.assets.find(a=>a.id===provider.asset_id);
       if (!asset) throw Error(`Missing audio asset for ${binding.source_id}.`);
       // Authenticate the source even on cache hits. An old analysis file is not
@@ -167,7 +171,7 @@ export async function prepareAudio(engine,project,root) {
       const {key}=await engine.request({op:'audio_key',source_id:binding.source_id});
       const cacheKey=createHash('sha256').update(`${key}:${decoder}`).digest('hex');
       const cache_path=join(cacheRoot,`${cacheKey}.json`);
-      if (await stat(cache_path).then(s=>s.size<=maxDocumentBytes).catch(()=>false)) {
+      if (await stat(cache_path).then(s=>s.size<=maxAudioCacheBytes).catch(()=>false)) {
         try {
           results.push(await engine.request({op:'audio',source_id:binding.source_id,cache_path,pcm_path:'',sample_rate:0}));
           continue;

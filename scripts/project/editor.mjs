@@ -8,6 +8,7 @@ import { createMapPreview, mapAxis, mapHandleKey, mapLayerColor, renderMapHandle
 const $ = selector => document.querySelector(selector);
 const svgNS = 'http://www.w3.org/2000/svg';
 const permeabilityId = 'map.shore_permeability';
+const isAudioProvider = provider => ['audio_rms', 'audio_rhythm'].includes(provider?.kind);
 const exportMode = new URLSearchParams(location.search).has('export');
 const clone = value => structuredClone(value);
 const uid = prefix => `${prefix}.${crypto.randomUUID()}`;
@@ -350,12 +351,12 @@ function renderAssets() {
     else if (assets.length > 1) row.append(el('button', { className: 'small', text: activeAudioId === asset.id ? 'Monitor' : 'Listen', disabled: activeAudioId === asset.id, onClick: () => { pause(); activeAudioId = asset.id; renderAssets(); status(`Monitoring ${asset.name}`); } }));
     container.append(row);
   }
-  const audioSources = project().source_bindings.filter(item => item.provider.kind === 'audio_rms');
+  const audioSources = project().source_bindings.filter(item => isAudioProvider(item.provider));
   const requiredAssets = new Set(audioSources.map(item => item.provider.asset_id));
   const missingAudio = assets.some(asset => requiredAssets.has(asset.id) && ['missing', 'unresolved', 'mismatch'].includes(assetStatus(asset.id)));
   $('#prepare-audio').disabled = !audioSources.length || preparing || missingAudio;
   $('#prepare-audio').textContent = preparing ? 'Preparing audio…' : 'Prepare audio analysis';
-  $('#audio-status').textContent = missingAudio ? 'Relink the missing audio used by an RMS source before preparing analysis.' : audioSources.length ? session.prepared ? 'Audio analysis is ready.' : 'Prepare after adding or changing an audio source.' : assets.length ? 'Add an Audio RMS source to use this recording as modulation.' : 'Import a song for playback. Add RMS sources to drive controls from its audio.';
+  $('#audio-status').textContent = missingAudio ? 'Relink the missing audio used by a source before preparing analysis.' : audioSources.length ? session.prepared ? 'Audio analysis is ready.' : 'Prepare after adding or changing an audio source.' : assets.length ? 'Add an Audio RMS or observed rhythm source to use this recording as modulation.' : 'Import a song for playback. Add an audio source to drive controls from its recording.';
   if (!assets.some(asset => asset.id === activeAudioId)) activeAudioId = assets[0]?.id ?? null;
   const audio = $('#audio');
   const desired = activeAudioId && !['missing', 'unresolved', 'mismatch'].includes(assetStatus(activeAudioId)) ? `/api/media/${encodeURIComponent(activeAudioId)}` : '';
@@ -371,8 +372,8 @@ function renderSources() {
   if (!project().routing.sources.length) container.append(empty('No sources yet'));
   for (const source of project().routing.sources) {
     const provider = binding(source.id)?.provider;
-    const description = provider?.kind === 'audio_rms' ? `${provider.band} band · RMS` : provider?.value?.kind === 'envelope' ? 'Authored envelope' : 'Authored control';
-    container.append(el('button', { className: `list-item${selection.kind === 'source' && selection.id === source.id ? ' active' : ''}`, onClick: () => choose('source', source.id) }, [el('span', { className: 'item-symbol', text: provider?.kind === 'audio_rms' ? '≋' : '∿' }), el('span', { className: 'item-copy' }, [el('span', { className: 'item-label', text: source.label }), el('span', { className: 'item-meta', text: description })])]));
+    const description = provider?.kind === 'audio_rhythm' ? `${number(provider.config.selector.min_hz)}–${number(provider.config.selector.max_hz)} Hz · observed rhythm` : provider?.kind === 'audio_rms' ? `${provider.band} band · RMS` : provider?.value?.kind === 'envelope' ? 'Authored envelope' : 'Authored control';
+    container.append(el('button', { className: `list-item${selection.kind === 'source' && selection.id === source.id ? ' active' : ''}`, onClick: () => choose('source', source.id) }, [el('span', { className: 'item-symbol', text: isAudioProvider(provider) ? '≋' : '∿' }), el('span', { className: 'item-copy' }, [el('span', { className: 'item-label', text: source.label }), el('span', { className: 'item-meta', text: description })])]));
   }
 }
 function renderMarkers() {
@@ -432,6 +433,12 @@ function updateRouteInspection(frame, route) {
   const layer = frame?.parameter_stacks?.[route.parameter_id]?.layers?.find(value => value.route_id === route.id);
   $('#route-source-state').textContent = state;
   $('#route-source-value').textContent = number(sourceSample(sample));
+  const evidence = $('#route-rhythm-evidence');
+  if (evidence) {
+    const diagnostic = session?.prepared ? frame?.source_diagnostics?.[route.source_id] : undefined;
+    evidence.textContent = rhythmEvidenceLabel(diagnostic);
+    evidence.title = diagnostic?.selection?.status === 'invalid' ? diagnostic.selection.reason : '';
+  }
   $('#route-before').textContent = number(layer?.before);
   $('#route-after').textContent = number(layer?.after);
 }
@@ -446,10 +453,12 @@ function renderInspector() {
   $('#lane-caption').textContent = selection.kind === 'route' ? `${item.label} · depth` : item.label;
   if (item.route) {
     const source = project().routing.sources.find(value => value.id === item.route.source_id);
+    const provider = project().source_bindings.find(value => value.source_id === item.route.source_id)?.provider;
     container.append(el('div', { className: 'connection-summary' }, [el('span', { text: source?.label ?? item.route.source_id }), document.createTextNode(' → '), el('span', { text: destinationLabel(item.route.parameter_id) })]));
     container.append(inspectorSection('At playhead', [
       el('div', { className: 'value-summary' }, [el('span', { text: 'Source state' }), el('output', { id: 'route-source-state' })]),
       el('div', { className: 'value-summary' }, [el('span', { text: 'Source value' }), el('output', { id: 'route-source-value' })]),
+      ...(provider?.kind === 'audio_rhythm' ? [el('div', { className: 'value-summary' }, [el('span', { text: 'Rhythm evidence' }), el('output', { id: 'route-rhythm-evidence' })])] : []),
       el('div', { className: 'value-summary' }, [el('span', { text: 'Before connection' }), el('output', { id: 'route-before' })]),
       el('div', { className: 'value-summary' }, [el('span', { text: 'After connection' }), el('output', { id: 'route-after' })]),
       el('p', { className: 'hint', text: 'Values come from the compiled project at the playhead. A dash means that projection is unavailable.' }),
@@ -462,6 +471,7 @@ function renderInspector() {
   if (item.authoredId === permeabilityId) container.append(el('p', { className: 'hint', text: 'Higher permeability limits sensitivity more strongly, making sensitive regions easier to traverse. Automate this control or connect a source to change it through the song. The native planner keeps the authored Map nodes and their arrival times.' }));
   if (item.map) renderMapInspector(container, item);
   else if (selection.kind === 'source' && item.sourceBinding?.provider.kind === 'audio_rms') renderAudioInspector(container, item);
+  else if (selection.kind === 'source' && item.sourceBinding?.provider.kind === 'audio_rhythm') renderRhythmInspector(container, item);
   else renderAuthoredInspector(container, item);
   if (item.legacyMap) container.append(inspectorSection('Legacy Cartesian path', [
     el('p', { className: 'hint', text: 'This project keeps its original Cartesian automation. Converting a constant c position creates one shared Map Surface path. Existing animated paths and Cartesian input routes require an explicit migration.' }),
@@ -504,6 +514,61 @@ function renderAudioInspector(container, item) {
     el('p', { className: 'hint', text: 'Crossover, RMS and normalization are evaluated by the Rust runtime. These settings affect every connection from this source.' }),
     el('div', { className: 'value-summary' }, [el('span', { text: 'Current source' }), el('output', { id: 'inspector-source', text: number(sourceSample(lastFrame?.sources?.[item.source.id])) })]),
   ]));
+}
+function renderRhythmInspector(container, item) {
+  const provider = item.sourceBinding.provider, config = provider.config;
+  const update = change => transact(p => change(selected(p).sourceBinding.provider), 'Rhythm source updated · prepare analysis to audition');
+  const selectorInput = (key, caption, limits) => field(caption, numericInput(config.selector[key], value => update(current => { current.config.selector[key] = value; }), { ...limits, 'aria-label': caption }));
+  container.append(inspectorSection('Observed rhythm · experimental', [
+    field('Audio asset', selectInput(project().assets.map(asset => [asset.id, asset.name]), provider.asset_id, value => update(current => { current.asset_id = value; }))),
+    field('Evidence profile', selectInput([
+      ['canonical.recent-temporal-modes', 'Recent evidence'],
+      ['canonical.temporal-modes', 'Legacy evidence'],
+    ], config.selector.source_id, value => update(current => { current.config.selector.source_id = value; }), { 'aria-label': 'Evidence profile' })),
+    selectorInput('min_hz', 'Minimum rhythm frequency (Hz)', { min: 0.0625, max: 8 }),
+    selectorInput('max_hz', 'Maximum rhythm frequency (Hz)', { min: 0.0625, max: 8 }),
+    selectorInput('min_confidence', 'Minimum confidence', { min: 0, max: 1 }),
+    field('Phase projection', selectInput([['normalized_cosine', 'Normalized cosine · 0–1']], config.projection, value => update(current => { current.config.projection = value; }))),
+    field('Smoothing time constant (ms)', numericInput(config.smoothing_time_constant_seconds * 1000, value => update(current => { current.config.smoothing_time_constant_seconds = value / 1000; }), { min: 1000 / 48000, 'aria-label': 'Smoothing time constant (ms)' })),
+    el('p', { className: 'hint', text: 'Legacy evidence is the default. Recent evidence is experimental and can miss a weaker simultaneous rhythm. Changing the profile requires preparing audio again.' }),
+    el('p', { className: 'hint', text: 'The selected mode’s phase drives the projection. Four causal smoothing stages have a mean filter delay of four times the time constant. Missing or ambiguous rhythm releases the output toward zero; the confidence threshold selects admissible modes, and route depth controls their influence.' }),
+  ]));
+  const values = [
+    ['Selection', 'selection-state'], ['Frequency (Hz)', 'frequency'], ['Phase (rad)', 'phase'],
+    ['Strength', 'strength'], ['Confidence', 'confidence'], ['Channel support', 'support'],
+    ['Latest observation', 'observation'], ['Available at', 'available'],
+    ['Projection target', 'target'], ['Smoothed output', 'value'],
+  ];
+  container.append(inspectorSection('At playhead', [
+    ...values.map(([label, key]) => el('div', { className: 'value-summary' }, [el('span', { text: label }), el('output', { id: `rhythm-${key}`, text: '—' })])),
+    el('p', { className: 'hint', text: 'Phase and frequency belong to the displayed observation. Seeking reads the prepared causal history. A dash means that evidence is unavailable.' }),
+  ]));
+  updateRhythmInspection(lastFrame, item.source.id);
+}
+function rhythmEvidenceLabel(diagnostic) {
+  const selection = diagnostic?.selection;
+  const labels = { acquired: 'Acquired', tracking: 'Tracking', reacquired: 'Reacquired', missing: 'Missing', ambiguous: 'Ambiguous', invalid: 'Invalid' };
+  const state = !diagnostic ? (session?.prepared ? 'Unavailable' : 'Not prepared') : diagnostic.ended ? 'Ended' : !selection ? 'Pending' : labels[selection.status] ?? 'Unavailable';
+  return state + (selection?.status === 'ambiguous' && !diagnostic?.ended ? ` · ${selection.eligible_count} candidates` : '');
+}
+function updateRhythmInspection(frame, sourceId) {
+  const diagnostic = session?.prepared ? frame?.source_diagnostics?.[sourceId] : undefined;
+  const selection = diagnostic?.selection;
+  const value = diagnostic?.ended ? undefined : selection?.value;
+  const stamp = value => value && Number.isFinite(value.sample_index) && value.sample_rate_hz > 0
+    ? `${number(value.sample_index / value.sample_rate_hz)} s · epoch ${value.stream_epoch}` : '—';
+  const text = {
+    'selection-state': rhythmEvidenceLabel(diagnostic),
+    frequency: number(value?.frequency_hz), phase: number(value?.phase_radians),
+    strength: number(value?.strength), confidence: number(value?.confidence), support: number(value?.channel_support),
+    observation: stamp(diagnostic?.observation), available: stamp(diagnostic?.available),
+    target: number(diagnostic?.target), value: number(diagnostic?.value),
+  };
+  for (const [key, value] of Object.entries(text)) {
+    const output = $(`#rhythm-${key}`);
+    if (output) output.textContent = value;
+  }
+  if ($('#rhythm-selection-state')) $('#rhythm-selection-state').title = selection?.status === 'invalid' ? selection.reason : '';
 }
 function installMapDraft(candidate, result) {
   if (!result.project?.instrument?.c_path && !result.project?.instrument?.scale_twist_path) throw new Error('The runtime did not return an editable Map path.');
@@ -735,7 +800,7 @@ function convertSpline({ clock, coordinate, continuation }) {
 }
 function addKey(time, value) {
   const item = selected();
-  if (!item?.editable || (selection.kind === 'source' && item.sourceBinding?.provider.kind === 'audio_rms') || item.descriptor?.automation_eligible === false) return;
+  if (!item?.editable || (selection.kind === 'source' && isAudioProvider(item.sourceBinding?.provider)) || item.descriptor?.automation_eligible === false) return;
   const id = uid('node');
   const selectAdded = ok => { if (ok) { selectedKeys = new Set([id]); syncMapSelection(); renderInspector(); renderTimeline(); void refreshPinnedMap({ fit: true }); } };
   if (item.map) {
@@ -949,6 +1014,7 @@ const previewSampler = createPreviewSampler({
     if ($('#inspector-resolved')) $('#inspector-resolved').textContent = number(selectedResolved(frame));
     for (const output of document.querySelectorAll('[data-dsp-value]')) output.textContent = number(frame.authored?.[output.dataset.dspValue]);
     if ($('#inspector-source')) $('#inspector-source').textContent = number(sourceSample(frame.sources?.[selection.id]));
+    if ($('#rhythm-selection-state')) updateRhythmInspection(frame, selection.id);
     if ($('#route-source-state')) updateRouteInspection(frame, selected().route);
     for (const cell of document.querySelectorAll('[data-route-depth]')) cell.textContent = `${number(frame.authored?.[cell.dataset.routeDepth])}${cell.dataset.automated === 'true' ? ' ∿' : ''}`;
     for (const cell of document.querySelectorAll('[data-route-state]')) {
@@ -1445,10 +1511,22 @@ function openSourceDialog(kind = 'authored') {
   sourceTypeChanged(); $('#source-dialog').showModal();
 }
 function sourceTypeChanged() {
-  const audio = $('#source-type').value === 'audio_rms';
+  const kind = $('#source-type').value, audio = isAudioProvider({ kind }), rhythm = kind === 'audio_rhythm';
   $('#source-audio-fields').hidden = !audio;
-  $('#source-hint').textContent = audio ? 'Causal crossover and RMS analysis of a linked recording. Prepare analysis before auditioning.' : 'A normalized 0–1 control with a constant value or an editable Bézier curve.';
+  $('#source-asset').disabled = !audio;
+  $('#source-rms-fields').hidden = kind !== 'audio_rms';
+  $('#source-band').disabled = kind !== 'audio_rms';
+  $('#source-rhythm-fields').hidden = !rhythm;
+  for (const input of $('#source-rhythm-fields').querySelectorAll('input,select')) {
+    input.disabled = !rhythm;
+    input.required = rhythm;
+  }
+  $('#source-hint').textContent = rhythm
+    ? 'Select one observed temporal mode in this frequency range. Missing or ambiguous evidence remains visible. Prepare analysis before auditioning.'
+    : audio ? 'Causal crossover and RMS analysis of a linked recording. Prepare analysis before auditioning.'
+      : 'A normalized 0–1 control with a constant value or an editable Bézier curve.';
 }
+
 function openRouteDialog() {
   if (!project().routing.sources.length) { openSourceDialog(); status('Add a source first, then connect it'); return; }
   $('#route-source').replaceChildren(...optionList(project().routing.sources.map(item => [item.id, item.label])));
@@ -1565,12 +1643,21 @@ async function initialize() {
   $('#source-type').onchange = sourceTypeChanged;
   $('#source-form').onsubmit = async event => {
     event.preventDefault(); const id = uid('source'); const kind = $('#source-type').value;
-    if (kind === 'audio_rms' && !$('#source-asset').value) { showError('Import an audio asset before adding an RMS source.'); return; }
+    if (isAudioProvider({ kind }) && !$('#source-asset').value) { showError('Import an audio asset before adding an audio source.'); return; }
     const result = await transact(p => {
       p.routing.sources.push({ id, label: $('#source-name').value.trim(), port: { kind: 'control', semantic: 'normalized_level', unit: 'normalized_amplitude', bounds: { min: 0, max: 1 } }, clock: { kind: 'song_seconds' }, provenance: { kind: 'live' } });
-      const provider = kind === 'authored' ? { kind, value: { kind: 'constant', value: .5 } } : { kind, asset_id: $('#source-asset').value, band: $('#source-band').value, low_hz: 250, high_hz: 2000, rms_window_seconds: .045, normalization_gain: 4 };
+      const provider = kind === 'authored' ? { kind, value: { kind: 'constant', value: .5 } }
+        : kind === 'audio_rhythm' ? {
+          kind, asset_id: $('#source-asset').value,
+          config: {
+            selector: { source_id: 'canonical.temporal-modes', min_hz: Number($('#source-rhythm-min-hz').value), max_hz: Number($('#source-rhythm-max-hz').value), min_confidence: Number($('#source-rhythm-confidence').value) },
+            projection: $('#source-rhythm-projection').value,
+            smoothing_time_constant_seconds: Number($('#source-rhythm-smoothing-ms').value) / 1000,
+          },
+        }
+          : { kind, asset_id: $('#source-asset').value, band: $('#source-band').value, low_hz: 250, high_hz: 2000, rms_window_seconds: .045, normalization_gain: 4 };
       p.source_bindings.push({ source_id: id, provider });
-    }, kind === 'audio_rms' ? 'Audio source added · prepare analysis to audition' : 'Authored source added');
+    }, isAudioProvider({ kind }) ? 'Audio source added · prepare analysis to audition' : 'Authored source added');
     if (result) { $('#source-dialog').close(); choose('source', id); }
   };
   $('#add-route').onclick = openRouteDialog;

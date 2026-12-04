@@ -1,4 +1,4 @@
-//! Small opt-in bank of analytic bands and optional squared-envelope children.
+//! Opt-in bank of acoustic bands and parallel squared-envelope children.
 //!
 //! All public output positions use the root PCM clock. A child starts at the
 //! first history-ready acoustic output, then consumes every power sample,
@@ -13,13 +13,34 @@ use crate::analytic_band::{
 };
 use serde::{Deserialize, Serialize};
 
-pub const ANALYTIC_BANK_VERSION: &str = "analytic-bank/1";
+pub const ANALYTIC_BANK_VERSION: &str = "analytic-bank/2";
+
+/// V1 configuration used one optional child. Accept that input without
+/// changing its numerical meaning; always serialize the canonical V2 array.
+fn deserialize_modulation<'de, D>(deserializer: D) -> Result<Vec<AnalyticBandConfig>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Children {
+        Many(Vec<AnalyticBandConfig>),
+        Legacy(Option<AnalyticBandConfig>),
+    }
+    Ok(match Children::deserialize(deserializer)? {
+        Children::Many(children) => children,
+        Children::Legacy(child) => child.into_iter().collect(),
+    })
+}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AnalyticBankChannelConfig {
     pub acoustic: AnalyticBandConfig,
-    pub modulation: Option<AnalyticBandConfig>,
+    /// Ordered parallel children, all consuming the same ready power stream.
+    /// Legacy object/null input is accepted as one/zero children.
+    #[serde(default, deserialize_with = "deserialize_modulation")]
+    pub modulation: Vec<AnalyticBandConfig>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -34,7 +55,8 @@ pub struct AnalyticBankConfig {
 pub struct AnalyticBankChannelOutput {
     pub acoustic: Vec<AnalyticBandSample>,
     /// Availability and phase-origin indices are mapped to the ROOT clock.
-    pub modulation: Vec<AnalyticBandSample>,
+    /// Child order matches the configuration, even when samples are empty.
+    pub modulation: Vec<Vec<AnalyticBandSample>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -48,7 +70,7 @@ pub struct AnalyticBankChannelDiagnostics {
     pub acoustic: AnalyticBandDiagnostics,
     /// Debug state in acoustic-output ordinals, NOT root sample positions.
     /// Its internal epoch is not a separate externally supplied stream epoch.
-    pub modulation_on_envelope_clock: Option<AnalyticBandDiagnostics>,
+    pub modulation_on_envelope_clock: Vec<AnalyticBandDiagnostics>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -92,7 +114,7 @@ impl std::error::Error for AnalyticBankError {}
 
 struct ChannelState {
     acoustic: AnalyticBand,
-    modulation: Option<AnalyticBand>,
+    modulation: Vec<AnalyticBand>,
 }
 
 /// One root input block advances all channels. Validation errors are atomic.
@@ -127,27 +149,28 @@ impl AnalyticBank {
             let acoustic = AnalyticBand::new(channel.acoustic.clone()).map_err(|error| {
                 AnalyticBankError::InvalidConfig(format!("channel {index} acoustic: {error}"))
             })?;
-            let modulation = match &channel.modulation {
-                Some(child) => {
-                    let divisor = channel.acoustic.decimation;
-                    if config.source_sample_rate % divisor != 0 {
-                        return Err(AnalyticBankError::InvalidConfig(format!(
-                            "channel {index} needs an integral acoustic output rate for modulation"
-                        )));
-                    }
-                    if child.source_sample_rate != config.source_sample_rate / divisor {
-                        return Err(AnalyticBankError::InvalidConfig(format!(
-                            "channel {index} modulation rate differs from acoustic output rate"
-                        )));
-                    }
-                    Some(AnalyticBand::new(child.clone()).map_err(|error| {
-                        AnalyticBankError::InvalidConfig(format!(
-                            "channel {index} modulation: {error}"
-                        ))
-                    })?)
+            let mut modulation = Vec::new();
+            modulation
+                .try_reserve_exact(channel.modulation.len())
+                .map_err(|_| AnalyticBankError::AllocationFailed)?;
+            for (child_index, child) in channel.modulation.iter().enumerate() {
+                let divisor = channel.acoustic.decimation;
+                if config.source_sample_rate % divisor != 0 {
+                    return Err(AnalyticBankError::InvalidConfig(format!(
+                        "channel {index} needs an integral acoustic output rate for modulation"
+                    )));
                 }
-                None => None,
-            };
+                if child.source_sample_rate != config.source_sample_rate / divisor {
+                    return Err(AnalyticBankError::InvalidConfig(format!(
+                        "channel {index} modulation {child_index} rate differs from acoustic output rate"
+                    )));
+                }
+                modulation.push(AnalyticBand::new(child.clone()).map_err(|error| {
+                    AnalyticBankError::InvalidConfig(format!(
+                        "channel {index} modulation {child_index}: {error}"
+                    ))
+                })?);
+            }
             channels.push(ChannelState {
                 acoustic,
                 modulation,
@@ -182,8 +205,9 @@ impl AnalyticBank {
                     acoustic: channel.acoustic.diagnostics(),
                     modulation_on_envelope_clock: channel
                         .modulation
-                        .as_ref()
-                        .map(AnalyticBand::diagnostics),
+                        .iter()
+                        .map(AnalyticBand::diagnostics)
+                        .collect(),
                 })
                 .collect(),
         }
@@ -196,11 +220,10 @@ impl AnalyticBank {
             .ok_or(AnalyticBankError::Input(AnalyticBandError::EpochOverflow))?;
         for (index, channel) in self.channels.iter_mut().enumerate() {
             let cleared = channel.acoustic.reset().and_then(|()| {
-                if let Some(child) = &mut channel.modulation {
-                    child.reset()
-                } else {
-                    Ok(())
+                for child in &mut channel.modulation {
+                    child.reset()?;
                 }
+                Ok(())
             });
             if let Err(error) = cleared {
                 self.faulted = true;
@@ -232,10 +255,17 @@ impl AnalyticBank {
         channels
             .try_reserve_exact(self.channels.len())
             .map_err(|_| AnalyticBankError::AllocationFailed)?;
-        channels.extend(self.channels.iter().map(|_| AnalyticBankChannelOutput {
-            acoustic: Vec::new(),
-            modulation: Vec::new(),
-        }));
+        for channel in &self.channels {
+            let mut modulation = Vec::new();
+            modulation
+                .try_reserve_exact(channel.modulation.len())
+                .map_err(|_| AnalyticBankError::AllocationFailed)?;
+            modulation.resize_with(channel.modulation.len(), Vec::new);
+            channels.push(AnalyticBankChannelOutput {
+                acoustic: Vec::new(),
+                modulation,
+            });
+        }
         Ok(AnalyticBankOutput {
             stream_epoch: self.stream_epoch,
             channels,
@@ -339,7 +369,11 @@ impl AnalyticBank {
             sample.stream_epoch = epoch;
         }
         let mut modulation = Vec::new();
-        if let Some(child) = &mut channel.modulation {
+        modulation
+            .try_reserve_exact(channel.modulation.len())
+            .map_err(|_| "child output allocation failed")?;
+        modulation.resize_with(channel.modulation.len(), Vec::new);
+        if !channel.modulation.is_empty() {
             if let Some(first_ready) = acoustic.iter().position(|sample| sample.history_ready) {
                 let eligible = &acoustic[first_ready..];
                 let divisor = u64::from(channel.acoustic.config().decimation);
@@ -368,9 +402,6 @@ impl AnalyticBank {
                     }
                     powers.push(power);
                 }
-                modulation = child
-                    .ingest(&powers, child.config().source_sample_rate, first_ordinal)
-                    .map_err(|error| error.to_string())?;
                 let root_index = |ordinal: u64| -> Result<u64, String> {
                     ordinal
                         .checked_mul(divisor)
@@ -378,11 +409,21 @@ impl AnalyticBank {
                         .and_then(|value| value.checked_add(origin))
                         .ok_or_else(|| "nested source identity overflow".into())
                 };
-                for sample in &mut modulation {
-                    sample.source_sample_index = root_index(sample.source_sample_index)?;
-                    sample.phase_origin_source_frame =
-                        root_index(sample.phase_origin_source_frame)?;
-                    sample.stream_epoch = epoch;
+                for (child_index, (child, destination)) in channel
+                    .modulation
+                    .iter_mut()
+                    .zip(&mut modulation)
+                    .enumerate()
+                {
+                    *destination = child
+                        .ingest(&powers, child.config().source_sample_rate, first_ordinal)
+                        .map_err(|error| format!("modulation {child_index}: {error}"))?;
+                    for sample in destination {
+                        sample.source_sample_index = root_index(sample.source_sample_index)?;
+                        sample.phase_origin_source_frame =
+                            root_index(sample.phase_origin_source_frame)?;
+                        sample.stream_epoch = epoch;
+                    }
                 }
             }
         }

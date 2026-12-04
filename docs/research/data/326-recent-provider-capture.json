@@ -1,0 +1,207 @@
+{
+  "version": "recent-provider-capture/1",
+  "core_commit": "ce6e3649901ff892c407cae7c6fdfbf52145b4a9",
+  "scope": "Controlled characterization; recent remains opt-in. The preserved v1 baseline is unchanged. Full JSONL traces are reproducible outputs, not stored in git.",
+  "captures": [
+    {
+      "variant": "legacy",
+      "summary": "docs/research/data/326-recent-provider-legacy-baseline.json",
+      "summary_sha256": "c275f8c72785adcf561a2ce00ca273d67bb6470a6f94bc1ae05a33c3219c24e3",
+      "uncompacted_summary_sha256": "961f4dbc1575ab8d13f667eb3f5d15569a74db1cce5d1a99e8e8be590b73b277",
+      "trace_command_output": "target/native-rhythm-legacy-trace.jsonl",
+      "trace_sha256": "ad48a24dfc95597fa21f5e0ba82d2a94ebb1ab408c540d5c53e845f12b70b0b3",
+      "trace_bytes": 39076909,
+      "source_count": 7,
+      "case_count": 9,
+      "source_audio_seconds": 252.0,
+      "source_sha256": {
+        "cargo_lock": "3cf65f4cde80309479b107ac61765a893da99bb37e0873b53cc7947af22c36a1",
+        "controller": "923b5344c9b9c6ce6154249d2cb45833092af8a0b3ec526f539b2ff545a71d62",
+        "cycle_bank": "e6f0237f4f29f46349b42afa4b8b7762b410920980340c31edbf96a8d2d49e22",
+        "features": "8ef47c0fb3ec88b6f861419c58abcbbece8712b4e4d3cbc7c6a461022e3a7222",
+        "musical_observables": "579d1f247a802d39b47fbe1f08a84cf8fb2982f123d76a1d410849eb1d46ed8b",
+        "project_musical": "1535d593b1d45a5afba8f207f33c6a9f1a5347782603a1d3fe52ff981dbbe1d4",
+        "runner": "d8c35b1d37a305e212440fa648ed8c88734928d94e032f2bb82621e07ebde295",
+        "scoring": "bbe1256c47dd18da6d8a311a2f85289a6a696bb432d70c7c7ef198da280a4a6d",
+        "temporal_support": "fdf023ed09fce09e4566724c7f363a3d11a5190980be5c64d346fc48a8cb54b3",
+        "timebase": "8cc6f5e3e0663c802be8777c67b38e84d47c7dad41086eb6dbf1f0c669f193c6"
+      }
+    },
+    {
+      "variant": "recent",
+      "summary": "docs/research/data/326-recent-provider-recent-baseline.json",
+      "summary_sha256": "81da285be04ec51232a57ff62322b12094b807c4e126a8334185579646b51aad",
+      "uncompacted_summary_sha256": "7bf6eb3f7e5c8cc7f2c2dedce1ce71dbdc41bec9de165295acd2dc7f43fbfda0",
+      "trace_command_output": "target/native-rhythm-recent-trace.jsonl",
+      "trace_sha256": "d7a7b0c3366689811505b40eea30c6057608b6bd7e91c6f255db2fc63f6f61b0",
+      "trace_bytes": 63833372,
+      "source_count": 7,
+      "case_count": 9,
+      "source_audio_seconds": 252.0,
+      "source_sha256": {
+        "cargo_lock": "3cf65f4cde80309479b107ac61765a893da99bb37e0873b53cc7947af22c36a1",
+        "controller": "923b5344c9b9c6ce6154249d2cb45833092af8a0b3ec526f539b2ff545a71d62",
+        "cycle_bank": "e6f0237f4f29f46349b42afa4b8b7762b410920980340c31edbf96a8d2d49e22",
+        "features": "8ef47c0fb3ec88b6f861419c58abcbbece8712b4e4d3cbc7c6a461022e3a7222",
+        "musical_observables": "579d1f247a802d39b47fbe1f08a84cf8fb2982f123d76a1d410849eb1d46ed8b",
+        "project_musical": "1535d593b1d45a5afba8f207f33c6a9f1a5347782603a1d3fe52ff981dbbe1d4",
+        "runner": "d8c35b1d37a305e212440fa648ed8c88734928d94e032f2bb82621e07ebde295",
+        "scoring": "bbe1256c47dd18da6d8a311a2f85289a6a696bb432d70c7c7ef198da280a4a6d",
+        "temporal_support": "fdf023ed09fce09e4566724c7f363a3d11a5190980be5c64d346fc48a8cb54b3",
+        "timebase": "8cc6f5e3e0663c802be8777c67b38e84d47c7dad41086eb6dbf1f0c669f193c6"
+      }
+    },
+    {
+      "variant": "support-legacy",
+      "summary": "docs/research/data/326-recent-provider-legacy-support.json",
+      "summary_sha256": "e4bc9d53289f099adab1085973f5a721f250b25e5550c2bc6c184d00e96f1731",
+      "uncompacted_summary_sha256": "c3cd5075d22ea91c9bc34cfdbcc4b80fed42c02cb2ad7da505acb52ca23505b1",
+      "trace_command_output": "target/native-rhythm-support-legacy-trace.jsonl",
+      "trace_sha256": "7a56b9cc4cc25549f6c1d5b491680b75c9fbf18b4ce0750ac1e2c45b63426d41",
+      "trace_bytes": 41321202,
+      "source_count": 7,
+      "case_count": 9,
+      "source_audio_seconds": 280.0,
+      "source_sha256": {
+        "cargo_lock": "3cf65f4cde80309479b107ac61765a893da99bb37e0873b53cc7947af22c36a1",
+        "controller": "923b5344c9b9c6ce6154249d2cb45833092af8a0b3ec526f539b2ff545a71d62",
+        "cycle_bank": "e6f0237f4f29f46349b42afa4b8b7762b410920980340c31edbf96a8d2d49e22",
+        "features": "8ef47c0fb3ec88b6f861419c58abcbbece8712b4e4d3cbc7c6a461022e3a7222",
+        "musical_observables": "579d1f247a802d39b47fbe1f08a84cf8fb2982f123d76a1d410849eb1d46ed8b",
+        "project_musical": "1535d593b1d45a5afba8f207f33c6a9f1a5347782603a1d3fe52ff981dbbe1d4",
+        "runner": "d8c35b1d37a305e212440fa648ed8c88734928d94e032f2bb82621e07ebde295",
+        "scoring": "bbe1256c47dd18da6d8a311a2f85289a6a696bb432d70c7c7ef198da280a4a6d",
+        "temporal_support": "fdf023ed09fce09e4566724c7f363a3d11a5190980be5c64d346fc48a8cb54b3",
+        "timebase": "8cc6f5e3e0663c802be8777c67b38e84d47c7dad41086eb6dbf1f0c669f193c6"
+      }
+    },
+    {
+      "variant": "support-recent",
+      "summary": "docs/research/data/326-recent-provider-recent-support.json",
+      "summary_sha256": "2cbfe94ce6b29da4c976c011924e808b419b11e796c37bb44d5a7b6f33864ed7",
+      "uncompacted_summary_sha256": "82ab99198a9db67f7258a720c3ef1f2f3e1bfc0899caed19a8f37ce837433a49",
+      "trace_command_output": "target/native-rhythm-support-recent-trace.jsonl",
+      "trace_sha256": "155d35ec3be72640446e6a3d05a0233d91c4ef14e29a344def3062a8005c84a9",
+      "trace_bytes": 58031202,
+      "source_count": 7,
+      "case_count": 9,
+      "source_audio_seconds": 280.0,
+      "source_sha256": {
+        "cargo_lock": "3cf65f4cde80309479b107ac61765a893da99bb37e0873b53cc7947af22c36a1",
+        "controller": "923b5344c9b9c6ce6154249d2cb45833092af8a0b3ec526f539b2ff545a71d62",
+        "cycle_bank": "e6f0237f4f29f46349b42afa4b8b7762b410920980340c31edbf96a8d2d49e22",
+        "features": "8ef47c0fb3ec88b6f861419c58abcbbece8712b4e4d3cbc7c6a461022e3a7222",
+        "musical_observables": "579d1f247a802d39b47fbe1f08a84cf8fb2982f123d76a1d410849eb1d46ed8b",
+        "project_musical": "1535d593b1d45a5afba8f207f33c6a9f1a5347782603a1d3fe52ff981dbbe1d4",
+        "runner": "d8c35b1d37a305e212440fa648ed8c88734928d94e032f2bb82621e07ebde295",
+        "scoring": "bbe1256c47dd18da6d8a311a2f85289a6a696bb432d70c7c7ef198da280a4a6d",
+        "temporal_support": "fdf023ed09fce09e4566724c7f363a3d11a5190980be5c64d346fc48a8cb54b3",
+        "timebase": "8cc6f5e3e0663c802be8777c67b38e84d47c7dad41086eb6dbf1f0c669f193c6"
+      }
+    },
+    {
+      "variant": "support-raw-q1",
+      "summary": "docs/research/data/326-recent-provider-q1-support.json",
+      "summary_sha256": "b4d41a293b46cf84f06a5619f2d6fdbaa5846eabb8aa0c692d2aff6cf778541f",
+      "uncompacted_summary_sha256": "cf5aeed6761aebdc780d6669cb22b3cf4c317660f6c537c104285c08e47e7b88",
+      "trace_command_output": "target/native-rhythm-support-raw-q1-trace.jsonl",
+      "trace_sha256": "e2fe1d260834255dabd3c11e014e8b219f8c69202a89ac053fab8e5f0d23d100",
+      "trace_bytes": 37074601,
+      "source_count": 7,
+      "case_count": 9,
+      "source_audio_seconds": 280.0,
+      "source_sha256": {
+        "cargo_lock": "3cf65f4cde80309479b107ac61765a893da99bb37e0873b53cc7947af22c36a1",
+        "controller": "923b5344c9b9c6ce6154249d2cb45833092af8a0b3ec526f539b2ff545a71d62",
+        "cycle_bank": "e6f0237f4f29f46349b42afa4b8b7762b410920980340c31edbf96a8d2d49e22",
+        "features": "8ef47c0fb3ec88b6f861419c58abcbbece8712b4e4d3cbc7c6a461022e3a7222",
+        "musical_observables": "579d1f247a802d39b47fbe1f08a84cf8fb2982f123d76a1d410849eb1d46ed8b",
+        "project_musical": "1535d593b1d45a5afba8f207f33c6a9f1a5347782603a1d3fe52ff981dbbe1d4",
+        "runner": "d8c35b1d37a305e212440fa648ed8c88734928d94e032f2bb82621e07ebde295",
+        "scoring": "bbe1256c47dd18da6d8a311a2f85289a6a696bb432d70c7c7ef198da280a4a6d",
+        "temporal_support": "fdf023ed09fce09e4566724c7f363a3d11a5190980be5c64d346fc48a8cb54b3",
+        "timebase": "8cc6f5e3e0663c802be8777c67b38e84d47c7dad41086eb6dbf1f0c669f193c6"
+      }
+    }
+  ],
+  "timing": {
+    "scope": "Release binary wall time; build excluded; full PCM generation, source hashing, canonical analysis, source reconstruction, metrics and JSONL trace I/O included; variants sequential on the shared task host; not real-time CPU latency or a throughput certification. canonical_ticks sums per-case deliveries; dual selectors share one analysis stream.",
+    "runs": [
+      {
+        "provider": "legacy",
+        "suite": "baseline",
+        "analysis_q": null,
+        "elapsed_seconds": 8.604373712998495,
+        "source_count": 7,
+        "case_count": 9,
+        "source_audio_seconds": 252.0,
+        "canonical_ticks": 15183,
+        "trace_bytes": 39076909
+      },
+      {
+        "provider": "recent",
+        "suite": "baseline",
+        "analysis_q": null,
+        "elapsed_seconds": 8.15908946700074,
+        "source_count": 7,
+        "case_count": 9,
+        "source_audio_seconds": 252.0,
+        "canonical_ticks": 15183,
+        "trace_bytes": 63833372
+      },
+      {
+        "provider": "legacy",
+        "suite": "support",
+        "analysis_q": null,
+        "elapsed_seconds": 8.145164259000012,
+        "source_count": 7,
+        "case_count": 9,
+        "source_audio_seconds": 280.0,
+        "canonical_ticks": 16496,
+        "trace_bytes": 41321202
+      },
+      {
+        "provider": "recent",
+        "suite": "support",
+        "analysis_q": null,
+        "elapsed_seconds": 8.602832925000257,
+        "source_count": 7,
+        "case_count": 9,
+        "source_audio_seconds": 280.0,
+        "canonical_ticks": 16496,
+        "trace_bytes": 58031202
+      },
+      {
+        "provider": "legacy",
+        "suite": "support",
+        "analysis_q": 1.0,
+        "elapsed_seconds": 7.784496145999583,
+        "source_count": 7,
+        "case_count": 9,
+        "source_audio_seconds": 280.0,
+        "canonical_ticks": 16496,
+        "trace_bytes": 37074601
+      }
+    ],
+    "total_elapsed_seconds": 41.31467350499952
+  },
+  "historical_baseline_equivalence": {
+    "capture": "docs/research/data/326-native-rhythm-summary.json",
+    "all_case_reports_exactly_equal": true,
+    "all_source_manifests_equal_except_recorded_description_changes": true,
+    "description_changes": [
+      {
+        "source_id": "unmodulated_tone",
+        "field": "generator.clock_formula",
+        "before": "no active amplitude-modulation truth",
+        "after": "no active periodic amplitude-modulation truth; isolated events do not create a periodic clock"
+      },
+      {
+        "source_id": "silence",
+        "field": "generator.clock_formula",
+        "before": "no active amplitude-modulation truth",
+        "after": "no active periodic amplitude-modulation truth; isolated events do not create a periodic clock"
+      }
+    ]
+  }
+}

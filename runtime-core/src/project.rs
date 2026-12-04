@@ -21,6 +21,7 @@ use crate::project_bezier::CompiledBezier;
 use crate::project_landmark_camera::{CameraFrame, LandmarkCamera};
 use crate::project_map_drive::{self, DriveAxis, DriveSample, MapDriveFrame};
 use crate::project_map_path::{CompiledMapPath, MapGeometry, MapPath, PlanningSensitivitySchedule};
+use crate::project_musical::{RhythmInspection, RhythmSourceConfig};
 use crate::project_registry;
 use crate::project_scale_twist::{self, ScaleTwistFrame};
 use crate::project_scale_twist_path::ScaleTwistPath;
@@ -30,8 +31,8 @@ use crate::project_transport::{
 };
 
 pub const FORMAT: &str = "fractalsync";
-pub const VERSION: u32 = 6;
-pub const ENGINE_VERSION: &str = "fractalsync-project/6";
+pub const VERSION: u32 = 7;
+pub const ENGINE_VERSION: &str = "fractalsync-project/7";
 
 fn empty_workspace() -> Value {
     Value::Object(Default::default())
@@ -174,6 +175,21 @@ pub enum SourceProvider {
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         automation: BTreeMap<String, DspAutomation>,
     },
+    /// Experimental temporal-mode selection with an explicit scalar phase
+    /// projection. Persistent criteria never contain a transient mode ID.
+    AudioRhythm {
+        asset_id: String,
+        config: RhythmSourceConfig,
+    },
+}
+
+impl SourceProvider {
+    pub fn audio_asset_id(&self) -> Option<&str> {
+        match self {
+            Self::AudioRms { asset_id, .. } | Self::AudioRhythm { asset_id, .. } => Some(asset_id),
+            Self::Authored { .. } => None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -457,6 +473,18 @@ impl Project {
                     )
                     .map_err(|e| format!("source {}: {e}", binding.source_id))?;
                 }
+                SourceProvider::AudioRhythm { asset_id, config } => {
+                    let asset = assets.get(asset_id.as_str()).ok_or_else(|| {
+                        format!("source {} has a dangling audio asset", binding.source_id)
+                    })?;
+                    if !asset.media_type.starts_with("audio/") {
+                        return Err(format!(
+                            "source {} requires an audio asset", binding.source_id
+                        ));
+                    }
+                    config.validate()
+                        .map_err(|e| format!("source {}: {e}", binding.source_id))?;
+                }
             }
         }
         if bound != sources {
@@ -644,15 +672,40 @@ pub fn parse_json(json: &str) -> Result<Project, String> {
 }
 
 pub fn parse_value(value: Value) -> Result<Project, String> {
+    if value.get("version").and_then(Value::as_u64).is_some_and(|v| v < 7)
+        && value.get("source_bindings").and_then(Value::as_array)
+            .is_some_and(|bindings| {
+                bindings.iter().any(|binding| {
+                    binding.pointer("/provider/kind").and_then(Value::as_str)
+                        == Some("audio_rhythm")
+                })
+            })
+    {
+        return Err("rhythmic sources require native project v7".into());
+    }
     let project = match value.get("version").and_then(Value::as_u64) {
         Some(1) => migrate_v1(value)?,
         Some(2) => migrate_v2(value)?,
         Some(3) => migrate_v3(value)?,
         Some(4) => migrate_v4(value)?,
         Some(5) => migrate_v5(value)?,
+        Some(6) => migrate_v6(value)?,
         _ => serde_json::from_value(value).map_err(|e| format!("invalid project JSON: {e}"))?,
     };
     project.validate()?;
+    Ok(project)
+}
+
+fn migrate_v6(value: Value) -> Result<Project, String> {
+    if value.get("engine_version").and_then(Value::as_str) != Some("fractalsync-project/6") {
+        return Err("unsupported native v6 engine".into());
+    }
+    let mut project: Project =
+        serde_json::from_value(value).map_err(|e| format!("invalid native v6 project: {e}"))?;
+    // Existing authored geometry, RMS recipes and routing retain their exact
+    // evaluators. The new provider is opt-in; migration never adds one.
+    project.version = VERSION;
+    project.engine_version = ENGINE_VERSION.into();
     Ok(project)
 }
 
@@ -804,6 +857,7 @@ fn reject_legacy_bezier(project: &Project) -> Result<(), String> {
             SourceProvider::AudioRms { automation, .. } => {
                 automation.values().any(|a| has_bezier(&a.authored))
             }
+            SourceProvider::AudioRhythm { .. } => false,
         });
     if found {
         Err("Bézier control-point authoring requires native project v4".into())
@@ -897,6 +951,7 @@ fn migrate_v1(value: Value) -> Result<Project, String> {
         || old.source_bindings.iter().any(|b| match &b.provider {
             SourceProvider::Authored { value } => !legacy_authoring(value),
             SourceProvider::AudioRms { automation, .. } => !automation.is_empty(),
+            SourceProvider::AudioRhythm { .. } => true,
         })
     {
         return Err("native v1 authoring must be constant or physical septic; no implicit interpolation conversion is supported".into());
@@ -1345,6 +1400,10 @@ pub struct ProjectFrame {
     /// A missing external sample is absent; explicit invalid/silent samples
     /// remain distinct. Active missing/invalid samples prevent a resolved frame.
     pub sources: BTreeMap<String, SignalSample>,
+    /// Observed rhythmic evidence is separate from its C³ execution value.
+    /// A missing selection can still have a nonzero release tail.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub source_diagnostics: BTreeMap<String, RhythmInspection>,
     pub parameter_stacks: BTreeMap<String, ParameterStack>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub c_projection: Option<MapDriveFrame>,
@@ -1418,13 +1477,12 @@ impl CompiledProject {
     ) -> Result<Self, String> {
         let mut prepared = BTreeMap::new();
         for &(id, value) in audio {
-            if !project.source_bindings.iter().any(|binding| {
-                binding.source_id == id
-                    && matches!(binding.provider, SourceProvider::AudioRms { .. })
-            }) {
-                return Err(format!("prepared media has no native audio source {id}"));
-            }
-            value.validate()?;
+            let binding = project.source_bindings.iter()
+                .find(|binding| {
+                    binding.source_id == id && binding.provider.audio_asset_id().is_some()
+                })
+                .ok_or_else(|| format!("prepared media has no native audio source {id}"))?;
+            value.validate_for_provider(&binding.provider)?;
             if prepared.insert(id.to_string(), value.clone()).is_some() {
                 return Err(format!("duplicate prepared source {id}"));
             }
@@ -1517,6 +1575,7 @@ impl CompiledProject {
                         );
                     }
                 }
+                SourceProvider::AudioRhythm { .. } => (),
             }
         }
         let planning = crate::project_permeability::compile(
@@ -1796,8 +1855,11 @@ impl CompiledProject {
                 SourceProvider::Authored { .. } => Some(SignalSample::Valid {
                     value: authored[&source.id],
                 }),
-                SourceProvider::AudioRms { .. } => {
-                    let prepared = if self.permeability_audio_ids.contains(&source.id) {
+                SourceProvider::AudioRms { .. } | SourceProvider::AudioRhythm { .. } => {
+                    let prepared = if self.permeability_audio_ids.contains(&source.id)
+                        || (matches!(binding.provider, SourceProvider::AudioRhythm { .. })
+                            && self.prepared_audio.contains_key(&source.id))
+                    {
                         let expected = self
                             .prepared_audio
                             .get(&source.id)
@@ -1810,7 +1872,7 @@ impl CompiledProject {
                                 SignalSample::Invalid { .. } => None,
                             };
                             if numeric(supplied) != numeric(&expected) {
-                                return Err(format!("audio source {} differs from the prepared sensitivity trajectory; recompile with its preparation", source.id));
+                                return Err(format!("audio source {} differs from the prepared trajectory; recompile with its preparation", source.id));
                             }
                         }
                         Some(expected)
@@ -1834,6 +1896,12 @@ impl CompiledProject {
             };
             if let Some(sample) = sample {
                 sources.insert(source.id.clone(), sample);
+            }
+        }
+        let mut source_diagnostics = BTreeMap::new();
+        for (id, prepared) in &self.prepared_audio {
+            if let Some(diagnostic) = prepared.rhythm_inspection(time)? {
+                source_diagnostics.insert(id.clone(), diagnostic);
             }
         }
         let mut parameters = BTreeMap::new();
@@ -1975,6 +2043,7 @@ impl CompiledProject {
             parameters,
             authored,
             sources,
+            source_diagnostics,
             parameter_stacks,
             c_projection,
             scale_twist_projection,

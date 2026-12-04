@@ -113,7 +113,7 @@ fn envelope(prefix: &str, values: &[(f64, f64)]) -> Authored {
 #[test]
 fn legacy_map_document_owns_one_complex_path_and_signal_ports_have_no_authored_lanes() {
     let project = legacy_map_project("surface", "Map Surface authoring", 8.0).unwrap();
-    assert_eq!(VERSION, 6);
+    assert_eq!(VERSION, 7);
     assert_eq!(project.version, VERSION);
     assert_eq!(project.engine_version, ENGINE_VERSION);
     assert_eq!(project.routing.parameters.len(), 7);

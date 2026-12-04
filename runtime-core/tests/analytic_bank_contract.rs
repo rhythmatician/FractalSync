@@ -46,17 +46,17 @@ fn config() -> AnalyticBankConfig {
         channels: vec![
             AnalyticBankChannelConfig {
                 acoustic: first,
-                modulation: Some(fir(250, 20.0, vec![0.25, 0.5, 0.25], 3, 1)),
+                modulation: vec![fir(250, 20.0, vec![0.25, 0.5, 0.25], 3, 1)],
             },
             AnalyticBankChannelConfig {
                 acoustic: sos(RATE, 231.0, 7, 5, 4),
-                modulation: Some(sos(200, 13.0, 4, 2, 1)),
+                modulation: vec![sos(200, 13.0, 4, 2, 1)],
             },
             AnalyticBankChannelConfig {
                 // A fractional output rate is supported when there is no
                 // integer-rate child to consume that stream.
                 acoustic: fir(RATE, 319.0, vec![0.1, 0.2, 0.4, 0.3], 3, 2),
-                modulation: None,
+                modulation: vec![],
             },
         ],
     }
@@ -84,7 +84,11 @@ fn assert_outputs_equal(actual: &AnalyticBankOutput, expected: &AnalyticBankOutp
 fn assert_samples_use_epoch(output: &AnalyticBankOutput, epoch: u64) {
     assert_eq!(output.stream_epoch, epoch);
     for channel in &output.channels {
-        for sample in channel.acoustic.iter().chain(&channel.modulation) {
+        for sample in channel
+            .acoustic
+            .iter()
+            .chain(channel.modulation.iter().flatten())
+        {
             assert_eq!(sample.stream_epoch, epoch);
         }
     }
@@ -117,7 +121,9 @@ fn mixed_three_plus_two_topology_is_exactly_invariant_to_transport_chunks() {
         assert_eq!(output.channels.len(), 3);
         for (destination, source) in actual.channels.iter_mut().zip(output.channels) {
             destination.acoustic.extend(source.acoustic);
-            destination.modulation.extend(source.modulation);
+            for (to, from) in destination.modulation.iter_mut().zip(source.modulation) {
+                to.extend(from);
+            }
         }
         position = end;
         if position == input.len() {
@@ -130,7 +136,7 @@ fn mixed_three_plus_two_topology_is_exactly_invariant_to_transport_chunks() {
     assert!(actual.channels[2].modulation.is_empty());
     assert!(blocks.diagnostics().channels[2]
         .modulation_on_envelope_clock
-        .is_none());
+        .is_empty());
     assert!(actual.channels[0]
         .acoustic
         .iter()
@@ -138,6 +144,7 @@ fn mixed_three_plus_two_topology_is_exactly_invariant_to_transport_chunks() {
     assert!(actual.channels[0]
         .modulation
         .iter()
+        .flatten()
         .any(|sample| sample.phase_valid));
 }
 
@@ -155,7 +162,7 @@ fn every_nested_phase_maps_to_observed_root_frames_without_float_rounding() {
                 source_sample_rate: RATE,
                 channels: vec![AnalyticBankChannelConfig {
                     acoustic: parent,
-                    modulation: Some(child),
+                    modulation: vec![child],
                 }],
             };
             let mut bank = AnalyticBank::new(cfg).unwrap();
@@ -177,7 +184,7 @@ fn every_nested_phase_maps_to_observed_root_frames_without_float_rounding() {
                     (origin + **root_offset, relative as u64 + 1 >= child_startup)
                 })
                 .collect();
-            let actual = &output.channels[0].modulation;
+            let actual = &output.channels[0].modulation[0];
             assert_eq!(actual.len(), expected.len());
             for (sample, (index, ready)) in actual.iter().zip(expected) {
                 assert_eq!(sample.source_sample_index, index);
@@ -187,7 +194,7 @@ fn every_nested_phase_maps_to_observed_root_frames_without_float_rounding() {
             let diagnostics = bank.diagnostics();
             let child = diagnostics.channels[0]
                 .modulation_on_envelope_clock
-                .as_ref()
+                .first()
                 .unwrap();
             assert_eq!(child.phase_origin_source_frame, Some(eligible[0].0 as u64));
             assert_eq!(child.next_source_frame, Some(parent_offsets.len() as u64));
@@ -208,21 +215,18 @@ fn unready_acoustic_prefix_is_suppressed_and_does_not_seed_modulation_history() 
         source_sample_rate: RATE,
         channels: vec![AnalyticBankChannelConfig {
             acoustic,
-            modulation: Some(fir(RATE, 0.0, vec![0.25, 0.5, 0.25], 1, 0)),
+            modulation: vec![fir(RATE, 0.0, vec![0.25, 0.5, 0.25], 1, 0)],
         }],
     };
     let mut bank = AnalyticBank::new(cfg).unwrap();
     let first = bank.ingest(&[0.5, 0.5], RATE, 89).unwrap();
-    assert!(first.channels[0].modulation.is_empty());
-    let child = bank.diagnostics().channels[0]
-        .modulation_on_envelope_clock
-        .clone()
-        .unwrap();
+    assert!(first.channels[0].modulation[0].is_empty());
+    let child = bank.diagnostics().channels[0].modulation_on_envelope_clock[0].clone();
     assert_eq!(child.samples_since_reset, 0);
     assert_eq!(child.phase_origin_source_frame, None);
     let next = bank.ingest(&[0.5; 5], RATE, 91).unwrap();
-    assert_eq!(next.channels[0].modulation.len(), 5);
-    for (i, sample) in next.channels[0].modulation.iter().enumerate() {
+    assert_eq!(next.channels[0].modulation[0].len(), 5);
+    for (i, sample) in next.channels[0].modulation[0].iter().enumerate() {
         assert_eq!(sample.source_sample_index, 91 + i as u64);
         assert_eq!(sample.phase_origin_source_frame, 91);
         assert_eq!(sample.history_ready, i >= 2);
@@ -233,7 +237,7 @@ fn unready_acoustic_prefix_is_suppressed_and_does_not_seed_modulation_history() 
         .acoustic
         .iter()
         .all(|sample| !sample.phase_valid));
-    assert!(next.channels[0].modulation[2].phase_valid);
+    assert!(next.channels[0].modulation[0][2].phase_valid);
 }
 
 #[test]
@@ -242,7 +246,7 @@ fn warmed_silence_advances_the_child_clock_and_preserves_its_history() {
         source_sample_rate: RATE,
         channels: vec![AnalyticBankChannelConfig {
             acoustic: fir(RATE, 0.0, vec![1.0], 2, 1),
-            modulation: Some(fir(500, 0.0, vec![0.25, 0.5, 0.25], 3, 1)),
+            modulation: vec![fir(500, 0.0, vec![0.25, 0.5, 0.25], 3, 1)],
         }],
     };
     let mut bank = AnalyticBank::new(cfg).unwrap();
@@ -255,6 +259,7 @@ fn warmed_silence_advances_the_child_clock_and_preserves_its_history() {
     let stable_silence: Vec<_> = silence.channels[0]
         .modulation
         .iter()
+        .flatten()
         .filter(|sample| sample.source_sample_index > 50)
         .collect();
     assert!(!stable_silence.is_empty());
@@ -265,24 +270,24 @@ fn warmed_silence_advances_the_child_clock_and_preserves_its_history() {
         assert_eq!(sample.phase_origin_source_frame, 1);
         assert_eq!(sample.stream_epoch, 0);
     }
-    let child = bank.diagnostics().channels[0]
-        .modulation_on_envelope_clock
-        .clone()
-        .unwrap();
+    let child = bank.diagnostics().channels[0].modulation_on_envelope_clock[0].clone();
     assert_eq!(child.samples_since_reset, 60);
     assert_eq!(child.next_source_frame, Some(60));
     let resumed = bank.ingest(&[0.5; 40], RATE, 120).unwrap();
     assert!(resumed.channels[0]
         .modulation
         .iter()
+        .flatten()
         .all(|sample| sample.history_ready));
     assert!(resumed.channels[0]
         .modulation
         .iter()
+        .flatten()
         .any(|sample| sample.phase_valid));
     assert!(resumed.channels[0]
         .modulation
         .iter()
+        .flatten()
         .all(|sample| sample.phase_origin_source_frame == 1));
 }
 
@@ -296,7 +301,11 @@ fn root_translation_near_u64_limit_preserves_values_and_nested_clock_identity() 
         let mut shifted = AnalyticBank::new(cfg.clone()).unwrap();
         let mut actual = shifted.ingest(&input, RATE, origin).unwrap();
         for channel in &mut actual.channels {
-            for sample in channel.acoustic.iter_mut().chain(&mut channel.modulation) {
+            for sample in channel
+                .acoustic
+                .iter_mut()
+                .chain(channel.modulation.iter_mut().flatten())
+            {
                 sample.source_sample_index -= origin;
                 sample.phase_origin_source_frame -= origin;
             }
@@ -336,7 +345,11 @@ fn invalid_root_blocks_leave_all_channels_and_child_histories_unchanged() {
 fn assert_like_fresh(actual: &AnalyticBankOutput, mut expected: AnalyticBankOutput, epoch: u64) {
     expected.stream_epoch = epoch;
     for channel in &mut expected.channels {
-        for sample in channel.acoustic.iter_mut().chain(&mut channel.modulation) {
+        for sample in channel
+            .acoustic
+            .iter_mut()
+            .chain(channel.modulation.iter_mut().flatten())
+        {
             sample.stream_epoch = epoch;
         }
     }
@@ -367,7 +380,7 @@ fn a_gap_reset_or_rate_reconfiguration_restarts_every_level_in_one_bank_epoch() 
     cfg.source_sample_rate = 800;
     for channel in &mut cfg.channels {
         channel.acoustic.source_sample_rate = 800;
-        if let Some(child) = &mut channel.modulation {
+        for child in &mut channel.modulation {
             child.source_sample_rate = 800 / channel.acoustic.decimation;
         }
     }
@@ -395,7 +408,7 @@ fn malformed_later_channel_reconfiguration_cannot_partially_replace_earlier_chan
     invalid.channels[0].acoustic.center_hz = 10.0;
     invalid.channels[1]
         .modulation
-        .as_mut()
+        .first_mut()
         .unwrap()
         .source_sample_rate = 201;
     assert!(bank.reconfigure(invalid).is_err());
@@ -427,12 +440,12 @@ fn bank_rejects_incompatible_rates_and_filters_but_allows_acoustic_only_fraction
     let mut bad = good.clone();
     bad.channels[0]
         .modulation
-        .as_mut()
+        .first_mut()
         .unwrap()
         .source_sample_rate = 251;
     cases.push(bad);
     let mut bad = good.clone();
-    bad.channels[1].modulation.as_mut().unwrap().kernel = AnalyticKernel::Fir { taps: vec![] };
+    bad.channels[1].modulation.first_mut().unwrap().kernel = AnalyticKernel::Fir { taps: vec![] };
     cases.push(bad);
     let mut bad = good;
     bad.channels[2].acoustic.min_magnitude = f64::NAN;
@@ -456,7 +469,8 @@ fn empty_input_never_changes_any_clock_or_branch_topology() {
             assert!(output
                 .channels
                 .iter()
-                .all(|channel| channel.acoustic.is_empty() && channel.modulation.is_empty()));
+                .all(|channel| channel.acoustic.is_empty()
+                    && channel.modulation.iter().all(Vec::is_empty)));
             assert_eq!(output.stream_epoch, before.stream_epoch);
             assert_eq!(bank.diagnostics(), before);
         }
@@ -469,11 +483,11 @@ fn numerical_fault_config() -> AnalyticBankConfig {
         channels: vec![
             AnalyticBankChannelConfig {
                 acoustic: fir(RATE, 0.0, vec![1.0], 1, 0),
-                modulation: None,
+                modulation: vec![],
             },
             AnalyticBankChannelConfig {
                 acoustic: fir(RATE, 0.0, vec![1.0], 1, 0),
-                modulation: Some(fir(RATE, 0.0, vec![1.0], 1, 0)),
+                modulation: vec![fir(RATE, 0.0, vec![1.0], 1, 0)],
             },
         ],
     }
@@ -541,10 +555,254 @@ fn future_input_cannot_change_either_level_of_previously_available_output() {
                 &actual.acoustic[..expected.acoustic.len()],
                 expected.acoustic.as_slice()
             );
-            assert_eq!(
-                &actual.modulation[..expected.modulation.len()],
-                expected.modulation.as_slice()
-            );
+            for (actual, expected) in actual.modulation.iter().zip(&expected.modulation) {
+                assert_eq!(&actual[..expected.len()], expected.as_slice());
+            }
         }
     }
+}
+
+fn parallel_config() -> AnalyticBankConfig {
+    let mut cfg = config();
+    cfg.channels.truncate(1);
+    cfg.channels[0]
+        .modulation
+        .extend([sos(250, 37.0, 11, 5, 4), fir(250, 61.0, vec![0.2; 5], 7, 6)]);
+    cfg
+}
+
+#[test]
+fn legacy_config_input_migrates_to_canonical_arrays_without_changing_outputs() {
+    let canonical = config();
+    let mut legacy = serde_json::to_value(&canonical).unwrap();
+    for channel in legacy["channels"].as_array_mut().unwrap() {
+        channel["modulation"] = channel["modulation"]
+            .as_array()
+            .unwrap()
+            .first()
+            .cloned()
+            .unwrap_or(serde_json::Value::Null);
+    }
+    let migrated: AnalyticBankConfig = serde_json::from_value(legacy.clone()).unwrap();
+    assert_eq!(migrated, canonical);
+    assert_eq!(
+        serde_json::to_value(&migrated).unwrap(),
+        serde_json::to_value(&canonical).unwrap()
+    );
+    let input = signal(303);
+    assert_eq!(
+        AnalyticBank::new(migrated)
+            .unwrap()
+            .ingest(&input, RATE, 71)
+            .unwrap(),
+        AnalyticBank::new(canonical)
+            .unwrap()
+            .ingest(&input, RATE, 71)
+            .unwrap()
+    );
+    for invalid in [
+        serde_json::json!(true),
+        serde_json::json!(3),
+        serde_json::json!([null]),
+        serde_json::json!({"unknown": 1}),
+    ] {
+        legacy["channels"][0]["modulation"] = invalid;
+        assert!(serde_json::from_value::<AnalyticBankConfig>(legacy.clone()).is_err());
+    }
+    let cfg = parallel_config();
+    assert_eq!(
+        serde_json::from_value::<AnalyticBankConfig>(serde_json::to_value(&cfg).unwrap()).unwrap(),
+        cfg
+    );
+    assert_eq!(ANALYTIC_BANK_VERSION, "analytic-bank/2");
+}
+
+#[test]
+fn parallel_children_match_isolated_branches_and_arbitrary_transport_chunks() {
+    let cfg = parallel_config();
+    let input = signal(9_013);
+    for origin in [(1_u64 << 53) + 37, u64::MAX - 20_000] {
+        let mut whole = AnalyticBank::new(cfg.clone()).unwrap();
+        let expected = whole.ingest(&input, RATE, origin).unwrap();
+        assert_eq!(expected.channels[0].modulation.len(), 3);
+        for (index, child) in cfg.channels[0].modulation.iter().enumerate() {
+            let mut isolated = cfg.clone();
+            isolated.channels[0].modulation = vec![child.clone()];
+            let output = AnalyticBank::new(isolated)
+                .unwrap()
+                .ingest(&input, RATE, origin)
+                .unwrap();
+            assert_eq!(expected.channels[0].acoustic, output.channels[0].acoustic);
+            assert_eq!(
+                expected.channels[0].modulation[index],
+                output.channels[0].modulation[0]
+            );
+        }
+        let mut blocks = AnalyticBank::new(cfg.clone()).unwrap();
+        let mut actual = blocks.ingest(&[], 0, u64::MAX).unwrap();
+        assert_eq!(actual.channels[0].modulation, vec![vec![], vec![], vec![]]);
+        let mut position = 0;
+        for size in [0, 1, 7, 128, 31, 997].into_iter().cycle() {
+            let end = (position + size).min(input.len());
+            let output = blocks
+                .ingest(&input[position..end], RATE, origin + position as u64)
+                .unwrap();
+            for (to, from) in actual.channels.iter_mut().zip(output.channels) {
+                to.acoustic.extend(from.acoustic);
+                for (to, from) in to.modulation.iter_mut().zip(from.modulation) {
+                    to.extend(from);
+                }
+            }
+            position = end;
+            if position == input.len() {
+                break;
+            }
+        }
+        assert_eq!(actual, expected);
+        assert_eq!(blocks.diagnostics(), whole.diagnostics());
+    }
+}
+
+#[test]
+fn sibling_grids_and_readiness_follow_independent_analytic_clock_oracles() {
+    let cfg = AnalyticBankConfig {
+        source_sample_rate: RATE,
+        channels: vec![AnalyticBankChannelConfig {
+            acoustic: fir(RATE, 0.0, vec![0.25, 0.5, 0.25], 2, 1),
+            modulation: vec![
+                fir(500, 0.0, vec![1.0], 2, 1),
+                fir(500, 0.0, vec![0.25, 0.5, 0.25], 3, 0),
+                sos(500, 0.0, 5, 4, 3),
+            ],
+        }],
+    };
+    let origin = (1_u64 << 53) + 73;
+    let mut bank = AnalyticBank::new(cfg.clone()).unwrap();
+    let output = bank.ingest(&[0.5; 48], RATE, origin).unwrap();
+    // Parent emits at odd offsets; offset 3 is the first full-history value.
+    // Each child starts at that same actual source frame, with its own grid.
+    for (child, child_config) in output.channels[0]
+        .modulation
+        .iter()
+        .zip(&cfg.channels[0].modulation)
+    {
+        let expected: Vec<_> = (0_u64..23)
+            .filter(|ordinal| {
+                ordinal % u64::from(child_config.decimation)
+                    == u64::from(child_config.decimation_phase)
+            })
+            .map(|ordinal| {
+                (
+                    origin + 3 + 2 * ordinal,
+                    ordinal + 1 >= startup(child_config),
+                )
+            })
+            .collect();
+        assert_eq!(child.len(), expected.len());
+        for (sample, (index, ready)) in child.iter().zip(expected) {
+            assert_eq!(sample.source_sample_index, index);
+            assert_eq!(sample.phase_origin_source_frame, origin + 3);
+            assert_eq!(sample.history_ready, ready);
+        }
+    }
+    assert_eq!(output.channels[0].modulation[1][0].re, 0.5);
+    assert_eq!(output.channels[0].modulation[1][1].re, 2.0);
+    // All siblings continue through known zero power without changing origins.
+    let silent = bank.ingest(&[0.0; 80], RATE, origin + 48).unwrap();
+    for child in &silent.channels[0].modulation {
+        assert!(!child.is_empty());
+        assert!(child
+            .iter()
+            .all(|sample| sample.history_ready && sample.phase_origin_source_frame == origin + 3));
+    }
+    for child in &bank.diagnostics().channels[0].modulation_on_envelope_clock {
+        assert_eq!(child.samples_since_reset, 63);
+        assert_eq!(child.phase_origin_source_frame, Some(1));
+    }
+}
+
+#[test]
+fn multichild_future_prefix_and_gap_reset_remain_causal() {
+    let cfg = parallel_config();
+    let prefix = signal(67);
+    let origin = (1_u64 << 53) + 7;
+    let expected = AnalyticBank::new(cfg.clone())
+        .unwrap()
+        .ingest(&prefix, RATE, origin)
+        .unwrap();
+    for future in [vec![0.0; 100], vec![0.9; 100], signal(100)] {
+        let mut input = prefix.clone();
+        input.extend(future);
+        let mut bank = AnalyticBank::new(cfg.clone()).unwrap();
+        let actual = bank.ingest(&input, RATE, origin).unwrap();
+        for (actual, expected) in std::iter::once(&actual.channels[0].acoustic)
+            .chain(&actual.channels[0].modulation)
+            .zip(
+                std::iter::once(&expected.channels[0].acoustic)
+                    .chain(&expected.channels[0].modulation),
+            )
+        {
+            assert_eq!(&actual[..expected.len()], expected.as_slice());
+        }
+        let gap_origin = origin + 1000;
+        let fresh = AnalyticBank::new(cfg.clone())
+            .unwrap()
+            .ingest(&prefix, RATE, gap_origin)
+            .unwrap();
+        assert_like_fresh(&bank.ingest(&prefix, RATE, gap_origin).unwrap(), fresh, 1);
+        bank.reset().unwrap();
+        assert_like_fresh(
+            &bank.ingest(&prefix, RATE, origin).unwrap(),
+            expected.clone(),
+            2,
+        );
+    }
+}
+
+#[test]
+fn invalid_later_sibling_reconfiguration_preserves_all_existing_state() {
+    let cfg = parallel_config();
+    let input = signal(103);
+    let mut bank = AnalyticBank::new(cfg.clone()).unwrap();
+    let mut control = AnalyticBank::new(cfg.clone()).unwrap();
+    bank.ingest(&input, RATE, 11).unwrap();
+    control.ingest(&input, RATE, 11).unwrap();
+    let before = bank.diagnostics();
+    let mut invalid = cfg;
+    invalid.channels[0].modulation[0].center_hz = 19.0;
+    invalid.channels[0].modulation[2].source_sample_rate += 1;
+    assert!(bank.reconfigure(invalid).is_err());
+    assert_eq!(bank.diagnostics(), before);
+    assert_eq!(bank.config(), control.config());
+    assert_eq!(
+        bank.ingest(&input, RATE, 114).unwrap(),
+        control.ingest(&input, RATE, 114).unwrap()
+    );
+}
+
+#[test]
+fn numerical_failure_in_later_sibling_discards_block_and_faults_the_whole_bank() {
+    let cfg = AnalyticBankConfig {
+        source_sample_rate: RATE,
+        channels: vec![AnalyticBankChannelConfig {
+            acoustic: fir(RATE, 0.0, vec![1.0], 1, 0),
+            modulation: vec![
+                fir(RATE, 0.0, vec![1.0], 1, 0),
+                fir(RATE, 0.0, vec![1e308], 1, 0),
+            ],
+        }],
+    };
+    let mut bank = AnalyticBank::new(cfg.clone()).unwrap();
+    bank.ingest(&[0.1], RATE, 0).unwrap();
+    // Parent and first child remain finite; only the second child's gain overflows.
+    let error = bank.ingest(&[1.0], RATE, 1).unwrap_err();
+    assert!(error.to_string().contains("modulation 1"));
+    assert!(bank.diagnostics().faulted);
+    assert!(bank.ingest(&[0.0], RATE, 2).is_err());
+    bank.reset().unwrap();
+    let fresh = AnalyticBank::new(cfg)
+        .unwrap()
+        .ingest(&[0.1], RATE, 19)
+        .unwrap();
+    assert_like_fresh(&bank.ingest(&[0.1], RATE, 19).unwrap(), fresh, 1);
 }

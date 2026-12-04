@@ -1,5 +1,10 @@
 # Small analytic bank with propagated startup validity
 
+This document records the v1 experiment. See
+[parallel modulation children](109-parallel-modulation-bank.md) for the v2
+implementation and migration; the measurements below retain their original
+five-filter topology and meaning.
+
 Issue [#109](https://github.com/rhythmatician/FractalSync/issues/109), extending
 [PR #368](https://github.com/rhythmatician/FractalSync/pull/368). The original
 [single-band implementation and measurements](https://github.com/rhythmatician/FractalSync/blob/9b155e36e0d0903254e2bcf2af2f4ada01fa9ade/docs/research/109-streaming-analytic-band.md)

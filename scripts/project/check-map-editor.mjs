@@ -86,7 +86,7 @@ try {
   assert.equal(legacyResponse.status(), 200, await legacyResponse.text());
   await page.reload(); await idle();
   let session = await state();
-  assert.equal(session.project.version, 6);
+  assert.equal(session.project.version, 7);
   assert.equal(session.project.instrument.c_path.nodes.length, 1);
   assert(!session.project.routing.parameters.some(parameter => parameter.id.startsWith('julia.seed_')));
   await chooseMap('real');

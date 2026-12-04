@@ -163,7 +163,7 @@ test('session registry exposes executable instrument and per-source DSP capabili
   assert.deepEqual(await ws.query('authoring',{revision:ws.revision,authored_id:gain.id,action:'inspect'}),{nodes:[]});
 });
 
-test('v1 files migrate to v6 without resampling legacy curves and save/reopen with their persistent identities', async t => {
+test('v1 files migrate to v7 without resampling legacy curves and save/reopen with their persistent identities', async t => {
   const ws = await workspace(t);
   const legacy = structuredClone(ws.project);
   legacy.version = 1;
@@ -186,8 +186,8 @@ test('v1 files migrate to v6 without resampling legacy curves and save/reopen wi
   const originalBytes = `${JSON.stringify(legacy,null,2)}\n`;
   await writeFile(originalPath,originalBytes);
   const opened = await ws.openSaved('Legacy original');
-  assert.equal(opened.project.version,6);
-  assert.equal(opened.project.engine_version,'fractalsync-project/6');
+  assert.equal(opened.project.version,7);
+  assert.equal(opened.project.engine_version,'fractalsync-project/7');
   assert(!opened.project.routing.parameters.some(p=>p.id==='map.shore_permeability'));
   assert.equal(opened.project.instrument.c_path,undefined);
   assert.equal(opened.project.routing.version,2);

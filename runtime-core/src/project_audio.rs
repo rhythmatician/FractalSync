@@ -23,6 +23,7 @@ use crate::historical_crossover::{
     CrossoverTargets, HistoricalCrossover, HistoricalCrossoverConfig,
 };
 use crate::project::{validate_dsp_automation, Band, CompiledAuthored, SourceProvider};
+use crate::project_musical::{self, PreparedRhythm, RhythmInspection};
 use crate::project_transport::{CompiledTransport, ProjectTransport};
 use crate::timebase::{StreamingResampler, CANONICAL_HOP_LENGTH, CANONICAL_SAMPLE_RATE};
 
@@ -42,18 +43,18 @@ pub fn binding_identity(
         .iter()
         .find(|b| b.source_id == source_id)
         .ok_or("unknown source")?;
-    let asset = match &binding.provider {
-        SourceProvider::AudioRms { asset_id, .. } => {
-            project.assets.iter().find(|a| &a.id == asset_id)
-        }
-        _ => None,
+    let asset = binding.provider.audio_asset_id()
+        .and_then(|id| project.assets.iter().find(|a| a.id == id));
+    let analysis = match &binding.provider {
+        SourceProvider::AudioRhythm { config, .. } => project_musical::recipe_identity(config)?,
+        _ => PROJECT_AUDIO_VERSION.into(),
     };
     Ok(format!(
         "{:x}",
         Sha256::digest(
             serde_json::to_vec(&serde_json::json!({
                 "provider": binding.provider, "asset": asset.map(|a| (&a.sha256, a.byte_length)),
-                "engine": project.engine_version, "analysis": PROJECT_AUDIO_VERSION,
+                "engine": project.engine_version, "analysis": analysis,
                 "transport": project.transport, "duration_seconds": project.duration_seconds,
             }))
             .map_err(|e| e.to_string())?
@@ -66,12 +67,95 @@ const MIN_SOURCE_RATE: u32 = 8_000;
 const MAX_SOURCE_RATE: u32 = 384_000;
 const PCM_CHUNK_FRAMES: usize = 8_192;
 
-/// A disposable analysis cache. Hosts key it by exact asset bytes, provider
-/// settings, this version and the engine version, and call `validate` after
-/// deserializing it. Only compact hop values are retained, not decoded PCM.
+/// A versioned prepared media source. The untagged wrapper preserves existing
+/// RMS cache JSON byte for byte; each variant owns and validates its recipe.
+/// Consumers share value/derivative/seek authority without conflating evidence.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(untagged)]
+pub enum PreparedAudio {
+    Rms(PreparedRms),
+    Rhythm(PreparedRhythm),
+}
+
+impl PreparedAudio {
+    pub fn validate(&self) -> Result<(), String> {
+        match self {
+            Self::Rms(value) => value.validate(),
+            Self::Rhythm(value) => value.validate(),
+        }
+    }
+
+    pub fn validate_for_provider(&self, provider: &SourceProvider) -> Result<(), String> {
+        self.validate()?;
+        match (self, provider) {
+            (Self::Rms(_), SourceProvider::AudioRms { .. }) => Ok(()),
+            (Self::Rhythm(value), SourceProvider::AudioRhythm { config, .. })
+                if value.config() == config => Ok(()),
+            _ => Err("prepared audio does not match the source provider or rhythmic recipe".into()),
+        }
+    }
+
+    pub fn duration_seconds(&self) -> f64 {
+        match self {
+            Self::Rms(value) => value.duration_seconds(),
+            Self::Rhythm(value) => value.duration_seconds(),
+        }
+    }
+
+    pub fn sample_count(&self) -> usize {
+        match self {
+            Self::Rms(value) => value.sample_count(),
+            Self::Rhythm(value) => value.sample_count(),
+        }
+    }
+
+    pub fn observation_times(&self) -> Box<dyn Iterator<Item = f64> + '_> {
+        match self {
+            Self::Rms(value) => Box::new(value.observation_times()),
+            Self::Rhythm(value) => Box::new(value.observation_times()),
+        }
+    }
+
+    pub(crate) fn maximum_physical_speed(&self) -> Result<f64, String> {
+        match self {
+            Self::Rms(value) => value.maximum_physical_speed(),
+            Self::Rhythm(value) => value.maximum_physical_speed(),
+        }
+    }
+
+    pub fn reconstruction_delay_seconds(&self) -> f64 {
+        match self {
+            Self::Rms(value) => value.reconstruction_delay_seconds(),
+            Self::Rhythm(value) => value.reconstruction_delay_seconds(),
+        }
+    }
+
+    pub fn evaluate(&self, time_seconds: f64) -> SignalSample {
+        match self {
+            Self::Rms(value) => value.evaluate(time_seconds),
+            Self::Rhythm(value) => value.evaluate(time_seconds),
+        }
+    }
+
+    pub fn value_and_rate(&self, time_seconds: f64) -> Result<[f64; 2], String> {
+        match self {
+            Self::Rms(value) => value.value_and_rate(time_seconds),
+            Self::Rhythm(value) => value.value_and_rate(time_seconds),
+        }
+    }
+
+    pub fn rhythm_inspection(&self, time_seconds: f64) -> Result<Option<RhythmInspection>, String> {
+        match self {
+            Self::Rms(_) => Ok(None),
+            Self::Rhythm(value) => value.inspection(time_seconds).map(Some),
+        }
+    }
+}
+
+/// Disposable RMS cache with its original project-rms/2 representation.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
-pub struct PreparedAudio {
+pub struct PreparedRms {
     version: String,
     source_sample_rate: u32,
     source_frame_count: u64,
@@ -79,7 +163,7 @@ pub struct PreparedAudio {
     envelope: Authored,
 }
 
-impl PreparedAudio {
+impl PreparedRms {
     /// Validate an optional disk cache before installing it in a session.
     pub fn validate(&self) -> Result<(), String> {
         if self.version != PROJECT_AUDIO_VERSION {
@@ -229,8 +313,8 @@ fn normalize(rms: f64, gain: f64) -> f64 {
     -(-(rms * gain)).exp_m1()
 }
 
-/// Prepare a constant native audio RMS provider without a project clock.
-/// Automated recipes require `prepare_for_project`; a beat-authored curve
+/// Prepare a static RMS or rhythmic provider without a project clock.
+/// Automated RMS recipes require `prepare_for_project`; a beat-authored curve
 /// must never silently acquire a default tempo here.
 pub fn prepare(
     pcm: &[f32],
@@ -252,7 +336,8 @@ pub fn prepare(
     )
 }
 
-/// Prepare a native audio RMS provider from decoded native-rate mono PCM.
+/// Prepare a native RMS or rhythmic provider from decoded native-rate mono PCM.
+/// Rhythmic sources delegate to their independently versioned causal recipe.
 ///
 /// The existing crossover starts with zero filter/RMS state and default
 /// 180/1600 Hz coefficients; its 50 ms coefficient smoother approaches the
@@ -272,6 +357,12 @@ pub fn prepare_for_project(
     transport: &CompiledTransport,
     duration_seconds: f64,
 ) -> Result<PreparedAudio, String> {
+    if let SourceProvider::AudioRhythm { config, .. } = provider {
+        if !duration_seconds.is_finite() || duration_seconds <= 0.0 {
+            return Err("audio preparation requires a finite positive project duration".into());
+        }
+        return project_musical::prepare(pcm, sample_rate, config).map(PreparedAudio::Rhythm);
+    }
     let SourceProvider::AudioRms {
         band,
         low_hz,
@@ -282,7 +373,7 @@ pub fn prepare_for_project(
         ..
     } = provider
     else {
-        return Err("audio preparation requires an audio_rms source provider".into());
+        return Err("audio preparation requires an audio source provider".into());
     };
     if pcm.is_empty()
         || !(MIN_SOURCE_RATE..=MAX_SOURCE_RATE).contains(&sample_rate)
@@ -411,7 +502,7 @@ pub fn prepare_for_project(
         time: last_time + hop,
         value: 0.0,
     });
-    let prepared = PreparedAudio {
+    let prepared = PreparedRms {
         version: PROJECT_AUDIO_VERSION.into(),
         source_sample_rate: sample_rate,
         source_frame_count: pcm.len() as u64,
@@ -423,5 +514,5 @@ pub fn prepare_for_project(
         },
     };
     prepared.validate()?;
-    Ok(prepared)
+    Ok(PreparedAudio::Rms(prepared))
 }
