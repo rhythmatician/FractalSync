@@ -12,6 +12,9 @@ use std::io::{self, BufRead, BufReader, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 
 const MAX_DOCUMENT: u64 = 16 * 1024 * 1024;
+// Prepared evidence grows with recording length. It is not authored JSON;
+// ordinary long songs must not miss cache merely by exceeding document size.
+const MAX_AUDIO_CACHE: u64 = 128 * 1024 * 1024;
 const MAX_ASSET: u64 = 1024 * 1024 * 1024;
 
 fn read_bounded(path: &Path, limit: u64) -> Result<Vec<u8>, String> {
@@ -1009,11 +1012,11 @@ impl Session {
                     .provider;
                 let cache = input["cache_path"].as_str().map(Path::new);
                 let cached = cache
-                    .and_then(|path| read_bounded(path, MAX_DOCUMENT).ok())
+                    .and_then(|path| read_bounded(path, MAX_AUDIO_CACHE).ok())
                     .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
                     .filter(|v| v["key"].as_str() == Some(&key))
                     .and_then(|v| serde_json::from_value::<PreparedAudio>(v["audio"].clone()).ok())
-                    .filter(|a| a.validate().is_ok());
+                    .filter(|a| a.validate_for_provider(provider).is_ok());
                 let cache_hit = cached.is_some();
                 let prepared = if let Some(audio) = cached {
                     audio

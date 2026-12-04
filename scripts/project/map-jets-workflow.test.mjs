@@ -16,7 +16,7 @@ test('HTTP derivative and Map point drafts preview the same compiled result they
   };
   let session=await post('new',{title:'Intrinsic handles',duration_seconds:4});
   session=await post('update',{revision:session.revision,project:legacyMapFixture(session.project)});
-  assert.equal(session.project.version,6);
+  assert.equal(session.project.version,7);
   const converted=await post('map-authoring',{revision:session.revision,axis:'real',action:'convert',id_prefix:'free'});
   session=await post('update',{revision:session.revision,project:converted.project});
   const first=session.project.instrument.c_path.nodes[0],last=session.project.instrument.c_path.nodes[1];

@@ -125,6 +125,7 @@ pub fn validate(
                     authored_times(&control.authored, transport, &mut knots)?;
                 }
             }
+            SourceProvider::AudioRhythm { .. } => (),
         }
     }
     if let Some(path) = &project.instrument.c_path {

@@ -25,7 +25,7 @@ Confidence is the existing deterministic CycleBank score, not a calibrated
 probability. Canonical RMS compression is nonnegative but not bounded by one.
 The adapter exposes its exact CycleBank configuration for provenance.
 
-The native editor's `project-rms/1` has different crossover, RMS-window and
+The native editor's `project-rms/2` has different crossover, RMS-window and
 normalization semantics. Its code and saved project meanings are unchanged.
 The new source must not be substituted for it by matching the word RMS.
 

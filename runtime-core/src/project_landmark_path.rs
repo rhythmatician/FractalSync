@@ -47,7 +47,7 @@ impl PathBounds {
             let binding=project.source_bindings.iter().find(|b|b.source_id==route.source_id).ok_or("missing route source")?;
             let source_rate=match &binding.provider {
                 SourceProvider::Authored{..}=>compiled.compiled_control(&binding.source_id)?.maximum_physical_speed()?,
-                SourceProvider::AudioRms{..}=>audio.iter().find(|(id,_)|*id==binding.source_id.as_str())
+                SourceProvider::AudioRms{..}|SourceProvider::AudioRhythm{..}=>audio.iter().find(|(id,_)|*id==binding.source_id.as_str())
                     .ok_or_else(||format!("moving landmark requires prepared audio source {}",binding.source_id))?.1.maximum_physical_speed()?,
             };
             let rate=depth_rate+bound*source_rate; // |normalized source| <= 1

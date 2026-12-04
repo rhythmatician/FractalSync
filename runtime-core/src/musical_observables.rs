@@ -4,7 +4,7 @@
 //! AudioActivation packing, choreography reconstruction, or a forecast. Hosts
 //! supply delivery timestamps on the same sample clock as the observations.
 //! Numerical readiness and CycleBank's deterministic confidence are not a
-//! calibrated probability of hearing a rhythm. Native project-rms/1 remains
+//! calibrated probability of hearing a rhythm. Native project-rms/2 remains
 //! a separate source with different filtering and normalization semantics.
 
 use crate::cycle_bank::{CycleBank, CycleBankConfig, CycleMode, CYCLE_BANK_VERSION};

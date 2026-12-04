@@ -25,7 +25,7 @@ test('native sensitivity choreography shares authoring, routed permeability, cam
   const frame = time_seconds => workspace.frame({ revision: workspace.revision, time_seconds });
   const control = parameter(workspace.project, permeabilityId);
   assert(control, 'New projects expose Shore permeability without a metric selection step.');
-  assert.equal(workspace.project.version, 6);
+  assert.equal(workspace.project.version, 7);
   assert.equal(control.edit_coordinate, 'natural_log');
   assert.equal(control.composition, 'multiply_one_plus');
   assert(workspace.project.instrument.scale_twist_path.geometry.sensitivity_metric);
