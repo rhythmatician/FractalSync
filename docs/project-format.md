@@ -5,7 +5,7 @@ author its controls, and reopen it without a recorded Lateralus score or recover
 evidence. The existing Lateralus editor remains available for reconstructing that
 performance. Its overlay JSON is a different document and is not silently imported.
 
-New native v6 projects store one authored sensitivity path in **Scale and Twist** coordinates.
+New native v7 projects store one authored sensitivity path in **Scale and Twist** coordinates.
 The timeline edits those two projections and displays signed signal contributions
 as stacked areas above the editable baseline. Crossover RMS can drive either
 coordinate, with automation on the route depth. Selecting a node opens a persistent
@@ -162,8 +162,10 @@ depth parameter can itself have Bézier automation or a retained older curve. Ro
 and all other document edits pause playback. This version does not claim
 continuous live retargeting while editing.
 
-For audio: import a recording, add one or more RMS sources, choose a band and
-calibration gain, connect them to a parameter, then **Prepare audio analysis**.
+For audio: import a recording and add an RMS or experimental rhythmic source.
+For RMS choose a band and calibration gain; for rhythm choose a temporal
+frequency range and confidence threshold. Connect the source to a parameter,
+then **Prepare audio analysis**.
 Use the same recording for the sources and audible preview when assessing sync.
 The selected playback asset is a workspace preference; source bindings explicitly
 name the audio they analyze. Video export currently supports one source recording
@@ -178,8 +180,8 @@ small document efficiently.
 
 | Field | Meaning |
 | --- | --- |
-| `format`, `version` | `"fractalsync"`, `6`: document syntax and schema. |
-| `engine_version` | `"fractalsync-project/6"`: interpretation and supported runtime behavior. |
+| `format`, `version` | `"fractalsync"`, `7`: document syntax and schema. |
+| `engine_version` | `"fractalsync-project/7"`: interpretation and supported runtime behavior. |
 | `id`, `title` | Persistent project identity and display name. |
 | `duration_seconds` | Positive finite playback extent in song seconds. It also bounds curve continuation and validation. |
 | `instrument` | `{"kind":"julia","scale_twist_path":{...}}` in new projects. This and retained `c_path` are mutually exclusive. With neither path, the instrument uses the original Cartesian scalar lanes. |
@@ -196,8 +198,8 @@ Node owns local files, uploads, decoding and process lifecycle. Browser JavaScri
 owns interaction, timeline geometry and shader bindings. There is no JavaScript
 spline or modulation evaluator.
 
-The three version fields have different jobs: native document schema `6`,
-native engine interpretation `fractalsync-project/6`, and routing contract `2`.
+The three version fields have different jobs: native document schema `7`,
+native engine interpretation `fractalsync-project/7`, and routing contract `2`.
 The embedded reference map separately declares `project-transport/1`. Unknown
 source types, dangling identities, duplicate persistent IDs, unsupported
 units/clocks and invalid bounds are rejected before a candidate replaces the
@@ -211,7 +213,7 @@ evaluate without their source.
 `native-parameters/6`. The session returns descriptors, including stable IDs,
 units, physical limits, preferred editor ranges, defaults, supported authoring
 forms, evaluation rate and the actual renderer or processor target. The
-surface instrument retains these seven presentation parameters; new v6 sensitivity
+surface instrument retains these seven presentation parameters; new v7 sensitivity
 projects also store the permeability planning input:
 
 | Parameter ID | Stored unit | Route composition | New-project default |
@@ -469,7 +471,7 @@ not claim greater underlying Mandelbrot accuracy or provider smoothness. New
 projects keep `geometry-provider/1` and its previous sampling behavior. The
 canonical realtime physics provider is unchanged.
 
-New native v6 projects use the quartic sensitivity metric and the authored
+New native v7 projects use the quartic sensitivity metric and the authored
 `map.shore_permeability` control. The normal build includes the provider, with
 no metric selector required in the editor. Its historical Cargo feature name
 `experimental-sensitivity-atlas` remains supported and is enabled by default.
@@ -936,6 +938,43 @@ This makes the fixed native source and authored trajectories continuously
 reconstructed. It does not prove continuity of rendered pixels, of the future
 general instrument system, or of switching between document revisions.
 
+### Experimental rhythmic source (native v7)
+
+`audio_rhythm` stores an `asset_id` and a `config` object containing a persistent
+`selector` (`source_id`, `min_hz`, `max_hz`, `min_confidence`), explicit
+`projection: "normalized_cosine"`, and `smoothing_time_constant_seconds`.
+The current provider selects from `canonical.temporal-modes` through the
+canonical Rust analysis and `musical-observables/1` adapter. A transient mode ID
+is never saved as the binding. Confidence is an eligibility threshold.
+
+Exactly one currently observed eligible mode supplies phase. Its normalized
+cosine becomes a target for four identical first-order smoothing stages. The
+analytic reconstruction is bounded in [0,1] and C³ in exact arithmetic under
+target changes. Missing, ambiguous or invalid selections and EOF target zero;
+the source inspector retains the actual evidence status during that release.
+The time constant is per stage. The default four-stage low-frequency delay is
+about one canonical hop, in addition to observation and availability delays.
+
+Preparation declares sample-synchronous reference availability with a
+conservative native-resampler allowance. The separate causal event API accepts
+actual availability; it never backdates late observations. Preview, seek,
+traces, export, Scale/Twist and sensitivity planning use the same prepared
+values and analytic derivatives. `ProjectFrame.source_diagnostics` exposes
+selection, observation/availability stamps, target, value and EOF status.
+Unsupported or missing preparation still blocks an active route; unavailable
+rhythmic evidence within a valid preparation follows the declared smooth
+release policy. Route depth, automation and bypass retain their existing
+meanings.
+
+The editor's **Observed rhythm · experimental** source option exposes these settings and
+the explicit projection. Save/reopen preserves source, route and node IDs.
+Editing source settings invalidates preparation; depth and bypass edits retain
+it. Native v1–v6 files migrate without adding this provider, and an older-version
+file containing `audio_rhythm` is rejected. The existing `project-rms/2` source
+and its cache representation remain unchanged. See the
+[rhythmic-source contract](research/326-native-rhythmic-source.md) for clock,
+reconstruction and evidence limits.
+
 ## Storage, media and efficient opening
 
 The default working directory layout is:
@@ -944,9 +983,13 @@ The default working directory layout is:
 | --- | --- |
 | `Name.fractalsync` | Explicit authored save. |
 | `media/<sha256>` | Imported media, addressed by exact bytes. |
-| `.cache/<key>.json` | Regenerable compact RMS trajectory. |
+| `.cache/<key>.json` | Regenerable prepared RMS or rhythmic source. |
 | `.recovery.json` | Atomic recovery revision and, when needed, its portable source locator. |
 | `.tmp/` | In-progress uploads, retained lazy archives and export intermediates. |
+
+Prepared analysis caches have a separate 128 MiB read limit so longer rhythmic
+recordings can reuse their evidence history. Authored documents retain the
+existing 16 MiB limit.
 
 Opening an ordinary project reads and compiles the authored document, checks
 asset availability and returns the editor state. It does not decode audio,
@@ -1058,7 +1101,7 @@ conversion to finite log/radian offsets and are not silently relabeled. An inval
 chart or path rejects the entire candidate. Native v2/v3/v4 reject the future
 `scale_twist_path` field, including null.
 
-Opening leaves the original bytes untouched; the next explicit save writes v6.
+Opening leaves the original bytes untouched; the next explicit save writes v7.
 V5 migration copies its saved geometry and controls without adding permeability
 or changing its path. A v5 document containing the new planning control is
 rejected rather than being reinterpreted as v6.
@@ -1621,6 +1664,6 @@ The native editor's installed `CompiledProject` is the authored performance auth
 
 The browser's playback adapter selects the media clock when monitoring an asset, or a monotonic clock when playing without monitored media. Buffering retains media time. If monitored media pauses or ends, playback stops at its actual position, even when the project extends beyond the asset. Seek within the monitored recording to resume; offline preview and export can still inspect the entire project. No wall-clock fallback jumps across a pause or EOF. Starting, pausing, editing and seeking are explicit transport contexts, not live C3 retargets.
 
-At most one preview request is in flight and one latest request is waiting. Requests carry the installed revision and exact unrounded song seconds. Seek/pause/revision replacement invalidates obsolete replies and errors. During uninterrupted playback slow evaluations may drop intermediate samples but never interpolate missing frames. The Rendered readout reports the actual accepted sample time separately from the playhead. The renderer receives the resolved native parameters directly. This does not establish a minimum real-time frame rate, display/audio latency bound or numerical C3 certificate for every rendered pixel; unsupported geometry, out-of-range routes and missing sources still refuse under the native project rules. Saved projects retain their curve, routing, evidence and geometry semantics; new v6 projects use the sensitivity default described above.
+At most one preview request is in flight and one latest request is waiting. Requests carry the installed revision and exact unrounded song seconds. Seek/pause/revision replacement invalidates obsolete replies and errors. During uninterrupted playback slow evaluations may drop intermediate samples but never interpolate missing frames. The Rendered readout reports the actual accepted sample time separately from the playhead. The renderer receives the resolved native parameters directly. This does not establish a minimum real-time frame rate, display/audio latency bound or numerical C3 certificate for every rendered pixel; unsupported geometry, out-of-range routes and missing sources still refuse under the native project rules. Saved projects retain their curve, routing, evidence and geometry semantics; new v7 projects use the sensitivity default described above.
 
 Regression: `node --test scripts/project/editor-playback.test.mjs` and `node scripts/project/check-continuous-editor.mjs` after the native build and Chromium/FFmpeg setup. The latter edits a zoom curve through the editor, uses real prepared PCM modulation and Scale drive, compares actual WebGL uniforms at fractional times in one 60 Hz frame interval, tests a delayed obsolete seek, matches preview to export, and checks monitored-media EOF. It does not depend on studio recordings.

@@ -7,9 +7,9 @@ auditory, authoring and learned-model evidence. Broad issues remain open.
 | Roadmap item | Current increment | Next acceptance boundary |
 | --- | --- | --- |
 | 1. Generalized ERB-spaced multirate bank, #109 | Parallel modulation children in analytic-bank/2; explicit bounded ERB center layout | Measured kernels, envelope/nonlinear alias budget, expanded-bank cost and real-audio diagnostics |
-| 2. Provider-independent observables, #299 | Typed records, canonical RMS/CycleBank adapter, semantic temporal selector and headless consumer | Binding/host adapters, provenance-preserving prepared source and native consumer |
+| 2. Provider-independent observables, #299 | Typed records, canonical RMS/CycleBank adapter, semantic temporal selector, prepared rhythmic source and native consumer | Additional host bindings and useful source families, with preserved provenance and actual delivery clocks |
 | 3. Modulation and phase-harmonic relationships, #109/#252 | Carrier restoration and bounded causal normalized complex moments | Support/calibration, broader controlled spectra and empirical perceptual/downstream value |
-| 4. Rhythmic sources in native choreography, #326 | Evidence and selection seam available; editor integration remains | Persistent source/projection, continuous reconstruction, save/reopen, seek/export and streaming equivalence |
+| 4. Rhythmic sources in native choreography, #326 | Native v7 source, persistent selector/projection, causal C³ reconstruction, source/route diagnostics and editor controls; save/reopen and seek/export parity | Real-music selection usefulness and live capture; prepared/streamed equivalence currently uses identical declared availability |
 | 5. Forecasting with improved evidence, #343 | Existing baseline untouched | Repeat with canonical v4 evidence and controlled analytic-bank alternatives; measure event prediction and abstention |
 | 6. Adaptive Ramanujan decomposition, #339 | No new decomposition in this increment | Compare phase-preserving primitive-period features against ordinary complex Fourier alternatives on identical support |
 | 7. Multi-performance composition corpus, #301 | No corpus assembled by these code changes | Record provenance and performance-level splits; multiple performances of one composition before a broader setlist |
@@ -17,13 +17,14 @@ auditory, authoring and learned-model evidence. Broad issues remain open.
 
 ## Immediate next implementation
 
-Route a selected existing canonical temporal source through the native project
-system. Persist semantic source criteria and explicit projection/shape, not a
-fixed tracker slot. Preserve confidence, loss and reacquisition as evidence,
-and give the destination an explicit continuity-preserving reconstruction.
-First demonstrate a prepared reference and equivalent causal stream through
-`CompiledProject`, including ambiguous and missing cases. Keep `project-rms/1`
-and historical v1–v6 project meanings intact.
+Exercise the native rhythmic source on controlled mixtures and representative
+musical passages. Measure selected coverage, ambiguity, phase continuity within
+observed identities, loss/recovery and the effect of the declared reconstruction
+delay. Its first implementation preserves semantic criteria, confidence and
+loss/reacquisition evidence; prepared and streamed evaluation agree under the
+same declared delivery clock. Existing `project-rms/2` behavior and historical
+v1–v6 meanings are retained. Live microphone capture and a bounded callback
+consumer are separate host work.
 
 In parallel, evaluate a useful ERB layout with actual FIR/SOS choices. Record
 measured bandwidth, image/alias rejection before each decimation, phase support,
@@ -64,6 +65,7 @@ ambient AudioActivation tensor.
 - [ERB center layout](109-erb-layout.md)
 - [Canonical musical observables](299-musical-observables.md)
 - [Carrier-aware phase-harmonic experiment](252-causal-phase-harmonic.md)
+- [Native rhythmic source and causal reconstruction](326-native-rhythmic-source.md)
 
 All deterministic behavior in these increments remains in `runtime-core` under
 ADR 0001. They do not create another DSP engine, require a repository split,

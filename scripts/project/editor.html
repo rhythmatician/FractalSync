@@ -47,7 +47,7 @@
         <div id="audio-assets" class="compact-list"></div>
         <button class="wide secondary" id="extend-to-audio" disabled>Extend song to monitored audio</button>
         <button class="wide secondary" id="prepare-audio" disabled>Prepare audio analysis</button>
-        <p class="hint" id="audio-status">Import a song for playback. Add RMS sources to drive controls from its audio.</p>
+        <p class="hint" id="audio-status">Import a song for playback. Add an audio source to drive controls from its recording.</p>
         <audio id="audio" preload="metadata"></audio>
       </section>
 
@@ -140,7 +140,22 @@
 
   <dialog id="save-dialog"><form id="save-form"><div class="dialog-heading"><h2>Save project as</h2><button type="button" data-close="save-dialog" aria-label="Close">×</button></div><label>File name<input id="save-name" maxlength="180" required autocomplete="off"></label><p class="hint">Save stores the editable document. Export a portable project to collect its audio and share it.</p><div class="dialog-actions"><button type="button" data-close="save-dialog">Cancel</button><button type="submit" class="primary">Save project</button></div></form></dialog>
 
-  <dialog id="source-dialog"><form id="source-form"><div class="dialog-heading"><h2>Add a source</h2><button type="button" data-close="source-dialog" aria-label="Close">×</button></div><label>Name<input id="source-name" value="Modulation" maxlength="160" required></label><label>Source type<select id="source-type"><option value="authored">Authored control</option><option value="audio_rms">Audio RMS</option></select></label><div id="source-audio-fields" hidden><label>Audio asset<select id="source-asset"></select></label><label>Frequency band<select id="source-band"><option value="low">Low</option><option value="mid">Mid</option><option value="high">High</option></select></label></div><p class="hint" id="source-hint">A normalized 0–1 control with a constant or an editable envelope.</p><div class="dialog-actions"><button type="button" data-close="source-dialog">Cancel</button><button type="submit" class="primary">Add source</button></div></form></dialog>
+  <dialog id="source-dialog"><form id="source-form">
+    <div class="dialog-heading"><h2>Add a source</h2><button type="button" data-close="source-dialog" aria-label="Close">×</button></div>
+    <label>Name<input id="source-name" value="Modulation" maxlength="160" required></label>
+    <label>Source type<select id="source-type"><option value="authored">Authored control</option><option value="audio_rms">Audio RMS</option><option value="audio_rhythm">Observed rhythm · experimental</option></select></label>
+    <div id="source-audio-fields" hidden><label>Audio asset<select id="source-asset"></select></label></div>
+    <div id="source-rms-fields" hidden><label>Frequency band<select id="source-band"><option value="low">Low</option><option value="mid">Mid</option><option value="high">High</option></select></label></div>
+    <div id="source-rhythm-fields" hidden>
+      <div class="field-pair"><label>Minimum rhythm frequency (Hz)<input id="source-rhythm-min-hz" type="number" min="0.0625" max="8" step="any" value="1.5"></label><label>Maximum rhythm frequency (Hz)<input id="source-rhythm-max-hz" type="number" min="0.0625" max="8" step="any" value="2.5"></label></div>
+      <label>Minimum confidence<input id="source-rhythm-confidence" type="number" min="0" max="1" step="any" value="0.2"></label>
+      <label>Phase projection<select id="source-rhythm-projection"><option value="normalized_cosine">Normalized cosine · 0–1</option></select></label>
+      <label>Smoothing time constant (ms)<input id="source-rhythm-smoothing-ms" type="number" min="0.020833333333333332" step="any" value="5.333333333333333"></label>
+      <p class="hint">Four causal smoothing stages. Their mean filter delay is four times this time constant. Missing or ambiguous rhythm releases the output toward zero.</p>
+    </div>
+    <p class="hint" id="source-hint">A normalized 0–1 control with a constant or an editable envelope.</p>
+    <div class="dialog-actions"><button type="button" data-close="source-dialog">Cancel</button><button type="submit" class="primary">Add source</button></div>
+  </form></dialog>
 
   <dialog id="route-dialog"><form id="route-form"><div class="dialog-heading"><h2>Connect a source</h2><button type="button" data-close="route-dialog" aria-label="Close">×</button></div><label>Source<select id="route-source" required></select></label><label>Destination<select id="route-destination" required></select></label><p class="hint">The connection gets its own depth parameter. A depth of zero keeps the route available for later automation.</p><div class="dialog-actions"><button type="button" data-close="route-dialog">Cancel</button><button type="submit" class="primary">Connect</button></div></form></dialog>
   <script type="module" src="/editor.mjs"></script>
