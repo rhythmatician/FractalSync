@@ -521,11 +521,16 @@ function renderRhythmInspector(container, item) {
   const selectorInput = (key, caption, limits) => field(caption, numericInput(config.selector[key], value => update(current => { current.config.selector[key] = value; }), { ...limits, 'aria-label': caption }));
   container.append(inspectorSection('Observed rhythm · experimental', [
     field('Audio asset', selectInput(project().assets.map(asset => [asset.id, asset.name]), provider.asset_id, value => update(current => { current.asset_id = value; }))),
+    field('Evidence profile', selectInput([
+      ['canonical.recent-temporal-modes', 'Recent evidence'],
+      ['canonical.temporal-modes', 'Legacy evidence'],
+    ], config.selector.source_id, value => update(current => { current.config.selector.source_id = value; }), { 'aria-label': 'Evidence profile' })),
     selectorInput('min_hz', 'Minimum rhythm frequency (Hz)', { min: 0.0625, max: 8 }),
     selectorInput('max_hz', 'Maximum rhythm frequency (Hz)', { min: 0.0625, max: 8 }),
     selectorInput('min_confidence', 'Minimum confidence', { min: 0, max: 1 }),
     field('Phase projection', selectInput([['normalized_cosine', 'Normalized cosine · 0–1']], config.projection, value => update(current => { current.config.projection = value; }))),
     field('Smoothing time constant (ms)', numericInput(config.smoothing_time_constant_seconds * 1000, value => update(current => { current.config.smoothing_time_constant_seconds = value / 1000; }), { min: 1000 / 48000, 'aria-label': 'Smoothing time constant (ms)' })),
+    el('p', { className: 'hint', text: 'Legacy evidence is the default. Recent evidence is experimental and can miss a weaker simultaneous rhythm. Changing the profile requires preparing audio again.' }),
     el('p', { className: 'hint', text: 'The selected mode’s phase drives the projection. Four causal smoothing stages have a mean filter delay of four times the time constant. Missing or ambiguous rhythm releases the output toward zero; the confidence threshold selects admissible modes, and route depth controls their influence.' }),
   ]));
   const values = [

@@ -94,10 +94,13 @@ try {
   const provider = () => state().then(session => session.project.source_bindings.find(binding => binding.source_id === sourceId).provider);
   const initial = await provider();
   assert.deepEqual(initial.config.selector, { source_id: 'canonical.temporal-modes', min_hz: 2.7, max_hz: 3.3, min_confidence: 0.2 });
+  assert.equal(await page.getByRole('combobox', { name: 'Evidence profile', exact: true }).inputValue(), 'canonical.temporal-modes');
   assert.equal(initial.config.projection, 'normalized_cosine');
   assert(initial.config.smoothing_time_constant_seconds > 0);
   assert.equal(session.prepared, false);
   assert.equal(await page.locator('#prepare-audio').isEnabled(), true);
+  await update(() => page.getByRole('combobox', { name: 'Evidence profile', exact: true }).selectOption('canonical.recent-temporal-modes'));
+  assert.equal((await provider()).config.selector.source_id, 'canonical.recent-temporal-modes', 'recent evidence is an explicit authoring choice');
   await prepare();
   session = await state();
   const trace = await native('/api/trace', { revision: session.revision, start_seconds: 3, end_seconds: 11, points: 49 });
@@ -189,8 +192,28 @@ try {
   assert(exported, 'export contains the comparison time');
   const preview = await native('/api/frame', { revision: (await state()).revision, time_seconds: 4 });
   assert.deepEqual(exported, preview, 'reopened preview and export share the exact Rust frame and diagnostics');
-  assert.deepEqual(errors, []);
   if (process.env.FRACTALSYNC_UI_SCREENSHOT) await page.screenshot({ path: process.env.FRACTALSYNC_UI_SCREENSHOT, fullPage: true });
+
+  // Existing routes retain their explicitly saved legacy profile through
+  // ordinary setting edits and Save/Open; changing profile is deliberate.
+  await update(() => page.getByRole('combobox', { name: 'Evidence profile', exact: true }).selectOption('canonical.temporal-modes'));
+  assert.equal((await state()).prepared, false, 'changing evidence profile invalidates preparation');
+  await editNumber('Minimum confidence', 0.25);
+  assert.equal((await provider()).config.selector.source_id, 'canonical.temporal-modes');
+  await page.locator('#save-as').click();
+  await page.locator('#save-name').fill('legacy-rhythm.fractalsync');
+  const legacySaved = page.waitForResponse(response => response.url().endsWith('/api/save'));
+  await page.locator('#save-form button[type=submit]').click();
+  assert.equal((await legacySaved).status(), 200);
+  await page.waitForFunction(() => !document.querySelector('#save-dialog').open);
+  await idle();
+  await page.locator('#open-project').click();
+  await page.locator('.saved-file').filter({ hasText: 'legacy-rhythm.fractalsync' }).click();
+  await page.waitForFunction(() => !document.querySelector('#open-dialog').open);
+  await idle();
+  assert.equal((await provider()).config.selector.source_id, 'canonical.temporal-modes');
+  assert.equal(await page.getByRole('combobox', { name: 'Evidence profile', exact: true }).inputValue(), 'canonical.temporal-modes');
+  assert.deepEqual(errors, []);
   console.log('Rhythm editor passed: PCM preparation, semantic selection and diagnostics, native phase projection, depth/bypass, preparation invalidation, Save/Open/cache replay, and preview/export parity.');
 } finally {
   if (browser) await browser.close();

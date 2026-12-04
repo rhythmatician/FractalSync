@@ -26,6 +26,38 @@ Native document v7 adds an opt-in provider:
 }
 ```
 
+This example retains the original `canonical.temporal-modes` evidence profile,
+which is also the default for new editor sources. The experimental
+`canonical.recent-temporal-modes` profile requires an explicit choice in the
+source inspector. Both fit the existing native v7 source shape. Opening a
+document or editing its frequency range, confidence,
+projection or smoothing does not change the saved profile. Rust's
+`RhythmSourceConfig::default()` also retains the original profile;
+`RhythmSourceConfig::recent()` opts into the recent provider.
+
+The recent profile shortens CycleBank's memory to `q_cycles = 1` and qualifies
+each existing candidate against the canonical directional-rise input over
+three periods at its current frequency. The fit uses that same mode's observed
+phase history, with other complete-history candidates included as nuisance
+components. At least one channel must pass both the configured component
+amplitude and conditional-fit thresholds. Missing history or an unidentifiable
+fit abstains. An exactly zero current canonical RMS window also supplies no
+temporal evidence. These are declared input-support criteria, not calibrated
+probabilities of hearing a rhythm or guarantees of musical beat validity.
+The complete versioned settings are part of the provider recipe; qualification
+does not modify the generic selector's requirement for exactly one eligible
+mode. Support and history are measured on the observation clock. Execution
+responds only when the resulting evidence is delivered.
+
+The recent profile remains experimental. In the fixed shared-carrier 2/3 Hz
+control with a 10:1 modulation-amplitude ratio, it fails to expose the weaker
+3 Hz component that the legacy profile selects. Its broad selector consequently
+reports a unique mode while both physical rates remain present. A separate
+tradeoff is reacquisition: a new identity must accumulate its own observed
+phase history before it can qualify. These limitations keep the recent profile
+opt-in; shorter memory and silence rejection do not establish reliable
+simultaneous-rhythm selection.
+
 Only one currently observed eligible mode may be selected. Missing, ambiguous,
 or invalid evidence abstains. Reacquisition uses the newly observed phase; it
 does not stitch phases, extrapolate a coasting tracker, or assume that two
@@ -39,6 +71,9 @@ prepared recipe identity. The host additionally authenticates asset bytes and
 includes the source binding and native engine in its cache key. Changing the
 selector or time constant invalidates preparation; changing route depth or
 bypass does not require audio analysis again.
+The recent provider contributes its effective analysis and support recipe to
+the identity. The legacy recipe hash remains unchanged, and cached evidence
+from one profile cannot be installed as the other.
 
 Existing v1–v6 documents migrate without adopting this provider or changing
 their authored curves, geometry, or `project-rms/2` arithmetic. A rhythmic
@@ -120,7 +155,7 @@ The subsequent [controlled characterization](326-rhythm-source-characterization.
 exposes specific limitations: a currently observed ridge can persist from
 retained filter state during zero PCM, old and new modes can obstruct broad
 selection after a rate change, and selected frequency can lag a smooth ramp.
-The source's explicit status contract is implemented, but `Tracking` alone is
-not evidence of fresh acoustic support. The preserved benchmark and compact
-capture define the next support/adaptation work; reconstruction smoothness
-does not repair those evidence limitations.
+For that legacy profile, the explicit status contract is implemented, but
+`Tracking` alone is not evidence of fresh acoustic support. The preserved
+benchmark and compact capture remain the baseline for evaluating the recent
+profile; reconstruction smoothness does not repair those evidence limitations.

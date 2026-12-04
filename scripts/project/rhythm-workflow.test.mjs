@@ -99,6 +99,8 @@ test('HTTP rhythm sources retain semantic criteria through preparation, routing,
   assert.equal(session.prepared, true, 'bypass retains the prepared source');
   await edit(document => { document.routing.routes[0].bypassed = false; });
 
+  await edit(document => { document.source_bindings[0].provider.config.selector.source_id = 'canonical.recent-temporal-modes'; });
+  assert.equal(session.prepared, false, 'a different evidence profile cannot reuse the legacy preparation');
   await edit(document => { document.source_bindings[0].provider.config.selector.max_hz = 3.4; });
   assert.equal(session.prepared, false, 'selector criteria are part of the audio identity');
   const unavailable = await post('/api/frame', { revision: session.revision, time_seconds: observed.time_seconds }, 400);
@@ -108,6 +110,7 @@ test('HTTP rhythm sources retain semantic criteria through preparation, routing,
   session = changed.session;
   assert.equal(changed.sources[0].cache_hit, false);
   const semanticProvider = session.project.source_bindings[0].provider;
+  assert.equal(semanticProvider.config.selector.source_id, 'canonical.recent-temporal-modes');
   assert.equal(JSON.stringify(semanticProvider).includes('mode_id'), false);
   // A long recording's prepared evidence can exceed the document size cap.
   // Preserve real validated evidence, adding only legal JSON whitespace to

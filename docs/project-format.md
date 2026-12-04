@@ -943,9 +943,20 @@ general instrument system, or of switching between document revisions.
 `audio_rhythm` stores an `asset_id` and a `config` object containing a persistent
 `selector` (`source_id`, `min_hz`, `max_hz`, `min_confidence`), explicit
 `projection: "normalized_cosine"`, and `smoothing_time_constant_seconds`.
-The current provider selects from `canonical.temporal-modes` through the
-canonical Rust analysis and `musical-observables/1` adapter. A transient mode ID
-is never saved as the binding. Confidence is an eligibility threshold.
+New editor sources default to `canonical.temporal-modes`, and existing sources
+retain their original analysis and prepared recipe identity. The experimental
+`canonical.recent-temporal-modes` profile is an explicit opt-in. Both use
+canonical Rust analysis and the `musical-observables/1` adapter; the source ID
+identifies the evidence profile.
+A transient mode ID is never saved as the binding. Confidence is an eligibility
+threshold. The evidence profile can be changed explicitly in the source
+inspector, which invalidates preparation.
+
+The recent profile qualifies candidates against a finite history of canonical
+input and observed mode phases; missing or insufficient support abstains. Its
+effective bank and support settings are included in the prepared recipe.
+It can miss a weaker simultaneous rhythm on a shared carrier and requires
+observed phase history before reacquisition. It is not the default profile.
 
 Exactly one currently observed eligible mode supplies phase. Its normalized
 cosine becomes a target for four identical first-order smoothing stages. The
@@ -967,7 +978,8 @@ release policy. Route depth, automation and bypass retain their existing
 meanings.
 
 The editor's **Observed rhythm · experimental** source option exposes these settings and
-the explicit projection. Save/reopen preserves source, route and node IDs.
+the explicit projection. Save/reopen preserves the evidence profile and source,
+route and node IDs. Ordinary setting edits do not migrate a legacy source.
 Editing source settings invalidates preparation; depth and bypass edits retain
 it. Native v1–v6 files migrate without adding this provider, and an older-version
 file containing `audio_rhythm` is rejected. The existing `project-rms/2` source

@@ -4,11 +4,10 @@ use std::f64::consts::{PI, TAU};
 use std::sync::OnceLock;
 
 use runtime_core::choreography_routing::SignalSample;
-use runtime_core::cycle_bank::CycleBankConfig;
 use runtime_core::musical_observables::{
     CanonicalAnalysisObservables, ModeIdentity, MusicalObservation, MusicalValue, ObservableFrame,
     ObservationState, Oscillation, SampleStamp, SelectionOutcome, CYCLES_SOURCE,
-    MUSICAL_OBSERVABLES_VERSION,
+    MUSICAL_OBSERVABLES_VERSION, RECENT_CYCLES_SOURCE,
 };
 use runtime_core::project_musical::{
     prepare, recipe_identity, CausalRhythmSource, PreparedRhythm, RhythmSourceConfig,
@@ -92,9 +91,19 @@ fn fixture() -> &'static (Vec<f32>, PreparedRhythm) {
 /// Independent transport partition, same explicitly prescribed reference
 /// delivery trace. This does not pretend delivery at block return is invariant.
 fn streaming_reference(input: &[f32], rate: u32, chunks: &[usize]) -> CausalRhythmSource {
+    streaming_reference_with_config(input, rate, chunks, &config())
+}
+
+fn streaming_reference_with_config(
+    input: &[f32],
+    rate: u32,
+    chunks: &[usize],
+    config: &RhythmSourceConfig,
+) -> CausalRhythmSource {
     let mut timebase = AnalysisTimebase::new();
-    let mut provider = CanonicalAnalysisObservables::new(CycleBankConfig::default()).unwrap();
-    let mut source = CausalRhythmSource::new(config()).unwrap();
+    let mut provider =
+        CanonicalAnalysisObservables::for_source(&config.selector.source_id).unwrap();
+    let mut source = CausalRhythmSource::new(config.clone()).unwrap();
     let allowance = (2 * RATE as u64).div_ceil(rate as u64);
     let mut start = 0;
     for &size in chunks.iter().cycle() {
@@ -429,4 +438,74 @@ fn config_and_recipe_reject_unsupported_sources_and_unrepresentable_delay() {
     assert!(prepare(&[], RATE, &config()).is_err());
     assert!(prepare(&[f32::NAN], RATE, &config()).is_err());
     assert!(prepare(&[0.0], 0, &config()).is_err());
+}
+
+#[test]
+fn recent_profile_is_explicit_and_legacy_recipe_identity_is_preserved() {
+    let legacy = RhythmSourceConfig::default();
+    assert_eq!(legacy.selector.source_id, CYCLES_SOURCE);
+    // Captured before the recent provider existed, in the preserved nine-case
+    // baseline. This protects old prepared-cache semantics, not DSP quality.
+    assert_eq!(
+        recipe_identity(&legacy).unwrap(),
+        "2a8a683b6952490f3dd1417200958318ec62f3cf5b1cee74e2909c4081147bc8"
+    );
+    let original_json = serde_json::to_string(&legacy).unwrap();
+    let restored: RhythmSourceConfig = serde_json::from_str(&original_json).unwrap();
+    assert_eq!(restored, legacy);
+    assert_eq!(serde_json::to_string(&restored).unwrap(), original_json);
+
+    let recent = RhythmSourceConfig::recent();
+    assert_eq!(recent.selector.source_id, RECENT_CYCLES_SOURCE);
+    recent.validate().unwrap();
+    let mut expected = legacy.clone();
+    expected.selector.source_id = RECENT_CYCLES_SOURCE.into();
+    assert_eq!(recent, expected);
+    assert_ne!(
+        recipe_identity(&recent).unwrap(),
+        recipe_identity(&legacy).unwrap()
+    );
+    assert_eq!(
+        serde_json::from_str::<RhythmSourceConfig>(&serde_json::to_string(&recent).unwrap())
+            .unwrap(),
+        recent
+    );
+}
+
+#[test]
+fn recent_preparation_uses_its_provider_with_the_same_causal_delivery_contract() {
+    let mut recent = config();
+    recent.selector.source_id = RECENT_CYCLES_SOURCE.into();
+    let input = pcm(RATE, 4.0);
+    let prepared = prepare(&input, RATE, &recent).unwrap();
+    let streamed = streaming_reference_with_config(&input, RATE, &[97, 4096, 333, 2048], &recent);
+    let restored: PreparedRhythm =
+        serde_json::from_str(&serde_json::to_string(&prepared).unwrap()).unwrap();
+    restored.validate().unwrap();
+    let mut selected = false;
+    for n in 0..1250 {
+        let time = n as f64 / 300.0;
+        let inspection = prepared.inspection(time).unwrap();
+        assert_eq!(
+            inspection,
+            streamed.inspection(time).unwrap(),
+            "time {time}"
+        );
+        assert_eq!(inspection, restored.inspection(time).unwrap());
+        assert_eq!(prepared.evaluate(time), streamed.evaluate(time));
+        selected |= matches!(
+            inspection.selection,
+            Some(SelectionOutcome::Tracking { .. })
+        );
+    }
+    assert!(
+        selected,
+        "recent source must consume its own observed modes"
+    );
+    let mut stale = serde_json::to_value(&prepared).unwrap();
+    stale["config"]["selector"]["source_id"] = serde_json::json!(CYCLES_SOURCE);
+    assert!(serde_json::from_value::<PreparedRhythm>(stale)
+        .unwrap()
+        .validate()
+        .is_err());
 }

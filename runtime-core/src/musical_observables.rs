@@ -9,6 +9,9 @@
 
 use crate::cycle_bank::{CycleBank, CycleBankConfig, CycleMode, CYCLE_BANK_VERSION};
 use crate::features::{BaseFeature, FEATURE_VERSION};
+use crate::temporal_support::{
+    temporal_support_recipe, TemporalSupport, TemporalSupportDiagnostic, TEMPORAL_SUPPORT_VERSION,
+};
 use crate::timebase::{
     cycle_observation_from_tick, AnalysisTick, ANALYSIS_PIPELINE_VERSION, CANONICAL_HOP_LENGTH,
     CANONICAL_SAMPLE_RATE,
@@ -18,6 +21,28 @@ use serde::{Deserialize, Serialize};
 pub const MUSICAL_OBSERVABLES_VERSION: &str = "musical-observables/1";
 pub const RMS_SOURCE: &str = "canonical.compressed-rms";
 pub const CYCLES_SOURCE: &str = "canonical.temporal-modes";
+/// Explicit opt-in profile; legacy authored selectors retain CYCLES_SOURCE.
+pub const RECENT_CYCLES_SOURCE: &str = "canonical.recent-temporal-modes";
+pub const RECENT_TEMPORAL_EVIDENCE_VERSION: &str = "recent-temporal-evidence/1";
+
+fn recent_cycle_bank_config() -> CycleBankConfig {
+    CycleBankConfig {
+        q_cycles: 1.0,
+        ..CycleBankConfig::default()
+    }
+}
+
+/// Complete fixed provider policy, included only in this provider's cache recipe.
+pub fn recent_temporal_recipe() -> serde_json::Value {
+    let config = recent_cycle_bank_config();
+    serde_json::json!({
+        "version": RECENT_TEMPORAL_EVIDENCE_VERSION,
+        "cycle_bank_version": CYCLE_BANK_VERSION,
+        "cycle_bank_config": config,
+        "temporal_support": temporal_support_recipe(&config),
+        "zero_level_policy": "no current temporal evidence when the canonical RMS window is exactly zero",
+    })
+}
 
 /// An exclusive sample boundary, local to an explicitly identified epoch.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -103,7 +128,8 @@ pub enum ObservationState {
     },
     /// Observed zero level. This state never supplies a phase or frequency.
     Silent,
-    /// No currently observed evidence. Retained/coasting modes use this state.
+    /// No currently qualified evidence. Retained/coasting modes and recent
+    /// candidates without sufficient measured input support use this state.
     Missing,
     Invalid {
         reason: String,
@@ -133,6 +159,9 @@ pub struct ObservableFrame {
 /// Errors in stamps/evidence are rejected before the bank advances.
 pub struct CanonicalAnalysisObservables {
     bank: CycleBank,
+    cycles_source_id: &'static str,
+    recent_support: Option<TemporalSupport>,
+    support_diagnostics: Vec<TemporalSupportDiagnostic>,
     last_observation: Option<SampleStamp>,
     last_available: Option<SampleStamp>,
 }
@@ -141,14 +170,38 @@ impl CanonicalAnalysisObservables {
     pub fn new(config: CycleBankConfig) -> Result<Self, String> {
         Ok(Self {
             bank: CycleBank::try_new(config).map_err(|e| e.to_string())?,
+            cycles_source_id: CYCLES_SOURCE,
+            recent_support: None,
+            support_diagnostics: Vec::new(),
             last_observation: None,
             last_available: None,
         })
     }
 
+    /// Select a declared provider without reinterpreting existing source IDs.
+    pub fn for_source(source_id: &str) -> Result<Self, String> {
+        match source_id {
+            CYCLES_SOURCE => Self::new(CycleBankConfig::default()),
+            RECENT_CYCLES_SOURCE => {
+                let mut provider = Self::new(recent_cycle_bank_config())?;
+                provider.cycles_source_id = RECENT_CYCLES_SOURCE;
+                provider.recent_support = Some(TemporalSupport::new(provider.config())?);
+                Ok(provider)
+            }
+            _ => Err("unsupported canonical temporal source".into()),
+        }
+    }
+
     /// Persist these settings with the descriptors when preparing a replay.
     pub fn config(&self) -> &CycleBankConfig {
         self.bank.config()
+    }
+
+    /// Diagnostic support for the last accepted observation. Legacy providers
+    /// leave this empty. A supported trailing window can still be vetoed by an
+    /// exactly zero current RMS window; inspect the frame's RMS record as well.
+    pub fn support_diagnostics(&self) -> &[TemporalSupportDiagnostic] {
+        &self.support_diagnostics
     }
 
     pub fn descriptors(&self) -> Vec<SourceDescriptor> {
@@ -163,6 +216,13 @@ impl CanonicalAnalysisObservables {
         ];
         let mut cycles_provenance = provenance.clone();
         cycles_provenance.push(version("cycles", CYCLE_BANK_VERSION));
+        if self.cycles_source_id == RECENT_CYCLES_SOURCE {
+            cycles_provenance.push(version(
+                "temporal_evidence",
+                RECENT_TEMPORAL_EVIDENCE_VERSION,
+            ));
+            cycles_provenance.push(version("temporal_support", TEMPORAL_SUPPORT_VERSION));
+        }
         vec![
             SourceDescriptor {
                 id: RMS_SOURCE.into(),
@@ -173,10 +233,14 @@ impl CanonicalAnalysisObservables {
                 provenance,
             },
             SourceDescriptor {
-                id: CYCLES_SOURCE.into(),
+                id: self.cycles_source_id.into(),
                 value_type: ObservableType::TemporalOscillation,
                 sample_rate_hz: CANONICAL_SAMPLE_RATE as u32,
-                support: "causal recursive history since reset; six canonical directional-rise channels; no per-mode acoustic-band attribution".into(),
+                support: if self.cycles_source_id == RECENT_CYCLES_SOURCE {
+                    "CycleBank q_cycles=1 with recursive history; three cycles of observed phase history fitted jointly to six canonical directional-rise channels; exact-zero current RMS veto; no per-mode acoustic-band attribution"
+                } else {
+                    "causal recursive history since reset; six canonical directional-rise channels; no per-mode acoustic-band attribution"
+                }.into(),
                 normalization: "unchanged CycleBank phase, temporal Hz and strength; confidence and channel_support are separate scores in [0,1]".into(),
                 provenance: cycles_provenance,
             },
@@ -187,6 +251,10 @@ impl CanonicalAnalysisObservables {
     /// begins at its first canonical hop, even if its upstream epoch is reused.
     pub fn reset(&mut self) {
         self.bank.reset();
+        if let Some(support) = &mut self.recent_support {
+            support.reset();
+        }
+        self.support_diagnostics.clear();
         self.last_observation = None;
         self.last_available = None;
     }
@@ -234,6 +302,21 @@ impl CanonicalAnalysisObservables {
         let evidence =
             cycle_observation_from_tick(tick).ok_or("invalid canonical cycle evidence")?;
         self.bank.observe(&evidence).map_err(|e| e.to_string())?;
+        let modes = self.bank.modes();
+        if let Some(support) = &mut self.recent_support {
+            if self
+                .last_observation
+                .is_some_and(|previous| previous.stream_epoch != observation.stream_epoch)
+            {
+                support.reset();
+            }
+            let channels: Vec<_> = evidence
+                .channels
+                .iter()
+                .map(|channel| channel.value)
+                .collect();
+            self.support_diagnostics = support.observe(tick.sample_index, &channels, &modes)?;
+        }
         let generation = self
             .bank
             .binding_generation()
@@ -249,19 +332,28 @@ impl CanonicalAnalysisObservables {
                 }
             },
         }];
-        let modes = self.bank.modes();
         if modes.is_empty() {
             observations.push(MusicalObservation {
-                source_id: CYCLES_SOURCE.into(),
+                source_id: self.cycles_source_id.into(),
                 mode_identity: None,
                 state: ObservationState::Missing,
             });
         }
-        observations.extend(
-            modes
-                .into_iter()
-                .map(|mode| mode_observation(mode, tick.stream_epoch, generation)),
-        );
+        observations.extend(modes.into_iter().map(|mode| {
+            let has_recent_support = self
+                .support_diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.mode_id == mode.id && diagnostic.is_supported());
+            let mut record =
+                mode_observation(mode, tick.stream_epoch, generation, self.cycles_source_id);
+            if self.cycles_source_id == RECENT_CYCLES_SOURCE
+                && (rms == 0.0 || !has_recent_support)
+                && matches!(record.state, ObservationState::Valid { .. })
+            {
+                record.state = ObservationState::Missing;
+            }
+            record
+        }));
         self.last_observation = Some(observation);
         self.last_available = Some(available);
         Ok(ObservableFrame {
@@ -289,7 +381,12 @@ fn validate_stamps(observation: SampleStamp, available: SampleStamp) -> Result<(
     }
 }
 
-fn mode_observation(mode: CycleMode, stream_epoch: u64, generation: u64) -> MusicalObservation {
+fn mode_observation(
+    mode: CycleMode,
+    stream_epoch: u64,
+    generation: u64,
+    source_id: &str,
+) -> MusicalObservation {
     let value = Oscillation {
         phase_radians: mode.phase,
         frequency_hz: mode.frequency_hz,
@@ -309,7 +406,7 @@ fn mode_observation(mode: CycleMode, stream_epoch: u64, generation: u64) -> Musi
         }
     };
     MusicalObservation {
-        source_id: CYCLES_SOURCE.into(),
+        source_id: source_id.into(),
         mode_identity: Some(ModeIdentity {
             stream_epoch,
             provider_generation: generation,

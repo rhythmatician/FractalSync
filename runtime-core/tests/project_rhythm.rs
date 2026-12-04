@@ -9,7 +9,9 @@ use runtime_core::choreography_routing::{
     Authored, Bounds, Clock, Depth, Interpolation, Key, Port, Provenance, Route, Semantic,
     SignalSample, Source, Unit,
 };
-use runtime_core::musical_observables::{TemporalSelectorConfig, CYCLES_SOURCE};
+use runtime_core::musical_observables::{
+    TemporalSelectorConfig, CYCLES_SOURCE, RECENT_CYCLES_SOURCE,
+};
 use runtime_core::project::{
     parse_json, parse_value, Asset, Band, CompiledProject, Project, SourceBinding, SourceProvider,
 };
@@ -165,6 +167,36 @@ fn native_rhythm_binding_round_trips_its_selector_and_automated_depth() {
     assert!((frame.parameters["camera.zoom"] - expected).abs() < 1e-12);
     assert_eq!(frame.sources[SOURCE_ID], prepared().evaluate(time));
     assert!(frame.source_diagnostics.contains_key(SOURCE_ID));
+}
+
+#[test]
+fn native_v7_preserves_each_evidence_profile_and_invalidates_cross_profile_caches() {
+    let legacy = rhythm_project();
+    let legacy_json = legacy.to_json().unwrap();
+    let legacy_identity = binding_identity(&legacy, SOURCE_ID).unwrap();
+    let mut recent = legacy.clone();
+    recipe(&mut recent).selector.source_id = RECENT_CYCLES_SOURCE.into();
+    recent.validate().unwrap();
+    let recent_json = recent.to_json().unwrap();
+    assert_eq!(parse_json(&recent_json).unwrap(), recent);
+    assert_eq!(parse_json(&legacy_json).unwrap(), legacy);
+    assert_eq!(recent.version, 7);
+    assert_ne!(
+        binding_identity(&recent, SOURCE_ID).unwrap(),
+        legacy_identity
+    );
+    assert!(
+        CompiledProject::compile_reusing_with_audio(recent, None, &[(SOURCE_ID, prepared())])
+            .is_err()
+    );
+    // An ordinary selector edit must not silently migrate an existing route.
+    let mut edited = parse_json(&legacy_json).unwrap();
+    recipe(&mut edited).selector.max_hz = 3.4;
+    let restored = parse_json(&edited.to_json().unwrap()).unwrap();
+    let SourceProvider::AudioRhythm { config, .. } = &restored.source_bindings[0].provider else {
+        unreachable!()
+    };
+    assert_eq!(config.selector.source_id, CYCLES_SOURCE);
 }
 
 #[test]

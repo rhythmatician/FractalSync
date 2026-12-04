@@ -20,8 +20,9 @@ use crate::choreography_routing::SignalSample;
 use crate::cycle_bank::{CycleBankConfig, CYCLE_BANK_VERSION};
 use crate::features::FEATURE_VERSION;
 use crate::musical_observables::{
-    CanonicalAnalysisObservables, ObservableFrame, SampleStamp, SelectionOutcome,
-    TemporalModeSelector, TemporalSelectorConfig, CYCLES_SOURCE, MUSICAL_OBSERVABLES_VERSION,
+    recent_temporal_recipe, CanonicalAnalysisObservables, ObservableFrame, SampleStamp,
+    SelectionOutcome, TemporalModeSelector, TemporalSelectorConfig, CYCLES_SOURCE,
+    MUSICAL_OBSERVABLES_VERSION, RECENT_CYCLES_SOURCE,
 };
 use crate::timebase::{
     AnalysisTick, AnalysisTimebase, ANALYSIS_PIPELINE_VERSION, CANONICAL_HOP_LENGTH,
@@ -69,14 +70,22 @@ impl Default for RhythmSourceConfig {
 }
 
 impl RhythmSourceConfig {
+    /// Opt into the recent-evidence provider for a newly authored source.
+    /// Default and previously persisted source IDs retain the legacy recipe.
+    pub fn recent() -> Self {
+        let mut config = Self::default();
+        config.selector.source_id = RECENT_CYCLES_SOURCE.into();
+        config
+    }
+
     pub fn validate(&self) -> Result<(), String> {
         TemporalModeSelector::new(self.selector.clone())?;
         let bank = CycleBankConfig::default();
-        if self.selector.source_id != CYCLES_SOURCE
+        if ![CYCLES_SOURCE, RECENT_CYCLES_SOURCE].contains(&self.selector.source_id.as_str())
             || self.selector.min_hz < bank.f_min_hz
             || self.selector.max_hz > bank.f_max_hz
         {
-            return Err("rhythm source requires the canonical temporal provider and its supported frequency range".into());
+            return Err("rhythm source requires a supported canonical temporal provider and frequency range".into());
         }
         if !self.smoothing_time_constant_seconds.is_finite()
             || self.smoothing_time_constant_seconds < 1.0 / CANONICAL_SAMPLE_RATE as f64
@@ -95,7 +104,7 @@ impl RhythmSourceConfig {
 /// asset authentication performed by the native project host.
 pub fn recipe_identity(config: &RhythmSourceConfig) -> Result<String, String> {
     config.validate()?;
-    let recipe = serde_json::json!({
+    let mut recipe = serde_json::json!({
         "version": PROJECT_RHYTHM_VERSION,
         "config": config,
         "analysis": ANALYSIS_PIPELINE_VERSION,
@@ -107,6 +116,14 @@ pub fn recipe_identity(config: &RhythmSourceConfig) -> Result<String, String> {
         "reconstruction": "four-identical-continuous-one-poles/1",
         "loss": "zero-target-with-status-retained",
     });
+    if config.selector.source_id == RECENT_CYCLES_SOURCE {
+        // Keep the original recipe's serialized members unchanged for legacy
+        // documents and caches. The new provider owns its effective bank and
+        // support settings; do not mislabel them as CycleBank's default.
+        let fields = recipe.as_object_mut().expect("recipe object");
+        fields.remove("cycle_bank_config");
+        fields.insert("temporal_provider_recipe".into(), recent_temporal_recipe());
+    }
     Ok(format!(
         "{:x}",
         Sha256::digest(serde_json::to_vec(&recipe).map_err(|e| e.to_string())?)
@@ -652,7 +669,7 @@ pub fn prepare(
         return Err("rhythm preparation needs finite mono PCM at 8000..384000 Hz".into());
     }
     let mut timebase = AnalysisTimebase::new();
-    let mut provider = CanonicalAnalysisObservables::new(CycleBankConfig::default())?;
+    let mut provider = CanonicalAnalysisObservables::for_source(&config.selector.source_id)?;
     let mut source = CausalRhythmSource::new(config.clone())?;
     let mut offset = 0_u64;
     for chunk in pcm.chunks(8192) {
