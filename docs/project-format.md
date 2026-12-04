@@ -5,16 +5,16 @@ author its controls, and reopen it without a recorded Lateralus score or recover
 evidence. The existing Lateralus editor remains available for reconstructing that
 performance. Its overlay JSON is a different document and is not silently imported.
 
-New native v5 projects store one authored Map Surface path in **Scale and Twist** coordinates.
+New native v6 projects store one authored sensitivity path in **Scale and Twist** coordinates.
 The timeline edits those two projections and displays signed signal contributions
 as stacked areas above the editable baseline. Crossover RMS can drive either
 coordinate, with automation on the route depth. Selecting a node opens a persistent
-Mandelbrot editing view of the actual compiled path. The intrinsic Map metric and
-spline construction are retained; changing the authoring chart does not replace
-them with a flat Scale/Twist spline. Older projects retain their saved coordinate
-and modulation semantics.
+Mandelbrot editing view of the actual compiled path. The sensitivity metric determines the intrinsic spline construction. **Shore
+permeability** sets its positive sensitivity floor and can be automated or driven
+by an audio source. Both coordinate lanes edit the same coupled spline. Older
+projects retain their saved geometry, coordinates and modulation semantics.
 
-Seven other scalar instrument controls, authored control sources, low/mid/high
+Seven presentation controls, the permeability planning control, authored control sources, low/mid/high
 crossover RMS, persistent routes, and an authored tempo/meter map remain
 available. Automation uses nodes and freely movable Bézier control points in
 each parameter's natural geometry: linear values, logarithmic zoom, unwrapped
@@ -71,7 +71,7 @@ debug build, so choosing a release binary is explicit.
 
 | Operation | Behavior |
 | --- | --- |
-| New | Creates a fresh project ID, seven constant scalar controls, one constant Scale/Twist Map position, a 120-quarter-note/minute 4/4 reference map, empty route/source/asset/marker lists and an explicit duration. |
+| New | Creates a fresh project ID, seven constant presentation controls, a positive Shore permeability control, one constant sensitivity-based Scale/Twist Map position, a 120-quarter-note/minute 4/4 reference map, empty route/source/asset/marker lists and an explicit duration. |
 | Open | Opens a saved project, a selected `.fractalsync` file, or a portable ZIP. Rust validates and compiles a candidate before replacing the current document. |
 | Save | Writes the complete authored document to the chosen project directory. The dirty flag clears after the atomic file replacement succeeds. |
 | Save as | Writes another named file, preserving object identities. A conflicting filename requires explicit replacement or a different name. |
@@ -178,8 +178,8 @@ small document efficiently.
 
 | Field | Meaning |
 | --- | --- |
-| `format`, `version` | `"fractalsync"`, `5`: document syntax and schema. |
-| `engine_version` | `"fractalsync-project/5"`: interpretation and supported runtime behavior. |
+| `format`, `version` | `"fractalsync"`, `6`: document syntax and schema. |
+| `engine_version` | `"fractalsync-project/6"`: interpretation and supported runtime behavior. |
 | `id`, `title` | Persistent project identity and display name. |
 | `duration_seconds` | Positive finite playback extent in song seconds. It also bounds curve continuation and validation. |
 | `instrument` | `{"kind":"julia","scale_twist_path":{...}}` in new projects. This and retained `c_path` are mutually exclusive. With neither path, the instrument uses the original Cartesian scalar lanes. |
@@ -196,8 +196,8 @@ Node owns local files, uploads, decoding and process lifecycle. Browser JavaScri
 owns interaction, timeline geometry and shader bindings. There is no JavaScript
 spline or modulation evaluator.
 
-The three version fields have different jobs: native document schema `5`,
-native engine interpretation `fractalsync-project/5`, and routing contract `2`.
+The three version fields have different jobs: native document schema `6`,
+native engine interpretation `fractalsync-project/6`, and routing contract `2`.
 The embedded reference map separately declares `project-transport/1`. Unknown
 source types, dangling identities, duplicate persistent IDs, unsupported
 units/clocks and invalid bounds are rejected before a candidate replaces the
@@ -208,10 +208,11 @@ evaluate without their source.
 ### Executable parameter registry
 
 `runtime-core/src/project_registry.rs` defines the native capabilities under
-`native-parameters/5`. The session returns descriptors, including stable IDs,
+`native-parameters/6`. The session returns descriptors, including stable IDs,
 units, physical limits, preferred editor ranges, defaults, supported authoring
 forms, evaluation rate and the actual renderer or processor target. The
-surface instrument requires these seven stored scalar parameters:
+surface instrument retains these seven presentation parameters; new v6 sensitivity
+projects also store the permeability planning input:
 
 | Parameter ID | Stored unit | Route composition | New-project default |
 | --- | --- | --- | --- |
@@ -222,13 +223,14 @@ surface instrument requires these seven stored scalar parameters:
 | `camera.rotation` | `radians` | `add` | `0` |
 | `color.palette_phase` | `turns` | `add` | `0` |
 | `color.saturation` | `normalized_scalar` | `add` | `1` |
+| `map.shore_permeability` | `unitless` | `multiply_one_plus` | `0.5` |
 
-Zoom composes positive one-plus route contributions using the existing indexed
+Zoom and permeability compose positive one-plus route contributions using the existing indexed
 multiplicative evaluator. Other controls use the indexed additive evaluator.
 Route-depth units follow the descriptor: additive position, angle and color
-controls use their destination units, while zoom and the legacy brightness
-contract use `unitless` depths. These controls bind to the native Julia shader
-adapter; no inert descriptor is presented as an available instrument input.
+controls use their destination units, while zoom, permeability and the legacy brightness
+contract use `unitless` depths. Presentation controls bind to the native Julia shader adapter. Permeability
+binds to the intrinsic path compiler and is exposed as a `map_geometry` target.
 
 Supported `bounds` are validation limits. `preferred_bounds` choose an initial
 editor viewport; they do not clamp, wrap or restrict the saved curve. A project
@@ -252,6 +254,76 @@ Retained `c_path` projects expose their original four entries: Real/Imaginary
 route depths remain `complex_coordinate`. The document representation determines
 which contract is active; a route cannot acquire new semantics merely by keeping
 the same `julia.scale` spelling with the wrong unit.
+
+### Sensitivity choreography and Shore permeability
+
+The **Julia choreography** section keeps Scale, Twist and Shore permeability
+together. Select a Scale or Twist node to edit its shared position and handles;
+use the landmark picker to choose the camera's tracked point of interest. Camera
+zoom and rotation keep their existing authored controls. Preview, arbitrary
+seeking, performance export and video export use the same compiled native path
+and landmark tracking.
+
+Permeability is the positive regularization floor $\epsilon$ itself. It is
+edited logarithmically, defaults to `0.5`, and has supported bounds
+`[0.001, 100]` with an initial editor range `[0.05, 5]`. For the implemented
+marked-response model,
+
+$$
+K_\epsilon(c)=(\rho_B(c)^4+\epsilon^4)^{-1/4},
+\qquad G_\epsilon=K_\epsilon^2 I,
+\qquad K_\epsilon\leq 1/\epsilon.
+$$
+
+Increasing permeability lowers the modeled sensitivity ceiling. This field is
+separate from signed Shore distance and inside/outside classification. Its
+operational continuation is not a claim of globally certified maximum-Julia
+sensitivity or constant visible pixel speed.
+
+**Automate** gives the control the same scalar Bézier editor as zoom, including
+musical-clock authoring. Authored control sources and prepared crossover RMS can
+route into it with multiplicative one-plus contributions and an automated depth.
+Active permeability route depth bounds must remain strictly above `-1`, so the
+factor stays positive for every source value in `[0,1]`. There is no trajectory
+saturation; only log/exp roundoff at a scalar bound is removed. Unsupported bounds or failed solves reject the entire edit.
+
+Rust evaluates the exact composed control and its first derivative inside the
+intrinsic solver. Each handle polygon uses the instantaneous metric at its node;
+the interior integration uses the time-varying family of spatial connections
+$\Gamma(c,t)$. Cartesian jerk includes $\partial_t\Gamma$ as well as the
+spatial directional derivative. This is a kinematic planning convention with
+version `native-permeability/1`, not an added force model. The solver includes
+scalar knots, audio reconstruction knots and tempo boundaries in its integration
+mesh. It then checks endpoint jets, step doubling and dense-output error. No
+render-frame samples become the automation or timing authority.
+
+Changing permeability can change the route and its progression while retaining
+node identities, positions and musical times. Two saved handle points that were
+paired under the old metric may cease to share a tangent. A geometry edit keeps
+the outgoing handle and both time reaches, and reprojects the incoming handle
+under the new metric when necessary. Ordinary incoming-handle edits still keep
+the handle being dragged and update its opposite. Node moves, inserts and
+retiming use the same instantaneous metric. These adjustments are part of the
+validated document transaction and are visible to the editor and Undo history.
+Fresh ready documents are validated, not silently repaired. Adoption of a saved
+fixed-sensitivity project initializes the new control from its existing floor;
+a value outside the supported control range is refused explicitly.
+
+Audio preparation is a geometry dependency when a route drives permeability.
+An unprepared project still exposes an authored baseline for editing but refuses
+performance frames. Preparation recompiles the path using the exact C³ RMS
+reconstruction and invalidates any dependent landmark atlas. If it reprojects a
+handle, the host publishes the changed document as a dirty revision before save
+or export. Preparation is a batch transaction: a later decoding or solver failure
+restores the previous compiled project, prepared media and draft exactly.
+Repeated preparation is stable. Compiled evaluation uses the captured
+prepared source; a conflicting supplied sample is rejected. Cache identities
+include the control, routes, source recipes, prepared audio and transport.
+
+Manual edits use the editor's pause, compile and install transaction. Authored
+and routed permeability changes evolve throughout playback. The causal live
+retargeting interface and learned Player migration retain their separate
+contracts; this editor does not reinterpret historical force-model outputs.
 
 ### Scale/Twist chart and finite signal composition
 
@@ -296,8 +368,8 @@ m=e^{-S-iT},\qquad c=\frac{m(2-m)}4.
 
 The checks `S < 0` and `-2π < T < 0` are necessary but not sufficient. The inverse
 also checks the multiplier half-plane, finite numerical support, and whether the
-rounded c remains on the marked repelling chart. Authored points and controls
-retain the Map solver's `|c| < 2` limit. Whole-span c hulls must conservatively
+rounded c remains on the marked repelling chart. Sensitivity paths require finite
+`Re(c) < 0`; retained raster paths also keep their `|c| < 2` limit. Whole-span c hulls must conservatively
 certify the baseline's marked repelling domain even when there are no routes.
 This remains a numerical certificate with the limitations described below.
 
@@ -397,13 +469,20 @@ not claim greater underlying Mandelbrot accuracy or provider smoothness. New
 projects keep `geometry-provider/1` and its previous sampling behavior. The
 canonical realtime physics provider is unchanged.
 
-Native v5 projects may explicitly opt into the experimental quartic
-sensitivity metric using the optional `geometry.sensitivity_metric` object
-on either Map path representation. See
-[selection, pacing and domain limits](research/342-native-sensitivity-planning.md).
-The default and older saved paths retain their original metric and clock.
-A feature-disabled host refuses the extension rather than silently choosing
-raster geometry.
+New native v6 projects use the quartic sensitivity metric and the authored
+`map.shore_permeability` control. The normal build includes the provider, with
+no metric selector required in the editor. Its historical Cargo feature name
+`experimental-sensitivity-atlas` remains supported and is enabled by default.
+
+Retained v5 projects may already have the optional
+`geometry.sensitivity_metric` object on either path representation. Without the
+v6 planning control, its saved `epsilon` remains fixed for that path. Older SDF
+paths likewise retain their original metric. The explicit **Use sensitivity
+choreography** edit adopts the new geometry and Scale/Twist controls, with Undo
+available. A feature-disabled build refuses sensitivity documents; it never
+substitutes raster geometry. The earlier
+[fixed-metric integration report](research/342-native-sensitivity-planning.md)
+describes the retained v5 extension.
 
 The intrinsic solver uses a degree-seven **Riemannian polynomial** for the
 induced Map metric, with position, covariant velocity, acceleration and jerk
@@ -422,8 +501,9 @@ The retained `/1` solver is unchanged.
 
 Compilation checks endpoint derivatives, integration step doubling, and dense-output
 error. A node's Cartesian endpoint jets are computed once and shared by both
-adjoining spans. The connection's directional derivative needed for Cartesian
-jerk is estimated numerically under the pinned geometry policy. Finite tails
+adjoining spans. For raster geometry, the connection's directional derivative needed for
+Cartesian jerk is estimated under its pinned sampling policy. The sensitivity
+connection uses its analytic spatial Hessian and the authored floor derivative. Finite tails
 outside the first and last anchors use intrinsic cubic continuation with the
 same endpoint jets; zero jets produce a hold.
 
@@ -438,16 +518,22 @@ immediate neighbors; no global smoothing solve propagates the edit through the
 entire path. Cache keys include geometry, duration and derived endpoint data.
 
 The solver is local. Distant or ill-conditioned anchors may require an
-intermediate anchor, and failures do not substitute a Cartesian segment. Map
-nodes and controls must lie within the current provider domain `|c| < 2`. The default
-`raster_bridge` quality policy permits resolution-limited provider samples and
+intermediate anchor, and failures do not substitute a Cartesian segment. Sensitivity
+paths use the analytic operational domain `Re(c) < 0`, subject to numerical
+representability and the selected Scale/Twist chart. They can cross `c = -2` and
+continue to far-exterior points such as `c = -10`; there is no radius-two cap on
+this path. Retained raster paths still require their provider's `|c| < 2` domain.
+The raster `raster_bridge` quality policy permits resolution-limited provider samples and
 reports them explicitly. `regular_only` rejects those samples. Both reject
 singular, outside-domain and failed queries. The current raster is an
 approximation: sampled checks and numerical error estimates do not prove true
 Mandelbrot distance accuracy or smoothness between every queried point.
-Compiled polynomial seams and authored anchor joins are structurally C³ in c
-coordinates; their interpretation as a smooth intrinsic curve is conditional on
-the geometry provider. The saved raster identity prevents substituting a
+The compiler shares endpoint derivative state across dense cells and authored
+anchors. For short time-dependent cells it retains local RK displacements to
+avoid cancellation in jerk. Local-origin reconstruction can differ by a few
+f64 ULPs in position at a cell seam; this is a tested numerical C³ contract,
+not an exact-real or interval-certified continuity theorem. Its intrinsic
+interpretation is conditional on the geometry provider. The saved raster identity prevents substituting a
 different field under the same provider contract version.
 
 #### Retained Map interpolation versions
@@ -972,7 +1058,10 @@ conversion to finite log/radian offsets and are not silently relabeled. An inval
 chart or path rejects the entire candidate. Native v2/v3/v4 reject the future
 `scale_twist_path` field, including null.
 
-Opening leaves the original bytes untouched; the next explicit save writes v5.
+Opening leaves the original bytes untouched; the next explicit save writes v6.
+V5 migration copies its saved geometry and controls without adding permeability
+or changing its path. A v5 document containing the new planning control is
+rejected rather than being reinterpreted as v6.
 Future schema changes likewise require explicit migrations and fixtures that
 prove saved intent survives.
 
@@ -1532,6 +1621,6 @@ The native editor's installed `CompiledProject` is the authored performance auth
 
 The browser's playback adapter selects the media clock when monitoring an asset, or a monotonic clock when playing without monitored media. Buffering retains media time. If monitored media pauses or ends, playback stops at its actual position, even when the project extends beyond the asset. Seek within the monitored recording to resume; offline preview and export can still inspect the entire project. No wall-clock fallback jumps across a pause or EOF. Starting, pausing, editing and seeking are explicit transport contexts, not live C3 retargets.
 
-At most one preview request is in flight and one latest request is waiting. Requests carry the installed revision and exact unrounded song seconds. Seek/pause/revision replacement invalidates obsolete replies and errors. During uninterrupted playback slow evaluations may drop intermediate samples but never interpolate missing frames. The Rendered readout reports the actual accepted sample time separately from the playhead. The renderer receives the resolved native parameters directly. This does not establish a minimum real-time frame rate, display/audio latency bound or numerical C3 certificate for every rendered pixel; unsupported geometry, out-of-range routes and missing sources still refuse under the native project rules. Existing project versions, curve semantics, routing, evidence and default geometry are unchanged.
+At most one preview request is in flight and one latest request is waiting. Requests carry the installed revision and exact unrounded song seconds. Seek/pause/revision replacement invalidates obsolete replies and errors. During uninterrupted playback slow evaluations may drop intermediate samples but never interpolate missing frames. The Rendered readout reports the actual accepted sample time separately from the playhead. The renderer receives the resolved native parameters directly. This does not establish a minimum real-time frame rate, display/audio latency bound or numerical C3 certificate for every rendered pixel; unsupported geometry, out-of-range routes and missing sources still refuse under the native project rules. Saved projects retain their curve, routing, evidence and geometry semantics; new v6 projects use the sensitivity default described above.
 
 Regression: `node --test scripts/project/editor-playback.test.mjs` and `node scripts/project/check-continuous-editor.mjs` after the native build and Chromium/FFmpeg setup. The latter edits a zoom curve through the editor, uses real prepared PCM modulation and Scale drive, compares actual WebGL uniforms at fractional times in one 60 Hz frame interval, tests a delayed obsolete seek, matches preview to export, and checks monitored-media EOF. It does not depend on studio recordings.

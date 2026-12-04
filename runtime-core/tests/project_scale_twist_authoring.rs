@@ -14,6 +14,7 @@ const C: [f64; 2] = [-0.745, 0.186];
 fn project() -> CompiledProject {
     let mut project = Project::new("spectral-handles", "Scale and Twist controls", 6.0).unwrap();
     let mut path = MapPath::constant_bezier(C);
+    path.geometry = project.instrument.scale_twist_path.as_ref().unwrap().geometry.clone();
     path.nodes[0].outgoing = Some(MapControlPoint { time: 0.6, c: C });
     let middle = [C[0] - 2e-5, C[1] + 3e-5];
     let end = [C[0] + 3e-5, C[1] + 2e-5];

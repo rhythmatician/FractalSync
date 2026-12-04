@@ -1,5 +1,9 @@
 # Native sensitivity-metric planning (experimental)
 
+> Historical v5 integration report. Native v6 now adopts this geometry by
+> default and adds time-varying Shore permeability to the shared Scale/Twist
+> path. See [the current native workflow](../project-format.md#sensitivity-choreography-and-shore-permeability).
+
 Refs #342, #308, #320, merged #351. The native project's CompiledProject
 remains the only execution authority. This is an opt-in planning metric, not a
 new force engine, a new trajectory format, a signed-distance provider, or a

@@ -50,6 +50,8 @@ jobs:
           cache: true
       - name: Build native project binary
         run: cargo build --locked -p runtime_core --release --bin fractalsync_project
+      - name: Sensitivity choreography integration
+        run: cargo test --locked -p runtime_core --release --test project_choreography_integration
       - name: Install audio and browser dependencies
         run: |
           sudo apt-get update
@@ -68,7 +70,8 @@ jobs:
             scripts/project/advanced-workflow.test.mjs \
             scripts/project/map-workflow.test.mjs \
             scripts/project/map-jets-workflow.test.mjs \
-            scripts/project/bezier-workflow.test.mjs
+            scripts/project/bezier-workflow.test.mjs \
+            scripts/project/sensitivity-workflow.test.mjs
       - name: Project editor interaction
         run: node scripts/project/check-editor.mjs
       - name: Extend song to monitored audio
@@ -87,6 +90,8 @@ jobs:
         run: node scripts/project/check-map-handles.mjs
       - name: Scale and Twist authoring interaction
         run: node scripts/project/check-scale-twist-editor.mjs
+      - name: Sensitivity choreography authoring interaction
+        run: node scripts/project/check-sensitivity-editor.mjs
       - name: H.264 and AAC video export
         run: node scripts/project/check-video.mjs
       - name: Upload Map editor failure screenshot

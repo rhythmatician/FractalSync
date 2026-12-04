@@ -119,8 +119,11 @@ test('session registry exposes executable instrument and per-source DSP capabili
   const installed = await ws.update({project:candidate,revision:ws.revision});
   const registry = new Map(installed.registry.map(descriptor=>[descriptor.id,descriptor]));
   assert.equal(registry.size,installed.registry.length);
-  assert.equal(registry.size,13);
-  assert.deepEqual([...registry.values()].filter(d=>d.target.kind==='instrument').map(d=>d.id),ws.project.routing.parameters.map(p=>p.id));
+  assert.equal(registry.size,14);
+  assert.equal(registry.get('map.shore_permeability').edit_coordinate,'natural_log');
+  assert.equal(registry.get('map.shore_permeability').target.kind,'map_geometry');
+  assert.equal(registry.get('map.shore_permeability').rate,'preparation');
+  assert.deepEqual([...registry.values()].filter(d=>['instrument','map_geometry'].includes(d.target.kind)).map(d=>d.id),ws.project.routing.parameters.map(p=>p.id));
   const zoom = registry.get('camera.zoom');
   assert.equal(zoom.unit,'zoom_factor');
   assert.equal(zoom.composition,'multiply_one_plus');
@@ -160,7 +163,7 @@ test('session registry exposes executable instrument and per-source DSP capabili
   assert.deepEqual(await ws.query('authoring',{revision:ws.revision,authored_id:gain.id,action:'inspect'}),{nodes:[]});
 });
 
-test('v1 files migrate to v5 without resampling legacy curves and save/reopen with their persistent identities', async t => {
+test('v1 files migrate to v6 without resampling legacy curves and save/reopen with their persistent identities', async t => {
   const ws = await workspace(t);
   const legacy = structuredClone(ws.project);
   legacy.version = 1;
@@ -183,8 +186,9 @@ test('v1 files migrate to v5 without resampling legacy curves and save/reopen wi
   const originalBytes = `${JSON.stringify(legacy,null,2)}\n`;
   await writeFile(originalPath,originalBytes);
   const opened = await ws.openSaved('Legacy original');
-  assert.equal(opened.project.version,5);
-  assert.equal(opened.project.engine_version,'fractalsync-project/5');
+  assert.equal(opened.project.version,6);
+  assert.equal(opened.project.engine_version,'fractalsync-project/6');
+  assert(!opened.project.routing.parameters.some(p=>p.id==='map.shore_permeability'));
   assert.equal(opened.project.instrument.c_path,undefined);
   assert.equal(opened.project.routing.version,2);
   assert.equal(opened.project.id,legacy.id);

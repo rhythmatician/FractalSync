@@ -158,6 +158,11 @@ fn native_instrument_registry_rejects_missing_renamed_and_extra_parameters() {
                 runtime_core::project_registry::instrument_parameters([-0.745, 0.186]);
         }
         for removed in 0..original.routing.parameters.len() {
+            // This optional v6 extension is absent from retained v5 files.
+            // Removing it deliberately selects the saved fixed metric.
+            if original.routing.parameters[removed].id == runtime_core::project_registry::SHORE_PERMEABILITY {
+                continue;
+            }
             let mut project = original.clone();
             project.routing.parameters.remove(removed);
             assert!(project

@@ -18,6 +18,7 @@ use crate::choreography_routing::Bounds;
 use crate::manifold_geometry as manifold;
 use crate::project_map_path::{
     Connection, ConnectionSample, MapGeometry, MapJets, MapNode, MapPath, MapSegmentDiagnostics,
+    PlanningSensitivitySchedule,
 };
 use crate::project_spline::{
     CompiledSpline, EndpointContinuation, JetNode, Spline, SplineCoordinate,
@@ -27,6 +28,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 pub const SOLVER_VERSION: &str = "map-riemannian-polynomial/1";
+pub const TIME_METRIC_SOLVER_VERSION: &str = "map-riemannian-time-metric/1";
 type Vector = [f64; 2];
 type Matrix = [[f64; 2]; 2];
 type Gamma = [[[f64; 2]; 2]; 2];
@@ -37,6 +39,11 @@ const INITIAL_STEPS: usize = 32;
 // smooth-cell path. This increases the finite work budget, never the position
 // or derivative tolerance required to accept the compiled curve.
 const MAX_STEPS: usize = 1024;
+// C³ scalar/audio reconstruction can have a short degree-seven transition.
+// Resolve each known reconstruction interval before ordinary step doubling;
+// retain a separate finite budget for the resulting nonuniform mesh.
+const MIN_SCHEDULE_STEPS: usize = 8;
+const MAX_SCHEDULE_CELLS: usize = 131_072;
 const MAX_NEWTON: usize = 16;
 const ABS_TOL: f64 = 2e-8;
 const REL_TOL: f64 = 2e-5;
@@ -81,7 +88,10 @@ fn gamma_direction(connection: &mut Connection<'_>, p: Vector, v: Vector) -> Res
         ConnectionSample::Sensitivity(sample) => {
             // D_v Gamma is the same linear conformal expression with H(h)v
             // in place of grad h. No raster stencil or finite differences.
-            let derivative = multiply(sample.log_gain_jet.hessian, v);
+            let derivative = add(
+                multiply(sample.log_gain_jet.hessian, v),
+                connection.temporal_log_gradient(&sample)?,
+            );
             return crate::project_map_path::conformal_christoffel(derivative);
         }
     };
@@ -107,12 +117,23 @@ pub fn covariant_to_coordinate(
     jets: MapJets,
     geometry: &MapGeometry,
 ) -> Result<CartesianJet, String> {
-    if c.iter().any(|x| !x.is_finite()) || norm(c) >= 2.0 {
-        return Err("Map coordinate jet requires a finite point inside |c| < 2".into());
-    }
+    covariant_to_coordinate_at(c, jets, geometry, None, 0.0)
+}
+
+pub fn covariant_to_coordinate_at(
+    c: Vector,
+    jets: MapJets,
+    geometry: &MapGeometry,
+    schedule: Option<&PlanningSensitivitySchedule>,
+    time: f64,
+) -> Result<CartesianJet, String> {
     ensure_geometry(geometry)?;
     geometry.check_planning_point(c)?;
-    covariant_to_coordinate_with(c, jets, &mut Connection::new(geometry))
+    covariant_to_coordinate_with(
+        c,
+        jets,
+        &mut Connection::with_schedule(geometry, schedule, time, 1.0),
+    )
 }
 
 fn covariant_to_coordinate_with(
@@ -151,12 +172,24 @@ pub fn coordinate_to_covariant(
     coordinates: CartesianJet,
     geometry: &MapGeometry,
 ) -> Result<MapJets, String> {
+    coordinate_to_covariant_at(coordinates, geometry, None, 0.0)
+}
+
+pub fn coordinate_to_covariant_at(
+    coordinates: CartesianJet,
+    geometry: &MapGeometry,
+    schedule: Option<&PlanningSensitivitySchedule>,
+    time: f64,
+) -> Result<MapJets, String> {
     if coordinates.iter().flatten().any(|x| !x.is_finite()) {
         return Err("Map Cartesian jets must be finite".into());
     }
     ensure_geometry(geometry)?;
     geometry.check_planning_point(coordinates.map(|a| a[0]))?;
-    coordinate_to_covariant_with(coordinates, &mut Connection::new(geometry))
+    coordinate_to_covariant_with(
+        coordinates,
+        &mut Connection::with_schedule(geometry, schedule, time, 1.0),
+    )
 }
 
 fn coordinate_to_covariant_with(
@@ -164,9 +197,7 @@ fn coordinate_to_covariant_with(
     connection: &mut Connection<'_>,
 ) -> Result<MapJets, String> {
     let c = coordinates.map(|a| a[0]);
-    if norm(c) >= 2.0 {
-        return Err("Map coordinate jet requires a point inside |c| < 2".into());
-    }
+    connection.geometry().check_planning_point(c)?;
     let v = coordinates.map(|a| a[1]);
     let a = coordinates.map(|a| a[2]);
     let j = coordinates.map(|a| a[3]);
@@ -196,6 +227,11 @@ fn coordinate_to_covariant_with(
 
 #[derive(Clone, Copy, Debug)]
 struct FrameState {
+    /// Exact integration-mesh parameter, including authored reconstruction joins.
+    parameter: f64,
+    /// Accepted step displacement before adding the accumulated chart offset.
+    /// Keeping these low bits matters when dense jerk divides by a small h³.
+    local_displacement: Vector,
     /// Integrated displacement. Keep the large absolute chart origin out of
     /// RK additions and dense-control arithmetic, especially for third jets.
     p: Vector,
@@ -205,6 +241,8 @@ struct FrameState {
 impl FrameState {
     fn initial(p: Vector) -> Self {
         Self {
+            parameter: 0.0,
+            local_displacement: [0.0; 2],
             p: [0.0; 2],
             origin: p,
             e: [[1.0, 0.0], [0.0, 1.0]],
@@ -212,6 +250,8 @@ impl FrameState {
     }
     fn add(self, other: Self, f: f64) -> Self {
         Self {
+            parameter: self.parameter,
+            local_displacement: self.local_displacement,
             p: add(self.p, scale(other.p, f)),
             origin: self.origin,
             e: std::array::from_fn(|i| std::array::from_fn(|j| self.e[i][j] + f * other.e[i][j])),
@@ -249,12 +289,11 @@ fn intrinsic(state: FrameState, q: &Coefficients, s: f64) -> MapJets {
 fn integrate_with(
     start: Vector,
     q: &Coefficients,
-    steps: usize,
-    mut connection: impl FnMut(Vector) -> Result<Gamma, String>,
+    grid: &[f64],
+    mut connection: impl FnMut(Vector, f64) -> Result<Gamma, String>,
 ) -> Result<Vec<FrameState>, String> {
     let mut state = FrameState::initial(start);
-    let h = 1.0 / steps as f64;
-    let mut states = Vec::with_capacity(steps + 1);
+    let mut states = Vec::with_capacity(grid.len());
     states.push(state);
     let mut derivative = |state: FrameState, s: f64| -> Result<FrameState, String> {
         if state
@@ -265,7 +304,7 @@ fn integrate_with(
         {
             return Err("Riemannian polynomial integration exceeded finite arithmetic".into());
         }
-        let g = connection(state.point())?;
+        let g = connection(state.point(), s)?;
         let velocity = multiply(state.e, polynomial(q, s)[0]);
         let columns: [Vector; 2] = std::array::from_fn(|column| {
             scale(
@@ -274,6 +313,8 @@ fn integrate_with(
             )
         });
         Ok(FrameState {
+            parameter: 0.0,
+            local_displacement: [0.0; 2],
             p: velocity,
             origin: [0.0; 2],
             e: std::array::from_fn(|i| std::array::from_fn(|j| columns[j][i])),
@@ -316,12 +357,15 @@ fn integrate_with(
         11.0 / 84.0,
     ];
     let zero = FrameState {
+        parameter: 0.0,
+        local_displacement: [0.0; 2],
         p: [0.0; 2],
         origin: [0.0; 2],
         e: [[0.0; 2]; 2],
     };
-    for index in 0..steps {
-        let s = index as f64 / steps as f64;
+    for pair in grid.windows(2) {
+        let s = pair[0];
+        let h = pair[1] - pair[0];
         let mut stages = [zero; 6];
         for i in 0..6 {
             let increment = (0..i).fold(zero, |sum, j| sum.add(stages[j], A[i][j]));
@@ -329,6 +373,8 @@ fn integrate_with(
         }
         let increment = (0..6).fold(zero, |sum, i| sum.add(stages[i], B[i]));
         state = state.add(increment, h);
+        state.parameter = pair[1];
+        state.local_displacement = scale(increment.p, h);
         states.push(state);
     }
     Ok(states)
@@ -340,7 +386,49 @@ fn integrate(
     q: &Coefficients,
     steps: usize,
 ) -> Result<Vec<FrameState>, String> {
-    integrate_with(start, q, steps, |p| gamma(connection, p))
+    let breaks = connection.parameter_breakpoints();
+    let grid = if breaks.is_empty() {
+        (0..=steps)
+            .map(|i| i as f64 / steps as f64)
+            .collect::<Vec<_>>()
+    } else {
+        // Split at every authored join, then double every cell at each
+        // refinement. Coarse nodes are therefore exactly every other fine
+        // node even when reconstruction intervals have unequal durations.
+        let breaks: Vec<_> = std::iter::once(0.0)
+            .chain(breaks)
+            .chain(std::iter::once(1.0))
+            .collect();
+        let multiplier = steps / INITIAL_STEPS;
+        let mut grid = vec![0.0];
+        for pair in breaks.windows(2) {
+            let width = pair[1] - pair[0];
+            let count = ((width * INITIAL_STEPS as f64).ceil() as usize).max(MIN_SCHEDULE_STEPS)
+                * multiplier;
+            if grid.len() + count > MAX_SCHEDULE_CELLS + 1 {
+                return Err("time-dependent Map integration exceeds its work budget; shorten the authored span".into());
+            }
+            for index in 1..=count {
+                let time = if index == count {
+                    pair[1]
+                } else {
+                    pair[0] + width * (index as f64 / count as f64)
+                };
+                if time <= *grid.last().unwrap() {
+                    return Err(
+                        "sensitivity reconstruction joins are too close for finite integration"
+                            .into(),
+                    );
+                }
+                grid.push(time);
+            }
+        }
+        grid
+    };
+    integrate_with(start, q, &grid, |p, s| {
+        connection.set_parameter(s);
+        gamma(connection, p)
+    })
 }
 
 fn residual(state: FrameState, q: &Coefficients, end: Vector, jets: MapJets) -> [f64; 8] {
@@ -507,24 +595,85 @@ fn shoot(
 }
 
 #[derive(Clone, Debug)]
+struct DenseCell {
+    start: f64,
+    origin: Vector,
+    axes: [CompiledSpline; 2],
+}
+
+#[derive(Clone, Debug)]
 struct CurveData {
     axes: [CompiledSpline; 2],
     origin: Vector,
+    /// Time-dependent input knots can require very short dense cells. Those
+    /// cells retain each RK step's local displacement, rather than subtracting
+    /// already-rounded accumulated positions to recover a small difference.
+    /// Static paths keep their original compiled representation/evaluator.
+    cells: Vec<DenseCell>,
 }
 
 impl CurveData {
-    fn coordinate_jet(&self, time: f64) -> Result<CartesianJet, String> {
+    fn relative_jet(&self, time: f64) -> Result<CartesianJet, String> {
+        if self.cells.is_empty() {
+            return Ok([
+                self.axes[0].coordinate_jet_stable(time)?,
+                self.axes[1].coordinate_jet_stable(time)?,
+            ]);
+        }
+        let index = self
+            .cells
+            .partition_point(|cell| cell.start <= time)
+            .saturating_sub(1);
+        let cell = &self.cells[index];
         let mut jet = [
-            self.axes[0].coordinate_jet_stable(time)?,
-            self.axes[1].coordinate_jet_stable(time)?,
+            cell.axes[0].coordinate_jet_stable(time - cell.start)?,
+            cell.axes[1].coordinate_jet_stable(time - cell.start)?,
         ];
+        for axis in 0..2 {
+            jet[axis][0] += cell.origin[axis];
+        }
+        Ok(jet)
+    }
+    fn coordinate_jet(&self, time: f64) -> Result<CartesianJet, String> {
+        let mut jet = self.relative_jet(time)?;
         for axis in 0..2 {
             jet[axis][0] += self.origin[axis];
         }
         Ok(jet)
     }
     fn hulls(&self) -> Vec<[[f64; 2]; 2]> {
-        absolute_hulls(&self.axes, self.origin)
+        if self.cells.is_empty() {
+            return absolute_hulls(&self.axes, self.origin);
+        }
+        self.cells
+            .iter()
+            .flat_map(|cell| {
+                absolute_hulls(&cell.axes, cell.origin)
+                    .into_iter()
+                    .map(|hull| {
+                        std::array::from_fn(|axis| {
+                            [
+                                (hull[axis][0] + self.origin[axis]).next_down(),
+                                (hull[axis][1] + self.origin[axis]).next_up(),
+                            ]
+                        })
+                    })
+            })
+            .collect()
+    }
+    fn maximum_speed(&self) -> Result<f64, String> {
+        let axes: Vec<_> = if self.cells.is_empty() {
+            vec![&self.axes]
+        } else {
+            self.cells.iter().map(|c| &c.axes).collect()
+        };
+        let mut maximum = 0.0_f64;
+        for axes in axes {
+            let x = axes[0].maximum_coordinate_derivatives()?[0];
+            let y = axes[1].maximum_coordinate_derivatives()?[0];
+            maximum = maximum.max(x.hypot(y));
+        }
+        Ok(maximum)
     }
 }
 
@@ -560,6 +709,7 @@ pub struct CompiledIntrinsicPath {
     cartesian_nodes: Vec<CartesianJet>,
     pieces: Vec<Piece>,
     diagnostics: Vec<MapSegmentDiagnostics>,
+    sensitivity_schedule: Option<PlanningSensitivitySchedule>,
 }
 
 fn jet_key(c: Vector, jets: MapJets) -> Vec<u64> {
@@ -585,26 +735,51 @@ impl CompiledIntrinsicPath {
         duration: f64,
         previous: Option<&Self>,
     ) -> Result<Self, String> {
-        Self::compile_reusing_with_coordinates(path, duration, previous, None)
+        Self::compile_reusing_with_coordinates_and_sensitivity(path, duration, previous, None, None)
+    }
+
+    pub fn compile_reusing_with_sensitivity(
+        path: &MapPath,
+        duration: f64,
+        previous: Option<&Self>,
+        schedule: Option<&PlanningSensitivitySchedule>,
+    ) -> Result<Self, String> {
+        Self::compile_reusing_with_coordinates_and_sensitivity(
+            path, duration, previous, None, schedule,
+        )
     }
 
     /// Authoring compilers may supply the same Cartesian endpoint jet after a
     /// nonlinear clock composition, avoiding span-specific rounding of joins.
-    pub(crate) fn compile_reusing_with_coordinates(
+    pub(crate) fn compile_reusing_with_coordinates_and_sensitivity(
         path: &MapPath,
         duration: f64,
         previous: Option<&Self>,
         coordinates: Option<&[CartesianJet]>,
+        schedule: Option<&PlanningSensitivitySchedule>,
     ) -> Result<Self, String> {
         path.validate_shape(duration)?;
+        if schedule.is_some() && path.geometry.sensitivity_metric.is_none() {
+            return Err("sensitivity schedule requires sensitivity geometry".into());
+        }
         let stamp = crate::distance_field::raster_stamp();
         ensure_geometry(&path.geometry)?;
-        let previous = previous.filter(|old| old.geometry == path.geometry);
+        let previous = previous.filter(|old| {
+            old.geometry == path.geometry
+                && PlanningSensitivitySchedule::same_identity(
+                    old.sensitivity_schedule.as_ref(),
+                    schedule,
+                )
+        });
         let mut cached_nodes = BTreeMap::new();
         let mut cached_pieces = BTreeMap::new();
         if let Some(old) = previous {
             for (node, cart) in old.nodes.iter().zip(&old.cartesian_nodes) {
-                cached_nodes.insert(jet_key(node.c, node.jets.unwrap()), *cart);
+                let mut key = jet_key(node.c, node.jets.unwrap());
+                if schedule.is_some() {
+                    key.push(node.time.to_bits());
+                }
+                cached_nodes.insert(key, *cart);
             }
             for piece in &old.pieces {
                 cached_pieces.insert(piece.key.clone(), piece);
@@ -614,9 +789,18 @@ impl CompiledIntrinsicPath {
             .nodes
             .iter()
             .map(|node| {
-                let key = jet_key(node.c, node.jets.unwrap());
+                let mut key = jet_key(node.c, node.jets.unwrap());
+                if schedule.is_some() {
+                    key.push(node.time.to_bits());
+                }
                 cached_nodes.get(&key).copied().map(Ok).unwrap_or_else(|| {
-                    covariant_to_coordinate(node.c, node.jets.unwrap(), &path.geometry)
+                    covariant_to_coordinate_at(
+                        node.c,
+                        node.jets.unwrap(),
+                        &path.geometry,
+                        schedule,
+                        node.time,
+                    )
                 })
             })
             .collect::<Result<Vec<_>, String>>()?;
@@ -652,6 +836,9 @@ impl CompiledIntrinsicPath {
             let start = &path.nodes[index];
             let end = end_index.map(|i| &path.nodes[i]);
             let mut key = piece_key(start, end, width);
+            if schedule.is_some() {
+                key.push(start.time.to_bits());
+            }
             if coordinates.is_some() {
                 key.extend(
                     cartesian_nodes[index]
@@ -692,6 +879,7 @@ impl CompiledIntrinsicPath {
                     cartesian_nodes[index],
                     end_index.map(|i| cartesian_nodes[i]),
                     &path.geometry,
+                    schedule,
                 )
                 .map_err(|e| format!("Map span {from_id} → {to_id}: {e}"))?;
                 (Arc::new(data), diagnostic)
@@ -718,6 +906,7 @@ impl CompiledIntrinsicPath {
             cartesian_nodes,
             pieces,
             diagnostics,
+            sensitivity_schedule: schedule.cloned(),
         })
     }
 
@@ -764,14 +953,14 @@ impl CompiledIntrinsicPath {
     /// Global speed estimate of the actual compiled dense polynomials in
     /// their saved clock. This inherits maximum_coordinate_derivatives'
     /// rounded-coefficient evidence, not a formal interval certificate.
-    pub fn maximum_coordinate_speed(&self) -> Result<f64,String> {
-        let mut maximum=0.0_f64;
+    pub fn maximum_coordinate_speed(&self) -> Result<f64, String> {
+        let mut maximum = 0.0_f64;
         for piece in &self.pieces {
-            let x=piece.data.axes[0].maximum_coordinate_derivatives()?[0];
-            let y=piece.data.axes[1].maximum_coordinate_derivatives()?[0];
-            maximum=maximum.max(x.hypot(y));
+            maximum = maximum.max(piece.data.maximum_speed()?);
         }
-        if !maximum.is_finite(){return Err("nonfinite intrinsic Map speed bound".into());}
+        if !maximum.is_finite() {
+            return Err("nonfinite intrinsic Map speed bound".into());
+        }
         Ok(maximum)
     }
     pub fn coordinate_hulls(&self) -> Vec<[[f64; 2]; 2]> {
@@ -822,6 +1011,7 @@ fn solve_piece(
     start_cart: CartesianJet,
     end_cart: Option<CartesianJet>,
     geometry: &MapGeometry,
+    schedule: Option<&PlanningSensitivitySchedule>,
 ) -> Result<(CurveData, MapSegmentDiagnostics), String> {
     let initial = start.jets.unwrap().scaled_clock(width);
     let target = end.map(|node| node.jets.unwrap().scaled_clock(width));
@@ -857,7 +1047,12 @@ fn solve_piece(
     let mut diagnostic = MapSegmentDiagnostics {
         from_node: start.id.clone(),
         to_node: end.map(|n| n.id.clone()).unwrap_or_default(),
-        solver_version: SOLVER_VERSION.into(),
+        solver_version: if schedule.is_some() {
+            TIME_METRIC_SOLVER_VERSION
+        } else {
+            SOLVER_VERSION
+        }
+        .into(),
         steps: 0,
         endpoint_error: 0.0,
         step_doubling_error: 0.0,
@@ -872,18 +1067,13 @@ fn solve_piece(
         jet_tolerance: Some(jet_tolerance),
         dense_output_jet_error: Some([0.0; 3]),
     };
-    let mut connection = Connection::new(geometry);
+    let mut connection = Connection::with_schedule(geometry, schedule, start.time, width);
     if initial.is_zero() && end.is_none_or(|node| node.c == start.c && node.jets.unwrap().is_zero())
     {
-        let states = [FrameState::initial(start.c); 2];
-        let axes = build_dense(&states, &q, width, start_cart, end_cart, &mut connection)?;
-        return Ok((
-            CurveData {
-                axes,
-                origin: start.c,
-            },
-            diagnostic,
-        ));
+        let mut states = [FrameState::initial(start.c); 2];
+        states[1].parameter = 1.0;
+        let data = build_dense(&states, &q, width, start_cart, end_cart, &mut connection)?;
+        return Ok((data, diagnostic));
     }
     let mut steps = INITIAL_STEPS;
     loop {
@@ -904,8 +1094,8 @@ fn solve_piece(
         };
         let fine = integrate(&mut connection, start.c, &q, steps * 2)?;
         let mut errors = [0.0_f64; 4];
-        for (index, (a, b)) in coarse.iter().zip(fine.iter().step_by(2)).enumerate() {
-            let current = error_between(*a, *b, &q, index as f64 / steps as f64);
+        for (a, b) in coarse.iter().zip(fine.iter().step_by(2)) {
+            let current = error_between(*a, *b, &q, a.parameter);
             for i in 0..4 {
                 errors[i] = errors[i].max(current[i]);
             }
@@ -951,12 +1141,8 @@ fn solve_piece(
         // The final Newton solve may change q. Its convergence report must
         // compare two integrations of that final q, not the pre-refinement q.
         let mut errors = [0.0_f64; 4];
-        for (index, (a, b)) in final_states
-            .iter()
-            .zip(reference.iter().step_by(2))
-            .enumerate()
-        {
-            let current = error_between(*a, *b, &q, index as f64 / (steps * 2) as f64);
+        for (a, b) in final_states.iter().zip(reference.iter().step_by(2)) {
+            let current = error_between(*a, *b, &q, a.parameter);
             for i in 0..4 {
                 errors[i] = errors[i].max(current[i]);
             }
@@ -970,7 +1156,7 @@ fn solve_piece(
             }
             continue;
         }
-        let axes = build_dense(
+        let data = build_dense(
             &final_states,
             &q,
             width,
@@ -980,23 +1166,21 @@ fn solve_piece(
         )?;
         let mut dense_error = 0.0_f64;
         let mut dense_jet_error = [0.0_f64; 3];
-        for (i, state) in reference.iter().enumerate() {
-            let s = i as f64 / (steps * 4) as f64;
+        for state in &reference {
+            let s = state.parameter;
             let time = if width > 0.0 {
                 s * width
             } else {
                 (1.0 - s) * (-width)
             };
-            let mut dense_cart = [
-                axes[0].coordinate_jet_stable(time)?,
-                axes[1].coordinate_jet_stable(time)?,
-            ];
+            let mut dense_cart = data.relative_jet(time)?;
             let relative = dense_cart.map(|axis| axis[0]);
             dense_error = dense_error.max(norm(sub(relative, state.p)));
             for axis in 0..2 {
                 dense_cart[axis][0] += start.c[axis];
             }
             let p = dense_cart.map(|axis| axis[0]);
+            connection.set_parameter(s);
             connection.query(p)?;
             let actual = coordinate_to_covariant_with(dense_cart, &mut connection)?;
             let expected = intrinsic(*state, &q, s).scaled_clock(1.0 / width);
@@ -1022,7 +1206,7 @@ fn solve_piece(
             }
             continue;
         }
-        diagnostic.steps = steps * 2;
+        diagnostic.steps = final_states.len() - 1;
         diagnostic.step_doubling_error = errors[0];
         diagnostic.dense_output_error = dense_error;
         diagnostic.dense_output_jet_error = Some(dense_jet_error);
@@ -1033,13 +1217,7 @@ fn solve_piece(
         ]);
         diagnostic.unresolved_samples = connection.unresolved;
         diagnostic.raster_bridge = connection.bridge;
-        return Ok((
-            CurveData {
-                axes,
-                origin: start.c,
-            },
-            diagnostic,
-        ));
+        return Ok((data, diagnostic));
     }
 }
 
@@ -1050,7 +1228,7 @@ fn build_dense(
     mut start: CartesianJet,
     mut end: Option<CartesianJet>,
     connection: &mut Connection<'_>,
-) -> Result<[CompiledSpline; 2], String> {
+) -> Result<CurveData, String> {
     let count = states.len() - 1;
     let origin = states[0].origin;
     for axis in 0..2 {
@@ -1063,11 +1241,11 @@ fn build_dense(
     }
     let raw = states
         .iter()
-        .enumerate()
-        .map(|(i, state)| {
+        .map(|state| {
+            connection.set_parameter(state.parameter);
             let mut cart = covariant_to_coordinate_with(
                 state.point(),
-                intrinsic(*state, q, i as f64 / count as f64).scaled_clock(1.0 / width),
+                intrinsic(*state, q, state.parameter).scaled_clock(1.0 / width),
                 connection,
             )?;
             for axis in 0..2 {
@@ -1133,7 +1311,7 @@ fn build_dense(
         Vec::with_capacity(states.len()),
     ];
     for (i, original) in raw.iter().enumerate() {
-        let s = i as f64 / count as f64;
+        let s = states[i].parameter;
         let time = if width > 0.0 {
             s * width
         } else {
@@ -1177,30 +1355,62 @@ fn build_dense(
                 continuation: EndpointContinuation::Taylor,
                 nodes,
             },
-            &Bounds {
-                min: -4.0,
-                max: 4.0,
-            },
+            &connection.geometry().polynomial_bounds(4.0),
             width.abs(),
         )
     };
-    let [real, imag] = nodes;
-    let axes = [compile(real)?, compile(imag)?];
-    for [r, i] in absolute_hulls(&axes, origin) {
-        if r[0]
-            .abs()
-            .max(r[1].abs())
-            .hypot(i[0].abs().max(i[1].abs()))
-            .next_up()
-            >= 2.0
-        {
-            return Err(
-                "cannot certify intrinsic polynomial remains inside Map provider domain |c| < 2"
-                    .into(),
-            );
+    let mut cells = Vec::new();
+    if !connection.parameter_breakpoints().is_empty() {
+        for index in 0..count {
+            let left_time = nodes[0][index].time;
+            let right_time = nodes[0][index + 1].time;
+            let cell_width = right_time - left_time;
+            let cell_origin = [nodes[0][index].value, nodes[1][index].value];
+            let state_index = if width > 0.0 {
+                index + 1
+            } else {
+                count - index
+            };
+            let orientation = if width > 0.0 { 1.0 } else { -1.0 };
+            let make_axis = |axis: usize| {
+                let mut left = nodes[axis][index].clone();
+                let mut right = nodes[axis][index + 1].clone();
+                left.time = 0.0;
+                right.time = cell_width;
+                left.value = 0.0;
+                let correction_delta = corrections[axis].coordinate_jet_stable(right_time)?[0]
+                    - corrections[axis].coordinate_jet_stable(left_time)?[0];
+                right.value =
+                    orientation * states[state_index].local_displacement[axis] + correction_delta;
+                CompiledSpline::compile(
+                    &Spline {
+                        time_coordinate: AutomationClock::SongSeconds,
+                        coordinate: SplineCoordinate::Linear,
+                        continuation: EndpointContinuation::Taylor,
+                        nodes: vec![left, right],
+                    },
+                    &connection.geometry().polynomial_bounds(4.0),
+                    cell_width,
+                )
+            };
+            cells.push(DenseCell {
+                start: left_time,
+                origin: cell_origin,
+                axes: [make_axis(0)?, make_axis(1)?],
+            });
         }
     }
-    Ok(axes)
+    let [real, imag] = nodes;
+    let axes = [compile(real)?, compile(imag)?];
+    let data = CurveData {
+        axes,
+        origin,
+        cells,
+    };
+    for hull in data.hulls() {
+        connection.geometry().check_planning_hull(hull)?;
+    }
+    Ok(data)
 }
 
 /// Parallel transport all three tangent vectors along the same local Map
@@ -1213,15 +1423,8 @@ pub fn parallel_transport_jets(
     geometry: &MapGeometry,
 ) -> Result<MapJets, String> {
     ensure_geometry(geometry)?;
-    if !jets.is_finite()
-        || from.iter().chain(&to).any(|x| !x.is_finite())
-        || norm(from) >= 2.0
-        || norm(to) >= 2.0
-    {
-        return Err(
-            "Map jet transport requires finite points and jets inside the provider domain |c| < 2"
-                .into(),
-        );
+    if !jets.is_finite() || from.iter().chain(&to).any(|x| !x.is_finite()) {
+        return Err("Map jet transport requires finite points and jets".into());
     }
     geometry.check_planning_point(from)?;
     geometry.check_planning_point(to)?;
@@ -1344,7 +1547,9 @@ mod tests {
         for (a, b) in reconstructed.iter().flatten().zip(q.iter().flatten()) {
             assert!((a - b).abs() < 2e-13);
         }
-        let states = integrate_with(start, &reconstructed, 32, |_| Ok([[[0.0; 2]; 2]; 2])).unwrap();
+        let grid: Vec<_> = (0..=32).map(|i| i as f64 / 32.0).collect();
+        let states =
+            integrate_with(start, &reconstructed, &grid, |_, _| Ok([[[0.0; 2]; 2]; 2])).unwrap();
         assert!(norm(sub(states.last().unwrap().point(), target)) < 1e-12);
         assert!(
             error_norm(&residual(

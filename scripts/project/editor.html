@@ -28,7 +28,16 @@
         <label for="project-title">Title</label><input id="project-title" maxlength="160" autocomplete="off" value="" placeholder="Untitled project">
         <div class="field-pair"><label>Duration <span class="unit">s</span><input id="duration" type="number" min="0.1" step="0.1"></label><label>Playhead <span class="unit">s</span><input id="time" type="number" min="0" step="0.01" value="0"></label></div>
         <label>Score position <span class="unit">quarter notes</span><input id="score-position" type="number" min="0" step="0.25" value="0" aria-label="Seek to quarter-note position"></label>
-        <details class="instrument-settings"><summary>Julia instrument</summary><p class="hint" id="instrument-hint">Scale and Twist author one intrinsic Map Surface path. Incoming signals add to those coordinates.</p><div class="field-pair"><button id="seed-real" type="button">Edit c · real</button><button id="seed-imag" type="button">Edit c · imaginary</button></div></details>
+        <details class="instrument-settings" open>
+          <summary>Julia choreography</summary>
+          <p class="hint" id="instrument-hint">Scale and Twist author one shared path.</p>
+          <div class="field-pair"><button id="seed-real" type="button">Edit Scale</button><button id="seed-imag" type="button">Edit Twist</button></div>
+          <button id="shore-permeability" class="wide secondary" type="button" hidden>Edit Shore permeability</button>
+          <div id="path-geometry" class="geometry-summary"></div>
+          <div id="permeability-readout" class="value-summary" hidden><span>Permeability at playhead</span><output id="shore-permeability-value">—</output></div>
+          <button id="adopt-sensitivity" class="wide secondary" type="button" hidden>Use sensitivity choreography</button>
+          <p id="adopt-sensitivity-hint" class="hint" hidden>Keep this saved path’s nodes and timing while adopting Scale / Twist and sensitivity geometry. Recomputes motion between nodes; Undo restores the previous project.</p>
+        </details>
       </section>
 
       <section id="reference-transport" aria-label="Musical time map"></section>
@@ -38,7 +47,7 @@
         <div id="audio-assets" class="compact-list"></div>
         <button class="wide secondary" id="extend-to-audio" disabled>Extend song to monitored audio</button>
         <button class="wide secondary" id="prepare-audio" disabled>Prepare audio analysis</button>
-        <p class="hint" id="audio-status">Add audio when you need an RMS source. The project can be edited without it.</p>
+        <p class="hint" id="audio-status">Import a song for playback. Add RMS sources to drive controls from its audio.</p>
         <audio id="audio" preload="metadata"></audio>
       </section>
 
@@ -89,7 +98,7 @@
           <button class="small" type="button" id="landmark-validate" disabled title="Sample all stored inverse landmark passages, including prepared audio Drive">Check path</button>
         </div>
         <output id="landmark-status" aria-live="polite">Independent camera</output>
-        <p class="hint">Choose a supported visible subject. Camera center controls become framing offsets relative to the reference.</p>
+        <p class="hint">Choose a supported visible subject to follow as Scale and Twist change the Julia set. Camera center controls become framing offsets; zoom and rotation remain independently authored.</p>
         <p id="landmark-inverse-hint" class="hint" hidden>Zoom in for deeper inverse candidates. A planned release limits tracking to a passage; each latch checks sampled times. Moving charts also subdivide using compiled curve speed estimates.</p>
       </section>
 
@@ -125,7 +134,7 @@
   <input hidden id="project-file" type="file" accept=".fractalsync,.json,.zip,application/json,application/zip">
   <input hidden id="audio-file" type="file" accept="audio/*,.wav">
 
-  <dialog id="new-dialog"><form id="new-form"><div class="dialog-heading"><h2>Create a project</h2><button type="button" data-close="new-dialog" aria-label="Close">×</button></div><label>Title<input id="new-title" value="Untitled project" maxlength="160" required></label><label>Duration in seconds<input id="new-duration" type="number" min="0.1" max="86400" step="0.1" value="60" required></label><p class="hint">Starts with constant camera, Julia, and color controls, a 120 BPM reference transport, and an empty routing graph.</p><div class="dialog-actions"><button type="button" data-close="new-dialog">Cancel</button><button type="submit" class="primary">Create project</button></div></form></dialog>
+  <dialog id="new-dialog"><form id="new-form"><div class="dialog-heading"><h2>Create a project</h2><button type="button" data-close="new-dialog" aria-label="Close">×</button></div><label>Title<input id="new-title" value="Untitled project" maxlength="160" required></label><label>Duration in seconds<input id="new-duration" type="number" min="0.1" max="86400" step="0.1" value="60" required></label><p class="hint">Starts with a shared Scale / Twist path in the sensitivity geometry, an automatable Shore permeability control, camera and color controls, and a 120 BPM reference transport.</p><div class="dialog-actions"><button type="button" data-close="new-dialog">Cancel</button><button type="submit" class="primary">Create project</button></div></form></dialog>
 
   <dialog id="open-dialog"><div class="dialog-heading"><h2>Open a project</h2><button type="button" data-close="open-dialog" aria-label="Close">×</button></div><button id="browse-project" class="wide primary">Choose a project file…</button><p class="hint">Open a project JSON or portable project archive.</p><h3>Saved in this workspace</h3><div id="saved-files" class="saved-files"></div></dialog>
 

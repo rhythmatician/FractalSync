@@ -214,6 +214,21 @@ impl CompiledSpline {
         Ok(value)
     }
 
+    /// Physical value and its analytic first derivative in the saved clock.
+    pub fn value_and_rate(&self, time: f64) -> Result<[f64; 2], String> {
+        let value = self.evaluate(time)?;
+        let rate = self.coordinate_jet(time)?[1]
+            * if self.coordinate == SplineCoordinate::NaturalLog {
+                value
+            } else {
+                1.0
+            };
+        if !rate.is_finite() {
+            return Err("nonfinite scalar spline derivative".into());
+        }
+        Ok([value, rate])
+    }
+
     /// `[value, d/dt, d²/dt², d³/dt³]` in the authored coordinate and clock.
     /// These are analytic polynomial derivatives, not finite differences.
     pub fn coordinate_jet(&self, time: f64) -> Result<[f64; 4], String> {
@@ -271,10 +286,14 @@ impl CompiledSpline {
     }
 
     /// Physical-value derivative estimate in the saved clock.
-    pub fn maximum_physical_speed(&self) -> Result<f64,String> {
-        let mut v=self.maximum_coordinate_derivatives()?[0];
-        if self.coordinate==SplineCoordinate::NaturalLog {v*=self.bounds.max;}
-        if !v.is_finite(){return Err("nonfinite scalar spline speed bound".into());}
+    pub fn maximum_physical_speed(&self) -> Result<f64, String> {
+        let mut v = self.maximum_coordinate_derivatives()?[0];
+        if self.coordinate == SplineCoordinate::NaturalLog {
+            v *= self.bounds.max;
+        }
+        if !v.is_finite() {
+            return Err("nonfinite scalar spline speed bound".into());
+        }
         Ok(v)
     }
 

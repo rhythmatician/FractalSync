@@ -19,8 +19,15 @@ Scale and Twist express the desired change to a marked Julia return. The Map
 Surface metric determines route shape and pace. The executed trajectory
 determines the instrument state at any instant. Keep these separate when
 integrating #364 and #308. Preserve the saved meaning of earlier projects.
-Audition the candidate metric explicitly and compare it against the existing
-geometry on rendered performances before choosing a default.
+
+The 2026-12-03 owner decision adopts sensitivity for new native choreography.
+Native v6 makes it the default and integrates the authored/routed Shore
+permeability limit with the shared Scale/Twist path. Metric changes recompile
+that path, keep authored arrivals, and reconcile coupled handles as one document
+transaction. Prepared audio, point-of-interest tracking, seeking and export use
+the same compiled performance. Earlier saved paths keep their geometry until an
+explicit adoption edit. Camera-aware pixel pacing is not a prerequisite for this
+workflow. The next acceptance task is authoring the new song in this editor.
 
 ## Retirement order
 

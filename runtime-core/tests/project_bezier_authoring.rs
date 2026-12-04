@@ -204,6 +204,8 @@ fn invalid_drag_candidates_are_atomic_and_legacy_versions_cannot_smuggle_control
         assert_eq!(compiled.project(), &original);
     }
     let mut old = serde_json::to_value(&original).unwrap();
+    old["routing"]["parameters"].as_array_mut().unwrap().retain(|parameter|
+        parameter["id"] != runtime_core::project_registry::SHORE_PERMEABILITY);
     old["version"] = json!(3);
     old["engine_version"] = json!("fractalsync-project/3");
     old["instrument"]

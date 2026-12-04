@@ -8,6 +8,10 @@ export function legacyMapFixture(project) {
   const fixture = structuredClone(project);
   fixture.version = 4;
   fixture.engine_version = 'fractalsync-project/4';
+  // The fixture exercises the historical Shore planner. A new project's
+  // sensitivity control belongs to its new geometry and is not part of v4.
+  fixture.routing.parameters = fixture.routing.parameters.filter(parameter => parameter.id !== 'map.shore_permeability');
+  fixture.routing.routes = fixture.routing.routes.filter(route => route.parameter_id !== 'map.shore_permeability');
   delete fixture.instrument.scale_twist_path;
   fixture.instrument.c_path = structuredClone(reference.instrument.c_path);
   const { id, time, c } = fixture.instrument.c_path.nodes[0];

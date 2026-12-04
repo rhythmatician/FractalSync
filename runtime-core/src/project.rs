@@ -16,21 +16,22 @@ use crate::choreography_routing::{
     self as routing, Authored, Bounds, Clock, Composition, Document, Interpolation, Port,
     Provenance, Semantic, SignalSample, Unit,
 };
-use crate::project_map_drive::{self, DriveAxis, DriveSample, MapDriveFrame};
+use crate::project_audio::PreparedAudio;
+use crate::project_bezier::CompiledBezier;
 use crate::project_landmark_camera::{CameraFrame, LandmarkCamera};
-use crate::project_map_path::{CompiledMapPath, MapPath};
+use crate::project_map_drive::{self, DriveAxis, DriveSample, MapDriveFrame};
+use crate::project_map_path::{CompiledMapPath, MapGeometry, MapPath, PlanningSensitivitySchedule};
+use crate::project_registry;
 use crate::project_scale_twist::{self, ScaleTwistFrame};
 use crate::project_scale_twist_path::ScaleTwistPath;
-use crate::project_registry;
-use crate::project_bezier::CompiledBezier;
 use crate::project_spline::{CompiledSpline, SplineCoordinate};
 use crate::project_transport::{
     AutomationClock, CompiledTransport, MusicalPosition, ProjectTransport,
 };
 
 pub const FORMAT: &str = "fractalsync";
-pub const VERSION: u32 = 5;
-pub const ENGINE_VERSION: &str = "fractalsync-project/5";
+pub const VERSION: u32 = 6;
+pub const ENGINE_VERSION: &str = "fractalsync-project/6";
 
 fn empty_workspace() -> Value {
     Value::Object(Default::default())
@@ -105,7 +106,9 @@ impl Instrument {
     /// conversion, not a second authored path or a flat Scale/Twist spline.
     pub fn map_path(&self) -> Result<Option<MapPath>, String> {
         match (&self.c_path, &self.scale_twist_path) {
-            (Some(_), Some(_)) => Err("an instrument may own only one Map path representation".into()),
+            (Some(_), Some(_)) => {
+                Err("an instrument may own only one Map path representation".into())
+            }
             (Some(path), None) => Ok(Some(path.clone())),
             (None, Some(path)) => path.to_map_path().map(Some),
             (None, None) => Ok(None),
@@ -113,14 +116,17 @@ impl Instrument {
     }
 
     pub fn map_clock(&self) -> Option<AutomationClock> {
-        self.scale_twist_path.as_ref().map(|p| p.time_coordinate)
+        self.scale_twist_path
+            .as_ref()
+            .map(|p| p.time_coordinate)
             .or_else(|| self.c_path.as_ref().map(|p| p.time_coordinate))
     }
 
     pub fn set_map_path(&mut self, path: MapPath) -> Result<(), String> {
         if self.is_scale_twist() {
             self.scale_twist_path = Some(ScaleTwistPath::from_map_path_preserving(
-                &path, self.scale_twist_path.as_ref(),
+                &path,
+                self.scale_twist_path.as_ref(),
             )?);
             self.c_path = None;
         } else {
@@ -185,6 +191,8 @@ impl Project {
         title: impl Into<String>,
         duration_seconds: f64,
     ) -> Result<Self, String> {
+        let mut path = ScaleTwistPath::constant([-0.745, 0.186])?;
+        path.geometry.sensitivity_metric = Some(crate::project_permeability::default_metric());
         let project = Self {
             format: FORMAT.into(),
             version: VERSION,
@@ -195,7 +203,7 @@ impl Project {
             routing: Document {
                 version: 2,
                 evidence_scope: None,
-                parameters: project_registry::surface_instrument_parameters(),
+                parameters: project_registry::sensitivity_instrument_parameters(),
                 sources: Vec::new(),
                 routes: Vec::new(),
             },
@@ -206,7 +214,7 @@ impl Project {
             instrument: Instrument {
                 kind: InstrumentKind::Julia,
                 c_path: None,
-                scale_twist_path: Some(ScaleTwistPath::constant([-0.745, 0.186])?),
+                scale_twist_path: Some(path),
             },
             transport: ProjectTransport::default(),
             landmark_camera: None,
@@ -243,8 +251,20 @@ impl Project {
             return Err("native projects do not support recorded evidence scopes; retain the legacy document".into());
         }
         let map_path = self.instrument.map_path()?;
+        if self.has_shore_permeability()
+            && map_path.as_ref().is_none_or(|path| {
+                path.version != crate::project_map_path::VERSION_V3
+                    || path.geometry.sensitivity_metric.is_none()
+            })
+        {
+            return Err(
+                "Shore permeability requires an intrinsic sensitivity control-point path".into(),
+            );
+        }
         if let Some(path) = &self.instrument.scale_twist_path {
-            path.validate_shape(transport.clock_position(path.time_coordinate, self.duration_seconds)?)?;
+            path.validate_shape(
+                transport.clock_position(path.time_coordinate, self.duration_seconds)?,
+            )?;
         }
         self.execution_routing().validate()?;
         if self.instrument.is_surface() {
@@ -511,6 +531,9 @@ impl Project {
         } else {
             project_registry::project_instrument_descriptors(self.instrument.is_surface())
         };
+        if self.has_shore_permeability() {
+            descriptors.push(project_registry::shore_permeability_descriptor());
+        }
         for binding in &self.source_bindings {
             if matches!(binding.provider, SourceProvider::AudioRms { .. }) {
                 descriptors.extend(project_registry::audio_rms_descriptors(&binding.source_id));
@@ -519,14 +542,31 @@ impl Project {
         descriptors
     }
 
+    pub fn has_shore_permeability(&self) -> bool {
+        self.routing
+            .parameters
+            .iter()
+            .any(|p| p.id == project_registry::SHORE_PERMEABILITY)
+    }
+
     /// Replace one actual authored control. The caller compiles the complete
     /// candidate before installing it, including cross-control DSP constraints.
-    pub fn set_authored_control(&mut self, id: &str, value: Authored, dsp_bounds: Option<Bounds>) -> Result<(), String> {
+    pub fn set_authored_control(
+        &mut self,
+        id: &str,
+        value: Authored,
+        dsp_bounds: Option<Bounds>,
+    ) -> Result<(), String> {
         if let Some(p) = self.routing.parameters.iter_mut().find(|p| p.id == id) {
             p.authored = value;
             return Ok(());
         }
-        if let Some(r) = self.routing.routes.iter_mut().find(|r| r.depth.parameter_id == id) {
+        if let Some(r) = self
+            .routing
+            .routes
+            .iter_mut()
+            .find(|r| r.depth.parameter_id == id)
+        {
             r.depth.authored = value;
             return Ok(());
         }
@@ -537,11 +577,29 @@ impl Project {
                     return Ok(());
                 }
                 SourceProvider::AudioRms { automation, .. } => {
-                    if let Some(descriptor) = project_registry::audio_rms_descriptors(&binding.source_id).into_iter().find(|d| d.id == id) {
-                        let project_registry::ParameterTarget::AudioRms { setting } = descriptor.target else { unreachable!() };
-                        if !descriptor.automation_eligible { return Err("This DSP setting does not permit automation".into()); }
-                        let bounds = dsp_bounds.or_else(|| automation.get(setting.key()).map(|a| a.bounds.clone())).unwrap_or(descriptor.preferred_bounds);
-                        automation.insert(setting.key().into(), DspAutomation { bounds, authored: value });
+                    if let Some(descriptor) =
+                        project_registry::audio_rms_descriptors(&binding.source_id)
+                            .into_iter()
+                            .find(|d| d.id == id)
+                    {
+                        let project_registry::ParameterTarget::AudioRms { setting } =
+                            descriptor.target
+                        else {
+                            unreachable!()
+                        };
+                        if !descriptor.automation_eligible {
+                            return Err("This DSP setting does not permit automation".into());
+                        }
+                        let bounds = dsp_bounds
+                            .or_else(|| automation.get(setting.key()).map(|a| a.bounds.clone()))
+                            .unwrap_or(descriptor.preferred_bounds);
+                        automation.insert(
+                            setting.key().into(),
+                            DspAutomation {
+                                bounds,
+                                authored: value,
+                            },
+                        );
                         return Ok(());
                     }
                 }
@@ -556,7 +614,9 @@ impl Project {
     fn execution_routing(&self) -> Document {
         let mut routing = self.routing.clone();
         if self.instrument.is_scale_twist() {
-            routing.parameters.extend(project_registry::scale_twist_drive_parameters());
+            routing
+                .parameters
+                .extend(project_registry::scale_twist_drive_parameters());
         } else if self.instrument.c_path.is_some() {
             routing.parameters.extend(
                 project_registry::map_drive_descriptors()
@@ -589,20 +649,61 @@ pub fn parse_value(value: Value) -> Result<Project, String> {
         Some(2) => migrate_v2(value)?,
         Some(3) => migrate_v3(value)?,
         Some(4) => migrate_v4(value)?,
+        Some(5) => migrate_v5(value)?,
         _ => serde_json::from_value(value).map_err(|e| format!("invalid project JSON: {e}"))?,
     };
     project.validate()?;
     Ok(project)
 }
 
+fn migrate_v5(value: Value) -> Result<Project, String> {
+    if value.get("engine_version").and_then(Value::as_str) != Some("fractalsync-project/5") {
+        return Err("unsupported native v5 engine".into());
+    }
+    reject_legacy_permeability(&value)?;
+    let mut project: Project =
+        serde_json::from_value(value).map_err(|e| format!("invalid native v5 project: {e}"))?;
+    // Absence of a planning control is meaningful: the saved SDF or fixed
+    // sensitivity geometry remains the authority. Never adopt on file load.
+    project.version = VERSION;
+    project.engine_version = ENGINE_VERSION.into();
+    Ok(project)
+}
+
+fn reject_legacy_permeability(value: &Value) -> Result<(), String> {
+    if value
+        .pointer("/routing/parameters")
+        .and_then(Value::as_array)
+        .is_some_and(|parameters| {
+            parameters.iter().any(|p| {
+                p.get("id").and_then(Value::as_str) == Some(project_registry::SHORE_PERMEABILITY)
+            })
+        })
+    {
+        return Err("Shore permeability requires native project v6".into());
+    }
+    Ok(())
+}
+
 fn reject_legacy_scale_twist(value: &Value) -> Result<(), String> {
-    if value.pointer("/instrument/c_path/geometry/sensitivity_metric").is_some() {
+    reject_legacy_permeability(value)?;
+    if value
+        .pointer("/instrument/c_path/geometry/sensitivity_metric")
+        .is_some()
+    {
         return Err("sensitivity planning requires native project v5".into());
     }
     if value.get("landmark_camera").is_some() {
-        return Err("landmark camera requires native project v5 with the landmark-camera/1 extension".into());
+        return Err(
+            "landmark camera requires native project v5 with the landmark-camera/1 extension"
+                .into(),
+        );
     }
-    if value.get("instrument").and_then(|i| i.get("scale_twist_path")).is_some() {
+    if value
+        .get("instrument")
+        .and_then(|i| i.get("scale_twist_path"))
+        .is_some()
+    {
         return Err("Scale/Twist path coordinates require native project v5".into());
     }
     Ok(())
@@ -613,8 +714,8 @@ fn migrate_v4(value: Value) -> Result<Project, String> {
     if value.get("engine_version").and_then(Value::as_str) != Some("fractalsync-project/4") {
         return Err("unsupported native v4 engine".into());
     }
-    let mut project: Project = serde_json::from_value(value)
-        .map_err(|e| format!("invalid native v4 project: {e}"))?;
+    let mut project: Project =
+        serde_json::from_value(value).map_err(|e| format!("invalid native v4 project: {e}"))?;
     // Retain the authored c coordinates, solver and local-direction depth units.
     project.version = VERSION;
     project.engine_version = ENGINE_VERSION.into();
@@ -630,12 +731,21 @@ fn migrate_v3(value: Value) -> Result<Project, String> {
         if !path.is_null()
             && (path.get("version").and_then(Value::as_str)
                 != Some(crate::project_map_path::VERSION)
-                || path.get("geometry").and_then(|g| g.get("provider_version")).and_then(Value::as_str)
+                || path
+                    .get("geometry")
+                    .and_then(|g| g.get("provider_version"))
+                    .and_then(Value::as_str)
                     != Some(crate::geometry_provider::GEOMETRY_PROVIDER_VERSION)
                 || path
                     .get("nodes")
                     .and_then(Value::as_array)
-                    .is_some_and(|nodes| nodes.iter().any(|node| ["jets", "incoming", "outgoing"].iter().any(|key| node.get(key).is_some()))))
+                    .is_some_and(|nodes| {
+                        nodes.iter().any(|node| {
+                            ["jets", "incoming", "outgoing"]
+                                .iter()
+                                .any(|key| node.get(key).is_some())
+                        })
+                    }))
         {
             return Err("native v3 supports only map-path/1 without derivative fields".into());
         }
@@ -679,13 +789,27 @@ fn reject_legacy_bezier(project: &Project) -> Result<(), String> {
             _ => false,
         }
     }
-    let found = project.routing.parameters.iter().any(|p| has_bezier(&p.authored))
-        || project.routing.routes.iter().any(|r| has_bezier(&r.depth.authored))
+    let found = project
+        .routing
+        .parameters
+        .iter()
+        .any(|p| has_bezier(&p.authored))
+        || project
+            .routing
+            .routes
+            .iter()
+            .any(|r| has_bezier(&r.depth.authored))
         || project.source_bindings.iter().any(|s| match &s.provider {
             SourceProvider::Authored { value } => has_bezier(value),
-            SourceProvider::AudioRms { automation, .. } => automation.values().any(|a| has_bezier(&a.authored)),
+            SourceProvider::AudioRms { automation, .. } => {
+                automation.values().any(|a| has_bezier(&a.authored))
+            }
         });
-    if found { Err("Bézier control-point authoring requires native project v4".into()) } else { Ok(()) }
+    if found {
+        Err("Bézier control-point authoring requires native project v4".into())
+    } else {
+        Ok(())
+    }
 }
 
 #[derive(Deserialize)]
@@ -798,7 +922,7 @@ fn migrate_v1(value: Value) -> Result<Project, String> {
             scale_twist_path: None,
         },
         transport: ProjectTransport::default(),
-            landmark_camera: None,
+        landmark_camera: None,
     })
 }
 
@@ -831,8 +955,7 @@ fn validate_coordinate_unit(authored: &Authored, unit: Unit) -> Result<(), Strin
         Authored::Bezier { bezier } => bezier.coordinate == SplineCoordinate::UnwrappedRadians,
         _ => false,
     };
-    if unwrapped && unit != Unit::Radians
-    {
+    if unwrapped && unit != Unit::Radians {
         return Err("unwrapped-radians interpolation requires a radians-valued control".into());
     }
     Ok(())
@@ -862,7 +985,9 @@ fn validate_native_authored(
             }
         }
         Authored::Bezier { bezier } => {
-            for node in &bezier.nodes { register_id(ids, &node.id)?; }
+            for node in &bezier.nodes {
+                register_id(ids, &node.id)?;
+            }
         }
         _ => return Err(
             "native authoring supports constants, physical septic envelopes and C3 Hermite splines"
@@ -944,32 +1069,79 @@ enum CompiledAuthoredValue {
     },
 }
 /// Global derivative bound for the continuous native septic envelope.
-pub(crate) fn septic_envelope_speed(value:&Authored)->Result<f64,String> {
-    let speed=match value {
-        Authored::Constant{..}=>0.0,
-        Authored::Envelope{interpolation:Interpolation::Septic,keys,..}=>keys.windows(2)
-            .map(|p|(35.0/16.0)*(p[1].value-p[0].value).abs()/(p[1].time-p[0].time))
-            .fold(0.0,f64::max),
-        _=>return Err("unsupported continuous speed provider".into()),
+pub(crate) fn septic_envelope_speed(value: &Authored) -> Result<f64, String> {
+    let speed = match value {
+        Authored::Constant { .. } => 0.0,
+        Authored::Envelope {
+            interpolation: Interpolation::Septic,
+            keys,
+            ..
+        } => keys
+            .windows(2)
+            .map(|p| (35.0 / 16.0) * (p[1].value - p[0].value).abs() / (p[1].time - p[0].time))
+            .fold(0.0, f64::max),
+        _ => return Err("unsupported continuous speed provider".into()),
     };
-    if !speed.is_finite(){return Err("nonfinite septic speed bound".into());}
+    if !speed.is_finite() {
+        return Err("nonfinite septic speed bound".into());
+    }
     Ok(speed)
 }
 impl CompiledAuthored {
-    pub(crate) fn maximum_physical_speed(&self)->Result<f64,String> {
-        let speed=match &self.value {
-            CompiledAuthoredValue::Legacy(value)=>septic_envelope_speed(value)?,
-            CompiledAuthoredValue::Spline{clock,spline,transport}=>spline.maximum_physical_speed()?*transport.maximum_clock_rate(*clock),
-            CompiledAuthoredValue::Bezier{clock,curve,transport}=>curve.maximum_physical_speed()?*transport.maximum_clock_rate(*clock),
+    /// The same physical value used by frame evaluation and its analytic
+    /// derivative in song seconds, for time-dependent planning controls.
+    pub fn value_and_rate(&self, time_seconds: f64) -> Result<[f64; 2], String> {
+        let value = self.evaluate(time_seconds)?;
+        let rate = match &self.value {
+            CompiledAuthoredValue::Legacy(authored) => {
+                native_authored_rate(authored, time_seconds)?
+            }
+            CompiledAuthoredValue::Spline {
+                clock,
+                spline,
+                transport,
+            } => {
+                spline.value_and_rate(transport.clock_position(*clock, time_seconds)?)?[1]
+                    * clock_rate(transport, *clock, time_seconds)?
+            }
+            CompiledAuthoredValue::Bezier {
+                clock,
+                curve,
+                transport,
+            } => {
+                curve.value_and_rate(transport.clock_position(*clock, time_seconds)?)?[1]
+                    * clock_rate(transport, *clock, time_seconds)?
+            }
         };
-        if !speed.is_finite(){return Err("nonfinite authored speed bound".into());}
+        if !rate.is_finite() {
+            return Err("nonfinite authored derivative".into());
+        }
+        Ok([value, rate])
+    }
+    pub(crate) fn maximum_physical_speed(&self) -> Result<f64, String> {
+        let speed = match &self.value {
+            CompiledAuthoredValue::Legacy(value) => septic_envelope_speed(value)?,
+            CompiledAuthoredValue::Spline {
+                clock,
+                spline,
+                transport,
+            } => spline.maximum_physical_speed()? * transport.maximum_clock_rate(*clock),
+            CompiledAuthoredValue::Bezier {
+                clock,
+                curve,
+                transport,
+            } => curve.maximum_physical_speed()? * transport.maximum_clock_rate(*clock),
+        };
+        if !speed.is_finite() {
+            return Err("nonfinite authored speed bound".into());
+        }
         Ok(speed)
     }
-    pub(crate) fn absolute_bound(&self)->f64 {
+    pub(crate) fn absolute_bound(&self) -> f64 {
         // Constants need not inherit the much wider registry bounds.
         match &self.value {
-            CompiledAuthoredValue::Legacy(Authored::Constant{value})=>value.abs(),
-            _=>self.bounds.min.abs().max(self.bounds.max.abs()),
+            CompiledAuthoredValue::Legacy(Authored::Constant { value }) => value.abs(),
+            _ => self.bounds.min.abs().max(self.bounds.max.abs()),
         }
     }
 
@@ -1034,16 +1206,24 @@ impl CompiledAuthored {
                 }
             }
             Authored::Bezier { bezier } => {
-                let duration = transport.clock_position(bezier.time_coordinate, duration_seconds)?;
+                let duration =
+                    transport.clock_position(bezier.time_coordinate, duration_seconds)?;
                 let curve = CompiledBezier::compile(bezier, bounds, duration)?;
                 if bezier.time_coordinate == AutomationClock::ScoreQuarterNotes {
                     for &boundary in transport.tempo_discontinuities() {
-                        if boundary > 0.0 && boundary < duration && !curve.has_explicit_zero_jet(boundary) {
+                        if boundary > 0.0
+                            && boundary < duration
+                            && !curve.has_explicit_zero_jet(boundary)
+                        {
                             return Err("score-clock Bézier needs a zero-jet anchor at each hard tempo change".into());
                         }
                     }
                 }
-                CompiledAuthoredValue::Bezier { clock: bezier.time_coordinate, curve, transport: transport.clone() }
+                CompiledAuthoredValue::Bezier {
+                    clock: bezier.time_coordinate,
+                    curve,
+                    transport: transport.clone(),
+                }
             }
             _ => return Err("unsupported native authored representation".into()),
         };
@@ -1066,8 +1246,45 @@ impl CompiledAuthored {
                 spline,
                 transport,
             } => spline.evaluate(transport.clock_position(*clock, time_seconds)?),
-            CompiledAuthoredValue::Bezier { clock, curve, transport } => curve.evaluate(transport.clock_position(*clock, time_seconds)?),
+            CompiledAuthoredValue::Bezier {
+                clock,
+                curve,
+                transport,
+            } => curve.evaluate(transport.clock_position(*clock, time_seconds)?),
         }
+    }
+}
+
+pub(crate) fn clock_rate(
+    transport: &CompiledTransport,
+    clock: AutomationClock,
+    seconds: f64,
+) -> Result<f64, String> {
+    match clock {
+        AutomationClock::SongSeconds => Ok(1.0),
+        AutomationClock::ScoreQuarterNotes => Ok(transport.tempo_at_seconds(seconds)? / 60.0),
+    }
+}
+
+pub(crate) fn native_authored_rate(value: &Authored, time: f64) -> Result<f64, String> {
+    match value {
+        Authored::Constant { .. } => Ok(0.0),
+        Authored::Envelope {
+            interpolation: Interpolation::Septic,
+            keys,
+            ..
+        } => {
+            let right = keys.partition_point(|key| key.time <= time);
+            if right == 0 || right == keys.len() {
+                return Ok(0.0);
+            }
+            let left = &keys[right - 1];
+            let right = &keys[right];
+            let duration = right.time - left.time;
+            let u = (time - left.time) / duration;
+            Ok((right.value - left.value) * 140.0 * u.powi(3) * (1.0 - u).powi(3) / duration)
+        }
+        _ => Err("unsupported native analytic derivative".into()),
     }
 }
 
@@ -1096,6 +1313,10 @@ pub struct CompiledProject {
     transport: CompiledTransport,
     authored: BTreeMap<String, CompiledAuthored>,
     map_path: Option<CompiledMapPath>,
+    permeability_schedule: Option<PlanningSensitivitySchedule>,
+    prepared_audio: BTreeMap<String, PreparedAudio>,
+    permeability_audio_ids: BTreeSet<String>,
+    missing_permeability_audio: Vec<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -1136,7 +1357,7 @@ pub struct ProjectFrame {
 /// Structural zero detection keeps a neutral route neutral when its depth is
 /// converted from a constant to an envelope or Hermite representation. This is
 /// exact authoring inspection, not a sampled estimate or a small-value cutoff.
-fn authored_is_identically_zero(authored: &Authored) -> bool {
+pub(crate) fn authored_is_identically_zero(authored: &Authored) -> bool {
     match authored {
         Authored::Constant { value } => *value == 0.0,
         Authored::Envelope { keys, fallback, .. } => {
@@ -1155,8 +1376,13 @@ fn authored_is_identically_zero(authored: &Authored) -> bool {
                     .all(|node| node.jet().iter().all(|value| *value == 0.0))
         }
         Authored::Bezier { bezier } => {
-            bezier.coordinate != SplineCoordinate::NaturalLog && !bezier.nodes.is_empty()
-                && bezier.nodes.iter().all(|n| n.value == 0.0 && n.incoming.as_ref().is_none_or(|h|h.value == 0.0) && n.outgoing.as_ref().is_none_or(|h|h.value == 0.0))
+            bezier.coordinate != SplineCoordinate::NaturalLog
+                && !bezier.nodes.is_empty()
+                && bezier.nodes.iter().all(|n| {
+                    n.value == 0.0
+                        && n.incoming.as_ref().is_none_or(|h| h.value == 0.0)
+                        && n.outgoing.as_ref().is_none_or(|h| h.value == 0.0)
+                })
         }
         _ => false,
     }
@@ -1170,50 +1396,51 @@ impl CompiledProject {
     /// Reuse immutable spatial spans across document edits. Every candidate
     /// still receives fresh schema, clock, routing and branch validation.
     pub fn compile_reusing(project: Project, previous: Option<&Self>) -> Result<Self, String> {
+        let audio = previous
+            .map(|old| {
+                crate::project_permeability::retained_audio(
+                    &project,
+                    &old.project,
+                    &old.prepared_audio,
+                )
+            })
+            .unwrap_or_default();
+        Self::compile_inner(project, previous, audio)
+    }
+
+    /// Compile against authenticated prepared media. A missing geometry source
+    /// leaves an editable document whose performance frames are unavailable.
+    /// Adding/replacing preparation recompiles the actual intrinsic path.
+    pub fn compile_reusing_with_audio(
+        project: Project,
+        previous: Option<&Self>,
+        audio: &[(&str, &PreparedAudio)],
+    ) -> Result<Self, String> {
+        let mut prepared = BTreeMap::new();
+        for &(id, value) in audio {
+            if !project.source_bindings.iter().any(|binding| {
+                binding.source_id == id
+                    && matches!(binding.provider, SourceProvider::AudioRms { .. })
+            }) {
+                return Err(format!("prepared media has no native audio source {id}"));
+            }
+            value.validate()?;
+            if prepared.insert(id.to_string(), value.clone()).is_some() {
+                return Err(format!("duplicate prepared source {id}"));
+            }
+        }
+        Self::compile_inner(project, previous, prepared)
+    }
+
+    fn compile_inner(
+        mut project: Project,
+        previous: Option<&Self>,
+        prepared_audio: BTreeMap<String, PreparedAudio>,
+    ) -> Result<Self, String> {
         project.validate()?;
         let execution_routing = project.execution_routing();
         let parameter_plans = routing::compile_parameter_plans(&execution_routing)?;
         let transport = CompiledTransport::compile(&project.transport)?;
-        let map_definition = project.instrument.map_path()?;
-        let map_path = map_definition.as_ref().map(|path| {
-                let duration =
-                    transport.clock_position(path.time_coordinate, project.duration_seconds)?;
-                let compiled = CompiledMapPath::compile_reusing(
-                    path,
-                    duration,
-                    previous.and_then(|p| p.map_path.as_ref()),
-                )?;
-                if path.time_coordinate == AutomationClock::ScoreQuarterNotes {
-                    for &time in transport.tempo_discontinuities() {
-                        if time < duration && !compiled.has_explicit_zero_jet(time) {
-                            return Err(
-                                "Map path requires a zero-jet anchor at each hard tempo change"
-                                    .into(),
-                            );
-                        }
-                    }
-                }
-                if project.instrument.is_scale_twist() || project.routing.routes.iter().any(|r| {
-                    project_registry::is_map_drive(&r.parameter_id)
-                        && !r.bypassed
-                        && !authored_is_identically_zero(&r.depth.authored)
-                        && (r.depth.bounds.min != 0.0 || r.depth.bounds.max != 0.0)
-                }) {
-                    for hull in compiled.coordinate_hulls() {
-                        project_map_drive::certify_frame_bounds(
-                            [hull[0][0], hull[1][0]],
-                            [hull[0][1], hull[1][1]],
-                        )
-                        .map_err(|e| {
-                            format!(
-                                "marked multiplier chart cannot be certified over the authored Map path: {e}"
-                            )
-                        })?;
-                    }
-                }
-                Ok::<_, String>(compiled)
-            })
-            .transpose()?;
         let mut authored = BTreeMap::new();
         for parameter in &project.routing.parameters {
             authored.insert(
@@ -1292,6 +1519,87 @@ impl CompiledProject {
                 }
             }
         }
+        let planning = crate::project_permeability::compile(
+            &project,
+            &execution_routing,
+            &authored,
+            &transport,
+            &prepared_audio,
+        )?;
+        let mut map_definition = project.instrument.map_path()?;
+        let profile_changed = previous
+            .filter(|old| old.project.id == project.id)
+            .is_some_and(|old| {
+                old.permeability_schedule
+                    .as_ref()
+                    .map(PlanningSensitivitySchedule::identity)
+                    != planning
+                        .schedule
+                        .as_ref()
+                        .map(PlanningSensitivitySchedule::identity)
+            });
+        if planning.schedule.is_some() && (profile_changed || !planning.missing_audio.is_empty()) {
+            if let Some(path) = &map_definition {
+                let adjusted = crate::project_map_bezier::reproject_coupled_controls(
+                    path,
+                    planning.schedule.as_ref(),
+                )?;
+                if planning.missing_audio.is_empty() {
+                    // A geometry edit is one document transaction: the outgoing
+                    // handle owns the tangent and the incoming handle follows.
+                    // Prepared media may finish this transaction later.
+                    project.instrument.set_map_path(adjusted.clone())?;
+                    // Compile exactly the persisted Scale/Twist coordinates.
+                    // Its nonlinear f64 round trip can move c by a few ULPs;
+                    // save/reopen must not select a different trajectory.
+                    map_definition = project.instrument.map_path()?;
+                } else {
+                    // Until media is ready this is only an editable baseline;
+                    // never replace saved handles with an incomplete profile.
+                    map_definition = Some(adjusted);
+                }
+            }
+        }
+        let map_path = map_definition.as_ref().map(|path| {
+                let duration =
+                    transport.clock_position(path.time_coordinate, project.duration_seconds)?;
+                let compiled = CompiledMapPath::compile_reusing_with_sensitivity(
+                    path,
+                    duration,
+                    previous.and_then(|p| p.map_path.as_ref()),
+                    planning.schedule.as_ref(),
+                )?;
+                if path.time_coordinate == AutomationClock::ScoreQuarterNotes {
+                    for &time in transport.tempo_discontinuities() {
+                        if time < duration && !compiled.has_explicit_zero_jet(time) {
+                            return Err(
+                                "Map path requires a zero-jet anchor at each hard tempo change"
+                                    .into(),
+                            );
+                        }
+                    }
+                }
+                if project.instrument.is_scale_twist() || project.routing.routes.iter().any(|r| {
+                    project_registry::is_map_drive(&r.parameter_id)
+                        && !r.bypassed
+                        && !authored_is_identically_zero(&r.depth.authored)
+                        && (r.depth.bounds.min != 0.0 || r.depth.bounds.max != 0.0)
+                }) {
+                    for hull in compiled.coordinate_hulls() {
+                        project_map_drive::certify_frame_bounds(
+                            [hull[0][0], hull[1][0]],
+                            [hull[0][1], hull[1][1]],
+                        )
+                        .map_err(|e| {
+                            format!(
+                                "marked multiplier chart cannot be certified over the authored Map path: {e}"
+                            )
+                        })?;
+                    }
+                }
+                Ok::<_, String>(compiled)
+            })
+            .transpose()?;
         let bindings: BTreeMap<&str, usize> = project
             .source_bindings
             .iter()
@@ -1317,6 +1625,10 @@ impl CompiledProject {
             transport,
             authored,
             map_path,
+            permeability_schedule: planning.schedule,
+            prepared_audio,
+            permeability_audio_ids: planning.used_audio,
+            missing_permeability_audio: planning.missing_audio,
         })
     }
 
@@ -1332,26 +1644,58 @@ impl CompiledProject {
         self.map_path.as_ref()
     }
 
+    pub fn sensitivity_schedule(&self) -> Option<&PlanningSensitivitySchedule> {
+        self.permeability_schedule.as_ref()
+    }
+
+    pub fn missing_planning_audio(&self) -> &[String] {
+        &self.missing_permeability_audio
+    }
+
+    /// Metric at a node's saved path-clock time, used by intrinsic handle edits.
+    pub fn planning_geometry_at(&self, path_time: f64) -> Result<MapGeometry, String> {
+        let geometry = self
+            .project
+            .instrument
+            .scale_twist_path
+            .as_ref()
+            .map(|p| &p.geometry)
+            .or_else(|| self.project.instrument.c_path.as_ref().map(|p| &p.geometry))
+            .ok_or("project has no intrinsic Map geometry")?;
+        match &self.permeability_schedule {
+            Some(schedule) => schedule.geometry_at(geometry, path_time),
+            None => Ok(geometry.clone()),
+        }
+    }
+
     /// Whole-trajectory derivative estimate for the baseline, in song seconds.
-    pub(crate) fn maximum_authored_c_speed(&self)->Result<f64,String> {
-        let speed=if let (Some(clock),Some(compiled))=(self.project.instrument.map_clock(),&self.map_path) {
-            compiled.maximum_coordinate_speed()?*self.transport.maximum_clock_rate(clock)
+    pub(crate) fn maximum_authored_c_speed(&self) -> Result<f64, String> {
+        let speed = if let (Some(clock), Some(compiled)) =
+            (self.project.instrument.map_clock(), &self.map_path)
+        {
+            compiled.maximum_coordinate_speed()? * self.transport.maximum_clock_rate(clock)
         } else {
-            self.authored["julia.seed_real"].maximum_physical_speed()?
+            self.authored["julia.seed_real"]
+                .maximum_physical_speed()?
                 .hypot(self.authored["julia.seed_imag"].maximum_physical_speed()?)
         };
-        if !speed.is_finite(){return Err("nonfinite authored c speed bound".into());}
+        if !speed.is_finite() {
+            return Err("nonfinite authored c speed bound".into());
+        }
         Ok(speed)
     }
-    pub(crate) fn compiled_control(&self,id:&str)->Result<&CompiledAuthored,String> {
-        self.authored.get(id).ok_or_else(||format!("unknown compiled control {id}"))
+    pub(crate) fn compiled_control(&self, id: &str) -> Result<&CompiledAuthored, String> {
+        self.authored
+            .get(id)
+            .ok_or_else(|| format!("unknown compiled control {id}"))
     }
 
     pub fn authored_c(&self, time: f64) -> Result<[f64; 2], String> {
         if !self.project.contains_time(time) {
             return Err("sample time must be within the project duration".into());
         }
-        if let (Some(clock), Some(compiled)) = (self.project.instrument.map_clock(), &self.map_path) {
+        if let (Some(clock), Some(compiled)) = (self.project.instrument.map_clock(), &self.map_path)
+        {
             compiled.evaluate(self.transport.clock_position(clock, time)?)
         } else {
             Ok([
@@ -1390,22 +1734,54 @@ impl CompiledProject {
         time: f64,
         audio_samples: &BTreeMap<String, SignalSample>,
     ) -> Result<ProjectFrame, String> {
-        let mut frame=self.evaluate_without_camera(time,audio_samples)?;
-        frame.camera_tracking=self.project.landmark_camera.as_ref().map(|camera| {
-            camera.evaluate(time,[frame.parameters["julia.seed_real"],frame.parameters["julia.seed_imag"]],
-                [frame.parameters["camera.center_real"],frame.parameters["camera.center_imag"]])
-        }).transpose()?;
+        let mut frame = self.evaluate_without_camera(time, audio_samples)?;
+        frame.camera_tracking = self
+            .project
+            .landmark_camera
+            .as_ref()
+            .map(|camera| {
+                camera.evaluate(
+                    time,
+                    [
+                        frame.parameters["julia.seed_real"],
+                        frame.parameters["julia.seed_imag"],
+                    ],
+                    [
+                        frame.parameters["camera.center_real"],
+                        frame.parameters["camera.center_imag"],
+                    ],
+                )
+            })
+            .transpose()?;
         Ok(frame)
     }
 
     /// Resolve the actual routed parameter and framing independently of
     /// landmark references. Used by the immutable atlas compiler to avoid
     /// camera recursion. Does not imply that a camera frame is valid.
-    pub fn evaluate_without_camera(&self,time:f64,audio_samples:&BTreeMap<String,SignalSample>)->Result<ProjectFrame,String> {
+    pub fn evaluate_without_camera(
+        &self,
+        time: f64,
+        audio_samples: &BTreeMap<String, SignalSample>,
+    ) -> Result<ProjectFrame, String> {
+        if !self.missing_permeability_audio.is_empty() {
+            return Err(format!(
+                "Prepare audio analysis before playing the sensitivity path: {}",
+                self.missing_permeability_audio.join(", ")
+            ));
+        }
         let mut authored = self.authored(time)?;
         if self.map_path.is_some() {
             authored.insert("julia.scale".into(), 0.0);
-            authored.insert(if self.project.instrument.is_scale_twist() { "julia.twist" } else { "julia.turn" }.into(), 0.0);
+            authored.insert(
+                if self.project.instrument.is_scale_twist() {
+                    "julia.twist"
+                } else {
+                    "julia.turn"
+                }
+                .into(),
+                0.0,
+            );
         }
         let mut sources = BTreeMap::new();
         for (source, &index) in self
@@ -1421,16 +1797,39 @@ impl CompiledProject {
                     value: authored[&source.id],
                 }),
                 SourceProvider::AudioRms { .. } => {
-                    audio_samples.get(&source.id).map(|sample| match sample {
-                        SignalSample::Valid { value }
-                            if !value.is_finite() || !(0.0..=1.0).contains(value) =>
-                        {
-                            SignalSample::Invalid {
-                                reason: "normalized source sample outside [0, 1]".into(),
+                    let prepared = if self.permeability_audio_ids.contains(&source.id) {
+                        let expected = self
+                            .prepared_audio
+                            .get(&source.id)
+                            .ok_or("missing prepared sensitivity audio")?
+                            .evaluate(time);
+                        if let Some(supplied) = audio_samples.get(&source.id) {
+                            let numeric = |sample: &SignalSample| match sample {
+                                SignalSample::Valid { value } => Some(*value),
+                                SignalSample::Silent => Some(0.0),
+                                SignalSample::Invalid { .. } => None,
+                            };
+                            if numeric(supplied) != numeric(&expected) {
+                                return Err(format!("audio source {} differs from the prepared sensitivity trajectory; recompile with its preparation", source.id));
                             }
                         }
-                        sample => sample.clone(),
-                    })
+                        Some(expected)
+                    } else {
+                        None
+                    };
+                    prepared
+                        .as_ref()
+                        .or_else(|| audio_samples.get(&source.id))
+                        .map(|sample| match sample {
+                            SignalSample::Valid { value }
+                                if !value.is_finite() || !(0.0..=1.0).contains(value) =>
+                            {
+                                SignalSample::Invalid {
+                                    reason: "normalized source sample outside [0, 1]".into(),
+                                }
+                            }
+                            sample => sample.clone(),
+                        })
                 }
             };
             if let Some(sample) = sample {
@@ -1528,19 +1927,33 @@ impl CompiledProject {
             for (axis, id) in ["julia.scale", "julia.twist"].into_iter().enumerate() {
                 authored.insert(id.into(), resolved.authored[axis]);
                 parameters.insert(id.into(), resolved.resolved[axis]);
-                let layers = resolved.contributions.iter().filter(|r| match r.axis {
-                    project_scale_twist::ScaleTwistAxis::Scale => axis == 0,
-                    project_scale_twist::ScaleTwistAxis::Twist => axis == 1,
-                }).map(|r| StackLayer {
-                    route_id: r.route_id.clone(), source_id: r.source_id.clone(),
-                    before: r.lower[axis], after: r.upper[axis],
-                }).collect();
-                parameter_stacks.insert(id.into(), ParameterStack {
-                    authored: resolved.authored[axis], resolved: resolved.resolved[axis], layers,
-                });
+                let layers = resolved
+                    .contributions
+                    .iter()
+                    .filter(|r| match r.axis {
+                        project_scale_twist::ScaleTwistAxis::Scale => axis == 0,
+                        project_scale_twist::ScaleTwistAxis::Twist => axis == 1,
+                    })
+                    .map(|r| StackLayer {
+                        route_id: r.route_id.clone(),
+                        source_id: r.source_id.clone(),
+                        before: r.lower[axis],
+                        after: r.upper[axis],
+                    })
+                    .collect();
+                parameter_stacks.insert(
+                    id.into(),
+                    ParameterStack {
+                        authored: resolved.authored[axis],
+                        resolved: resolved.resolved[axis],
+                        layers,
+                    },
+                );
             }
             Some(resolved)
-        } else { None };
+        } else {
+            None
+        };
         let c_projection = if let Some(resolved) = &scale_twist_projection {
             let projection = resolved.complex_projection();
             parameters.insert("julia.seed_real".into(), projection.resolved[0]);
@@ -1556,7 +1969,7 @@ impl CompiledProject {
         } else {
             None
         };
-         Ok(ProjectFrame {
+        Ok(ProjectFrame {
             time_seconds: time,
             musical_position: self.transport.position_at_seconds(time)?,
             parameters,
@@ -1565,7 +1978,7 @@ impl CompiledProject {
             parameter_stacks,
             c_projection,
             scale_twist_projection,
-            camera_tracking:None,
+            camera_tracking: None,
         })
     }
 }
