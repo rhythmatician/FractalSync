@@ -26,6 +26,10 @@
 .source-node{position:absolute;z-index:3;width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:#428cc4;box-shadow:0 0 0 1px #12263a;transform:translate(-50%,-50%);cursor:help}.source-node:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .offline-boundary-marker{position:absolute;top:2px;z-index:4;background:#7b589d;color:white;border:1px solid white;border-radius:2px;padding:0 3px;transform:translateX(-50%);font-size:11px;cursor:pointer}
 .lane-label-content{position:absolute;inset:0;overflow:auto;padding:.3rem}.patch-row td{height:calc(29px * var(--timeline-height,1))!important}.patch-row.is-open td,.patch-row.is-open .patch-track{height:calc(59px * var(--timeline-height,1))!important}.timeline-workspace{display:flex;align-items:flex-start}.timeline-workspace .gridwrap{flex:1;min-width:0}.lane-side-inspector{width:320px;flex:none;max-height:48vh;overflow:auto;margin:.65rem .65rem .65rem 0}.lane-side-inspector h2{font-size:.95rem;margin:0 0 .4rem}.lane-side-inspector .lane-inspector-controls{white-space:normal;display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}.lane-inspector-select{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;font:inherit;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lane-inspector-select[aria-pressed=true]{color:#fff;text-decoration:underline}.lane-inspector-selected>th{outline:1px solid #a8cfef;outline-offset:-1px}@media(max-width:900px){.timeline-workspace{display:block}.lane-side-inspector{width:auto;max-height:30vh;margin:.65rem}}.timeline-help{position:relative}.timeline-help summary{cursor:pointer;border:1px solid #4b5870;border-radius:50%;width:1.7rem;height:1.7rem;text-align:center;line-height:1.6rem;list-style:none}.timeline-help .help-panel{position:absolute;z-index:10;right:0;width:22rem;padding:.8rem;margin:.3rem 0;background:#202a38;border:1px solid #506079;border-radius:4px;color:#e6eaf1}.timeline-help .help-panel p{margin:0 0 .5rem}.timeline-help ul{list-style:none;margin:0;padding:0}.timeline-help li{display:flex;align-items:center;gap:.5rem;margin:.2rem 0}.help-swatch{width:.9rem;height:.9rem;border:1px solid #ffffff88;display:inline-block;flex:none}
+
+.lane-search{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.lane-search input{width:clamp(12rem,25vw,24rem)}
+#grid tr.search-hit>th,#grid td[data-row]:focus-visible{outline:2px solid #ffcc73;outline-offset:-2px}
 </style><link rel="stylesheet" href="/__patchbay-prototype.css"><link rel="stylesheet" href="/__offline-boundary-inspector.css"></head>
 <body>
 <header><h1>Choreography editor</h1><span class="position" id="position">0:00.00</span><button id="undo" disabled title="Ctrl+Z">Undo</button><button id="redo" disabled title="Ctrl+Shift+Z or Ctrl+Y">Redo</button><button id="download">Download edits</button><button id="load">Load edits</button><input id="file" type="file" accept="application/json,.json"><span id="status" class="muted">Loading reference…</span></header>
@@ -41,7 +45,15 @@
 <details id="verse2-routing-panel" class="panel"><summary>Verse 2 · recovered studio routing</summary><p class="muted">These controls replay the verified studio Verse 2 response, not live audio. Cyan and magenta share a boundary limiter, so their effects are coupled. Existing overlapping seed/path edits or crossover changes are rejected with an explanation.</p><p id="verse2-routing-status" class="muted">Loading…</p><p id="verse2-routing-error" role="alert"></p><div id="verse2-routing-controls" hidden><label>Timing <select id="verse2-routing-mode"><option value="fixed">Fixed for Verse 2</option><option value="timeline">Automation over Verse 2</option></select></label> <label id="verse2-routing-interpolation-label" hidden>Between keys <select id="verse2-routing-interpolation"><option value="linear">Linear</option><option value="smooth">Smooth</option></select></label><div id="verse2-routing-fields"></div><p class="muted">Hi-hat input was zero because the original recording used a lyric-row index; its gain is inactive in this recording. Low full scale is a divisor, so lower values increase cyan sensitivity.</p><button id="verse2-routing-reset" type="button">Restore historical routing</button></div></details>
 <div class="notice">Deep zoom: the preview uses the recorded live-rendered version. The separate 10-million× offline render and its joins are not yet editable here.</div>
 <details id="offline-boundary-panel" class="panel"><summary>Inspect frozen deep-zoom export boundaries</summary><label>Export evidence <select id="offline-evidence-version"><option value="historical">Historical matched export</option><option value="fullhd">2026-11-30 full-HD export</option></select></label><section id="offline-boundaries" aria-label="Selected export boundary evidence">Loading export evidence…</section></details>
-<div class="timeline-scale"><div id="lane-filters" class="lane-filters" role="group" aria-label="Visible timeline groups"></div><label for="timeline-zoom">Timeline zoom</label><input id="timeline-zoom" type="range" min="0" max="1000" step="0.1" value="168.2" aria-label="Horizontal timeline zoom"><span id="timeline-zoom-value">8 px/s</span><label for="timeline-vzoom">Vertical zoom</label><input id="timeline-vzoom" type="range" min="0.75" max="3" step="0.05" value="1"><span id="timeline-vzoom-value">100%</span><label><input id="follow-playhead" type="checkbox" checked> Follow playhead</label><button id="jump-playhead" type="button">Jump to playhead</button><button id="toggle-lane-inspector" type="button" aria-controls="lane-side-inspector">Hide lane inspector</button><details class="timeline-help"><summary aria-label="Timeline help">?</summary><div class="help-panel"><p>Studio MP3 feeds crossover thresholds and low/mid/high RMS; historical stem traces are separate. Columns show scene duration. Blue curves show preview values on a shared scale per row (zoom is logarithmic). Amber curves are recorded or provisional signals. Green waveforms show audio peaks. Camera tint marks timed motion in blue, combined tracking or compensation in violet, and retimed complete camera states in gray. Blue Swing zoom curve and endpoint dots are the recovered read-only spline; orange shows the current preview. Combined tracking is not an isolated delta. In Verse 2, blue is the exact recorded automation replay, orange is the preview, and gold ticks mark candidate lyric onsets. The initial blue segment includes the preceding-scene blend. Cyan/magenta outlines are historical requests, not recalculated by edits. Each parameter combines Automation and Drive. These colors apply throughout the timeline; select a scene for exact source details. Unavailable components are not charted.</p><ul id="brightness-swatches" aria-label="Brightness contribution colors"></ul></div></details></div><div class="timeline-workspace"><div class="gridwrap"><div id="timeline-ruler" class="timeline-ruler" role="slider" tabindex="0" aria-label="Song position" aria-valuemin="0"></div><div id="timeline-playhead" class="playhead" aria-hidden="true"></div><table id="grid" aria-label="Controls by song section"></table></div><aside id="lane-side-inspector" class="lane-side-inspector panel" aria-label="Selected lane inspector"><h2 data-inspector-title>Select a seed lane</h2><p class="muted" data-inspector-description>Select a seed lane to inspect its controls.</p><div data-inspector-content></div></aside></div>
+<div class="lane-search">
+ <label for="lane-search">Find lanes</label>
+ <input id="lane-search" type="search" placeholder="e.g. chorus zoom" aria-describedby="lane-count">
+ <button id="lane-prev" title="Shift+Enter">Previous</button>
+ <button id="lane-next" title="Enter">Next</button>
+ <button id="lane-clear">Clear</button>
+ <span id="lane-count" class="muted" role="status"></span>
+</div>
+<div class="timeline-scale"><div id="lane-filters" class="lane-filters" role="group" aria-label="Visible timeline groups"></div><button type="button" id="show-all-lanes" disabled>Show all lanes</button><span class="muted">Shift-click a group to see it alone</span><label for="timeline-zoom">Timeline zoom</label><input id="timeline-zoom" type="range" min="0" max="1000" step="0.1" value="168.2" aria-label="Horizontal timeline zoom"><span id="timeline-zoom-value">8 px/s</span><label for="timeline-vzoom">Vertical zoom</label><input id="timeline-vzoom" type="range" min="0.75" max="3" step="0.05" value="1"><span id="timeline-vzoom-value">100%</span><label><input id="follow-playhead" type="checkbox" checked> Follow playhead</label><button id="jump-playhead" type="button">Jump to playhead</button><button id="toggle-lane-inspector" type="button" aria-controls="lane-side-inspector">Hide lane inspector</button><details class="timeline-help"><summary aria-label="Timeline help">?</summary><div class="help-panel"><p>Studio MP3 feeds crossover thresholds and low/mid/high RMS; historical stem traces are separate. Columns show scene duration. Blue curves show preview values on a shared scale per row (zoom is logarithmic). Amber curves are recorded or provisional signals. Green waveforms show audio peaks. Camera tint marks timed motion in blue, combined tracking or compensation in violet, and retimed complete camera states in gray. Blue Swing zoom curve and endpoint dots are the recovered read-only spline; orange shows the current preview. Combined tracking is not an isolated delta. In Verse 2, blue is the exact recorded automation replay, orange is the preview, and gold ticks mark candidate lyric onsets. The initial blue segment includes the preceding-scene blend. Cyan/magenta outlines are historical requests, not recalculated by edits. Each parameter combines Automation and Drive. These colors apply throughout the timeline; select a scene for exact source details. Unavailable components are not charted.</p><ul id="brightness-swatches" aria-label="Brightness contribution colors"></ul></div></details></div><div class="timeline-workspace"><div class="gridwrap"><div id="timeline-ruler" class="timeline-ruler" role="slider" tabindex="0" aria-label="Song position" aria-valuemin="0"></div><div id="timeline-playhead" class="playhead" aria-hidden="true"></div><table id="grid" aria-label="Controls by song section"></table></div><aside id="lane-side-inspector" class="lane-side-inspector panel" aria-label="Selected lane inspector"><h2 data-inspector-title>Select a seed lane</h2><p class="muted" data-inspector-description>Select a seed lane to inspect its controls.</p><div data-inspector-content></div></aside></div>
 <script type="module">
 import {sizeTimelineLanes} from "/__timeline-lane-sizing.mjs";
 import {createLaneSideInspector} from "/__lane-side-inspector.mjs";
@@ -161,9 +173,9 @@ let highlightedLanes=[];
 function jumpToLanes(ids){
  if(!reference)return;
  highlightedLanes=rows.flatMap(([,parameter,,control],index)=>ids.includes(control?.id??parameter)?[index]:[]);
+ laneSearch.value = "";
  for(const index of highlightedLanes)hiddenLaneGroups.delete(rows[index][2]);
- for(const button of laneFilters.children)button.setAttribute('aria-pressed',String(!hiddenLaneGroups.has(button.dataset.group)));
- drawGrid();
+ refreshLaneFilters();
  const label=document.querySelector('#grid td[data-row="'+highlightedLanes[0]+'"]')?.parentElement.firstElementChild;
  label?.focus({preventScroll:true});
  label?.scrollIntoView({block:'center',inline:'nearest'});
@@ -174,6 +186,62 @@ const laneGroups = [
 ];
 const hiddenLaneGroups = new Set();
 const laneFilters = document.querySelector('#lane-filters');
+const laneSearch = $('#lane-search');
+let matches = [];
+let hit = -1;
+function filterLanes() {
+ const words = laneSearch.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+ matches = [];
+ hit = -1;
+ for (const row of $('#grid').tBodies[0]?.rows ?? []) {
+  row.classList.remove('search-hit');
+  row.hidden = hiddenLaneGroups.has(row.dataset.group);
+  if (!row.hidden && words.length) {
+   const label = row.cells[0].cloneNode(true);
+   label.querySelectorAll('button,input,select,textarea,svg').forEach(control => control.remove());
+   const name = label.textContent.toLowerCase();
+   row.hidden = !words.every(word => name.includes(word));
+  }
+  if (!row.hidden) matches.push(row);
+ }
+ $('#lane-count').textContent = matches.length ? matches.length + (matches.length === 1 ? ' lane visible' : ' lanes visible') : 'No lanes found. Clear search or show all groups.';
+ $('#lane-prev').disabled = $('#lane-next').disabled = !matches.length;
+ $('#lane-clear').disabled = !laneSearch.value;
+}
+function stepMatch(direction) {
+ if (!matches.length) return;
+ matches[hit]?.classList.remove('search-hit');
+ hit = hit < 0 ? (direction > 0 ? 0 : matches.length - 1) : (hit + direction + matches.length) % matches.length;
+ matches[hit].classList.add('search-hit');
+ matches[hit].cells[0].scrollIntoView({block:'center',inline:'nearest'});
+ $('#lane-count').textContent = (hit + 1) + ' of ' + matches.length;
+}
+laneSearch.addEventListener('input', filterLanes);
+laneSearch.addEventListener('keydown', event => {
+ if (event.key === 'Enter') {
+  event.preventDefault();
+  stepMatch(event.shiftKey ? -1 : 1);
+ }
+});
+$('#lane-prev').onclick = () => stepMatch(-1);
+$('#lane-next').onclick = () => stepMatch(1);
+$('#lane-clear').onclick = () => {
+ laneSearch.value = '';
+ filterLanes();
+ laneSearch.focus();
+};
+const showAllLanes = document.querySelector('#show-all-lanes');
+function refreshLaneFilters() {
+ for (const button of laneFilters.children) {
+  button.setAttribute('aria-pressed', String(!hiddenLaneGroups.has(button.dataset.group)));
+ }
+ showAllLanes.disabled = hiddenLaneGroups.size === 0;
+ if (reference) drawGrid();
+}
+showAllLanes.addEventListener('click', () => {
+ hiddenLaneGroups.clear();
+ refreshLaneFilters();
+});
 for (const [group, label] of laneGroups) {
  const button = document.createElement('button');
  button.dataset.group = group;
@@ -181,14 +249,16 @@ for (const [group, label] of laneGroups) {
  button.className = 'control-' + group;
  button.textContent = label;
  button.setAttribute('aria-pressed', String(!hiddenLaneGroups.has(group)));
- button.addEventListener('click', () => {
-  const show = hiddenLaneGroups.delete(group);
-  if (!show) hiddenLaneGroups.add(group);
-  button.setAttribute('aria-pressed', String(show));
-  for (const row of document.querySelectorAll('#grid tr[data-group="'+group+'"]')) {
-   row.hidden = !show;
+ button.addEventListener('click', event => {
+  if (event.shiftKey) {
+   hiddenLaneGroups.clear();
+   for (const [other] of laneGroups) {
+    if (other !== group) hiddenLaneGroups.add(other);
+   }
+  } else if (!hiddenLaneGroups.delete(group)) {
+   hiddenLaneGroups.add(group);
   }
-  if (reference) drawGrid();
+  refreshLaneFilters();
  });
  laneFilters.append(button);
 }
@@ -457,7 +527,7 @@ function drawGrid(){
  const grid=$('#grid');grid.style.width=(175+duration*timelineScale)+'px';grid.innerHTML='<colgroup>'+cols+'</colgroup>'+header+body;
  const ruler=$('#timeline-ruler');ruler.style.width=(175+duration*timelineScale)+'px';let marks='<div class="ruler-title">Time</div>';const step=[.1,.2,.5,1,2,5,10,20,30,60].find(value=>value*timelineScale>=80)??60;
  for(let n=0;n*step<=duration;n++){const second=n*step;marks+=`<span class="tick" style="left:${175+second*timelineScale}px">${format(second).slice(0,step<1?-1:-3)}</span>`}
- ruler.innerHTML=marks;for(const node of offlineEvidence?.nodes??[]){const button=document.createElement('button');button.type='button';button.className='offline-boundary-marker';button.style.left=(175+node.song_seconds*timelineScale)+'px';button.textContent='◆';button.title='Frozen '+(document.querySelector('#offline-evidence-version').value==='fullhd'?'full-HD export ':'historical matched-export ')+node.boundary+' boundary · '+format(node.song_seconds)+'; not a live keyframe';button.setAttribute('aria-label',button.title);button.addEventListener('click',event=>{event.stopPropagation();document.querySelector('#offline-boundary-panel').open=true;document.querySelector('#offline-boundary-panel').scrollIntoView({block:'center'})});ruler.append(button)}for(const index of highlightedLanes)grid.querySelector('td[data-row="'+index+'"]')?.parentElement.classList.add('patch-lane-highlight');patchbay.mountLanes(rows,duration,timelineScale);const bassContour=signalFor('signal:bass_contour_provisional');patchbay.setEvidence((plan.bridge_breathing??[]).map(edit=>edit.window),bassContour&&{start:bassContour.valid_start_seconds??bassContour.start_seconds??0,end:bassContour.valid_end_seconds??((bassContour.start_seconds??0)+bassContour.values.length/bassContour.sample_rate_hz)});drawRecordedCharts();brightnessOffsetLane.mount(grid);rotationSourceLane.mount(grid);phaseSourceLane.mount(grid);swingZoomSourceLane.mount(grid);humanPhaseSourceLane.mount(grid);introZoomSourceLane.mount(grid);paletteModeLane.mount(grid);swingCenterSourceLanes.mount(grid);gradientWidthSourceLane.mount(grid);finalePhaseSweepLane.mount(grid);solo2PhaseCyclesLane.mount(grid);outroZoomKickLane.mount(grid);outroSeedGainsLane.mount(grid);post1OrbitGainLane.mount(grid);introSeedRadialLane.mount(grid);verse1CyanLane.mount(grid);post2ArcLane.mount(grid);swingRotationLane.mount(grid);swingTameLane.mount(grid);swingSeedCurveLanes.mount(grid);openingCenterCurveLanes.mount(grid);bridgeCenterCurveLanes.mount(grid);finaleCenterCurveLanes.mount(grid);outroCenterCurveLanes.mount(grid);solo1GainLanes.mount(grid);chorus1TimelineLanes.mount(grid);solo2GainLanes.mount(grid);post2ReactiveLanes.mount(grid);finaleBrightnessDriveLanes.mount(grid);post2BrightnessChaosLanes.mount(grid);chorus1Post1BrightnessLanes.mount(grid);chorus2BrightnessHighLane.mount(grid);post2BrightnessRawLowLane.mount(grid);chorus1Post1BrightnessBaseLane.mount(grid);bridgeBrightnessBaseLane.mount(grid);heldBrightnessFadeLane.mount(grid);heldBrightnessLowLane.mount(grid);swingBrightnessLowLane.mount(grid);instrumentalSwellMidLane.mount(grid);instrumentalBrightnessHighLane.mount(grid);verseBrightnessLowLanes.mount(grid);verseBrightnessEighthLanes.mount(grid);post2RadiusLane.mount(grid);post2JoinLane.mount(grid);versePaletteLane.mount(grid);humanHueLane.mount(grid);bridgePhaseAnchorLane.mount(grid);bridgeZoomLane.mount(grid);solo2ZoomLane.mount(grid);solo2PhaseCurveLane.mount(grid);solo2RotationCurveLane.mount(grid);pinchRotationCurveLane.mount(grid);solo2ZoomCurveLane.mount(grid);solo1ZoomCurveLane.mount(grid);introZoomHoldLane.mount(grid);earlyStaticZoomLanes.mount(grid);finalePhaseCurveLane.mount(grid);bridgePhaseCurveLane.mount(grid);humanHoldPhaseCurveLane.mount(grid);openingSaturationCurveLane.mount(grid);post2SaturationCurveLane.mount(grid);post1SaturationCurveLane.mount(grid);swingSaturationCurveLane.mount(grid);bridgeSaturationCurveLane.mount(grid);middleSaturationCurveLane.mount(grid);finaleSaturationCurveLane.mount(grid);solo2RotationLane.mount(grid);saturationBaseLane.mount(grid);verse1RestLane.mount(grid);verse1ArticulationLane.mount(grid);verse1WanderLane.mount(grid);verse1MagentaLane.mount(grid);introAngleLane.mount(grid);pitstopGainsLane.mount(grid);pinchPhaseMidLane.mount(grid);chorus2RadialLane.mount(grid);bridgeSixSeedLane.mount(grid);bridgeLowSeedLanes.mount(grid);bridgeThumpSeedLane.mount(grid);bridgeAnchorLanes.mount(grid);swingStartLane.mount(grid);pinchHeldDriftLanes.mount(grid);outroDestinationLane.mount(grid);chorusSweepsLanes.mount(grid);humanRunawayLane.mount(grid);chorus2HandoffTimingLane.mount(grid);finaleCameraAdvanceLane.mount(grid);finaleKickLane.mount(grid);pre2GuitarZoomLane.mount(grid);chorus2KickZoomLane.mount(grid);chorus1KickZoomLane.mount(grid);chorus1LeadinKickLane.mount(grid);outroRollTimingLane.mount(grid);post2FadeTimingLane.mount(grid);outroPullbackLane.mount(grid);instrumentalZoomLane.mount(grid);pinchSeedHighLane.mount(grid);outroPhaseGainsLane.mount(grid);routingParameterInspector.reset();for(const descriptor of (plan.routing_document??routingDocumentEvidence?.document)?.parameters??[]){const index=typedRowIndex(descriptor.id);if(index>=0)routingParameterInspector.mount(grid,descriptor.id,index)}typedRouteEnvelopeLanes.mount(grid);laneSideInspector.refresh();sizeTimelineLanes(grid,Number(document.querySelector('#timeline-vzoom').value));updatePlayhead(currentTime);
+ ruler.innerHTML=marks;for(const node of offlineEvidence?.nodes??[]){const button=document.createElement('button');button.type='button';button.className='offline-boundary-marker';button.style.left=(175+node.song_seconds*timelineScale)+'px';button.textContent='◆';button.title='Frozen '+(document.querySelector('#offline-evidence-version').value==='fullhd'?'full-HD export ':'historical matched-export ')+node.boundary+' boundary · '+format(node.song_seconds)+'; not a live keyframe';button.setAttribute('aria-label',button.title);button.addEventListener('click',event=>{event.stopPropagation();document.querySelector('#offline-boundary-panel').open=true;document.querySelector('#offline-boundary-panel').scrollIntoView({block:'center'})});ruler.append(button)}for(const index of highlightedLanes)grid.querySelector('td[data-row="'+index+'"]')?.parentElement.classList.add('patch-lane-highlight');patchbay.mountLanes(rows,duration,timelineScale);const bassContour=signalFor('signal:bass_contour_provisional');patchbay.setEvidence((plan.bridge_breathing??[]).map(edit=>edit.window),bassContour&&{start:bassContour.valid_start_seconds??bassContour.start_seconds??0,end:bassContour.valid_end_seconds??((bassContour.start_seconds??0)+bassContour.values.length/bassContour.sample_rate_hz)});drawRecordedCharts();brightnessOffsetLane.mount(grid);rotationSourceLane.mount(grid);phaseSourceLane.mount(grid);swingZoomSourceLane.mount(grid);humanPhaseSourceLane.mount(grid);introZoomSourceLane.mount(grid);paletteModeLane.mount(grid);swingCenterSourceLanes.mount(grid);gradientWidthSourceLane.mount(grid);finalePhaseSweepLane.mount(grid);solo2PhaseCyclesLane.mount(grid);outroZoomKickLane.mount(grid);outroSeedGainsLane.mount(grid);post1OrbitGainLane.mount(grid);introSeedRadialLane.mount(grid);verse1CyanLane.mount(grid);post2ArcLane.mount(grid);swingRotationLane.mount(grid);swingTameLane.mount(grid);swingSeedCurveLanes.mount(grid);openingCenterCurveLanes.mount(grid);bridgeCenterCurveLanes.mount(grid);finaleCenterCurveLanes.mount(grid);outroCenterCurveLanes.mount(grid);solo1GainLanes.mount(grid);chorus1TimelineLanes.mount(grid);solo2GainLanes.mount(grid);post2ReactiveLanes.mount(grid);finaleBrightnessDriveLanes.mount(grid);post2BrightnessChaosLanes.mount(grid);chorus1Post1BrightnessLanes.mount(grid);chorus2BrightnessHighLane.mount(grid);post2BrightnessRawLowLane.mount(grid);chorus1Post1BrightnessBaseLane.mount(grid);bridgeBrightnessBaseLane.mount(grid);heldBrightnessFadeLane.mount(grid);heldBrightnessLowLane.mount(grid);swingBrightnessLowLane.mount(grid);instrumentalSwellMidLane.mount(grid);instrumentalBrightnessHighLane.mount(grid);verseBrightnessLowLanes.mount(grid);verseBrightnessEighthLanes.mount(grid);post2RadiusLane.mount(grid);post2JoinLane.mount(grid);versePaletteLane.mount(grid);humanHueLane.mount(grid);bridgePhaseAnchorLane.mount(grid);bridgeZoomLane.mount(grid);solo2ZoomLane.mount(grid);solo2PhaseCurveLane.mount(grid);solo2RotationCurveLane.mount(grid);pinchRotationCurveLane.mount(grid);solo2ZoomCurveLane.mount(grid);solo1ZoomCurveLane.mount(grid);introZoomHoldLane.mount(grid);earlyStaticZoomLanes.mount(grid);finalePhaseCurveLane.mount(grid);bridgePhaseCurveLane.mount(grid);humanHoldPhaseCurveLane.mount(grid);openingSaturationCurveLane.mount(grid);post2SaturationCurveLane.mount(grid);post1SaturationCurveLane.mount(grid);swingSaturationCurveLane.mount(grid);bridgeSaturationCurveLane.mount(grid);middleSaturationCurveLane.mount(grid);finaleSaturationCurveLane.mount(grid);solo2RotationLane.mount(grid);saturationBaseLane.mount(grid);verse1RestLane.mount(grid);verse1ArticulationLane.mount(grid);verse1WanderLane.mount(grid);verse1MagentaLane.mount(grid);introAngleLane.mount(grid);pitstopGainsLane.mount(grid);pinchPhaseMidLane.mount(grid);chorus2RadialLane.mount(grid);bridgeSixSeedLane.mount(grid);bridgeLowSeedLanes.mount(grid);bridgeThumpSeedLane.mount(grid);bridgeAnchorLanes.mount(grid);swingStartLane.mount(grid);pinchHeldDriftLanes.mount(grid);outroDestinationLane.mount(grid);chorusSweepsLanes.mount(grid);humanRunawayLane.mount(grid);chorus2HandoffTimingLane.mount(grid);finaleCameraAdvanceLane.mount(grid);finaleKickLane.mount(grid);pre2GuitarZoomLane.mount(grid);chorus2KickZoomLane.mount(grid);chorus1KickZoomLane.mount(grid);chorus1LeadinKickLane.mount(grid);outroRollTimingLane.mount(grid);post2FadeTimingLane.mount(grid);outroPullbackLane.mount(grid);instrumentalZoomLane.mount(grid);pinchSeedHighLane.mount(grid);outroPhaseGainsLane.mount(grid);routingParameterInspector.reset();for(const descriptor of (plan.routing_document??routingDocumentEvidence?.document)?.parameters??[]){const index=typedRowIndex(descriptor.id);if(index>=0)routingParameterInspector.mount(grid,descriptor.id,index)}typedRouteEnvelopeLanes.mount(grid);laneSideInspector.refresh();filterLanes();sizeTimelineLanes(grid,Number(document.querySelector('#timeline-vzoom').value));updatePlayhead(currentTime);
 }
 // Recorded values share one vertical scale per control, across every scene.
 // The saved frames do not separate cyan/magenta or effect controls into drivers.
@@ -575,7 +645,38 @@ $('#grid').addEventListener('pointerdown',event=>{const button=event.target.clos
 $('#grid').addEventListener('pointermove',event=>{if(!timelineNodeDrag)return;const {button,cell,scene,index}=timelineNodeDrag,rect=cell.getBoundingClientRect(),height=cell.clientHeight,y=Math.max(4,Math.min(height-4,event.clientY-rect.top)),max=Number(button.dataset.graphMax),value=Math.max(0,(height-4-y)/(height-8)*max),entry=lane(plan.scenes[scene],'brightness');entry.keyframes[index].value=value;button.style.top=(y/height*100)+'%';button.title='Fitted automation: '+value.toFixed(3);});
 $('#grid').addEventListener('pointerup',event=>{if(!timelineNodeDrag)return;event.stopPropagation();timelineNodeDrag=null;changed()});
 $('#grid').addEventListener('keydown',event=>{const button=event.target.closest('.automation-node');if(!button||!['ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();event.stopImmediatePropagation();const entry=lane(plan.scenes[Number(button.dataset.scene)],'brightness'),key=entry.keyframes[Number(button.dataset.index)];key.value=Math.max(0,key.value+(event.key==='ArrowUp'?.01:-.01));changed()});
-$('#grid').addEventListener('click',e=>{if(e.target.closest('.automation-node,.global-automation-node'))return;const cell=e.target.closest('td[data-row]');if(cell)select(Number(cell.dataset.scene),Number(cell.dataset.row))});$('#grid').addEventListener('keydown',e=>{if(e.target.matches('td[data-row]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click()}});
+$('#grid').addEventListener('click',e=>{if(e.target.closest('.automation-node,.global-automation-node'))return;const cell=e.target.closest('td[data-row]');if(cell)select(Number(cell.dataset.scene),Number(cell.dataset.row))});
+$('#grid').addEventListener('keydown', event => {
+ const cell = event.target;
+ if (!cell.matches('td[data-row]') || event.altKey || event.ctrlKey || event.metaKey) return;
+ if (event.key === 'Enter' || event.key === ' ') {
+  event.preventDefault();
+  cell.click();
+  document.querySelector('#grid td.selected')?.focus({preventScroll:true});
+  return;
+ }
+ const row = cell.parentElement;
+ let target;
+ switch (event.key) {
+  case 'ArrowLeft': target = cell.previousElementSibling; break;
+  case 'ArrowRight': target = cell.nextElementSibling; break;
+  case 'Home': target = row.querySelector('td[data-row]'); break;
+  case 'End': target = row.lastElementChild; break;
+  case 'ArrowUp':
+  case 'ArrowDown': {
+   const lanes = matches.filter(item => item.querySelector('td[data-row]'));
+   const next = lanes[lanes.indexOf(row) + (event.key === 'ArrowUp' ? -1 : 1)];
+   target = next?.querySelector('td[data-scene="' + cell.dataset.scene + '"]');
+   break;
+  }
+  default: return;
+ }
+ event.preventDefault();
+ if (target?.matches('td[data-row]')) {
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'nearest',inline:'center'});
+ }
+});
 $('#finale-gain').addEventListener('change',event=>{if(!selected)return;const edit=finaleEdit(plan.scenes[selected.scene]),value=Number(event.target.value);if(!edit||!Number.isFinite(value))return;edit.gain=value;changed()});
 $('#bridge-gain').addEventListener('change',event=>{if(!selected)return;const edit=bridgeEdit(plan.scenes[selected.scene]),value=Number(event.target.value);if(!edit||!Number.isFinite(value))return;edit.gain=value;changed()});
 function renderInputGain(l){
