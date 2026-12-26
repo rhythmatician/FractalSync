@@ -72,6 +72,18 @@ try{
  for(const label of await cutoffLabels.all())assert(await label.isVisible());
  await controls.locator('summary').click();
 
+ const showAll = page.locator('#show-all-lanes');
+ const visibleGroups = () => page.locator('#grid tr[data-group]:not([hidden])')
+  .evaluateAll(rows => [...new Set(rows.map(row => row.dataset.group))]);
+ const groups = await visibleGroups();
+ await page.locator('#lane-filters button[data-group="seed"]').click({modifiers:['Shift']});
+ assert.deepEqual(await visibleGroups(), ['seed']);
+ await page.locator('#lane-filters button[data-group="camera"]').click();
+ assert.deepEqual(await visibleGroups(), ['camera','seed']);
+ await showAll.click();
+ assert.deepEqual(await visibleGroups(), groups);
+ assert(await showAll.isDisabled());
+
  // Jumps reveal hidden lane groups and focus the existing label, including
  // the seed label that contains the current side-inspector button.
  await page.locator('#lane-filters button[data-group="seed"]').click();
